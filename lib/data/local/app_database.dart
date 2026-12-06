@@ -347,6 +347,17 @@ class AppDatabase {
   Map<String, double> getDailyCalorieTotals() =>
       foodDao.getDailyCalorieTotals(userId: _currentUserId);
 
+  Map<
+          String,
+          ({
+            double calories,
+            double protein,
+            int mealSlotCount,
+            int foodEntryCount,
+          })>
+      getDailyFoodLogSummaries() =>
+          foodDao.getDailyFoodLogSummaries(userId: _currentUserId);
+
   int getFoodCount() => foodDao.getFoodCount();
 
   // ==========================================

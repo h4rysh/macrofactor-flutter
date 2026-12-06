@@ -27,7 +27,7 @@ class _ExpenditureSettingsScreenState
 
   void _updateSensitivity(String mode) {
     ref.read(databaseProvider).setSetting('expenditure_sensitivity', mode);
-    ref.invalidate(expenditureStateProvider);
+    ref.read(expenditureSettingsRevisionProvider.notifier).state++;
     setState(() => _sensitivityMode = mode);
   }
 

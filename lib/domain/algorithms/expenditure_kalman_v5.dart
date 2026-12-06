@@ -1,6 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:sique/domain/algorithms/day_intake_classifier.dart';
 import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
+
+export 'package:sique/domain/algorithms/day_intake_classifier.dart'
+    show DayIntakeClassification, ExcludedDayRecord, ExpenditureDriverSummary;
 
 /// Multi-modal daily observation for [ExpenditureKalmanV5].
 class DailyExpenditureInputV5 extends DailyExpenditureInput {
@@ -14,6 +18,8 @@ class DailyExpenditureInputV5 extends DailyExpenditureInput {
     this.hasWorkoutOnDay = false,
     this.sodiumMg,
     this.hadExtendedFast = false,
+    this.isPartialLog = false,
+    this.classification,
   });
 
   /// Workout energy expenditure in kcal for this day (0.0 if rest day).
@@ -27,6 +33,12 @@ class DailyExpenditureInputV5 extends DailyExpenditureInput {
 
   /// Whether an active or recently ended fast (>=18h) touched day t or t-1.
   final bool hadExtendedFast;
+
+  /// Whether this day's food log is suspected to be partial/incomplete.
+  final bool isPartialLog;
+
+  /// Optional autonomous intake classification for this day.
+  final DayIntakeClassification? classification;
 }
 
 /// 3-Band Probabilistic Goal ETA projection with Recomp & Singularity guards.
@@ -185,8 +197,11 @@ class ExpenditureKalmanV5 {
       _pWW = rBase;
     }
 
-    // 2. Trailing 7-day adherence window update
-    _trailingAdherence7.add(input.isLogged);
+    // 2. Trailing 7-day adherence window update (partial logs treated as unlogged)
+    final isPartial = input.isPartialLog ||
+        input.classification == DayIntakeClassification.partialLogSuspect;
+    final effectiveIsLogged = !isPartial && input.isLogged;
+    _trailingAdherence7.add(effectiveIsLogged);
     if (_trailingAdherence7.length > 7) {
       _trailingAdherence7.removeAt(0);
     }
@@ -226,24 +241,40 @@ class ExpenditureKalmanV5 {
       }
     }
 
-    // 7. Complete day: compute effective intake & record history
+    // 7. Complete day: compute effective intake & record history.
+    // Partial-log days are masked as unlogged (rolling mean imputed + extra
+    // intake uncertainty in stepQw) so incomplete logs never distort TDEE.
+    // Intentional extended fasts with 0 kcal stay active with 0.0 intake.
     final double rollingMean = _computeRollingMeanIntake();
+    final double intakeKcal = input.loggedIntakeKcal ?? 0.0;
+    final isIntentionalFastZeroIntake = effectiveIsLogged &&
+        intakeKcal <= 0.0 &&
+        (input.classification == DayIntakeClassification.intentionalFast ||
+            input.hadExtendedFast);
+
     final double effectiveIntake;
-    if (input.isLogged && (input.loggedIntakeKcal ?? 0.0) > 0.0) {
-      effectiveIntake = input.loggedIntakeKcal!;
-      _loggedIntakeHistory14.add(effectiveIntake);
-      if (_loggedIntakeHistory14.length > 14) {
-        _loggedIntakeHistory14.removeAt(0);
+    final bool isUnloggedDay;
+    if (effectiveIsLogged && intakeKcal > 0.0) {
+      effectiveIntake = intakeKcal;
+      isUnloggedDay = false;
+      if (input.classification !=
+          DayIntakeClassification.wildcardChallengeDay) {
+        _loggedIntakeHistory14.add(effectiveIntake);
+        if (_loggedIntakeHistory14.length > 14) {
+          _loggedIntakeHistory14.removeAt(0);
+        }
       }
+    } else if (isIntentionalFastZeroIntake) {
+      effectiveIntake = 0.0;
+      isUnloggedDay = false;
     } else {
       effectiveIntake = rollingMean;
+      isUnloggedDay = true;
     }
 
     final posteriorToday = _buildState(input.date, isComplete: true);
 
     // 8. Time update (physics prediction) to t+1 with training-block qE scaling
-    final isUnloggedDay =
-        !input.isLogged || (input.loggedIntakeKcal ?? 0.0) <= 0.0;
     final qEScale = deltaLoad.abs() > trainingDriftThresholdKcal
         ? 1.0 + math.min(1.5, deltaLoad.abs() / 200.0)
         : 1.0;

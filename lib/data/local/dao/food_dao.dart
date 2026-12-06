@@ -555,6 +555,50 @@ class FoodDao {
     }
   }
 
+  /// Returns daily logged calories, protein, distinct meal slot count, and entry count
+  /// mapped by date string 'YYYY-MM-DD' scoped to user_id.
+  Map<
+      String,
+      ({
+        double calories,
+        double protein,
+        int mealSlotCount,
+        int foodEntryCount,
+      })> getDailyFoodLogSummaries({String? userId}) {
+    final uid = userId ?? effectiveUserId;
+    final stmt = _db.prepare('''
+      SELECT date,
+             SUM(calories) as total_cals,
+             SUM(protein) as total_protein,
+             COUNT(DISTINCT LOWER(meal_type)) as meal_slots,
+             COUNT(*) as entry_count
+      FROM food_logs
+      WHERE user_id = ?
+      GROUP BY date;
+    ''');
+    try {
+      final result = stmt.select([uid]);
+      final map = <String,
+          ({
+        double calories,
+        double protein,
+        int mealSlotCount,
+        int foodEntryCount,
+      })>{};
+      for (final row in result) {
+        map[row['date'] as String] = (
+          calories: (row['total_cals'] as num?)?.toDouble() ?? 0.0,
+          protein: (row['total_protein'] as num?)?.toDouble() ?? 0.0,
+          mealSlotCount: (row['meal_slots'] as num?)?.toInt() ?? 0,
+          foodEntryCount: (row['entry_count'] as num?)?.toInt() ?? 0,
+        );
+      }
+      return map;
+    } finally {
+      stmt.dispose();
+    }
+  }
+
   FoodItem _mapFoodRow(Row row) {
     final foodId = row['id'] as int;
     final portionUnits = getPortionUnitsForFood(foodId);
