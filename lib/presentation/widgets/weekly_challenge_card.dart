@@ -96,8 +96,6 @@ class WeeklyChallengeCard extends ConsumerWidget {
         return Icons.science_rounded;
       case ChallengeType.scaleCadence:
         return Icons.monitor_weight_outlined;
-      case ChallengeType.hydrationHero:
-        return Icons.water_drop_rounded;
       case ChallengeType.trainingConsistency:
         return Icons.directions_run_rounded;
       case ChallengeType.nightCapTamer:
@@ -120,8 +118,6 @@ class WeeklyChallengeCard extends ConsumerWidget {
         return const Color(0xFF26C6DA);
       case ChallengeType.scaleCadence:
         return AppTheme.calories;
-      case ChallengeType.hydrationHero:
-        return AppTheme.activeBlue;
       case ChallengeType.trainingConsistency:
         return const Color(0xFFFF7043);
       case ChallengeType.nightCapTamer:
@@ -349,12 +345,16 @@ class WeeklyChallengeCard extends ConsumerWidget {
                       Icon(Icons.restaurant_rounded,
                           size: 14, color: themeColor),
                       const SizedBox(width: 6),
-                      Text(
-                        'Foods that fix this',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: themeColor,
+                      Flexible(
+                        child: Text(
+                          'Foods that fix this',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: themeColor,
+                          ),
                         ),
                       ),
                     ],
@@ -407,12 +407,16 @@ class WeeklyChallengeCard extends ConsumerWidget {
                       Icon(Icons.swap_horiz_rounded,
                           size: 13, color: AppTheme.textSecondary),
                       SizedBox(width: 4),
-                      Text(
-                        'Swap',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.textSecondary,
+                      Flexible(
+                        child: Text(
+                          'Swap',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textSecondary,
+                          ),
                         ),
                       ),
                     ],

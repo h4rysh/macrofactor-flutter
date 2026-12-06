@@ -1,13 +1,26 @@
 import 'dart:math' as math;
 
 import 'package:sique/data/local/app_database.dart';
+import 'package:sique/domain/algorithms/challenge_catalog_definitions.dart';
+import 'package:sique/domain/algorithms/challenge_history_analyzer.dart';
+import 'package:sique/domain/algorithms/challenge_template_instantiator.dart';
+import 'package:sique/domain/algorithms/whole_food_hint_service.dart';
+import 'package:sique/domain/models/all_data_snapshot.dart';
+import 'package:sique/domain/models/challenge_template_spec.dart';
+import 'package:sique/domain/models/check_in_v2_models.dart';
+import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/models/weekly_challenge_model.dart';
+import 'package:sqlite3/common.dart';
 
-/// Generates tailored behavioral habit challenges based on SQLite deficit mining.
+export 'package:sique/domain/algorithms/whole_food_hint_service.dart'
+    show WholeFoodHint;
+
+/// Generates tailored behavioral, nutrient-gap, and wildcard challenges via a
+/// declarative 57-template catalog and calibrated 6-step FNV-1a pipeline.
 class ChallengeGenerationService {
   const ChallengeGenerationService._();
 
-  /// Evaluates mined deficit metrics and generates exactly 2 high-impact weekly habits.
+  /// Legacy lightweight habit generator (hydration permanently removed).
   static List<WeeklyChallengeModel> generateWeeklyChallenges({
     required MinedDeficitMetrics metrics,
     required DateTime weekStart,
@@ -17,10 +30,8 @@ class ChallengeGenerationService {
     final weekEnd = weekStart.add(const Duration(days: 7));
     final now = DateTime.now();
     final candidates = <WeeklyChallengeModel>[];
-
     final targetP = (proteinTargetG ?? 150.0).round();
 
-    // 1. Deficit Heuristic: Protein consistency
     if (metrics.proteinHitDays < 5) {
       candidates.add(WeeklyChallengeModel(
         id: 'chk_${userId}_protein_${weekStart.millisecondsSinceEpoch}',
@@ -31,16 +42,16 @@ class ChallengeGenerationService {
             'Hit your daily protein target of ${targetP}g on at least 5 days this week.',
         targetMetric: 'days_hit',
         targetValue: 5.0,
-        currentValue: 0.0,
         unit: 'days',
         status: ChallengeStatus.active,
         weekStartDate: weekStart,
         weekEndDate: weekEnd,
         createdAt: now,
+        templateId: 'hab_protein_anchor',
+        ruleKind: 'days_hit',
       ));
     }
 
-    // 2. Deficit Heuristic: Fiber & Satiety
     if (metrics.avgFiberG < 22.0) {
       candidates.add(WeeklyChallengeModel(
         id: 'chk_${userId}_fiber_${weekStart.millisecondsSinceEpoch}',
@@ -50,16 +61,16 @@ class ChallengeGenerationService {
         description: 'Reach at least 25g of dietary fiber on 4 days this week.',
         targetMetric: 'fiber:25',
         targetValue: 4.0,
-        currentValue: 0.0,
         unit: 'days',
         status: ChallengeStatus.active,
         weekStartDate: weekStart,
         weekEndDate: weekEnd,
         createdAt: now,
+        templateId: 'hab_fiber_staircase',
+        ruleKind: 'days_hit',
       ));
     }
 
-    // 3. Deficit Heuristic: Fresh produce
     if (metrics.produceDays < 4) {
       candidates.add(WeeklyChallengeModel(
         id: 'chk_${userId}_produce_${weekStart.millisecondsSinceEpoch}',
@@ -67,19 +78,19 @@ class ChallengeGenerationService {
         type: ChallengeType.produceBooster,
         title: 'Daily Produce Booster',
         description:
-            'Eat 2+ servings of whole fruits or green vegetables on 5 days this week.',
+            'Eat 2+ servings of whole fruits or vegetables on 5 days this week.',
         targetMetric: 'days_hit',
         targetValue: 5.0,
-        currentValue: 0.0,
         unit: 'days',
         status: ChallengeStatus.active,
         weekStartDate: weekStart,
         weekEndDate: weekEnd,
         createdAt: now,
+        templateId: 'hab_produce_booster',
+        ruleKind: 'days_hit',
       ));
     }
 
-    // 4. Deficit Heuristic: Weigh-In Cadence
     if (metrics.weighInDays < 5) {
       candidates.add(WeeklyChallengeModel(
         id: 'chk_${userId}_scale_${weekStart.millisecondsSinceEpoch}',
@@ -87,392 +98,477 @@ class ChallengeGenerationService {
         type: ChallengeType.scaleCadence,
         title: 'Morning Weigh-In Cadence',
         description:
-            'Step on the scale upon waking 5 mornings this week for clean trend estimation.',
+            'Log 5 morning weigh-ins this week for clean expenditure estimation.',
         targetMetric: 'days_hit',
         targetValue: 5.0,
-        currentValue: 0.0,
         unit: 'days',
         status: ChallengeStatus.active,
         weekStartDate: weekStart,
         weekEndDate: weekEnd,
         createdAt: now,
+        templateId: 'hab_weigh_in_cadence',
+        ruleKind: 'event_count',
       ));
     }
 
-    // 5. Deficit Heuristic: Hydration baseline
-    if (metrics.avgHydrationMl < 2000) {
-      candidates.add(WeeklyChallengeModel(
-        id: 'chk_${userId}_water_${weekStart.millisecondsSinceEpoch}',
-        userId: userId,
-        type: ChallengeType.hydrationHero,
-        title: 'Hydration Foundation (2.5L)',
-        description: 'Drink at least 2,500ml of water on 5 days this week.',
-        targetMetric: 'hydration:2500',
-        targetValue: 5.0,
-        currentValue: 0.0,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: weekStart,
-        weekEndDate: weekEnd,
-        createdAt: now,
-      ));
-    }
-
-    // Fallback: If user is performing exceptionally well across all habits, maintain protein and produce anchors
-    if (candidates.isEmpty) {
+    if (!candidates.any((c) => c.type == ChallengeType.proteinAnchor) &&
+        candidates.length < 2) {
       candidates.add(WeeklyChallengeModel(
         id: 'chk_${userId}_protein_${weekStart.millisecondsSinceEpoch}',
         userId: userId,
         type: ChallengeType.proteinAnchor,
-        title: 'Protein Master (${targetP}g/day)',
+        title: 'Protein Anchor (${targetP}g/day)',
         description: 'Hit your daily protein target on 6 days this week.',
         targetMetric: 'days_hit',
         targetValue: 6.0,
-        currentValue: 0.0,
         unit: 'days',
         status: ChallengeStatus.active,
         weekStartDate: weekStart,
         weekEndDate: weekEnd,
         createdAt: now,
+        templateId: 'hab_protein_anchor',
+        ruleKind: 'days_hit',
       ));
+    }
+    if (!candidates.any((c) => c.type == ChallengeType.produceBooster) &&
+        candidates.length < 2) {
       candidates.add(WeeklyChallengeModel(
         id: 'chk_${userId}_produce_${weekStart.millisecondsSinceEpoch}',
         userId: userId,
         type: ChallengeType.produceBooster,
-        title: 'Super Produce Intake',
-        description: 'Log fruits or fresh greens on 6 days this week.',
+        title: 'Produce Consistency',
+        description: 'Log fruits or fresh vegetables on 6 days this week.',
         targetMetric: 'days_hit',
         targetValue: 6.0,
-        currentValue: 0.0,
         unit: 'days',
         status: ChallengeStatus.active,
         weekStartDate: weekStart,
         weekEndDate: weekEnd,
         createdAt: now,
-      ));
-    } else if (candidates.length == 1) {
-      candidates.add(WeeklyChallengeModel(
-        id: 'chk_${userId}_water_${weekStart.millisecondsSinceEpoch}',
-        userId: userId,
-        type: ChallengeType.hydrationHero,
-        title: 'Daily Hydration Habit',
-        description: 'Drink at least 2,500ml of water on 5 days this week.',
-        targetMetric: 'hydration:2500',
-        targetValue: 5.0,
-        currentValue: 0.0,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: weekStart,
-        weekEndDate: weekEnd,
-        createdAt: now,
+        templateId: 'hab_produce_booster',
+        ruleKind: 'days_hit',
       ));
     }
 
-    // Return exactly the top 2 highest-priority habit challenges
     return candidates.take(2).toList();
   }
 
-  /// Generates up to 3 scored adaptive weekly challenges using V2 6-table deficit mining,
-  /// SDT adaptive staircase calibration (65-80% attainability), and minimum logging gating.
+  /// Generates a deterministic, calibrated `2+1` challenge deck using the
+  /// 6-step declarative template pipeline:
+  /// 1. Context & FNV-1a seed
+  /// 2. Eligibility filter (goal, diet, retired, extreme flag, data needs, blacklists)
+  /// 3. Instantiation with 65-80% calibration + staircase + whole-food prescription
+  /// 4. Scoring (`severity`, `novelty`, `familiarity`, cooldown penalties)
+  /// 5. Diversity selection (`2` gap fixes + `1` wildcard, never empty)
+  /// 6. Render & freeze
   static List<WeeklyChallengeModel> generateAdaptiveChallengesV2({
-    required MinedDeficitMetricsV2 metrics,
+    MinedDeficitMetricsV2? metrics,
+    AllDataWeeklySnapshot? snapshot,
+    CommonDatabase? db,
     required DateTime weekStart,
     String userId = 'default_user',
     double proteinTargetG = 150.0,
+    double? dailyCalorieTargetKcal,
+    GoalType? goalType,
+    String? dietType,
+    Set<String>? allergies,
     int plannedWorkoutDays = 3,
+    bool? extremeWildcardsEnabled,
+    Set<String>? retiredTemplateIds,
+    Set<String>? excludedTemplateIds,
+    List<WeeklyChallengeModel>? challengeHistory,
+    List<ChallengeTemplateSpec>? catalog,
     int limit = 3,
   }) {
-    final weekEnd = weekStart.add(const Duration(days: 7));
-    final now = DateTime.now();
-    final scored = <({double score, WeeklyChallengeModel challenge})>[];
+    final normalizedStart =
+        DateTime(weekStart.year, weekStart.month, weekStart.day);
+    final weekEnd = normalizedStart.add(const Duration(days: 7));
+    final weekStartIso = ChallengeHistoryAnalyzer.fmtDate(normalizedStart);
+    final now = normalizedStart;
+    final activeCatalog = catalog ?? ChallengeCatalogDefinitions.all;
+    final catalogById = {for (final s in activeCatalog) s.id: s};
 
-    double roundTo25(double v) => (v / 25.0).round() * 25.0;
-    final safeProteinTarget = (proteinTargetG.isFinite && proteinTargetG > 0)
-        ? proteinTargetG
-        : 150.0;
+    // Step 1: Build Context
+    final effectiveUserId = snapshot?.userId ?? userId;
+    final effectiveGoal = goalType ?? snapshot?.goalType ?? GoalType.fatLoss;
+    final effectiveDiet = ChallengeTemplateSpec.normalizeDietType(
+      dietType ?? snapshot?.dietType ?? 'standard',
+    );
+    final effectiveAllergies = (allergies ?? snapshot?.allergies ?? const {})
+        .map((a) => a.trim().toLowerCase())
+        .where((a) => a.isNotEmpty)
+        .toSet();
+    final safeProteinTarget = _resolveSafeProteinTarget(
+      proteinTargetG: snapshot?.proteinTargetG ?? proteinTargetG,
+    );
+    final safeKcalTarget = WholeFoodHintService.resolveSafeKcalTarget(
+      dailyCalorieTargetKcal ?? snapshot?.dailyAverageTargetKcal,
+    );
+    final effectiveExtremeEnabled = extremeWildcardsEnabled ??
+        snapshot?.cooldowns.extremeWildcardsEnabled ??
+        true;
+    final effectiveRetired = retiredTemplateIds ??
+        snapshot?.cooldowns.retiredChallengeTemplateIds ??
+        const <String>{};
+    final effectiveExcluded = excludedTemplateIds ?? const <String>{};
+    final history = challengeHistory ??
+        snapshot?.cooldowns.recentChallengeHistory28d ??
+        const <WeeklyChallengeModel>[];
 
-    // Gate: if < 3 logged days, prioritize Scale Cadence & Hydration first
-    if (metrics.totalLoggedDays >= 3) {
-      // 1. Cumulative Weekly Protein Volume (forgiving: 1 low day won't fail)
-      if (metrics.avgDailyProteinG < 0.85 * safeProteinTarget) {
-        final rawGoal = roundTo25(7.0 * metrics.avgDailyProteinG * 1.15);
-        final weeklyTarget = rawGoal
-            .clamp(0.60 * 7.0 * safeProteinTarget, 7.0 * safeProteinTarget)
-            .clamp(250.0, 2000.0);
-        final severity = (1.0 -
-                (metrics.avgDailyProteinG / math.max(safeProteinTarget, 60.0)))
-            .clamp(0.1, 1.0);
-        scored.add((
-          score: 100.0 * severity + 20.0,
-          challenge: WeeklyChallengeModel(
-            id: 'chk_${userId}_protvol_${weekStart.millisecondsSinceEpoch}',
-            userId: userId,
-            type: ChallengeType.proteinVolume,
-            title: 'Hit ${weeklyTarget.round()}g+ Total Protein',
-            description:
-                'Last week averaged ${metrics.avgDailyProteinG.round()}g/day vs ${safeProteinTarget.round()}g goal. Cumulative weekly target.',
-            targetMetric: 'total_protein_g',
-            targetValue: weeklyTarget,
-            unit: 'g',
-            weekStartDate: weekStart,
-            weekEndDate: weekEnd,
-            createdAt: now,
-          ),
-        ));
+    final effectiveSnap = snapshot ??
+        ChallengeHistoryAnalyzer.synthesizeSnapshotFromMetrics(
+          userId: effectiveUserId,
+          asOfDate: normalizedStart,
+          goalType: effectiveGoal,
+          dietType: effectiveDiet,
+          allergies: effectiveAllergies,
+          proteinTargetG: safeProteinTarget,
+          calorieTargetKcal: safeKcalTarget,
+          metrics: metrics,
+          history: history,
+          retiredTemplateIds: effectiveRetired,
+          extremeWildcardsEnabled: effectiveExtremeEnabled,
+        );
+
+    final sortedAllergies = effectiveAllergies.toList()..sort();
+    final seed = fnv1a32FromParts([
+      effectiveUserId,
+      weekStartIso,
+      effectiveGoal.name,
+      effectiveDiet,
+      sortedAllergies.join(','),
+    ]);
+
+    final historyByTemplate =
+        ChallengeHistoryAnalyzer.analyzeHistory(history, normalizedStart);
+    final recentWildcardSubtypes2w =
+        ChallengeHistoryAnalyzer.recentWildcardSubtypesWithinWeeks(
+      history,
+      normalizedStart,
+      2,
+      catalogById: catalogById,
+    );
+    final recentNutrientIds3w =
+        ChallengeHistoryAnalyzer.recentNutrientIdsWithinWeeks(
+      history,
+      normalizedStart,
+      3,
+      catalogById: catalogById,
+    );
+    final isFirstWeek = effectiveSnap.cooldowns.recentCheckIns.isEmpty &&
+        history.isEmpty &&
+        effectiveSnap.nutrition7d.loggedDays < 3;
+
+    // Step 2, 3, & 4: Filter Eligible -> Instantiate -> Score
+    final gapCandidates = <InstantiatedChallengeCandidate>[];
+    final wildcardCandidates = <InstantiatedChallengeCandidate>[];
+
+    for (final spec in activeCatalog) {
+      if (!ChallengeTemplateInstantiator.passesEligibility(
+        spec: spec,
+        goalType: effectiveGoal,
+        dietType: effectiveDiet,
+        extremeWildcardsEnabled: effectiveExtremeEnabled,
+        retiredTemplateIds: effectiveRetired,
+        excludedTemplateIds: effectiveExcluded,
+        historyStats: historyByTemplate[spec.id],
+        snapshot: effectiveSnap,
+        plannedWorkoutDays: plannedWorkoutDays,
+        safeProteinTarget: safeProteinTarget,
+      )) {
+        continue;
       }
 
-      // 2. Coverage-Gated Micronutrient Fix
-      if (metrics.worstNutrientId != null &&
-          metrics.worstNutrientName != null &&
-          metrics.worstNutrientRda != null &&
-          (metrics.worstNutrientDeficitRatio ?? 0.0) > 0.25) {
-        final threshold = (metrics.worstNutrientRda! * 0.80);
-        final pct =
-            (100.0 * (1.0 - metrics.worstNutrientDeficitRatio!)).round();
-        scored.add((
-          score: 85.0 * metrics.worstNutrientDeficitRatio! + 15.0,
-          challenge: WeeklyChallengeModel(
-            id: 'chk_${userId}_micro_${metrics.worstNutrientId}_${weekStart.millisecondsSinceEpoch}',
-            userId: userId,
-            type: ChallengeType.micronutrientFix,
-            title: 'Close ${metrics.worstNutrientName} Gap',
-            description:
-                '${metrics.worstNutrientName} averaged $pct% RDA last week. Hit ${threshold.toStringAsFixed(0)}${metrics.worstNutrientUnit ?? ''} on 4 days.',
-            targetMetric:
-                'micro:${metrics.worstNutrientId}:${threshold.toStringAsFixed(2)}',
-            targetValue: 4.0,
-            unit: 'days',
-            weekStartDate: weekStart,
-            weekEndDate: weekEnd,
-            createdAt: now,
-          ),
-        ));
-      }
+      final instantiated = ChallengeTemplateInstantiator.instantiateAndScore(
+        spec: spec,
+        snapshot: effectiveSnap,
+        db: db,
+        userId: effectiveUserId,
+        dietType: effectiveDiet,
+        allergies: effectiveAllergies,
+        safeProteinTarget: safeProteinTarget,
+        safeKcalTarget: safeKcalTarget,
+        plannedWorkoutDays: plannedWorkoutDays,
+        weekStart: normalizedStart,
+        weekEnd: weekEnd,
+        weekStartIso: weekStartIso,
+        createdAt: now,
+        seed: seed,
+        stats: historyByTemplate[spec.id],
+        recentNutrientIds3w: recentNutrientIds3w,
+        isFirstWeek: isFirstWeek,
+      );
 
-      // 3. Adaptive Fiber Staircase
-      if (metrics.avgFiberG < 25.0) {
-        final stepTarget = (metrics.avgFiberG + 4.0).clamp(18.0, 30.0).round();
-        scored.add((
-          score: (25.0 - metrics.avgFiberG) * 3.0,
-          challenge: WeeklyChallengeModel(
-            id: 'chk_${userId}_fiber_${weekStart.millisecondsSinceEpoch}',
-            userId: userId,
-            type: ChallengeType.fiberBuilder,
-            title: 'Reach ${stepTarget}g+ Fiber (4d)',
-            description:
-                'Last week averaged ${metrics.avgFiberG.toStringAsFixed(1)}g fiber. Step up on 4 days.',
-            targetMetric: 'fiber:$stepTarget',
-            targetValue: 4.0,
-            unit: 'days',
-            weekStartDate: weekStart,
-            weekEndDate: weekEnd,
-            createdAt: now,
-          ),
-        ));
-      }
+      if (instantiated == null) continue;
 
-      // 4. Produce Diversity
-      if (metrics.produceDays < 5) {
-        final targetDays = math.min(6, metrics.produceDays + 2);
-        scored.add((
-          score: (5 - metrics.produceDays) * 14.0,
-          challenge: WeeklyChallengeModel(
-            id: 'chk_${userId}_produce_${weekStart.millisecondsSinceEpoch}',
-            userId: userId,
-            type: ChallengeType.produceBooster,
-            title: 'Produce on $targetDays Days',
-            description:
-                'Logged produce on ${metrics.produceDays}/7 days last week. Add 1+ fruit, palak, or sabzi daily.',
-            targetMetric: 'days_hit',
-            targetValue: targetDays.toDouble(),
-            unit: 'days',
-            weekStartDate: weekStart,
-            weekEndDate: weekEnd,
-            createdAt: now,
-          ),
-        ));
-      }
-
-      // 5. Late-Night Snack Tamer
-      if (metrics.lateNightSnackDays >= 2) {
-        scored.add((
-          score: metrics.lateNightSnackDays * 15.0,
-          challenge: WeeklyChallengeModel(
-            id: 'chk_${userId}_nightcap_${weekStart.millisecondsSinceEpoch}',
-            userId: userId,
-            type: ChallengeType.nightCapTamer,
-            title: 'Kitchen Closed After 9 PM',
-            description:
-                'Late-night snacks appeared on ${metrics.lateNightSnackDays} days last week. Keep 5 nights clear.',
-            targetMetric: 'days_hit',
-            targetValue: 5.0,
-            unit: 'nights',
-            weekStartDate: weekStart,
-            weekEndDate: weekEnd,
-            createdAt: now,
-          ),
-        ));
+      if (spec.family == ChallengeFamily.wildcard) {
+        wildcardCandidates.add(instantiated);
+      } else {
+        gapCandidates.add(instantiated);
       }
     }
 
-    // 6. Scale Cadence
-    if (metrics.weighInDays < 5) {
-      final target = math.min(6, metrics.weighInDays + 2).clamp(3, 6);
-      scored.add((
-        score: (5 - metrics.weighInDays) * 16.0 + 10.0,
-        challenge: WeeklyChallengeModel(
-          id: 'chk_${userId}_scale_${weekStart.millisecondsSinceEpoch}',
-          userId: userId,
-          type: ChallengeType.scaleCadence,
-          title: '$target Morning Weigh-Ins',
-          description:
-              'Logged ${metrics.weighInDays}/7 weigh-ins last week. More data tightens Kalman TDEE.',
-          targetMetric: 'days_hit',
-          targetValue: target.toDouble(),
-          unit: 'days',
-          weekStartDate: weekStart,
-          weekEndDate: weekEnd,
-          createdAt: now,
-        ),
-      ));
+    // Step 5: Diversity 2+1 Selection
+    gapCandidates.sort((a, b) => b.score.compareTo(a.score));
+    wildcardCandidates.sort((a, b) => b.score.compareTo(a.score));
+
+    final selectedGaps = _selectGapChallenges(
+      candidates: gapCandidates,
+      historyByTemplate: historyByTemplate,
+      maxCount: limit < 2 ? limit : 2,
+    );
+
+    final selectedWildcard = limit >= 3 || selectedGaps.length < limit
+        ? _selectWildcardChallenge(
+            candidates: wildcardCandidates,
+            historyByTemplate: historyByTemplate,
+            recentWildcardSubtypes2w: recentWildcardSubtypes2w,
+            seed: seed,
+          )
+        : null;
+
+    final deck = <WeeklyChallengeModel>[
+      ...selectedGaps,
+      if (selectedWildcard != null) selectedWildcard,
+    ];
+
+    // Safety net: ensure deck is never empty even under extreme exclusion lists
+    if (deck.length < math.min(3, limit)) {
+      final usedIds = deck.map((c) => c.templateId).whereType<String>().toSet();
+      for (final c in gapCandidates) {
+        if (deck.where((d) => !d.isWildcard).length >= 2) break;
+        if (!usedIds.contains(c.spec.id)) {
+          deck.add(c.challenge);
+          usedIds.add(c.spec.id);
+        }
+      }
     }
 
-    // 7. Weight-Scaled Hydration
-    if (metrics.avgHydrationMl < (metrics.adaptiveWaterTargetMl * 0.80)) {
-      scored.add((
-        score: 52.0,
-        challenge: WeeklyChallengeModel(
-          id: 'chk_${userId}_water_${weekStart.millisecondsSinceEpoch}',
-          userId: userId,
-          type: ChallengeType.hydrationHero,
-          title:
-              'Hydrate ${(metrics.adaptiveWaterTargetMl / 1000.0).toStringAsFixed(1)}L+ (5d)',
-          description:
-              'Last week averaged ${metrics.avgHydrationMl}ml/day. Hit target on 5 days.',
-          targetMetric: 'hydration:${metrics.adaptiveWaterTargetMl}',
-          targetValue: 5.0,
-          unit: 'days',
-          weekStartDate: weekStart,
-          weekEndDate: weekEnd,
-          createdAt: now,
-        ),
-      ));
-    }
-
-    // 8. Training Consistency
-    if (metrics.workoutDays < plannedWorkoutDays) {
-      final targetW =
-          math.min(plannedWorkoutDays, metrics.workoutDays + 1).clamp(2, 6);
-      scored.add((
-        score: (plannedWorkoutDays - metrics.workoutDays) * 18.0,
-        challenge: WeeklyChallengeModel(
-          id: 'chk_${userId}_workout_${weekStart.millisecondsSinceEpoch}',
-          userId: userId,
-          type: ChallengeType.trainingConsistency,
-          title: '$targetW Workouts (>=20 min)',
-          description:
-              'Completed ${metrics.workoutDays} sessions last week. Hit $targetW to keep expenditure drift positive.',
-          targetMetric: 'days_hit',
-          targetValue: targetW.toDouble(),
-          unit: 'sessions',
-          weekStartDate: weekStart,
-          weekEndDate: weekEnd,
-          createdAt: now,
-        ),
-      ));
-    }
-
-    // 9. Recomp Waist Check-In
-    if (metrics.daysSinceLastMeasurement >= 14) {
-      scored.add((
-        score: 48.0,
-        challenge: WeeklyChallengeModel(
-          id: 'chk_${userId}_recomp_${weekStart.millisecondsSinceEpoch}',
-          userId: userId,
-          type: ChallengeType.recompMeasure,
-          title: 'Log a 30-Sec Waist Check-In',
-          description:
-              'No waist log in ${metrics.daysSinceLastMeasurement}+ days. Keeps Silent Recomp radar accurate.',
-          targetMetric: 'measurements_hit',
-          targetValue: 1.0,
-          unit: 'log',
-          weekStartDate: weekStart,
-          weekEndDate: weekEnd,
-          createdAt: now,
-        ),
-      ));
-    }
-
-    scored.sort((a, b) => b.score.compareTo(a.score));
-    return scored.take(limit).map((e) => e.challenge).toList();
+    return deck.take(limit).toList(growable: false);
   }
 
-  /// Queries local SQLite foods to suggest Top 3 actionable foods that fix a challenge.
+  /// Queries [db] for up to 3 diet- and allergen-safe single-ingredient
+  /// whole-food hints from distinct food classes/subgroups for [nutrientId].
+  static List<WholeFoodHint> findWholeFoodHintsForNutrient({
+    required CommonDatabase db,
+    required int nutrientId,
+    int? secondaryNutrientId,
+    required String dietType,
+    required Set<String> userAllergies,
+    required double dailyCalorieTargetKcal,
+    required double gapAmount,
+    required double targetRda,
+    Set<int> recent30dFoodIds = const {},
+    int seed = 0,
+  }) =>
+      WholeFoodHintService.findWholeFoodHintsForNutrient(
+        db: db,
+        nutrientId: nutrientId,
+        secondaryNutrientId: secondaryNutrientId,
+        dietType: dietType,
+        userAllergies: userAllergies,
+        dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+        gapAmount: gapAmount,
+        targetRda: targetRda,
+        recent30dFoodIds: recent30dFoodIds,
+        seed: seed,
+      );
+
+  /// Queries [db] for up to 3 diet- and allergen-safe single-ingredient
+  /// protein whole-food hints for protein shortfall challenges.
+  static List<WholeFoodHint> findWholeFoodHintsForProtein({
+    required CommonDatabase db,
+    required String dietType,
+    required Set<String> userAllergies,
+    required double dailyCalorieTargetKcal,
+    required double proteinGapG,
+    Set<int> recent30dFoodIds = const {},
+    int seed = 0,
+  }) =>
+      WholeFoodHintService.findWholeFoodHintsForProtein(
+        db: db,
+        dietType: dietType,
+        userAllergies: userAllergies,
+        dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+        proteinGapG: proteinGapG,
+        recent30dFoodIds: recent30dFoodIds,
+        seed: seed,
+      );
+
+  /// Queries local SQLite foods to suggest up to 3 diet- and allergen-safe
+  /// actionable foods for [challenge].
   static List<({String name, String badge})> suggestFixingFoods(
     AppDatabase db,
-    WeeklyChallengeModel challenge,
-  ) {
-    final String sql;
-    final List<Object?> args;
-    switch (challenge.type) {
-      case ChallengeType.proteinAnchor:
-      case ChallengeType.proteinVolume:
-        sql = '''
-          SELECT name, printf('%.0fg P / 100g', protein_per_100g) AS badge
-          FROM foods WHERE protein_per_100g >= 12
-          ORDER BY protein_per_100g DESC LIMIT 3;
-        ''';
-        args = const [];
-        break;
-      case ChallengeType.fiberBuilder:
-        sql = '''
-          SELECT name, printf('%.1fg Fiber', fiber_per_100g) AS badge
-          FROM foods WHERE fiber_per_100g >= 4
-          ORDER BY fiber_per_100g DESC LIMIT 3;
-        ''';
-        args = const [];
-        break;
-      case ChallengeType.micronutrientFix:
-        final parts = challenge.targetMetric.split(':');
-        final nid = parts.length >= 2 ? (int.tryParse(parts[1]) ?? 1) : 1;
-        sql = '''
-          SELECT f.name AS name,
-                 printf('%.1f %s/100g', fn.amount_per_100g, nd.unit) AS badge
-          FROM food_nutrients fn
-          INNER JOIN foods f ON f.id = fn.food_id
-          INNER JOIN nutrient_definitions nd ON nd.id = fn.nutrient_id
-          WHERE fn.nutrient_id = ?
-          ORDER BY fn.amount_per_100g DESC LIMIT 3;
-        ''';
-        args = [nid];
-        break;
-      case ChallengeType.produceBooster:
-        sql = '''
-          SELECT name, 'Fresh Produce' AS badge
-          FROM foods
-          WHERE LOWER(name) LIKE '%palak%' OR LOWER(name) LIKE '%spinach%'
-             OR LOWER(name) LIKE '%guava%' OR LOWER(name) LIKE '%apple%'
-             OR LOWER(name) LIKE '%broccoli%'
-          LIMIT 3;
-        ''';
-        args = const [];
-        break;
-      default:
-        return const [];
+    WeeklyChallengeModel challenge, {
+    String? dietType,
+    Set<String>? userAllergies,
+    double? dailyCalorieTargetKcal,
+  }) =>
+      WholeFoodHintService.suggestFixingFoods(
+        db,
+        challenge,
+        dietType: dietType,
+        userAllergies: userAllergies,
+        dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+      );
+
+  static double _resolveSafeProteinTarget({required double proteinTargetG}) {
+    if (!proteinTargetG.isFinite || proteinTargetG <= 0) return 150.0;
+    return proteinTargetG.clamp(50.0, 350.0);
+  }
+
+  static List<WeeklyChallengeModel> _selectGapChallenges({
+    required List<InstantiatedChallengeCandidate> candidates,
+    required Map<String, HistoryTemplateStats> historyByTemplate,
+    required int maxCount,
+  }) {
+    if (maxCount <= 0 || candidates.isEmpty) return const [];
+
+    final selected = <InstantiatedChallengeCandidate>[];
+    final usedSignalGroups = <String>{};
+    var nutrientGapCount = 0;
+
+    bool canPick(
+      InstantiatedChallengeCandidate c, {
+      required bool enforceCooldown2w,
+      required bool enforceShare25,
+      required bool enforceNutrientCap,
+    }) {
+      if (usedSignalGroups.contains(c.spec.signalGroup)) return false;
+
+      if (enforceNutrientCap &&
+          c.spec.family == ChallengeFamily.nutrientGap &&
+          nutrientGapCount >= 1) {
+        final prevGap = selected.firstWhere(
+          (s) => s.spec.family == ChallengeFamily.nutrientGap,
+        );
+        if (prevGap.severity <= 0.40 || c.severity <= 0.40) {
+          return false;
+        }
+      }
+
+      final stats = historyByTemplate[c.spec.id];
+      if (enforceCooldown2w &&
+          stats != null &&
+          (stats.weeksAgoLastSeen ?? 99) < 2 &&
+          !stats.lastFailed) {
+        return false;
+      }
+      if (enforceShare25 && stats != null && stats.appearanceShare > 0.25) {
+        return false;
+      }
+      return true;
     }
 
-    final stmt = db.rawDb.prepare(sql);
-    try {
-      return stmt
-          .select(args)
-          .map((r) => (
-                name: (r['name'] as String?) ?? '',
-                badge: (r['badge'] as String?) ?? '',
-              ))
-          .where((e) => e.name.isNotEmpty)
-          .toList();
-    } finally {
-      stmt.dispose();
+    void runPass({
+      required bool enforceCooldown2w,
+      required bool enforceShare25,
+      required bool enforceNutrientCap,
+    }) {
+      for (final c in candidates) {
+        if (selected.length >= maxCount) break;
+        if (selected.any((s) => s.spec.id == c.spec.id)) continue;
+        if (canPick(
+          c,
+          enforceCooldown2w: enforceCooldown2w,
+          enforceShare25: enforceShare25,
+          enforceNutrientCap: enforceNutrientCap,
+        )) {
+          selected.add(c);
+          usedSignalGroups.add(c.spec.signalGroup);
+          if (c.spec.family == ChallengeFamily.nutrientGap) {
+            nutrientGapCount++;
+          }
+        }
+      }
     }
+
+    // Strict pass first, then progressively relax only if needed to avoid empty slots
+    runPass(
+        enforceCooldown2w: true,
+        enforceShare25: true,
+        enforceNutrientCap: true);
+    if (selected.length < maxCount) {
+      runPass(
+          enforceCooldown2w: true,
+          enforceShare25: false,
+          enforceNutrientCap: true);
+    }
+    if (selected.length < maxCount) {
+      runPass(
+          enforceCooldown2w: false,
+          enforceShare25: false,
+          enforceNutrientCap: true);
+    }
+    if (selected.length < maxCount) {
+      runPass(
+          enforceCooldown2w: false,
+          enforceShare25: false,
+          enforceNutrientCap: false);
+    }
+
+    return selected.map((e) => e.challenge).toList(growable: false);
+  }
+
+  static WeeklyChallengeModel? _selectWildcardChallenge({
+    required List<InstantiatedChallengeCandidate> candidates,
+    required Map<String, HistoryTemplateStats> historyByTemplate,
+    required Set<String> recentWildcardSubtypes2w,
+    required int seed,
+  }) {
+    if (candidates.isEmpty) return null;
+
+    List<InstantiatedChallengeCandidate> filterPool({
+      required bool enforceSubtypeCooldown,
+      required bool enforceTemplateCooldown,
+      required bool enforceShare25,
+    }) {
+      return candidates.where((c) {
+        if (enforceSubtypeCooldown &&
+            c.spec.wildcardSubtype != null &&
+            recentWildcardSubtypes2w.contains(c.spec.wildcardSubtype)) {
+          return false;
+        }
+        final stats = historyByTemplate[c.spec.id];
+        if (enforceTemplateCooldown &&
+            stats != null &&
+            (stats.weeksAgoLastSeen ?? 99) < 2 &&
+            !stats.lastFailed) {
+          return false;
+        }
+        if (enforceShare25 && stats != null && stats.appearanceShare > 0.25) {
+          return false;
+        }
+        return true;
+      }).toList();
+    }
+
+    var pool = filterPool(
+      enforceSubtypeCooldown: true,
+      enforceTemplateCooldown: true,
+      enforceShare25: true,
+    );
+    if (pool.isEmpty) {
+      pool = filterPool(
+        enforceSubtypeCooldown: true,
+        enforceTemplateCooldown: true,
+        enforceShare25: false,
+      );
+    }
+    if (pool.isEmpty) {
+      pool = filterPool(
+        enforceSubtypeCooldown: true,
+        enforceTemplateCooldown: false,
+        enforceShare25: false,
+      );
+    }
+    if (pool.isEmpty) {
+      pool = candidates;
+    }
+
+    final topScore = pool.first.score;
+    final topBand = pool.where((c) => c.score >= topScore - 15.0).toList();
+    final idx = seed.abs() % topBand.length;
+    return topBand[idx].challenge;
   }
 }

@@ -329,10 +329,10 @@ void main() {
         weeklyChallenges: [
           WeeklyChallengeModel(
             id: 'ch_v6',
-            type: ChallengeType.hydrationHero,
-            title: 'Hydration Baseline',
-            description: '2.5L daily',
-            targetMetric: 'hydration',
+            type: ChallengeType.scaleCadence,
+            title: 'Consistent Weigh-In',
+            description: 'Log morning weight 5 days',
+            targetMetric: 'days_hit',
             targetValue: 5,
             currentValue: 2,
             unit: 'days',

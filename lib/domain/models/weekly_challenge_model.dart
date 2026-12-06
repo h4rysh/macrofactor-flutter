@@ -15,7 +15,6 @@ enum ChallengeType {
       'Micronutrient Gap Fix', 'Close your most under-consumed nutrient gap.'),
   scaleCadence(
       'Consistent Weigh-In', 'Log your weight in the morning 5+ days.'),
-  hydrationHero('Hydration Baseline', 'Drink at least 2.5L of water daily.'),
   trainingConsistency(
       'Training Consistency', 'Complete your planned workouts this week.'),
   nightCapTamer(
@@ -26,6 +25,21 @@ enum ChallengeType {
   const ChallengeType(this.defaultTitle, this.defaultDescription);
   final String defaultTitle;
   final String defaultDescription;
+
+  /// Decodes persisted [ChallengeType] names safely, mapping removed legacy
+  /// types (such as `'hydrationHero'`) to a valid non-hydration fallback.
+  static ChallengeType fromString(String? raw) {
+    if (raw == null || raw.trim().isEmpty) {
+      return ChallengeType.proteinAnchor;
+    }
+    final normalized = raw.trim().toLowerCase();
+    for (final value in ChallengeType.values) {
+      if (value.name.toLowerCase() == normalized) {
+        return value;
+      }
+    }
+    return ChallengeType.proteinAnchor;
+  }
 }
 
 /// Lifecycle status for a weekly challenge.
@@ -182,10 +196,7 @@ class WeeklyChallengeModel {
     return WeeklyChallengeModel(
       id: row['id'] as String,
       userId: row['user_id'] as String? ?? 'default_user',
-      type: ChallengeType.values.firstWhere(
-        (t) => t.name == row['type'],
-        orElse: () => ChallengeType.proteinAnchor,
-      ),
+      type: ChallengeType.fromString(row['type'] as String?),
       title: row['title'] as String,
       description: row['description'] as String,
       targetMetric: row['target_metric'] as String,
@@ -204,6 +215,36 @@ class WeeklyChallengeModel {
       rulePayload: row['rule_payload'] as String?,
       hintFoodIds: parseHintFoodIds(row['hint_food_ids']),
       isWildcard: (row['is_wildcard'] as int? ?? 0) == 1,
+    );
+  }
+
+  /// Decodes a challenge map from JSON backups or rollback snapshots,
+  /// mapping removed legacy types safely without throwing.
+  factory WeeklyChallengeModel.fromMap(Map<String, dynamic> map) {
+    return WeeklyChallengeModel(
+      id: map['id'] as String,
+      userId: map['user_id'] as String? ?? 'default_user',
+      type: ChallengeType.fromString(map['type'] as String?),
+      title: map['title'] as String,
+      description: map['description'] as String,
+      targetMetric: map['target_metric'] as String,
+      targetValue: (map['target_value'] as num).toDouble(),
+      currentValue: (map['current_value'] as num?)?.toDouble() ?? 0.0,
+      unit: map['unit'] as String,
+      status: ChallengeStatus.fromString(map['status'] as String),
+      weekStartDate: DateTime.parse(map['week_start_date'] as String),
+      weekEndDate: DateTime.parse(map['week_end_date'] as String),
+      completedAt: map['completed_at'] != null
+          ? DateTime.parse(map['completed_at'] as String)
+          : null,
+      createdAt: DateTime.parse(map['created_at'] as String),
+      templateId: map['template_id'] as String?,
+      ruleKind: map['rule_kind'] as String? ?? 'habit',
+      rulePayload: map['rule_payload'] as String?,
+      hintFoodIds: parseHintFoodIds(map['hint_food_ids']),
+      isWildcard: map['is_wildcard'] is bool
+          ? map['is_wildcard'] as bool
+          : ((map['is_wildcard'] as num?)?.toInt() == 1),
     );
   }
 

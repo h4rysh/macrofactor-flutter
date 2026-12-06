@@ -192,12 +192,12 @@ void main() {
         weekEndDate: end,
         createdAt: start,
       );
-      final waterChallenge = WeeklyChallengeModel(
-        id: 'ch_water',
-        type: ChallengeType.hydrationHero,
-        title: 'Hydration 2.5L Days',
-        description: 'Drink 2.5L per day',
-        targetMetric: 'hydration:2500',
+      final scaleChallenge = WeeklyChallengeModel(
+        id: 'ch_scale',
+        type: ChallengeType.scaleCadence,
+        title: 'Consistent Weigh-In Days',
+        description: 'Log morning weight 2 days',
+        targetMetric: 'days_hit',
         targetValue: 2,
         unit: 'days',
         weekStartDate: start,
@@ -206,7 +206,7 @@ void main() {
       );
 
       db.challengesDao.upsertChallenge(fiberChallenge);
-      db.challengesDao.upsertChallenge(waterChallenge);
+      db.challengesDao.upsertChallenge(scaleChallenge);
 
       db.insertFoodLog(
         FoodLogEntry(
@@ -227,19 +227,19 @@ void main() {
           oilModifier: OilModifier.none,
         ),
       );
-      db.waterDao.logWater(2600, date: DateTime(2026, 4, 7));
+      db.insertWeightLog('2026-04-07', 74.5, 'scale');
 
       final syncedFiber = db.challengesDao.syncChallengeWithLogs(
         fiberChallenge,
         proteinTargetG: 140,
       );
-      final syncedWater = db.challengesDao.syncChallengeWithLogs(
-        waterChallenge,
+      final syncedScale = db.challengesDao.syncChallengeWithLogs(
+        scaleChallenge,
         proteinTargetG: 140,
       );
 
       expect(syncedFiber, equals(1.0));
-      expect(syncedWater, equals(1.0));
+      expect(syncedScale, equals(1.0));
 
       db.challengesDao.updateChallengeStatus(
         'ch_fiber',

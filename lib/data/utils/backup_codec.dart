@@ -397,34 +397,7 @@ class BackupCodec {
       );
 
   static WeeklyChallengeModel challengeFromMap(Map<String, dynamic> m) =>
-      WeeklyChallengeModel(
-        id: m['id'] as String,
-        userId: m['user_id'] as String? ?? 'default_user',
-        type: ChallengeType.values.firstWhere(
-          (t) => t.name == m['type'],
-          orElse: () => ChallengeType.proteinAnchor,
-        ),
-        title: m['title'] as String,
-        description: m['description'] as String,
-        targetMetric: m['target_metric'] as String,
-        targetValue: (m['target_value'] as num).toDouble(),
-        currentValue: (m['current_value'] as num?)?.toDouble() ?? 0.0,
-        unit: m['unit'] as String,
-        status: ChallengeStatus.fromString(m['status'] as String),
-        weekStartDate: DateTime.parse(m['week_start_date'] as String),
-        weekEndDate: DateTime.parse(m['week_end_date'] as String),
-        completedAt: m['completed_at'] != null
-            ? DateTime.parse(m['completed_at'] as String)
-            : null,
-        createdAt: DateTime.parse(m['created_at'] as String),
-        templateId: m['template_id'] as String?,
-        ruleKind: m['rule_kind'] as String? ?? 'habit',
-        rulePayload: m['rule_payload'] as String?,
-        hintFoodIds: WeeklyChallengeModel.parseHintFoodIds(m['hint_food_ids']),
-        isWildcard: m['is_wildcard'] is bool
-            ? m['is_wildcard'] as bool
-            : ((m['is_wildcard'] as num?)?.toInt() == 1),
-      );
+      WeeklyChallengeModel.fromMap(m);
 
   static Map<String, dynamic> foodToMap(FoodItem f) => {
         'id': f.id,

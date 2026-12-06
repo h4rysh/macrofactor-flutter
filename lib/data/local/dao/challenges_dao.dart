@@ -443,20 +443,6 @@ class ChallengesDao {
         ''';
         args = [uid, startStr, endStr];
         break;
-      case ChallengeType.hydrationHero:
-        final waterParts = challenge.targetMetric.split(':');
-        final waterThreshold = waterParts.length >= 2
-            ? (int.tryParse(waterParts[1]) ?? 2000)
-            : 2000;
-        sql = '''
-          SELECT date, SUM(amount_ml) AS metric_val
-          FROM water_logs
-          WHERE user_id = ? AND date >= ? AND date <= ?
-          GROUP BY date
-          HAVING SUM(amount_ml) >= ?;
-        ''';
-        args = [uid, startStr, endStr, waterThreshold];
-        break;
       case ChallengeType.trainingConsistency:
         sql = '''
           SELECT substr(start_time, 1, 10) AS date, COUNT(*) AS metric_val

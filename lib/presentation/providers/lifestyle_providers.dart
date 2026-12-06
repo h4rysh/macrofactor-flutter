@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database.dart';
+import 'package:sique/data/local/coaching_data_aggregator.dart';
 import 'package:sique/domain/algorithms/anthropometric_service.dart';
 import 'package:sique/domain/algorithms/challenge_generation_service.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
@@ -266,7 +267,7 @@ class WeeklyChallengesNotifier
         }
       }
 
-      // Generate 2 new challenges based on V2 6-table deficit mining scoped to tenant userId
+      // Generate 2+1 deck using 6-step declarative pipeline scoped to tenant userId
       final profile = _ref.read(userProfileProvider);
       final pTarget =
           profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
@@ -276,14 +277,22 @@ class WeeklyChallengesNotifier
         isFemale: !profile.isMale,
         referenceDate: now,
       );
+      final snapshot = _hasFoodsTable(db)
+          ? CoachingDataAggregator(db).aggregate(
+              userId: db.currentUserId,
+              asOfDate: now,
+            )
+          : null;
 
       var newChallenges =
           ChallengeGenerationService.generateAdaptiveChallengesV2(
         metrics: mined,
+        snapshot: snapshot,
+        db: _hasFoodsTable(db) ? db.rawDb : null,
         weekStart: now,
         userId: db.currentUserId,
         proteinTargetG: pTarget,
-        limit: 2,
+        limit: 3,
       );
       if (newChallenges.isEmpty) {
         newChallenges = ChallengeGenerationService.generateWeeklyChallenges(
@@ -316,6 +325,13 @@ class WeeklyChallengesNotifier
   /// Restores exact snapshot challenge list & progress without re-running log sync.
   void restoreSnapshotState(List<WeeklyChallengeModel> challenges) {
     state = List.unmodifiable(challenges);
+  }
+
+  bool _hasFoodsTable(AppDatabase db) {
+    final res = db.rawDb.select(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;",
+    );
+    return res.isNotEmpty;
   }
 
   /// Automatically synchronizes active challenge progress against SQLite food, weight, and water logs.
@@ -420,11 +436,24 @@ class WeeklyChallengesNotifier
     final weekStart = swappedChallenge?.weekStartDate ??
         DateTime(now.year, now.month, now.day)
             .subtract(Duration(days: now.weekday - 1));
+    final hasFoods = _hasFoodsTable(db);
+    final snapshot = hasFoods
+        ? CoachingDataAggregator(db).aggregate(
+            userId: db.currentUserId,
+            asOfDate: now,
+          )
+        : null;
+    final excludedTemplateIds = <String>{
+      if (swappedChallenge?.templateId != null) swappedChallenge!.templateId!,
+    };
     final candidates = ChallengeGenerationService.generateAdaptiveChallengesV2(
       metrics: mined,
+      snapshot: snapshot,
+      db: hasFoods ? db.rawDb : null,
       weekStart: weekStart,
       userId: db.currentUserId,
       proteinTargetG: pTarget,
+      excludedTemplateIds: excludedTemplateIds,
       limit: 5,
     );
     final replacement = candidates

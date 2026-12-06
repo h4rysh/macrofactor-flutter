@@ -564,6 +564,8 @@ final checkInRecommendationV2Provider =
   final weekStart = DateTime(now.year, now.month, now.day);
   var proposed = ChallengeGenerationService.generateAdaptiveChallengesV2(
     metrics: mined,
+    snapshot: snapshot,
+    db: db.rawDb,
     weekStart: weekStart,
     userId: db.currentUserId,
     proteinTargetG: proteinTargetG,
