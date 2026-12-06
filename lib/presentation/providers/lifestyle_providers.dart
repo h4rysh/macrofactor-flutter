@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/algorithms/anthropometric_service.dart';
 import 'package:sique/domain/algorithms/challenge_generation_service.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
@@ -215,6 +216,23 @@ final recompositionStatusProvider = Provider<bool>((ref) {
 // Dynamic Weekly Behavioral Challenges Providers
 // ============================================================================
 
+final Expando<Set<String>> _suppressedChallengeInitUsers =
+    Expando<Set<String>>('suppressedChallengeInitUsers');
+
+/// Marks [userId] on [db] so the next [WeeklyChallengesNotifier] initialization
+/// loads the restored snapshot as-is without auto-expiring or zeroing progress.
+void suppressNextChallengeInitSync(AppDatabase db, String userId) {
+  final set = _suppressedChallengeInitUsers[db] ?? <String>{};
+  set.add(userId);
+  _suppressedChallengeInitUsers[db] = set;
+}
+
+bool _consumeSuppressChallengeInitSync(AppDatabase db, String userId) {
+  final set = _suppressedChallengeInitUsers[db];
+  if (set == null) return false;
+  return set.remove(userId);
+}
+
 class WeeklyChallengesNotifier
     extends StateNotifier<List<WeeklyChallengeModel>> {
   WeeklyChallengesNotifier(this._ref) : super([]) {
@@ -227,8 +245,13 @@ class WeeklyChallengesNotifier
     final db = _ref.read(databaseProvider);
     var active = db.challengesDao.getActiveChallenges();
 
+    if (_consumeSuppressChallengeInitSync(db, db.currentUserId)) {
+      state = List.unmodifiable(active);
+      return;
+    }
+
     // Check if existing challenges expired (> 7 days since start)
-    final now = DateTime.now();
+    final now = _ref.read(clockProvider)();
     final isExpired =
         active.isNotEmpty && now.isAfter(active.first.weekEndDate);
 
@@ -251,6 +274,7 @@ class WeeklyChallengesNotifier
         proteinTargetG: pTarget,
         weightKg: profile.currentWeightKg > 0 ? profile.currentWeightKg : 70.0,
         isFemale: !profile.isMale,
+        referenceDate: now,
       );
 
       var newChallenges =
@@ -280,11 +304,26 @@ class WeeklyChallengesNotifier
     syncFromLogs();
   }
 
+  /// Reloads active challenges from SQLite (e.g., after check-in rollover).
+  void reloadFromDb({bool syncLogs = true}) {
+    final db = _ref.read(databaseProvider);
+    state = db.challengesDao.getActiveChallenges();
+    if (syncLogs) {
+      syncFromLogs();
+    }
+  }
+
+  /// Restores exact snapshot challenge list & progress without re-running log sync.
+  void restoreSnapshotState(List<WeeklyChallengeModel> challenges) {
+    state = List.unmodifiable(challenges);
+  }
+
   /// Automatically synchronizes active challenge progress against SQLite food, weight, and water logs.
   void syncFromLogs() {
     if (state.isEmpty) return;
     final db = _ref.read(databaseProvider);
     final profile = _ref.read(userProfileProvider);
+    final now = _ref.read(clockProvider)();
     final pTarget =
         profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
 
@@ -306,7 +345,7 @@ class WeeklyChallengesNotifier
         syncedList.add(ch.copyWith(
           currentValue: newVal,
           status: nextStatus,
-          completedAt: isFulfilled ? (ch.completedAt ?? DateTime.now()) : null,
+          completedAt: isFulfilled ? (ch.completedAt ?? now) : null,
           clearCompletedAt: !isFulfilled,
         ));
       } else {
@@ -320,6 +359,7 @@ class WeeklyChallengesNotifier
 
   void incrementProgress(String challengeId, double delta) {
     final db = _ref.read(databaseProvider);
+    final now = _ref.read(clockProvider)();
     final updatedList = <WeeklyChallengeModel>[];
 
     for (final ch in state) {
@@ -332,13 +372,13 @@ class WeeklyChallengesNotifier
           challengeId,
           newVal,
           status: newStatus,
-          completedAt: isFulfilled ? DateTime.now() : null,
+          completedAt: isFulfilled ? now : null,
         );
 
         updatedList.add(ch.copyWith(
           currentValue: newVal,
           status: newStatus,
-          completedAt: isFulfilled ? DateTime.now() : null,
+          completedAt: isFulfilled ? now : null,
         ));
       } else {
         updatedList.add(ch);

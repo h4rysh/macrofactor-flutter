@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/models/macro_program.dart';
+import 'package:sique/domain/models/user_profile.dart';
+import 'package:sique/domain/models/weekly_challenge_model.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 /// Extension on [AppDatabase] providing persistence for Sique coaching programs
@@ -10,14 +12,22 @@ extension AppDatabaseCoachingExtension on AppDatabase {
   static const String _activeProgramKey = 'active_coaching_program';
 
   /// Saves the active WeeklyMacroProgram as serialized JSON in app_settings.
-  void saveCoachingProgram(WeeklyMacroProgram program) {
+  void saveCoachingProgram(WeeklyMacroProgram program, {String? userId}) {
     final jsonStr = jsonEncode(program.toJson());
-    setSetting(_activeProgramKey, jsonStr);
+    settingsDao.setSetting(
+      _activeProgramKey,
+      jsonStr,
+      userId: userId ?? currentUserId,
+    );
   }
 
   /// Retrieves the persisted active WeeklyMacroProgram, or null if none saved.
-  WeeklyMacroProgram? getCoachingProgram() {
-    final jsonStr = getSetting(_activeProgramKey, '');
+  WeeklyMacroProgram? getCoachingProgram({String? userId}) {
+    final jsonStr = settingsDao.getSetting(
+      _activeProgramKey,
+      '',
+      userId: userId ?? currentUserId,
+    );
     if (jsonStr.isEmpty) return null;
     try {
       final map = jsonDecode(jsonStr) as Map<String, dynamic>;
@@ -108,6 +118,73 @@ extension AppDatabaseCoachingExtension on AppDatabase {
       stmt.execute([id, uid]);
     } finally {
       stmt.dispose();
+    }
+  }
+
+  /// Atomically persists a weekly check-in record, updated [nextProgram],
+  /// optional [nextProfile], and rolled-over [nextChallenges] scoped to [userId].
+  void commitCheckInTransaction({
+    required CoachingCheckIn checkIn,
+    required WeeklyMacroProgram nextProgram,
+    UserProfile? nextProfile,
+    List<WeeklyChallengeModel>? nextChallenges,
+    bool replaceChallenges = true,
+    String? userId,
+  }) {
+    final uid = userId ?? currentUserId;
+    rawDb.execute('BEGIN TRANSACTION;');
+    try {
+      insertCoachingCheckIn(checkIn, userId: uid);
+      saveCoachingProgram(nextProgram, userId: uid);
+      if (nextProfile != null) {
+        profileDao.saveUserProfile(nextProfile, userId: uid);
+      }
+      if (replaceChallenges && nextChallenges != null) {
+        challengesDao.replaceActiveChallenges(
+          nextChallenges,
+          archivedAt: checkIn.checkInDate,
+          userId: uid,
+          manageTransaction: false,
+        );
+      }
+      rawDb.execute('COMMIT;');
+    } catch (_) {
+      try {
+        rawDb.execute('ROLLBACK;');
+      } catch (_) {}
+      rethrow;
+    }
+  }
+
+  /// Atomically restores [previousProgram], [previousProfile], and
+  /// [previousChallenges], discards new-week challenges in [discardChallengeIds],
+  /// and deletes [checkInId] scoped to [userId].
+  void revertCheckInTransaction({
+    required String checkInId,
+    required WeeklyMacroProgram previousProgram,
+    required UserProfile previousProfile,
+    required List<WeeklyChallengeModel> previousChallenges,
+    Iterable<String> discardChallengeIds = const [],
+    String? userId,
+  }) {
+    final uid = userId ?? currentUserId;
+    rawDb.execute('BEGIN TRANSACTION;');
+    try {
+      saveCoachingProgram(previousProgram, userId: uid);
+      profileDao.saveUserProfile(previousProfile, userId: uid);
+      challengesDao.restoreChallengesSnapshot(
+        previousChallenges,
+        discardChallengeIds: discardChallengeIds,
+        userId: uid,
+        manageTransaction: false,
+      );
+      deleteCoachingCheckIn(checkInId, userId: uid);
+      rawDb.execute('COMMIT;');
+    } catch (_) {
+      try {
+        rawDb.execute('ROLLBACK;');
+      } catch (_) {}
+      rethrow;
     }
   }
 

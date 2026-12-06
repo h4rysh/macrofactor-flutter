@@ -127,12 +127,13 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
     return defaultUserProfile;
   }
 
-  void updateProfile(UserProfile newProfile) {
+  void updateProfile(UserProfile newProfile, {bool regenerateProgram = true}) {
     final oldProfile = state;
     _db.saveUserProfile(newProfile);
     state = newProfile;
 
-    if (_ref != null &&
+    if (regenerateProgram &&
+        _ref != null &&
         (oldProfile.goalType != newProfile.goalType ||
             oldProfile.currentWeightKg != newProfile.currentWeightKg ||
             oldProfile.targetWeightKg != newProfile.targetWeightKg ||
@@ -159,6 +160,12 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
             applyReverseRamp: enteredReverse,
           );
     }
+  }
+
+  /// Syncs in-memory profile state after an atomic database transaction without
+  /// triggering redundant persistence or regenerating the active macro program.
+  void setProfileState(UserProfile profile) {
+    state = profile;
   }
 }
 

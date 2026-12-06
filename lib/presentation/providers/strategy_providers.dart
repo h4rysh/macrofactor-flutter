@@ -1,10 +1,16 @@
+import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sique/data/local/app_database_coaching.dart';
+import 'package:sique/data/local/app_database.dart';
+import 'package:sique/data/local/coaching_data_aggregator.dart';
+import 'package:sique/data/utils/backup_codec.dart';
+import 'package:sique/domain/algorithms/challenge_generation_service.dart';
 import 'package:sique/domain/algorithms/coaching_engine.dart';
+import 'package:sique/domain/models/check_in_v2_models.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/user_profile.dart';
+import 'package:sique/domain/models/weekly_challenge_model.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 
 export 'lifestyle_providers.dart';
@@ -165,6 +171,321 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     _ref.invalidate(coachingCheckInHistoryProvider);
   }
 
+  /// Applies an accepted V2 check-in recommendation: persists [suggestedProgram],
+  /// updates [UserProfile] adaptation defaults (`proteinPreference`,
+  /// `distributionMode`, `weeklyRateOfChangePct`), saves full rollback JSON
+  /// snapshots, and rolls active challenges over to `proposedChallenges`.
+  void applyCheckInV2(CheckInRecommendationV2 recommendation) {
+    final now = _ref.read(clockProvider)();
+    final previousProfile = _ref.read(userProfileProvider);
+    final nextProfile = recommendation.isManualMode
+        ? null
+        : recommendation.suggestedProfile
+            .copyWith(allergies: previousProfile.allergies);
+    final nextProgram = recommendation.isManualMode
+        ? state.copyWith(lastCheckInDate: now)
+        : recommendation.suggestedProgram.copyWith(lastCheckInDate: now);
+
+    _commitV2CheckIn(
+      recommendation: recommendation,
+      now: now,
+      kind: 'accept',
+      isAccepted: true,
+      statusNote: recommendation.metabolicInsight,
+      recommendedCalories: recommendation.recommendedAverageCalories,
+      rawCalorieDelta: recommendation.rawCalorieDelta,
+      dampedCalorieDelta: recommendation.dampedCalorieDelta,
+      wasClamped: recommendation.wasClamped,
+      appliedModificationsJson: recommendation.toAppliedModificationsJson(),
+      nextProgram: nextProgram,
+      nextProfile: nextProfile,
+      nextChallenges: recommendation.proposedChallenges,
+      replaceChallenges: true,
+    );
+  }
+
+  /// "Keep Current Program": retains existing macro targets & profile fields
+  /// unchanged while rolling over weekly challenges and advancing `lastCheckInDate`
+  /// with full rollback snapshots so Revert works symmetrically.
+  void declineCheckInV2(CheckInRecommendationV2 recommendation) {
+    final now = _ref.read(clockProvider)();
+    _commitV2CheckIn(
+      recommendation: recommendation,
+      now: now,
+      kind: 'keep',
+      isAccepted: false,
+      statusNote: 'Program retained without changes.',
+      recommendedCalories: recommendation.recommendedAverageCalories,
+      rawCalorieDelta: recommendation.rawCalorieDelta,
+      dampedCalorieDelta: recommendation.dampedCalorieDelta,
+      wasClamped: recommendation.wasClamped,
+      appliedModificationsJson: jsonEncode({
+        'programMode': recommendation.programMode.name,
+        'keptCurrentProgram': true,
+        'challengeSeed': recommendation.challengeSeed,
+        'proposedChallengeIds':
+            recommendation.proposedChallenges.map((c) => c.id).toList(),
+      }),
+      nextProgram: state.copyWith(lastCheckInDate: now),
+      nextProfile: null,
+      nextChallenges: recommendation.proposedChallenges,
+      replaceChallenges: true,
+    );
+  }
+
+  /// Manual-mode check-in CTA ("Roll Over Weekly Challenges"): keeps calories/macros
+  /// and profile locked, records a check-in with rollback snapshots, and rolls
+  /// active challenges over to `recommendation.proposedChallenges`.
+  void rolloverManualChallengesCheckIn(CheckInRecommendationV2 recommendation) {
+    final now = _ref.read(clockProvider)();
+    _commitV2CheckIn(
+      recommendation: recommendation,
+      now: now,
+      kind: 'manual_rollover',
+      isAccepted: true,
+      statusNote: 'Manual mode: weekly challenges rolled over.',
+      recommendedCalories: state.dailyAverageCalories,
+      rawCalorieDelta: 0.0,
+      dampedCalorieDelta: 0.0,
+      wasClamped: false,
+      appliedModificationsJson: jsonEncode({
+        'programMode': ProgramMode.manual.name,
+        'manualChallengeRollover': true,
+        'challengeSeed': recommendation.challengeSeed,
+        'proposedChallengeIds':
+            recommendation.proposedChallenges.map((c) => c.id).toList(),
+      }),
+      nextProgram: state.copyWith(lastCheckInDate: now),
+      nextProfile: null,
+      nextChallenges: recommendation.proposedChallenges,
+      replaceChallenges: true,
+    );
+  }
+
+  /// Manual-mode check-in CTA ("Skip This Week"): keeps calories/macros, profile,
+  /// and existing active challenges untouched while advancing `lastCheckInDate`.
+  void skipManualChallengesCheckIn(CheckInRecommendationV2 recommendation) {
+    final now = _ref.read(clockProvider)();
+    _commitV2CheckIn(
+      recommendation: recommendation,
+      now: now,
+      kind: 'manual_skip',
+      isAccepted: false,
+      statusNote: 'Manual mode: weekly check-in skipped.',
+      recommendedCalories: state.dailyAverageCalories,
+      rawCalorieDelta: 0.0,
+      dampedCalorieDelta: 0.0,
+      wasClamped: false,
+      appliedModificationsJson: jsonEncode({
+        'programMode': ProgramMode.manual.name,
+        'manualChallengeSkipped': true,
+        'challengeSeed': recommendation.challengeSeed,
+        'proposedChallengeIds': const <String>[],
+      }),
+      nextProgram: state.copyWith(lastCheckInDate: now),
+      nextProfile: null,
+      nextChallenges: null,
+      replaceChallenges: false,
+    );
+  }
+
+  void _commitV2CheckIn({
+    required CheckInRecommendationV2 recommendation,
+    required DateTime now,
+    required String kind,
+    required bool isAccepted,
+    required String statusNote,
+    required double recommendedCalories,
+    required double rawCalorieDelta,
+    required double dampedCalorieDelta,
+    required bool wasClamped,
+    required String appliedModificationsJson,
+    required WeeklyMacroProgram nextProgram,
+    required UserProfile? nextProfile,
+    required List<WeeklyChallengeModel>? nextChallenges,
+    required bool replaceChallenges,
+  }) {
+    final db = _ref.read(databaseProvider);
+    final uid = db.currentUserId;
+    final previousProgram = state;
+    final previousProfile = _ref.read(userProfileProvider);
+    final previousChallenges =
+        db.challengesDao.getActiveChallenges(userId: uid);
+
+    final checkIn = CoachingCheckIn(
+      id: _buildCheckInId(
+        uid: uid,
+        now: now,
+        kind: kind,
+        seed: recommendation.challengeSeed,
+      ),
+      checkInDate: now,
+      previousCalories: recommendation.previousAverageCalories,
+      recommendedCalories: recommendedCalories,
+      expenditureKcal: recommendation.currentExpenditureKcal,
+      weightTrendKg: _resolveWeightTrendKg(recommendation, previousProfile),
+      isAccepted: isAccepted,
+      statusNote: statusNote,
+      createdAt: now,
+      rawCalorieDelta: rawCalorieDelta,
+      dampedCalorieDelta: dampedCalorieDelta,
+      wasClamped: wasClamped,
+      silentRecompDetected: recommendation.silentRecompDetected,
+      signalSummaryJson: recommendation.toSignalSummaryJson(),
+      appliedModificationsJson: appliedModificationsJson,
+      previousProgramJson: jsonEncode(previousProgram.toJson()),
+      previousProfileJson: jsonEncode(previousProfile.toMap()),
+      previousChallengesJson: jsonEncode(
+        previousChallenges.map((c) => c.toMap()).toList(),
+      ),
+    );
+
+    db.commitCheckInTransaction(
+      checkIn: checkIn,
+      nextProgram: nextProgram,
+      nextProfile: nextProfile,
+      nextChallenges: nextChallenges,
+      replaceChallenges: replaceChallenges,
+      userId: uid,
+    );
+
+    state = nextProgram;
+    if (nextProfile != null) {
+      _ref.read(userProfileProvider.notifier).setProfileState(nextProfile);
+    }
+    if (replaceChallenges) {
+      _refreshChallengesAfterRollover();
+    }
+    _ref.invalidate(coachingCheckInHistoryProvider);
+  }
+
+  /// Reverts the most recent check-in for the active tenant if valid rollback
+  /// snapshots exist, atomically restoring `WeeklyMacroProgram`, `UserProfile`,
+  /// and prior `WeeklyChallengeModel`s + progress while discarding new-week challenges.
+  bool revertLastCheckIn() {
+    final db = _ref.read(databaseProvider);
+    final uid = db.currentUserId;
+    final history = db.getCoachingCheckIns(userId: uid);
+    if (history.isEmpty) return false;
+
+    final latest = history.first;
+    final progRaw = latest.previousProgramJson;
+    final profRaw = latest.previousProfileJson;
+    final chalRaw = latest.previousChallengesJson;
+    if (progRaw == null ||
+        progRaw.trim().isEmpty ||
+        profRaw == null ||
+        profRaw.trim().isEmpty ||
+        chalRaw == null ||
+        chalRaw.trim().isEmpty) {
+      return false;
+    }
+
+    final WeeklyMacroProgram previousProgram;
+    final UserProfile previousProfile;
+    final List<WeeklyChallengeModel> previousChallenges;
+    final List<String> discardChallengeIds;
+    try {
+      final progDecoded = jsonDecode(progRaw);
+      final profDecoded = jsonDecode(profRaw);
+      final chalDecoded = jsonDecode(chalRaw);
+      if (progDecoded is! Map<String, dynamic> ||
+          profDecoded is! Map<String, dynamic> ||
+          chalDecoded is! List<dynamic>) {
+        return false;
+      }
+      if (!profDecoded.containsKey('id') ||
+          !profDecoded.containsKey('goalType')) {
+        return false;
+      }
+      previousProgram = WeeklyMacroProgram.fromJson(progDecoded);
+      previousProfile = UserProfile.fromMap(profDecoded);
+      previousChallenges = <WeeklyChallengeModel>[];
+      for (final item in chalDecoded) {
+        if (item is! Map<String, dynamic>) return false;
+        final model = BackupCodec.challengeFromMap(item);
+        if (model.userId != uid && model.userId != 'default_user') {
+          return false;
+        }
+        previousChallenges.add(model);
+      }
+      discardChallengeIds = _extractProposedChallengeIds(
+        latest.appliedModificationsJson,
+      );
+    } on Object catch (e, st) {
+      developer.log(
+        'Cannot revert check-in ${latest.id}: invalid rollback snapshot',
+        name: 'StrategyProviders',
+        error: e,
+        stackTrace: st,
+      );
+      return false;
+    }
+
+    db.revertCheckInTransaction(
+      checkInId: latest.id,
+      previousProgram: previousProgram,
+      previousProfile: previousProfile,
+      previousChallenges: previousChallenges,
+      discardChallengeIds: discardChallengeIds,
+      userId: uid,
+    );
+
+    state = previousProgram;
+    _ref.read(userProfileProvider.notifier).setProfileState(previousProfile);
+    if (_ref.exists(weeklyChallengesProvider)) {
+      _ref
+          .read(weeklyChallengesProvider.notifier)
+          .restoreSnapshotState(previousChallenges);
+    } else {
+      suppressNextChallengeInitSync(db, uid);
+    }
+    _ref.invalidate(coachingCheckInHistoryProvider);
+    return true;
+  }
+
+  double _resolveWeightTrendKg(
+    CheckInRecommendationV2 recommendation,
+    UserProfile profile,
+  ) {
+    return recommendation.signalSummary.trendWeightKg ??
+        _ref.read(latestTrendWeightProvider)?.trendWeightKg ??
+        profile.currentWeightKg;
+  }
+
+  String _buildCheckInId({
+    required String uid,
+    required DateTime now,
+    required String kind,
+    required int seed,
+  }) {
+    final hash = fnv1a32FromParts([uid, kind, now.toIso8601String(), seed]);
+    return 'chk_${now.millisecondsSinceEpoch}_$hash';
+  }
+
+  List<String> _extractProposedChallengeIds(String? appliedModsJson) {
+    if (appliedModsJson == null || appliedModsJson.trim().isEmpty) {
+      return const [];
+    }
+    try {
+      final decoded = jsonDecode(appliedModsJson);
+      if (decoded is Map<String, dynamic> &&
+          decoded['proposedChallengeIds'] is List) {
+        return (decoded['proposedChallengeIds'] as List)
+            .whereType<String>()
+            .where((id) => id.isNotEmpty)
+            .toList();
+      }
+    } on Object catch (_) {}
+    return const [];
+  }
+
+  void _refreshChallengesAfterRollover() {
+    if (_ref.exists(weeklyChallengesProvider)) {
+      _ref.read(weeklyChallengesProvider.notifier).reloadFromDb();
+    }
+  }
+
   /// Rebalances the remaining days of the current week around actual logged intake.
   void applyMidWeekRebalance({
     required double consumedCaloriesSoFar,
@@ -204,6 +525,73 @@ final coachingCheckInStatusProvider = Provider<CheckInRecommendation>((ref) {
     currentDate: now,
     kalmanConfidence: expenditure.confidence,
     silentRecompActive: silentRecomp,
+  );
+});
+
+/// Evaluates the multi-signal V2 weekly check-in recommendation including
+/// frozen modification branches and proposed weekly challenges.
+final checkInRecommendationV2Provider =
+    Provider<CheckInRecommendationV2>((ref) {
+  ref.watch(userDataEpochProvider);
+  final db = ref.watch(databaseProvider);
+  final program = ref.watch(weeklyMacroProgramProvider);
+  final profile = ref.watch(userProfileProvider);
+  final expenditure = ref.watch(expenditureStateProvider);
+  final driverSummary = ref.watch(expenditureDriverSummaryProvider);
+  ref.watch(foodLogsRevisionProvider);
+  ref.watch(weightLogsProvider);
+  ref.watch(workoutSessionsProvider);
+  ref.watch(bodyMeasurementsProvider);
+  ref.watch(fastingSessionProvider);
+  ref.watch(dayCompletionsProvider);
+  ref.watch(biometricsRevisionProvider);
+  ref.watch(coachingCheckInHistoryProvider);
+  final now = ref.watch(clockProvider)();
+
+  final snapshot = CoachingDataAggregator(db).aggregate(
+    userId: db.currentUserId,
+    asOfDate: now,
+  );
+  final proteinTargetG =
+      profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
+  final mined = db.challengesDao.mineDeficitMetricsV2(
+    userId: db.currentUserId,
+    proteinTargetG: proteinTargetG,
+    weightKg: profile.currentWeightKg > 0 ? profile.currentWeightKg : 70.0,
+    isFemale: !profile.isMale,
+    referenceDate: now,
+  );
+  final weekStart = DateTime(now.year, now.month, now.day);
+  var proposed = ChallengeGenerationService.generateAdaptiveChallengesV2(
+    metrics: mined,
+    weekStart: weekStart,
+    userId: db.currentUserId,
+    proteinTargetG: proteinTargetG,
+    plannedWorkoutDays: program.workoutDays.length,
+    limit: 3,
+  );
+  if (proposed.isEmpty) {
+    final legacyMined = db.challengesDao.mineDeficitMetrics(
+      userId: db.currentUserId,
+      proteinTargetG: proteinTargetG,
+      referenceDate: now,
+    );
+    proposed = ChallengeGenerationService.generateWeeklyChallenges(
+      metrics: legacyMined,
+      weekStart: weekStart,
+      userId: db.currentUserId,
+      proteinTargetG: proteinTargetG,
+    );
+  }
+
+  return CoachingEngine.evaluateWeeklyCheckInV2(
+    snapshot: snapshot,
+    currentProgram: program,
+    expenditureState: expenditure,
+    profile: profile,
+    proposedChallenges: proposed,
+    currentDate: now,
+    driverSummary: driverSummary,
   );
 });
 

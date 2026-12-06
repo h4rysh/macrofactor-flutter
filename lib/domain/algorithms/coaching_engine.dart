@@ -1,7 +1,12 @@
 import 'dart:math' as math;
 import 'package:meta/meta.dart';
+import 'package:sique/domain/algorithms/day_intake_classifier.dart';
+import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
+import 'package:sique/domain/models/all_data_snapshot.dart';
+import 'package:sique/domain/models/check_in_v2_models.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/user_profile.dart';
+import 'package:sique/domain/models/weekly_challenge_model.dart';
 
 /// Lifecycle status of a weekly metabolic calorie adjustment.
 enum AdjustmentStatus {
@@ -701,16 +706,7 @@ class CoachingEngine {
       silentRecompActive: silentRecompActive,
     );
 
-    final String insight;
-    if (profile.isInDietBreak) {
-      insight =
-          'Diet Break active — maintenance calories (${damped.recommendedCalories.round()} kcal/day) help restore hormonal & training recovery.';
-    } else if (profile.reverseDietPacing != 'none' && damped.appliedDelta > 0) {
-      insight =
-          'Reverse Diet (${profile.reverseDietPacing}) ramping intake by +${damped.appliedDelta.round()} kcal/day toward estimated expenditure.';
-    } else {
-      insight = damped.reason;
-    }
+    final insight = _resolveBaseInsight(profile: profile, damped: damped);
 
     final suggestedProgram = buildWeeklyProgram(
       profile: profile,
@@ -777,6 +773,570 @@ class CoachingEngine {
       carbShareOverride: profile.programMode == ProgramMode.collaborative
           ? currentProgram.carbShareOverride
           : null,
+    );
+  }
+
+  /// Evaluates a multi-signal weekly check-in (V2) using the 14-day smoothed
+  /// weight trend, 14-day goal-start and diet-break/refeed cooldowns, the
+  /// `<= 0.5%/wk` rate floor guard, Manual target locking, and frozen
+  /// modification branches for pure in-memory chip toggling.
+  static CheckInRecommendationV2 evaluateWeeklyCheckInV2({
+    required AllDataWeeklySnapshot snapshot,
+    required WeeklyMacroProgram currentProgram,
+    required ExpenditureState expenditureState,
+    required UserProfile profile,
+    List<WeeklyChallengeModel> proposedChallenges = const [],
+    DateTime? currentDate,
+    ExpenditureDriverSummary? driverSummary,
+    int? excludedPartialDaysCount,
+  }) {
+    final evalDate = currentDate ?? snapshot.asOfDate;
+    final currentDay = DateTime(evalDate.year, evalDate.month, evalDate.day);
+    final programLastCheckIn = currentProgram.lastCheckInDate;
+    final cooldownLastCheckIn = snapshot.cooldowns.lastCheckInDate;
+    final lastCheckInRaw = (cooldownLastCheckIn != null &&
+            cooldownLastCheckIn.isAfter(programLastCheckIn))
+        ? cooldownLastCheckIn
+        : programLastCheckIn;
+    final lastDay = DateTime(
+      lastCheckInRaw.year,
+      lastCheckInRaw.month,
+      lastCheckInRaw.day,
+    );
+    final daysSinceCheckIn = currentDay.difference(lastDay).inDays;
+    final isDue = daysSinceCheckIn >= 7;
+    final daysUntilNext = isDue ? 0 : (7 - daysSinceCheckIn).clamp(0, 7);
+
+    final partialExcludedCount = excludedPartialDaysCount ??
+        driverSummary?.partialSuspectDaysCount ??
+        math.max(
+          0,
+          snapshot.nutrition7d.loggedDays - snapshot.nutrition7d.completeDays,
+        );
+
+    final goalStartDate =
+        snapshot.cooldowns.programCreatedAt ?? currentProgram.createdAt;
+    final inGoalStartCooldown = snapshot.cooldowns.isIn14dGoalStartCooldown ||
+        _isWithin14Days(currentDay, goalStartDate);
+    final inDietBreakOrRefeedCooldown =
+        snapshot.cooldowns.isIn14dDietBreakOrRefeedCooldown ||
+            _isWithin14Days(
+              currentDay,
+              snapshot.cooldowns.lastDietBreakOrRefeedDate,
+            ) ||
+            profile.isInDietBreak ||
+            profile.reverseDietPacing != 'none';
+    final inAny14dCooldown = inGoalStartCooldown || inDietBreakOrRefeedCooldown;
+
+    final challengeSeed = fnv1a32FromParts([
+      profile.id,
+      snapshot.asOfDateStr,
+      currentProgram.id,
+      proposedChallenges.map((c) => c.id).join(','),
+    ]);
+    final frozenProgramId = 'prog_${currentDay.millisecondsSinceEpoch}_'
+        '${fnv1a32FromParts([
+          profile.id,
+          snapshot.asOfDateStr,
+          currentProgram.id
+        ])}';
+
+    if (profile.programMode == ProgramMode.manual) {
+      const manualInsight =
+          'Manual mode active — your custom calorie & macro targets remain '
+          'locked while expenditure and weekly challenges track on schedule.';
+      final signalSummary = _buildSignalSummary(
+        snapshot: snapshot,
+        expenditureState: expenditureState,
+        excludedPartialDaysCount: partialExcludedCount,
+        inGoalStartCooldown: inGoalStartCooldown,
+        inDietBreakOrRefeedCooldown: inDietBreakOrRefeedCooldown,
+        proteinProtectionTriggered: false,
+        deficitSoftened: false,
+        rateFloorGuardTriggered: false,
+      );
+      final frozenBaseline = CheckInFrozenBaseline(
+        profile: profile,
+        currentProgram: currentProgram,
+        evaluationDate: evalDate,
+        expenditureKcal: expenditureState.expenditureKcal,
+        kalmanConfidence: expenditureState.confidence,
+        silentRecompActive: snapshot.anthropometrics.silentRecompActive,
+        baseRecommendedAverageCalories: currentProgram.dailyAverageCalories,
+        baseProteinPreference: profile.proteinPreference,
+        baseWeeklyRateOfChangePct: profile.weeklyRateOfChangePct,
+        baseAllocationType: currentProgram.allocationType,
+        baseWorkoutDays: currentProgram.workoutDays,
+        rateFloorGuardTriggered: false,
+        baseRawCalorieDelta: 0.0,
+        baseDampedCalorieDelta: 0.0,
+        baseWasClamped: false,
+        frozenProgramId: currentProgram.id,
+        baseMetabolicInsight: manualInsight,
+      );
+      return CheckInRecommendationV2(
+        isDue: isDue,
+        daysUntilNextCheckIn: daysUntilNext,
+        programMode: ProgramMode.manual,
+        currentExpenditureKcal: expenditureState.expenditureKcal,
+        previousAverageCalories: currentProgram.dailyAverageCalories,
+        recommendedAverageCalories: currentProgram.dailyAverageCalories,
+        calorieDelta: 0.0,
+        rawCalorieDelta: 0.0,
+        dampedCalorieDelta: 0.0,
+        wasClamped: false,
+        silentRecompDetected: snapshot.anthropometrics.silentRecompActive,
+        metabolicInsight: manualInsight,
+        suggestedProgram: currentProgram,
+        suggestedProfile: profile,
+        signalSummary: signalSummary,
+        proteinProtectionEnabled: false,
+        workoutSyncEnabled: false,
+        weekendShiftEnabled: false,
+        deficitSoftened: false,
+        rateFloorGuardTriggered: false,
+        excludedPartialDaysCount: partialExcludedCount,
+        proposedChallenges: proposedChallenges,
+        challengeSeed: challengeSeed,
+        frozenBaseline: frozenBaseline,
+      );
+    }
+
+    final velocity14dPct = snapshot.weightTrend.weeklyTrendVelocity14dPct;
+    final lossVelocity14dPct = velocity14dPct != null ? -velocity14dPct : 0.0;
+    final isCoached = profile.programMode == ProgramMode.coached;
+    final isRapidFatLoss = isCoached &&
+        profile.goalType == GoalType.fatLoss &&
+        !inAny14dCooldown &&
+        lossVelocity14dPct > 1.0;
+
+    final protection = _evaluateProteinAndRateProtection(
+      profile: profile,
+      currentProgram: currentProgram,
+      snapshot: snapshot,
+      expenditureKcal: expenditureState.expenditureKcal,
+      isCoached: isCoached,
+      inAny14dCooldown: inAny14dCooldown,
+      isRapidFatLoss: isRapidFatLoss,
+      lossVelocity14dPct: lossVelocity14dPct,
+    );
+
+    final double baseCalories;
+    final double baseRawDelta;
+    final double baseDampedDelta;
+    final bool baseWasClamped;
+    final String baseInsight;
+    if (protection.rateFloorGuardTriggered) {
+      baseCalories = currentProgram.dailyAverageCalories;
+      baseRawDelta = 0.0;
+      baseDampedDelta = 0.0;
+      baseWasClamped = false;
+      baseInsight = protection.disagreementNotice!;
+    } else {
+      final rawTarget = calculateDailyAverageCalories(
+        profile: profile,
+        expenditureKcal: expenditureState.expenditureKcal,
+        previousAvgCalories: currentProgram.dailyAverageCalories,
+      );
+      final damped = computeDampedAdjustment(
+        currentAvgCalories: currentProgram.dailyAverageCalories,
+        unconstrainedTargetCalories: rawTarget,
+        kalmanConfidence: expenditureState.confidence,
+        calorieFloor: profile.calorieFloor,
+        silentRecompActive: snapshot.anthropometrics.silentRecompActive,
+      );
+      baseCalories = damped.recommendedCalories;
+      baseRawDelta = damped.rawDelta;
+      baseDampedDelta = damped.appliedDelta;
+      baseWasClamped = damped.wasClamped;
+      baseInsight = _resolveBaseInsight(profile: profile, damped: damped);
+    }
+
+    final activeWeekdays = snapshot.workouts.activeWeekdays7d
+        .where((d) => d >= 1 && d <= 7)
+        .toSet();
+    final shouldOfferWorkoutSync = isCoached &&
+        activeWeekdays.isNotEmpty &&
+        activeWeekdays.length < 7 &&
+        !_sameIntSet(activeWeekdays, currentProgram.workoutDays);
+    final syncedWorkoutDays = shouldOfferWorkoutSync ? activeWeekdays : null;
+
+    final overshootPct = snapshot.nutrition7d.weekendOvershootPct;
+    final weekendDelta = snapshot.nutrition7d.weekendCalorieDelta;
+    final shouldOfferWeekendShift = isCoached &&
+        !profile.isInDietBreak &&
+        currentProgram.allocationType != DayAllocationType.weekendShift &&
+        overshootPct != null &&
+        overshootPct >= 12.0 &&
+        (weekendDelta == null || weekendDelta >= 150.0);
+
+    final hasProteinOption =
+        protection.deficitSoftened || protection.adaptedProteinPref != null;
+    final modifications = <CheckInModificationOption>[
+      if (hasProteinOption)
+        CheckInModificationOption(
+          kind: CheckInModificationKind.proteinProtection,
+          title: protection.deficitSoftened
+              ? 'Protein Protection & Deficit Reduction (-0.25%/wk)'
+              : 'Protein Protection',
+          description: protection.proteinInsight ??
+              'Step protein tier up to preserve lean body mass.',
+          isEnabled: true,
+          calorieEffectKcal: protection.softenedCalories != null
+              ? (protection.softenedCalories! - baseCalories)
+              : 0.0,
+        ),
+      if (shouldOfferWorkoutSync)
+        const CheckInModificationOption(
+          kind: CheckInModificationKind.workoutSync,
+          title: 'Workout-Day Sync',
+          description:
+              'Align training days with your 7-day logged workout pattern.',
+          isEnabled: true,
+        ),
+      if (shouldOfferWeekendShift)
+        const CheckInModificationOption(
+          kind: CheckInModificationKind.weekendShift,
+          title: 'Weekend Shift',
+          description:
+              'Allocate +220 kcal Fri-Sun while balancing Mon-Thu within budget.',
+          isEnabled: true,
+        ),
+    ];
+
+    final signalSummary = _buildSignalSummary(
+      snapshot: snapshot,
+      expenditureState: expenditureState,
+      excludedPartialDaysCount: partialExcludedCount,
+      inGoalStartCooldown: inGoalStartCooldown,
+      inDietBreakOrRefeedCooldown: inDietBreakOrRefeedCooldown,
+      proteinProtectionTriggered: hasProteinOption,
+      deficitSoftened: protection.deficitSoftened,
+      rateFloorGuardTriggered: protection.rateFloorGuardTriggered,
+    );
+
+    final frozenBaseline = CheckInFrozenBaseline(
+      profile: profile,
+      currentProgram: currentProgram,
+      evaluationDate: evalDate,
+      expenditureKcal: expenditureState.expenditureKcal,
+      kalmanConfidence: expenditureState.confidence,
+      silentRecompActive: snapshot.anthropometrics.silentRecompActive,
+      baseRecommendedAverageCalories: baseCalories,
+      softenedRecommendedAverageCalories: protection.softenedCalories,
+      baseProteinPreference: profile.proteinPreference,
+      adaptedProteinPreference: protection.adaptedProteinPref,
+      baseWeeklyRateOfChangePct: profile.weeklyRateOfChangePct,
+      softenedWeeklyRateOfChangePct: protection.softenedRatePct,
+      baseAllocationType: currentProgram.allocationType,
+      baseWorkoutDays: currentProgram.workoutDays,
+      syncedWorkoutDays: syncedWorkoutDays,
+      rateFloorGuardTriggered: protection.rateFloorGuardTriggered,
+      baseRawCalorieDelta: baseRawDelta,
+      baseDampedCalorieDelta: baseDampedDelta,
+      baseWasClamped: baseWasClamped,
+      frozenProgramId: frozenProgramId,
+      baseMetabolicInsight: baseInsight,
+      proteinProtectionInsight: protection.proteinInsight,
+    );
+
+    final seedRecommendation = CheckInRecommendationV2(
+      isDue: isDue,
+      daysUntilNextCheckIn: daysUntilNext,
+      programMode: profile.programMode,
+      currentExpenditureKcal: expenditureState.expenditureKcal,
+      previousAverageCalories: currentProgram.dailyAverageCalories,
+      recommendedAverageCalories: baseCalories,
+      calorieDelta: baseDampedDelta,
+      rawCalorieDelta: baseRawDelta,
+      dampedCalorieDelta: baseDampedDelta,
+      wasClamped: baseWasClamped,
+      silentRecompDetected: snapshot.anthropometrics.silentRecompActive,
+      metabolicInsight: baseInsight,
+      suggestedProgram: currentProgram,
+      suggestedProfile: profile,
+      signalSummary: signalSummary,
+      availableModifications: modifications,
+      proteinProtectionEnabled: hasProteinOption,
+      workoutSyncEnabled: shouldOfferWorkoutSync,
+      weekendShiftEnabled: shouldOfferWeekendShift,
+      deficitSoftened: protection.deficitSoftened,
+      rateFloorGuardTriggered: protection.rateFloorGuardTriggered,
+      intakeWeightDisagreementNotice: protection.disagreementNotice,
+      excludedPartialDaysCount: partialExcludedCount,
+      proposedChallenges: proposedChallenges,
+      challengeSeed: challengeSeed,
+      frozenBaseline: frozenBaseline,
+    );
+
+    return seedRecommendation.withModifications(
+      proteinProtectionEnabled: hasProteinOption,
+      workoutSyncEnabled: shouldOfferWorkoutSync,
+      weekendShiftEnabled: shouldOfferWeekendShift,
+    );
+  }
+
+  static String _resolveBaseInsight({
+    required UserProfile profile,
+    required DampedAdjustmentResult damped,
+  }) {
+    if (profile.isInDietBreak) {
+      return 'Diet Break active — maintenance calories '
+          '(${damped.recommendedCalories.round()} kcal/day) help restore '
+          'hormonal & training recovery.';
+    }
+    if (profile.reverseDietPacing != 'none' && damped.appliedDelta > 0) {
+      return 'Reverse Diet (${profile.reverseDietPacing}) ramping intake by '
+          '+${damped.appliedDelta.round()} kcal/day toward estimated expenditure.';
+    }
+    return damped.reason;
+  }
+
+  static bool _isWithin14Days(DateTime currentDay, DateTime? since) {
+    if (since == null) return false;
+    final sinceDay = DateTime(since.year, since.month, since.day);
+    final days = currentDay.difference(sinceDay).inDays;
+    return days >= 0 && days < 14;
+  }
+
+  static bool _sameIntSet(Set<int> a, Set<int> b) {
+    if (a.length != b.length) return false;
+    for (final v in a) {
+      if (!b.contains(v)) return false;
+    }
+    return true;
+  }
+
+  static ProteinPreference _stepUpProteinPreference(ProteinPreference current) {
+    return switch (current) {
+      ProteinPreference.moderate => ProteinPreference.high,
+      ProteinPreference.high => ProteinPreference.extraHigh,
+      ProteinPreference.extraHigh => ProteinPreference.extraHigh,
+    };
+  }
+
+  static ({
+    bool deficitSoftened,
+    bool rateFloorGuardTriggered,
+    String? disagreementNotice,
+    double? softenedRatePct,
+    double? softenedCalories,
+    ProteinPreference? adaptedProteinPref,
+    String? proteinInsight,
+  }) _evaluateProteinAndRateProtection({
+    required UserProfile profile,
+    required WeeklyMacroProgram currentProgram,
+    required AllDataWeeklySnapshot snapshot,
+    required double expenditureKcal,
+    required bool isCoached,
+    required bool inAny14dCooldown,
+    required bool isRapidFatLoss,
+    required double lossVelocity14dPct,
+  }) {
+    final currentRateAbs = profile.weeklyRateOfChangePct.abs();
+    if (isRapidFatLoss) {
+      if (currentRateAbs > 0.5) {
+        final softenedAbs = math.max(0.25, currentRateAbs - 0.25);
+        final softenedRatePct =
+            profile.weeklyRateOfChangePct <= 0 ? -softenedAbs : softenedAbs;
+        final nextProtein = _stepUpProteinPreference(profile.proteinPreference);
+        final softenedProfile = profile.copyWith(
+          weeklyRateOfChangePct: softenedRatePct,
+          proteinPreference: nextProtein,
+        );
+        final rawSoftenedCals = calculateDailyAverageCalories(
+          profile: softenedProfile,
+          expenditureKcal: expenditureKcal,
+          previousAvgCalories: currentProgram.dailyAverageCalories,
+        );
+        final upperBound =
+            math.max(profile.calorieFloor, expenditureKcal.roundToDouble());
+        final softenedCalories = rawSoftenedCals
+            .clamp(profile.calorieFloor, upperBound)
+            .roundToDouble();
+        final insight = '14-day weight loss '
+            '(${lossVelocity14dPct.toStringAsFixed(2)}%/wk) exceeded 1.0%/wk. '
+            'Deficit softened by 0.25%/wk to '
+            '${softenedAbs.toStringAsFixed(2)}%/wk '
+            '(${softenedCalories.round()} kcal/day) with '
+            '${nextProtein.displayName} protein protection.';
+        return (
+          deficitSoftened: true,
+          rateFloorGuardTriggered: false,
+          disagreementNotice: null,
+          softenedRatePct: softenedRatePct,
+          softenedCalories: softenedCalories,
+          adaptedProteinPref:
+              nextProtein != profile.proteinPreference ? nextProtein : null,
+          proteinInsight: insight,
+        );
+      }
+
+      final notice = 'Intake and weight trend disagree: 14-day trend loss '
+          '(${lossVelocity14dPct.toStringAsFixed(2)}%/wk) exceeds your '
+          '${currentRateAbs.toStringAsFixed(2)}%/wk target. Rate and calories '
+          'were left unchanged — verify food log completeness and weigh-in '
+          'consistency.';
+      final bumpedProtein = profile.proteinPreference.gramsPerKg < 2.0
+          ? ProteinPreference.high
+          : null;
+      return (
+        deficitSoftened: false,
+        rateFloorGuardTriggered: true,
+        disagreementNotice: notice,
+        softenedRatePct: null,
+        softenedCalories: null,
+        adaptedProteinPref: bumpedProtein,
+        proteinInsight: bumpedProtein != null ? notice : null,
+      );
+    }
+
+    if (isCoached && !inAny14dCooldown) {
+      final proteinPct = snapshot.nutrition7d.proteinCompliancePct;
+      final lowProteinCompliance = snapshot.nutrition7d.loggedDays >= 3 &&
+          proteinPct != null &&
+          proteinPct < 85.0;
+      final bicepsDip = snapshot.anthropometrics.bicepsDeltaCm != null &&
+          snapshot.anthropometrics.bicepsDeltaCm! <= -0.3;
+      final thighDip = snapshot.anthropometrics.thighDeltaCm != null &&
+          snapshot.anthropometrics.thighDeltaCm! <= -0.5;
+
+      if ((lowProteinCompliance || bicepsDip || thighDip) &&
+          profile.proteinPreference != ProteinPreference.extraHigh) {
+        final nextProtein = _stepUpProteinPreference(profile.proteinPreference);
+        final insight = lowProteinCompliance
+            ? '7-day protein compliance (${proteinPct.round()}%) was below '
+                '85%; stepping protein target to ${nextProtein.displayName}.'
+            : 'Limb circumference dip detected; stepping protein target to '
+                '${nextProtein.displayName} to protect lean mass.';
+        return (
+          deficitSoftened: false,
+          rateFloorGuardTriggered: false,
+          disagreementNotice: null,
+          softenedRatePct: null,
+          softenedCalories: null,
+          adaptedProteinPref: nextProtein,
+          proteinInsight: insight,
+        );
+      }
+    }
+
+    return (
+      deficitSoftened: false,
+      rateFloorGuardTriggered: false,
+      disagreementNotice: null,
+      softenedRatePct: null,
+      softenedCalories: null,
+      adaptedProteinPref: null,
+      proteinInsight: null,
+    );
+  }
+
+  static CheckInSignalSummary _buildSignalSummary({
+    required AllDataWeeklySnapshot snapshot,
+    required ExpenditureState expenditureState,
+    required int excludedPartialDaysCount,
+    required bool inGoalStartCooldown,
+    required bool inDietBreakOrRefeedCooldown,
+    required bool proteinProtectionTriggered,
+    required bool deficitSoftened,
+    required bool rateFloorGuardTriggered,
+  }) {
+    final drivers = <CheckInDriverSignal>[
+      CheckInDriverSignal(
+        key: 'expenditure',
+        title: 'Estimated Expenditure',
+        valueLabel: '${expenditureState.expenditureKcal.round()} kcal',
+        detail:
+            'Confidence ${(expenditureState.confidence * 100).round()}% from '
+            'energy balance.',
+        isPositive: expenditureState.confidence >= 0.70,
+      ),
+      if (snapshot.weightTrend.weeklyTrendVelocity14dPct != null)
+        CheckInDriverSignal(
+          key: 'trend_14d',
+          title: '14-Day Weight Trend',
+          valueLabel:
+              '${snapshot.weightTrend.weeklyTrendVelocity14dPct!.toStringAsFixed(2)}%/wk',
+          detail:
+              '${snapshot.weightTrend.weighInCount14d} weigh-ins in trailing 14d.',
+          isWarning: snapshot.weightTrend.weeklyTrendVelocity14dPct! < -1.0,
+        ),
+      if (snapshot.nutrition7d.proteinCompliancePct != null)
+        CheckInDriverSignal(
+          key: 'protein_compliance',
+          title: 'Protein Compliance (7d)',
+          valueLabel: '${snapshot.nutrition7d.proteinCompliancePct!.round()}%',
+          detail: '${snapshot.nutrition7d.avgProteinG.round()}g/day average.',
+          isWarning: snapshot.nutrition7d.proteinCompliancePct! < 85.0,
+          isPositive: snapshot.nutrition7d.proteinCompliancePct! >= 95.0,
+        ),
+      if (excludedPartialDaysCount > 0)
+        CheckInDriverSignal(
+          key: 'excluded_days',
+          title: 'Excluded Partial Days',
+          valueLabel: excludedPartialDaysCount == 1
+              ? '1 day excluded'
+              : '$excludedPartialDaysCount days excluded',
+          detail: 'Partial logs masked from TDEE updates.',
+          isWarning: true,
+        ),
+      if (snapshot.workouts.workoutCount7d > 0)
+        CheckInDriverSignal(
+          key: 'workouts',
+          title: 'Training (7d)',
+          valueLabel: '${snapshot.workouts.workoutCount7d} sessions',
+          detail:
+              '${snapshot.workouts.activeKcal7d.round()} active kcal logged.',
+          isPositive: true,
+        ),
+      if (snapshot.steps.avgSteps7d != null)
+        CheckInDriverSignal(
+          key: 'steps',
+          title: 'Daily Steps (7d)',
+          valueLabel: '${snapshot.steps.avgSteps7d!.round()} avg',
+          detail: snapshot.steps.avgSteps21d != null
+              ? '21d baseline ${snapshot.steps.avgSteps21d!.round()} steps/day.'
+              : 'Tracking daily NEAT step cadence.',
+        ),
+    ];
+
+    return CheckInSignalSummary(
+      asOfDateStr: snapshot.asOfDateStr,
+      expenditureKcal: expenditureState.expenditureKcal,
+      expenditureConfidence: expenditureState.confidence,
+      trendWeightKg: snapshot.weightTrend.latestTrendWeightKg ??
+          expenditureState.trendWeightKg,
+      weeklyTrendVelocity14dPct: snapshot.weightTrend.weeklyTrendVelocity14dPct,
+      weighInCount7d: snapshot.weightTrend.weighInCount7d,
+      weighInCount14d: snapshot.weightTrend.weighInCount14d,
+      loggingAdherencePct7d: snapshot.nutrition7d.loggingAdherencePct,
+      completeDays7d: snapshot.nutrition7d.completeDays,
+      excludedPartialDaysCount: excludedPartialDaysCount,
+      avgCalories7d: snapshot.nutrition7d.avgCalories,
+      avgProteinG7d: snapshot.nutrition7d.avgProteinG,
+      proteinCompliancePct7d: snapshot.nutrition7d.proteinCompliancePct,
+      avgFiberG7d: snapshot.nutrition7d.avgFiberG,
+      weekendCalorieDelta: snapshot.nutrition7d.weekendCalorieDelta,
+      weekendOvershootPct: snapshot.nutrition7d.weekendOvershootPct,
+      silentRecompActive: snapshot.anthropometrics.silentRecompActive,
+      waistDelta14dCm: snapshot.anthropometrics.waistDelta14dCm,
+      bicepsDeltaCm: snapshot.anthropometrics.bicepsDeltaCm,
+      thighDeltaCm: snapshot.anthropometrics.thighDeltaCm,
+      workoutCount7d: snapshot.workouts.workoutCount7d,
+      activeWeekdays7d: snapshot.workouts.activeWeekdays7d,
+      workoutLoadDelta7dVs21dKcal:
+          snapshot.workouts.workoutLoadDelta7dVs21dKcal,
+      avgSteps7d: snapshot.steps.avgSteps7d,
+      avgSteps21d: snapshot.steps.avgSteps21d,
+      completedFasts7d: snapshot.fastingAndNotes.completedFasts7d,
+      noteContextTags14d: snapshot.fastingAndNotes.noteContextTags14d,
+      isIn14dGoalStartCooldown: inGoalStartCooldown,
+      isIn14dDietBreakOrRefeedCooldown: inDietBreakOrRefeedCooldown,
+      proteinProtectionTriggered: proteinProtectionTriggered,
+      deficitSoftened: deficitSoftened,
+      rateFloorGuardTriggered: rateFloorGuardTriggered,
+      drivers: drivers,
     );
   }
 }

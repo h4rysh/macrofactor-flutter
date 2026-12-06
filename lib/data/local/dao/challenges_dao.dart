@@ -53,8 +53,15 @@ class ChallengesDao {
         hint_food_ids, is_wildcard
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
+        title = excluded.title,
+        description = excluded.description,
+        target_metric = excluded.target_metric,
+        target_value = excluded.target_value,
         current_value = excluded.current_value,
+        unit = excluded.unit,
         status = excluded.status,
+        week_start_date = excluded.week_start_date,
+        week_end_date = excluded.week_end_date,
         completed_at = excluded.completed_at,
         template_id = excluded.template_id,
         rule_kind = excluded.rule_kind,
@@ -88,6 +95,116 @@ class ChallengesDao {
       ]);
     } finally {
       stmt.dispose();
+    }
+  }
+
+  /// Archives currently active challenges for [userId] and inserts/activates [nextChallenges].
+  void replaceActiveChallenges(
+    List<WeeklyChallengeModel> nextChallenges, {
+    DateTime? archivedAt,
+    String? userId,
+    bool manageTransaction = true,
+  }) {
+    final uid = userId ?? effectiveUserId;
+    final archiveTime = archivedAt ?? DateTime.now();
+    if (manageTransaction) {
+      _db.execute('BEGIN TRANSACTION;');
+    }
+    try {
+      final currentActive = getActiveChallenges(userId: uid);
+      final nextIds = nextChallenges.map((c) => c.id).toSet();
+      for (final ch in currentActive) {
+        if (nextIds.contains(ch.id)) continue;
+        final archivedStatus =
+            ch.isFulfilled ? ChallengeStatus.completed : ChallengeStatus.failed;
+        updateChallengeStatus(
+          ch.id,
+          archivedStatus,
+          completedAt: ch.isFulfilled ? (ch.completedAt ?? archiveTime) : null,
+          userId: uid,
+        );
+      }
+      for (final ch in nextChallenges) {
+        upsertChallenge(
+          ch.copyWith(
+            userId: uid,
+            status: ChallengeStatus.active,
+            clearCompletedAt: true,
+          ),
+          userId: uid,
+        );
+      }
+      if (manageTransaction) {
+        _db.execute('COMMIT;');
+      }
+    } catch (_) {
+      if (manageTransaction) {
+        try {
+          _db.execute('ROLLBACK;');
+        } catch (_) {}
+      }
+      rethrow;
+    }
+  }
+
+  /// Restores [previousChallenges] for [userId] while discarding active and
+  /// [discardChallengeIds] rows (plus their daily progress) cleanly.
+  void restoreChallengesSnapshot(
+    List<WeeklyChallengeModel> previousChallenges, {
+    Iterable<String> discardChallengeIds = const [],
+    String? userId,
+    bool manageTransaction = true,
+  }) {
+    final uid = userId ?? effectiveUserId;
+    final previousIds = previousChallenges.map((c) => c.id).toSet();
+    final currentActiveIds = getActiveChallenges(userId: uid).map((c) => c.id);
+    final idsToDiscard = <String>{
+      ...currentActiveIds,
+      ...discardChallengeIds,
+    }..removeAll(previousIds);
+
+    if (manageTransaction) {
+      _db.execute('BEGIN TRANSACTION;');
+    }
+    try {
+      if (idsToDiscard.isNotEmpty) {
+        final delProgressStmt = _db.prepare('''
+          DELETE FROM challenge_daily_progress
+          WHERE challenge_id = ?
+            AND EXISTS (
+              SELECT 1 FROM weekly_challenges wc
+              WHERE wc.id = challenge_daily_progress.challenge_id
+                AND wc.user_id = ?
+            );
+        ''');
+        final delChallengeStmt = _db.prepare(
+          'DELETE FROM weekly_challenges WHERE id = ? AND user_id = ?;',
+        );
+        try {
+          for (final id in idsToDiscard) {
+            delProgressStmt.execute([id, uid]);
+            delChallengeStmt.execute([id, uid]);
+          }
+        } finally {
+          delProgressStmt.dispose();
+          delChallengeStmt.dispose();
+        }
+      }
+
+      for (final ch in previousChallenges) {
+        upsertChallenge(ch.copyWith(userId: uid), userId: uid);
+      }
+
+      if (manageTransaction) {
+        _db.execute('COMMIT;');
+      }
+    } catch (_) {
+      if (manageTransaction) {
+        try {
+          _db.execute('ROLLBACK;');
+        } catch (_) {}
+      }
+      rethrow;
     }
   }
 
