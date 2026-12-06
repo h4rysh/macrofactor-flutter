@@ -25,8 +25,7 @@ class _ExpenditureSettingsScreenState
     final db = ref.read(databaseProvider);
     _sensitivityMode = db.getSetting('expenditure_sensitivity', 'Standard');
     _stepPriorEnabled =
-        db.getSetting('exp_step_prior_enabled', 'false').toLowerCase() ==
-            'true';
+        db.getSetting('exp_step_prior_enabled', 'true').toLowerCase() == 'true';
   }
 
   void _updateSensitivity(String mode) {

@@ -514,7 +514,7 @@ void main() {
     });
 
     testWidgets(
-        'exp_step_prior_enabled defaults to false and toggling in ExpenditureSettingsScreen recomputes expenditureStateProvider',
+        'exp_step_prior_enabled defaults to true and toggling in ExpenditureSettingsScreen recomputes expenditureStateProvider',
         (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 1.0;
@@ -523,7 +523,7 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      expect(db.getSetting('exp_step_prior_enabled', 'false'), equals('false'));
+      expect(db.getSetting('exp_step_prior_enabled', 'true'), equals('true'));
 
       final container = ProviderContainer(
         overrides: [
@@ -543,30 +543,32 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final offState = container.read(expenditureStateProvider);
+      final defaultOnState = container.read(expenditureStateProvider);
       final toggleFinder = find.byKey(const Key('exp_step_prior_switch'));
       expect(toggleFinder, findsOneWidget);
       final initialSwitch = tester.widget<Switch>(toggleFinder);
-      expect(initialSwitch.value, isFalse);
+      expect(initialSwitch.value, isTrue);
 
-      // Scroll toggle into view if needed and tap it
+      // Scroll toggle into view if needed and tap to disable
       await tester.ensureVisible(toggleFinder);
       await tester.tap(toggleFinder);
       await tester.pumpAndSettle();
 
-      expect(db.getSetting('exp_step_prior_enabled', 'false'), equals('true'));
-      final onState = container.read(expenditureStateProvider);
-      expect(onState.expenditureKcal, greaterThan(offState.expenditureKcal));
-      expect(onState.variance, greaterThan(offState.variance));
+      expect(db.getSetting('exp_step_prior_enabled', 'true'), equals('false'));
+      final offState = container.read(expenditureStateProvider);
+      expect(defaultOnState.expenditureKcal,
+          greaterThan(offState.expenditureKcal));
+      expect(defaultOnState.variance, greaterThan(offState.variance));
 
-      // Toggle back off -> returns to exact default-OFF baseline
+      // Toggle back on -> returns to exact default-ON state
       await tester.tap(toggleFinder);
       await tester.pumpAndSettle();
 
-      expect(db.getSetting('exp_step_prior_enabled', 'true'), equals('false'));
-      final revertedState = container.read(expenditureStateProvider);
-      expect(revertedState.expenditureKcal, equals(offState.expenditureKcal));
-      expect(revertedState.variance, equals(offState.variance));
+      expect(db.getSetting('exp_step_prior_enabled', 'false'), equals('true'));
+      final revertedOnState = container.read(expenditureStateProvider);
+      expect(revertedOnState.expenditureKcal,
+          equals(defaultOnState.expenditureKcal));
+      expect(revertedOnState.variance, equals(defaultOnState.variance));
     });
   });
 }

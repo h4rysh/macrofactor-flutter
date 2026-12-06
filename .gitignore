@@ -68,3 +68,9 @@ docs/reference/
 
 # Golden test failure diffs
 test/presentation/goldens/failures/
+
+# Personal data & replay exports (never commit real user data)
+exports/
+personal_data/
+*.sique.json
+*.sique.enc

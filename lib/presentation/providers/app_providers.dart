@@ -686,7 +686,7 @@ List<_WildcardOverlapWindow> _loadWildcardOverlapWindows(AppDatabase db) {
   final sensitivity =
       db.getSetting('expenditure_sensitivity', 'Standard').toLowerCase();
   final enableStepPrior =
-      db.getSetting('exp_step_prior_enabled', 'false').toLowerCase() == 'true';
+      db.getSetting('exp_step_prior_enabled', 'true').toLowerCase() == 'true';
   final qE = switch (sensitivity) {
     'conservative' => 22.0,
     'dynamic' => 55.0,
