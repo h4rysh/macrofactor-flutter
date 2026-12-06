@@ -28,11 +28,9 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
     HealthDataType.WORKOUT,
     HealthDataType.WEIGHT,
     HealthDataType.STEPS,
-    HealthDataType.SLEEP_SESSION,
   ];
 
   static const List<HealthDataAccess> _readPermissions = [
-    HealthDataAccess.READ,
     HealthDataAccess.READ,
     HealthDataAccess.READ,
     HealthDataAccess.READ,
@@ -273,54 +271,108 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
     return 'Workout Session';
   }
 
-  /// Fetches daily steps and total sleep hours from Health Connect.
-  Future<({int steps, double sleepHours})> fetchDailyStepsAndSleepHours(
-    DateTime date,
-  ) async {
-    if (!_isAndroid) return (steps: 0, sleepHours: 0.0);
+  @override
+  Future<Map<String, ({int steps, String stepSource})>> fetchDailyStepsRange({
+    required DateTime startTime,
+    required DateTime endTime,
+  }) async {
+    if (!_isAndroid || endTime.isBefore(startTime)) return const {};
+
     try {
       await _ensureConfigured();
-      final start = DateTime(date.year, date.month, date.day);
-      final end = start.add(const Duration(days: 1));
-      final steps = await _health.getTotalStepsInInterval(start, end) ?? 0;
-      final windowStart = start.subtract(const Duration(hours: 6));
-      final sleepPoints = await _health.getHealthDataFromTypes(
-        startTime: windowStart,
-        endTime: end,
-        types: const [HealthDataType.SLEEP_SESSION],
+      final points = await _health.getHealthDataFromTypes(
+        types: const [HealthDataType.STEPS],
+        startTime: startTime,
+        endTime: endTime,
       );
-      // Merge overlapping sleep intervals (e.g. phone + watch) before summing
-      final intervals = <(DateTime, DateTime)>[];
-      for (final p in sleepPoints) {
-        final s = p.dateFrom.isBefore(windowStart) ? windowStart : p.dateFrom;
-        final e = p.dateTo.isAfter(end) ? end : p.dateTo;
-        if (e.isAfter(s)) {
-          intervals.add((s, e));
+
+      final perDaySourceSteps = <String, Map<String, int>>{};
+      final dates = <String, DateTime>{};
+
+      for (final point in points) {
+        if (point.type != HealthDataType.STEPS) continue;
+        final value = point.value;
+        if (value is! NumericHealthValue) continue;
+        final count = value.numericValue.round();
+        if (count <= 0) continue;
+
+        final localFrom = point.dateFrom.toLocal();
+        final dateKey = _formatDateKey(localFrom);
+        dates.putIfAbsent(
+          dateKey,
+          () => DateTime(localFrom.year, localFrom.month, localFrom.day),
+        );
+
+        final source = point.sourceName.trim().isNotEmpty
+            ? point.sourceName.trim()
+            : (point.sourceId.trim().isNotEmpty
+                ? point.sourceId.trim()
+                : 'health_connect');
+
+        final sourceMap = perDaySourceSteps.putIfAbsent(dateKey, () => {});
+        sourceMap[source] = (sourceMap[source] ?? 0) + count;
+      }
+
+      if (dates.isEmpty) return const {};
+
+      final result = <String, ({int steps, String stepSource})>{};
+      var canUseTotalApi = true;
+
+      for (final entry in dates.entries) {
+        final dateKey = entry.key;
+        final dayStart = entry.value;
+        final dayEnd = dayStart.add(const Duration(days: 1));
+        final sourceMap = perDaySourceSteps[dateKey]!;
+
+        var dominantSource = 'health_connect';
+        var maxSourceSteps = 0;
+        for (final sEntry in sourceMap.entries) {
+          if (sEntry.value > maxSourceSteps) {
+            maxSourceSteps = sEntry.value;
+            dominantSource = sEntry.key;
+          }
+        }
+
+        int? aggregatedSteps;
+        if (canUseTotalApi) {
+          try {
+            aggregatedSteps =
+                await _health.getTotalStepsInInterval(dayStart, dayEnd);
+          } on MissingPluginException {
+            canUseTotalApi = false;
+          } on PlatformException {
+            canUseTotalApi = false;
+          }
+        }
+
+        final finalSteps = (aggregatedSteps != null && aggregatedSteps > 0)
+            ? aggregatedSteps
+            : maxSourceSteps;
+
+        if (finalSteps > 0) {
+          result[dateKey] = (steps: finalSteps, stepSource: dominantSource);
         }
       }
-      intervals.sort((a, b) => a.$1.compareTo(b.$1));
-      var sleepMins = 0;
-      DateTime? curStart;
-      DateTime? curEnd;
-      for (final (s, e) in intervals) {
-        if (curStart == null || curEnd == null) {
-          curStart = s;
-          curEnd = e;
-        } else if (!s.isAfter(curEnd)) {
-          if (e.isAfter(curEnd)) curEnd = e;
-        } else {
-          sleepMins += curEnd.difference(curStart).inMinutes;
-          curStart = s;
-          curEnd = e;
-        }
-      }
-      if (curStart != null && curEnd != null) {
-        sleepMins += curEnd.difference(curStart).inMinutes;
-      }
-      return (steps: steps, sleepHours: (sleepMins.clamp(0, 960)) / 60.0);
-    } catch (_) {
-      return (steps: 0, sleepHours: 0.0);
+
+      return result;
+    } on MissingPluginException {
+      return const {};
+    } on PlatformException catch (e) {
+      debugPrint(
+        'HealthConnect: PlatformException in fetchDailyStepsRange: $e',
+      );
+      return const {};
+    } on Exception catch (e) {
+      debugPrint('HealthConnect: Exception in fetchDailyStepsRange: $e');
+      return const {};
     }
+  }
+
+  String _formatDateKey(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
   }
 
   /// Two-way Health Connect write-back: writes logged meal macros to Health Connect NUTRITION.

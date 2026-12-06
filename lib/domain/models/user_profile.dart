@@ -109,7 +109,52 @@ class UserProfile {
     this.defaultFastingProtocol = 'none',
     this.periWorkoutTimingEnabled = false,
     this.neckCircumferenceCm,
+    this.allergies = const {},
   });
+
+  static const List<String> canonicalAllergens = [
+    'nuts',
+    'shellfish',
+    'gluten',
+    'soy',
+    'dairy',
+  ];
+
+  /// Parses serialized allergy tags from either a JSON list or a delimited string.
+  static Set<String> parseAllergies(Object? raw) {
+    if (raw == null) return const {};
+    if (raw is Iterable) {
+      final parsed = raw
+          .whereType<String>()
+          .map((e) => e.trim().toLowerCase())
+          .where((e) => e.isNotEmpty)
+          .toSet();
+      return parsed.isEmpty ? const {} : Set.unmodifiable(parsed);
+    }
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return const {};
+      final parsed = trimmed
+          .split(RegExp(r'[,|]'))
+          .map((e) => e.trim().toLowerCase())
+          .where((e) => e.isNotEmpty)
+          .toSet();
+      return parsed.isEmpty ? const {} : Set.unmodifiable(parsed);
+    }
+    return const {};
+  }
+
+  /// Serializes user allergies deterministically for SQLite `user_profile.allergies`.
+  static String serializeAllergiesForDb(Set<String> allergies) {
+    if (allergies.isEmpty) return '';
+    final sorted = allergies
+        .map((a) => a.trim().toLowerCase())
+        .where((a) => a.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+    return sorted.join(',');
+  }
 
   final String id;
   final String name;
@@ -145,6 +190,7 @@ class UserProfile {
   final String defaultFastingProtocol;
   final bool periWorkoutTimingEnabled;
   final double? neckCircumferenceCm;
+  final Set<String> allergies;
 
   /// Calculates dynamic daily calorie and macro targets given current Bayesian expenditure.
   MacroTarget calculateTargetMacros(double currentExpenditureKcal) {
@@ -285,6 +331,7 @@ class UserProfile {
     String? defaultFastingProtocol,
     bool? periWorkoutTimingEnabled,
     double? neckCircumferenceCm,
+    Set<String>? allergies,
     bool clearCustom = false,
   }) {
     return UserProfile(
@@ -330,6 +377,7 @@ class UserProfile {
       periWorkoutTimingEnabled:
           periWorkoutTimingEnabled ?? this.periWorkoutTimingEnabled,
       neckCircumferenceCm: neckCircumferenceCm ?? this.neckCircumferenceCm,
+      allergies: allergies ?? this.allergies,
     );
   }
 
@@ -368,7 +416,18 @@ class UserProfile {
         'defaultFastingProtocol': defaultFastingProtocol,
         'periWorkoutTimingEnabled': periWorkoutTimingEnabled,
         'neckCircumferenceCm': neckCircumferenceCm,
+        'allergies': (allergies
+            .map((a) => a.trim().toLowerCase())
+            .where((a) => a.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort()),
       };
+
+  Map<String, dynamic> toJson() => toMap();
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) =>
+      UserProfile.fromMap(json);
 
   factory UserProfile.fromMap(Map<String, dynamic> map) => UserProfile(
         id: map['id'] as String? ?? 'active_user',
@@ -419,5 +478,86 @@ class UserProfile {
         periWorkoutTimingEnabled:
             map['periWorkoutTimingEnabled'] as bool? ?? false,
         neckCircumferenceCm: (map['neckCircumferenceCm'] as num?)?.toDouble(),
+        allergies: parseAllergies(map['allergies']),
       );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UserProfile &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          currentWeightKg == other.currentWeightKg &&
+          targetWeightKg == other.targetWeightKg &&
+          heightCm == other.heightCm &&
+          age == other.age &&
+          dateOfBirth == other.dateOfBirth &&
+          isMale == other.isMale &&
+          goalType == other.goalType &&
+          programMode == other.programMode &&
+          weeklyRateOfChangePct == other.weeklyRateOfChangePct &&
+          proteinPreference == other.proteinPreference &&
+          calorieFloor == other.calorieFloor &&
+          baselineExpenditureKcal == other.baselineExpenditureKcal &&
+          customCalories == other.customCalories &&
+          customProteinGrams == other.customProteinGrams &&
+          customCarbsGrams == other.customCarbsGrams &&
+          customFatGrams == other.customFatGrams &&
+          dietType == other.dietType &&
+          calorieFloorType == other.calorieFloorType &&
+          liftingExperience == other.liftingExperience &&
+          cardioExperience == other.cardioExperience &&
+          bodyFatRange == other.bodyFatRange &&
+          weightHistoryMax == other.weightHistoryMax &&
+          distributionMode == other.distributionMode &&
+          recentWeightTrend == other.recentWeightTrend &&
+          exerciseFrequency == other.exerciseFrequency &&
+          dailyActivity == other.dailyActivity &&
+          reverseDietPacing == other.reverseDietPacing &&
+          isInDietBreak == other.isInDietBreak &&
+          dailyWaterTargetMl == other.dailyWaterTargetMl &&
+          defaultFastingProtocol == other.defaultFastingProtocol &&
+          periWorkoutTimingEnabled == other.periWorkoutTimingEnabled &&
+          neckCircumferenceCm == other.neckCircumferenceCm &&
+          setEquals(allergies, other.allergies);
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        name,
+        currentWeightKg,
+        targetWeightKg,
+        heightCm,
+        age,
+        dateOfBirth,
+        isMale,
+        goalType,
+        programMode,
+        weeklyRateOfChangePct,
+        proteinPreference,
+        calorieFloor,
+        baselineExpenditureKcal,
+        customCalories,
+        customProteinGrams,
+        customCarbsGrams,
+        customFatGrams,
+        dietType,
+        calorieFloorType,
+        liftingExperience,
+        cardioExperience,
+        bodyFatRange,
+        weightHistoryMax,
+        distributionMode,
+        recentWeightTrend,
+        exerciseFrequency,
+        dailyActivity,
+        reverseDietPacing,
+        isInDietBreak,
+        dailyWaterTargetMl,
+        defaultFastingProtocol,
+        periWorkoutTimingEnabled,
+        neckCircumferenceCm,
+        Object.hashAllUnordered(allergies),
+      ]);
 }

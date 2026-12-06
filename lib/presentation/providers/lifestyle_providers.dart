@@ -407,7 +407,6 @@ final weeklyChallengesProvider =
   final notifier = WeeklyChallengesNotifier(ref);
   ref.listen<int>(foodLogsRevisionProvider, (_, __) => notifier.syncFromLogs());
   ref.listen(weightLogsProvider, (_, __) => notifier.syncFromLogs());
-  ref.listen<int>(dailyWaterProvider, (_, __) => notifier.syncFromLogs());
   ref.listen(workoutSessionsProvider, (_, __) => notifier.syncFromLogs());
   ref.listen(bodyMeasurementsProvider, (_, __) => notifier.syncFromLogs());
   return notifier;

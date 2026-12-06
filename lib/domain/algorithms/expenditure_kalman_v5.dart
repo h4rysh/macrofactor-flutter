@@ -12,7 +12,6 @@ class DailyExpenditureInputV5 extends DailyExpenditureInput {
     super.isDayComplete = true,
     this.workoutLoadKcal = 0.0,
     this.hasWorkoutOnDay = false,
-    this.waterMl,
     this.sodiumMg,
     this.hadExtendedFast = false,
   });
@@ -22,9 +21,6 @@ class DailyExpenditureInputV5 extends DailyExpenditureInput {
 
   /// Whether at least one workout session occurred on this day.
   final bool hasWorkoutOnDay;
-
-  /// Total logged hydration in ml (null if not logged on this day).
-  final int? waterMl;
 
   /// Coverage-validated sodium intake in mg (null if <60% coverage or unlogged).
   final double? sodiumMg;
@@ -73,7 +69,7 @@ class GoalEtaProjection {
 /// 1. Constrained Training-Volume Prior Drift from WorkoutDao (7d vs 21d delta,
 ///    beta_comp = 0.60, +/-120 kcal clamp, detraining vs unlogged guard).
 /// 2. Heteroscedastic observation noise R_t in [0.36, 1.25] kg^2 driven by
-///    hydration swings (>=5/7d gate), lag-1 sodium spikes, and >=18h fasts.
+///    lag-1 sodium spikes and >=18h fasts.
 /// 3. Katch-McArdle + Mifflin-St Jeor BMR blending when bodyFatPct is available.
 class ExpenditureKalmanV5 {
   ExpenditureKalmanV5({
@@ -127,7 +123,6 @@ class ExpenditureKalmanV5 {
   final List<bool> _trailingAdherence7 = [];
   final List<double> _workoutLoadHistory21 = [];
   final List<bool> _workoutActiveHistory14 = [];
-  final List<int> _waterHistory7 = [];
   final List<double> _sodiumHistory14 = [];
   double? _prevSodiumMg;
   bool _isPaused = false;
@@ -287,19 +282,6 @@ class ExpenditureKalmanV5 {
   }
 
   double _computeHeteroscedasticR(DailyExpenditureInputV5 input) {
-    var mWater = 1.0;
-    if (input.waterMl != null && input.waterMl! > 0) {
-      _waterHistory7.add(input.waterMl!);
-      if (_waterHistory7.length > 7) _waterHistory7.removeAt(0);
-      if (_waterHistory7.length >= 5) {
-        final avgWater =
-            _waterHistory7.reduce((a, b) => a + b) / _waterHistory7.length;
-        if ((input.waterMl! - avgWater).abs() > 750.0) {
-          mWater = 1.45;
-        }
-      }
-    }
-
     var mSodium = 1.0;
     final curNa = input.sodiumMg;
     final effNa = math.max(curNa ?? 0.0, 0.7 * (_prevSodiumMg ?? 0.0));
@@ -323,7 +305,7 @@ class ExpenditureKalmanV5 {
     _prevSodiumMg = curNa;
 
     final mFast = input.hadExtendedFast ? 1.50 : 1.0;
-    return (rBase * mWater * mSodium * mFast).clamp(rBase, rMax);
+    return (rBase * mSodium * mFast).clamp(rBase, rMax);
   }
 
   void _performMeasurementUpdate(double scaleWeightKg, double effectiveR) {

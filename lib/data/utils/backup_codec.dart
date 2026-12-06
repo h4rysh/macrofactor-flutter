@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:sique/data/local/app_database_expenditure.dart';
+import 'package:sique/data/local/dao/biometrics_dao.dart';
 import 'package:sique/data/local/dao/diary_tools_dao.dart';
 import 'package:sique/domain/models/body_measurement_entry.dart';
 import 'package:sique/domain/models/food_models.dart';
@@ -12,12 +13,12 @@ import 'package:sique/domain/models/weekly_challenge_model.dart';
 import 'package:sique/domain/models/workout_session.dart';
 
 /// Archive encoder and decoder for Sique full database backups (.sique.json / .sique.enc).
-/// Supports schema versions 1 through 6.
+/// Supports schema versions 1 through 8.
 class BackupCodec {
-  static const int currentSchemaVersion = 7;
+  static const int currentSchemaVersion = 8;
   static const String appSignature = 'Sique';
 
-  /// Serializes complete backup snapshot (including Wave 4/5/6 lifestyle & recipes tables) to JSON.
+  /// Serializes complete backup snapshot (including Wave 4/5/6/8 lifestyle, biometrics, & recipes tables) to JSON.
   static String encodeBackup({
     required UserProfile profile,
     required List<FoodLogEntry> foodLogs,
@@ -35,6 +36,8 @@ class BackupCodec {
     List<RepeatItemRecord> repeatItems = const [],
     Map<String, String> dayNotes = const {},
     Map<int, double> microGoals = const {},
+    List<DailyBiometricsEntry> dailyBiometrics = const [],
+    List<FoodItem> customFoods = const [],
   }) {
     final backup = {
       'app': appSignature,
@@ -57,6 +60,8 @@ class BackupCodec {
       'repeatItems': repeatItems.map(repeatItemToMap).toList(),
       'dayNotes': dayNotes,
       'microGoals': microGoals.map((k, v) => MapEntry(k.toString(), v)),
+      'dailyBiometrics': dailyBiometrics.map((b) => b.toMap()).toList(),
+      'customFoods': customFoods.map(foodToMap).toList(),
     };
 
     return const JsonEncoder.withIndent('  ').convert(backup);
@@ -244,6 +249,24 @@ class BackupCodec {
       });
     }
 
+    final dailyBiometrics = <DailyBiometricsEntry>[];
+    if (decoded['dailyBiometrics'] is List) {
+      for (final item in decoded['dailyBiometrics'] as List) {
+        if (item is Map<String, dynamic> && item['date'] is String) {
+          dailyBiometrics.add(DailyBiometricsEntry.fromMap(item));
+        }
+      }
+    }
+
+    final customFoods = <FoodItem>[];
+    if (decoded['customFoods'] is List) {
+      for (final item in decoded['customFoods'] as List) {
+        if (item is Map<String, dynamic>) {
+          customFoods.add(foodFromMap(item));
+        }
+      }
+    }
+
     return DecodedBackup(
       schemaVersion: schemaVersion,
       exportedAt: decoded['exportedAt'] as String?,
@@ -263,98 +286,17 @@ class BackupCodec {
       repeatItems: repeatItems,
       dayNotes: dayNotes,
       microGoals: microGoals,
+      dailyBiometrics: dailyBiometrics,
+      customFoods: customFoods,
     );
   }
 
   // --- Profile Mapping ---
 
-  static Map<String, dynamic> profileToMap(UserProfile p) => {
-        'id': p.id,
-        'name': p.name,
-        'currentWeightKg': p.currentWeightKg,
-        'targetWeightKg': p.targetWeightKg,
-        'heightCm': p.heightCm,
-        'age': p.age,
-        'dateOfBirth': p.dateOfBirth,
-        'isMale': p.isMale,
-        'goalType': p.goalType.name,
-        'programMode': p.programMode.name,
-        'weeklyRateOfChangePct': p.weeklyRateOfChangePct,
-        'proteinPreference': p.proteinPreference.name,
-        'calorieFloor': p.calorieFloor,
-        'baselineExpenditureKcal': p.baselineExpenditureKcal,
-        'customCalories': p.customCalories,
-        'customProteinGrams': p.customProteinGrams,
-        'customCarbsGrams': p.customCarbsGrams,
-        'customFatGrams': p.customFatGrams,
-        'dietType': p.dietType,
-        'calorieFloorType': p.calorieFloorType,
-        'liftingExperience': p.liftingExperience,
-        'cardioExperience': p.cardioExperience,
-        'bodyFatRange': p.bodyFatRange,
-        'weightHistoryMax': p.weightHistoryMax,
-        'distributionMode': p.distributionMode,
-        'recentWeightTrend': p.recentWeightTrend,
-        'exerciseFrequency': p.exerciseFrequency,
-        'dailyActivity': p.dailyActivity,
-        'reverseDietPacing': p.reverseDietPacing,
-        'isInDietBreak': p.isInDietBreak,
-        'dailyWaterTargetMl': p.dailyWaterTargetMl,
-        'defaultFastingProtocol': p.defaultFastingProtocol,
-        'periWorkoutTimingEnabled': p.periWorkoutTimingEnabled,
-        'neckCircumferenceCm': p.neckCircumferenceCm,
-      };
+  static Map<String, dynamic> profileToMap(UserProfile p) => p.toMap();
 
-  static UserProfile profileFromMap(Map<String, dynamic> map) => UserProfile(
-        id: map['id'] as String? ?? 'active_user',
-        name: map['name'] as String? ?? 'Athlete',
-        currentWeightKg: (map['currentWeightKg'] as num?)?.toDouble() ?? 75.0,
-        targetWeightKg: (map['targetWeightKg'] as num?)?.toDouble() ?? 70.0,
-        heightCm: (map['heightCm'] as num?)?.toDouble() ?? 175.0,
-        age: (map['age'] as num?)?.toInt() ?? 28,
-        dateOfBirth: map['dateOfBirth'] as String?,
-        isMale: map['isMale'] as bool? ?? true,
-        goalType: GoalType.values.firstWhere(
-          (g) => g.name == map['goalType'],
-          orElse: () => GoalType.fatLoss,
-        ),
-        programMode: ProgramMode.values.firstWhere(
-          (p) => p.name == map['programMode'],
-          orElse: () => ProgramMode.coached,
-        ),
-        weeklyRateOfChangePct:
-            (map['weeklyRateOfChangePct'] as num?)?.toDouble() ?? -0.5,
-        proteinPreference: ProteinPreference.values.firstWhere(
-          (p) => p.name == map['proteinPreference'],
-          orElse: () => ProteinPreference.high,
-        ),
-        calorieFloor: (map['calorieFloor'] as num?)?.toDouble() ?? 1500.0,
-        baselineExpenditureKcal:
-            (map['baselineExpenditureKcal'] as num?)?.toDouble() ?? 2400.0,
-        customCalories: (map['customCalories'] as num?)?.toDouble(),
-        customProteinGrams: (map['customProteinGrams'] as num?)?.toDouble(),
-        customCarbsGrams: (map['customCarbsGrams'] as num?)?.toDouble(),
-        customFatGrams: (map['customFatGrams'] as num?)?.toDouble(),
-        dietType: map['dietType'] as String? ?? 'standard',
-        calorieFloorType: map['calorieFloorType'] as String? ?? 'standard',
-        liftingExperience: map['liftingExperience'] as String? ?? 'beginner',
-        cardioExperience: map['cardioExperience'] as String? ?? 'beginner',
-        bodyFatRange: map['bodyFatRange'] as String?,
-        weightHistoryMax: (map['weightHistoryMax'] as num?)?.toDouble(),
-        distributionMode: map['distributionMode'] as String? ?? 'even',
-        recentWeightTrend: map['recentWeightTrend'] as String? ?? 'stable',
-        exerciseFrequency: map['exerciseFrequency'] as String? ?? '1-3',
-        dailyActivity: map['dailyActivity'] as String? ?? 'moderate',
-        reverseDietPacing: map['reverseDietPacing'] as String? ?? 'none',
-        isInDietBreak: map['isInDietBreak'] as bool? ?? false,
-        dailyWaterTargetMl:
-            (map['dailyWaterTargetMl'] as num?)?.toInt() ?? 2500,
-        defaultFastingProtocol:
-            map['defaultFastingProtocol'] as String? ?? 'none',
-        periWorkoutTimingEnabled:
-            map['periWorkoutTimingEnabled'] as bool? ?? false,
-        neckCircumferenceCm: (map['neckCircumferenceCm'] as num?)?.toDouble(),
-      );
+  static UserProfile profileFromMap(Map<String, dynamic> map) =>
+      UserProfile.fromMap(map);
 
   // --- Weight Mapping ---
 
@@ -475,6 +417,55 @@ class BackupCodec {
             ? DateTime.parse(m['completed_at'] as String)
             : null,
         createdAt: DateTime.parse(m['created_at'] as String),
+        templateId: m['template_id'] as String?,
+        ruleKind: m['rule_kind'] as String? ?? 'habit',
+        rulePayload: m['rule_payload'] as String?,
+        hintFoodIds: WeeklyChallengeModel.parseHintFoodIds(m['hint_food_ids']),
+        isWildcard: m['is_wildcard'] is bool
+            ? m['is_wildcard'] as bool
+            : ((m['is_wildcard'] as num?)?.toInt() == 1),
+      );
+
+  static Map<String, dynamic> foodToMap(FoodItem f) => {
+        'id': f.id,
+        'uuid': f.uuid,
+        'name': f.name,
+        'category': f.category,
+        'region': f.region,
+        'caloriesPer100g': f.caloriesPer100g,
+        'proteinPer100g': f.proteinPer100g,
+        'carbsPer100g': f.carbsPer100g,
+        'fatPer100g': f.fatPer100g,
+        'fiberPer100g': f.fiberPer100g,
+        'iconSvg': f.iconSvg,
+        'source': f.source,
+        'aliases': f.aliases,
+        'isVerified': f.isVerified,
+        'diet_tags': f.dietTags,
+        'allergen_tags': f.allergenTags,
+        'tags_verified': f.tagsVerified,
+        'is_single_ingredient': f.isSingleIngredient,
+      };
+
+  static FoodItem foodFromMap(Map<String, dynamic> m) => FoodItem(
+        id: (m['id'] as num).toInt(),
+        uuid: m['uuid'] as String? ?? 'custom_${m['id']}',
+        name: m['name'] as String? ?? 'Custom Food',
+        category: m['category'] as String? ?? 'Custom',
+        region: m['region'] as String? ?? 'Custom',
+        caloriesPer100g: (m['caloriesPer100g'] as num?)?.toDouble() ?? 0.0,
+        proteinPer100g: (m['proteinPer100g'] as num?)?.toDouble() ?? 0.0,
+        carbsPer100g: (m['carbsPer100g'] as num?)?.toDouble() ?? 0.0,
+        fatPer100g: (m['fatPer100g'] as num?)?.toDouble() ?? 0.0,
+        fiberPer100g: (m['fiberPer100g'] as num?)?.toDouble() ?? 0.0,
+        iconSvg: m['iconSvg'] as String? ?? 'i10.svg',
+        source: m['source'] as String? ?? 'Custom',
+        aliases: m['aliases'] as String? ?? '',
+        isVerified: m['isVerified'] as bool? ?? false,
+        dietTags: m['diet_tags'] as String?,
+        allergenTags: m['allergen_tags'] as String?,
+        tagsVerified: (m['tags_verified'] as num?)?.toInt() ?? 0,
+        isSingleIngredient: (m['is_single_ingredient'] as num?)?.toInt() ?? 0,
       );
 
   static WaterLog waterLogFromMap(Map<String, dynamic> m) => WaterLog(
@@ -637,6 +628,8 @@ class DecodedBackup {
     this.repeatItems = const [],
     this.dayNotes = const {},
     this.microGoals = const {},
+    this.dailyBiometrics = const [],
+    this.customFoods = const [],
   });
 
   final int schemaVersion;
@@ -657,4 +650,6 @@ class DecodedBackup {
   final List<RepeatItemRecord> repeatItems;
   final Map<String, String> dayNotes;
   final Map<int, double> microGoals;
+  final List<DailyBiometricsEntry> dailyBiometrics;
+  final List<FoodItem> customFoods;
 }

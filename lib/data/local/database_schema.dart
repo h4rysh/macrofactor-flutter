@@ -89,7 +89,8 @@ class DatabaseSchema {
       daily_water_target_ml INTEGER NOT NULL DEFAULT 2500,
       default_fasting_protocol TEXT NOT NULL DEFAULT 'none',
       peri_workout_timing_enabled INTEGER NOT NULL DEFAULT 0,
-      neck_circumference_cm REAL
+      neck_circumference_cm REAL,
+      allergies TEXT NOT NULL DEFAULT ''
     );
   ''';
 
@@ -165,7 +166,12 @@ class DatabaseSchema {
       raw_calorie_delta REAL,
       damped_calorie_delta REAL,
       was_clamped INTEGER NOT NULL DEFAULT 0,
-      silent_recomp_detected INTEGER NOT NULL DEFAULT 0
+      silent_recomp_detected INTEGER NOT NULL DEFAULT 0,
+      signal_summary_json TEXT,
+      applied_modifications_json TEXT,
+      previous_program_json TEXT,
+      previous_profile_json TEXT,
+      previous_challenges_json TEXT
     );
   ''';
 
@@ -225,7 +231,12 @@ class DatabaseSchema {
       week_start_date TEXT NOT NULL,
       week_end_date TEXT NOT NULL,
       completed_at TEXT,
-      created_at TEXT NOT NULL
+      created_at TEXT NOT NULL,
+      template_id TEXT,
+      rule_kind TEXT NOT NULL DEFAULT 'habit',
+      rule_payload TEXT,
+      hint_food_ids TEXT,
+      is_wildcard INTEGER NOT NULL DEFAULT 0
     );
   ''';
 
@@ -413,6 +424,19 @@ class DatabaseSchema {
     );
   ''';
 
+  // --- Migration v8: Daily Biometrics (Steps & Source; active_kcal computed on read) ---
+
+  static const String createDailyBiometricsTable = '''
+    CREATE TABLE IF NOT EXISTS daily_biometrics (
+      date TEXT NOT NULL,
+      user_id TEXT NOT NULL DEFAULT 'default_user',
+      steps INTEGER,
+      step_source TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (user_id, date)
+    );
+  ''';
+
   static const List<String> allCreateStatements = [
     createFoodLogsTable,
     createFoodLogsIndex,
@@ -453,5 +477,6 @@ class DatabaseSchema {
     createRepeatItemsIndex,
     createDayNotesTable,
     createMicroGoalsTable,
+    createDailyBiometricsTable,
   ];
 }

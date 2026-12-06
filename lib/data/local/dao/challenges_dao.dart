@@ -49,12 +49,18 @@ class ChallengesDao {
       INSERT INTO weekly_challenges (
         id, user_id, type, title, description, target_metric, target_value,
         current_value, unit, status, week_start_date, week_end_date,
-        completed_at, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        completed_at, created_at, template_id, rule_kind, rule_payload,
+        hint_food_ids, is_wildcard
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         current_value = excluded.current_value,
         status = excluded.status,
-        completed_at = excluded.completed_at
+        completed_at = excluded.completed_at,
+        template_id = excluded.template_id,
+        rule_kind = excluded.rule_kind,
+        rule_payload = excluded.rule_payload,
+        hint_food_ids = excluded.hint_food_ids,
+        is_wildcard = excluded.is_wildcard
       WHERE weekly_challenges.user_id = excluded.user_id;
     ''');
 
@@ -74,6 +80,11 @@ class ChallengesDao {
         challenge.weekEndDate.toIso8601String().substring(0, 10),
         challenge.completedAt?.toIso8601String(),
         challenge.createdAt.toIso8601String(),
+        challenge.templateId,
+        challenge.ruleKind ?? 'habit',
+        challenge.rulePayload,
+        WeeklyChallengeModel.serializeHintFoodIdsForDb(challenge.hintFoodIds),
+        challenge.isWildcard ? 1 : 0,
       ]);
     } finally {
       stmt.dispose();

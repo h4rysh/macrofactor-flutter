@@ -172,7 +172,7 @@ class _HealthSyncSettingsScreenState
           ),
           const SizedBox(height: 6),
           Text(
-            'Syncs the past $_selectedDays days of workouts and scale weights privately on your device. Works 100% offline.',
+            'Syncs the past $_selectedDays days of workouts, scale weights, and daily steps privately on your device. Works 100% offline.',
             style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 12),
@@ -364,8 +364,8 @@ class _HealthSyncSettingsScreenState
           row(Icons.monitor_weight_rounded, 'Scale Body Weight',
               'Smart scale daily logs feed trend weight'),
           const Divider(height: 16, color: AppTheme.cardBorder),
-          row(Icons.directions_walk_rounded, 'Steps & Sleep Duration',
-              'Reads daily steps and sleep recovery signals'),
+          row(Icons.directions_walk_rounded, 'Daily Steps',
+              'Reads daily step counts and step sources'),
           const Divider(height: 16, color: AppTheme.cardBorder),
           Row(
             children: [

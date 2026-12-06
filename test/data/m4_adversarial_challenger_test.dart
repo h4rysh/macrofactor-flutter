@@ -211,9 +211,13 @@ void main() {
     // =========================================================================
     group('Downgrade Protection Under Higher user_version', () {
       test(
-          'Protects higher user_versions (7, 10, 999999) without touching schema or version',
+          'Protects higher user_versions (9, 10, 999999) without touching schema or version',
           () {
-        final versionsToTest = [7, 10, 999999];
+        final versionsToTest = [
+          DatabaseMigrations.currentVersion + 1,
+          10,
+          999999,
+        ];
 
         for (final higherVer in versionsToTest) {
           final rawDb = sqlite3.openInMemory();

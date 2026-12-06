@@ -14,9 +14,10 @@
 - Health records, dietary logs, and physiological metrics are never transmitted to the authentication provider.
 
 ## 3. Google Health Connect Integration
-- When granted permission by the user, Sique interacts with Android Health Connect to read exercise session records and smart scale body weight readings.
+- When granted permission by the user, Sique interacts with Android Health Connect strictly on-device to read **exercise/workout sessions**, **smart scale body weight readings**, and **daily steps**.
+- Sique does **not** request permission for or read **sleep** data from Health Connect.
 - Reading data from Health Connect is done purely locally on the user's device.
-- Sique does not write to or alter external health platforms unless explicitly configured, and never transmits synced data off the device.
+- Sique does not write to external health platforms unless you explicitly enable optional nutrition summary write-back (`WRITE_NUTRITION`), and never transmits synced data off the device.
 
 ## 4. Data Export & Deletion
 - **Data Export**: Users can export their entire local database to standard JSON and CSV files at any time via the Settings & Data Management screen.

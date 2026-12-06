@@ -266,7 +266,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       final now = DateTime.now();
       final startTime = now.subtract(Duration(days: trailingDays));
 
-      // Fetch workouts & weights concurrently
+      // Fetch workouts, weights & daily steps concurrently
       final workoutsFuture = _adapter.fetchWorkouts(
         startTime: startTime,
         endTime: now,
@@ -275,11 +275,18 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
         startTime: startTime,
         endTime: now,
       );
+      final stepsFuture = _adapter.fetchDailyStepsRange(
+        startTime: startTime,
+        endTime: now,
+      );
 
-      final results = await Future.wait([workoutsFuture, weightsFuture]);
+      final results =
+          await Future.wait([workoutsFuture, weightsFuture, stepsFuture]);
       if (!mounted) return false;
       final workouts = results[0] as List<WorkoutSession>;
       final weights = results[1] as List<ScaleWeightEntry>;
+      final stepsByDate =
+          results[2] as Map<String, ({int steps, String stepSource})>;
 
       // 1. Persist workouts to SQLite & refresh workoutSessionsProvider
       if (workouts.isNotEmpty) {
@@ -320,15 +327,27 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
         _ref?.invalidate(userProfileProvider);
       }
 
-      // 2b. Optional Two-Way Health Connect: Steps/Sleep read & Nutrition write-back
+      // 2b. Persist daily steps + source into BiometricsDao (daily_biometrics)
+      if (stepsByDate.isNotEmpty) {
+        final entries = stepsByDate.entries
+            .map(
+              (e) => (
+                date: e.key,
+                steps: e.value.steps,
+                stepSource: e.value.stepSource,
+              ),
+            )
+            .toList();
+        _db.biometricsDao.upsertDailyStepsBatch(entries);
+        final todayStr = DateFormat('yyyy-MM-dd').format(now);
+        final todaySteps = stepsByDate[todayStr]?.steps;
+        if (todaySteps != null) {
+          _db.setSetting('hc_last_steps', todaySteps.toString());
+        }
+      }
+
+      // 2c. Optional Two-Way Health Connect: Nutrition write-back
       if (_adapter is HealthConnectSyncAdapter) {
-        final stepsAndSleep = await _adapter.fetchDailyStepsAndSleepHours(now);
-        if (!mounted) return false;
-        _db.setSetting('hc_last_steps', stepsAndSleep.steps.toString());
-        _db.setSetting(
-          'hc_last_sleep_h',
-          stepsAndSleep.sleepHours.toStringAsFixed(1),
-        );
         if (_db.getSetting('hc_write_nutrition', 'false') == 'true') {
           final todayStr = DateFormat('yyyy-MM-dd').format(now);
           final todayLogs = _db.getFoodLogsForDate(todayStr);

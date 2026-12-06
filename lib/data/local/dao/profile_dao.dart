@@ -34,8 +34,9 @@ class ProfileDao {
         body_fat_range, weight_history_max, distribution_mode,
         recent_weight_trend, exercise_frequency, daily_activity,
         reverse_diet_pacing, is_in_diet_break, daily_water_target_ml,
-        default_fasting_protocol, peri_workout_timing_enabled, neck_circumference_cm
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        default_fasting_protocol, peri_workout_timing_enabled, neck_circumference_cm,
+        allergies
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         name = excluded.name,
         current_weight = excluded.current_weight,
@@ -69,7 +70,8 @@ class ProfileDao {
         daily_water_target_ml = excluded.daily_water_target_ml,
         default_fasting_protocol = excluded.default_fasting_protocol,
         peri_workout_timing_enabled = excluded.peri_workout_timing_enabled,
-        neck_circumference_cm = excluded.neck_circumference_cm
+        neck_circumference_cm = excluded.neck_circumference_cm,
+        allergies = excluded.allergies
       WHERE user_profile.user_id = excluded.user_id;
     ''');
 
@@ -110,6 +112,7 @@ class ProfileDao {
         profile.defaultFastingProtocol,
         profile.periWorkoutTimingEnabled ? 1 : 0,
         profile.neckCircumferenceCm,
+        UserProfile.serializeAllergiesForDb(profile.allergies),
       ]);
     } finally {
       stmt.dispose();
@@ -167,6 +170,7 @@ class ProfileDao {
         periWorkoutTimingEnabled:
             (row['peri_workout_timing_enabled'] as int? ?? 0) == 1,
         neckCircumferenceCm: (row['neck_circumference_cm'] as num?)?.toDouble(),
+        allergies: UserProfile.parseAllergies(row['allergies']),
       );
     } finally {
       stmt.dispose();
@@ -329,6 +333,7 @@ class ProfileDao {
       _executeScopedDelete('repeat_items', targetUserId);
       _executeScopedDelete('day_notes', targetUserId);
       _executeScopedDelete('micro_goals', targetUserId);
+      _executeScopedDelete('daily_biometrics', targetUserId);
 
       final escapedUid = targetUserId
           .replaceAll(r'\', r'\\')
@@ -388,6 +393,7 @@ class ProfileDao {
       _db.execute('DELETE FROM repeat_items;');
       _db.execute('DELETE FROM day_notes;');
       _db.execute('DELETE FROM micro_goals;');
+      _db.execute('DELETE FROM daily_biometrics;');
       _db.execute(
         "DELETE FROM app_settings WHERE key NOT LIKE '%seed%' AND key NOT LIKE '%catalog%';",
       );

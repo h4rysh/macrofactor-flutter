@@ -50,6 +50,13 @@ class FakeHealthSyncAdapter implements HealthSyncAdapter {
     fetchWeightsCalled = true;
     return [];
   }
+
+  @override
+  Future<Map<String, ({int steps, String stepSource})>> fetchDailyStepsRange({
+    required DateTime startTime,
+    required DateTime endTime,
+  }) async =>
+      const {};
 }
 
 void main() {
@@ -116,6 +123,13 @@ void main() {
       expect(find.text('Supported Channels'), findsOneWidget);
       expect(find.text('Workouts & Exercises'), findsOneWidget);
       expect(find.text('Scale Body Weight'), findsOneWidget);
+      expect(find.text('Daily Steps'), findsOneWidget);
+      expect(
+        find.text('Reads daily step counts and step sources'),
+        findsOneWidget,
+      );
+      expect(find.text('Steps & Sleep Duration'), findsNothing);
+      expect(find.textContaining('sleep recovery'), findsNothing);
 
       // Privacy card
       expect(find.textContaining('100% On-Device Privacy'), findsOneWidget);

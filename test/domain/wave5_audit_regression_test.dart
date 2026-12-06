@@ -308,7 +308,7 @@ void main() {
       );
       final decoded = BackupCodec.decodeAndValidate(encoded);
 
-      expect(decoded.schemaVersion, equals(7));
+      expect(decoded.schemaVersion, equals(BackupCodec.currentSchemaVersion));
       expect(decoded.repeatItems.length, equals(1));
       expect(decoded.repeatItems.first.foodName, equals('Idli'));
       expect(decoded.dayNotes['2026-05-01'], equals('Feeling recovered'));

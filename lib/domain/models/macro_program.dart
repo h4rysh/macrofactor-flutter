@@ -269,6 +269,11 @@ class CoachingCheckIn {
     this.dampedCalorieDelta,
     this.wasClamped = false,
     this.silentRecompDetected = false,
+    this.signalSummaryJson,
+    this.appliedModificationsJson,
+    this.previousProgramJson,
+    this.previousProfileJson,
+    this.previousChallengesJson,
   });
 
   final String id;
@@ -284,6 +289,11 @@ class CoachingCheckIn {
   final double? dampedCalorieDelta;
   final bool wasClamped;
   final bool silentRecompDetected;
+  final String? signalSummaryJson;
+  final String? appliedModificationsJson;
+  final String? previousProgramJson;
+  final String? previousProfileJson;
+  final String? previousChallengesJson;
 
   double get calorieDelta =>
       dampedCalorieDelta ?? (recommendedCalories - previousCalories);
@@ -302,6 +312,11 @@ class CoachingCheckIn {
         'dampedCalorieDelta': dampedCalorieDelta,
         'wasClamped': wasClamped,
         'silentRecompDetected': silentRecompDetected,
+        'signalSummaryJson': signalSummaryJson,
+        'appliedModificationsJson': appliedModificationsJson,
+        'previousProgramJson': previousProgramJson,
+        'previousProfileJson': previousProfileJson,
+        'previousChallengesJson': previousChallengesJson,
       };
 
   factory CoachingCheckIn.fromJson(Map<String, dynamic> json) =>
@@ -319,5 +334,10 @@ class CoachingCheckIn {
         dampedCalorieDelta: (json['dampedCalorieDelta'] as num?)?.toDouble(),
         wasClamped: json['wasClamped'] as bool? ?? false,
         silentRecompDetected: json['silentRecompDetected'] as bool? ?? false,
+        signalSummaryJson: json['signalSummaryJson'] as String?,
+        appliedModificationsJson: json['appliedModificationsJson'] as String?,
+        previousProgramJson: json['previousProgramJson'] as String?,
+        previousProfileJson: json['previousProfileJson'] as String?,
+        previousChallengesJson: json['previousChallengesJson'] as String?,
       );
 }

@@ -75,6 +75,13 @@ class FakeHealthSyncAdapter implements HealthSyncAdapter {
   }) async {
     return [];
   }
+
+  @override
+  Future<Map<String, ({int steps, String stepSource})>> fetchDailyStepsRange({
+    required DateTime startTime,
+    required DateTime endTime,
+  }) async =>
+      const {};
 }
 
 void main() {

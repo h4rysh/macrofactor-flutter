@@ -415,7 +415,6 @@ final expenditureStateProvider = Provider<ExpenditureState>((ref) {
   ref.watch(foodLogsRevisionProvider);
   ref.watch(workoutSessionsProvider);
   ref.watch(bodyMeasurementsProvider);
-  ref.watch(dailyWaterProvider);
   ref.watch(fastingSessionProvider);
   final dayCompletions = ref.watch(dayCompletionsProvider);
 
@@ -547,7 +546,7 @@ final expenditureStateProvider = Provider<ExpenditureState>((ref) {
       ? latestObsDate
       : (latestObsDate.isAfter(todayDate) ? latestObsDate : todayDate);
 
-  // Batch-load multi-modal signals for V5 (Workouts, Water, Sodium, Fasting)
+  // Batch-load multi-modal signals for V5 (Workouts, Sodium, Fasting)
   final workoutLoadByDate = <String, double>{};
   final workoutDaysSet = <String>{};
   for (final w in db.getWorkoutSessionsInRange(earliestDate, targetEndDate)) {
@@ -556,11 +555,6 @@ final expenditureStateProvider = Provider<ExpenditureState>((ref) {
         w.caloriesBurned > 0 ? w.caloriesBurned : w.durationMinutes * 5.0;
     workoutLoadByDate[wStr] = (workoutLoadByDate[wStr] ?? 0.0) + kcal;
     workoutDaysSet.add(wStr);
-  }
-
-  final waterByDate = <String, int>{};
-  for (final w in db.waterDao.getAllWaterLogs()) {
-    waterByDate[w.date] = (waterByDate[w.date] ?? 0) + w.amountMl;
   }
 
   final sodiumByDate = db.barcodeDao.getDailySodiumWithCoverage();
@@ -614,7 +608,6 @@ final expenditureStateProvider = Provider<ExpenditureState>((ref) {
       isDayComplete: isComplete,
       workoutLoadKcal: workoutLoadByDate[dStr] ?? 0.0,
       hasWorkoutOnDay: workoutDaysSet.contains(dStr),
-      waterMl: waterByDate[dStr],
       sodiumMg: validSodium,
       hadExtendedFast: extendedFastDates.contains(dStr),
     );

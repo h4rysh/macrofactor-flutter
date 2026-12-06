@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -202,6 +204,42 @@ void main() {
         () {
       final repo = FirebaseAuthRepository(db: db, isConfigured: false);
       expect(repo.isConfigured, isFalse);
+    });
+  });
+
+  group('Health Connect Privacy & Manifest Alignment (Task 1.4)', () {
+    test('AndroidManifest.xml does not declare READ_SLEEP permission', () {
+      final manifest =
+          File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      expect(
+        manifest,
+        isNot(contains('android.permission.health.READ_SLEEP')),
+      );
+      expect(manifest, contains('android.permission.health.READ_WEIGHT'));
+      expect(manifest, contains('android.permission.health.READ_STEPS'));
+      expect(manifest, contains('android.permission.health.READ_EXERCISE'));
+    });
+
+    test('docs/PRIVACY.md discloses Workouts, Weight, Steps and excludes Sleep',
+        () {
+      final privacyDoc = File('docs/PRIVACY.md').readAsStringSync();
+      final lower = privacyDoc.toLowerCase();
+      expect(lower, contains('exercise'));
+      expect(lower, contains('weight'));
+      expect(lower, contains('steps'));
+      expect(lower,
+          contains('does **not** request permission for or read **sleep**'));
+    });
+
+    test(
+        'LegalCopy.privacyPolicyText discloses Health Connect scopes without sleep',
+        () {
+      final lower = LegalCopy.privacyPolicyText.toLowerCase();
+      expect(lower, contains('health connect'));
+      expect(lower, contains('step'));
+      expect(lower, contains('weight'));
+      expect(lower, contains('workout'));
+      expect(lower, contains('does not read sleep'));
     });
   });
 }

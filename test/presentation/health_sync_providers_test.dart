@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/services/mock_auth_service.dart';
@@ -217,6 +218,39 @@ void main() {
       expect(state.isError, isFalse);
       expect(state.status, equals(HealthSyncStatus.idle));
       expect(state.errorMessage, isNull);
+    });
+
+    test(
+        'syncNow persists daily steps and stepSource into BiometricsDao and does not write hc_last_sleep_h',
+        () async {
+      final now = DateTime.now();
+      final yesterday = now.subtract(const Duration(days: 1));
+      final todayStr = DateFormat('yyyy-MM-dd').format(now);
+      final yesterdayStr = DateFormat('yyyy-MM-dd').format(yesterday);
+
+      mockAdapter.setDailySteps({
+        yesterdayStr: (steps: 8420, stepSource: 'Pixel Watch'),
+        todayStr: (steps: 4150, stepSource: 'Pixel Watch'),
+      });
+
+      final notifier = container.read(healthConnectSyncProvider.notifier);
+      final ok = await notifier.syncNow();
+      expect(ok, isTrue);
+      expect(mockAdapter.fetchDailyStepsRangeCallCount, equals(1));
+
+      final persistedYesterday =
+          appDb.biometricsDao.getDailySteps(yesterdayStr);
+      expect(persistedYesterday, isNotNull);
+      expect(persistedYesterday!.steps, equals(8420));
+      expect(persistedYesterday.stepSource, equals('Pixel Watch'));
+
+      final persistedToday = appDb.biometricsDao.getDailySteps(todayStr);
+      expect(persistedToday, isNotNull);
+      expect(persistedToday!.steps, equals(4150));
+      expect(persistedToday.stepSource, equals('Pixel Watch'));
+
+      expect(appDb.getSetting('hc_last_steps', ''), equals('4150'));
+      expect(appDb.getSetting('hc_last_sleep_h', ''), isEmpty);
     });
   });
 }

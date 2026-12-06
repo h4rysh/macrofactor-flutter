@@ -210,6 +210,26 @@ class FoodDao {
     }
   }
 
+  /// Retrieves user-added custom foods (excluding bundled catalog entries).
+  List<FoodItem> getCustomFoods() {
+    final stmt = _db.prepare('''
+      SELECT * FROM foods
+      WHERE source NOT IN (
+        'COOKED_GLOBAL',
+        'COOKED_INDIAN',
+        'ICMR-NIN IFCT 2017',
+        'ICMR_NIN_USDA',
+        'Recipe Estimate'
+      ) OR id < 0
+      ORDER BY id ASC;
+    ''');
+    try {
+      return stmt.select().map(_mapFoodRow).toList();
+    } finally {
+      stmt.dispose();
+    }
+  }
+
   /// Gets a specific food item by its ID with portion units.
   FoodItem? getFoodById(int id) {
     final stmt = _db.prepare('SELECT * FROM foods WHERE id = ? LIMIT 1;');
@@ -244,12 +264,17 @@ class FoodDao {
   }
 
   /// Inserts a FoodItem into the database and updates FTS index.
+  ///
+  /// Custom/user-added foods explicitly persist `diet_tags = NULL`,
+  /// `allergen_tags = NULL`, `tags_verified = 0`, and `is_single_ingredient = 0`
+  /// so unknown semantics are preserved for strict diet/allergen filtering.
   void insertFood(FoodItem food) {
     final stmt = _db.prepare('''
       INSERT INTO foods (
         id, uuid, name, category, region, calories, protein, carbs,
-        fat, fiber, icon_svg, source, aliases, is_verified
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        fat, fiber, icon_svg, source, aliases, is_verified,
+        diet_tags, allergen_tags, tags_verified, is_single_ingredient
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 0, 0)
       ON CONFLICT(id) DO UPDATE SET
         name = excluded.name,
         category = excluded.category,
@@ -262,7 +287,11 @@ class FoodDao {
         icon_svg = excluded.icon_svg,
         source = excluded.source,
         aliases = excluded.aliases,
-        is_verified = excluded.is_verified;
+        is_verified = excluded.is_verified,
+        diet_tags = NULL,
+        allergen_tags = NULL,
+        tags_verified = 0,
+        is_single_ingredient = 0;
     ''');
     try {
       stmt.execute([
@@ -561,6 +590,10 @@ class FoodDao {
       aliases: row['aliases'] as String? ?? '',
       portionUnits: portionUnits,
       isVerified: isVerified,
+      dietTags: row['diet_tags'] as String?,
+      allergenTags: row['allergen_tags'] as String?,
+      tagsVerified: (row['tags_verified'] as num?)?.toInt() ?? 0,
+      isSingleIngredient: (row['is_single_ingredient'] as num?)?.toInt() ?? 0,
     );
   }
 

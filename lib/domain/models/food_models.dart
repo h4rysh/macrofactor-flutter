@@ -56,6 +56,10 @@ class FoodItem {
     required this.aliases,
     this.portionUnits = const [],
     this.isVerified = true,
+    this.dietTags,
+    this.allergenTags,
+    this.tagsVerified = 0,
+    this.isSingleIngredient = 0,
   });
 
   final int id;
@@ -73,6 +77,10 @@ class FoodItem {
   final String aliases;
   final List<PortionUnit> portionUnits;
   final bool isVerified;
+  final String? dietTags;
+  final String? allergenTags;
+  final int tagsVerified;
+  final int isSingleIngredient;
 
   String get iconName => iconSvg;
   String get cuisine => region;

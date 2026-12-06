@@ -18,7 +18,11 @@ class LegalCopy {
       'When authenticated with Google or Email, credentials are authenticated securely via Firebase Auth. '
       'Your nutrition entries, weight records, and physical profile remain exclusively on your device in local SQLite. '
       'We do not upload, sync, or monetize your personal nutrition or health data.\n\n'
-      '3. Account Deletion & Data Wipe:\n'
+      '3. Google Health Connect Integration:\n'
+      'When enabled, Sique reads only workout/exercise sessions, body weight readings, '
+      'and daily step counts locally from Android Health Connect (plus optional opt-in '
+      'nutrition summary write-back). Sique does not read sleep data from Health Connect.\n\n'
+      '4. Account Deletion & Data Wipe:\n'
       'You may permanently delete your account at any time from Settings. '
       'Deleting your account completely purges your authentication profile and permanently wipes all on-device databases.';
 

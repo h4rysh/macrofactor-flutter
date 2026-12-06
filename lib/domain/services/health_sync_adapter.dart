@@ -24,4 +24,11 @@ abstract interface class HealthSyncAdapter {
     required DateTime startTime,
     required DateTime endTime,
   });
+
+  /// Fetches daily step counts and dominant pedometer source within
+  /// `[startTime, endTime]`, keyed by local calendar date (`YYYY-MM-DD`).
+  Future<Map<String, ({int steps, String stepSource})>> fetchDailyStepsRange({
+    required DateTime startTime,
+    required DateTime endTime,
+  });
 }

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/common.dart';
@@ -60,6 +61,11 @@ class WeeklyChallengeModel {
     required this.weekEndDate,
     this.completedAt,
     required this.createdAt,
+    this.templateId,
+    this.ruleKind,
+    this.rulePayload,
+    this.hintFoodIds,
+    this.isWildcard = false,
   });
 
   final String id;
@@ -76,6 +82,43 @@ class WeeklyChallengeModel {
   final DateTime weekEndDate;
   final DateTime? completedAt;
   final DateTime createdAt;
+  final String? templateId;
+  final String? ruleKind;
+  final String? rulePayload;
+  final List<int>? hintFoodIds;
+  final bool isWildcard;
+
+  /// Parses `hint_food_ids` from either a JSON list, JSON-encoded array string, or CSV string.
+  static List<int>? parseHintFoodIds(Object? raw) {
+    if (raw == null) return null;
+    if (raw is List) {
+      return raw.whereType<num>().map((e) => e.toInt()).toList();
+    }
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return null;
+      if (trimmed.startsWith('[')) {
+        try {
+          final decoded = jsonDecode(trimmed);
+          if (decoded is List) {
+            return decoded.whereType<num>().map((e) => e.toInt()).toList();
+          }
+        } catch (_) {}
+      }
+      return trimmed
+          .split(',')
+          .map((s) => int.tryParse(s.trim()))
+          .whereType<int>()
+          .toList();
+    }
+    return null;
+  }
+
+  /// Serializes [hintFoodIds] for SQLite `TEXT` storage (`null` when absent).
+  static String? serializeHintFoodIdsForDb(List<int>? hintFoodIds) {
+    if (hintFoodIds == null) return null;
+    return jsonEncode(hintFoodIds);
+  }
 
   /// Progress fraction in [0.0, 1.0].
   double get progressFraction {
@@ -106,6 +149,11 @@ class WeeklyChallengeModel {
     DateTime? completedAt,
     bool clearCompletedAt = false,
     DateTime? createdAt,
+    String? templateId,
+    String? ruleKind,
+    String? rulePayload,
+    List<int>? hintFoodIds,
+    bool? isWildcard,
   }) {
     return WeeklyChallengeModel(
       id: id ?? this.id,
@@ -122,6 +170,11 @@ class WeeklyChallengeModel {
       weekEndDate: weekEndDate ?? this.weekEndDate,
       completedAt: clearCompletedAt ? null : (completedAt ?? this.completedAt),
       createdAt: createdAt ?? this.createdAt,
+      templateId: templateId ?? this.templateId,
+      ruleKind: ruleKind ?? this.ruleKind,
+      rulePayload: rulePayload ?? this.rulePayload,
+      hintFoodIds: hintFoodIds ?? this.hintFoodIds,
+      isWildcard: isWildcard ?? this.isWildcard,
     );
   }
 
@@ -146,6 +199,11 @@ class WeeklyChallengeModel {
           ? DateTime.parse(row['completed_at'] as String)
           : null,
       createdAt: DateTime.parse(row['created_at'] as String),
+      templateId: row['template_id'] as String?,
+      ruleKind: row['rule_kind'] as String? ?? 'habit',
+      rulePayload: row['rule_payload'] as String?,
+      hintFoodIds: parseHintFoodIds(row['hint_food_ids']),
+      isWildcard: (row['is_wildcard'] as int? ?? 0) == 1,
     );
   }
 
@@ -164,6 +222,11 @@ class WeeklyChallengeModel {
         'week_end_date': weekEndDate.toIso8601String().substring(0, 10),
         'completed_at': completedAt?.toIso8601String(),
         'created_at': createdAt.toIso8601String(),
+        'template_id': templateId,
+        'rule_kind': ruleKind ?? 'habit',
+        'rule_payload': rulePayload,
+        'hint_food_ids': hintFoodIds,
+        'is_wildcard': isWildcard,
       };
 
   @override
@@ -175,10 +238,26 @@ class WeeklyChallengeModel {
           userId == other.userId &&
           type == other.type &&
           currentValue == other.currentValue &&
-          status == other.status;
+          status == other.status &&
+          templateId == other.templateId &&
+          ruleKind == other.ruleKind &&
+          rulePayload == other.rulePayload &&
+          listEquals(hintFoodIds, other.hintFoodIds) &&
+          isWildcard == other.isWildcard;
 
   @override
-  int get hashCode => Object.hash(id, userId, type, currentValue, status);
+  int get hashCode => Object.hash(
+        id,
+        userId,
+        type,
+        currentValue,
+        status,
+        templateId,
+        ruleKind,
+        rulePayload,
+        hintFoodIds == null ? null : Object.hashAll(hintFoodIds!),
+        isWildcard,
+      );
 }
 
 /// Daily breakdown tracking whether a specific challenge criteria was hit on a given date.

@@ -1,0 +1,201 @@
+food_id,name,aliases,category,source,expected_diet_tags,expected_allergen_tags,expected_tags_verified,expected_is_single_ingredient,bucket
+98,Boiled Egg Whole (Large),Hard boiled hen egg,Dairy & Eggs,ICMR-NIN IFCT 2017,|egg|,,1,1,seeded_reference
+99,Egg White Boiled (Large),Pure egg albumen white fat free,Dairy & Eggs,ICMR-NIN IFCT 2017,|egg|,,1,1,seeded_reference
+5251,Spinach (Palak Raw) (Standard 100g),palak spinach greens iron standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,seeded_reference
+5252,Spinach (Palak Raw) (Fresh Raw),palak spinach greens iron fresh raw,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,seeded_reference
+5839,Tofu (Firm Plain) (Standard 100g),firm tofu soy standard 100g,Vegetarian Curries,ICMR_NIN_USDA,|vegan|vegetarian|,|soy|,1,1,seeded_reference
+5840,Tofu (Firm Plain) (Fresh Raw),firm tofu soy fresh raw,Vegetarian Curries,ICMR_NIN_USDA,|vegan|vegetarian|,|soy|,1,1,seeded_reference
+5853,Tempeh (Fermented Soy) (Standard 100g),tempeh protein standard 100g,Vegetarian Curries,ICMR_NIN_USDA,|vegan|vegetarian|,|soy|,1,1,seeded_reference
+8158,Whole Ragi / Finger Millet (Raw),ragi nachni finger millet whole grain flour calcium,Millets & Grains,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,seeded_reference
+8159,Indian Oil Sardine (Raw / Steamed),sardine mathi tarli pedvey chala fish omega 3,Seafood & Fish,ICMR-NIN IFCT 2017,|fish|,,1,1,seeded_reference
+8160,"Indian Mackerel (Bangda, Raw / Steamed)",mackerel bangda ayila bangude fish omega 3,Seafood & Fish,ICMR-NIN IFCT 2017,|fish|,,1,1,seeded_reference
+8161,Cane Jaggery (Gur / Vellam),gur jaggery vellam bella gud sugarcane iron,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,seeded_reference
+26,Cooked White Rice (Basmati / Sona Masoori),Steamed rice chawal sadham,Rice & Grains,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,single_ingredient_ifct
+27,Cooked Brown Rice,Brown rice whole grain chawal,Rice & Grains,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,single_ingredient_ifct
+81,"Chicken Breast (Grilled / Boiled, Skinless)",Boneless skinless chicken breast protein,Meat & Poultry,ICMR-NIN IFCT 2017,|meat|,,1,1,single_ingredient_ifct
+114,Curd / Plain Dahi (Whole Cow Milk),Yogurt dahi curd homemade,Dairy & Beverages,ICMR-NIN IFCT 2017,|vegetarian|dairy|,|dairy|,1,1,single_ingredient_ifct
+117,Buffalo Milk Dahi,Thick buffalo milk curd,Dairy & Beverages,ICMR-NIN IFCT 2017,|vegetarian|dairy|,|dairy|,1,1,single_ingredient_ifct
+118,Paneer (Fresh Raw Whole Milk),Indian cottage cheese raw block,Dairy & Beverages,ICMR-NIN IFCT 2017,|vegetarian|dairy|,|dairy|,1,1,single_ingredient_ifct
+120,"Cow Milk (Whole, Boiled)",Full cream cow milk doodh,Dairy & Beverages,ICMR-NIN IFCT 2017,|vegetarian|dairy|,|dairy|,1,1,single_ingredient_ifct
+121,Toned Milk (3% Fat),Amul taaza toned blue pouch,Dairy & Beverages,ICMR-NIN IFCT 2017,|vegetarian|dairy|,|dairy|,1,1,single_ingredient_ifct
+122,Double Toned Milk (1.5% Fat),Amul slim and trim yellow pouch,Dairy & Beverages,ICMR-NIN IFCT 2017,|vegetarian|dairy|,|dairy|,1,1,single_ingredient_ifct
+123,Skimmed Milk (0.5% Fat),Fat free skim milk,Dairy & Beverages,ICMR-NIN IFCT 2017,|vegetarian|dairy|,|dairy|,1,1,single_ingredient_ifct
+144,Whole Wheat Atta (Raw Chakki Flour),Gehun ka atta roti flour,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,|gluten|,1,1,single_ingredient_ifct
+145,Besan (Bengal Gram Flour),Chickpea gram flour kadhi chilla,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,single_ingredient_ifct
+146,Maida (Refined Wheat Flour),All purpose white refined flour,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,|gluten|,1,1,single_ingredient_ifct
+147,Soya Chunks (Raw / Dry),Meal maker textured soy protein tvp,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,|soy|,1,1,single_ingredient_ifct
+148,Raw Toor Dal (Pigeon Pea),Arhar dal split pigeon peas dry,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,single_ingredient_ifct
+149,Raw Moong Dal (Split Yellow),Yellow moong lentils dry,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,single_ingredient_ifct
+150,Raw Chana Dal (Split Chickpeas),Bengal gram split dry,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,single_ingredient_ifct
+151,Raw Rajma (Red Kidney Beans),Dried red kidney beans,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,single_ingredient_ifct
+152,Raw Kabuli Chana (White Chickpeas),Dried garbanzo chickpeas,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,single_ingredient_ifct
+153,"Peanuts (Roasted, Unsalted)",Moongphali groundnut roasted,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,|nuts|,1,1,single_ingredient_ifct
+154,Almonds / Badam (Raw),Raw badam nuts whole,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,|nuts|,1,1,single_ingredient_ifct
+155,Walnuts / Akhrot,Brain nuts omega 3 raw,Raw Staples & Legumes,ICMR-NIN IFCT 2017,|vegan|vegetarian|,|nuts|,1,1,single_ingredient_ifct
+4999,Banana (Robusta / Cavendish) (Standard 100g),kela banana standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5013,Banana (Yelakki / Small Kerala) (Standard 100g),yelakki nendran baby banana standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5027,Apple (Shimla / Red Delicious) (Standard 100g),seb apple fruit standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5041,Mango (Alphonso / Banganapalli) (Standard 100g),aam mango hapoos standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5055,Guava (Amrud / White & Pink) (Standard 100g),amrud guava perakka koyya vitamin c standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5069,Papaya (Ripe) (Standard 100g),papita papaya standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5083,Pomegranate (Anar Arils) (Standard 100g),anar pomegranate mathulai standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5097,Orange (Nagpur / Mandarin) (Standard 100g),santra orange citrus standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5111,Sweet Lime (Mosambi) (Standard 100g),mosambi sweet lime sathukudi standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5125,Watermelon (Tarbooz) (Standard 100g),tarbooz watermelon kalingad standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5139,Muskmelon (Kharbooja) (Standard 100g),kharbooja muskmelon cantaloupe standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5153,Pineapple (Standard 100g),ananas pineapple standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5181,Sapota / Chikoo (Standard 100g),chikoo sapota standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5195,Custard Apple (Sitaphal) (Standard 100g),sitaphal custard apple sharifa standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5209,Amla (Indian Gooseberry) (Standard 100g),amla nellikai gooseberry vitamin c standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5223,Avocado (Hass / Butter Fruit) (Standard 100g),avocado butter fruit standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5237,Dates (Khajoor Medjool/Kimia) (Standard 100g),khajoor dates dried standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5265,Amaranth Leaves (Chaulai/Keerai) (Standard 100g),keerai amaranth chaulai greens standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5279,Broccoli (Steamed/Raw) (Standard 100g),broccoli florets green veg standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5293,Cauliflower (Phool Gobi) (Standard 100g),gobi cauliflower standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5307,Cabbage (Patta Gobi) (Standard 100g),cabbage patta gobi muttai kosu standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5321,Potato (Boiled) (Standard 100g),aloo boiled potato standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5335,Sweet Potato (Shakarkandi Boiled) (Standard 100g),shakarkandi sweet potato sakkaravalli standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5349,Onion (Pyaaz Raw) (Standard 100g),pyaaz onion vengayam standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5363,Tomato (Tamatar) (Standard 100g),tamatar tomato thakkali standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5377,Cucumber (Kheera / Kakdi) (Standard 100g),kheera cucumber vellarikai standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+5391,Carrot (Gajar) (Standard 100g),gajar carrot standard 100g,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,single_ingredient_usda
+70,Baingan Bharta (Roasted Eggplant Mash),Smoked aubergine brinjal mash,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+187,Tender Coconut Meat / Malai,Nariyal malai soft flesh,Fruits & Produce,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,1,false_friend_db
+273,Stuffed Baby Eggplant (Gutti Vankaya) (North Indian Style),stuffed baby eggplant (gutti vankaya) north indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+274,Stuffed Baby Eggplant (Gutti Vankaya) (South Indian Style),stuffed baby eggplant (gutti vankaya) south indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+275,Stuffed Baby Eggplant (Gutti Vankaya) (West Indian Style),stuffed baby eggplant (gutti vankaya) west indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+276,Stuffed Baby Eggplant (Gutti Vankaya) (East Indian Style),stuffed baby eggplant (gutti vankaya) east indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+277,Stuffed Baby Eggplant (Gutti Vankaya) (Central Indian Style),stuffed baby eggplant (gutti vankaya) central indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+358,Soya Chunk Curry (Home Gravy) (North Indian Style),soya chunk curry (home gravy) north indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+359,Soya Chunk Curry (Home Gravy) (South Indian Style),soya chunk curry (home gravy) south indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+360,Soya Chunk Curry (Home Gravy) (West Indian Style),soya chunk curry (home gravy) west indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+361,Soya Chunk Curry (Home Gravy) (East Indian Style),soya chunk curry (home gravy) east indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+362,Soya Chunk Curry (Home Gravy) (Central Indian Style),soya chunk curry (home gravy) central indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+363,Soya Keema Matar (North Indian Style),soya keema matar north indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,false_friend_db
+41,Poha (Kanda Poha),Flattened rice beaten rice aval,Rice & Grains,Recipe Estimate,NULL,NULL,0,0,composite_poha
+4855,Poha (Kanda Batata Poha) (Standard),poha flattened rice kanda ,Street Food & Snacks,COOKED_INDIAN,NULL,NULL,0,0,composite_poha
+4856,Poha (Kanda Batata Poha) (Mini / Small),poha flattened rice kanda small mini half,Street Food & Snacks,COOKED_INDIAN,NULL,NULL,0,0,composite_poha
+4857,Poha (Kanda Batata Poha) (Large / Double),poha flattened rice kanda large jumbo,Street Food & Snacks,COOKED_INDIAN,NULL,NULL,0,0,composite_poha
+4858,Poha (Kanda Batata Poha) (With Butter / Ghee),poha flattened rice kanda ghee butter topped,Street Food & Snacks,COOKED_INDIAN,NULL,NULL,0,0,composite_poha
+4859,Poha (Kanda Batata Poha) (Oil-Free / Dry Roasted),poha flattened rice kanda oil free dry tawa diet,Street Food & Snacks,COOKED_INDIAN,NULL,NULL,0,0,composite_poha
+4860,Poha (Kanda Batata Poha) (High-Protein Stuffed / Enriched),poha flattened rice kanda protein paneer soya egg,Street Food & Snacks,COOKED_INDIAN,NULL,NULL,0,0,composite_poha
+6324,Kanda Poha with Peanuts - Standard,onion poha batata ,Tiffin & Breakfast,COOKED_INDIAN,NULL,NULL,0,0,composite_poha
+87,Chicken Korma,Yogurt cashew almond chicken curry,Meat & Poultry,Recipe Estimate,NULL,NULL,0,0,composite_kurma
+31,Vegetable Biryani (Dum),Hyderabadi veg dum biryani,Rice & Grains,Recipe Estimate,NULL,NULL,0,0,composite_biryani
+32,Chicken Biryani (Hyderabadi),Chicken dum biryani with meat,Rice & Grains,Recipe Estimate,NULL,NULL,0,0,composite_biryani
+33,Mutton Biryani (Dum),Mutton gosht biryani,Rice & Grains,Recipe Estimate,NULL,NULL,0,0,composite_biryani
+34,Egg Biryani,Boiled egg biryani,Rice & Grains,Recipe Estimate,NULL,NULL,0,0,composite_biryani
+4939,Hyderabadi Chicken Dum Biryani - Regular Serving,hyderabadi chicken biryani dum ,Meat & Poultry,COOKED_INDIAN,NULL,NULL,0,0,composite_biryani
+4940,Hyderabadi Chicken Dum Biryani - Light Oil / Boiled,hyderabadi chicken biryani dum diet boiled light,Meat & Poultry,COOKED_INDIAN,NULL,NULL,0,0,composite_biryani
+4941,Hyderabadi Chicken Dum Biryani - Extra Ghee / Restaurant,hyderabadi chicken biryani dum ghee wedding special rich,Meat & Poultry,COOKED_INDIAN,NULL,NULL,0,0,composite_biryani
+4942,Hyderabadi Chicken Dum Biryani - Brown/Millet Variant,hyderabadi chicken biryani dum millet high fiber brown,Meat & Poultry,COOKED_INDIAN,NULL,NULL,0,0,composite_biryani
+4943,Hyderabadi Chicken Dum Biryani - Extra Chicken/Paneer/Egg Add-on,hyderabadi chicken biryani dum high protein double,Meat & Poultry,COOKED_INDIAN,NULL,NULL,0,0,composite_biryani
+4944,Hyderabadi Chicken Dum Biryani - Small Half Portion,hyderabadi chicken biryani dum half bowl,Meat & Poultry,COOKED_INDIAN,NULL,NULL,0,0,composite_biryani
+16,Plain Naan (Tandoori),Maida naan clay oven flatbread,Breads & Flatbreads,Recipe Estimate,NULL,NULL,0,0,composite_naan
+17,Butter Naan,Butter naan restaurant style,Breads & Flatbreads,Recipe Estimate,NULL,NULL,0,0,composite_naan
+18,Garlic Naan,Garlic butter naan tandoor,Breads & Flatbreads,Recipe Estimate,NULL,NULL,0,0,composite_naan
+19,Cheese Garlic Naan,Cheese stuffed garlic naan,Breads & Flatbreads,Recipe Estimate,NULL,NULL,0,0,composite_naan
+4741,Butter Naan (Standard),butter naan maida flatbread ,Breads & Flatbreads,COOKED_INDIAN,NULL,NULL,0,0,composite_naan
+4742,Butter Naan (Mini / Small),butter naan maida flatbread small mini half,Breads & Flatbreads,COOKED_INDIAN,NULL,NULL,0,0,composite_naan
+4743,Butter Naan (Large / Double),butter naan maida flatbread large jumbo,Breads & Flatbreads,COOKED_INDIAN,NULL,NULL,0,0,composite_naan
+4744,Butter Naan (With Butter / Ghee),butter naan maida flatbread ghee butter topped,Breads & Flatbreads,COOKED_INDIAN,NULL,NULL,0,0,composite_naan
+100,Plain Idli (Steamed Rice & Urad Cake),Steamed fermented rice cake,South Indian Breakfast,Recipe Estimate,|vegan|vegetarian|,,1,0,composite_cakes
+170,Kalakand (Milk Cake),Alwar milk cake kalakand,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,composite_cakes
+192,Besan Chilla / Cheela (Savory Pancake),Gram flour vegetarian omelette,grain,Recipe Estimate,NULL,NULL,0,0,composite_cakes
+204,Rava Idli (Semolina Steamed Cake),Sooji rava instant steamed idli,grain,Recipe Estimate,NULL,NULL,0,0,composite_cakes
+206,Kothimbir Vadi (Steamed Coriander Cakes),Maharashtrian besan cilantro cake,grain,Recipe Estimate,NULL,NULL,0,0,composite_cakes
+209,Handvo (Mixed Lentil Savory Cake),Gujarati baked bottle gourd lentil cake,grain,Recipe Estimate,NULL,NULL,0,0,composite_cakes
+6359,Handvo (Baked Lentil Cake) - Standard,gujarati handvo ,Healthy Snacks,COOKED_INDIAN,NULL,NULL,0,0,composite_cakes
+6360,Handvo (Baked Lentil Cake) - Light / Diet Prep,gujarati handvo light low oil,Healthy Snacks,COOKED_INDIAN,NULL,NULL,0,0,composite_cakes
+46,Dal Tadka (Yellow Toor Dal),Yellow dal toor arhar dal fry,Dals & Lentils,Recipe Estimate,NULL,NULL,0,0,composite_dals_ghee
+48,Dal Makhani (Black Urad Dal + Butter),Punjabi maa ki dal cream butter,Dals & Lentils,Recipe Estimate,NULL,NULL,0,0,composite_dals_ghee
+4394,Rajma (Kidney Bean) - Punjabi Style (Ghee Tadka),rajma kidney beans curry punjabi amritsari butter ghee,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4502,Kala Chana Curry - Punjabi Style (Ghee Tadka),kala chana black chickpeas sundal punjabi amritsari butter ghee,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4507,Moong Dal Tadka - Home-Style (Low Oil),moong yellow dal tadka homemade light diet oil free,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4508,Moong Dal Tadka - Standard Home-Style,moong yellow dal tadka home cooked regular,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4509,Moong Dal Tadka - Restaurant / Dhaba Style,moong yellow dal tadka dhaba hotel restaurant rich,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4510,Moong Dal Tadka - Tamil Nadu Style,moong yellow dal tadka tamil chennai madras,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4511,Moong Dal Tadka - Kerala Style (Coconut),moong yellow dal tadka kerala malabar coconut,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4512,Moong Dal Tadka - Andhra Spicy Style,moong yellow dal tadka andhra hyderabadi spicy guntur,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4513,Moong Dal Tadka - Karnataka Udupi Style,moong yellow dal tadka udupi bangalore karnataka,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4514,Moong Dal Tadka - Punjabi Style (Ghee Tadka),moong yellow dal tadka punjabi amritsari butter ghee,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4515,Moong Dal Tadka - Gujarati Style (Mild Sweet),moong yellow dal tadka gujarati kathiyawadi,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+4516,Moong Dal Tadka - Bengali Style (Mustard Oil),moong yellow dal tadka bengali kolkata mustard,Dals & Lentils,COOKED_INDIAN,NULL,NULL,0,0,composite_dals_ghee
+1,Whole Wheat Phulka / Roti (No Oil),Whole wheat tava roti chapati,Breads & Flatbreads,Recipe Estimate,|vegan|vegetarian|,|gluten|,1,0,verified_cooked_or_fat
+2,Ghee Roti / Chapati (1 tsp Ghee),Roti with desi ghee chapatti,Breads & Flatbreads,Recipe Estimate,|vegetarian|dairy|,|dairy|gluten|,1,0,verified_cooked_or_fat
+3,Tandoori Roti (Whole Wheat),Tandoor roti clay oven bread,Breads & Flatbreads,Recipe Estimate,|vegan|vegetarian|,|gluten|,1,0,verified_cooked_or_fat
+4,Tandoori Butter Roti,Butter tandoori roti restaurant,Breads & Flatbreads,Recipe Estimate,|vegetarian|dairy|,|dairy|gluten|,1,0,verified_cooked_or_fat
+49,"Moong Dal (Yellow Split, Boiled)",Light moong dal sick diet,Dals & Lentils,Recipe Estimate,|vegan|vegetarian|,,1,0,verified_cooked_or_fat
+101,Plain Dosa (Sada Dosa),Crispy fermented rice crepe,South Indian Breakfast,Recipe Estimate,|vegan|vegetarian|,,1,0,verified_cooked_or_fat
+103,Ghee Roast Dosa,Clarified butter crispy paper dosa,South Indian Breakfast,Recipe Estimate,|vegetarian|dairy|,|dairy|,1,0,verified_cooked_or_fat
+115,"Greek Yogurt (High Protein, Plain)",Epigamia greek dahi hung curd,Dairy & Beverages,Recipe Estimate,|vegetarian|dairy|,|dairy|,1,0,verified_cooked_or_fat
+116,Hung Curd / Chakka (Maska),Strained yogurt shrikhand base,Dairy & Beverages,Recipe Estimate,|vegetarian|dairy|,|dairy|,1,0,verified_cooked_or_fat
+119,Low Fat Paneer (Skimmed Milk),Diet paneer high protein low fat,Dairy & Beverages,Recipe Estimate,|vegetarian|dairy|,|dairy|,1,0,verified_cooked_or_fat
+124,Desi Ghee (Clarified Butter),Cow ghee buffalo clarified butter,Dairy & Beverages,ICMR-NIN IFCT 2017,|vegetarian|dairy|,|dairy|,1,0,verified_cooked_or_fat
+125,White Butter (Makhan / Makkhan),Homemade white butter desi,Dairy & Beverages,ICMR-NIN IFCT 2017,|vegetarian|dairy|,|dairy|,1,0,verified_cooked_or_fat
+126,Whey Protein Isolate (Unflavored),Pure whey protein supplement powder,Dairy & Beverages,Recipe Estimate,|vegetarian|dairy|,|dairy|,1,0,verified_cooked_or_fat
+127,Whey Protein Concentrate (Standard),WPC 80 protein powder,Dairy & Beverages,Recipe Estimate,|vegetarian|dairy|,|dairy|,1,0,verified_cooked_or_fat
+128,Chaas / Buttermilk (Plain Salted),Spiced mattha buttermilk digestive,Dairy & Beverages,Recipe Estimate,|vegetarian|dairy|,|dairy|,1,0,verified_cooked_or_fat
+0,Eggless Chocolate Cake,no egg sponge cake,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,synthetic_false_friend
+0,Eggless Vanilla Sponge Cake,egg-free bakery cake,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,synthetic_false_friend
+0,Dairy-Free Oat Yogurt,non-dairy vegan yogurt,Dairy & Beverages,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,synthetic_false_friend
+0,Non-Dairy Coconut Creamer,dairy free coffee creamer,Dairy & Beverages,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,synthetic_false_friend
+0,Butternut Squash (Raw),winter squash pumpkin,Fruits & Produce,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,synthetic_false_friend
+0,Peanut Butter (Unsweetened),groundnut spread,Nuts & Seeds,ICMR_NIN_USDA,|vegan|vegetarian|,|nuts|,1,1,synthetic_false_friend
+0,Coconut Milk (Unsweetened),nariyal doodh,Dairy & Beverages,ICMR_NIN_USDA,|vegan|vegetarian|,,1,1,synthetic_false_friend
+0,Soya Chaap Curry,mock meat soy curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,synthetic_false_friend
+0,Eggplant Curry (Brinjal),aubergine baingan,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,synthetic_false_friend
+0,Gluten-Free Buckwheat Roti,no gluten kuttu flatbread,Breads & Flatbreads,ICMR-NIN IFCT 2017,|vegan|vegetarian|,,1,0,synthetic_false_friend
+61,Palak Paneer,Spinach cottage cheese curry saag paneer,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+62,Paneer Butter Masala (Makhani),Paneer makhani creamy butter gravy,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+63,Matar Paneer,Green peas cottage cheese curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+64,Kadai Paneer,Bell pepper capsicum paneer semi-dry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+65,Shahi Paneer,Cashew almond rich white gravy paneer,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+66,Paneer Bhurji (Scrambled),Crumbled spiced paneer scramble,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+67,Paneer Tikka (Tandoori Cooked),Grilled tandoor cottage cheese cubes,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+68,Aloo Gobi Masala (Dry Sabzi),Potato cauliflower dry sabji,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+69,Bhindi Masala (Okra / Ladyfinger),Crispy okra fry bhindi ki sabzi,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+71,Aloo Matar (Potato Peas Curry),Peas and potato thin curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+72,Dum Aloo (Kashmiri Style),Deep fried baby potato spicy yogurt gravy,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+73,Mix Vegetable Curry,Carrot beans peas corn mixed curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+74,Lauki ki Sabzi (Bottle Gourd / Ghiya),Light bottle gourd light diet,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+75,Tinda Masala (Apple Gourd),Indian round gourd curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+76,Avial (Kerala Coconut Mixed Veg),Kerala onam sadya coconut curd curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+77,Cabbage Poriyal / Thoran,South indian stir fried cabbage coconut,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+78,Beans Thoran (Green Beans),French beans coconut stir fry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+79,Malai Kofta (Paneer Potato Balls in Cream),Fried kofta sweet cashew gravy,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+80,Mushroom Matar (Mushroom Peas),Button mushrooms green peas curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+159,Gulab Jamun (Fried in Sugar Syrup),Khowa milk ball dessert sweet,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+160,Rasgulla (Cottage Cheese in Syrup),Bengali spongy chhena sweet,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+161,Kaju Katli (Cashew Fudge),Kaju barfi cashew diamond sweet,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+162,Gajar ka Halwa (Carrot Pudding with Mawa),Punjabi winter red carrot halwa,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+163,Moong Dal Halwa,Yellow lentil rich ghee dessert,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+164,Besan Laddu,Gram flour roasted ghee laddoo,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+165,Motichoor Laddu,Fine boondi saffron orange sweet,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+166,Jalebi (Crispy Sugar Dipped),Spiral fried fermented sweet,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+167,Rice Kheer (Payasam),Milk rice pudding cardamom,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+168,Rasmalai (Chhena Patties in Saffron Milk),Sweet saffron milk ras malai,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+169,Mysore Pak (Ghee & Gram Flour),Karnataka traditional ghee sweet,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+171,Sandesh (Bengali Chhena Sweet),Bengali cottage cheese sandesh,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+172,Mishti Doi (Sweet Fermented Curd),Bengali caramelized sweet yogurt,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+173,Puran Poli (Sweet Chana Dal Flatbread),Maharashtrian sweet puran poli,Sweets & Desserts,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+218,Aloo Palak (North Indian Style),aloo palak north indian curry,Vegetarian Curries,Recipe Estimate,NULL,NULL,0,0,ambiguous_qsr_street_sweets
+8157,Edamame Steamed (Home Style · Post-Workout Macro),edamame soy pods home style post-workout macro,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8156,Edamame Steamed (Home Style · With Side Salad),edamame soy pods home style with side salad,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8155,Edamame Steamed (Home Style · Whole Wheat Base),edamame soy pods home style whole wheat base,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8154,Edamame Steamed (Home Style · Spicy Peri-Peri),edamame soy pods home style spicy peri-peri,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8153,Edamame Steamed (Home Style · No Cheese / Light),edamame soy pods home style no cheese / light,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8152,Edamame Steamed (Home Style · Family / Double),edamame soy pods home style family / double,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8151,Edamame Steamed (Home Style · Half Portion),edamame soy pods home style half portion,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8150,Edamame Steamed (Home Style · Low Oil / Air-Fried),edamame soy pods home style low oil / air-fried,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8149,Edamame Steamed (Home Style · Extra Protein),edamame soy pods home style extra protein,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8148,Edamame Steamed (Home Style · Regular Serving),edamame soy pods home style regular serving,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8147,Edamame Steamed (Tandoori · Post-Workout Macro),edamame soy pods tandoori post-workout macro,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8146,Edamame Steamed (Tandoori · With Side Salad),edamame soy pods tandoori with side salad,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8145,Edamame Steamed (Tandoori · Whole Wheat Base),edamame soy pods tandoori whole wheat base,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8144,Edamame Steamed (Tandoori · Spicy Peri-Peri),edamame soy pods tandoori spicy peri-peri,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8143,Edamame Steamed (Tandoori · No Cheese / Light),edamame soy pods tandoori no cheese / light,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8142,Edamame Steamed (Tandoori · Family / Double),edamame soy pods tandoori family / double,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8141,Edamame Steamed (Tandoori · Half Portion),edamame soy pods tandoori half portion,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8140,Edamame Steamed (Tandoori · Low Oil / Air-Fried),edamame soy pods tandoori low oil / air-fried,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra
+8139,Edamame Steamed (Tandoori · Extra Protein),edamame soy pods tandoori extra protein,Vegetables,COOKED_GLOBAL,NULL,NULL,0,0,ambiguous_sample_extra

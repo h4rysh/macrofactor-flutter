@@ -8,7 +8,7 @@ import 'database_schema.dart';
 class DatabaseMigrations {
   const DatabaseMigrations._();
 
-  static const int currentVersion = 7;
+  static const int currentVersion = 8;
   static const int busyTimeoutMs = 5000;
 
   /// Applies necessary schema migrations and performance pragmas to the database.
@@ -72,6 +72,10 @@ class DatabaseMigrations {
     if (currentDbVersion < 7) {
       _runStep(db, 7, _applyVersion7);
     }
+
+    if (currentDbVersion < 8) {
+      _runStep(db, 8, _applyVersion8);
+    }
   }
 
   /// Public test-friendly hook for running an isolated migration step.
@@ -91,6 +95,8 @@ class DatabaseMigrations {
         _runStep(db, 6, _applyVersion6);
       case 7:
         _runStep(db, 7, _applyVersion7);
+      case 8:
+        _runStep(db, 8, _applyVersion8);
       default:
         throw ArgumentError('Unknown migration target version: $targetVersion');
     }
@@ -526,6 +532,100 @@ class DatabaseMigrations {
       }
     } finally {
       stmt.dispose();
+    }
+  }
+
+  static void _applyVersion8(CommonDatabase db) {
+    // 1. Create daily_biometrics table (active_kcal is intentionally omitted and computed on read)
+    db.execute(DatabaseSchema.createDailyBiometricsTable);
+
+    // 2. Extend foods catalog with nullable/verified diet & allergen tags if foods table exists
+    final foodCols = _getTableColumns(db, 'foods');
+    if (foodCols.isNotEmpty) {
+      if (!foodCols.contains('diet_tags')) {
+        db.execute('ALTER TABLE foods ADD COLUMN diet_tags TEXT;');
+      }
+      if (!foodCols.contains('allergen_tags')) {
+        db.execute('ALTER TABLE foods ADD COLUMN allergen_tags TEXT;');
+      }
+      if (!foodCols.contains('tags_verified')) {
+        db.execute(
+          'ALTER TABLE foods ADD COLUMN tags_verified INTEGER NOT NULL DEFAULT 0;',
+        );
+      }
+      if (!foodCols.contains('is_single_ingredient')) {
+        db.execute(
+          'ALTER TABLE foods ADD COLUMN is_single_ingredient INTEGER NOT NULL DEFAULT 0;',
+        );
+      }
+    }
+
+    // 3. Extend user_profile with user allergies/exclusions
+    final profileCols = _getTableColumns(db, 'user_profile');
+    if (profileCols.isNotEmpty && !profileCols.contains('allergies')) {
+      db.execute(
+        "ALTER TABLE user_profile ADD COLUMN allergies TEXT NOT NULL DEFAULT '';",
+      );
+    }
+
+    // 4. Extend weekly_challenges with template & rule metadata
+    final challengeCols = _getTableColumns(db, 'weekly_challenges');
+    if (challengeCols.isNotEmpty) {
+      if (!challengeCols.contains('template_id')) {
+        db.execute(
+          'ALTER TABLE weekly_challenges ADD COLUMN template_id TEXT;',
+        );
+      }
+      if (!challengeCols.contains('rule_kind')) {
+        db.execute(
+          "ALTER TABLE weekly_challenges ADD COLUMN rule_kind TEXT NOT NULL DEFAULT 'habit';",
+        );
+      }
+      if (!challengeCols.contains('rule_payload')) {
+        db.execute(
+          'ALTER TABLE weekly_challenges ADD COLUMN rule_payload TEXT;',
+        );
+      }
+      if (!challengeCols.contains('hint_food_ids')) {
+        db.execute(
+          'ALTER TABLE weekly_challenges ADD COLUMN hint_food_ids TEXT;',
+        );
+      }
+      if (!challengeCols.contains('is_wildcard')) {
+        db.execute(
+          'ALTER TABLE weekly_challenges ADD COLUMN is_wildcard INTEGER NOT NULL DEFAULT 0;',
+        );
+      }
+    }
+
+    // 5. Extend coaching_check_ins with audit & rollback snapshot JSON columns
+    final coachingCols = _getTableColumns(db, 'coaching_check_ins');
+    if (coachingCols.isNotEmpty) {
+      if (!coachingCols.contains('signal_summary_json')) {
+        db.execute(
+          'ALTER TABLE coaching_check_ins ADD COLUMN signal_summary_json TEXT;',
+        );
+      }
+      if (!coachingCols.contains('applied_modifications_json')) {
+        db.execute(
+          'ALTER TABLE coaching_check_ins ADD COLUMN applied_modifications_json TEXT;',
+        );
+      }
+      if (!coachingCols.contains('previous_program_json')) {
+        db.execute(
+          'ALTER TABLE coaching_check_ins ADD COLUMN previous_program_json TEXT;',
+        );
+      }
+      if (!coachingCols.contains('previous_profile_json')) {
+        db.execute(
+          'ALTER TABLE coaching_check_ins ADD COLUMN previous_profile_json TEXT;',
+        );
+      }
+      if (!coachingCols.contains('previous_challenges_json')) {
+        db.execute(
+          'ALTER TABLE coaching_check_ins ADD COLUMN previous_challenges_json TEXT;',
+        );
+      }
     }
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sique/data/local/dao/barcode_dao.dart';
+import 'package:sique/data/local/dao/biometrics_dao.dart';
 import 'package:sique/data/local/dao/body_measurements_dao.dart';
 import 'package:sique/data/local/dao/challenges_dao.dart';
 import 'package:sique/data/local/dao/diary_tools_dao.dart';
@@ -28,6 +29,7 @@ import 'package:sqlite3/sqlite3.dart';
 export 'app_database_coaching.dart';
 export 'app_database_expenditure.dart';
 export 'dao/barcode_dao.dart';
+export 'dao/biometrics_dao.dart';
 export 'dao/body_measurements_dao.dart';
 export 'dao/challenges_dao.dart';
 export 'dao/diary_tools_dao.dart';
@@ -69,7 +71,8 @@ class AppDatabase {
         fastingDao = FastingDao(_db),
         recipesDao = RecipesDao(_db),
         barcodeDao = BarcodeDao(_db),
-        diaryToolsDao = DiaryToolsDao(_db) {
+        diaryToolsDao = DiaryToolsDao(_db),
+        biometricsDao = BiometricsDao(_db) {
     _wireDaoUserIds();
     DatabaseMigrations.initializeAndMigrate(_db, isInMemory: isInMemory);
     _initializeFtsAndTriggers();
@@ -93,6 +96,7 @@ class AppDatabase {
   final RecipesDao recipesDao;
   final BarcodeDao barcodeDao;
   final DiaryToolsDao diaryToolsDao;
+  final BiometricsDao biometricsDao;
 
   String _currentUserId = 'default_user';
 
@@ -114,6 +118,7 @@ class AppDatabase {
       recipesDao.userId = _currentUserId;
       barcodeDao.userId = _currentUserId;
       diaryToolsDao.userId = _currentUserId;
+      biometricsDao.userId = _currentUserId;
     }
   }
 
@@ -137,6 +142,7 @@ class AppDatabase {
     recipesDao.userIdProvider = () => _currentUserId;
     barcodeDao.userIdProvider = () => _currentUserId;
     diaryToolsDao.userIdProvider = () => _currentUserId;
+    biometricsDao.userIdProvider = () => _currentUserId;
   }
 
   /// Legacy initializer - retained for compatibility.
@@ -446,7 +452,8 @@ class AppDatabase {
         id INTEGER PRIMARY KEY, uuid TEXT NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL,
         region TEXT NOT NULL, calories REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL,
         fat REAL NOT NULL, fiber REAL NOT NULL, icon_svg TEXT NOT NULL, source TEXT NOT NULL, aliases TEXT,
-        is_verified INTEGER NOT NULL DEFAULT 1
+        is_verified INTEGER NOT NULL DEFAULT 1,
+        diet_tags TEXT, allergen_tags TEXT, tags_verified INTEGER NOT NULL DEFAULT 0, is_single_ingredient INTEGER NOT NULL DEFAULT 0
       );
       CREATE TABLE IF NOT EXISTS portion_units (
         id INTEGER PRIMARY KEY AUTOINCREMENT, food_id INTEGER NOT NULL, unit_name TEXT NOT NULL,
@@ -525,8 +532,28 @@ class AppDatabase {
               .select('SELECT COUNT(*) AS cnt FROM barcode_cache;')
               .first['cnt'] as num)
           .toInt();
+      final verifiedTagCount = (db
+              .select(
+                  'SELECT COUNT(*) AS cnt FROM foods WHERE tags_verified = 1;')
+              .first['cnt'] as num)
+          .toInt();
+      final refRowCount = (db
+              .select(
+                  'SELECT COUNT(*) AS cnt FROM foods WHERE id IN (8158, 8159, 8160, 8161);')
+              .first['cnt'] as num)
+          .toInt();
+      final eggCategoryFixed = (db
+              .select(
+                  "SELECT COUNT(*) AS cnt FROM foods WHERE id = 98 AND category = 'Dairy & Eggs';")
+              .first['cnt'] as num)
+          .toInt();
 
-      if (foodCount >= 2400 && nutrientFactCount > 0 && barcodeCount >= 20) {
+      if (foodCount >= 2400 &&
+          nutrientFactCount > 0 &&
+          barcodeCount >= 20 &&
+          verifiedTagCount > 0 &&
+          refRowCount == 4 &&
+          eggCategoryFixed == 1) {
         return;
       }
 
@@ -543,21 +570,75 @@ class AppDatabase {
 
       db.execute('BEGIN TRANSACTION;');
       try {
-        db.execute(
-          'INSERT OR IGNORE INTO foods SELECT * FROM master_cat.foods;',
-        );
-        db.execute(
-          'INSERT OR IGNORE INTO portion_units SELECT * FROM master_cat.portion_units;',
-        );
-        db.execute(
-          'INSERT OR IGNORE INTO nutrient_definitions SELECT * FROM master_cat.nutrient_definitions;',
-        );
-        db.execute(
-          'INSERT OR IGNORE INTO food_nutrients SELECT * FROM master_cat.food_nutrients;',
-        );
-        db.execute(
-          'INSERT OR IGNORE INTO barcode_cache SELECT * FROM master_cat.barcode_cache;',
-        );
+        db.execute('''
+          INSERT OR IGNORE INTO foods (
+            id, uuid, name, category, region, calories, protein, carbs,
+            fat, fiber, icon_svg, source, aliases, is_verified,
+            diet_tags, allergen_tags, tags_verified, is_single_ingredient
+          )
+          SELECT
+            id, uuid, name, category, region, calories, protein, carbs,
+            fat, fiber, icon_svg, source, aliases, is_verified,
+            diet_tags, allergen_tags, tags_verified, is_single_ingredient
+          FROM master_cat.foods;
+        ''');
+        // Back-propagate v8 catalog tags & category fixups ONLY onto matching bundled
+        // catalog rows (id + uuid match) so user custom foods remain untouched.
+        db.execute('''
+          UPDATE foods
+          SET
+            category = COALESCE(
+              (SELECT m.category FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              category
+            ),
+            diet_tags = (SELECT m.diet_tags FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+            allergen_tags = (SELECT m.allergen_tags FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+            tags_verified = COALESCE(
+              (SELECT m.tags_verified FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              tags_verified
+            ),
+            is_single_ingredient = COALESCE(
+              (SELECT m.is_single_ingredient FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              is_single_ingredient
+            )
+          WHERE EXISTS (
+            SELECT 1 FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid
+          );
+        ''');
+        db.execute('''
+          INSERT OR IGNORE INTO portion_units (
+            id, food_id, unit_name, gram_weight, is_default
+          )
+          SELECT id, food_id, unit_name, gram_weight, is_default
+          FROM master_cat.portion_units;
+        ''');
+        db.execute('''
+          INSERT OR IGNORE INTO nutrient_definitions (
+            id, slug, display_name, category, unit,
+            default_rda_male, default_rda_female, upper_tolerable_limit
+          )
+          SELECT
+            id, slug, display_name, category, unit,
+            default_rda_male, default_rda_female, upper_tolerable_limit
+          FROM master_cat.nutrient_definitions;
+        ''');
+        db.execute('''
+          INSERT OR IGNORE INTO food_nutrients (
+            food_id, nutrient_id, amount_per_100g
+          )
+          SELECT food_id, nutrient_id, amount_per_100g
+          FROM master_cat.food_nutrients;
+        ''');
+        db.execute('''
+          INSERT OR IGNORE INTO barcode_cache (
+            barcode, food_name, brand_name, serving_size_g, calories,
+            protein, carbs, fat, fiber, micros_json, cached_at
+          )
+          SELECT
+            barcode, food_name, brand_name, serving_size_g, calories,
+            protein, carbs, fat, fiber, micros_json, cached_at
+          FROM master_cat.barcode_cache;
+        ''');
         db.execute("INSERT INTO foods_fts(foods_fts) VALUES('rebuild');");
         db.execute('COMMIT;');
       } catch (_) {

@@ -398,7 +398,7 @@ void main() {
         password: 'sique-strong-passphrase',
       );
       final decoded = BackupCodec.decodeAndValidate(decrypted);
-      expect(decoded.schemaVersion, equals(7));
+      expect(decoded.schemaVersion, equals(BackupCodec.currentSchemaVersion));
       expect(decoded.profile!.reverseDietPacing, equals('moderate'));
       expect(decoded.profile!.isInDietBreak, isTrue);
       expect(decoded.profile!.dailyWaterTargetMl, equals(3200));

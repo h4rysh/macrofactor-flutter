@@ -12,23 +12,29 @@ class MockHealthSyncAdapter implements HealthSyncAdapter {
     this.requestPermissionsResult = true,
     List<WorkoutSession>? mockWorkouts,
     List<ScaleWeightEntry>? mockWeights,
+    Map<String, ({int steps, String stepSource})>? mockDailySteps,
     this.shouldFailFetchWorkouts = false,
     this.shouldFailFetchWeights = false,
+    this.shouldFailFetchSteps = false,
     this.delay = Duration.zero,
   })  : _workouts =
             mockWorkouts != null ? List.from(mockWorkouts) : _defaultWorkouts(),
         _weights =
-            mockWeights != null ? List.from(mockWeights) : _defaultWeights();
+            mockWeights != null ? List.from(mockWeights) : _defaultWeights(),
+        _dailySteps =
+            mockDailySteps != null ? Map.from(mockDailySteps) : const {};
 
   bool isAvailableResult;
   bool hasPermissionsResult;
   bool requestPermissionsResult;
   bool shouldFailFetchWorkouts;
   bool shouldFailFetchWeights;
+  bool shouldFailFetchSteps;
   Duration delay;
 
   List<WorkoutSession> _workouts;
   List<ScaleWeightEntry> _weights;
+  Map<String, ({int steps, String stepSource})> _dailySteps;
 
   // Telemetry & Call tracking for test assertions
   int isAvailableCallCount = 0;
@@ -36,11 +42,14 @@ class MockHealthSyncAdapter implements HealthSyncAdapter {
   int requestPermissionsCallCount = 0;
   int fetchWorkoutsCallCount = 0;
   int fetchWeightsCallCount = 0;
+  int fetchDailyStepsRangeCallCount = 0;
 
   DateTime? lastFetchWorkoutsStartTime;
   DateTime? lastFetchWorkoutsEndTime;
   DateTime? lastFetchWeightsStartTime;
   DateTime? lastFetchWeightsEndTime;
+  DateTime? lastFetchStepsStartTime;
+  DateTime? lastFetchStepsEndTime;
 
   @override
   Future<bool> isAvailable() async {
@@ -102,6 +111,36 @@ class MockHealthSyncAdapter implements HealthSyncAdapter {
     }).toList();
   }
 
+  @override
+  Future<Map<String, ({int steps, String stepSource})>> fetchDailyStepsRange({
+    required DateTime startTime,
+    required DateTime endTime,
+  }) async {
+    fetchDailyStepsRangeCallCount++;
+    lastFetchStepsStartTime = startTime;
+    lastFetchStepsEndTime = endTime;
+    if (delay > Duration.zero) await Future.delayed(delay);
+
+    if (shouldFailFetchSteps) {
+      throw Exception('Health Connect steps read error');
+    }
+
+    if (endTime.isBefore(startTime)) return const {};
+
+    final startDay = DateTime(startTime.year, startTime.month, startTime.day);
+    final endDay = DateTime(endTime.year, endTime.month, endTime.day);
+    final filtered = <String, ({int steps, String stepSource})>{};
+    for (final entry in _dailySteps.entries) {
+      final parsed = DateTime.tryParse(entry.key);
+      if (parsed == null) continue;
+      final day = DateTime(parsed.year, parsed.month, parsed.day);
+      if (!day.isBefore(startDay) && !day.isAfter(endDay)) {
+        filtered[entry.key] = entry.value;
+      }
+    }
+    return filtered;
+  }
+
   /// Mutator to supply specific workouts during tests.
   void setWorkouts(List<WorkoutSession> workouts) {
     _workouts = List.from(workouts);
@@ -112,6 +151,11 @@ class MockHealthSyncAdapter implements HealthSyncAdapter {
     _weights = List.from(weights);
   }
 
+  /// Mutator to supply specific daily step records during tests.
+  void setDailySteps(Map<String, ({int steps, String stepSource})> steps) {
+    _dailySteps = Map.from(steps);
+  }
+
   /// Resets telemetry counters and state for test isolation.
   void reset() {
     isAvailableCallCount = 0;
@@ -119,12 +163,16 @@ class MockHealthSyncAdapter implements HealthSyncAdapter {
     requestPermissionsCallCount = 0;
     fetchWorkoutsCallCount = 0;
     fetchWeightsCallCount = 0;
+    fetchDailyStepsRangeCallCount = 0;
     lastFetchWorkoutsStartTime = null;
     lastFetchWorkoutsEndTime = null;
     lastFetchWeightsStartTime = null;
     lastFetchWeightsEndTime = null;
+    lastFetchStepsStartTime = null;
+    lastFetchStepsEndTime = null;
     shouldFailFetchWorkouts = false;
     shouldFailFetchWeights = false;
+    shouldFailFetchSteps = false;
   }
 
   static List<WorkoutSession> _defaultWorkouts() {

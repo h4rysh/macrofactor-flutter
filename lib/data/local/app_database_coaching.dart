@@ -48,8 +48,10 @@ extension AppDatabaseCoachingExtension on AppDatabase {
       INSERT INTO coaching_check_ins (
         id, user_id, check_in_date, previous_calories, recommended_calories,
         expenditure_kcal, weight_trend_kg, is_accepted, status_note, created_at,
-        raw_calorie_delta, damped_calorie_delta, was_clamped, silent_recomp_detected
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        raw_calorie_delta, damped_calorie_delta, was_clamped, silent_recomp_detected,
+        signal_summary_json, applied_modifications_json, previous_program_json,
+        previous_profile_json, previous_challenges_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         previous_calories = excluded.previous_calories,
         recommended_calories = excluded.recommended_calories,
@@ -60,7 +62,12 @@ extension AppDatabaseCoachingExtension on AppDatabase {
         raw_calorie_delta = excluded.raw_calorie_delta,
         damped_calorie_delta = excluded.damped_calorie_delta,
         was_clamped = excluded.was_clamped,
-        silent_recomp_detected = excluded.silent_recomp_detected
+        silent_recomp_detected = excluded.silent_recomp_detected,
+        signal_summary_json = excluded.signal_summary_json,
+        applied_modifications_json = excluded.applied_modifications_json,
+        previous_program_json = excluded.previous_program_json,
+        previous_profile_json = excluded.previous_profile_json,
+        previous_challenges_json = excluded.previous_challenges_json
       WHERE coaching_check_ins.user_id = excluded.user_id;
     ''');
 
@@ -80,7 +87,25 @@ extension AppDatabaseCoachingExtension on AppDatabase {
         checkIn.dampedCalorieDelta,
         checkIn.wasClamped ? 1 : 0,
         checkIn.silentRecompDetected ? 1 : 0,
+        checkIn.signalSummaryJson,
+        checkIn.appliedModificationsJson,
+        checkIn.previousProgramJson,
+        checkIn.previousProfileJson,
+        checkIn.previousChallengesJson,
       ]);
+    } finally {
+      stmt.dispose();
+    }
+  }
+
+  /// Deletes a coaching check-in record by [id] scoped to [userId].
+  void deleteCoachingCheckIn(String id, {String? userId}) {
+    final uid = userId ?? currentUserId;
+    final stmt = rawDb.prepare(
+      'DELETE FROM coaching_check_ins WHERE id = ? AND user_id = ?;',
+    );
+    try {
+      stmt.execute([id, uid]);
     } finally {
       stmt.dispose();
     }
@@ -116,6 +141,11 @@ extension AppDatabaseCoachingExtension on AppDatabase {
         dampedCalorieDelta: (row['damped_calorie_delta'] as num?)?.toDouble(),
         wasClamped: (row['was_clamped'] as int? ?? 0) == 1,
         silentRecompDetected: (row['silent_recomp_detected'] as int? ?? 0) == 1,
+        signalSummaryJson: row['signal_summary_json'] as String?,
+        appliedModificationsJson: row['applied_modifications_json'] as String?,
+        previousProgramJson: row['previous_program_json'] as String?,
+        previousProfileJson: row['previous_profile_json'] as String?,
+        previousChallengesJson: row['previous_challenges_json'] as String?,
       );
     }).toList();
   }

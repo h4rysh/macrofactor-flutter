@@ -4,25 +4,19 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:sique/presentation/widgets/fasting_clock_widget.dart';
-import 'package:sique/presentation/widgets/water_dial_widget.dart';
 
-/// Compact Tier-3 telemetry strip summarizing Water, Fasting, and Workouts
+/// Compact Tier-3 telemetry strip summarizing Fasting and Workouts
 /// while letting the user tap any pill to open its interactive logging card.
 class LifestyleTelemetryStrip extends ConsumerWidget {
   const LifestyleTelemetryStrip({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final waterMl = ref.watch(dailyWaterProvider);
-    final useImperial = ref.watch(useImperialUnitsProvider);
     final fast = ref.watch(fastingSessionProvider);
     final workouts = ref.watch(workoutSessionsProvider);
     final weekAgo = DateTime.now().subtract(const Duration(days: 7));
     final weekWorkouts =
         workouts.where((w) => w.startTime.isAfter(weekAgo)).length;
-    final waterLabel = useImperial
-        ? '${(waterMl / 29.5735).round()} oz'
-        : '${(waterMl / 1000.0).toStringAsFixed(1)}L';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,17 +36,6 @@ class LifestyleTelemetryStrip extends ConsumerWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            Expanded(
-              child: _pill(
-                context,
-                icon: Icons.water_drop_rounded,
-                color: AppTheme.activeBlue,
-                label: 'Water',
-                value: waterLabel,
-                onTap: () => _showModal(context, const WaterDialCard()),
-              ),
-            ),
-            const SizedBox(width: 8),
             Expanded(
               child: _pill(
                 context,
