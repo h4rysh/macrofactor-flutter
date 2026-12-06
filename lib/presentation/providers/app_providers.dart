@@ -51,6 +51,9 @@ final foodLogSettingsRevisionProvider = StateProvider<int>((ref) => 0);
 /// Revision counter tracking expenditure algorithm settings changes (e.g. sensitivity).
 final expenditureSettingsRevisionProvider = StateProvider<int>((ref) => 0);
 
+/// Revision counter tracking daily biometrics (steps) sync/updates.
+final biometricsRevisionProvider = StateProvider<int>((ref) => 0);
+
 /// Manages day completion status and exposes toggle / set / override capabilities.
 class DayCompletionsNotifier extends StateNotifier<Map<String, bool>> {
   DayCompletionsNotifier(this._db) : super({}) {
@@ -581,6 +584,7 @@ List<_WildcardOverlapWindow> _loadWildcardOverlapWindows(AppDatabase db) {
   final db = ref.watch(databaseProvider);
   ref.watch(foodLogsRevisionProvider);
   ref.watch(expenditureSettingsRevisionProvider);
+  ref.watch(biometricsRevisionProvider);
   ref.watch(workoutSessionsProvider);
   ref.watch(bodyMeasurementsProvider);
   ref.watch(fastingSessionProvider);
@@ -681,6 +685,8 @@ List<_WildcardOverlapWindow> _loadWildcardOverlapWindows(AppDatabase db) {
 
   final sensitivity =
       db.getSetting('expenditure_sensitivity', 'Standard').toLowerCase();
+  final enableStepPrior =
+      db.getSetting('exp_step_prior_enabled', 'false').toLowerCase() == 'true';
   final qE = switch (sensitivity) {
     'conservative' => 22.0,
     'dynamic' => 55.0,
@@ -702,6 +708,7 @@ List<_WildcardOverlapWindow> _loadWildcardOverlapWindows(AppDatabase db) {
     bmrKcal: bmr,
     sigmaE0: sigmaE0,
     qE: qE,
+    enableStepPrior: enableStepPrior,
   );
 
   final recordsToSave = <ExpenditureRecord>[];
@@ -729,6 +736,14 @@ List<_WildcardOverlapWindow> _loadWildcardOverlapWindows(AppDatabase db) {
   }
 
   final sodiumByDate = db.barcodeDao.getDailySodiumWithCoverage();
+
+  final earliestStr = DateFormat('yyyy-MM-dd').format(earliestDate);
+  final targetEndStr = DateFormat('yyyy-MM-dd').format(targetEndDate);
+  final biometricsByDate = <String, DailyBiometricsEntry>{
+    for (final entry
+        in db.biometricsDao.getStepsRange(earliestStr, targetEndStr))
+      entry.date: entry,
+  };
 
   final extendedFastDates = <String>{};
   final qualifyingFastHoursByDate = <String, double>{};
@@ -910,6 +925,7 @@ List<_WildcardOverlapWindow> _loadWildcardOverlapWindows(AppDatabase db) {
     final validSodium = (naEntry != null && naEntry.coverageRatio >= 0.60)
         ? naEntry.sodiumMg
         : null;
+    final bioEntry = biometricsByDate[dStr];
 
     final input = DailyExpenditureInputV5(
       date: iterDate,
@@ -924,6 +940,8 @@ List<_WildcardOverlapWindow> _loadWildcardOverlapWindows(AppDatabase db) {
           classification == DayIntakeClassification.intentionalFast,
       isPartialLog: isPartialLog,
       classification: classification,
+      steps: bioEntry?.steps,
+      stepSource: bioEntry?.stepSource,
     );
 
     latestState = filter.processDay(input);

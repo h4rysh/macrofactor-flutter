@@ -20,6 +20,8 @@ class DailyExpenditureInputV5 extends DailyExpenditureInput {
     this.hadExtendedFast = false,
     this.isPartialLog = false,
     this.classification,
+    this.steps,
+    this.stepSource,
   });
 
   /// Workout energy expenditure in kcal for this day (0.0 if rest day).
@@ -39,6 +41,12 @@ class DailyExpenditureInputV5 extends DailyExpenditureInput {
 
   /// Optional autonomous intake classification for this day.
   final DayIntakeClassification? classification;
+
+  /// Daily step count from Health Connect / pedometer (null if unavailable).
+  final int? steps;
+
+  /// Pedometer data source identifier (e.g. 'health_connect', 'samsung_health').
+  final String? stepSource;
 }
 
 /// 3-Band Probabilistic Goal ETA projection with Recomp & Singularity guards.
@@ -97,6 +105,7 @@ class ExpenditureKalmanV5 {
     this.kcalPerKg = 7700.0,
     this.unloggedIntakeCv = 0.15,
     this.pauseThresholdDays = 3,
+    this.enableStepPrior = false,
   })  : assert(
           initialExpenditureKcal > 0,
           'Initial expenditure must be positive',
@@ -112,6 +121,13 @@ class ExpenditureKalmanV5 {
   static const double trainingCompensationBeta = 0.60;
   static const double trainingDriftThresholdKcal = 75.0;
   static const double maxTrainingDriftKcal = 120.0;
+  static const int stepRecentWindowDays = 7;
+  static const int stepBaselineWindowDays = 21;
+  static const int minRecentStepDays = 5;
+  static const int minBaselineStepDays = 10;
+  static const double stepDeltaThreshold = 1200.0;
+  static const double maxStepDriftKcalPerDay = 6.0;
+  static const double maxStepQeScaleBonus = 0.8;
 
   final double? bmrKcal;
   final double sigmaW0;
@@ -123,6 +139,7 @@ class ExpenditureKalmanV5 {
   final double kcalPerKg;
   final double unloggedIntakeCv;
   final int pauseThresholdDays;
+  final bool enableStepPrior;
   final double _baselineExpenditure;
 
   double _weightKg;
@@ -136,7 +153,11 @@ class ExpenditureKalmanV5 {
   final List<double> _workoutLoadHistory21 = [];
   final List<bool> _workoutActiveHistory14 = [];
   final List<double> _sodiumHistory14 = [];
+  final List<int?> _stepsHistory21 = [];
   double? _prevSodiumMg;
+  String? _prevStepSource;
+  double _lastMuStepKcal = 0.0;
+  double _lastQeStepExtra = 0.0;
   bool _isPaused = false;
   DateTime? _lastDate;
 
@@ -147,6 +168,9 @@ class ExpenditureKalmanV5 {
   double get weightKg => _weightKg;
   double get variance => _pEE;
   bool get isPaused => _isPaused;
+  double get lastMuStepKcal => _lastMuStepKcal;
+  double get lastQeStepExtra => _lastQeStepExtra;
+  int get stepsBaselineLength => _stepsHistory21.length;
 
   double get effectiveBmr {
     if (bmrKcal != null && bmrKcal! > 0) return bmrKcal!;
@@ -275,18 +299,93 @@ class ExpenditureKalmanV5 {
     final posteriorToday = _buildState(input.date, isComplete: true);
 
     // 8. Time update (physics prediction) to t+1 with training-block qE scaling
+    //    and feature-flagged Bayesian step-informed NEAT prior.
     final qEScale = deltaLoad.abs() > trainingDriftThresholdKcal
         ? 1.0 + math.min(1.5, deltaLoad.abs() / 200.0)
         : 1.0;
+
+    final stepPrior = _computeStepPriorUpdate(
+      steps: input.steps,
+      stepSource: input.stepSource,
+      workoutLoadDelta: deltaLoad,
+    );
+    _lastMuStepKcal = stepPrior.muStepKcal;
+    _lastQeStepExtra = stepPrior.qEStepExtra;
 
     _performTimeUpdate(
       effectiveIntakeKcal: effectiveIntake,
       isUnlogged: isUnloggedDay,
       meanIntake: rollingMean,
       qEScale: qEScale,
+      muStepKcal: stepPrior.muStepKcal,
+      qEStepExtra: stepPrior.qEStepExtra,
     );
 
     return posteriorToday;
+  }
+
+  ({double muStepKcal, double qEStepExtra}) _computeStepPriorUpdate({
+    required int? steps,
+    required String? stepSource,
+    required double workoutLoadDelta,
+  }) {
+    final normalizedSource =
+        (stepSource != null && stepSource.trim().isNotEmpty)
+            ? stepSource.trim()
+            : null;
+    if (normalizedSource != null &&
+        _prevStepSource != null &&
+        normalizedSource != _prevStepSource) {
+      _stepsHistory21.clear();
+    }
+    if (normalizedSource != null) {
+      _prevStepSource = normalizedSource;
+    }
+
+    final validSteps = (steps != null && steps >= 0) ? steps : null;
+    _stepsHistory21.add(validSteps);
+    if (_stepsHistory21.length > stepBaselineWindowDays) {
+      _stepsHistory21.removeAt(0);
+    }
+
+    if (!enableStepPrior || _isPaused) {
+      return (muStepKcal: 0.0, qEStepExtra: 0.0);
+    }
+
+    final recentStart =
+        math.max(0, _stepsHistory21.length - stepRecentWindowDays);
+    final recent7 = _stepsHistory21
+        .sublist(recentStart)
+        .whereType<int>()
+        .toList(growable: false);
+    final baseline21 = _stepsHistory21.whereType<int>().toList(growable: false);
+
+    if (recent7.length < minRecentStepDays ||
+        baseline21.length < minBaselineStepDays) {
+      return (muStepKcal: 0.0, qEStepExtra: 0.0);
+    }
+
+    final avg7 = recent7.reduce((a, b) => a + b) / recent7.length;
+    final avg21 = baseline21.reduce((a, b) => a + b) / baseline21.length;
+    final deltaSteps = avg7 - avg21;
+
+    if (deltaSteps.abs() <= stepDeltaThreshold) {
+      return (muStepKcal: 0.0, qEStepExtra: 0.0);
+    }
+
+    final refWeightKg = _weightKg > 0.0 ? _weightKg : 70.0;
+    final rawMu =
+        (deltaSteps / 1000.0) * 28.0 * (refWeightKg / 70.0) * 0.35 / 7.0;
+    var muStep = rawMu.clamp(-maxStepDriftKcalPerDay, maxStepDriftKcalPerDay);
+    if (workoutLoadDelta.abs() > trainingDriftThresholdKcal &&
+        (workoutLoadDelta * deltaSteps) > 0.0) {
+      muStep *= 0.5;
+    }
+
+    final qEStepExtra =
+        qE * (deltaSteps.abs() / 4000.0).clamp(0.0, maxStepQeScaleBonus);
+
+    return (muStepKcal: muStep, qEStepExtra: qEStepExtra);
   }
 
   double _updateTrainingBuffersAndDelta({
@@ -389,9 +488,11 @@ class ExpenditureKalmanV5 {
     required bool isUnlogged,
     required double meanIntake,
     required double qEScale,
+    double muStepKcal = 0.0,
+    double qEStepExtra = 0.0,
   }) {
     final gamma = 1.0 / kcalPerKg;
-    final stepQe = qE * qEScale;
+    final stepQe = (qE * qEScale) + qEStepExtra;
 
     if (_weightKg > 0.0) {
       final double stepQw;
@@ -414,6 +515,11 @@ class ExpenditureKalmanV5 {
       _pEE = pEENext;
     } else {
       _pEE = _pEE + stepQe;
+    }
+
+    if (muStepKcal != 0.0) {
+      _expenditureKcal = (_expenditureKcal + muStepKcal)
+          .clamp(minExpenditureBound, maxExpenditureBound);
     }
 
     _regularizeCovariance();

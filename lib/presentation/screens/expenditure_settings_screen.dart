@@ -17,18 +17,30 @@ class ExpenditureSettingsScreen extends ConsumerStatefulWidget {
 class _ExpenditureSettingsScreenState
     extends ConsumerState<ExpenditureSettingsScreen> {
   late String _sensitivityMode;
+  late bool _stepPriorEnabled;
 
   @override
   void initState() {
     super.initState();
     final db = ref.read(databaseProvider);
     _sensitivityMode = db.getSetting('expenditure_sensitivity', 'Standard');
+    _stepPriorEnabled =
+        db.getSetting('exp_step_prior_enabled', 'false').toLowerCase() ==
+            'true';
   }
 
   void _updateSensitivity(String mode) {
     ref.read(databaseProvider).setSetting('expenditure_sensitivity', mode);
     ref.read(expenditureSettingsRevisionProvider.notifier).state++;
     setState(() => _sensitivityMode = mode);
+  }
+
+  void _toggleStepPrior(bool enabled) {
+    ref
+        .read(databaseProvider)
+        .setSetting('exp_step_prior_enabled', enabled ? 'true' : 'false');
+    ref.read(expenditureSettingsRevisionProvider.notifier).state++;
+    setState(() => _stepPriorEnabled = enabled);
   }
 
   @override
@@ -57,6 +69,8 @@ class _ExpenditureSettingsScreenState
           _buildBaselineSettingCard(profile),
           const SizedBox(height: 16),
           _buildSensitivityCard(),
+          const SizedBox(height: 16),
+          _buildStepPriorCard(),
           const SizedBox(height: 16),
           _buildAdherenceNeutralityCard(),
           const SizedBox(height: 16),
@@ -409,6 +423,51 @@ class _ExpenditureSettingsScreenState
               ),
             );
           }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepPriorCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.cardSurface,
+        borderRadius: AppRadii.lgBorderRadius,
+        border: Border.all(color: AppTheme.cardBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Step-Informed NEAT Prior',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Uses 7d vs 21d step shifts as a soft Bayesian prior when Health Connect steps are synced (resets on source change).',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Switch.adaptive(
+            key: const Key('exp_step_prior_switch'),
+            value: _stepPriorEnabled,
+            onChanged: _toggleStepPrior,
+          ),
         ],
       ),
     );

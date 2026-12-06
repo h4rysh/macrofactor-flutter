@@ -339,6 +339,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
             )
             .toList();
         _db.biometricsDao.upsertDailyStepsBatch(entries);
+        _ref?.read(biometricsRevisionProvider.notifier).state++;
         final todayStr = DateFormat('yyyy-MM-dd').format(now);
         final todaySteps = stepsByDate[todayStr]?.steps;
         if (todaySteps != null) {
