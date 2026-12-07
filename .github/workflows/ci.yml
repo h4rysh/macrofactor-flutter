@@ -50,4 +50,4 @@ jobs:
         run: flutter analyze --fatal-infos
 
       - name: Execute Full Test Suite
-        run: flutter test --coverage
+        run: flutter test --coverage --exclude-tags golden_macos

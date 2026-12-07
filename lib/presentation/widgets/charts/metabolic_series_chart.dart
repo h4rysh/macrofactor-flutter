@@ -232,8 +232,10 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
           },
         ),
         const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 8,
+          runSpacing: 2,
           children: [
             Text(
               'Range: ${minV.toStringAsFixed(widget.decimals)}–${maxV.toStringAsFixed(widget.decimals)} ${widget.unitLabel}',

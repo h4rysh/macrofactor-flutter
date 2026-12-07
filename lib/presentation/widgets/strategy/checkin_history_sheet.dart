@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
@@ -11,6 +12,60 @@ import '../sique_empty_state.dart';
 /// Styled with matte obsidian surface card and countdown banner.
 class CheckinHistorySheet extends ConsumerWidget {
   const CheckinHistorySheet({super.key});
+
+  bool _hasRollbackSnapshot(CoachingCheckIn item) {
+    return (item.previousProgramJson?.trim().isNotEmpty ?? false) &&
+        (item.previousProfileJson?.trim().isNotEmpty ?? false) &&
+        (item.previousChallengesJson?.trim().isNotEmpty ?? false);
+  }
+
+  Future<void> _confirmAndRevert(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: AppColors.cardSurface,
+        title: const Text(
+          'Revert Last Check-In?',
+          style: TextStyle(color: AppColors.textPrimary),
+        ),
+        content: const Text(
+          'This restores your previous macro program, profile settings, and prior weekly challenges. Any new-week challenge progress will be discarded.',
+          style: TextStyle(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            key: const Key('confirm_revert_checkin_btn'),
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.errorText,
+              foregroundColor: AppColors.buttonForeground,
+            ),
+            child: const Text('Revert Check-In'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+    final reverted =
+        ref.read(weeklyMacroProgramProvider.notifier).revertLastCheckIn();
+    if (!context.mounted) return;
+    if (reverted) {
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Last check-in reverted.'),
+          backgroundColor: AppColors.cardElevated,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -243,6 +298,33 @@ class CheckinHistorySheet extends ConsumerWidget {
                                     fontSize: 12,
                                     color: AppTheme.textSecondary,
                                     fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                              ],
+                              if (index == 0 && _hasRollbackSnapshot(item)) ...[
+                                const SizedBox(height: 12),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: OutlinedButton.icon(
+                                    key: const Key('revert_last_checkin_btn'),
+                                    onPressed: () =>
+                                        _confirmAndRevert(context, ref),
+                                    icon: const Icon(
+                                      Icons.undo_rounded,
+                                      size: 16,
+                                    ),
+                                    label: const Text('Revert Last Check-In'),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: AppColors.errorText,
+                                      side: BorderSide(
+                                        color: AppColors.errorText
+                                            .withValues(alpha: 0.45),
+                                      ),
+                                      minimumSize: const Size(0, 44),
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: AppRadii.mdBorderRadius,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],

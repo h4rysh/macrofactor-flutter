@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/local/app_database.dart';
-import '../../domain/algorithms/challenge_generation_service.dart';
+import '../../domain/algorithms/whole_food_hint_service.dart';
+import '../../domain/models/user_profile.dart';
 import '../../domain/models/weekly_challenge_model.dart';
 import '../providers/app_providers.dart';
-import '../theme/app_theme.dart';
-import 'animated_primitives.dart';
-import 'apple_tactile_card.dart';
+import '../theme/tokens/app_colors.dart';
+import '../theme/tokens/app_haptics.dart';
+import '../theme/tokens/app_radii.dart';
+import '../theme/tokens/app_spacing.dart';
+import '../theme/tokens/app_typography.dart';
+import 'sique_bouncy.dart';
+import 'sique_tonal_card.dart';
+import 'strategy/strategy_preferences_sheet.dart';
 
 /// Interactive container displaying active weekly behavioral challenges
 /// mined from SQLite nutritional and cadence deficits.
@@ -31,31 +37,29 @@ class WeeklyChallengesSection extends ConsumerWidget {
               const Icon(
                 Icons.emoji_events_rounded,
                 size: 16,
-                color: AppTheme.carbs,
+                color: AppColors.carbs,
               ),
-              const SizedBox(width: 8),
-              const Expanded(
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'WEEKLY BEHAVIORAL CHALLENGES',
-                    style: TextStyle(
-                      fontSize: 12,
+                    style: AppTypography.labelMedium.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.textSecondary,
+                      color: AppColors.textSecondary,
                       letterSpacing: 0.8,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 '${challenges.where((c) => c.isFulfilled).length}/${challenges.length} Done',
-                style: const TextStyle(
-                  fontSize: 12,
+                style: AppTypography.labelMedium.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textSecondary,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
@@ -67,14 +71,14 @@ class WeeklyChallengesSection extends ConsumerWidget {
             challenge: challenges[i],
             key: Key('weekly_challenge_${challenges[i].id}'),
           ),
-          if (i < challenges.length - 1) const SizedBox(height: 12),
+          if (i < challenges.length - 1) const SizedBox(height: AppSpacing.md),
         ],
       ],
     );
   }
 }
 
-/// Card representing a single active behavioral challenge.
+/// Card representing a single active behavioral, food-gap, or wildcard challenge.
 class WeeklyChallengeCard extends ConsumerWidget {
   const WeeklyChallengeCard({
     super.key,
@@ -84,6 +88,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
   final WeeklyChallengeModel challenge;
 
   IconData _iconForType(ChallengeType type) {
+    if (challenge.isWildcard) return Icons.bolt_rounded;
     switch (type) {
       case ChallengeType.proteinAnchor:
       case ChallengeType.proteinVolume:
@@ -106,18 +111,19 @@ class WeeklyChallengeCard extends ConsumerWidget {
   }
 
   Color _colorForType(ChallengeType type) {
+    if (challenge.isWildcard) return AppColors.warning;
     switch (type) {
       case ChallengeType.proteinAnchor:
       case ChallengeType.proteinVolume:
-        return AppTheme.protein;
+        return AppColors.protein;
       case ChallengeType.fiberBuilder:
         return const Color(0xFF66BB6A);
       case ChallengeType.produceBooster:
-        return AppTheme.carbs;
+        return AppColors.carbs;
       case ChallengeType.micronutrientFix:
         return const Color(0xFF26C6DA);
       case ChallengeType.scaleCadence:
-        return AppTheme.calories;
+        return AppColors.calories;
       case ChallengeType.trainingConsistency:
         return const Color(0xFFFF7043);
       case ChallengeType.nightCapTamer:
@@ -133,13 +139,25 @@ class WeeklyChallengeCard extends ConsumerWidget {
     final iconData = _iconForType(challenge.type);
     final isDone = challenge.isFulfilled;
     final progress = challenge.progressFraction;
+    final db = ref.watch(databaseProvider);
+    final profile = ref.watch(userProfileProvider);
 
-    return AppleTactileCard(
-      padding: const EdgeInsets.all(16),
-      borderRadius: 18,
-      backgroundColor: AppTheme.cardSurface,
+    final inlineHints = (!challenge.isWildcard &&
+            challenge.hintFoodIds != null &&
+            challenge.hintFoodIds!.isNotEmpty)
+        ? WholeFoodHintService.suggestFixingFoods(
+            db,
+            challenge,
+            dietType: profile.dietType,
+            userAllergies: profile.allergies,
+          ).take(3).toList()
+        : const <({String name, String badge})>[];
+
+    return SiqueTonalCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      borderRadius: AppRadii.cardLarge,
       borderColor:
-          isDone ? themeColor.withValues(alpha: 0.5) : AppTheme.cardBorder,
+          isDone ? themeColor.withValues(alpha: 0.5) : AppColors.cardBorder,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -147,30 +165,53 @@ class WeeklyChallengeCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: themeColor.withValues(alpha: 0.14),
                   borderRadius: AppRadii.mdBorderRadius,
                 ),
                 child: Icon(iconData, size: 20, color: themeColor),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Expanded(
-                          child: Text(
-                            challenge.title,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.textPrimary,
-                            ),
+                        Text(
+                          challenge.title,
+                          style: AppTypography.titleSmall.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
+                        if (challenge.isWildcard)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.warning.withValues(alpha: 0.18),
+                              borderRadius: AppRadii.smBorderRadius,
+                              border: Border.all(
+                                color:
+                                    AppColors.warning.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: Text(
+                              'WILDCARD',
+                              style: AppTypography.labelSmall.copyWith(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.warning,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                          ),
                         if (isDone)
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -207,9 +248,8 @@ class WeeklyChallengeCard extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Text(
                       challenge.description,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
                         height: 1.35,
                       ),
                     ),
@@ -218,6 +258,34 @@ class WeeklyChallengeCard extends ConsumerWidget {
               ),
             ],
           ),
+          if (inlineHints.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final hint in inlineHints)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardElevated,
+                      borderRadius: AppRadii.smBorderRadius,
+                      border: Border.all(color: AppColors.cardBorder),
+                    ),
+                    child: Text(
+                      '${WholeFoodHintService.shortFoodName(hint.name)} · ${hint.badge}',
+                      style: AppTypography.labelSmall.copyWith(
+                        fontSize: 10,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: 14),
 
           // Progress Bar
@@ -227,7 +295,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
               height: 7,
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: AppTheme.cardElevated,
+                backgroundColor: AppColors.cardElevated,
                 valueColor: AlwaysStoppedAnimation<Color>(themeColor),
               ),
             ),
@@ -235,7 +303,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
           const SizedBox(height: 10),
 
           // Progress Metric, 7-Day Dot Strip & Auto-Synced Actions
-          _buildFooterStrip(context, ref, themeColor, isDone),
+          _buildFooterStrip(context, ref, db, profile, themeColor, isDone),
         ],
       ),
     );
@@ -244,11 +312,11 @@ class WeeklyChallengeCard extends ConsumerWidget {
   Widget _buildFooterStrip(
     BuildContext context,
     WidgetRef ref,
+    AppDatabase db,
+    UserProfile profile,
     Color themeColor,
     bool isDone,
   ) {
-    final db = ref.watch(databaseProvider);
-    final profile = ref.watch(userProfileProvider);
     final pTarget = profile.proteinPreference.gramsPerKg *
         (profile.currentWeightKg > 0 ? profile.currentWeightKg : 70.0);
     final dots = db.challengesDao.getDailyCompletionDots(
@@ -256,11 +324,14 @@ class WeeklyChallengeCard extends ConsumerWidget {
       proteinTargetG: pTarget,
     );
     const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    final supportsFoods = challenge.type == ChallengeType.proteinAnchor ||
-        challenge.type == ChallengeType.proteinVolume ||
-        challenge.type == ChallengeType.fiberBuilder ||
-        challenge.type == ChallengeType.produceBooster ||
-        challenge.type == ChallengeType.micronutrientFix;
+    final supportsFoods = !challenge.isWildcard &&
+        ((challenge.hintFoodIds != null && challenge.hintFoodIds!.isNotEmpty) ||
+            challenge.ruleKind == 'food_gap' ||
+            challenge.type == ChallengeType.proteinAnchor ||
+            challenge.type == ChallengeType.proteinVolume ||
+            challenge.type == ChallengeType.fiberBuilder ||
+            challenge.type == ChallengeType.produceBooster ||
+            challenge.type == ChallengeType.micronutrientFix);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,16 +344,14 @@ class WeeklyChallengeCard extends ConsumerWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   '${challenge.currentValue.toStringAsFixed(challenge.currentValue % 1 == 0 ? 0 : 1)} / ${challenge.targetValue.toStringAsFixed(challenge.targetValue % 1 == 0 ? 0 : 1)} ${challenge.unit} · Auto-synced',
-                  style: const TextStyle(
-                    fontSize: 12,
+                  style: AppTypography.numericCaption.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textSecondary,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: List.generate(7, (i) {
@@ -297,9 +366,9 @@ class WeeklyChallengeCard extends ConsumerWidget {
                         height: 9,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: hit ? themeColor : AppTheme.cardElevated,
+                          color: hit ? themeColor : AppColors.cardElevated,
                           border: Border.all(
-                            color: hit ? themeColor : AppTheme.cardBorder,
+                            color: hit ? themeColor : AppColors.cardBorder,
                             width: 1,
                           ),
                         ),
@@ -310,7 +379,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.textMuted,
+                          color: AppColors.textMuted,
                         ),
                       ),
                     ],
@@ -322,22 +391,24 @@ class WeeklyChallengeCard extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
         Wrap(
-          spacing: 8,
+          spacing: AppSpacing.sm,
           runSpacing: 6,
-          alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             if (supportsFoods)
-              AppleBouncy(
+              SiqueBouncy(
+                key: Key('challenge_foods_${challenge.id}'),
                 scaleDown: 0.96,
-                onTap: () => _showFixingFoodsSheet(context, db, themeColor),
+                semanticLabel: 'Foods that fix this',
+                onTap: () =>
+                    _showFixingFoodsSheet(context, db, profile, themeColor),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 44),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     color: themeColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadii.mdBorderRadius,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -350,10 +421,10 @@ class WeeklyChallengeCard extends ConsumerWidget {
                           'Foods that fix this',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
+                          style: AppTypography.labelSmall.copyWith(
                             fontWeight: FontWeight.w700,
                             color: themeColor,
+                            letterSpacing: 0.1,
                           ),
                         ),
                       ),
@@ -361,33 +432,21 @@ class WeeklyChallengeCard extends ConsumerWidget {
                   ),
                 ),
               ),
-            if (!isDone)
-              AppleBouncy(
+            if (!isDone) ...[
+              SiqueBouncy(
+                key: Key('challenge_swap_${challenge.id}'),
                 scaleDown: 0.96,
+                semanticLabel: 'Swap challenge',
                 onTap: () async {
-                  AppHaptics.lightImpact();
                   if (challenge.currentValue > 0) {
-                    final confirmed = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        backgroundColor: AppTheme.cardSurface,
-                        title: const Text('Swap active challenge?'),
-                        content: const Text(
-                          'You already have progress on this challenge. Swapping will replace it with a new one.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(ctx).pop(false),
-                            child: const Text('Keep'),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(ctx).pop(true),
-                            child: const Text('Swap'),
-                          ),
-                        ],
-                      ),
+                    final confirmed = await _confirmSlotReplace(
+                      context,
+                      title: 'Swap active challenge?',
+                      body:
+                          'You already have progress on this challenge. Swapping will replace it within the same slot.',
+                      actionLabel: 'Swap',
                     );
-                    if (confirmed != true || !context.mounted) return;
+                    if (!confirmed || !context.mounted) return;
                   }
                   ref
                       .read(weeklyChallengesProvider.notifier)
@@ -397,25 +456,25 @@ class WeeklyChallengeCard extends ConsumerWidget {
                   constraints: const BoxConstraints(minHeight: 44),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppTheme.cardElevated,
-                    borderRadius: BorderRadius.circular(10),
+                  decoration: const BoxDecoration(
+                    color: AppColors.cardElevated,
+                    borderRadius: AppRadii.mdBorderRadius,
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.swap_horiz_rounded,
-                          size: 13, color: AppTheme.textSecondary),
-                      SizedBox(width: 4),
+                      const Icon(Icons.swap_horiz_rounded,
+                          size: 14, color: AppColors.textSecondary),
+                      const SizedBox(width: 4),
                       Flexible(
                         child: Text(
                           'Swap',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
+                          style: AppTypography.labelSmall.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.textSecondary,
+                            color: AppColors.textSecondary,
+                            letterSpacing: 0.1,
                           ),
                         ),
                       ),
@@ -423,71 +482,178 @@ class WeeklyChallengeCard extends ConsumerWidget {
                   ),
                 ),
               ),
+              SiqueBouncy(
+                key: Key('challenge_not_for_me_${challenge.id}'),
+                scaleDown: 0.96,
+                semanticLabel: 'Not for me, retire challenge',
+                onTap: () async {
+                  if (challenge.currentValue > 0) {
+                    final confirmed = await _confirmSlotReplace(
+                      context,
+                      title: 'Hide this challenge?',
+                      body:
+                          'We will retire this challenge until you reset hidden challenges in Settings and refill this slot.',
+                      actionLabel: 'Not for me',
+                    );
+                    if (!confirmed || !context.mounted) return;
+                  }
+                  AppHaptics.selectionClick();
+                  ref
+                      .read(weeklyChallengesProvider.notifier)
+                      .notForMeChallenge(challenge.id);
+                },
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardElevated,
+                    borderRadius: AppRadii.mdBorderRadius,
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.visibility_off_outlined,
+                          size: 14, color: AppColors.textMuted),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          'Not for me',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelSmall.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textMuted,
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ],
     );
   }
 
+  Future<bool> _confirmSlotReplace(
+    BuildContext context, {
+    required String title,
+    required String body,
+    required String actionLabel,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.cardSurface,
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Keep'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(actionLabel),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
+  }
+
   void _showFixingFoodsSheet(
     BuildContext context,
     AppDatabase db,
+    UserProfile profile,
     Color themeColor,
   ) {
-    final foods = ChallengeGenerationService.suggestFixingFoods(db, challenge);
+    final foods = WholeFoodHintService.suggestFixingFoods(
+      db,
+      challenge,
+      dietType: profile.dietType,
+      userAllergies: profile.allergies,
+    ).take(3).toList();
+
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppTheme.cardSurface,
+      backgroundColor: AppColors.cardSurface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: AppRadii.topXlBorderRadius,
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Top Foods for ${challenge.title}',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (foods.isEmpty)
-              const Text(
-                'Log whole foods matching this target to auto-sync your 7-day dots.',
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-              )
-            else
-              for (final f in foods)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
-                    backgroundColor: themeColor.withValues(alpha: 0.16),
-                    child:
-                        Icon(Icons.bolt_rounded, color: themeColor, size: 18),
-                  ),
-                  title: Text(
-                    f.name,
-                    style: const TextStyle(
-                      color: AppTheme.textPrimary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
-                  ),
-                  trailing: Text(
-                    f.badge,
-                    style: TextStyle(
-                      color: themeColor,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                    ),
-                  ),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Top Foods for ${challenge.title}',
+                style: AppTypography.titleMedium.copyWith(
+                  fontWeight: FontWeight.w800,
                 ),
-          ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (foods.isEmpty)
+                Text(
+                  'Log whole foods matching this target to auto-sync your 7-day dots.',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                )
+              else
+                for (final f in foods)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: themeColor.withValues(alpha: 0.16),
+                      child:
+                          Icon(Icons.bolt_rounded, color: themeColor, size: 18),
+                    ),
+                    title: Text(
+                      f.name,
+                      style: AppTypography.titleSmall,
+                    ),
+                    trailing: Text(
+                      f.badge,
+                      style: AppTypography.labelMedium.copyWith(
+                        color: themeColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.info_outline_rounded,
+                      size: 14,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      kDietAllergenDisclaimerText,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

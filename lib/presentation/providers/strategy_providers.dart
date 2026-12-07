@@ -489,10 +489,12 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     }
   }
 
-  /// Rebalances the remaining days of the current week around actual logged intake.
+  /// Rebalances the remaining days of the current week around actual logged intake,
+  /// strictly excluding [excludedWildcardSavingsKcal] from completed bonus wildcards.
   void applyMidWeekRebalance({
     required double consumedCaloriesSoFar,
     required int completedDaysCount,
+    double excludedWildcardSavingsKcal = 0.0,
   }) {
     final profile = _ref.read(userProfileProvider);
     final rebalanced = CoachingEngine.rebalanceRemainingWeek(
@@ -500,6 +502,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
       profile: profile,
       consumedCaloriesSoFar: consumedCaloriesSoFar,
       completedDaysCount: completedDaysCount,
+      excludedWildcardSavingsKcal: excludedWildcardSavingsKcal,
     );
     updateProgram(rebalanced);
   }

@@ -4,12 +4,12 @@ import '../../domain/models/user_profile.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_primitives.dart';
+import '../widgets/sique_tonal_card.dart';
 import '../widgets/strategy/checkin_history_sheet.dart';
 import '../widgets/strategy/collaborative_macro_editor_sheet.dart';
-import '../widgets/strategy/lifestyle_telemetry_strip.dart';
-import '../widgets/strategy/macro_program_hero_card.dart';
-import '../widgets/strategy/metabolic_command_header.dart';
-import '../widgets/strategy/seven_day_distribution_chart.dart';
+import '../widgets/strategy/goal_and_metabolic_hero_card.dart';
+import '../widgets/strategy/program_and_split_card.dart';
+import '../widgets/strategy/strategy_preferences_sheet.dart';
 import '../widgets/body_measurements_sheet.dart';
 import '../widgets/weekly_challenge_card.dart';
 import 'goal_questionnaire_sheet.dart';
@@ -94,9 +94,9 @@ class StrategyScreen extends ConsumerWidget {
                   liveProfile,
                 ),
                 const SizedBox(height: 16),
-                const AnthropometricsCard(),
+                const StrategyPreferencesSection(),
                 const SizedBox(height: 16),
-                const LifestyleTelemetryStrip(),
+                const AnthropometricsCard(),
                 const SizedBox(height: 16),
                 Row(
                   children: [
@@ -198,17 +198,11 @@ class StrategyScreen extends ConsumerWidget {
                 if (!isFinalized) ...[
                   AppleStaggeredEntrance(
                     index: 0,
-                    child: Container(
+                    child: SiqueTonalCard(
                       key: const Key('strategy_first_run_card'),
+                      borderColor: AppColors.activeBlue.withValues(alpha: 0.45),
+                      borderRadius: AppRadii.xlBorderRadius,
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: AppTheme.cardSurface,
-                        borderRadius: AppRadii.xlBorderRadius,
-                        border: Border.all(
-                          color: AppTheme.activeBlue.withValues(alpha: 0.45),
-                          width: 1.2,
-                        ),
-                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -267,34 +261,29 @@ class StrategyScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
                 ],
 
-                // 1. Goal & Check-In Summary
+                // 1. Goal & Metabolic Hero Card
                 const AppleStaggeredEntrance(
                   index: 0,
-                  child: MetabolicCommandHeader(),
+                  child: GoalAndMetabolicHeroCard(),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
 
-                // 2. Macro Program & 7-Day Schedule
+                // 2. Program, 7-Day Split & Diet/Allergies Card
                 const AppleStaggeredEntrance(
                   index: 1,
-                  child: MacroProgramHeroCard(),
+                  child: ProgramAndSplitCard(),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
+
+                // 3. Weekly Focus Challenges (2+1)
                 const AppleStaggeredEntrance(
                   index: 2,
-                  child: SevenDayDistributionChart(),
-                ),
-                const SizedBox(height: 16),
-
-                // 3. Weekly Focus Challenges
-                const AppleStaggeredEntrance(
-                  index: 3,
                   child: WeeklyChallengesSection(),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
 
                 // Compact secondary settings trigger
                 OutlinedButton.icon(

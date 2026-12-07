@@ -3,8 +3,9 @@ import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
+import 'package:sique/presentation/widgets/strategy/strategy_preferences_sheet.dart';
 
-/// Card 5: Diet & Nutrition Preferences (Diet type, Indian staples, protein preference, oil default).
+/// Card 5: Diet & Nutrition Preferences (Diet type, Indian staples, protein preference, oil default, allergies).
 class Card05DietPreferences extends StatefulWidget {
   const Card05DietPreferences({
     super.key,
@@ -12,8 +13,10 @@ class Card05DietPreferences extends StatefulWidget {
     required this.initialStaple,
     required this.initialProteinPref,
     required this.initialOilDefault,
+    this.initialAllergies = const {},
     this.currentWeightKg = 75.0,
     required this.onPreferencesChanged,
+    this.onAllergiesChanged,
     required this.onNext,
   });
 
@@ -21,6 +24,7 @@ class Card05DietPreferences extends StatefulWidget {
   final String initialStaple;
   final ProteinPreference initialProteinPref;
   final String initialOilDefault;
+  final Set<String> initialAllergies;
   final double currentWeightKg;
   final void Function({
     required String dietType,
@@ -28,6 +32,7 @@ class Card05DietPreferences extends StatefulWidget {
     required ProteinPreference proteinPreference,
     required String oilDefault,
   }) onPreferencesChanged;
+  final ValueChanged<Set<String>>? onAllergiesChanged;
   final VoidCallback onNext;
 
   @override
@@ -39,6 +44,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
   late String _staple;
   late ProteinPreference _proteinPref;
   late String _oilDefault;
+  late Set<String> _allergies;
 
   @override
   void initState() {
@@ -47,6 +53,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
     _staple = widget.initialStaple;
     _proteinPref = widget.initialProteinPref;
     _oilDefault = widget.initialOilDefault;
+    _allergies = Set<String>.from(widget.initialAllergies);
   }
 
   void _notifyUpdate() {
@@ -300,6 +307,22 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 18),
+
+              // Section 5: Allergies & Exclusions
+              const Text('Allergies & Exclusions',
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textSecondary)),
+              const SizedBox(height: 8),
+              AllergyFilterChips(
+                selectedAllergies: _allergies,
+                onChanged: (nextAllergies) {
+                  setState(() => _allergies = nextAllergies);
+                  widget.onAllergiesChanged?.call(nextAllergies);
+                },
               ),
               const SizedBox(height: 16),
             ],

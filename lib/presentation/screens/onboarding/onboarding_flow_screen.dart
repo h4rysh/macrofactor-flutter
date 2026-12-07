@@ -62,6 +62,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   String _dietType = 'pure_veg';
   String _staplePreference = 'balanced';
   String _oilDefault = 'standard';
+  Set<String> _allergies = const {};
   String _calorieFloorType = 'standard';
   Set<int> _workoutDays = {1, 3, 5};
   String _distributionMode = 'even';
@@ -144,6 +145,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     _ratePct = profile.weeklyRateOfChangePct;
 
     _dietType = profile.dietType.isNotEmpty ? profile.dietType : 'pure_veg';
+    _allergies = profile.allergies;
     _calorieFloorType = profile.calorieFloorType;
     _distributionMode = profile.distributionMode;
     _proteinPref = profile.proteinPreference;
@@ -289,6 +291,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
       recentWeightTrend: _recentWeightTrend,
       exerciseFrequency: '${_workoutDays.length}',
       dailyActivity: _dailyActivity,
+      allergies: _allergies,
     );
 
     ref.read(userProfileProvider.notifier).updateProfile(updatedProfile);
@@ -507,6 +510,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
             initialStaple: _staplePreference,
             initialProteinPref: _proteinPref,
             initialOilDefault: _oilDefault,
+            initialAllergies: _allergies,
             currentWeightKg: _currentWeightKg,
             onPreferencesChanged: ({
               required dietType,
@@ -520,6 +524,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                 _proteinPref = proteinPreference;
                 _oilDefault = oilDefault;
               });
+            },
+            onAllergiesChanged: (allergies) {
+              setState(() => _allergies = allergies);
             },
             onNext: _nextStep,
           ),

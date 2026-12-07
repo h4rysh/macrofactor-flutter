@@ -741,17 +741,21 @@ class CoachingEngine {
 
   /// Rebalances the remaining days of the current 7-day week when actual intake
   /// deviated from plan (e.g. a high-calorie social dinner), smoothing the deficit
-  /// without extreme crash-dieting or losing protein floors.
+  /// without extreme crash-dieting, losing protein floors, or redistributing
+  /// [excludedWildcardSavingsKcal] earned on completed low-calorie wildcard days.
   static WeeklyMacroProgram rebalanceRemainingWeek({
     required WeeklyMacroProgram currentProgram,
     required UserProfile profile,
     required double consumedCaloriesSoFar,
     required int completedDaysCount,
+    double excludedWildcardSavingsKcal = 0.0,
   }) {
     final remainingDays = (7 - completedDaysCount).clamp(1, 6);
     final totalWeeklyBudget = currentProgram.dailyAverageCalories * 7.0;
+    final adjustedConsumed =
+        consumedCaloriesSoFar + math.max(0.0, excludedWildcardSavingsKcal);
     final rawRemainingDaily =
-        (totalWeeklyBudget - consumedCaloriesSoFar) / remainingDays;
+        (totalWeeklyBudget - adjustedConsumed) / remainingDays;
     final upperBound = math.max(
       profile.calorieFloor,
       currentProgram.dailyAverageCalories * 1.30,
