@@ -14,6 +14,7 @@ class HistoryTemplateStats {
     required this.consecutiveFailures,
     required this.weeksAgoLastSeen,
     required this.appearanceShare,
+    this.prospectiveShare = 0.0,
     required this.wasRecentlyDismissed,
     required this.lastFailed,
   });
@@ -22,6 +23,7 @@ class HistoryTemplateStats {
   final int consecutiveFailures;
   final int? weeksAgoLastSeen;
   final double appearanceShare;
+  final double prospectiveShare;
   final bool wasRecentlyDismissed;
   final bool lastFailed;
 }
@@ -39,8 +41,9 @@ class ChallengeHistoryAnalyzer {
   ) {
     final sorted = List<WeeklyChallengeModel>.from(history)
       ..sort((a, b) => b.weekStartDate.compareTo(a.weekStartDate));
-    final distinctWeeks =
-        sorted.map((c) => fmtDate(c.weekStartDate)).toSet().length.clamp(4, 52);
+    final actualDistinctWeeks =
+        sorted.map((c) => fmtDate(c.weekStartDate)).toSet().length;
+    final distinctWeeks = actualDistinctWeeks.clamp(4, 52);
 
     final byTemplate = <String, List<WeeklyChallengeModel>>{};
     for (final ch in sorted) {
@@ -75,12 +78,16 @@ class ChallengeHistoryAnalyzer {
       final dismissed = list.any((c) => c.status == ChallengeStatus.dismissed);
       final appearanceWeeks =
           list.map((c) => fmtDate(c.weekStartDate)).toSet().length;
+      final prospectiveShare = actualDistinctWeeks >= 4
+          ? (appearanceWeeks + 1) / (actualDistinctWeeks + 1)
+          : appearanceWeeks / 4.0;
 
       result[entry.key] = HistoryTemplateStats(
         consecutiveSuccesses: consecutiveSuccess,
         consecutiveFailures: consecutiveFail,
         weeksAgoLastSeen: weeksAgo,
         appearanceShare: appearanceWeeks / distinctWeeks,
+        prospectiveShare: prospectiveShare,
         wasRecentlyDismissed: dismissed,
         lastFailed: latest.status == ChallengeStatus.failed,
       );

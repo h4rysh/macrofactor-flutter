@@ -54,6 +54,9 @@ final expenditureSettingsRevisionProvider = StateProvider<int>((ref) => 0);
 /// Revision counter tracking daily biometrics (steps) sync/updates.
 final biometricsRevisionProvider = StateProvider<int>((ref) => 0);
 
+/// Revision counter tracking challenge settings changes (e.g. retired templates, extreme wildcards).
+final challengeSettingsRevisionProvider = StateProvider<int>((ref) => 0);
+
 /// Manages day completion status and exposes toggle / set / override capabilities.
 class DayCompletionsNotifier extends StateNotifier<Map<String, bool>> {
   DayCompletionsNotifier(this._db) : super({}) {

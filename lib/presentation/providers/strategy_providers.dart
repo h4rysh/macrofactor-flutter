@@ -428,6 +428,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
       previousProfile: previousProfile,
       previousChallenges: previousChallenges,
       discardChallengeIds: discardChallengeIds,
+      discardCreatedAtOrAfter: latest.createdAt,
       userId: uid,
     );
 
@@ -481,6 +482,8 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
   }
 
   void _refreshChallengesAfterRollover() {
+    final db = _ref.read(databaseProvider);
+    clearSuppressedChallengeInitSync(db, db.currentUserId);
     if (_ref.exists(weeklyChallengesProvider)) {
       _ref.read(weeklyChallengesProvider.notifier).reloadFromDb();
     }
@@ -545,6 +548,7 @@ final checkInRecommendationV2Provider =
   ref.watch(fastingSessionProvider);
   ref.watch(dayCompletionsProvider);
   ref.watch(biometricsRevisionProvider);
+  ref.watch(challengeSettingsRevisionProvider);
   ref.watch(coachingCheckInHistoryProvider);
   final now = ref.watch(clockProvider)();
 
@@ -552,8 +556,8 @@ final checkInRecommendationV2Provider =
     userId: db.currentUserId,
     asOfDate: now,
   );
-  final proteinTargetG =
-      profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
+  final proteinTargetG = snapshot.proteinTargetG ??
+      (profile.proteinPreference.gramsPerKg * profile.currentWeightKg);
   final mined = db.challengesDao.mineDeficitMetricsV2(
     userId: db.currentUserId,
     proteinTargetG: proteinTargetG,
@@ -561,14 +565,19 @@ final checkInRecommendationV2Provider =
     isFemale: !profile.isMale,
     referenceDate: now,
   );
+  final hasFoods = db.rawDb
+      .select(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;")
+      .isNotEmpty;
   final weekStart = DateTime(now.year, now.month, now.day);
   var proposed = ChallengeGenerationService.generateAdaptiveChallengesV2(
     metrics: mined,
     snapshot: snapshot,
-    db: db.rawDb,
+    db: hasFoods ? db.rawDb : null,
     weekStart: weekStart,
     userId: db.currentUserId,
     proteinTargetG: proteinTargetG,
+    dailyCalorieTargetKcal: snapshot.dailyAverageTargetKcal,
     plannedWorkoutDays: program.workoutDays.length,
     limit: 3,
   );

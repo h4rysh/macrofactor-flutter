@@ -446,6 +446,10 @@ class ChallengeHabitCalibrator {
     final targetValue = (spec.params['targetValue'] as num?)?.toDouble() ?? 1.0;
 
     switch (spec.metric) {
+      case 'precision_day':
+        extraPayload['kcalTarget'] = safeKcalTarget.roundToDouble();
+        extraPayload['proteinTargetG'] = safeProteinTarget.roundToDouble();
+        break;
       case 'protein_125pct_day':
         final mult = (spec.params['multiplier'] as num?)?.toDouble() ?? 1.25;
         final surgeG = (safeProteinTarget * mult).round();

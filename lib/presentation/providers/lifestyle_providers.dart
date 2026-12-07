@@ -1,13 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database.dart';
-import 'package:sique/data/local/coaching_data_aggregator.dart';
 import 'package:sique/domain/algorithms/anthropometric_service.dart';
-import 'package:sique/domain/algorithms/challenge_generation_service.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/body_measurement_entry.dart';
 import 'package:sique/domain/models/lifestyle_models.dart';
+import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/models/weekly_challenge_model.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/challenge_slot_replacer.dart';
 
 // ============================================================================
 // Hydration Tracking Providers
@@ -228,6 +230,11 @@ void suppressNextChallengeInitSync(AppDatabase db, String userId) {
   _suppressedChallengeInitUsers[db] = set;
 }
 
+/// Clears any pending init-sync suppression for [userId] on [db].
+void clearSuppressedChallengeInitSync(AppDatabase db, String userId) {
+  _suppressedChallengeInitUsers[db]?.remove(userId);
+}
+
 bool _consumeSuppressChallengeInitSync(AppDatabase db, String userId) {
   final set = _suppressedChallengeInitUsers[db];
   if (set == null) return false;
@@ -267,41 +274,12 @@ class WeeklyChallengesNotifier
         }
       }
 
-      // Generate 2+1 deck using 6-step declarative pipeline scoped to tenant userId
-      final profile = _ref.read(userProfileProvider);
-      final pTarget =
-          profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
-      final mined = db.challengesDao.mineDeficitMetricsV2(
-        proteinTargetG: pTarget,
-        weightKg: profile.currentWeightKg > 0 ? profile.currentWeightKg : 70.0,
-        isFemale: !profile.isMale,
-        referenceDate: now,
-      );
-      final snapshot = _hasFoodsTable(db)
-          ? CoachingDataAggregator(db).aggregate(
-              userId: db.currentUserId,
-              asOfDate: now,
-            )
-          : null;
-
-      var newChallenges =
-          ChallengeGenerationService.generateAdaptiveChallengesV2(
-        metrics: mined,
-        snapshot: snapshot,
-        db: _hasFoodsTable(db) ? db.rawDb : null,
+      final newChallenges = ChallengeSlotReplacer.generateDeckForWindow(
+        db,
+        profile: _ref.read(userProfileProvider),
+        now: now,
         weekStart: now,
-        userId: db.currentUserId,
-        proteinTargetG: pTarget,
-        limit: 3,
       );
-      if (newChallenges.isEmpty) {
-        newChallenges = ChallengeGenerationService.generateWeeklyChallenges(
-          metrics: mined,
-          weekStart: now,
-          userId: db.currentUserId,
-          proteinTargetG: pTarget,
-        );
-      }
 
       for (final ch in newChallenges) {
         db.challengesDao.upsertChallenge(ch);
@@ -316,6 +294,7 @@ class WeeklyChallengesNotifier
   /// Reloads active challenges from SQLite (e.g., after check-in rollover).
   void reloadFromDb({bool syncLogs = true}) {
     final db = _ref.read(databaseProvider);
+    clearSuppressedChallengeInitSync(db, db.currentUserId);
     state = db.challengesDao.getActiveChallenges();
     if (syncLogs) {
       syncFromLogs();
@@ -327,29 +306,68 @@ class WeeklyChallengesNotifier
     state = List.unmodifiable(challenges);
   }
 
-  bool _hasFoodsTable(AppDatabase db) {
-    final res = db.rawDb.select(
-      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;",
+  /// Rolls active challenges over for a weekly check-in using [proposedChallenges]
+  /// or by generating a fresh deterministic 2+1 deck via [CoachingDataAggregator]
+  /// and [ChallengeGenerationService.generateAdaptiveChallengesV2].
+  List<WeeklyChallengeModel> rolloverForCheckIn({
+    List<WeeklyChallengeModel>? proposedChallenges,
+    DateTime? weekStart,
+    DateTime? archivedAt,
+  }) {
+    final db = _ref.read(databaseProvider);
+    final uid = db.currentUserId;
+    clearSuppressedChallengeInitSync(db, uid);
+    final now = _ref.read(clockProvider)();
+    final effectiveStart = weekStart ?? DateTime(now.year, now.month, now.day);
+
+    final nextChallenges =
+        (proposedChallenges != null && proposedChallenges.isNotEmpty)
+            ? proposedChallenges
+            : ChallengeSlotReplacer.generateDeckForWindow(
+                db,
+                profile: _ref.read(userProfileProvider),
+                now: now,
+                weekStart: effectiveStart,
+              );
+
+    db.challengesDao.replaceActiveChallenges(
+      nextChallenges,
+      archivedAt: archivedAt ?? now,
+      userId: uid,
     );
-    return res.isNotEmpty;
+    state = List.unmodifiable(nextChallenges);
+    syncFromLogs();
+    return state;
   }
 
-  /// Automatically synchronizes active challenge progress against SQLite food, weight, and water logs.
+  /// Automatically synchronizes active challenge progress against SQLite logs.
   void syncFromLogs() {
     if (state.isEmpty) return;
     final db = _ref.read(databaseProvider);
     final profile = _ref.read(userProfileProvider);
+    final program = db.getCoachingProgram(userId: db.currentUserId);
     final now = _ref.read(clockProvider)();
-    final pTarget =
-        profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
+    final pTarget = (profile.programMode == ProgramMode.manual &&
+            profile.customProteinGrams != null)
+        ? profile.customProteinGrams!
+        : profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
 
     var changed = false;
+    var dayCompletionsUpdated = false;
     final syncedList = <WeeklyChallengeModel>[];
     for (final ch in state) {
-      final newVal = db.challengesDao.syncChallengeWithLogs(
+      final res = db.challengesDao.syncChallengeWithLogsDetailed(
         ch,
         proteinTargetG: pTarget,
+        dailyCalorieTargetKcal:
+            program?.dailyAverageCalories ?? profile.customCalories,
+        scheduledWorkoutWeekdays: program?.workoutDays,
+        referenceDate: now,
       );
+      if (res.dayCompletionsUpdated) {
+        dayCompletionsUpdated = true;
+      }
+      final newVal = res.syncedValue;
       final isFulfilled = newVal >= ch.targetValue;
       final nextStatus = isFulfilled
           ? ChallengeStatus.completed
@@ -370,6 +388,9 @@ class WeeklyChallengesNotifier
     }
     if (changed) {
       state = syncedList;
+    }
+    if (dayCompletionsUpdated && _ref.exists(dayCompletionsProvider)) {
+      _ref.read(dayCompletionsProvider.notifier).refresh();
     }
   }
 
@@ -413,58 +434,75 @@ class WeeklyChallengesNotifier
     state = state.where((ch) => ch.id != challengeId).toList();
   }
 
-  /// Swaps out a challenge for the next highest-priority candidate (Pick-2-of-3 autonomy).
+  /// Permanently retires [challengeId]'s template for the active user via
+  /// `'retired_challenge_templates'`, dismisses the card, and immediately refills
+  /// the exact same slot (`gap <-> gap`, `wildcard <-> wildcard`).
+  void notForMeChallenge(String challengeId) {
+    final db = _ref.read(databaseProvider);
+    final uid = db.currentUserId;
+    final target = state.where((c) => c.id == challengeId).firstOrNull ??
+        db.challengesDao
+            .getActiveChallenges(userId: uid)
+            .where((c) => c.id == challengeId)
+            .firstOrNull;
+    if (target == null) return;
+
+    final tid = target.templateId?.trim();
+    if (tid != null && tid.isNotEmpty) {
+      final retired = {
+        ...ChallengeSlotReplacer.loadRetiredTemplateIds(db, uid),
+        tid,
+      }.toList()
+        ..sort();
+      db.settingsDao.setSetting(
+        'retired_challenge_templates',
+        jsonEncode(retired),
+        userId: uid,
+      );
+      _ref.read(challengeSettingsRevisionProvider.notifier).state++;
+    }
+
+    _replaceSlotWithFreshCandidate(db, target: target);
+  }
+
+  /// Clears all user-retired challenge templates (`'retired_challenge_templates'`)
+  /// so previously hidden templates become eligible again.
+  void resetRetiredTemplates() {
+    final db = _ref.read(databaseProvider);
+    db.settingsDao.setSetting(
+      'retired_challenge_templates',
+      '',
+      userId: db.currentUserId,
+    );
+    _ref.read(challengeSettingsRevisionProvider.notifier).state++;
+  }
+
+  /// Swaps out a challenge while strictly preserving its slot (`gap <-> gap`,
+  /// `wildcard <-> wildcard`) and honoring retired/allergy/diet/extreme rules.
   void swapChallenge(String challengeId) {
     final db = _ref.read(databaseProvider);
-    final profile = _ref.read(userProfileProvider);
-    final pTarget =
-        profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
-    db.challengesDao.updateChallengeStatus(
-      challengeId,
-      ChallengeStatus.dismissed,
+    final uid = db.currentUserId;
+    final target = state.where((c) => c.id == challengeId).firstOrNull ??
+        db.challengesDao
+            .getActiveChallenges(userId: uid)
+            .where((c) => c.id == challengeId)
+            .firstOrNull;
+    if (target == null) return;
+
+    _replaceSlotWithFreshCandidate(db, target: target);
+  }
+
+  void _replaceSlotWithFreshCandidate(
+    AppDatabase db, {
+    required WeeklyChallengeModel target,
+  }) {
+    state = ChallengeSlotReplacer.replaceSlot(
+      db,
+      currentList: state,
+      target: target,
+      profile: _ref.read(userProfileProvider),
+      now: _ref.read(clockProvider)(),
     );
-    final existingTypes =
-        state.where((c) => c.id != challengeId).map((c) => c.type).toSet();
-    final mined = db.challengesDao.mineDeficitMetricsV2(
-      proteinTargetG: pTarget,
-      weightKg: profile.currentWeightKg > 0 ? profile.currentWeightKg : 70.0,
-      isFemale: !profile.isMale,
-    );
-    final swappedChallenge =
-        state.where((c) => c.id == challengeId).firstOrNull;
-    final now = _ref.read(clockProvider)();
-    final weekStart = swappedChallenge?.weekStartDate ??
-        DateTime(now.year, now.month, now.day)
-            .subtract(Duration(days: now.weekday - 1));
-    final hasFoods = _hasFoodsTable(db);
-    final snapshot = hasFoods
-        ? CoachingDataAggregator(db).aggregate(
-            userId: db.currentUserId,
-            asOfDate: now,
-          )
-        : null;
-    final excludedTemplateIds = <String>{
-      if (swappedChallenge?.templateId != null) swappedChallenge!.templateId!,
-    };
-    final candidates = ChallengeGenerationService.generateAdaptiveChallengesV2(
-      metrics: mined,
-      snapshot: snapshot,
-      db: hasFoods ? db.rawDb : null,
-      weekStart: weekStart,
-      userId: db.currentUserId,
-      proteinTargetG: pTarget,
-      excludedTemplateIds: excludedTemplateIds,
-      limit: 5,
-    );
-    final replacement = candidates
-        .where((c) => !existingTypes.contains(c.type) && c.id != challengeId)
-        .firstOrNull;
-    final remaining = state.where((c) => c.id != challengeId).toList();
-    if (replacement != null) {
-      db.challengesDao.upsertChallenge(replacement);
-      remaining.add(replacement);
-    }
-    state = remaining;
     syncFromLogs();
   }
 }

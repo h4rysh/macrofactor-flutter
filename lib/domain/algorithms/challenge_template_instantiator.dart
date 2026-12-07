@@ -262,6 +262,8 @@ class ChallengeTemplateInstantiator {
           'ruleKind': spec.ruleKind.wireName,
           'threshold': habit.threshold,
           'requiredCount': habit.targetValue,
+          'kcalTarget': safeKcalTarget.roundToDouble(),
+          'proteinTargetG': safeProteinTarget.roundToDouble(),
           ...spec.params,
           'seed': seed,
         });

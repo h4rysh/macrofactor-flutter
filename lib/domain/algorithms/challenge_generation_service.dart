@@ -454,7 +454,9 @@ class ChallengeGenerationService {
           !stats.lastFailed) {
         return false;
       }
-      if (enforceShare25 && stats != null && stats.appearanceShare > 0.25) {
+      if (enforceShare25 &&
+          stats != null &&
+          (stats.appearanceShare > 0.25 || stats.prospectiveShare > 0.25)) {
         return false;
       }
       return true;
@@ -536,7 +538,9 @@ class ChallengeGenerationService {
             !stats.lastFailed) {
           return false;
         }
-        if (enforceShare25 && stats != null && stats.appearanceShare > 0.25) {
+        if (enforceShare25 &&
+            stats != null &&
+            (stats.appearanceShare > 0.25 || stats.prospectiveShare > 0.25)) {
           return false;
         }
         return true;

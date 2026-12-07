@@ -1,3 +1,5 @@
+import 'package:sique/data/local/dao/challenge_nutrient_evaluator.dart';
+import 'package:sique/data/local/dao/challenge_rule_evaluator.dart';
 import 'package:sique/data/local/dao/deficit_mining_v2.dart';
 import 'package:sique/domain/models/weekly_challenge_model.dart';
 import 'package:sqlite3/common.dart';
@@ -147,21 +149,59 @@ class ChallengesDao {
     }
   }
 
-  /// Restores [previousChallenges] for [userId] while discarding active and
-  /// [discardChallengeIds] rows (plus their daily progress) cleanly.
+  /// Restores [previousChallenges] for [userId] while discarding active,
+  /// [discardChallengeIds], and any mid-week swap/retirement replacement rows
+  /// created during the reverted check-in week cleanly.
   void restoreChallengesSnapshot(
     List<WeeklyChallengeModel> previousChallenges, {
     Iterable<String> discardChallengeIds = const [],
+    DateTime? discardCreatedAtOrAfter,
     String? userId,
     bool manageTransaction = true,
   }) {
     final uid = userId ?? effectiveUserId;
     final previousIds = previousChallenges.map((c) => c.id).toSet();
     final currentActiveIds = getActiveChallenges(userId: uid).map((c) => c.id);
+    final discardSet = discardChallengeIds.toSet();
     final idsToDiscard = <String>{
       ...currentActiveIds,
-      ...discardChallengeIds,
-    }..removeAll(previousIds);
+      ...discardSet,
+    };
+
+    var cutoffIso = discardCreatedAtOrAfter?.toIso8601String();
+    if (cutoffIso == null && discardSet.isNotEmpty) {
+      final placeholders = List.filled(discardSet.length, '?').join(',');
+      final minStmt = _db.prepare('''
+        SELECT MIN(created_at) AS min_ca
+        FROM weekly_challenges
+        WHERE user_id = ? AND id IN ($placeholders);
+      ''');
+      try {
+        final rows = minStmt.select([uid, ...discardSet]);
+        if (rows.isNotEmpty) {
+          cutoffIso = rows.first['min_ca'] as String?;
+        }
+      } finally {
+        minStmt.dispose();
+      }
+    }
+    if (cutoffIso != null) {
+      final extraStmt = _db.prepare('''
+        SELECT id FROM weekly_challenges
+        WHERE user_id = ? AND created_at >= ?;
+      ''');
+      try {
+        for (final r in extraStmt.select([uid, cutoffIso])) {
+          final id = r['id'] as String?;
+          if (id != null && id.isNotEmpty) {
+            idsToDiscard.add(id);
+          }
+        }
+      } finally {
+        extraStmt.dispose();
+      }
+    }
+    idsToDiscard.removeAll(previousIds);
 
     if (manageTransaction) {
       _db.execute('BEGIN TRANSACTION;');
@@ -345,12 +385,82 @@ class ChallengesDao {
     }
   }
 
-  /// Automatically evaluates [challenge] against actual SQLite food/weight/water logs
-  /// within `[weekStartDate, weekEndDate]` and updates `challenge_daily_progress` + `weekly_challenges`.
-  /// Returns the synced hit count.
+  /// Evaluates all currently active challenges for [userId] against SQLite logs
+  /// and returns the updated active list.
+  List<WeeklyChallengeModel> evaluateActiveChallenges({
+    required double proteinTargetG,
+    double? dailyCalorieTargetKcal,
+    Set<int>? scheduledWorkoutWeekdays,
+    DateTime? referenceDate,
+    String? userId,
+  }) {
+    final uid = userId ?? effectiveUserId;
+    final active = getActiveChallenges(userId: uid);
+    if (active.isEmpty) return const [];
+
+    final updated = <WeeklyChallengeModel>[];
+    for (final ch in active) {
+      final res = syncChallengeWithLogsDetailed(
+        ch,
+        proteinTargetG: proteinTargetG,
+        dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+        scheduledWorkoutWeekdays: scheduledWorkoutWeekdays,
+        referenceDate: referenceDate,
+        userId: uid,
+      );
+      final isDone = res.syncedValue >= ch.targetValue;
+      final nextStatus = isDone
+          ? ChallengeStatus.completed
+          : (ch.status == ChallengeStatus.completed
+              ? ChallengeStatus.active
+              : ch.status);
+      updated.add(
+        ch.copyWith(
+          currentValue: res.syncedValue,
+          status: nextStatus,
+          completedAt: isDone
+              ? (ch.completedAt ?? referenceDate ?? DateTime.now())
+              : null,
+          clearCompletedAt: !isDone,
+        ),
+      );
+    }
+    return updated;
+  }
+
+  /// Automatically evaluates [challenge] against actual SQLite logs within
+  /// `[weekStartDate, weekEndDate]` and updates `challenge_daily_progress`,
+  /// `weekly_challenges`, and `day_completions` (for qualifying wildcards).
+  /// Returns the synced hit/aggregate value.
   double syncChallengeWithLogs(
     WeeklyChallengeModel challenge, {
     required double proteinTargetG,
+    double? dailyCalorieTargetKcal,
+    Set<int>? scheduledWorkoutWeekdays,
+    DateTime? referenceDate,
+    String? userId,
+    bool manageTransaction = true,
+  }) {
+    return syncChallengeWithLogsDetailed(
+      challenge,
+      proteinTargetG: proteinTargetG,
+      dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+      scheduledWorkoutWeekdays: scheduledWorkoutWeekdays,
+      referenceDate: referenceDate,
+      userId: userId,
+      manageTransaction: manageTransaction,
+    ).syncedValue;
+  }
+
+  /// Evaluates [challenge] and returns both the synced value and whether any
+  /// `day_completions` row was written (e.g. `800 kcal Spike Day`).
+  ({double syncedValue, bool dayCompletionsUpdated})
+      syncChallengeWithLogsDetailed(
+    WeeklyChallengeModel challenge, {
+    required double proteinTargetG,
+    double? dailyCalorieTargetKcal,
+    Set<int>? scheduledWorkoutWeekdays,
+    DateTime? referenceDate,
     String? userId,
     bool manageTransaction = true,
   }) {
@@ -358,174 +468,42 @@ class ChallengesDao {
     final startStr = challenge.weekStartDate.toIso8601String().substring(0, 10);
     final endStr = challenge.weekEndDate.toIso8601String().substring(0, 10);
 
-    final String sql;
-    final List<Object?> args;
+    final eval = ChallengeRuleEvaluator.evaluate(
+      _db,
+      challenge,
+      userId: uid,
+      startStr: startStr,
+      endStr: endStr,
+      proteinTargetG: proteinTargetG,
+      dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+      scheduledWorkoutWeekdays: scheduledWorkoutWeekdays,
+      referenceDate: referenceDate,
+    );
 
-    switch (challenge.type) {
-      case ChallengeType.proteinAnchor:
-        sql = '''
-          SELECT date, SUM(protein) AS metric_val
-          FROM food_logs
-          WHERE user_id = ? AND date >= ? AND date <= ?
-          GROUP BY date
-          HAVING SUM(protein) >= ?;
-        ''';
-        args = [uid, startStr, endStr, proteinTargetG];
-        break;
-      case ChallengeType.fiberBuilder:
-        final fiberParts = challenge.targetMetric.split(':');
-        final fiberThreshold = fiberParts.length >= 2
-            ? (double.tryParse(fiberParts[1]) ?? 25.0)
-            : 25.0;
-        sql = '''
-          SELECT date, SUM(fiber) AS metric_val
-          FROM food_logs
-          WHERE user_id = ? AND date >= ? AND date <= ?
-          GROUP BY date
-          HAVING SUM(fiber) >= ?;
-        ''';
-        args = [uid, startStr, endStr, fiberThreshold];
-        break;
-      case ChallengeType.proteinVolume:
-        // Cumulative grams across the week (handled directly below).
-        sql = '''
-          SELECT COALESCE(SUM(protein), 0.0) AS total_protein
-          FROM food_logs
-          WHERE user_id = ? AND date >= ? AND date <= ?;
-        ''';
-        args = [uid, startStr, endStr];
-        break;
-      case ChallengeType.produceBooster:
-        sql = '''
-          SELECT date, COUNT(*) AS metric_val
-          FROM food_logs
-          WHERE user_id = ? AND date >= ? AND date <= ?
-            AND (
-              LOWER(food_name) LIKE '%apple%' OR LOWER(food_name) LIKE '%banana%'
-              OR LOWER(food_name) LIKE '%orange%' OR LOWER(food_name) LIKE '%spinach%'
-              OR LOWER(food_name) LIKE '%broccoli%' OR LOWER(food_name) LIKE '%salad%'
-              OR LOWER(food_name) LIKE '%fruit%' OR LOWER(food_name) LIKE '%vegetable%'
-              OR LOWER(food_name) LIKE '%berry%' OR LOWER(food_name) LIKE '%greens%'
-              OR LOWER(food_name) LIKE '%papaya%' OR LOWER(food_name) LIKE '%guava%'
-              OR LOWER(food_name) LIKE '%palak%' OR LOWER(food_name) LIKE '%bhindi%'
-              OR LOWER(food_name) LIKE '%lauki%' OR LOWER(food_name) LIKE '%methi%'
-              OR LOWER(food_name) LIKE '%karela%' OR LOWER(food_name) LIKE '%amla%'
-              OR LOWER(food_name) LIKE '%pomegranate%' OR LOWER(food_name) LIKE '%tomato%'
-              OR LOWER(food_name) LIKE '%cucumber%' OR LOWER(food_name) LIKE '%sabzi%'
-              OR LOWER(food_name) LIKE '%raita%' OR LOWER(food_name) LIKE '%mango%'
-            )
-          GROUP BY date;
-        ''';
-        args = [uid, startStr, endStr];
-        break;
-      case ChallengeType.micronutrientFix:
-        final parts = challenge.targetMetric.split(':');
-        final nutrientId =
-            parts.length >= 2 ? (int.tryParse(parts[1]) ?? 1) : 1;
-        final threshold =
-            parts.length >= 3 ? (double.tryParse(parts[2]) ?? 10.0) : 10.0;
-        sql = '''
-          SELECT fl.date AS date,
-                 SUM((fl.gram_weight / 100.0) * fn.amount_per_100g) AS metric_val
-          FROM food_logs fl
-          INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
-          WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ? AND fn.nutrient_id = ?
-          GROUP BY fl.date
-          HAVING SUM((fl.gram_weight / 100.0) * fn.amount_per_100g) >= ?;
-        ''';
-        args = [uid, startStr, endStr, nutrientId, threshold];
-        break;
-      case ChallengeType.scaleCadence:
-        sql = '''
-          SELECT date, scale_weight AS metric_val
-          FROM weight_logs
-          WHERE user_id = ? AND date >= ? AND date <= ?;
-        ''';
-        args = [uid, startStr, endStr];
-        break;
-      case ChallengeType.trainingConsistency:
-        sql = '''
-          SELECT substr(start_time, 1, 10) AS date, COUNT(*) AS metric_val
-          FROM workout_sessions
-          WHERE user_id = ? AND substr(start_time, 1, 10) >= ?
-            AND substr(start_time, 1, 10) <= ? AND duration_minutes >= 20
-          GROUP BY substr(start_time, 1, 10);
-        ''';
-        args = [uid, startStr, endStr];
-        break;
-      case ChallengeType.nightCapTamer:
-        final now = DateTime.now();
-        final todayStr =
-            '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-        sql = '''
-          SELECT date, COUNT(*) AS metric_val
-          FROM food_logs
-          WHERE user_id = ? AND date >= ? AND date <= ? AND date < ?
-          GROUP BY date
-          HAVING SUM(CASE
-            WHEN meal_type IN ('snack', 'snacks')
-              AND substr(logged_at, 1, 10) = date
-              AND CAST(substr(logged_at, 12, 2) AS INTEGER) >= 21
-            THEN 1 ELSE 0 END) = 0;
-        ''';
-        args = [uid, startStr, endStr, todayStr];
-        break;
-      case ChallengeType.recompMeasure:
-        sql = '''
-          SELECT date, waist_cm AS metric_val
-          FROM body_measurements
-          WHERE user_id = ? AND date >= ? AND date <= ? AND waist_cm IS NOT NULL;
-        ''';
-        args = [uid, startStr, endStr];
-        break;
-    }
-
-    if (challenge.type == ChallengeType.proteinVolume) {
-      double totalP = 0.0;
-      final stmt = _db.prepare(sql);
-      try {
-        final rows = stmt.select(args);
-        if (rows.isNotEmpty) {
-          totalP = (rows.first['total_protein'] as num?)?.toDouble() ?? 0.0;
-        }
-      } finally {
-        stmt.dispose();
-      }
-      final isDone = totalP >= challenge.targetValue;
+    if (!eval.updateDailyProgress) {
+      final isDone = eval.currentValue >= challenge.targetValue;
       final nextStatus = isDone
           ? ChallengeStatus.completed
           : (challenge.status == ChallengeStatus.completed
               ? ChallengeStatus.active
               : challenge.status);
-      final preservedCompletedAt =
-          isDone ? (challenge.completedAt ?? DateTime.now()) : null;
-      if ((totalP - challenge.currentValue).abs() > 0.1 ||
+      final preservedCompletedAt = isDone
+          ? (challenge.completedAt ?? referenceDate ?? DateTime.now())
+          : null;
+      if ((eval.currentValue - challenge.currentValue).abs() > 0.1 ||
           nextStatus != challenge.status) {
         updateChallengeProgress(
           challenge.id,
-          totalP,
+          eval.currentValue,
           status: nextStatus,
           completedAt: preservedCompletedAt,
           userId: uid,
         );
       }
-      return totalP;
+      return (syncedValue: eval.currentValue, dayCompletionsUpdated: false);
     }
 
-    final hitDates = <(String, double)>[];
-    final stmt = _db.prepare(sql);
-    try {
-      final rows = stmt.select(args);
-      for (final row in rows) {
-        hitDates.add((
-          row['date'] as String,
-          (row['metric_val'] as num).toDouble(),
-        ));
-      }
-    } finally {
-      stmt.dispose();
-    }
-
+    var dayCompletionsUpdated = false;
     if (manageTransaction) {
       _db.execute('BEGIN TRANSACTION;');
     }
@@ -546,36 +524,51 @@ class ChallengesDao {
         resetStmt.dispose();
       }
 
-      for (final (dateStr, val) in hitDates) {
+      for (final (dateStr, val) in eval.hitDates) {
         recordDailyProgress(challenge.id, dateStr, val, true, userId: uid);
       }
 
-      final countStmt = _db.prepare('''
-        SELECT COUNT(*) AS hits
-        FROM challenge_daily_progress cdp
-        INNER JOIN weekly_challenges wc ON wc.id = cdp.challenge_id
-        WHERE cdp.challenge_id = ? AND wc.user_id = ?
-          AND cdp.date >= ? AND cdp.date <= ? AND cdp.is_target_hit = 1;
-      ''');
-      int autoHits = hitDates.length;
-      try {
-        final res = countStmt.select([challenge.id, uid, startStr, endStr]);
-        if (res.isNotEmpty) {
-          autoHits = (res.first['hits'] as int?) ?? hitDates.length;
-        }
-      } finally {
-        countStmt.dispose();
+      if (eval.autoCompleteDates.isNotEmpty) {
+        dayCompletionsUpdated = ChallengeNutrientEvaluator.markDayCompletions(
+          _db,
+          uid,
+          eval.autoCompleteDates,
+          referenceDate: referenceDate,
+        );
       }
 
-      final syncedVal = autoHits.toDouble();
+      final double syncedVal;
+      if (eval.isAggregateValue) {
+        syncedVal = eval.currentValue;
+      } else {
+        final countStmt = _db.prepare('''
+          SELECT COUNT(*) AS hits
+          FROM challenge_daily_progress cdp
+          INNER JOIN weekly_challenges wc ON wc.id = cdp.challenge_id
+          WHERE cdp.challenge_id = ? AND wc.user_id = ?
+            AND cdp.date >= ? AND cdp.date <= ? AND cdp.is_target_hit = 1;
+        ''');
+        var autoHits = eval.hitDates.length;
+        try {
+          final res = countStmt.select([challenge.id, uid, startStr, endStr]);
+          if (res.isNotEmpty) {
+            autoHits = (res.first['hits'] as int?) ?? eval.hitDates.length;
+          }
+        } finally {
+          countStmt.dispose();
+        }
+        syncedVal = autoHits.toDouble();
+      }
+
       final isDone = syncedVal >= challenge.targetValue;
       final nextStatus = isDone
           ? ChallengeStatus.completed
           : (challenge.status == ChallengeStatus.completed
               ? ChallengeStatus.active
               : challenge.status);
-      final preservedCompletedAt =
-          isDone ? (challenge.completedAt ?? DateTime.now()) : null;
+      final preservedCompletedAt = isDone
+          ? (challenge.completedAt ?? referenceDate ?? DateTime.now())
+          : null;
 
       if (syncedVal != challenge.currentValue ||
           nextStatus != challenge.status) {
@@ -590,7 +583,10 @@ class ChallengesDao {
       if (manageTransaction) {
         _db.execute('COMMIT;');
       }
-      return syncedVal;
+      return (
+        syncedValue: syncedVal,
+        dayCompletionsUpdated: dayCompletionsUpdated,
+      );
     } catch (_) {
       if (manageTransaction) {
         try {

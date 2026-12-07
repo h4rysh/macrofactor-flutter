@@ -165,6 +165,7 @@ extension AppDatabaseCoachingExtension on AppDatabase {
     required UserProfile previousProfile,
     required List<WeeklyChallengeModel> previousChallenges,
     Iterable<String> discardChallengeIds = const [],
+    DateTime? discardCreatedAtOrAfter,
     String? userId,
   }) {
     final uid = userId ?? currentUserId;
@@ -175,6 +176,7 @@ extension AppDatabaseCoachingExtension on AppDatabase {
       challengesDao.restoreChallengesSnapshot(
         previousChallenges,
         discardChallengeIds: discardChallengeIds,
+        discardCreatedAtOrAfter: discardCreatedAtOrAfter,
         userId: uid,
         manageTransaction: false,
       );
