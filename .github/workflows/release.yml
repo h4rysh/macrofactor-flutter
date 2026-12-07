@@ -74,7 +74,7 @@ jobs:
         run: flutter analyze --fatal-infos
 
       - name: Execute Full Test Suite
-        run: flutter test
+        run: flutter test --exclude-tags golden_macos
 
       - name: Build Android Signed Release APK & App Bundle
         run: |

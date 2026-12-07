@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [4.2.0] - 2026-12-07
+
+### 🧠 Adaptive Strategy Hub V2 & All-Data Weekly Check-In
+- **Multi-Signal `CoachingEngine.evaluateWeeklyCheckInV2`**: Aggregates 7d/14d/21d/30d nutrition (macros, fiber, 36 micronutrients), causal trend weight velocity, 6 body circumferences + Navy BF%/WHtR, on-read `workout_sessions` `activeKcal`, `daily_biometrics` steps, fasting, `day_notes`, `repeat_items`, and 14d cooldowns (`CoachingDataAggregator` / `AllDataWeeklySnapshot`).
+- **Protein Protection & Rate-Floor Guard (`<= 0.5%/wk`)**: Outside 14d goal-start and post-Diet-Break/Refeed cooldowns, rapid scale loss (`> 1.0%/wk` 14d smoothed trend) softens `weeklyRateOfChangePct` by `0.25%/wk` and derives daily calories directly from the softened rate while stepping up `proteinPreference`. When `weeklyRateOfChangePct <= 0.5`, keeps rate and calories unchanged and surfaces a low-confidence `"Intake and weight trend disagree"` notice.
+- **Frozen Check-In Review & Full Revert**: `CheckinReviewSheet` freezes `CheckInRecommendationV2` (and `fnv1a32`-seeded `proposedChallenges`) on open so concurrent background logs cannot mutate committed targets, supports read-only `!isDue` previews and `Manual` rollover/skip CTAs, and `CheckinHistorySheet` adds `"Revert Last Check-In"` with a warning that new-week challenge progress is discarded.
+
+### 📈 Kalman V5: Autonomous Day Classifier, Bayesian Step Prior & Replay CLI
+- **Partial-Log Protection & 1-Tap Override**: `DayIntakeClassifier` distinguishes `completeLogged`, `partialLogSuspect`, `intentionalFast`, `wildcardChallengeDay`, and `unlogged`, shielding TDEE from forgotten partial logs while exposing `"N days excluded"` with a 1-tap `"Count as full day"` override (`day_completions[t] = 1`).
+- **Bayesian Step-Informed NEAT Prior**: Models step deltas inside `_performTimeUpdate` with automatic 21-day baseline reset on `stepSource` switches, validated via 120-run seeded pure-noise & step-shift simulations and `bin/replay_expenditure.dart` (14d out-of-sample weight prediction MAE/RMSE CLI).
+
+### 🎯 Declarative 57-Template Weekly Challenges & Diet/Allergen Safety
+- **Schema v8 & Food Catalog Tagging**: Added `diet_tags`, `allergen_tags`, `tags_verified`, and `is_single_ingredient` to `foods` (`4,349` rows: `1,049` verified, `161` single-ingredient, `3,300` conservative unknown `NULL`, plus seeded ICMR reference foods `Whole Ragi`, `Indian Oil Sardine`, `Indian Mackerel`, `Cane Jaggery`), canonical `dietType` + `UserProfile.allergies` filtering, and `BackupCodec` v8 (`1..8` restore).
+- **57-Template Calibrated Generator (`2+1`) & Outcome-First Evaluators**: Replaced `hydrationHero` with 57 declarative templates (`24` `nutrient_gap`, `21` `habit`, `12` `wildcard`) calibrated to 65–80% attainability (`[3, 6]` days), outcome-first passing (`>= 80% RDA OR >= k hint servings`), `800 kcal Spike Day` `[250, 950]` + `day_completions[t] = 1` auto-mark, `"Not for me"` retirement + settings reset, and slot-preserving `Swap`.
+- **Minimal 3-Card Strategy Hub & Privacy Cleanup**: Rebuilt Strategy on `SiqueTonalCard`/`AppTheme` tokens (`GoalAndMetabolicHeroCard`, `ProgramAndSplitCard`, `WeeklyChallengeCard` deck, `MetabolicAnalyticsSheet`), added `Rebalance Week` wildcard bonus exclusion, and removed `SLEEP_SESSION` / `READ_SLEEP` + Kalman/Strategy water telemetry.
+
+### ✅ Verification
+- `dart format --output=none --set-exit-if-changed .` — **0** formatting diffs (`333` files)
+- `flutter analyze --fatal-infos` — **0** warnings/infos
+- `flutter test` — **1,013 / 1,013** tests passing (macOS goldens tagged `@Tags(['golden_macos'])`, Linux CI configured with `--exclude-tags golden_macos`)
+
+---
+
 ## [4.1.0] - 2026-11-27
 
 ### 🛡️ Reliability, Security & Domain Integrity Hardening (Waves 1–5)

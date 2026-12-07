@@ -197,7 +197,7 @@ class AboutScreen extends StatelessWidget {
               border: Border.all(color: AppTheme.cardBorder),
             ),
             child: const Text(
-              'v4.1.0 • Build 2026.11',
+              'v4.2.0 • Build 2026.12',
               style: TextStyle(
                 fontSize: 11,
                 color: AppTheme.textMuted,
