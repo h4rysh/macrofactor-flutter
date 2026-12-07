@@ -13,13 +13,13 @@ dependencies:
 
   # UI Icons & Styling
   cupertino_icons: ^1.0.8
-  flutter_svg: ^2.0.10+1
+  flutter_svg: ^2.5.1
 
   # State Management & Reactive Architecture
   flutter_riverpod: ^2.5.1
 
   # Local Persistence & SQLite
-  sqlite3_flutter_libs: ^0.5.24
+  sqlite3_flutter_libs: ^0.6.0+eol
   sqlite3: ^2.4.3
   path_provider: ^2.1.3
   path: ^1.9.0
