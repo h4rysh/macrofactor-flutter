@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/local/dao/nutrient_explorer_dao.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
 /// 36-Biomarker Nutrient Explorer with 7d/14d/30d rolling averages,
@@ -26,17 +27,8 @@ class _NutrientExplorerScreenState
   @override
   Widget build(BuildContext context) {
     final db = ref.watch(databaseProvider);
-    final profile = ref.watch(userProfileProvider);
-    ref.watch(foodLogsRevisionProvider);
     final now = ref.watch(clockProvider)();
-
-    final data = NutrientExplorerDao.loadWindow(
-      db.rawDb,
-      userId: db.currentUserId,
-      windowDays: _windowDays,
-      isFemale: !profile.isMale,
-      referenceDate: now,
-    );
+    final data = ref.watch(nutrientWindowProvider(_windowDays));
 
     final filtered = _category == 'all'
         ? data.items
@@ -48,67 +40,79 @@ class _NutrientExplorerScreenState
         backgroundColor: AppTheme.background,
         title: const Text('Nutrient Explorer (36 Biomarkers)'),
       ),
-      body: ListView(
+      body: ListView.builder(
         padding: const EdgeInsets.all(16),
-        children: [
-          // Window selector + Coverage Transparency
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              for (final d in [7, 14, 30])
-                ChoiceChip(
-                  label: Text('${d}d'),
-                  selected: _windowDays == d,
-                  onSelected: (_) => setState(() => _windowDays = d),
-                ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppTheme.cardSurface,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppTheme.cardBorder),
-                ),
-                child: Text(
-                  'Data coverage: ${data.coveragePct.round()}%',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
+        itemCount: filtered.isEmpty ? 2 : filtered.length + 1,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final cat in [
-                  'all',
-                  'vitamin',
-                  'mineral',
-                  'lipid',
-                  'amino'
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(cat.toUpperCase(),
-                          style: const TextStyle(fontSize: 11)),
-                      selected: _category == cat,
-                      onSelected: (_) => setState(() => _category = cat),
+                // Window selector + Coverage Transparency
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final d in [7, 14, 30])
+                      ChoiceChip(
+                        label: Text('${d}d'),
+                        selected: _windowDays == d,
+                        onSelected: (_) => setState(() => _windowDays = d),
+                      ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.cardSurface,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppTheme.cardBorder),
+                      ),
+                      child: Text(
+                        'Data coverage: ${data.coveragePct.round()}%',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final cat in [
+                        'all',
+                        'vitamin',
+                        'mineral',
+                        'lipid',
+                        'amino',
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(
+                              cat.toUpperCase(),
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                            selected: _category == cat,
+                            onSelected: (_) => setState(() => _category = cat),
+                          ),
+                        ),
+                    ],
                   ),
+                ),
+                const SizedBox(height: 14),
               ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          if (filtered.isEmpty)
-            const Padding(
+            );
+          }
+          if (filtered.isEmpty) {
+            return const Padding(
               padding: EdgeInsets.symmetric(vertical: 36),
               child: Center(
                 child: Text(
@@ -119,11 +123,10 @@ class _NutrientExplorerScreenState
                   ),
                 ),
               ),
-            )
-          else
-            for (final item in filtered)
-              _buildNutrientTile(context, db, item, now),
-        ],
+            );
+          }
+          return _buildNutrientTile(context, db, filtered[index - 1], now);
+        },
       ),
     );
   }
@@ -204,9 +207,7 @@ class _NutrientExplorerScreenState
     BiomarkerSummary item,
     DateTime now,
   ) {
-    final contributors = NutrientExplorerDao.topContributors(
-      db.rawDb,
-      userId: db.currentUserId,
+    final contributors = db.loadNutrientTopContributors(
       nutrientId: item.nutrientId,
       windowDays: _windowDays,
       referenceDate: now,

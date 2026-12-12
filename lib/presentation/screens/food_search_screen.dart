@@ -4,11 +4,13 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/food_models.dart';
 import '../../domain/models/oil_modifier_display.dart';
+import '../../domain/nutrition/food_search_ranker.dart';
 import '../providers/app_providers.dart';
 import '../providers/plate_staging_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/apple_tactile_card.dart';
 import '../widgets/food/barcode_scanner_sheet.dart';
+import '../widgets/food/best_match_food_card.dart';
 import '../widgets/food/quick_add_macros_sheet.dart';
 import '../widgets/food/recipe_builder_sheet.dart';
 import '../widgets/food/search_food_result_tile.dart';
@@ -177,7 +179,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       }
       if (!mounted || searchId != _searchSequence) return;
 
-      final rankedResults = _rankSearchResults(results, query);
+      final rankedResults = FoodSearchRanker.rank(results, query);
       setState(() {
         _searchResults = rankedResults;
         _isLoading = false;
@@ -194,55 +196,6 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         _searchError = 'Unable to search local food catalog right now.';
       });
     }
-  }
-
-  List<FoodItem> _rankSearchResults(List<FoodItem> items, String rawQuery) {
-    final q = rawQuery.trim().toLowerCase();
-    if (q.isEmpty || items.length <= 1) return items;
-
-    final ranked = List<FoodItem>.from(items);
-    ranked
-        .sort((a, b) => _canonicalScore(b, q).compareTo(_canonicalScore(a, q)));
-    return ranked;
-  }
-
-  int _canonicalScore(FoodItem item, String q) {
-    final name = item.name.toLowerCase().trim();
-    int score = 0;
-    if (name == q) {
-      score += 1000;
-    } else if (name.startsWith('$q ') || name.startsWith('$q/')) {
-      score += 500;
-    } else if (name.startsWith(q)) {
-      score += 350;
-    } else if (name.contains(q)) {
-      score += 150;
-    }
-
-    // Penalize size/restaurant qualifiers so the plain canonical staple ranks #1
-    const variantKeywords = [
-      'regular serving',
-      'large',
-      'small',
-      'mini',
-      'extra',
-      'restaurant',
-      'combo',
-      'stuffed',
-      'cheese',
-      'butter',
-      'ghee',
-      'dum',
-    ];
-    for (final kw in variantKeywords) {
-      if (name.contains(kw) && !q.contains(kw)) {
-        score -= 120;
-      }
-    }
-
-    // Shorter, cleaner canonical names win ties
-    score -= name.length;
-    return score;
   }
 
   void _openPlateSheet(FoodItem food) {
@@ -724,7 +677,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        _BestMatchFoodCard(
+                                        BestMatchFoodCard(
                                           food: food,
                                           isStaged:
                                               stagedFoodIds.contains(food.id),
@@ -781,192 +734,6 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
               onDone: _commitStagedPlate,
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _BestMatchFoodCard extends StatelessWidget {
-  const _BestMatchFoodCard({
-    required this.food,
-    required this.isStaged,
-    required this.onTap,
-    required this.onQuickStage,
-  });
-
-  final FoodItem food;
-  final bool isStaged;
-  final VoidCallback onTap;
-  final VoidCallback onQuickStage;
-
-  @override
-  Widget build(BuildContext context) {
-    final nutrition = food.calculateNutrition(
-      quantity: 1.0,
-      unit: food.defaultPortionUnit,
-    );
-
-    return AppleBouncy(
-      scaleDown: 0.98,
-      onTap: onTap,
-      child: Container(
-        key: const Key('food_search_best_match_card'),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppTheme.activeBlue.withValues(alpha: 0.16),
-              AppTheme.cardSurface,
-            ],
-          ),
-          borderRadius: AppRadii.xlBorderRadius,
-          border: Border.all(
-            color: AppTheme.activeBlue.withValues(alpha: 0.55),
-            width: 1.2,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppTheme.cardElevated,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.cardBorder),
-              ),
-              alignment: Alignment.center,
-              child: FoodSvgIcon(iconName: food.iconName, size: 40),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.activeBlue,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Text(
-                          'BEST MATCH',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                            letterSpacing: 0.6,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          food.defaultPortionUnit.unitName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppTheme.textSecondary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    food.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      Text(
-                        '${nutrition.calories.round()} kcal',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.calories,
-                        ),
-                      ),
-                      Text(
-                        '${nutrition.protein.toStringAsFixed(1)}P',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.protein,
-                        ),
-                      ),
-                      Text(
-                        '${nutrition.fat.toStringAsFixed(1)}F',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.fat,
-                        ),
-                      ),
-                      Text(
-                        '${nutrition.carbs.toStringAsFixed(1)}C',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.carbs,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            Semantics(
-              button: true,
-              label: isStaged
-                  ? '${food.name} staged on plate'
-                  : 'Stage ${food.name} on plate',
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onQuickStage,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Center(
-                    child: Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color:
-                            isStaged ? AppTheme.success : AppTheme.activeBlue,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        isStaged ? Icons.check_rounded : Icons.add_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

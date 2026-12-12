@@ -70,16 +70,7 @@ class ExpenditureSyncService {
         existingMap.keys.where((d) => !targetDates.contains(d)).toList();
 
     if (staleDates.isNotEmpty) {
-      final delStmt = _db.rawDb.prepare(
-        'DELETE FROM expenditure_history WHERE user_id = ? AND date = ?;',
-      );
-      try {
-        for (final d in staleDates) {
-          delStmt.execute([_db.currentUserId, d]);
-        }
-      } finally {
-        delStmt.dispose();
-      }
+      _db.expenditureDao.deleteExpendituresForDates(staleDates);
     }
 
     if (recordsToSave.isNotEmpty) {
@@ -538,64 +529,29 @@ class ExpenditureSyncService {
   ) {
     final windows = <_WildcardOverlapWindow>[];
     try {
-      final hitDatesByChallenge = <String, Set<String>>{};
-      final progressRows = db.rawDb.select(
-        '''
-        SELECT cdp.challenge_id, cdp.date
-        FROM challenge_daily_progress cdp
-        INNER JOIN weekly_challenges wc ON wc.id = cdp.challenge_id
-        WHERE wc.user_id = ?
-          AND cdp.is_target_hit = 1
-          AND (wc.is_wildcard = 1 OR wc.rule_kind = 'wildcard');
-        ''',
-        [db.currentUserId],
-      );
-      for (final pRow in progressRows) {
-        final cid = pRow['challenge_id'] as String? ?? '';
-        final pDate = pRow['date'] as String? ?? '';
-        if (cid.isNotEmpty && pDate.isNotEmpty) {
-          hitDatesByChallenge.putIfAbsent(cid, () => <String>{}).add(pDate);
-        }
-      }
-
-      final rows = db.rawDb.select(
-        '''
-        SELECT id, status, completed_at, template_id, target_metric,
-               week_start_date, week_end_date, rule_kind, rule_payload, is_wildcard
-        FROM weekly_challenges
-        WHERE user_id = ?
-          AND status IN ('active', 'completed')
-          AND (is_wildcard = 1 OR rule_kind = 'wildcard');
-        ''',
-        [db.currentUserId],
-      );
+      final rows = db.loadWildcardOverlapRows();
       for (final row in rows) {
-        final id = row['id'] as String? ?? '';
-        final status = (row['status'] as String? ?? '').toLowerCase();
-        final completedAt = row['completed_at'] as String?;
-        final startDate = row['week_start_date'] as String? ?? '';
-        final endDate = row['week_end_date'] as String? ?? '';
-        if (startDate.isEmpty || endDate.isEmpty) continue;
-
-        final exactDates = <String>{...?hitDatesByChallenge[id]};
+        final startDate = row.startDate;
+        final endDate = row.endDate;
+        final exactDates = <String>{...row.hitDates};
+        final completedAt = row.completedAt;
         if (exactDates.isEmpty &&
-            status == 'completed' &&
+            row.status == 'completed' &&
             completedAt != null &&
             completedAt.length >= 10) {
           exactDates.add(completedAt.substring(0, 10));
         }
 
-        final templateId = (row['template_id'] as String? ?? '').toLowerCase();
-        final targetMetric =
-            (row['target_metric'] as String? ?? '').toLowerCase();
-        final payloadRaw = row['rule_payload'] as String?;
+        final templateId = row.templateId;
+        final targetMetric = row.targetMetric;
+        final payloadRaw = row.rulePayload;
 
         var isLowCal = false;
         double? calorieCap;
         double? minProteinG;
         var isFast = false;
 
-        if (payloadRaw != null && payloadRaw.trim().isNotEmpty) {
+        if (payloadRaw.trim().isNotEmpty) {
           try {
             final decoded = jsonDecode(payloadRaw);
             if (decoded is Map) {
@@ -638,7 +594,7 @@ class ExpenditureSyncService {
 
         if (isLowCal || isFast) {
           windows.add(_WildcardOverlapWindow(
-            id: id,
+            id: row.id,
             startDate: startDate,
             endDate: endDate,
             exactDates: exactDates,

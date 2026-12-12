@@ -8,10 +8,12 @@ import 'package:sique/data/local/dao/barcode_dao.dart';
 import 'package:sique/data/local/dao/biometrics_dao.dart';
 import 'package:sique/data/local/dao/body_measurements_dao.dart';
 import 'package:sique/data/local/dao/challenges_dao.dart';
+import 'package:sique/data/local/dao/challenges_query_helpers.dart';
 import 'package:sique/data/local/dao/diary_tools_dao.dart';
 import 'package:sique/data/local/dao/expenditure_dao.dart';
 import 'package:sique/data/local/dao/fasting_dao.dart';
 import 'package:sique/data/local/dao/food_dao.dart';
+import 'package:sique/data/local/dao/nutrient_explorer_dao.dart';
 import 'package:sique/data/local/dao/profile_dao.dart';
 import 'package:sique/data/local/dao/recipes_dao.dart';
 import 'package:sique/data/local/dao/settings_dao.dart';
@@ -19,10 +21,14 @@ import 'package:sique/data/local/dao/water_dao.dart';
 import 'package:sique/data/local/dao/weight_dao.dart';
 import 'package:sique/data/local/dao/workout_dao.dart';
 import 'package:sique/data/local/database_migrations.dart';
+import 'package:sique/domain/algorithms/challenge_generation_service.dart';
+import 'package:sique/domain/models/all_data_snapshot.dart';
+import 'package:sique/domain/models/challenge_template_spec.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/scale_weight_entry.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/models/user_profile.dart';
+import 'package:sique/domain/models/weekly_challenge_model.dart';
 import 'package:sique/domain/models/workout_session.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -681,4 +687,105 @@ class AppDatabase {
       }
     }
   }
+
+  /// Returns true when the bundled `foods` catalog table exists in SQLite.
+  bool get hasFoodsTable => _db
+      .select(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;",
+      )
+      .isNotEmpty;
+
+  /// Loads rolling 36-biomarker intake and RDA coverage for [windowDays].
+  ({double coveragePct, List<BiomarkerSummary> items}) loadNutrientWindow({
+    required int windowDays,
+    required bool isFemale,
+    required DateTime referenceDate,
+    String? userId,
+  }) =>
+      NutrientExplorerDao.loadWindow(
+        _db,
+        userId: userId ?? currentUserId,
+        windowDays: windowDays,
+        isFemale: isFemale,
+        referenceDate: referenceDate,
+      );
+
+  /// Loads top contributing foods for [nutrientId] over [windowDays].
+  List<NutrientFoodContributor> loadNutrientTopContributors({
+    required int nutrientId,
+    required int windowDays,
+    required DateTime referenceDate,
+    String? userId,
+  }) =>
+      NutrientExplorerDao.topContributors(
+        _db,
+        userId: userId ?? currentUserId,
+        nutrientId: nutrientId,
+        windowDays: windowDays,
+        referenceDate: referenceDate,
+      );
+
+  /// Loads wildcard challenge overlap records for Kalman sync.
+  List<WildcardOverlapRow> loadWildcardOverlapRows({String? userId}) =>
+      ChallengesQueryHelpers.loadWildcardOverlapRows(
+        _db,
+        userId: userId ?? currentUserId,
+      );
+
+  /// Returns dismissed challenge template IDs for [weekStartIso].
+  Set<String> loadDismissedChallengeTemplatesForWeek(
+    String weekStartIso, {
+    String? userId,
+  }) =>
+      ChallengesQueryHelpers.loadDismissedTemplateIdsForWeek(
+        _db,
+        userId: userId ?? currentUserId,
+        weekStartIso: weekStartIso,
+      );
+
+  /// Returns true if a challenge row with [challengeId] exists for [userId].
+  bool challengeIdExists(String challengeId, {String? userId}) =>
+      ChallengesQueryHelpers.challengeIdExists(
+        _db,
+        userId: userId ?? currentUserId,
+        challengeId: challengeId,
+      );
+
+  /// Runs V2 adaptive challenge generation using the local foods catalog when
+  /// present, keeping `rawDb` encapsulated inside the data layer.
+  List<WeeklyChallengeModel> generateAdaptiveChallengesV2({
+    MinedDeficitMetricsV2? metrics,
+    AllDataWeeklySnapshot? snapshot,
+    required DateTime weekStart,
+    String? userId,
+    double proteinTargetG = 150.0,
+    double? dailyCalorieTargetKcal,
+    GoalType? goalType,
+    String? dietType,
+    Set<String>? allergies,
+    int plannedWorkoutDays = 3,
+    bool? extremeWildcardsEnabled,
+    Set<String>? retiredTemplateIds,
+    Set<String>? excludedTemplateIds,
+    List<ChallengeTemplateSpec>? catalog,
+    int limit = 3,
+  }) =>
+      ChallengeGenerationService.generateAdaptiveChallengesV2(
+        metrics: metrics,
+        snapshot: snapshot,
+        db: hasFoodsTable ? _db : null,
+        weekStart: weekStart,
+        userId: userId ?? currentUserId,
+        proteinTargetG: proteinTargetG,
+        dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+        goalType: goalType,
+        dietType: dietType,
+        allergies: allergies,
+        plannedWorkoutDays: plannedWorkoutDays,
+        extremeWildcardsEnabled: extremeWildcardsEnabled,
+        retiredTemplateIds: retiredTemplateIds,
+        excludedTemplateIds: excludedTemplateIds,
+        catalog: catalog,
+        limit: limit,
+      );
 }

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:sique/data/local/dao/diary_tools_dao.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Compact Diary Strip showing Day Notes & 1-tap Pending Repeat Items for [date].
@@ -14,11 +15,10 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final db = ref.watch(databaseProvider);
-    ref.watch(foodLogsRevisionProvider);
+    final db = ref.read(databaseProvider);
     final dateStr = DateFormat('yyyy-MM-dd').format(date);
-    final note = db.diaryToolsDao.getDayNote(dateStr);
-    final repeats = db.diaryToolsDao.getPendingRepeatItemsForDate(date);
+    final note = ref.watch(dayNoteProvider(dateStr));
+    final repeats = ref.watch(pendingRepeatItemsProvider(dateStr));
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

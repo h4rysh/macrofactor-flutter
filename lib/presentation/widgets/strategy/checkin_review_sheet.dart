@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/algorithms/coaching_engine.dart';
 import '../../../domain/models/check_in_v2_models.dart';
-import '../../../domain/models/user_profile.dart';
-import '../../../utils/unit_formatter.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
 import '../apple_sheet_grabber.dart';
 import '../sique_bouncy.dart';
+import 'checkin_review_sections.dart';
 import 'what_if_eta_simulator.dart';
 
 /// Modal sheet for reviewing weekly Bayesian coaching check-in recommendations.
@@ -37,48 +36,6 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
     super.initState();
     _frozenRec =
         widget.recommendationV2 ?? ref.read(checkInRecommendationV2Provider);
-  }
-
-  static Widget _buildMathRow({
-    required String label,
-    required String value,
-    required IconData icon,
-    required Color iconColor,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: iconColor),
-        const SizedBox(width: 8),
-        Expanded(
-          flex: 3,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          flex: 2,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerRight,
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 
   bool get _isReadOnlyPreview =>
@@ -177,7 +134,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
 
                 if (_isReadOnlyPreview) ...[
                   const SizedBox(height: 12),
-                  _NoticeBanner(
+                  CheckInNoticeBanner(
                     icon: Icons.visibility_rounded,
                     color: AppColors.activeBlue,
                     title:
@@ -189,7 +146,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
 
                 if (rec.hasIntakeWeightDisagreement) ...[
                   const SizedBox(height: 12),
-                  _NoticeBanner(
+                  CheckInNoticeBanner(
                     icon: Icons.warning_amber_rounded,
                     color: AppColors.warning,
                     title: 'Intake and weight trend disagree',
@@ -318,7 +275,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
 
                 if (rec.wasClamped || rec.silentRecompDetected) ...[
                   const SizedBox(height: 12),
-                  _NoticeBanner(
+                  CheckInNoticeBanner(
                     icon: rec.silentRecompDetected
                         ? Icons.fitness_center_rounded
                         : Icons.security_rounded,
@@ -334,177 +291,22 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                 if (!rec.isManualMode &&
                     rec.availableModifications.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  const Text(
-                    'COACHED ADAPTATIONS',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textSecondary,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      for (final opt in rec.availableModifications)
-                        FilterChip(
-                          key: Key('checkin_mod_chip_${opt.kind.name}'),
-                          label: Text(
-                            opt.title,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: opt.isEnabled
-                                  ? AppColors.activeBlueText
-                                  : AppColors.textSecondary,
-                            ),
-                          ),
-                          selected: opt.isEnabled,
-                          selectedColor:
-                              AppColors.activeBlue.withValues(alpha: 0.2),
-                          backgroundColor: AppColors.cardElevated,
-                          side: BorderSide(
-                            color: opt.isEnabled
-                                ? AppColors.activeBlue
-                                : AppColors.cardBorder,
-                          ),
-                          onSelected: !_isReadOnlyPreview
-                              ? (_) {
-                                  AppHaptics.selectionClick();
-                                  setState(() {
-                                    _frozenRec =
-                                        _frozenRec.toggleModification(opt.kind);
-                                  });
-                                }
-                              : null,
-                        ),
-                    ],
+                  CheckInAdaptationsSection(
+                    modifications: rec.availableModifications,
+                    isReadOnly: _isReadOnlyPreview,
+                    onToggle: (kind) {
+                      setState(() {
+                        _frozenRec = _frozenRec.toggleModification(kind);
+                      });
+                    },
                   ),
                 ],
 
                 const SizedBox(height: 16),
 
-                // Driver Summary & Metabolic Math Breakdown
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: AppRadii.lgBorderRadius,
-                    border: Border.all(color: AppColors.cardBorder, width: 1),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Expanded(
-                            child: Text(
-                              'METABOLIC MATH BREAKDOWN',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textSecondary,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                          ),
-                          if (rec.excludedPartialDaysCount > 0)
-                            Text(
-                              '${rec.excludedPartialDaysCount} partial ${rec.excludedPartialDaysCount == 1 ? 'day' : 'days'} excluded',
-                              style: AppTypography.labelSmall.copyWith(
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      ...() {
-                        final signal = rec.signalSummary;
-                        final frozenProfile = rec.frozenBaseline.profile;
-                        final has14dIntake = signal.completeDays14d != null &&
-                            signal.completeDays14d! >= 3 &&
-                            signal.avgCalories14d != null &&
-                            signal.avgCalories14d! > 0;
-                        final has7dIntake = signal.completeDays7d >= 3 &&
-                            signal.avgCalories7d > 0;
-                        final intakeLabel = has14dIntake
-                            ? '14d Avg Intake'
-                            : (has7dIntake
-                                ? '7d Avg Intake'
-                                : '14d Avg Intake');
-                        final intakeValue = has14dIntake
-                            ? '${signal.avgCalories14d!.round()} kcal/day'
-                            : (has7dIntake
-                                ? '${signal.avgCalories7d.round()} kcal/day'
-                                : 'Insufficient intake logs');
-
-                        final velocity14dPct = signal.weeklyTrendVelocity14dPct;
-                        final hasWeighIns = signal.weighInCount14d >= 3 &&
-                            velocity14dPct != null;
-                        final String trendShiftValue;
-                        if (!hasWeighIns) {
-                          trendShiftValue = 'Insufficient weigh-ins';
-                        } else {
-                          final baseWeightKg = (signal.trendWeightKg != null &&
-                                  signal.trendWeightKg! > 0)
-                              ? signal.trendWeightKg!
-                              : (frozenProfile.currentWeightKg > 0
-                                  ? frozenProfile.currentWeightKg
-                                  : 70.0);
-                          final observedWeeklyKg =
-                              baseWeightKg * (velocity14dPct / 100.0);
-                          final observedLabel = UnitFormatter.formatWeeklyRate(
-                            observedWeeklyKg,
-                            useLbs: useImperial,
-                          );
-                          final targetWeeklyKg =
-                              switch (frozenProfile.goalType) {
-                            GoalType.maintenance => 0.0,
-                            GoalType.fatLoss => baseWeightKg *
-                                (-frozenProfile.weeklyRateOfChangePct.abs() /
-                                    100.0),
-                            GoalType.muscleGain => baseWeightKg *
-                                (frozenProfile.weeklyRateOfChangePct.abs() /
-                                    100.0),
-                          };
-                          final targetLabel =
-                              frozenProfile.goalType == GoalType.maintenance
-                                  ? 'Maintain'
-                                  : UnitFormatter.formatWeeklyRate(
-                                      targetWeeklyKg,
-                                      useLbs: useImperial,
-                                    );
-                          trendShiftValue = '$observedLabel vs $targetLabel';
-                        }
-
-                        return [
-                          _buildMathRow(
-                            label: intakeLabel,
-                            value: intakeValue,
-                            icon: Icons.restaurant_rounded,
-                            iconColor: AppColors.calories,
-                          ),
-                          const Divider(
-                              height: 16, color: AppColors.cardBorder),
-                          _buildMathRow(
-                            label: 'Trend Weight Shift vs Target',
-                            value: trendShiftValue,
-                            icon: Icons.trending_up_rounded,
-                            iconColor: AppColors.trendWeight,
-                          ),
-                        ];
-                      }(),
-                      const Divider(height: 16, color: AppColors.cardBorder),
-                      _buildMathRow(
-                        label: 'Updated Expenditure',
-                        value: '${rec.currentExpenditureKcal.round()} kcal/day',
-                        icon: Icons.psychology_rounded,
-                        iconColor: AppColors.expenditure,
-                      ),
-                    ],
-                  ),
+                CheckInMathBreakdownCard(
+                  recommendation: rec,
+                  useImperial: useImperial,
                 ),
                 const SizedBox(height: 16),
 
@@ -557,74 +359,8 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
 
                 if (rec.proposedChallenges.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: AppRadii.lgBorderRadius,
-                      border: Border.all(color: AppColors.cardBorder),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'PROPOSED WEEKLY CHALLENGES',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textSecondary,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        for (final c in rec.proposedChallenges)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  c.isWildcard
-                                      ? Icons.bolt_rounded
-                                      : Icons.emoji_events_rounded,
-                                  size: 15,
-                                  color: c.isWildcard
-                                      ? AppColors.calories
-                                      : AppColors.carbs,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    c.title,
-                                    style: AppTypography.bodySmall.copyWith(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                if (c.isWildcard)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.calories
-                                          .withValues(alpha: 0.16),
-                                      borderRadius: AppRadii.smBorderRadius,
-                                    ),
-                                    child: Text(
-                                      'WILDCARD',
-                                      style: AppTypography.labelSmall.copyWith(
-                                        color: AppColors.calories,
-                                        fontSize: 9,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
+                  CheckInProposedChallengesCard(
+                    challenges: rec.proposedChallenges,
                   ),
                 ],
 
@@ -808,67 +544,6 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _NoticeBanner extends StatelessWidget {
-  const _NoticeBanner({
-    required this.icon,
-    required this.color,
-    required this.title,
-    this.subtitle,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: AppRadii.mdBorderRadius,
-        border: Border.all(color: color.withValues(alpha: 0.35), width: 1),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: Icon(icon, size: 16, color: color),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: color,
-                  ),
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle!,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

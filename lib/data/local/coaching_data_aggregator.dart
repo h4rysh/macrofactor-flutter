@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:sique/data/local/app_database.dart';
+import 'package:sique/data/local/coaching_micronutrient_loader.dart';
 import 'package:sique/data/local/coaching_snapshot_builders.dart';
 import 'package:sique/domain/algorithms/coaching_engine.dart';
 import 'package:sique/domain/models/all_data_snapshot.dart';
@@ -10,6 +11,7 @@ import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/scale_weight_entry.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/models/weekly_challenge_model.dart';
+import 'package:sique/domain/nutrition/food_classification_tokens.dart';
 
 /// Read-only multi-signal aggregator assembling [AllDataWeeklySnapshot] for a
 /// `(userId, asOfDate)` window from local SQLite storage.
@@ -20,38 +22,6 @@ class CoachingDataAggregator {
   const CoachingDataAggregator(this._db);
 
   final AppDatabase _db;
-
-  static const Set<String> _zeroAddedOilNames = {'lowoil', 'standard', 'none'};
-  static const Set<String> _homestyleOilNames = {
-    'lowoil',
-    'standard',
-    'none',
-    'halftsp',
-    'onetsp',
-    'light',
-  };
-  static const List<String> _produceTokens = [
-    'apple',
-    'banana',
-    'orange',
-    'spinach',
-    'palak',
-    'broccoli',
-    'guava',
-    'papaya',
-    'mango',
-    'tomato',
-    'cucumber',
-    'bhindi',
-    'lauki',
-    'sabzi',
-    'fruit',
-    'vegetable',
-  ];
-  static const Set<String> _produceCategories = {
-    'fruits & produce',
-    'vegetables',
-  };
 
   /// Assembles an immutable [AllDataWeeklySnapshot] scoped to [userId] ending on [asOfDate].
   AllDataWeeklySnapshot aggregate({
@@ -100,7 +70,12 @@ class CoachingDataAggregator {
       start21Str: start21Str,
       endStr: endStr,
     );
-    final sodiumByDate = _loadDailySodium21d(uid, start21Str, endStr);
+    final sodiumByDate = CoachingMicronutrientLoader.loadDailySodium21d(
+      _db,
+      uid,
+      start21Str,
+      endStr,
+    );
 
     final dailySignals21d = _buildDailySignals21d(
       end: end,
@@ -131,11 +106,14 @@ class CoachingDataAggregator {
     );
 
     final isMale = profile?.isMale ?? true;
-    final nutrientDefs = _loadNutrientDefinitions();
+    final nutrientDefs =
+        CoachingMicronutrientLoader.loadNutrientDefinitions(_db);
     final customGoals = _db.diaryToolsDao.getCustomMicroGoals(userId: uid);
     final sodiumCeiling = customGoals[4] ?? 2300.0;
 
-    final micronutrients7d = _loadMicronutrientWindow(
+    final micronutrients7d =
+        CoachingMicronutrientLoader.loadMicronutrientWindow(
+      db: _db,
       uid: uid,
       startStr: start7Str,
       endStr: endStr,
@@ -146,7 +124,9 @@ class CoachingDataAggregator {
       customGoals: customGoals,
       sodiumCeiling: sodiumCeiling,
     );
-    final micronutrients14d = _loadMicronutrientWindow(
+    final micronutrients14d =
+        CoachingMicronutrientLoader.loadMicronutrientWindow(
+      db: _db,
       uid: uid,
       startStr: start14Str,
       endStr: endStr,
@@ -409,10 +389,10 @@ class CoachingDataAggregator {
         accum.oilCounts[oilMod] = (accum.oilCounts[oilMod] ?? 0) + 1;
 
         final oilLower = oilMod.toLowerCase();
-        if (!_zeroAddedOilNames.contains(oilLower)) {
+        if (!FoodClassificationTokens.isZeroAddedOil(oilLower)) {
           accum.hasZeroAddedOil = false;
         }
-        if (!_homestyleOilNames.contains(oilLower)) {
+        if (!FoodClassificationTokens.isHomestyleOil(oilLower)) {
           accum.hasOnlyHomestyleOil = false;
         }
 
@@ -424,10 +404,12 @@ class CoachingDataAggregator {
           accum.categories.add(category.trim());
         }
 
-        final isProduce = (category != null &&
-                _produceCategories.contains(category.trim().toLowerCase())) ||
-            (category == null && _isProduceFallbackName(foodName));
-        if (isProduce) accum.produceCount++;
+        if (FoodClassificationTokens.isProduce(
+          category: category,
+          lowerFoodName: foodName,
+        )) {
+          accum.produceCount++;
+        }
 
         final loggedHour = _extractLoggedHourForDate(loggedAtStr, date);
         if (loggedHour != null) {
@@ -476,97 +458,6 @@ class CoachingDataAggregator {
       stmt.dispose();
     }
     return (foodIds: foodIds, categories: categories, counts: counts);
-  }
-
-  List<NutrientDefRecord> _loadNutrientDefinitions() {
-    final stmt = _db.rawDb
-        .prepare('SELECT * FROM nutrient_definitions ORDER BY id ASC;');
-    try {
-      return stmt.select().map((r) {
-        return NutrientDefRecord(
-          id: (r['id'] as num).toInt(),
-          slug: r['slug'] as String,
-          displayName: r['display_name'] as String,
-          category: r['category'] as String,
-          unit: r['unit'] as String,
-          rdaMale: (r['default_rda_male'] as num?)?.toDouble() ?? 0.0,
-          rdaFemale: (r['default_rda_female'] as num?)?.toDouble() ?? 0.0,
-          upperLimit: (r['upper_tolerable_limit'] as num?)?.toDouble(),
-        );
-      }).toList();
-    } finally {
-      stmt.dispose();
-    }
-  }
-
-  Map<String, ({double amountMg, double coveredKcal})> _loadDailySodium21d(
-    String uid,
-    String start21Str,
-    String endStr,
-  ) {
-    final stmt = _db.rawDb.prepare('''
-      SELECT fl.date AS d,
-             SUM((fl.gram_weight / 100.0) * fn.amount_per_100g) AS amt,
-             SUM(fl.calories) AS cov
-      FROM food_logs fl
-      INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
-      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ? AND fn.nutrient_id = 4
-      GROUP BY fl.date;
-    ''');
-    final out = <String, ({double amountMg, double coveredKcal})>{};
-    try {
-      for (final r in stmt.select([uid, start21Str, endStr])) {
-        out[r['d'] as String] = (
-          amountMg: (r['amt'] as num?)?.toDouble() ?? 0.0,
-          coveredKcal: (r['cov'] as num?)?.toDouble() ?? 0.0,
-        );
-      }
-    } finally {
-      stmt.dispose();
-    }
-    return out;
-  }
-
-  MicronutrientWindowSummary _loadMicronutrientWindow({
-    required String uid,
-    required String startStr,
-    required String endStr,
-    required int windowDays,
-    required List<DailyNutritionRecord> days,
-    required bool isMale,
-    required List<NutrientDefRecord> definitions,
-    required Map<int, double> customGoals,
-    required double sodiumCeiling,
-  }) {
-    final intakeById = <int, ({double totalAmt, double covKcal})>{};
-    final stmt = _db.rawDb.prepare('''
-      SELECT fn.nutrient_id AS nid,
-             SUM((fl.gram_weight / 100.0) * fn.amount_per_100g) AS amt,
-             SUM(fl.calories) AS cov
-      FROM food_logs fl
-      INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
-      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
-      GROUP BY fn.nutrient_id;
-    ''');
-    try {
-      for (final r in stmt.select([uid, startStr, endStr])) {
-        intakeById[(r['nid'] as num).toInt()] = (
-          totalAmt: (r['amt'] as num?)?.toDouble() ?? 0.0,
-          covKcal: (r['cov'] as num?)?.toDouble() ?? 0.0,
-        );
-      }
-    } finally {
-      stmt.dispose();
-    }
-    return CoachingSnapshotBuilders.buildMicronutrientWindow(
-      windowDays: windowDays,
-      days: days,
-      isMale: isMale,
-      definitions: definitions,
-      intakeById: intakeById,
-      customGoals: customGoals,
-      sodiumCeiling: sodiumCeiling,
-    );
   }
 
   List<ScaleWeightEntry> _loadWeightsUpTo(String uid, String endStr) {
@@ -824,9 +715,6 @@ class CoachingDataAggregator {
     if (loggedAtIso.substring(0, 10) != dateStr) return null;
     return int.tryParse(loggedAtIso.substring(11, 13));
   }
-
-  static bool _isProduceFallbackName(String lowerName) =>
-      _produceTokens.any(lowerName.contains);
 }
 
 class _DayWorkoutAccum {

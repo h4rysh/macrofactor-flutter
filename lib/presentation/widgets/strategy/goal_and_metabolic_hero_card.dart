@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/screens/onboarding/strategy_setup_wizard.dart';
 import 'package:sique/presentation/theme/tokens/app_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
@@ -41,8 +42,6 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final driverSummary = ref.watch(expenditureDriverSummaryProvider);
     final trendSeries = ref.watch(weightTrendSeriesProvider);
     final useImperial = ref.watch(useImperialUnitsProvider);
-    ref.watch(biometricsRevisionProvider);
-    final db = ref.watch(databaseProvider);
     final now = ref.watch(clockProvider)();
 
     final confPct = (exp.confidence * 100).round();
@@ -61,8 +60,8 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final start7Str = DateFormat('yyyy-MM-dd')
         .format(DateTime(now.year, now.month, now.day - 7));
     final endStr = DateFormat('yyyy-MM-dd').format(now);
-    final recentSteps = db.biometricsDao
-        .getStepsRange(start7Str, endStr)
+    final recentSteps = ref
+        .watch(stepsRangeProvider((start: start7Str, end: endStr)))
         .where((e) => e.steps != null && e.steps! > 0)
         .toList();
     final avgSteps7 = recentSteps.isEmpty

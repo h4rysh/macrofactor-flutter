@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../data/services/home_widget_sync_service.dart';
 import '../../domain/models/food_models.dart';
 import '../../domain/models/oil_modifier_display.dart';
-import '../../domain/services/home_widget_sync_service.dart';
+import '../../domain/models/user_profile.dart';
 import '../providers/app_providers.dart';
+import '../providers/ui_query_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/date_carousel_ribbon.dart';
 import '../widgets/food/barcode_scanner_sheet.dart';
@@ -266,6 +268,24 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     );
   }
 
+  void _syncHomeWidgetIfToday(
+    NutritionalValues summary,
+    MacroTargets targets,
+  ) {
+    final now = ref.read(clockProvider)();
+    final selectedDateStr = ref.read(selectedDateProvider);
+    final selectedDate = DateTime.tryParse(selectedDateStr) ?? now;
+    if (!_isSameDay(selectedDate, now)) return;
+    unawaited(
+      HomeWidgetSyncService.updateRemainingMacros(
+        caloriesRemaining: targets.targetCalories - summary.calories,
+        proteinRemaining: targets.targetProteinGrams - summary.protein,
+        carbsRemaining: targets.targetCarbsGrams - summary.carbs,
+        fatRemaining: targets.targetFatGrams - summary.fat,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<String>(selectedDateProvider, (prev, next) {
@@ -276,8 +296,13 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
       }
     });
+    ref.listen<NutritionalValues>(dailyNutritionSummaryProvider, (_, next) {
+      _syncHomeWidgetIfToday(next, ref.read(macroTargetProvider));
+    });
+    ref.listen<MacroTargets>(macroTargetProvider, (_, next) {
+      _syncHomeWidgetIfToday(ref.read(dailyNutritionSummaryProvider), next);
+    });
 
-    ref.watch(foodLogSettingsRevisionProvider);
     final clock = ref.watch(clockProvider);
     final now = clock();
     final selectedDateStr = ref.watch(selectedDateProvider);
@@ -305,7 +330,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
       ),
     );
 
-    // Check for celebratory haptic & sync home widget for today (runs after each build)
+    // Check for celebratory haptic after build
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndFireCelebratoryHaptic(
         totalCalories: dailyAggregate.totalCalories,
@@ -313,17 +338,6 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
         targetCalories: macroTargets.targetCalories,
         targetProteinGrams: macroTargets.targetProteinGrams,
       );
-      if (_isSameDay(selectedDate, now)) {
-        HomeWidgetSyncService.updateRemainingMacros(
-          caloriesRemaining:
-              macroTargets.targetCalories - dailyAggregate.totalCalories,
-          proteinRemaining:
-              macroTargets.targetProteinGrams - dailyAggregate.totalProtein,
-          carbsRemaining:
-              macroTargets.targetCarbsGrams - dailyAggregate.totalCarbs,
-          fatRemaining: macroTargets.targetFatGrams - dailyAggregate.totalFat,
-        );
-      }
     });
 
     // Fetch yesterday's logs for Copy Yesterday feature (calendar math is DST-safe)
@@ -333,16 +347,15 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
       selectedDate.day - 1,
     );
     final yesterdayStr = DateFormat('yyyy-MM-dd').format(yesterday);
-    final db = ref.read(databaseProvider);
-    final yesterdayLogs = db.getFoodLogsForDate(yesterdayStr);
+    final yesterdayLogs = ref.watch(foodLogsForDateProvider(yesterdayStr));
 
     // Continuous 24-hour timeline slots (12 AM to 11 PM) when enabled;
     // otherwise only show hours with logged meals for a clean diary view.
-    final showEmptyHours = db.getSetting('show_empty_hours', 'false') == 'true';
+    final showEmptyHours = ref.watch(showEmptyHoursSettingProvider);
     final visibleHours = showEmptyHours
         ? List<int>.generate(24, (i) => i)
         : (dayLogs.map((e) => e.loggedAt.hour).toSet().toList()..sort());
-    final loggedDateSet = db.foodDao.getDailyCalorieTotals().keys.toSet();
+    final loggedDateSet = ref.watch(dailyCalorieTotalsProvider).keys.toSet();
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -575,6 +588,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                   slotDt.isBefore(activeFast.targetEndTime);
 
                               return TimelineHourSlot(
+                                key: ValueKey(hour),
                                 hour: hour,
                                 entries: hourEntries,
                                 isCollapsed: _isCollapsed,

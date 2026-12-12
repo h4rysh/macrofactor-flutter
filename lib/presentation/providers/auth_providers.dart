@@ -7,12 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:sqlite3/sqlite3.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/repositories/firebase_auth_repository.dart';
+import 'package:sique/data/services/home_widget_sync_service.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/repositories/auth_repository.dart';
-import 'package:sique/domain/services/home_widget_sync_service.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/food_log_providers.dart';
 import 'package:sique/presentation/providers/health_sync_providers.dart';
@@ -130,7 +129,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (session != null && session.isAuthenticated) {
         return AuthAuthenticated(session);
       }
-    } on SqliteException catch (e, st) {
+    } on Exception catch (e, st) {
       developer.log(
         'Failed to read account session from SQLite on startup',
         name: 'AuthProviders',
@@ -212,7 +211,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   void _resetLocalUserSession() {
     try {
       _db.clearAllData();
-    } on SqliteException catch (e, st) {
+    } on Exception catch (e, st) {
       developer.log(
         'Failed to clear SQLite user data during session reset',
         name: 'AuthNotifier',
@@ -298,7 +297,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
     try {
       _db.saveAccountSession(demoUser);
-    } on SqliteException catch (e, st) {
+    } on Exception catch (e, st) {
       developer.log(
         'Failed to save demo athlete session to DB',
         name: 'AuthProviders',
@@ -356,7 +355,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
     try {
       _db.saveAccountSession(updated);
-    } on SqliteException catch (e, st) {
+    } on Exception catch (e, st) {
       developer.log(
         'Failed to save updated Health Connect enablement to session DB',
         name: 'AuthProviders',
@@ -379,7 +378,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     );
     try {
       _db.saveAccountSession(updated);
-    } on SqliteException catch (e, st) {
+    } on Exception catch (e, st) {
       developer.log(
         'Failed to update last health sync timestamp in session DB',
         name: 'AuthProviders',

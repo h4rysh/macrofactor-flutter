@@ -1,7 +1,6 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sqlite3/sqlite3.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/models/workout_session.dart';
 import 'package:sique/domain/models/workout_stats.dart';
@@ -19,7 +18,7 @@ class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
   void refresh() {
     try {
       state = _db.getAllWorkoutSessions();
-    } on SqliteException catch (e, st) {
+    } on Exception catch (e, st) {
       developer.log(
         'Failed to refresh workout sessions from DB',
         name: 'WorkoutProviders',
@@ -53,7 +52,7 @@ class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
   List<WorkoutSession> getSessionsInRange(DateTime start, DateTime end) {
     try {
       return _db.getWorkoutSessionsInRange(start, end);
-    } on SqliteException catch (e, st) {
+    } on Exception catch (e, st) {
       developer.log(
         'Failed to query workout sessions in range; falling back to in-memory filter',
         name: 'WorkoutProviders',

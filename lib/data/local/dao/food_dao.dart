@@ -1,5 +1,7 @@
 import 'dart:developer' as developer;
 import 'dart:isolate';
+import 'package:sique/data/local/dao/food_dao_mappers.dart';
+import 'package:sique/data/local/dao/food_search_filter_sql.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sqlite3/common.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -650,115 +652,50 @@ class FoodDao {
     }
   }
 
-  FoodItem _mapFoodRow(Row row) {
-    final foodId = row['id'] as int;
-    final portionUnits = getPortionUnitsForFood(foodId);
-
-    int? rawVerified;
-    try {
-      rawVerified = row['is_verified'] as int?;
-    } catch (e, st) {
-      developer.log(
-        'is_verified column query note',
-        name: 'FoodDao',
-        error: e,
-        stackTrace: st,
+  FoodItem _mapFoodRow(Row row) => FoodDaoMappers.mapFoodRow(
+        row,
+        loadPortionUnits: getPortionUnitsForFood,
       );
+
+  FoodLogEntry _mapFoodLogEntryRow(Row row) =>
+      FoodDaoMappers.mapFoodLogEntryRow(row);
+
+  /// Inserts [entries] atomically inside a single SQLite transaction.
+  List<int> insertFoodLogsBatch(
+    List<FoodLogEntry> entries, {
+    String? userId,
+  }) {
+    if (entries.isEmpty) return const [];
+    final insertedIds = <int>[];
+    _db.execute('BEGIN TRANSACTION;');
+    try {
+      for (final entry in entries) {
+        insertedIds.add(insertFoodLog(entry, userId: userId));
+      }
+      _db.execute('COMMIT;');
+      return insertedIds;
+    } catch (_) {
+      try {
+        _db.execute('ROLLBACK;');
+      } catch (_) {}
+      rethrow;
     }
-    final sourceStr = row['source'] as String? ?? 'ICMR-NIN IFCT 2017';
-    final isVerified =
-        rawVerified != null ? rawVerified == 1 : sourceStr != 'Recipe Estimate';
-
-    return FoodItem(
-      id: foodId,
-      uuid: row['uuid'] as String,
-      name: row['name'] as String,
-      category: row['category'] as String,
-      region: row['region'] as String,
-      caloriesPer100g: (row['calories'] as num).toDouble(),
-      proteinPer100g: (row['protein'] as num).toDouble(),
-      carbsPer100g: (row['carbs'] as num).toDouble(),
-      fatPer100g: (row['fat'] as num).toDouble(),
-      fiberPer100g: (row['fiber'] as num).toDouble(),
-      iconSvg: row['icon_svg'] as String,
-      source: sourceStr,
-      aliases: row['aliases'] as String? ?? '',
-      portionUnits: portionUnits,
-      isVerified: isVerified,
-      dietTags: row['diet_tags'] as String?,
-      allergenTags: row['allergen_tags'] as String?,
-      tagsVerified: (row['tags_verified'] as num?)?.toInt() ?? 0,
-      isSingleIngredient: (row['is_single_ingredient'] as num?)?.toInt() ?? 0,
-    );
   }
 
-  FoodLogEntry _mapFoodLogEntryRow(Row row) {
-    return FoodLogEntry(
-      id: row['id'] as int,
-      date: row['date'] as String,
-      mealType: MealType.values.firstWhere(
-        (m) => m.name == row['meal_type'],
-        orElse: () => MealType.lunch,
-      ),
-      foodId: row['food_id'] as int,
-      foodName: row['food_name'] as String,
-      servingQuantity: (row['serving_quantity'] as num).toDouble(),
-      unitName: row['unit_name'] as String,
-      gramWeight: (row['gram_weight'] as num).toDouble(),
-      calories: (row['calories'] as num).toDouble(),
-      protein: (row['protein'] as num).toDouble(),
-      carbs: (row['carbs'] as num).toDouble(),
-      fat: (row['fat'] as num).toDouble(),
-      fiber: (row['fiber'] as num).toDouble(),
-      oilModifier: OilModifier.values.firstWhere(
-        (o) => o.name == row['oil_modifier'],
-        orElse: () => OilModifier.standard,
-      ),
-      loggedAt: DateTime.parse(row['logged_at'] as String),
-      iconSvg: row['icon_svg'] as String,
-    );
-  }
-
-  static String _escapeLikeToken(String raw) =>
-      raw.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
-
-  static String _buildFilterPredicate(String filterKey, String tableAlias) {
-    final col = tableAlias.isEmpty ? '' : '$tableAlias.';
-    switch (filterKey) {
-      case 'southIndian':
-        return "LOWER(${col}region) LIKE '%south%'";
-      case 'northIndian':
-        return "LOWER(${col}region) LIKE '%north%'";
-      case 'highProtein':
-        return '${col}protein >= 12.0';
-      case 'vegetarian':
-        return '''
-          LOWER(${col}category) NOT LIKE '%meat%'
-          AND LOWER(${col}category) NOT LIKE '%poultry%'
-          AND LOWER(${col}category) NOT LIKE '%fish%'
-          AND LOWER(${col}category) NOT LIKE '%seafood%'
-          AND LOWER(${col}category) NOT LIKE '%egg%'
-          AND LOWER(${col}name) NOT LIKE '%chicken%'
-          AND LOWER(${col}name) NOT LIKE '%mutton%'
-          AND LOWER(${col}name) NOT LIKE '%fish%'
-          AND LOWER(${col}name) NOT LIKE '%prawn%'
-          AND LOWER(${col}name) NOT LIKE '%shrimp%'
-          AND LOWER(${col}name) NOT LIKE '%crab%'
-          AND LOWER(${col}name) NOT LIKE '%beef%'
-          AND LOWER(${col}name) NOT LIKE '%pork%'
-          AND LOWER(${col}name) NOT LIKE '%lamb%'
-          AND LOWER(${col}name) NOT LIKE '%turkey%'
-          AND LOWER(${col}name) NOT LIKE '%keema%'
-          AND LOWER(${col}name) NOT LIKE '%tuna%'
-          AND LOWER(${col}name) NOT LIKE '%salmon%'
-          AND (
-            LOWER(${col}name) NOT LIKE '%egg%'
-            OR LOWER(${col}name) LIKE '%eggplant%'
-            OR LOWER(${col}name) LIKE '%eggless%'
-          )
-        ''';
-      default:
-        return '1 = 1';
+  /// Deletes food logs by [ids] atomically inside a single SQLite transaction.
+  void deleteFoodLogsBatch(List<int> ids, {String? userId}) {
+    if (ids.isEmpty) return;
+    _db.execute('BEGIN TRANSACTION;');
+    try {
+      for (final id in ids) {
+        deleteFoodLog(id, userId: userId);
+      }
+      _db.execute('COMMIT;');
+    } catch (_) {
+      try {
+        _db.execute('ROLLBACK;');
+      } catch (_) {}
+      rethrow;
     }
   }
 
@@ -771,7 +708,7 @@ class FoodDao {
     final safeLimit = limit.clamp(1, 200);
     final trimmed = query.trim();
     if (trimmed.isEmpty) {
-      final predicate = _buildFilterPredicate(filterKey, '');
+      final predicate = FoodSearchFilterSql.buildFilterPredicate(filterKey, '');
       final stmt = _db.prepare(
         'SELECT * FROM foods WHERE $predicate ORDER BY id ASC LIMIT ?;',
       );
@@ -784,7 +721,8 @@ class FoodDao {
 
     final sanitized = sanitizeFts5Query(trimmed);
     if (sanitized.isNotEmpty) {
-      final ftsPredicate = _buildFilterPredicate(filterKey, 'f');
+      final ftsPredicate =
+          FoodSearchFilterSql.buildFilterPredicate(filterKey, 'f');
       try {
         final ftsStmt = _db.prepare('''
           SELECT f.* FROM foods f
@@ -822,7 +760,7 @@ class FoodDao {
     final likeClauses = <String>[];
     final args = <Object?>[];
     for (final tok in tokens) {
-      final pattern = '%${_escapeLikeToken(tok)}%';
+      final pattern = '%${FoodSearchFilterSql.escapeLikeToken(tok)}%';
       likeClauses.add(
         "(LOWER(name) LIKE ? ESCAPE '\\' OR LOWER(aliases) LIKE ? ESCAPE '\\' OR LOWER(category) LIKE ? ESCAPE '\\')",
       );
@@ -830,7 +768,7 @@ class FoodDao {
     }
     args.add(safeLimit);
 
-    final predicate = _buildFilterPredicate(filterKey, '');
+    final predicate = FoodSearchFilterSql.buildFilterPredicate(filterKey, '');
     final stmt = _db.prepare('''
       SELECT * FROM foods
       WHERE ${likeClauses.join(' AND ')} AND ($predicate)

@@ -240,3 +240,43 @@ void showBackupRestoreDialog(
     ),
   ).whenComplete(controller.dispose);
 }
+
+/// Shows a truncated scrollable preview of exported JSON or CSV content.
+void showExportPreviewDialog(
+  BuildContext context, {
+  required String title,
+  required String content,
+  int maxPreviewChars = 40 * 1024,
+}) {
+  final isTruncated = content.length > maxPreviewChars;
+  final displayContent = isTruncated
+      ? '${content.substring(0, maxPreviewChars)}\n\n--- [Preview truncated for performance. Full content: ${content.length} characters] ---'
+      : (content.isEmpty ? 'No entries found.' : content);
+
+  showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: AppTheme.cardSurface,
+      title: Text(title, style: const TextStyle(color: AppTheme.textPrimary)),
+      content: SizedBox(
+        width: double.maxFinite,
+        height: 320,
+        child: SingleChildScrollView(
+          child: Text(
+            displayContent,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: const Text('Close'),
+        ),
+      ],
+    ),
+  );
+}

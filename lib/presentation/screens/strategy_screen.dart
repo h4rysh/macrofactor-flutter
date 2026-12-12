@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/user_profile.dart';
 import '../providers/app_providers.dart';
+import '../providers/ui_query_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_primitives.dart';
 import '../widgets/sique_tonal_card.dart';
@@ -156,9 +157,7 @@ class StrategyScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final program = ref.watch(weeklyMacroProgramProvider);
     final profile = ref.watch(userProfileProvider);
-    final db = ref.watch(databaseProvider);
-    final isFinalized =
-        db.getSetting('strategy_program_finalized', 'false') == 'true';
+    final isFinalized = ref.watch(strategyFinalizedProvider);
 
     return Scaffold(
       backgroundColor: AppTheme.background,

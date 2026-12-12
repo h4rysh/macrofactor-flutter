@@ -9,6 +9,7 @@ import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/oil_modifier_display.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/screens/scaffold_with_nav_bar.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
@@ -317,6 +318,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     ref.read(weeklyMacroProgramProvider.notifier).updateProgram(program);
     db.saveCoachingProgram(program);
     db.setSetting('strategy_program_finalized', 'true');
+    ref.read(strategySettingsRevisionProvider.notifier).state++;
 
     setState(() {
       _generatedProgram = program;
@@ -332,6 +334,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     ref.read(weeklyMacroProgramProvider.notifier).updateProgram(program);
     db.saveCoachingProgram(program);
     db.setSetting('strategy_program_finalized', 'true');
+    ref.read(strategySettingsRevisionProvider.notifier).state++;
     db.setSetting('onboarding_completed', 'true');
     db.setSetting('onboarding_step', '0');
 

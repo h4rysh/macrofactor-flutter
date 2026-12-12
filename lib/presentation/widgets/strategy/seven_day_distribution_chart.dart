@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sique/domain/algorithms/week_rebalance_helper.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/theme/tokens/app_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
@@ -67,31 +67,7 @@ class _SevenDayDistributionChartState
       return const SizedBox.shrink();
     }
 
-    final db = ref.watch(databaseProvider);
-    final now = ref.watch(clockProvider)();
-    ref.watch(foodLogsRevisionProvider);
-    final dayCompletions = ref.watch(dayCompletionsProvider);
-    final challenges = ref.watch(weeklyChallengesProvider);
-
-    final dailySummaries = db.getDailyFoodLogSummaries();
-    final loggedByDate = <String, double>{
-      for (final entry in dailySummaries.entries)
-        entry.key: entry.value.calories,
-    };
-    final weekMonday = WeekRebalanceHelper.mondayOfWeek(now);
-    final wildcardDates = WeekRebalanceHelper.findCompletedLowCalWildcardDates(
-      db,
-      challenges,
-      weekMonday: weekMonday,
-      loggedCaloriesByDate: loggedByDate,
-    );
-    final summary = WeekRebalanceHelper.compute(
-      program: program,
-      currentDate: now,
-      loggedCaloriesByDate: loggedByDate,
-      dayCompletions: dayCompletions,
-      completedLowCalWildcardDates: wildcardDates,
-    );
+    final summary = ref.watch(sevenDayDistributionSummaryProvider);
 
     final orderedDays = [...days]
       ..sort((a, b) => a.dayOfWeek.compareTo(b.dayOfWeek));

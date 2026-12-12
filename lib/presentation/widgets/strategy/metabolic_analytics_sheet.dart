@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/theme/tokens/app_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
@@ -25,6 +26,8 @@ export 'package:sique/presentation/widgets/strategy/what_if_eta_simulator.dart'
 class MetabolicAnalyticsSheet extends ConsumerWidget {
   const MetabolicAnalyticsSheet({super.key});
 
+  static final DateFormat _shortDateFmt = DateFormat('MMM d');
+
   /// Opens [MetabolicAnalyticsSheet] as a modal bottom sheet.
   static Future<void> show(BuildContext context) {
     return showModalBottomSheet<void>(
@@ -45,8 +48,6 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
     final useImperial = ref.watch(useImperialUnitsProvider);
     final fast = ref.watch(fastingSessionProvider);
     final workouts = ref.watch(workoutSessionsProvider);
-    ref.watch(biometricsRevisionProvider);
-    final db = ref.watch(databaseProvider);
     final now = ref.watch(clockProvider)();
 
     final weightUnit = UnitFormatter.weightUnit(useLbs: useImperial);
@@ -58,7 +59,8 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
     final start21Str = DateFormat('yyyy-MM-dd')
         .format(DateTime(now.year, now.month, now.day - 21));
     final endStr = DateFormat('yyyy-MM-dd').format(now);
-    final stepEntries21 = db.biometricsDao.getStepsRange(start21Str, endStr);
+    final stepEntries21 =
+        ref.watch(stepsRangeProvider((start: start21Str, end: endStr)));
     final validSteps21 =
         stepEntries21.where((e) => e.steps != null && e.steps! > 0).toList();
     final validSteps7 =
@@ -82,7 +84,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
     );
     final weekWorkoutMins =
         weekWorkouts.fold<int>(0, (sum, w) => sum + w.durationMinutes);
-    final recentFasts = db.fastingDao.getRecentFasts(limit: 14);
+    final recentFasts = ref.watch(recentFastsProvider(14));
     final completedFasts7d = recentFasts
         .where((f) =>
             (f.state == 'completed' || f.actualEndTime != null) &&
@@ -208,7 +210,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                                   final parsed = DateTime.tryParse(r.date);
                                   return ChartSeriesPoint(
                                     dateLabel: parsed != null
-                                        ? DateFormat('MMM d').format(parsed)
+                                        ? _shortDateFmt.format(parsed)
                                         : r.date,
                                     value: r.expenditureKcal,
                                     bandLow: r.expenditureKcal - sigma,
@@ -263,8 +265,8 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                               MetabolicSeriesChart(
                                 points: trendSeries
                                     .map((p) => ChartSeriesPoint(
-                                          dateLabel: DateFormat('MMM d')
-                                              .format(p.date),
+                                          dateLabel:
+                                              _shortDateFmt.format(p.date),
                                           value:
                                               toDisplayWeight(p.trendWeightKg),
                                           bandLow:

@@ -589,15 +589,10 @@ final checkInRecommendationV2Provider =
     isFemale: !profile.isMale,
     referenceDate: now,
   );
-  final hasFoods = db.rawDb
-      .select(
-          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;")
-      .isNotEmpty;
   final weekStart = DateTime(now.year, now.month, now.day);
-  var proposed = ChallengeGenerationService.generateAdaptiveChallengesV2(
+  var proposed = db.generateAdaptiveChallengesV2(
     metrics: mined,
     snapshot: snapshot,
-    db: hasFoods ? db.rawDb : null,
     weekStart: weekStart,
     userId: db.currentUserId,
     proteinTargetG: proteinTargetG,

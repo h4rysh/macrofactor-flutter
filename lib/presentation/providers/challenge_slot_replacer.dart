@@ -15,12 +15,7 @@ import 'package:sique/domain/models/weekly_challenge_model.dart';
 class ChallengeSlotReplacer {
   const ChallengeSlotReplacer._();
 
-  static bool hasFoodsTable(AppDatabase db) {
-    final res = db.rawDb.select(
-      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;",
-    );
-    return res.isNotEmpty;
-  }
+  static bool hasFoodsTable(AppDatabase db) => db.hasFoodsTable;
 
   static Set<String> loadRetiredTemplateIds(AppDatabase db, String uid) {
     final raw = db.settingsDao.getSetting(
@@ -75,10 +70,9 @@ class ChallengeSlotReplacer {
             .toLowerCase() !=
         'false';
 
-    var newChallenges = ChallengeGenerationService.generateAdaptiveChallengesV2(
+    var newChallenges = db.generateAdaptiveChallengesV2(
       metrics: mined,
       snapshot: snapshot,
-      db: hasFoods ? db.rawDb : null,
       weekStart: weekStart,
       userId: uid,
       proteinTargetG: pTarget,
@@ -188,11 +182,9 @@ class ChallengeSlotReplacer {
             )
           : mined;
 
-      final candidates =
-          ChallengeGenerationService.generateAdaptiveChallengesV2(
+      final candidates = db.generateAdaptiveChallengesV2(
         metrics: effectiveMetrics,
         snapshot: forceMinLoggedFallback ? null : snapshot,
-        db: hasFoods ? db.rawDb : null,
         weekStart: weekStart,
         userId: uid,
         proteinTargetG: pTarget,
@@ -273,22 +265,8 @@ class ChallengeSlotReplacer {
     AppDatabase db, {
     required String uid,
     required String weekStartIso,
-  }) {
-    final stmt = db.rawDb.prepare('''
-      SELECT template_id FROM weekly_challenges
-      WHERE user_id = ? AND status = 'dismissed' AND week_start_date = ?
-        AND template_id IS NOT NULL;
-    ''');
-    try {
-      return stmt
-          .select([uid, weekStartIso])
-          .map((r) => r['template_id'] as String?)
-          .whereType<String>()
-          .toSet();
-    } finally {
-      stmt.dispose();
-    }
-  }
+  }) =>
+      db.loadDismissedChallengeTemplatesForWeek(weekStartIso, userId: uid);
 
   static String _ensureUniqueChallengeId(
     AppDatabase db,
@@ -296,10 +274,7 @@ class ChallengeSlotReplacer {
     String candidateId,
     DateTime now,
   ) {
-    final exists = db.rawDb.select(
-      'SELECT 1 FROM weekly_challenges WHERE id = ? AND user_id = ? LIMIT 1;',
-      [candidateId, uid],
-    ).isNotEmpty;
+    final exists = db.challengeIdExists(candidateId, userId: uid);
     if (!exists) return candidateId;
     final suffix = fnv1a32FromParts([candidateId, now.toIso8601String()]);
     return '${candidateId}_$suffix';

@@ -1,12 +1,13 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../domain/models/food_models.dart';
 import '../../domain/models/user_profile.dart';
+import '../../domain/nutrition/portion_conversion_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/quantity_parser.dart';
 import '../widgets/apple_sheet_grabber.dart';
 import '../widgets/apple_tactile_card.dart';
+import '../widgets/food/plate_serving_sections.dart';
 import '../widgets/food/sique_math_keyboard.dart';
 import '../widgets/indian_serving_controls.dart';
 import '../widgets/plate_metric_dials.dart';
@@ -119,98 +120,20 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
   bool _isSubmitting = false;
   bool _isRaw = false;
 
-  bool get _isGrainOrLentil {
-    if (widget.food.caloriesPer100g >= 220) return false;
-    final name = widget.food.name.toLowerCase();
-    if (name.startsWith('raw ') ||
-        name.contains(' raw') ||
-        name.startsWith('dry ') ||
-        name.contains(' dry') ||
-        name.contains('halwa') ||
-        name.contains('vada') ||
-        name.contains('poli') ||
-        name.contains('khichdi')) {
-      return false;
-    }
-    return name.contains('rice') ||
-        name.contains('dal') ||
-        name.contains('lentil') ||
-        name.contains('chana') ||
-        name.contains('rajma') ||
-        name.contains('beans') ||
-        name.contains('oats');
-  }
+  bool get _isGrainOrLentil =>
+      PortionConversionService.isEligibleForRawGrainToggle(widget.food);
 
-  List<PortionUnit> get _effectiveUnits {
-    final list = List<PortionUnit>.from(widget.portionUnits);
-    if (list.isEmpty) {
-      list.add(widget.food.defaultPortionUnit);
-    }
-    if (!list.any((u) => u.unitName.toLowerCase().contains('gram'))) {
-      list.add(PortionUnit(
-        id: 0,
-        foodId: widget.food.id,
-        unitName: 'Grams',
-        gramWeight: 1.0,
-      ));
-    }
-    if (!list.any((u) => u.unitName.toLowerCase().contains('katori'))) {
-      list.add(PortionUnit(
-        id: 0,
-        foodId: widget.food.id,
-        unitName: 'Katori',
-        gramWeight: 150.0,
-      ));
-    }
-    if (!list.any((u) => u.unitName.toLowerCase().contains('ladle'))) {
-      list.add(PortionUnit(
-        id: 0,
-        foodId: widget.food.id,
-        unitName: 'Ladle',
-        gramWeight: 60.0,
-      ));
-    }
-    final nameLower = widget.food.name.toLowerCase();
-    if (nameLower.contains('roti') ||
-        nameLower.contains('chapati') ||
-        nameLower.contains('phulka') ||
-        nameLower.contains('paratha')) {
-      if (!list.any((u) =>
-          u.unitName.toLowerCase().contains('roti') ||
-          u.unitName.toLowerCase().contains('piece'))) {
-        list.add(PortionUnit(
-          id: 0,
-          foodId: widget.food.id,
-          unitName: 'Roti (Piece)',
-          gramWeight: 35.0,
-        ));
-      }
-    }
-    return list;
-  }
+  List<PortionUnit> get _effectiveUnits =>
+      PortionConversionService.buildEffectiveUnits(
+        widget.food,
+        widget.portionUnits,
+      );
 
   static double? _parseQuantity(String text) => QuantityParser.parse(text);
   String _formatQuantity(double q) => QuantityParser.format(q);
 
-  FoodItem get _confirmedFood {
-    if (!(_isGrainOrLentil && _isRaw)) return widget.food;
-    return FoodItem(
-      id: widget.food.id,
-      uuid: widget.food.uuid,
-      name: '${widget.food.name} (Raw)',
-      category: widget.food.category,
-      region: widget.food.region,
-      caloriesPer100g: widget.food.caloriesPer100g * 2.5,
-      proteinPer100g: widget.food.proteinPer100g * 2.5,
-      carbsPer100g: widget.food.carbsPer100g * 2.5,
-      fatPer100g: widget.food.fatPer100g * 2.5,
-      fiberPer100g: widget.food.fiberPer100g * 2.5,
-      iconSvg: widget.food.iconSvg,
-      source: widget.food.source,
-      aliases: widget.food.aliases,
-      portionUnits: widget.food.portionUnits,
-    );
-  }
+  FoodItem get _confirmedFood =>
+      PortionConversionService.applyRawConversion(widget.food, isRaw: _isRaw);
 
   void _onConfirmLog() {
     if (_isSubmitting) return;
@@ -241,41 +164,12 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     );
   }
 
-  PortionUnit _resolveInitialUnit() {
-    final units = _effectiveUnits;
-    if (widget.initialUnit != null) {
-      final match = units.where((u) =>
-          u.unitName.toLowerCase() ==
-          widget.initialUnit!.unitName.toLowerCase());
-      if (match.isNotEmpty) return match.first;
-      return widget.initialUnit!;
-    }
-    final pref = widget.defaultPortionPreference?.toLowerCase() ?? '';
-    if (pref.contains('katori')) {
-      return units.firstWhere(
-        (u) => u.unitName.toLowerCase().contains('katori'),
-        orElse: () => units.first,
+  PortionUnit _resolveInitialUnit() =>
+      PortionConversionService.resolveInitialUnit(
+        effectiveUnits: _effectiveUnits,
+        initialUnit: widget.initialUnit,
+        defaultPortionPreference: widget.defaultPortionPreference,
       );
-    }
-    if (pref.contains('gram')) {
-      return units.firstWhere(
-        (u) => u.unitName.toLowerCase().contains('gram'),
-        orElse: () => units.first,
-      );
-    }
-    if (pref.contains('roti') || pref.contains('piece')) {
-      return units.firstWhere(
-        (u) {
-          final n = u.unitName.toLowerCase();
-          return n.contains('roti') ||
-              n.contains('piece') ||
-              n.contains('idli');
-        },
-        orElse: () => units.first,
-      );
-    }
-    return units.first;
-  }
 
   @override
   void initState() {
@@ -324,24 +218,14 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     }
   }
 
-  NutritionalValues get _nutrition {
-    final base = widget.food.calculateNutrition(
-      quantity: _quantity,
-      unit: _selectedUnit,
-      oilModifier: _selectedOil,
-    );
-    if (_isGrainOrLentil && _isRaw) {
-      return NutritionalValues(
-        calories: base.calories * 2.5,
-        protein: base.protein * 2.5,
-        carbs: base.carbs * 2.5,
-        fat: base.fat * 2.5,
-        fiber: base.fiber * 2.5,
-        totalGrams: base.totalGrams,
+  NutritionalValues get _nutrition =>
+      PortionConversionService.calculateAdjustedNutrition(
+        food: widget.food,
+        unit: _selectedUnit,
+        quantity: _quantity,
+        oilModifier: _selectedOil,
+        isRaw: _isRaw,
       );
-    }
-    return base;
-  }
 
   double get _effectiveCalories => math.max(0.0, _nutrition.calories);
   double get _effectiveProtein => math.max(0.0, _nutrition.protein);
@@ -612,170 +496,17 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                         ),
                         const SizedBox(height: 10),
 
-                        Row(
-                          children: [
-                            // Quantity input controls
-                            Container(
-                              decoration: BoxDecoration(
-                                color: AppTheme.cardElevated,
-                                borderRadius: AppRadii.lgBorderRadius,
-                                border: Border.all(color: AppTheme.cardBorder),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Semantics(
-                                    button: true,
-                                    label: 'Decrease quantity by 0.5',
-                                    child: AppleBouncy(
-                                      scaleDown: 0.88,
-                                      onTap: () {
-                                        final current = _parseQuantity(
-                                                _quantityController.text) ??
-                                            _quantity;
-                                        if (current > 0.5) {
-                                          _setQuantity(current - 0.5);
-                                        }
-                                      },
-                                      child: Container(
-                                        constraints: const BoxConstraints(
-                                          minWidth: 48,
-                                          minHeight: 48,
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: const Icon(
-                                          Icons.remove,
-                                          size: 18,
-                                          color: AppTheme.textPrimary,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: 58,
-                                    child: Semantics(
-                                      label: 'Serving quantity',
-                                      hint: 'Enter quantity or serving amount',
-                                      child: TextFormField(
-                                        key: const Key(
-                                            'plate_serving_numeric_field'),
-                                        focusNode: _quantityFocusNode,
-                                        controller: _quantityController,
-                                        keyboardType: const TextInputType
-                                            .numberWithOptions(decimal: true),
-                                        textInputAction: TextInputAction.done,
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppTheme.textPrimary,
-                                          fontFeatures: [
-                                            FontFeature.tabularFigures()
-                                          ],
-                                        ),
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter.allow(
-                                              RegExp(r'[\d.,+\-*/ ]'))
-                                        ],
-                                        decoration: const InputDecoration(
-                                          isDense: true,
-                                          hintText: 'Qty',
-                                          contentPadding: EdgeInsets.symmetric(
-                                              vertical: 4, horizontal: 2),
-                                          border: InputBorder.none,
-                                        ),
-                                        onChanged: (val) {
-                                          final parsed = _parseQuantity(val) ??
-                                              SiqueMathEvaluator.evaluate(val);
-                                          if (parsed != null && parsed > 0) {
-                                            setState(() => _quantity = parsed);
-                                          }
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                  Semantics(
-                                    button: true,
-                                    label: 'Increase quantity by 0.5',
-                                    child: AppleBouncy(
-                                      scaleDown: 0.88,
-                                      onTap: () {
-                                        final current = _parseQuantity(
-                                                _quantityController.text) ??
-                                            _quantity;
-                                        _setQuantity(current + 0.5);
-                                      },
-                                      child: Container(
-                                        constraints: const BoxConstraints(
-                                          minWidth: 48,
-                                          minHeight: 48,
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: const Icon(
-                                          Icons.add,
-                                          size: 18,
-                                          color: AppTheme.textPrimary,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            const SizedBox(width: 12),
-
-                            // Portion Unit Dropdown
-                            Expanded(
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 14),
-                                decoration: BoxDecoration(
-                                  color: AppTheme.cardElevated,
-                                  borderRadius: AppRadii.lgBorderRadius,
-                                  border:
-                                      Border.all(color: AppTheme.cardBorder),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<PortionUnit>(
-                                    value:
-                                        _effectiveUnits.contains(_selectedUnit)
-                                            ? _selectedUnit
-                                            : _effectiveUnits.first,
-                                    dropdownColor: AppTheme.cardSurface,
-                                    isExpanded: true,
-                                    icon: const Icon(
-                                      Icons.arrow_drop_down_rounded,
-                                      color: AppTheme.textSecondary,
-                                    ),
-                                    items: _effectiveUnits.map((u) {
-                                      return DropdownMenuItem(
-                                        value: u,
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          alignment: Alignment.centerLeft,
-                                          child: Text(
-                                            '${u.unitName} (${u.gramsPerUnit.round()}g)',
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppTheme.textPrimary,
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                    onChanged: (u) {
-                                      if (u != null) {
-                                        AppHaptics.selectionClick();
-                                        setState(() => _selectedUnit = u);
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                        PlateQuantityAndUnitRow(
+                          quantity: _quantity,
+                          quantityController: _quantityController,
+                          quantityFocusNode: _quantityFocusNode,
+                          selectedUnit: _selectedUnit,
+                          effectiveUnits: _effectiveUnits,
+                          onSetQuantity: _setQuantity,
+                          onParsedQuantity: (val) =>
+                              setState(() => _quantity = val),
+                          onUnitChanged: (u) =>
+                              setState(() => _selectedUnit = u),
                         ),
                         const SizedBox(height: 10),
                         SiqueMathKeyboardBar(
@@ -796,39 +527,11 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                         const Divider(color: AppTheme.cardBorder),
                         const SizedBox(height: 14),
 
-                        // Impact on Targets Dial Badges
-                        const Text('IMPACT ON TARGETS',
-                            style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.textSecondary,
-                                letterSpacing: 0.8)),
-                        const SizedBox(height: 12),
-
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            Expanded(
-                                child: PlateTargetDial(
-                                    label: 'Calories',
-                                    percentage: targetCalPct,
-                                    color: AppTheme.calories)),
-                            Expanded(
-                                child: PlateTargetDial(
-                                    label: 'Protein',
-                                    percentage: targetProteinPct,
-                                    color: AppTheme.protein)),
-                            Expanded(
-                                child: PlateTargetDial(
-                                    label: 'Fat',
-                                    percentage: targetFatPct,
-                                    color: AppTheme.fat)),
-                            Expanded(
-                                child: PlateTargetDial(
-                                    label: 'Carbs',
-                                    percentage: targetCarbsPct,
-                                    color: AppTheme.carbs)),
-                          ],
+                        PlateTargetImpactSection(
+                          targetCalPct: targetCalPct,
+                          targetProteinPct: targetProteinPct,
+                          targetFatPct: targetFatPct,
+                          targetCarbsPct: targetCarbsPct,
                         ),
 
                         const SizedBox(height: 16),

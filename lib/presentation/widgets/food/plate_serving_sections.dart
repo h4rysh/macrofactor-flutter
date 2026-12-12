@@ -1,0 +1,259 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:sique/domain/models/food_models.dart';
+import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/utils/quantity_parser.dart';
+import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/food/sique_math_keyboard.dart';
+import 'package:sique/presentation/widgets/plate_metric_dials.dart';
+
+/// Quantity stepper, numeric input field, and portion unit dropdown row
+/// extracted from [PlateServingSheet].
+class PlateQuantityAndUnitRow extends StatelessWidget {
+  const PlateQuantityAndUnitRow({
+    super.key,
+    required this.quantity,
+    required this.quantityController,
+    required this.quantityFocusNode,
+    required this.selectedUnit,
+    required this.effectiveUnits,
+    required this.onSetQuantity,
+    required this.onParsedQuantity,
+    required this.onUnitChanged,
+  });
+
+  final double quantity;
+  final TextEditingController quantityController;
+  final FocusNode quantityFocusNode;
+  final PortionUnit selectedUnit;
+  final List<PortionUnit> effectiveUnits;
+  final ValueChanged<double> onSetQuantity;
+  final ValueChanged<double> onParsedQuantity;
+  final ValueChanged<PortionUnit> onUnitChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: AppTheme.cardElevated,
+            borderRadius: AppRadii.lgBorderRadius,
+            border: Border.all(color: AppTheme.cardBorder),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                button: true,
+                label: 'Decrease quantity by 0.5',
+                child: AppleBouncy(
+                  scaleDown: 0.88,
+                  onTap: () {
+                    final current =
+                        QuantityParser.parse(quantityController.text) ??
+                            quantity;
+                    if (current > 0.5) {
+                      onSetQuantity(current - 0.5);
+                    }
+                  },
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.remove,
+                      size: 18,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 58,
+                child: Semantics(
+                  label: 'Serving quantity',
+                  hint: 'Enter quantity or serving amount',
+                  child: TextFormField(
+                    key: const Key('plate_serving_numeric_field'),
+                    focusNode: quantityFocusNode,
+                    controller: quantityController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    textInputAction: TextInputAction.done,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textPrimary,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[\d.,+\-*/ ]'))
+                    ],
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      hintText: 'Qty',
+                      contentPadding:
+                          EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                      border: InputBorder.none,
+                    ),
+                    onChanged: (val) {
+                      final parsed = QuantityParser.parse(val) ??
+                          SiqueMathEvaluator.evaluate(val);
+                      if (parsed != null && parsed > 0) {
+                        onParsedQuantity(parsed);
+                      }
+                    },
+                  ),
+                ),
+              ),
+              Semantics(
+                button: true,
+                label: 'Increase quantity by 0.5',
+                child: AppleBouncy(
+                  scaleDown: 0.88,
+                  onTap: () {
+                    final current =
+                        QuantityParser.parse(quantityController.text) ??
+                            quantity;
+                    onSetQuantity(current + 0.5);
+                  },
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.add,
+                      size: 18,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: AppTheme.cardElevated,
+              borderRadius: AppRadii.lgBorderRadius,
+              border: Border.all(color: AppTheme.cardBorder),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<PortionUnit>(
+                value: effectiveUnits.contains(selectedUnit)
+                    ? selectedUnit
+                    : effectiveUnits.first,
+                dropdownColor: AppTheme.cardSurface,
+                isExpanded: true,
+                icon: const Icon(
+                  Icons.arrow_drop_down_rounded,
+                  color: AppTheme.textSecondary,
+                ),
+                items: effectiveUnits.map((u) {
+                  return DropdownMenuItem(
+                    value: u,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${u.unitName} (${u.gramsPerUnit.round()}g)',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+                onChanged: (u) {
+                  if (u != null) {
+                    AppHaptics.selectionClick();
+                    onUnitChanged(u);
+                  }
+                },
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Four-dial daily macro target impact section for [PlateServingSheet].
+class PlateTargetImpactSection extends StatelessWidget {
+  const PlateTargetImpactSection({
+    super.key,
+    required this.targetCalPct,
+    required this.targetProteinPct,
+    required this.targetFatPct,
+    required this.targetCarbsPct,
+  });
+
+  final int targetCalPct;
+  final int targetProteinPct;
+  final int targetFatPct;
+  final int targetCarbsPct;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'IMPACT ON TARGETS',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.textSecondary,
+            letterSpacing: 0.8,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            Expanded(
+              child: PlateTargetDial(
+                label: 'Calories',
+                percentage: targetCalPct,
+                color: AppTheme.calories,
+              ),
+            ),
+            Expanded(
+              child: PlateTargetDial(
+                label: 'Protein',
+                percentage: targetProteinPct,
+                color: AppTheme.protein,
+              ),
+            ),
+            Expanded(
+              child: PlateTargetDial(
+                label: 'Fat',
+                percentage: targetFatPct,
+                color: AppTheme.fat,
+              ),
+            ),
+            Expanded(
+              child: PlateTargetDial(
+                label: 'Carbs',
+                percentage: targetCarbsPct,
+                color: AppTheme.carbs,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

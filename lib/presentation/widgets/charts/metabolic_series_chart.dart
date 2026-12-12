@@ -222,6 +222,8 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                     painter: _SeriesPainter(
                       points: pts,
                       accentColor: widget.accentColor,
+                      minV: minV,
+                      maxV: maxV,
                       scrubIndex: activeIdx,
                       targetLineValue: widget.targetLineValue,
                     ),
@@ -266,12 +268,16 @@ class _SeriesPainter extends CustomPainter {
   const _SeriesPainter({
     required this.points,
     required this.accentColor,
+    required this.minV,
+    required this.maxV,
     this.scrubIndex,
     this.targetLineValue,
   });
 
   final List<ChartSeriesPoint> points;
   final Color accentColor;
+  final double minV;
+  final double maxV;
   final int? scrubIndex;
   final double? targetLineValue;
 
@@ -282,31 +288,6 @@ class _SeriesPainter extends CustomPainter {
     const topPad = 8.0;
     const bottomPad = 8.0;
     final chartH = math.max(1.0, size.height - topPad - bottomPad);
-
-    double minV = double.infinity;
-    double maxV = double.negativeInfinity;
-
-    for (final p in points) {
-      minV = math.min(minV, p.bandLow ?? p.value);
-      maxV = math.max(maxV, p.bandHigh ?? p.value);
-      if (p.scatterValue != null) {
-        minV = math.min(minV, p.scatterValue!);
-        maxV = math.max(maxV, p.scatterValue!);
-      }
-    }
-    if (targetLineValue != null) {
-      minV = math.min(minV, targetLineValue!);
-      maxV = math.max(maxV, targetLineValue!);
-    }
-
-    if ((maxV - minV).abs() < 1e-3) {
-      minV -= 1.0;
-      maxV += 1.0;
-    } else {
-      final pad = (maxV - minV) * 0.12;
-      minV -= pad;
-      maxV += pad;
-    }
 
     double xAt(int i) => (i / (points.length - 1)) * size.width;
     double yAt(double v) =>
@@ -435,6 +416,8 @@ class _SeriesPainter extends CustomPainter {
   bool shouldRepaint(covariant _SeriesPainter old) =>
       old.points != points ||
       old.accentColor != accentColor ||
+      old.minV != minV ||
+      old.maxV != maxV ||
       old.scrubIndex != scrubIndex ||
       old.targetLineValue != targetLineValue;
 }

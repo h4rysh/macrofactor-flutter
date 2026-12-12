@@ -20,6 +20,8 @@ class WeightTrendCard extends StatelessWidget {
     this.useLbs = false,
   });
 
+  static final DateFormat _shortDateFmt = DateFormat('MMM d');
+
   final WeightTrendPoint? latestTrendPoint;
   final VoidCallback onLogWeightTap;
   final List<WeightTrendPoint> trendSeries;
@@ -202,7 +204,7 @@ class WeightTrendCard extends StatelessWidget {
                 MetabolicSeriesChart(
                   points: trendSeries
                       .map((p) => ChartSeriesPoint(
-                            dateLabel: DateFormat('MMM d').format(p.date),
+                            dateLabel: _shortDateFmt.format(p.date),
                             value: _toDisplay(p.trendWeightKg),
                             bandLow: _toDisplay(p.noiseMinKg),
                             bandHigh: _toDisplay(p.noiseMaxKg),

@@ -15,6 +15,8 @@ class DynamicExpenditureCard extends StatelessWidget {
     this.historySeries = const [],
   });
 
+  static final DateFormat _shortDateFmt = DateFormat('MMM d');
+
   final ExpenditureState expenditureState;
   final List<ExpenditureRecord> historySeries;
 
@@ -149,7 +151,7 @@ class DynamicExpenditureCard extends StatelessWidget {
                   final parsedDate = DateTime.tryParse(r.date);
                   return ChartSeriesPoint(
                     dateLabel: parsedDate != null
-                        ? DateFormat('MMM d').format(parsedDate)
+                        ? _shortDateFmt.format(parsedDate)
                         : (r.date.length >= 10 ? r.date.substring(5) : r.date),
                     value: r.expenditureKcal,
                     bandLow: r.expenditureKcal - sigma,

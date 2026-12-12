@@ -119,31 +119,22 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
       return 0;
     }
 
-    _db.rawDb.execute('BEGIN TRANSACTION;');
-    try {
-      for (final src in sourceLogs) {
-        final newLoggedAt = DateTime(
-          targetYear,
-          targetMonth,
-          targetDay,
-          src.loggedAt.hour,
-          src.loggedAt.minute,
-          src.loggedAt.second,
-        );
-        final newEntry = src.copyWith(
+    final entriesToCopy = <FoodLogEntry>[
+      for (final src in sourceLogs)
+        src.copyWith(
           id: 0,
           date: _date,
-          loggedAt: newLoggedAt,
-        );
-        _db.insertFoodLog(newEntry);
-      }
-      _db.rawDb.execute('COMMIT;');
-    } catch (_) {
-      try {
-        _db.rawDb.execute('ROLLBACK;');
-      } catch (_) {}
-      rethrow;
-    }
+          loggedAt: DateTime(
+            targetYear,
+            targetMonth,
+            targetDay,
+            src.loggedAt.hour,
+            src.loggedAt.minute,
+            src.loggedAt.second,
+          ),
+        ),
+    ];
+    _db.foodDao.insertFoodLogsBatch(entriesToCopy);
     refresh();
     _notifyMutation();
     return sourceLogs.length;
@@ -231,18 +222,7 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
   /// and challenge providers recompute once instead of N times.
   void addEntries(List<FoodLogEntry> entries) {
     if (entries.isEmpty) return;
-    _db.rawDb.execute('BEGIN TRANSACTION;');
-    try {
-      for (final entry in entries) {
-        _db.insertFoodLog(entry);
-      }
-      _db.rawDb.execute('COMMIT;');
-    } catch (_) {
-      try {
-        _db.rawDb.execute('ROLLBACK;');
-      } catch (_) {}
-      rethrow;
-    }
+    _db.foodDao.insertFoodLogsBatch(entries);
     refresh();
     _notifyMutation();
   }

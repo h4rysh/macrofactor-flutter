@@ -4,7 +4,6 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sqlite3/sqlite3.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/services/health_connect_sync_adapter.dart';
@@ -173,7 +172,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
         hasPermissions: guestPerms,
         writeNutritionEnabled: writeNutrition,
       );
-    } on SqliteException catch (e, st) {
+    } on Exception catch (e, st) {
       developer.log(
         'Failed to load initial health sync state from session',
         name: 'HealthSyncProviders',

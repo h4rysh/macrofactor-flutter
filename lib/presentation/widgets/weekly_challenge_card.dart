@@ -5,6 +5,7 @@ import '../../domain/algorithms/whole_food_hint_service.dart';
 import '../../domain/models/user_profile.dart';
 import '../../domain/models/weekly_challenge_model.dart';
 import '../providers/app_providers.dart';
+import '../providers/ui_query_providers.dart';
 import '../theme/tokens/app_colors.dart';
 import '../theme/tokens/app_haptics.dart';
 import '../theme/tokens/app_radii.dart';
@@ -142,16 +143,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
     final db = ref.watch(databaseProvider);
     final profile = ref.watch(userProfileProvider);
 
-    final inlineHints = (!challenge.isWildcard &&
-            challenge.hintFoodIds != null &&
-            challenge.hintFoodIds!.isNotEmpty)
-        ? WholeFoodHintService.suggestFixingFoods(
-            db,
-            challenge,
-            dietType: profile.dietType,
-            userAllergies: profile.allergies,
-          ).take(3).toList()
-        : const <({String name, String badge})>[];
+    final inlineHints = ref.watch(challengeWholeFoodHintsProvider(challenge));
 
     return SiqueTonalCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -317,12 +309,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
     Color themeColor,
     bool isDone,
   ) {
-    final pTarget = profile.proteinPreference.gramsPerKg *
-        (profile.currentWeightKg > 0 ? profile.currentWeightKg : 70.0);
-    final dots = db.challengesDao.getDailyCompletionDots(
-      challenge,
-      proteinTargetG: pTarget,
-    );
+    final dots = ref.watch(challengeCompletionDotsProvider(challenge));
     const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     final supportsFoods = !challenge.isWildcard &&
         ((challenge.hintFoodIds != null && challenge.hintFoodIds!.isNotEmpty) ||

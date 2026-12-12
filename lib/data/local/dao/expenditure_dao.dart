@@ -256,4 +256,20 @@ class ExpenditureDao {
       stmt.dispose();
     }
   }
+
+  /// Deletes stale expenditure_history rows for [dates] scoped to [userId].
+  void deleteExpendituresForDates(List<String> dates, {String? userId}) {
+    if (dates.isEmpty) return;
+    final uid = userId ?? effectiveUserId;
+    final delStmt = _db.prepare(
+      'DELETE FROM expenditure_history WHERE user_id = ? AND date = ?;',
+    );
+    try {
+      for (final d in dates) {
+        delStmt.execute([uid, d]);
+      }
+    } finally {
+      delStmt.dispose();
+    }
+  }
 }
