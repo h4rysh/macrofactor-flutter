@@ -187,6 +187,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         filterKey: filterKey,
         limit: 60,
       );
+      final hadRawResults = results.isNotEmpty;
       var effectiveRankQuery = query;
       if (hasDistinctAlias) {
         final aliasResults = await db.foodDao.searchFoodsFilteredAsync(
@@ -196,11 +197,13 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         );
         if (aliasResults.isNotEmpty) {
           final mergedById = <int, FoodItem>{
-            for (final item in aliasResults) item.id: item,
             for (final item in results) item.id: item,
+            for (final item in aliasResults) item.id: item,
           };
           results = mergedById.values.toList(growable: false);
-          effectiveRankQuery = alias;
+          if (!hadRawResults) {
+            effectiveRankQuery = alias;
+          }
         }
       }
       if (!mounted || searchId != _searchSequence) return;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/food_models.dart';
@@ -44,6 +46,43 @@ class StagingPlateSheet extends ConsumerStatefulWidget {
 }
 
 class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
+  StagedPlateItem? _lastRemovedItem;
+  int? _lastRemovedIndex;
+  Timer? _undoTimer;
+
+  @override
+  void dispose() {
+    _undoTimer?.cancel();
+    super.dispose();
+  }
+
+  void _recordRemovedForUndo(StagedPlateItem item, int index) {
+    _undoTimer?.cancel();
+    setState(() {
+      _lastRemovedItem = item;
+      _lastRemovedIndex = index;
+    });
+    _undoTimer = Timer(const Duration(seconds: 5), () {
+      if (!mounted) return;
+      setState(() {
+        _lastRemovedItem = null;
+        _lastRemovedIndex = null;
+      });
+    });
+  }
+
+  void _undoLastRemoval(PlateStagingNotifier notifier) {
+    final removed = _lastRemovedItem;
+    if (removed == null) return;
+    final idx = _lastRemovedIndex;
+    _undoTimer?.cancel();
+    setState(() {
+      _lastRemovedItem = null;
+      _lastRemovedIndex = null;
+    });
+    notifier.restoreItem(removed, index: idx);
+  }
+
   bool _isGramUnit(PortionUnit unit) =>
       unit.unitName.toLowerCase().contains('gram') || unit.gramsPerUnit == 1.0;
 
@@ -385,28 +424,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                                 if (nextQty <= 0) {
                                   final removedItem = item;
                                   final removedIndex = index;
-                                  final messenger =
-                                      ScaffoldMessenger.of(context);
                                   notifier.removeItem(item.id);
-                                  messenger.hideCurrentSnackBar();
-                                  messenger.showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Removed ${removedItem.food.name} from plate',
-                                      ),
-                                      action: SnackBarAction(
-                                        label: 'Undo',
-                                        textColor: AppTheme.activeBlue,
-                                        onPressed: () {
-                                          notifier.restoreItem(
-                                            removedItem,
-                                            index: removedIndex,
-                                          );
-                                        },
-                                      ),
-                                      duration: const Duration(seconds: 5),
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
+                                  _recordRemovedForUndo(
+                                    removedItem,
+                                    removedIndex,
                                   );
                                 } else {
                                   notifier.updateQuantity(item.id, nextQty);
@@ -435,6 +456,46 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                   ),
                 ),
               const SizedBox(height: 12),
+              if (_lastRemovedItem != null) ...[
+                Container(
+                  key: const Key('staging_plate_undo_banner'),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppTheme.cardElevated,
+                    borderRadius: AppRadii.mdBorderRadius,
+                    border: Border.all(color: AppTheme.cardBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Removed ${_lastRemovedItem!.food.name} from plate',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => _undoLastRemoval(notifier),
+                        child: const Text(
+                          'Undo',
+                          style: TextStyle(
+                            color: AppTheme.activeBlue,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               SizedBox(
                 width: double.infinity,
                 height: 50,

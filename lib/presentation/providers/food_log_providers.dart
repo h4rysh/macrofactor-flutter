@@ -62,6 +62,7 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
   final Ref? _ref;
 
   void _notifyMutation() {
+    if (!mounted) return;
     if (_ref != null) {
       _ref.read(foodLogsRevisionProvider.notifier).state++;
       _ref.read(expenditureSyncServiceProvider).syncCurrent();
@@ -69,6 +70,7 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
   }
 
   void refresh() {
+    if (!mounted) return;
     state = _db.getFoodLogsForDate(_date);
   }
 
