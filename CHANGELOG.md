@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [4.4.0] - 2026-12-12
+
+### ☁️ Cloud Firestore User Data, Security Rules & Crashlytics
+- **Day-Bucketed Cloud Firestore Repository (`users/{uid}/...`):** Added `FirestoreUserRepository`, `FirestoreUserHydrator`, and `CloudSyncController` (`cloud_sync_providers.dart`) with Firestore offline persistence (`Settings(persistenceEnabled: true)`), day-bucketed `daily_logs/{YYYY-MM-DD}` documents (`foodLogs`, `dayComplete`, `dayNote`, `steps`, `stepSource`, `fastingSessions`, `workouts`), and 8 subcollections (`weight_logs`, `body_measurements`, `check_ins`, `weekly_challenges`, `custom_recipes`, `custom_foods`, `repeat_items`, `micro_goals`).
+- **Live Write-Through & Multi-Device Hydration:** Wired debounced write-through sync across profile, food logs, weights, macro programs, check-ins, challenges, recipes, workouts, Health Connect sync, notes/repeats, and settings; wired automatic hydration on startup (`checkCurrentUser()`) and `signInWithGoogle()` before emitting `AuthAuthenticated`; added Cloud Sync status row and manual **Sync Now** action to `GoogleAccountCard`.
+- **Safe Non-Destructive Sign-Out vs Full Cloud+Auth Deletion:** `signOut()` cancels pending sync timers, wipes local cache/providers/home widget, and terminates/clears Firestore local persistence while preserving Firestore cloud data; `deleteAccount()` re-authenticates via Firebase Auth first, deletes the entire `users/{uid}` Firestore subtree, deletes the Firebase Auth user, and wipes local cache/widget.
+- **Firebase Crashlytics & Deployed Rules:** Wired `firebase_crashlytics` (`!kDebugMode`) into `main.dart` global error boundaries and Android Gradle (`com.google.firebase.crashlytics`); created and deployed owner-only `firestore.rules` and `firestore.indexes.json` to `sique-app-harrish`.
+
+---
+
 ## [4.3.0] - 2026-12-12
 
 ### 🛡️ Wave 1 — Correctness, Firebase Auth, Lifecycle & Release Security
