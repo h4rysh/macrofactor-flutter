@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/data/local/app_database.dart';
+import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/main.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 
@@ -11,6 +12,18 @@ void main() {
   setUp(() {
     db = AppDatabase.inMemory();
     db.setSetting('onboarding_completed', 'true');
+    final now = DateTime(2026, 12, 12);
+    db.saveAccountSession(
+      UserAccount(
+        id: 'usr_test',
+        googleUserId: 'gid_test',
+        displayName: 'Test Athlete',
+        email: 'test@sique.app',
+        createdAt: now,
+        updatedAt: now,
+        isAuthenticated: true,
+      ),
+    );
   });
 
   tearDown(() {

@@ -272,7 +272,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Optional Sique Account',
+                            'Sique Account (Required)',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -284,7 +284,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Local-first storage today; reserves your identity for future sync.',
+                      'Sign in with Google to activate your account and save your strategy.',
                       style: TextStyle(
                           fontSize: 12,
                           color: AppTheme.textSecondary,
@@ -396,9 +396,13 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                 width: double.infinity,
                 child: SiqueButton(
                   key: const Key('step_24_continue_btn'),
-                  label: 'Enter Sique Dashboard',
-                  icon: Icons.arrow_forward_rounded,
-                  onPressed: _finishAndLaunch,
+                  label: isAuthenticated
+                      ? 'Enter Sique Dashboard'
+                      : 'Sign in to Continue',
+                  icon: isAuthenticated
+                      ? Icons.arrow_forward_rounded
+                      : Icons.lock_outline_rounded,
+                  onPressed: isAuthenticated ? _finishAndLaunch : null,
                 ),
               ),
             ),

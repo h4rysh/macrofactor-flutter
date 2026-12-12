@@ -359,7 +359,7 @@ class MoreScreen extends ConsumerWidget {
     final isSignedIn = user != null && user.isAuthenticated;
     final displayName = isSignedIn && user.displayName.trim().isNotEmpty
         ? user.displayName.trim()
-        : 'Guest Athlete';
+        : 'Sique Athlete';
     final subtitle = isSignedIn && user.email.trim().isNotEmpty
         ? user.email.trim()
         : 'Sign in with Google to sync workouts & scale data';

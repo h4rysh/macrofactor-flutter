@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/data/local/app_database.dart';
+import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/main.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/auth_gate_screen.dart';
@@ -57,6 +58,18 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     db.setSetting('onboarding_completed', 'true');
+    final now = DateTime(2026, 12, 12);
+    db.saveAccountSession(
+      UserAccount(
+        id: 'usr_test',
+        googleUserId: 'gid_test',
+        displayName: 'Test Athlete',
+        email: 'test@sique.app',
+        createdAt: now,
+        updatedAt: now,
+        isAuthenticated: true,
+      ),
+    );
 
     await tester.pumpWidget(
       ProviderScope(
@@ -71,6 +84,30 @@ void main() {
     // Verify Dashboard / Main Scaffold is loaded
     expect(find.byType(ScaffoldWithNavBar), findsOneWidget);
     expect(find.byType(WelcomeScreen), findsNothing);
+  });
+
+  testWidgets(
+      'Completed onboarding without authentication routes to AuthGateScreen',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(450, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    db.setSetting('onboarding_completed', 'true');
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+        ],
+        child: const SiqueApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AuthGateScreen), findsOneWidget);
+    expect(find.byType(ScaffoldWithNavBar), findsNothing);
   });
 
   testWidgets(

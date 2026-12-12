@@ -222,7 +222,7 @@ void main() {
 
       // Account card should be rendered
       expect(find.byKey(const Key('more_account_card')), findsOneWidget);
-      expect(find.text('Guest Athlete'), findsOneWidget);
+      expect(find.text('Sique Athlete'), findsOneWidget);
       expect(
         find.text('Sign in with Google to sync workouts & scale data'),
         findsOneWidget,
@@ -267,7 +267,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('more_account_card')), findsOneWidget);
-      expect(find.text('Guest Athlete'), findsOneWidget);
+      expect(find.text('Sique Athlete'), findsOneWidget);
       expect(find.text('Local Runner'), findsNothing);
       expect(
         find.text('Sign in with Google to sync workouts & scale data'),

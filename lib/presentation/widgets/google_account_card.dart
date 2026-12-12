@@ -44,11 +44,9 @@ class GoogleAccountCard extends ConsumerWidget {
                     Semantics(
                       readOnly: true,
                       label:
-                          'Account email: ${user.email.isNotEmpty ? user.email : "Local Guest Account"}',
+                          'Account email: ${user.email.isNotEmpty ? user.email : "Not signed in"}',
                       child: Text(
-                        user.email.isNotEmpty
-                            ? user.email
-                            : 'Local Guest Account',
+                        user.email.isNotEmpty ? user.email : 'Not signed in',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textSecondary,

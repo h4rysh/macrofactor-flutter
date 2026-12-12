@@ -426,7 +426,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Email fallback
-      expect(find.text('Local Guest Account'), findsOneWidget);
+      expect(find.text('Not signed in'), findsOneWidget);
       // Fallback initial 'G'
       expect(find.text('G'), findsOneWidget);
       expect(tester.takeException(), isNull);
