@@ -153,7 +153,8 @@ class FoodDao {
     final ftsQuery = sanitizeFts5Query(query);
     if (ftsQuery.isEmpty && query.trim().isEmpty) {
       final stmt = _db.prepare(
-          'SELECT * FROM foods ORDER BY is_verified DESC, name ASC LIMIT ?;');
+        'SELECT * FROM foods WHERE is_verified >= 0 ORDER BY is_verified DESC, name ASC LIMIT ?;',
+      );
       try {
         final result = stmt.select([safeLimit]);
         return result.map(_mapFoodRow).toList();
@@ -167,7 +168,7 @@ class FoodDao {
         final ftsStmt = _db.prepare('''
           SELECT f.* FROM foods f
           JOIN foods_fts fts ON f.id = fts.rowid
-          WHERE foods_fts MATCH ?
+          WHERE foods_fts MATCH ? AND f.is_verified >= 0
           ORDER BY fts.rank, f.is_verified DESC, f.name ASC
           LIMIT ?;
         ''');
@@ -199,7 +200,8 @@ class FoodDao {
     final likePattern = '%$escaped%';
     final fallbackStmt = _db.prepare('''
       SELECT * FROM foods
-      WHERE name LIKE ? ESCAPE '\\' OR aliases LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\'
+      WHERE is_verified >= 0
+        AND (name LIKE ? ESCAPE '\\' OR aliases LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\')
       ORDER BY is_verified DESC, name ASC
       LIMIT ?;
     ''');
@@ -710,7 +712,7 @@ class FoodDao {
     if (trimmed.isEmpty) {
       final predicate = FoodSearchFilterSql.buildFilterPredicate(filterKey, '');
       final stmt = _db.prepare(
-        'SELECT * FROM foods WHERE $predicate ORDER BY id ASC LIMIT ?;',
+        'SELECT * FROM foods WHERE is_verified >= 0 AND ($predicate) ORDER BY is_verified DESC, name ASC LIMIT ?;',
       );
       try {
         return stmt.select([safeLimit]).map(_mapFoodRow).toList();
@@ -727,8 +729,8 @@ class FoodDao {
         final ftsStmt = _db.prepare('''
           SELECT f.* FROM foods f
           INNER JOIN foods_fts ON f.id = foods_fts.rowid
-          WHERE foods_fts MATCH ? AND ($ftsPredicate)
-          ORDER BY bm25(foods_fts) ASC
+          WHERE foods_fts MATCH ? AND f.is_verified >= 0 AND ($ftsPredicate)
+          ORDER BY bm25(foods_fts) ASC, f.is_verified DESC, f.name ASC
           LIMIT ?;
         ''');
         try {
@@ -771,8 +773,8 @@ class FoodDao {
     final predicate = FoodSearchFilterSql.buildFilterPredicate(filterKey, '');
     final stmt = _db.prepare('''
       SELECT * FROM foods
-      WHERE ${likeClauses.join(' AND ')} AND ($predicate)
-      ORDER BY id ASC
+      WHERE is_verified >= 0 AND ${likeClauses.join(' AND ')} AND ($predicate)
+      ORDER BY is_verified DESC, name ASC
       LIMIT ?;
     ''');
     try {

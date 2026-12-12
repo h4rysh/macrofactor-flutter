@@ -25,7 +25,9 @@ enum FoodFilterType {
   southIndian('South Indian'),
   northIndian('North Indian'),
   highProtein('High Protein'),
-  vegetarian('Vegetarian');
+  vegetarian('Vegetarian'),
+  streetFood('Street Food'),
+  indoChinese('Indo-Chinese');
 
   const FoodFilterType(this.displayName);
   final String displayName;
@@ -98,6 +100,18 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       View.of(context),
       'Staged ${food.name} on plate. ${staged.length} items staged, $totalKcal calories total',
       TextDirection.ltr,
+    );
+  }
+
+  void _openStagingSheet() {
+    StagingPlateSheet.show(
+      context,
+      mealType: widget.mealType,
+      loggedAt: _resolvedLoggedAt,
+      onCommitted: (count) {
+        if (!mounted || count <= 0) return;
+        Navigator.of(context).pop();
+      },
     );
   }
 
@@ -297,7 +311,12 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
   Widget build(BuildContext context) {
     final recentFoods = ref.watch(recentLoggedFoodsProvider);
     final stagedItems = ref.watch(plateStagingProvider);
-    final stagedFoodIds = stagedItems.map((i) => i.food.id).toSet();
+    final stagedCountsByFoodId = <int, int>{};
+    for (final item in stagedItems) {
+      final qtyCount = item.quantity >= 1 ? item.quantity.round() : 1;
+      stagedCountsByFoodId[item.food.id] =
+          (stagedCountsByFoodId[item.food.id] ?? 0) + qtyCount;
+    }
     final stagedKcal =
         stagedItems.fold(0.0, (sum, i) => sum + i.nutrition.calories).round();
 
@@ -679,11 +698,15 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                       children: [
                                         BestMatchFoodCard(
                                           food: food,
-                                          isStaged:
-                                              stagedFoodIds.contains(food.id),
+                                          isStaged: stagedCountsByFoodId
+                                              .containsKey(food.id),
+                                          stagedCount:
+                                              stagedCountsByFoodId[food.id] ??
+                                                  0,
                                           onTap: () => _openPlateSheet(food),
                                           onQuickStage: () =>
                                               _quickAddFromSearch(food),
+                                          onStagedTap: _openStagingSheet,
                                         ),
                                         if (_searchResults.length > 1) ...[
                                           const SizedBox(height: 16),
@@ -705,10 +728,14 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                     searchQuery: _searchController.text,
                                     index: index,
                                     totalCount: _searchResults.length,
-                                    isStaged: stagedFoodIds.contains(food.id),
+                                    isStaged: stagedCountsByFoodId
+                                        .containsKey(food.id),
+                                    stagedCount:
+                                        stagedCountsByFoodId[food.id] ?? 0,
                                     onTap: () => _openPlateSheet(food),
                                     onQuickStage: () =>
                                         _quickAddFromSearch(food),
+                                    onStagedTap: _openStagingSheet,
                                   );
                                 },
                               ),
@@ -720,17 +747,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
               itemCount: stagedItems.length,
               totalCalories: stagedKcal,
               buttonLabel: 'Log (${stagedItems.length})',
-              onExpand: () {
-                StagingPlateSheet.show(
-                  context,
-                  mealType: widget.mealType,
-                  loggedAt: widget.initialLoggedAt ?? ref.read(clockProvider)(),
-                  onCommitted: (count) {
-                    if (!mounted || count <= 0) return;
-                    Navigator.of(context).pop();
-                  },
-                );
-              },
+              onExpand: _openStagingSheet,
               onDone: _commitStagedPlate,
             ),
         ],

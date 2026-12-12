@@ -19,6 +19,9 @@ class IndianFoodAliases {
     'roti': 'chapati',
     'phulka': 'chapati',
     'paratha': 'paratha',
+    'parota': 'parotta',
+    'porotta': 'parotta',
+    'parotta': 'parotta',
     'poha': 'flattened rice',
     'aval': 'flattened rice',
     'upma': 'upma',
@@ -27,11 +30,25 @@ class IndianFoodAliases {
     'rava': 'semolina',
     'suji': 'semolina',
 
-    // Dairy
+    // Street, Indo-Chinese & Middle Eastern
+    'shavarma': 'shawarma',
+    'shawarma': 'shawarma',
+    'kuboos': 'kubboos',
+    'kubbos': 'kubboos',
+    'kottu': 'kothu',
+    'kothu': 'kothu',
+    'momo': 'momos',
+    'dimsum': 'momos',
+    'chowmein': 'hakka noodles',
+    'maggie': 'maggi',
+    'chilly': 'chilli',
+
+    // Dairy & Beverages
     'dahi': 'curd',
     'thayir': 'curd',
     'perugu': 'curd',
     'yogurt': 'curd',
+    'curd': 'curd',
     'paneer': 'paneer',
     'doodh': 'milk',
     'paal': 'milk',
@@ -41,6 +58,8 @@ class IndianFoodAliases {
     'ghee': 'ghee',
     'chaas': 'buttermilk',
     'mor': 'buttermilk',
+    'chai': 'tea',
+    'chaya': 'tea',
 
     // Pulses & Lentils
     'dal': 'dal',
@@ -92,11 +111,53 @@ class IndianFoodAliases {
     'mamsam': 'mutton',
   };
 
-  /// Returns canonical search term if an alias exists, or null.
+  static const Map<String, String> _multiWordAliases = {
+    'patta gobi': 'cabbage',
+    'chow mein': 'hakka noodles',
+  };
+
+  /// Translates vernacular tokens in [query] to canonical English/IFCT search
+  /// terms (e.g. `"boiled anda"` -> `"boiled egg"`, `"kozhi biryani"` ->
+  /// `"chicken biryani"`, `"chicken chawal"` -> `"chicken rice"`).
+  ///
+  /// Returns `null` when [query] is empty or no token translates to a different
+  /// canonical term.
   static String? resolveAlias(String query) {
-    final cleaned = query.trim().toLowerCase();
+    final cleaned = query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
     if (cleaned.isEmpty) return null;
-    return _aliases[cleaned];
+
+    // Exact whole-string alias match
+    final exact = _aliases[cleaned];
+    if (exact != null && exact != cleaned) {
+      return exact;
+    }
+
+    // Multi-word phrase substitutions first
+    var working = cleaned;
+    for (final entry in _multiWordAliases.entries) {
+      working = working.replaceAll(
+        RegExp('\\b${RegExp.escape(entry.key)}\\b'),
+        entry.value,
+      );
+    }
+
+    // Per-token translation
+    final tokens = working.split(' ');
+    var changed = working != cleaned;
+    final translated = <String>[];
+    for (final token in tokens) {
+      final replacement = _aliases[token];
+      if (replacement != null && replacement != token) {
+        translated.add(replacement);
+        changed = true;
+      } else {
+        translated.add(token);
+      }
+    }
+
+    if (!changed) return null;
+    final result = translated.join(' ').trim();
+    return result == cleaned ? null : result;
   }
 }
 

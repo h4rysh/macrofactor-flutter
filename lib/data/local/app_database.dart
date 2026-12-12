@@ -86,6 +86,12 @@ class AppDatabase {
     _ensureMultiTenancySupport();
   }
 
+  /// Current version of the bundled `assets/database/foods_master.db` catalog.
+  static const int currentCatalogVersion = 2;
+
+  /// Key in `app_settings` tracking the synced bundled catalog version.
+  static const String bundledCatalogVersionKey = 'bundled_catalog_version';
+
   final Database _db;
   final bool isInMemory;
   final String? dbPath;
@@ -518,6 +524,8 @@ class AppDatabase {
       final appDb = AppDatabase(rawDb, dbPath: dbPath);
       if (existed) {
         await _syncBundledMasterCatalogIfStale(rawDb, file.parent.path);
+      } else {
+        _writeBundledCatalogVersion(rawDb, currentCatalogVersion);
       }
       return appDb;
     } catch (e, st) {
@@ -531,60 +539,72 @@ class AppDatabase {
     }
   }
 
-  /// Incrementally merges newly bundled foods, portion units, sparse
-  /// micronutrients, and retail barcodes from `assets/database/foods_master.db`
-  /// when upgrading an existing persistent database from an older app release.
-  static Future<void> _syncBundledMasterCatalogIfStale(
+  static int _readBundledCatalogVersion(Database db) {
+    final rows = db.select(
+      'SELECT value FROM app_settings WHERE key = ? LIMIT 1;',
+      [bundledCatalogVersionKey],
+    );
+    if (rows.isNotEmpty) {
+      final parsed = int.tryParse((rows.first['value'] as String?) ?? '');
+      if (parsed != null) return parsed;
+    }
+
+    // Legacy v8 databases pre-dating explicit bundled_catalog_version.
+    final foodCount =
+        (db.select('SELECT COUNT(*) AS cnt FROM foods;').first['cnt'] as num)
+            .toInt();
+    final nutrientFactCount = (db
+            .select('SELECT COUNT(*) AS cnt FROM food_nutrients;')
+            .first['cnt'] as num)
+        .toInt();
+    final barcodeCount = (db
+            .select('SELECT COUNT(*) AS cnt FROM barcode_cache;')
+            .first['cnt'] as num)
+        .toInt();
+    final verifiedTagCount = (db
+            .select(
+                'SELECT COUNT(*) AS cnt FROM foods WHERE tags_verified = 1;')
+            .first['cnt'] as num)
+        .toInt();
+    if (foodCount >= 2400 &&
+        nutrientFactCount > 0 &&
+        barcodeCount >= 20 &&
+        verifiedTagCount > 0) {
+      return 1;
+    }
+    return 0;
+  }
+
+  static void _writeBundledCatalogVersion(Database db, int version) {
+    final stmt = db.prepare('''
+      INSERT INTO app_settings (key, value)
+      VALUES (?, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value;
+    ''');
+    try {
+      stmt.execute([bundledCatalogVersionKey, version.toString()]);
+    } finally {
+      stmt.dispose();
+    }
+  }
+
+  /// Synchronizes [db] against a master catalog SQLite file at [masterDbPath]
+  /// when `bundled_catalog_version < currentCatalogVersion`.
+  ///
+  /// Returns `true` if a catalog upgrade sync was executed, `false` if already
+  /// up to date.
+  static bool syncBundledMasterCatalogFromFile(
     Database db,
-    String parentDirPath,
-  ) async {
-    File? tempAssetFile;
+    String masterDbPath,
+  ) {
+    final storedVersion = _readBundledCatalogVersion(db);
+    if (storedVersion >= currentCatalogVersion) {
+      return false;
+    }
+
     var attached = false;
     try {
-      final foodCount =
-          (db.select('SELECT COUNT(*) AS cnt FROM foods;').first['cnt'] as num)
-              .toInt();
-      final nutrientFactCount = (db
-              .select('SELECT COUNT(*) AS cnt FROM food_nutrients;')
-              .first['cnt'] as num)
-          .toInt();
-      final barcodeCount = (db
-              .select('SELECT COUNT(*) AS cnt FROM barcode_cache;')
-              .first['cnt'] as num)
-          .toInt();
-      final verifiedTagCount = (db
-              .select(
-                  'SELECT COUNT(*) AS cnt FROM foods WHERE tags_verified = 1;')
-              .first['cnt'] as num)
-          .toInt();
-      final refRowCount = (db
-              .select(
-                  'SELECT COUNT(*) AS cnt FROM foods WHERE id IN (8158, 8159, 8160, 8161);')
-              .first['cnt'] as num)
-          .toInt();
-      final eggCategoryFixed = (db
-              .select(
-                  "SELECT COUNT(*) AS cnt FROM foods WHERE id = 98 AND category = 'Dairy & Eggs';")
-              .first['cnt'] as num)
-          .toInt();
-
-      if (foodCount >= 2400 &&
-          nutrientFactCount > 0 &&
-          barcodeCount >= 20 &&
-          verifiedTagCount > 0 &&
-          refRowCount == 4 &&
-          eggCategoryFixed == 1) {
-        return;
-      }
-
-      final tempPath = p.join(parentDirPath, 'sique_master_sync.tmp.db');
-      tempAssetFile = File(tempPath);
-      final data = await rootBundle.load('assets/database/foods_master.db');
-      final bytes =
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-      await tempAssetFile.writeAsBytes(bytes, flush: true);
-
-      final escaped = tempPath.replaceAll("'", "''");
+      final escaped = masterDbPath.replaceAll("'", "''");
       db.execute("ATTACH DATABASE '$escaped' AS master_cat;");
       attached = true;
 
@@ -602,14 +622,31 @@ class AppDatabase {
             diet_tags, allergen_tags, tags_verified, is_single_ingredient
           FROM master_cat.foods;
         ''');
-        // Back-propagate v8 catalog tags & category fixups ONLY onto matching bundled
-        // catalog rows (id + uuid match) so user custom foods remain untouched.
+        // Back-propagate catalog metadata, region, icons, aliases, visibility,
+        // and verified tags ONLY onto matching bundled catalog rows (id + uuid)
+        // so user custom foods remain untouched.
         db.execute('''
           UPDATE foods
           SET
             category = COALESCE(
               (SELECT m.category FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
               category
+            ),
+            region = COALESCE(
+              (SELECT m.region FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              region
+            ),
+            icon_svg = COALESCE(
+              (SELECT m.icon_svg FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              icon_svg
+            ),
+            aliases = COALESCE(
+              (SELECT m.aliases FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              aliases
+            ),
+            is_verified = COALESCE(
+              (SELECT m.is_verified FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              is_verified
             ),
             diet_tags = (SELECT m.diet_tags FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
             allergen_tags = (SELECT m.allergen_tags FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
@@ -660,13 +697,45 @@ class AppDatabase {
           FROM master_cat.barcode_cache;
         ''');
         db.execute("INSERT INTO foods_fts(foods_fts) VALUES('rebuild');");
+        _writeBundledCatalogVersion(db, currentCatalogVersion);
         db.execute('COMMIT;');
+        return true;
       } catch (_) {
         try {
           db.execute('ROLLBACK;');
         } catch (_) {}
         rethrow;
       }
+    } finally {
+      if (attached) {
+        try {
+          db.execute('DETACH DATABASE master_cat;');
+        } catch (_) {}
+      }
+    }
+  }
+
+  /// Incrementally merges newly bundled foods, portion units, sparse
+  /// micronutrients, and retail barcodes from `assets/database/foods_master.db`
+  /// when `bundled_catalog_version < currentCatalogVersion`.
+  static Future<void> _syncBundledMasterCatalogIfStale(
+    Database db,
+    String parentDirPath,
+  ) async {
+    File? tempAssetFile;
+    try {
+      if (_readBundledCatalogVersion(db) >= currentCatalogVersion) {
+        return;
+      }
+
+      final tempPath = p.join(parentDirPath, 'sique_master_sync.tmp.db');
+      tempAssetFile = File(tempPath);
+      final data = await rootBundle.load('assets/database/foods_master.db');
+      final bytes =
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      await tempAssetFile.writeAsBytes(bytes, flush: true);
+
+      syncBundledMasterCatalogFromFile(db, tempPath);
     } catch (e, st) {
       developer.log(
         'Master catalog upgrade sync skipped/failed',
@@ -675,11 +744,6 @@ class AppDatabase {
         stackTrace: st,
       );
     } finally {
-      if (attached) {
-        try {
-          db.execute('DETACH DATABASE master_cat;');
-        } catch (_) {}
-      }
       if (tempAssetFile != null && await tempAssetFile.exists()) {
         try {
           await tempAssetFile.delete();

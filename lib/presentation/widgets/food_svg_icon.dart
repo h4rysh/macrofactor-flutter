@@ -15,6 +15,39 @@ class FoodSvgIcon extends StatelessWidget {
   final String? iconName;
   final double size;
 
+  static const Set<String> bundledIcons = {
+    'i1.svg',
+    'i2.svg',
+    'i3.svg',
+    'i4.svg',
+    'i5.svg',
+    'i6.svg',
+    'i7.svg',
+    'i13.svg',
+    'i14.svg',
+    'i20.svg',
+    'i21.svg',
+    'i22.svg',
+    'i23.svg',
+    'i24.svg',
+    'i101.svg',
+    'i102.svg',
+    'i103.svg',
+    'i104.svg',
+    'i105.svg',
+    'i201.svg',
+    'i202.svg',
+    'i301.svg',
+    'i401.svg',
+    'i402.svg',
+    'i501.svg',
+    'i549.svg',
+    'i601.svg',
+    'i602.svg',
+    'i701.svg',
+    'i740.svg',
+  };
+
   String get resolvedIconSvg => _normalizeIcon(iconSvg ?? iconName);
 
   static String _normalizeIcon(String? raw) {
@@ -60,11 +93,11 @@ class FoodSvgIcon extends StatelessWidget {
 
     // Numbered icon format: i123 or i123.svg
     if (RegExp(r'^i\d+\.svg$').hasMatch(clean)) {
-      return clean;
+      return bundledIcons.contains(clean) ? clean : 'i1.svg';
     }
     if (RegExp(r'^i\d+$').hasMatch(clean)) {
-      final candidate = '$clean.svg';
-      return remapped[candidate] ?? candidate;
+      final candidate = remapped['$clean.svg'] ?? '$clean.svg';
+      return bundledIcons.contains(candidate) ? candidate : 'i1.svg';
     }
 
     // Safe general food icon fallback

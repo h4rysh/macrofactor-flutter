@@ -10,14 +10,18 @@ class BestMatchFoodCard extends StatelessWidget {
     super.key,
     required this.food,
     required this.isStaged,
+    this.stagedCount = 0,
     required this.onTap,
     required this.onQuickStage,
+    this.onStagedTap,
   });
 
   final FoodItem food;
   final bool isStaged;
+  final int stagedCount;
   final VoidCallback onTap;
   final VoidCallback onQuickStage;
+  final VoidCallback? onStagedTap;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +29,10 @@ class BestMatchFoodCard extends StatelessWidget {
       quantity: 1.0,
       unit: food.defaultPortionUnit,
     );
+
+    final effectiveStagedCount =
+        stagedCount > 0 ? stagedCount : (isStaged ? 1 : 0);
+    final staged = effectiveStagedCount > 0;
 
     return AppleBouncy(
       scaleDown: 0.98,
@@ -157,29 +165,42 @@ class BestMatchFoodCard extends StatelessWidget {
             const SizedBox(width: 10),
             Semantics(
               button: true,
-              label: isStaged
-                  ? '${food.name} staged on plate'
+              label: staged
+                  ? '${food.name} staged ($effectiveStagedCount×). Tap to review plate'
                   : 'Stage ${food.name} on plate',
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: onQuickStage,
+                onTap: staged ? (onStagedTap ?? onQuickStage) : onQuickStage,
                 child: SizedBox(
                   width: 48,
                   height: 48,
                   child: Center(
                     child: Container(
-                      width: 38,
-                      height: 38,
+                      constraints: const BoxConstraints(
+                        minWidth: 38,
+                        minHeight: 38,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color:
-                            isStaged ? AppTheme.success : AppTheme.activeBlue,
-                        shape: BoxShape.circle,
+                        color: staged ? AppTheme.success : AppTheme.activeBlue,
+                        borderRadius: BorderRadius.circular(19),
                       ),
-                      child: Icon(
-                        isStaged ? Icons.check_rounded : Icons.add_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
+                      child: staged && effectiveStagedCount > 1
+                          ? Text(
+                              '$effectiveStagedCount×',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            )
+                          : Icon(
+                              staged ? Icons.check_rounded : Icons.add_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                     ),
                   ),
                 ),

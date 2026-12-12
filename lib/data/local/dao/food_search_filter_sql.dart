@@ -12,6 +12,10 @@ class FoodSearchFilterSql {
         return "LOWER(${col}region) LIKE '%south%'";
       case 'northIndian':
         return "LOWER(${col}region) LIKE '%north%'";
+      case 'streetFood':
+        return "(LOWER(${col}region) LIKE '%street%' OR LOWER(${col}category) LIKE '%street%')";
+      case 'indoChinese':
+        return "(LOWER(${col}region) LIKE '%indo-chinese%' OR LOWER(${col}category) LIKE '%indo-chinese%')";
       case 'highProtein':
         return '${col}protein >= 12.0';
       case 'vegetarian':
