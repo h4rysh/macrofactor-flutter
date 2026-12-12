@@ -76,6 +76,86 @@ void main() {
     });
 
     test(
+        'Pure Paper Light: every text token against every light surface satisfies >= 4.5:1 contrast',
+        () {
+      final failures = <String>[];
+
+      for (final textEntry in AppColors.lightTextColors.entries) {
+        for (final surfaceEntry in AppColors.lightSurfaces.entries) {
+          final ratio = contrastRatio(textEntry.value, surfaceEntry.value);
+          if (ratio < 4.5) {
+            failures.add(
+              'FAIL: ${textEntry.key} on ${surfaceEntry.key} '
+              'achieved ${ratio.toStringAsFixed(2)}:1 (required >= 4.5:1)',
+            );
+          }
+        }
+      }
+
+      expect(failures, isEmpty);
+    });
+
+    test(
+        'Obsidian Dark: every text token against every dark surface satisfies >= 4.5:1 contrast',
+        () {
+      final failures = <String>[];
+
+      for (final textEntry in AppColors.darkTextColors.entries) {
+        for (final surfaceEntry in AppColors.darkSurfaces.entries) {
+          final ratio = contrastRatio(textEntry.value, surfaceEntry.value);
+          if (ratio < 4.5) {
+            failures.add(
+              'FAIL: ${textEntry.key} on ${surfaceEntry.key} '
+              'achieved ${ratio.toStringAsFixed(2)}:1 (required >= 4.5:1)',
+            );
+          }
+        }
+      }
+
+      expect(failures, isEmpty);
+    });
+
+    test(
+        'Pure Paper Light: every graphic/accent token against every light surface satisfies >= 3.0:1 contrast',
+        () {
+      final failures = <String>[];
+
+      for (final graphicEntry in AppColors.lightGraphicColors.entries) {
+        for (final surfaceEntry in AppColors.lightSurfaces.entries) {
+          final ratio = contrastRatio(graphicEntry.value, surfaceEntry.value);
+          if (ratio < 3.0) {
+            failures.add(
+              'FAIL: ${graphicEntry.key} on ${surfaceEntry.key} '
+              'achieved ${ratio.toStringAsFixed(2)}:1 (required >= 3.0:1)',
+            );
+          }
+        }
+      }
+
+      expect(failures, isEmpty);
+    });
+
+    test(
+        'Obsidian Dark: every graphic/accent token against every dark surface satisfies >= 3.0:1 contrast',
+        () {
+      final failures = <String>[];
+
+      for (final graphicEntry in AppColors.darkGraphicColors.entries) {
+        for (final surfaceEntry in AppColors.darkSurfaces.entries) {
+          final ratio = contrastRatio(graphicEntry.value, surfaceEntry.value);
+          if (ratio < 3.0) {
+            failures.add(
+              'FAIL: ${graphicEntry.key} on ${surfaceEntry.key} '
+              'achieved ${ratio.toStringAsFixed(2)}:1 (required >= 3.0:1)',
+            );
+          }
+        }
+      }
+
+      expect(failures, isEmpty);
+    });
+
+    test(
         'Button foreground text achieves >= 4.5:1 contrast on calories/primary button background',
         () {
       final ratio = contrastRatio(

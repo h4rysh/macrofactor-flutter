@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
@@ -175,7 +175,7 @@ class _SiqueBouncyState extends State<SiqueBouncy> {
           decoration: BoxDecoration(
             borderRadius: widget.focusBorderRadius ?? AppRadii.lgBorderRadius,
             border: _isFocused
-                ? Border.all(color: AppColors.activeBlue, width: 2.0)
+                ? Border.all(color: context.sc.activeBlue, width: 2.0)
                 : null,
           ),
           child: GestureDetector(

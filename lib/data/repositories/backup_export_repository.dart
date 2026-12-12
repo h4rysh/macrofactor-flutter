@@ -36,6 +36,7 @@ class BackupExportRepository {
     'onboarding_step',
     'onboarding_workout_days',
     'retired_challenge_templates',
+    'theme_mode',
     'show_empty_hours',
     'staple_preference',
     'strategy_program_finalized',

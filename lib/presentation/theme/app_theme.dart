@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sique/presentation/theme/extensions/macro_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
 
 export 'extensions/macro_colors.dart';
+export 'extensions/sique_colors.dart';
 export 'tokens/app_colors.dart';
 export 'tokens/app_haptics.dart';
 export 'tokens/app_motion.dart';
@@ -66,40 +68,103 @@ class AppTheme {
   static const Color warning = AppColors.warning;
 
   // ===========================================================================
-  // Centralized Dark ThemeData
+  // Centralized Light & Dark ThemeData
   // ===========================================================================
-  static ThemeData get darkTheme {
+
+  /// Pure Paper light theme.
+  static ThemeData get lightTheme => _buildTheme(
+        brightness: Brightness.light,
+        colors: SiqueColors.light,
+        macroColors: MacroColorsExtension.light,
+      );
+
+  /// Obsidian dark theme.
+  static ThemeData get darkTheme => _buildTheme(
+        brightness: Brightness.dark,
+        colors: SiqueColors.dark,
+        macroColors: MacroColorsExtension.dark,
+      );
+
+  static TextTheme _buildTextTheme(SiqueColors colors) {
+    return TextTheme(
+      displayLarge:
+          AppTypography.displayLarge.copyWith(color: colors.textPrimary),
+      displayMedium:
+          AppTypography.displayMedium.copyWith(color: colors.textPrimary),
+      displaySmall:
+          AppTypography.displaySmall.copyWith(color: colors.textPrimary),
+      headlineLarge:
+          AppTypography.headlineLarge.copyWith(color: colors.textPrimary),
+      headlineMedium:
+          AppTypography.headlineMedium.copyWith(color: colors.textPrimary),
+      headlineSmall:
+          AppTypography.headlineSmall.copyWith(color: colors.textPrimary),
+      titleLarge: AppTypography.titleLarge.copyWith(color: colors.textPrimary),
+      titleMedium:
+          AppTypography.titleMedium.copyWith(color: colors.textPrimary),
+      titleSmall: AppTypography.titleSmall.copyWith(color: colors.textPrimary),
+      bodyLarge: AppTypography.bodyLarge.copyWith(color: colors.textPrimary),
+      bodyMedium: AppTypography.bodyMedium.copyWith(color: colors.textPrimary),
+      bodySmall: AppTypography.bodySmall.copyWith(color: colors.textMuted),
+      labelLarge: AppTypography.labelLarge.copyWith(color: colors.textPrimary),
+      labelMedium:
+          AppTypography.labelMedium.copyWith(color: colors.textPrimary),
+      labelSmall:
+          AppTypography.labelSmall.copyWith(color: colors.textSecondary),
+    );
+  }
+
+  static ThemeData _buildTheme({
+    required Brightness brightness,
+    required SiqueColors colors,
+    required MacroColorsExtension macroColors,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    final colorScheme = isDark
+        ? ColorScheme.dark(
+            surface: colors.surface,
+            primary: colors.calories,
+            secondary: colors.expenditure,
+            tertiary: colors.protein,
+            onSurface: colors.textPrimary,
+            outline: colors.cardBorder,
+          )
+        : ColorScheme.light(
+            surface: colors.surface,
+            primary: colors.calories,
+            secondary: colors.expenditure,
+            tertiary: colors.protein,
+            onSurface: colors.textPrimary,
+            outline: colors.cardBorder,
+          );
+
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: background,
-      primaryColor: calories,
+      brightness: brightness,
+      scaffoldBackgroundColor: colors.background,
+      primaryColor: colors.calories,
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       fontFamily: AppTypography.fontFamily,
-      colorScheme: const ColorScheme.dark(
-        surface: surface,
-        primary: calories,
-        secondary: expenditure,
-        tertiary: protein,
-        onSurface: textPrimary,
-        outline: cardBorder,
-      ),
+      colorScheme: colorScheme,
 
       // App Bar Theme
-      appBarTheme: const AppBarTheme(
-        backgroundColor: background,
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        titleTextStyle: AppTypography.headlineSmall,
-        iconTheme: IconThemeData(color: textPrimary),
+        titleTextStyle: AppTypography.headlineSmall.copyWith(
+          color: colors.textPrimary,
+        ),
+        iconTheme: IconThemeData(color: colors.textPrimary),
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
           systemNavigationBarColor: Colors.transparent,
-          systemNavigationBarIconBrightness: Brightness.light,
+          systemNavigationBarIconBrightness:
+              isDark ? Brightness.light : Brightness.dark,
           systemNavigationBarDividerColor: Colors.transparent,
           systemNavigationBarContrastEnforced: false,
         ),
@@ -107,103 +172,103 @@ class AppTheme {
 
       // Card Theme
       cardTheme: CardThemeData(
-        color: cardSurface,
+        color: colors.cardSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.lg),
-          side: const BorderSide(color: cardBorder, width: 1),
+          side: BorderSide(color: colors.cardBorder, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),
 
       // Divider Theme
-      dividerTheme: const DividerThemeData(
-        color: cardBorder,
+      dividerTheme: DividerThemeData(
+        color: colors.cardBorder,
         thickness: 1,
         space: 1,
       ),
 
       // Typography Scale (15 M3 Roles via AppTypography)
-      textTheme: AppTypography.textTheme,
+      textTheme: _buildTextTheme(colors),
 
       // SnackBar Component Theme
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: cardElevated,
+        backgroundColor: colors.cardElevated,
         elevation: 4,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          side: const BorderSide(color: cardBorder, width: 1),
+          side: BorderSide(color: colors.cardBorder, width: 1),
         ),
         contentTextStyle: AppTypography.bodyMedium.copyWith(
-          color: textPrimary,
+          color: colors.textPrimary,
         ),
-        actionTextColor: activeBlue,
+        actionTextColor: colors.activeBlue,
       ),
 
       // Dialog Component Theme
       dialogTheme: DialogThemeData(
-        backgroundColor: cardSurface,
+        backgroundColor: colors.cardSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 6,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.lg),
-          side: const BorderSide(color: cardBorder, width: 1),
+          side: BorderSide(color: colors.cardBorder, width: 1),
         ),
         titleTextStyle: AppTypography.titleLarge.copyWith(
-          color: textPrimary,
+          color: colors.textPrimary,
         ),
         contentTextStyle: AppTypography.bodyMedium.copyWith(
-          color: textSecondary,
+          color: colors.textSecondary,
         ),
       ),
 
       // Input Decoration Component Theme
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: cardElevated,
+        fillColor: colors.cardElevated,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: const BorderSide(color: cardBorder, width: 1),
+          borderSide: BorderSide(color: colors.cardBorder, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: const BorderSide(color: cardBorder, width: 1),
+          borderSide: BorderSide(color: colors.cardBorder, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: const BorderSide(color: activeBlue, width: 1.5),
+          borderSide: BorderSide(color: colors.activeBlue, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: const BorderSide(color: protein, width: 1.5),
+          borderSide: BorderSide(color: colors.protein, width: 1.5),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: const BorderSide(color: protein, width: 2),
+          borderSide: BorderSide(color: colors.protein, width: 2),
         ),
         labelStyle: AppTypography.bodyMedium.copyWith(
-          color: textSecondary,
+          color: colors.textSecondary,
         ),
         hintStyle: AppTypography.bodyMedium.copyWith(
-          color: textMuted,
+          color: colors.textMuted,
         ),
         errorStyle: AppTypography.bodySmall.copyWith(
-          color: errorText,
+          color: colors.errorText,
         ),
       ),
 
       // Elevated Button Component Theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: buttonBackground,
-          foregroundColor: buttonText,
-          disabledBackgroundColor: cardElevated,
-          disabledForegroundColor: textMuted,
+          backgroundColor: colors.buttonBackground,
+          foregroundColor: colors.buttonText,
+          disabledBackgroundColor: colors.cardElevated,
+          disabledForegroundColor: colors.textMuted,
           elevation: 0,
           minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(
@@ -215,28 +280,28 @@ class AppTheme {
           ),
           textStyle: AppTypography.labelLarge.copyWith(
             fontWeight: FontWeight.w700,
-            color: buttonText,
+            color: colors.buttonText,
           ),
         ),
       ),
 
-      // Segmented Button Component Theme (Matte Obsidian)
+      // Segmented Button Component Theme
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
-              return buttonBackground;
+              return colors.buttonBackground;
             }
-            return cardElevated;
+            return colors.cardElevated;
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.selected)) {
-              return buttonText;
+              return colors.buttonText;
             }
-            return textSecondary;
+            return colors.textSecondary;
           }),
-          side: const WidgetStatePropertyAll(
-            BorderSide(color: cardBorder, width: 1),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: colors.cardBorder, width: 1),
           ),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
@@ -249,18 +314,19 @@ class AppTheme {
         ),
       ),
 
-      // Chip Component Theme (Matte Obsidian)
+      // Chip Component Theme
       chipTheme: ChipThemeData(
-        backgroundColor: chipBackground,
-        selectedColor: buttonBackground,
-        disabledColor: cardSurface,
-        deleteIconColor: textSecondary,
-        labelStyle: AppTypography.labelMedium.copyWith(color: textPrimary),
+        backgroundColor: colors.chipBackground,
+        selectedColor: colors.buttonBackground,
+        disabledColor: colors.cardSurface,
+        deleteIconColor: colors.textSecondary,
+        labelStyle:
+            AppTypography.labelMedium.copyWith(color: colors.textPrimary),
         secondaryLabelStyle: AppTypography.labelMedium.copyWith(
-          color: buttonText,
+          color: colors.buttonText,
           fontWeight: FontWeight.w700,
         ),
-        side: const BorderSide(color: cardBorder, width: 1),
+        side: BorderSide(color: colors.cardBorder, width: 1),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.pill),
         ),
@@ -270,54 +336,54 @@ class AppTheme {
         ),
       ),
 
-      // Switch Component Theme (Matte Obsidian)
+      // Switch Component Theme
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return buttonBackground;
+            return colors.buttonBackground;
           }
-          return textSecondary;
+          return colors.textSecondary;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return activeBlue;
+            return colors.activeBlue;
           }
-          return cardElevated;
+          return colors.cardElevated;
         }),
-        trackOutlineColor: const WidgetStatePropertyAll(cardBorder),
+        trackOutlineColor: WidgetStatePropertyAll(colors.cardBorder),
       ),
 
       // Outlined Button Component Theme
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: textPrimary,
-          disabledForegroundColor: textMuted,
+          foregroundColor: colors.textPrimary,
+          disabledForegroundColor: colors.textMuted,
           minimumSize: const Size(0, 48),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
           ),
-          side: const BorderSide(color: cardBorder, width: 1),
+          side: BorderSide(color: colors.cardBorder, width: 1),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.lg),
           ),
           textStyle: AppTypography.labelLarge.copyWith(
             fontWeight: FontWeight.w600,
-            color: textPrimary,
+            color: colors.textPrimary,
           ),
         ),
       ),
 
       // Bottom Sheet Component Theme
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: cardSurface,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.cardSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 8,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
+          borderRadius: const BorderRadius.vertical(
             top: Radius.circular(AppRadii.lg),
           ),
-          side: BorderSide(color: cardBorder, width: 1),
+          side: BorderSide(color: colors.cardBorder, width: 1),
         ),
         clipBehavior: Clip.antiAliasWithSaveLayer,
       ),
@@ -334,17 +400,18 @@ class AppTheme {
       ),
 
       // Bottom Navigation Bar Component Theme
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: surface,
-        selectedItemColor: calories,
-        unselectedItemColor: textMuted,
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: colors.surface,
+        selectedItemColor: colors.calories,
+        unselectedItemColor: colors.textMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 8,
       ),
 
-      // Theme Extensions (Macro Semantic Colors)
-      extensions: const [
-        MacroColorsExtension.dark,
+      // Theme Extensions
+      extensions: [
+        colors,
+        macroColors,
       ],
     );
   }

@@ -48,34 +48,38 @@ void _configureGlobalErrorBoundaries({bool enableCrashlytics = false}) {
   };
 
   ErrorWidget.builder = (FlutterErrorDetails details) {
+    final isLight =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+            Brightness.light;
+    final sc = isLight ? SiqueColors.light : SiqueColors.dark;
     return Material(
-      color: AppTheme.background,
+      color: sc.background,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppTheme.cardSurface,
+              color: sc.cardSurface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppTheme.cardBorder),
+              border: Border.all(color: sc.cardBorder),
             ),
-            child: const Column(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.info_outline_rounded,
-                  color: AppTheme.textSecondary,
+                  color: sc.textSecondary,
                   size: 28,
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
                   'Something went wrong displaying this section.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
+                    color: sc.textPrimary,
                   ),
                 ),
               ],
@@ -305,7 +309,7 @@ class _DatabaseErrorFallbackAppState extends State<DatabaseErrorFallbackApp> {
 }
 
 /// Sique Root Application.
-class SiqueApp extends StatefulWidget {
+class SiqueApp extends ConsumerStatefulWidget {
   const SiqueApp({
     super.key,
     this.isVolatileStorage = false,
@@ -314,19 +318,22 @@ class SiqueApp extends StatefulWidget {
   final bool isVolatileStorage;
 
   @override
-  State<SiqueApp> createState() => _SiqueAppState();
+  ConsumerState<SiqueApp> createState() => _SiqueAppState();
 }
 
-class _SiqueAppState extends State<SiqueApp> {
+class _SiqueAppState extends ConsumerState<SiqueApp> {
   bool _bannerDismissed = false;
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = ref.watch(themeModeProvider);
     return MaterialApp(
       restorationScopeId: 'sique_app_root', // ISS-8-02
       title: 'Sique',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: themeMode,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -339,14 +346,28 @@ class _SiqueAppState extends State<SiqueApp> {
       ],
       builder: (context, child) {
         final mediaQuery = MediaQuery.of(context);
-        final content = MediaQuery(
-          data: mediaQuery.copyWith(
-            textScaler: mediaQuery.textScaler.clamp(
-              minScaleFactor: 1.0,
-              maxScaleFactor: 2.0,
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final overlayStyle = SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness:
+              isDark ? Brightness.light : Brightness.dark,
+          systemNavigationBarDividerColor: Colors.transparent,
+          systemNavigationBarContrastEnforced: false,
+        );
+        final content = AnnotatedRegion<SystemUiOverlayStyle>(
+          value: overlayStyle,
+          child: MediaQuery(
+            data: mediaQuery.copyWith(
+              textScaler: mediaQuery.textScaler.clamp(
+                minScaleFactor: 1.0,
+                maxScaleFactor: 2.0,
+              ),
             ),
+            child: child!,
           ),
-          child: child!,
         );
         if (!widget.isVolatileStorage || _bannerDismissed) {
           return content;

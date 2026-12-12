@@ -29,6 +29,15 @@ void main() {
       expect(dark.fats, dark.fat);
     });
 
+    test('Canonical light instance has Pure Paper macro tokens', () {
+      const light = MacroColorsExtension.light;
+      expect(light.calories, const Color(0xFFC2410C));
+      expect(light.protein, const Color(0xFFE11D48));
+      expect(light.carbs, const Color(0xFF0284C7));
+      expect(light.fat, const Color(0xFF7C3AED));
+      expect(light.fats, light.fat);
+    });
+
     group('copyWith', () {
       test('copyWith with all nulls preserves all original colors', () {
         final copied = dark.copyWith();

@@ -75,7 +75,7 @@ class DateCarouselRibbon extends StatelessWidget {
                     children: [
                       IconButton(
                         icon: const Icon(Icons.chevron_left_rounded, size: 26),
-                        color: AppTheme.textSecondary,
+                        color: context.sc.textSecondary,
                         tooltip: 'Previous day',
                         padding: EdgeInsets.zero,
                         constraints:
@@ -104,11 +104,13 @@ class DateCarouselRibbon extends StatelessWidget {
                               firstDate: DateTime(2020),
                               lastDate: DateTime(2030),
                               builder: (context, child) {
+                                final sc = context.sc;
+                                final baseTheme = Theme.of(context);
                                 return Theme(
-                                  data: ThemeData.dark().copyWith(
-                                    colorScheme: const ColorScheme.dark(
-                                      primary: AppTheme.activeBlue,
-                                      surface: AppTheme.cardSurface,
+                                  data: baseTheme.copyWith(
+                                    colorScheme: baseTheme.colorScheme.copyWith(
+                                      primary: sc.activeBlue,
+                                      surface: sc.cardSurface,
                                     ),
                                   ),
                                   child: child!,
@@ -148,21 +150,21 @@ class DateCarouselRibbon extends StatelessWidget {
                                   child: Text(
                                     _formatHeaderDate(selectedDate, currentNow),
                                     key: ValueKey(selectedDate),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 17,
                                       fontWeight: FontWeight.w800,
-                                      color: AppTheme.textPrimary,
+                                      color: context.sc.textPrimary,
                                       letterSpacing: -0.3,
-                                      fontFeatures: [
+                                      fontFeatures: const [
                                         FontFeature.tabularFigures()
                                       ],
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 2),
-                                const Icon(
+                                Icon(
                                   Icons.arrow_drop_down_rounded,
-                                  color: AppTheme.textSecondary,
+                                  color: context.sc.textSecondary,
                                   size: 22,
                                 ),
                               ],
@@ -173,7 +175,7 @@ class DateCarouselRibbon extends StatelessWidget {
                       const SizedBox(width: 6),
                       IconButton(
                         icon: const Icon(Icons.chevron_right_rounded, size: 26),
-                        color: AppTheme.textSecondary,
+                        color: context.sc.textSecondary,
                         tooltip: 'Next day',
                         padding: EdgeInsets.zero,
                         constraints:
@@ -231,14 +233,14 @@ class DateCarouselRibbon extends StatelessWidget {
                     height: 56,
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppTheme.activeBlue.withValues(alpha: 0.16)
+                          ? context.sc.activeBlue.withValues(alpha: 0.16)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                       border: Border.all(
                         color: isSelected
-                            ? AppTheme.activeBlue
+                            ? context.sc.activeBlue
                             : (isToday
-                                ? AppTheme.cardBorder
+                                ? context.sc.cardBorder
                                 : Colors.transparent),
                         width: isSelected ? 2.0 : 1.0,
                       ),
@@ -254,8 +256,8 @@ class DateCarouselRibbon extends StatelessWidget {
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: isSelected
-                                  ? AppTheme.activeBlueText
-                                  : AppTheme.textSecondary,
+                                  ? context.sc.activeBlueText
+                                  : context.sc.textSecondary,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -265,10 +267,10 @@ class DateCarouselRibbon extends StatelessWidget {
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
                               color: isSelected
-                                  ? AppTheme.textPrimary
+                                  ? context.sc.textPrimary
                                   : (isToday
-                                      ? AppTheme.textPrimary
-                                      : AppTheme.textSecondary),
+                                      ? context.sc.textPrimary
+                                      : context.sc.textSecondary),
                               fontFeatures: const [
                                 FontFeature.tabularFigures()
                               ],
@@ -282,8 +284,8 @@ class DateCarouselRibbon extends StatelessWidget {
                               color: loggedDates.contains(
                                       DateFormat('yyyy-MM-dd').format(day))
                                   ? (isSelected
-                                      ? AppTheme.activeBlue
-                                      : AppTheme.calories)
+                                      ? context.sc.activeBlue
+                                      : context.sc.calories)
                                   : Colors.transparent,
                               shape: BoxShape.circle,
                             ),
