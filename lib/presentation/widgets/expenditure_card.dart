@@ -23,6 +23,7 @@ class DynamicExpenditureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final confidencePct = (expenditureState.confidence * 100).round();
     final isPaused = expenditureState.isPaused;
     final semanticsLabel =
@@ -36,8 +37,8 @@ class DynamicExpenditureCard extends StatelessWidget {
       child: SiqueTonalCard(
         padding: const EdgeInsets.all(20.0),
         borderRadius: BorderRadius.circular(18),
-        backgroundColor: AppColors.cardSurface,
-        borderColor: AppTheme.expenditure.withValues(alpha: 0.18),
+        backgroundColor: sc.cardSurface,
+        borderColor: sc.expenditure.withValues(alpha: 0.18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -51,13 +52,13 @@ class DynamicExpenditureCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: AppTheme.expenditure.withValues(alpha: 0.15),
+                          color: sc.expenditure.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.bolt,
                           size: 16,
-                          color: AppTheme.expenditure,
+                          color: sc.expenditure,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -69,7 +70,7 @@ class DynamicExpenditureCard extends StatelessWidget {
                           style: AppTypography.labelSmall.copyWith(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.expenditure,
+                            color: sc.expenditure,
                             letterSpacing: 0.8,
                           ),
                         ),
@@ -85,12 +86,11 @@ class DynamicExpenditureCard extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: isPaused
-                          ? AppTheme.warning.withValues(alpha: 0.15)
-                          : AppTheme.expenditure.withValues(alpha: 0.15),
+                          ? sc.warning.withValues(alpha: 0.15)
+                          : sc.expenditure.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color:
-                            isPaused ? AppTheme.warning : AppTheme.expenditure,
+                        color: isPaused ? sc.warning : sc.expenditure,
                         width: 1,
                       ),
                     ),
@@ -105,9 +105,7 @@ class DynamicExpenditureCard extends StatelessWidget {
                         style: AppTypography.labelSmall.copyWith(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: isPaused
-                              ? AppTheme.warning
-                              : AppTheme.expenditure,
+                          color: isPaused ? sc.warning : sc.expenditure,
                         ),
                       ),
                     ),
@@ -128,7 +126,7 @@ class DynamicExpenditureCard extends StatelessWidget {
                     style: AppTypography.numericLarge.copyWith(
                       fontSize: 32,
                       fontWeight: FontWeight.w900,
-                      color: AppTheme.textPrimary,
+                      color: sc.textPrimary,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -138,7 +136,7 @@ class DynamicExpenditureCard extends StatelessWidget {
                     style: AppTypography.bodyMedium.copyWith(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      color: AppTheme.textSecondary,
+                      color: sc.textSecondary,
                     ),
                   ),
                 ],
@@ -159,7 +157,7 @@ class DynamicExpenditureCard extends StatelessWidget {
                     bandHigh: r.expenditureKcal + sigma,
                   );
                 }).toList(),
-                accentColor: AppTheme.expenditure,
+                accentColor: sc.expenditure,
                 unitLabel: 'kcal',
                 decimals: 0,
               ),
@@ -171,7 +169,7 @@ class DynamicExpenditureCard extends StatelessWidget {
                   : 'Smart expenditure tracking adapts to your true metabolism over time.',
               style: AppTypography.bodySmall.copyWith(
                 fontSize: 12,
-                color: AppTheme.textSecondary,
+                color: sc.textSecondary,
                 height: 1.3,
               ),
             ),

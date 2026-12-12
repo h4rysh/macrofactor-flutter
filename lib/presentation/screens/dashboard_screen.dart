@@ -33,6 +33,7 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     final now = ref.watch(clockProvider)();
     final selectedDateStr = ref.watch(selectedDateProvider);
     final selectedDate = DateTime.tryParse(selectedDateStr) ?? now;
@@ -60,11 +61,11 @@ class DashboardScreen extends ConsumerWidget {
         (dailyNutrition.calories - expenditureState.expenditureKcal).round();
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: sc.background,
       body: SafeArea(
         child: RefreshIndicator(
-          color: AppTheme.activeBlue,
-          backgroundColor: AppTheme.cardElevated,
+          color: sc.activeBlue,
+          backgroundColor: sc.cardElevated,
           onRefresh: () async {
             AppHaptics.lightImpact();
             final messenger = ScaffoldMessenger.of(context);
@@ -105,10 +106,10 @@ class DashboardScreen extends ConsumerWidget {
                                   Text(
                                     DateFormat('EEEE, MMM d')
                                         .format(selectedDate),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: AppTheme.textSecondary,
+                                      color: sc.textSecondary,
                                       letterSpacing: 0.1,
                                     ),
                                   ),
@@ -131,10 +132,10 @@ class DashboardScreen extends ConsumerWidget {
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
                                           color: syncState.isSyncing
-                                              ? AppTheme.activeBlue
+                                              ? sc.activeBlue
                                               : (syncState.hasPermissions
-                                                  ? AppTheme.expenditure
-                                                  : AppTheme.cardBorder),
+                                                  ? sc.expenditure
+                                                  : sc.cardBorder),
                                         ),
                                       ),
                                     ),
@@ -143,7 +144,7 @@ class DashboardScreen extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            const FittedBox(
+                            FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
                               child: Text(
@@ -151,7 +152,7 @@ class DashboardScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   fontSize: 26,
                                   fontWeight: FontWeight.w900,
-                                  color: AppTheme.textPrimary,
+                                  color: sc.textPrimary,
                                   letterSpacing: -0.5,
                                 ),
                               ),
@@ -205,6 +206,7 @@ class DashboardScreen extends ConsumerWidget {
                           children: [
                             Expanded(
                               child: _buildActionPill(
+                                sc: sc,
                                 icon: Icons.add_rounded,
                                 label: 'Log Food',
                                 onTap: () {
@@ -221,6 +223,7 @@ class DashboardScreen extends ConsumerWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: _buildActionPill(
+                                sc: sc,
                                 icon: Icons.monitor_weight_outlined,
                                 label: 'Log Weight',
                                 onTap: () => WeightLogModal.show(context),
@@ -229,6 +232,7 @@ class DashboardScreen extends ConsumerWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: _buildActionPill(
+                                sc: sc,
                                 icon: Icons.bolt_rounded,
                                 label: 'Quick Add',
                                 onTap: () => QuickAddMacrosSheet.show(
@@ -272,6 +276,7 @@ class DashboardScreen extends ConsumerWidget {
                       SiqueEntrance(
                         index: 4,
                         child: _buildEnergyBalanceCard(
+                          sc,
                           energyBalanceKcal,
                           hasLoggedFood: dailyNutrition.calories > 0,
                           goalType: profile.goalType,
@@ -290,6 +295,7 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   Widget _buildActionPill({
+    required SiqueColors sc,
     required IconData icon,
     required String label,
     required VoidCallback onTap,
@@ -301,34 +307,34 @@ class DashboardScreen extends ConsumerWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
-          color: AppTheme.cardSurface,
+          color: sc.cardSurface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: AppTheme.cardBorder,
+            color: sc.cardBorder,
             width: 0.8,
           ),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x1A000000),
+              color: sc.cardShadow,
               blurRadius: 8,
-              offset: Offset(0, 2),
+              offset: const Offset(0, 2),
             ),
           ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: AppTheme.textSecondary, size: 15),
+            Icon(icon, color: sc.textSecondary, size: 15),
             const SizedBox(width: 4),
             Flexible(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
+                  color: sc.textPrimary,
                 ),
               ),
             ),
@@ -339,6 +345,7 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   Widget _buildEnergyBalanceCard(
+    SiqueColors sc,
     int energyBalanceKcal, {
     required bool hasLoggedFood,
     required GoalType goalType,
@@ -350,16 +357,16 @@ class DashboardScreen extends ConsumerWidget {
     final String badgeText;
     final String helperText;
     if (!hasLoggedFood) {
-      badgeColor = AppTheme.textMuted;
+      badgeColor = sc.textMuted;
       badgeText = 'UNLOGGED';
       helperText =
           'No meals logged yet for this day. Log food to track your net energy balance.';
     } else if (isBalanced) {
-      badgeColor = AppTheme.textSecondary;
+      badgeColor = sc.textSecondary;
       badgeText = 'BALANCED';
       helperText = 'Daily intake matches your estimated daily expenditure.';
     } else if (isDeficit) {
-      badgeColor = AppTheme.activeBlueText;
+      badgeColor = sc.activeBlueText;
       badgeText = 'DEFICIT';
       helperText =
           'Your daily net caloric deficit is supporting steady weight reduction.';
@@ -367,15 +374,15 @@ class DashboardScreen extends ConsumerWidget {
       badgeText = 'SURPLUS';
       switch (goalType) {
         case GoalType.fatLoss:
-          badgeColor = AppTheme.calmOverBudget;
+          badgeColor = sc.calmOverBudget;
           helperText =
               'Daily intake is above estimated expenditure today. Your weekly targets adapt automatically.';
         case GoalType.muscleGain:
-          badgeColor = AppTheme.expenditure;
+          badgeColor = sc.expenditure;
           helperText =
               'Your daily intake exceeds expenditure to support lean tissue accrual.';
         case GoalType.maintenance:
-          badgeColor = AppTheme.calmOverBudget;
+          badgeColor = sc.calmOverBudget;
           helperText =
               'Daily intake is slightly above estimated expenditure today.';
       }
@@ -384,19 +391,19 @@ class DashboardScreen extends ConsumerWidget {
     return SiqueTonalCard(
       padding: const EdgeInsets.all(18),
       borderRadius: BorderRadius.circular(18),
-      backgroundColor: AppColors.cardSurface,
+      backgroundColor: sc.cardSurface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'ENERGY BALANCE',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textMuted,
+                  color: sc.textMuted,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -440,12 +447,12 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              const Text(
+              Text(
                 'kcal / day',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: AppTheme.textSecondary,
+                  color: sc.textSecondary,
                 ),
               ),
             ],
@@ -453,9 +460,9 @@ class DashboardScreen extends ConsumerWidget {
           const SizedBox(height: 5),
           Text(
             helperText,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textMuted,
+              color: sc.textMuted,
             ),
           ),
         ],

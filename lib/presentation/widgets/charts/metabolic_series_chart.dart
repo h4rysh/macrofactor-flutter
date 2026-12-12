@@ -102,6 +102,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final pts = _visiblePoints;
     if (pts.length < 2) {
       return const SizedBox.shrink();
@@ -173,10 +174,10 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                       '${pts.first.dateLabel} — ${pts.last.dateLabel}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppTheme.textMuted,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        color: sc.textMuted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
             ),
@@ -212,12 +213,12 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                             decoration: BoxDecoration(
                               color: _windowDays == w.$1
                                   ? widget.accentColor.withValues(alpha: 0.2)
-                                  : AppTheme.surface,
+                                  : sc.surface,
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
                                 color: _windowDays == w.$1
                                     ? widget.accentColor.withValues(alpha: 0.5)
-                                    : AppTheme.cardBorder,
+                                    : sc.cardBorder,
                                 width: 0.8,
                               ),
                             ),
@@ -228,7 +229,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                                 fontWeight: FontWeight.w700,
                                 color: _windowDays == w.$1
                                     ? widget.accentColor
-                                    : AppTheme.textMuted,
+                                    : sc.textMuted,
                               ),
                             ),
                           ),
@@ -259,6 +260,8 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                       accentColor: widget.accentColor,
                       minV: minV,
                       maxV: maxV,
+                      mutedColor: sc.textMuted,
+                      secondaryColor: sc.textSecondary,
                       scrubIndex: activeIdx,
                       targetLineValue: widget.targetLineValue,
                     ),
@@ -276,20 +279,20 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
           children: [
             Text(
               'Range: ${minV.toStringAsFixed(widget.decimals)}–${maxV.toStringAsFixed(widget.decimals)} ${widget.unitLabel}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: AppTheme.textMuted,
-                fontFeatures: [FontFeature.tabularFigures()],
+                color: sc.textMuted,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             if (widget.targetLineLabel != null)
               Text(
                 widget.targetLineLabel!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppTheme.textSecondary,
+                  color: sc.textSecondary,
                   fontWeight: FontWeight.w600,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
           ],
@@ -305,6 +308,8 @@ class _SeriesPainter extends CustomPainter {
     required this.accentColor,
     required this.minV,
     required this.maxV,
+    required this.mutedColor,
+    required this.secondaryColor,
     this.scrubIndex,
     this.targetLineValue,
   });
@@ -313,6 +318,8 @@ class _SeriesPainter extends CustomPainter {
   final Color accentColor;
   final double minV;
   final double maxV;
+  final Color mutedColor;
+  final Color secondaryColor;
   final int? scrubIndex;
   final double? targetLineValue;
 
@@ -332,7 +339,7 @@ class _SeriesPainter extends CustomPainter {
     if (targetLineValue != null) {
       final ty = yAt(targetLineValue!);
       final dashPaint = Paint()
-        ..color = AppTheme.textMuted.withValues(alpha: 0.45)
+        ..color = mutedColor.withValues(alpha: 0.45)
         ..strokeWidth = 1.0
         ..style = PaintingStyle.stroke;
       const dashW = 5.0;
@@ -411,7 +418,7 @@ class _SeriesPainter extends CustomPainter {
 
     // 4. Draw raw scale scatter dots
     final dotPaint = Paint()
-      ..color = AppTheme.textSecondary.withValues(alpha: 0.55)
+      ..color = secondaryColor.withValues(alpha: 0.55)
       ..style = PaintingStyle.fill;
     for (int i = 0; i < points.length; i++) {
       final s = points[i].scatterValue;
@@ -453,6 +460,8 @@ class _SeriesPainter extends CustomPainter {
       old.accentColor != accentColor ||
       old.minV != minV ||
       old.maxV != maxV ||
+      old.mutedColor != mutedColor ||
+      old.secondaryColor != secondaryColor ||
       old.scrubIndex != scrubIndex ||
       old.targetLineValue != targetLineValue;
 }

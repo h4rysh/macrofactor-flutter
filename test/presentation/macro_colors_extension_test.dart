@@ -33,7 +33,7 @@ void main() {
       const light = MacroColorsExtension.light;
       expect(light.calories, const Color(0xFFC2410C));
       expect(light.protein, const Color(0xFFE11D48));
-      expect(light.carbs, const Color(0xFF0284C7));
+      expect(light.carbs, const Color(0xFF0369A1));
       expect(light.fat, const Color(0xFF7C3AED));
       expect(light.fats, light.fat);
     });

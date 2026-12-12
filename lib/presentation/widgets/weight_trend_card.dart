@@ -50,6 +50,7 @@ class WeightTrendCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final unit = UnitFormatter.weightUnit(useLbs: useLbs);
     final goalEtaText = _computeGoalEtaText();
     final semanticsLabel = latestTrendPoint != null
@@ -62,8 +63,8 @@ class WeightTrendCard extends StatelessWidget {
       child: SiqueTonalCard(
         padding: const EdgeInsets.all(20.0),
         borderRadius: BorderRadius.circular(18),
-        backgroundColor: AppColors.cardSurface,
-        borderColor: AppTheme.trendWeight.withValues(alpha: 0.18),
+        backgroundColor: sc.cardSurface,
+        borderColor: sc.trendWeight.withValues(alpha: 0.18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -77,13 +78,13 @@ class WeightTrendCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: AppTheme.trendWeight.withValues(alpha: 0.15),
+                          color: sc.trendWeight.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.show_chart,
                           size: 16,
-                          color: AppTheme.trendWeight,
+                          color: sc.trendWeight,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -94,7 +95,7 @@ class WeightTrendCard extends StatelessWidget {
                           style: AppTypography.labelSmall.copyWith(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.trendWeight,
+                            color: sc.trendWeight,
                             letterSpacing: 0.8,
                           ),
                         ),
@@ -108,8 +109,8 @@ class WeightTrendCard extends StatelessWidget {
                   icon: const Icon(Icons.add, size: 14),
                   label: const Text('Log Scale'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.calories,
-                    side: const BorderSide(color: AppTheme.calories, width: 1),
+                    foregroundColor: sc.calories,
+                    side: BorderSide(color: sc.calories, width: 1),
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     shape: RoundedRectangleBorder(
@@ -129,7 +130,7 @@ class WeightTrendCard extends StatelessWidget {
                 style: AppTypography.headlineSmall.copyWith(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
+                  color: sc.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -137,7 +138,7 @@ class WeightTrendCard extends StatelessWidget {
                 'Log your morning weight to activate zero-phase trend smoothing.',
                 style: AppTypography.bodySmall.copyWith(
                   fontSize: 12,
-                  color: AppTheme.textSecondary,
+                  color: sc.textSecondary,
                 ),
               ),
             ] else ...[
@@ -159,17 +160,17 @@ class WeightTrendCard extends StatelessWidget {
                             style: AppTypography.numericLarge.copyWith(
                               fontSize: 32,
                               fontWeight: FontWeight.w900,
-                              color: AppTheme.textPrimary,
+                              color: sc.textPrimary,
                               letterSpacing: -0.5,
                             ),
                           ),
                           const SizedBox(width: 6),
                           Text(
                             '$unit trend',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
-                              color: AppTheme.textSecondary,
+                              color: sc.textSecondary,
                             ),
                           ),
                         ],
@@ -183,17 +184,16 @@ class WeightTrendCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppTheme.surface,
+                        color: sc.surface,
                         borderRadius: BorderRadius.circular(8),
-                        border:
-                            Border.all(color: AppTheme.cardBorder, width: 1),
+                        border: Border.all(color: sc.cardBorder, width: 1),
                       ),
                       child: Text(
                         'Scale: ${_toDisplay(latestTrendPoint!.scaleWeightKg).toStringAsFixed(1)} $unit',
                         style: AppTypography.numericCaption.copyWith(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: AppTheme.textSecondary,
+                          color: sc.textSecondary,
                         ),
                       ),
                     ),
@@ -212,7 +212,7 @@ class WeightTrendCard extends StatelessWidget {
                             scatterValue: _toDisplay(p.scaleWeightKg),
                           ))
                       .toList(),
-                  accentColor: AppTheme.trendWeight,
+                  accentColor: sc.trendWeight,
                   unitLabel: unit,
                   decimals: 1,
                   targetLineValue: targetWeightKg != null
@@ -226,10 +226,10 @@ class WeightTrendCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.water_drop_outlined,
                     size: 14,
-                    color: AppTheme.neutralInfo,
+                    color: sc.neutralInfo,
                   ),
                   const SizedBox(width: 4),
                   Expanded(
@@ -239,7 +239,7 @@ class WeightTrendCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.numericCaption.copyWith(
                         fontSize: 11,
-                        color: AppTheme.textMuted,
+                        color: sc.textMuted,
                       ),
                     ),
                   ),
@@ -248,10 +248,10 @@ class WeightTrendCard extends StatelessWidget {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.auto_graph_rounded,
                     size: 14,
-                    color: AppTheme.textSecondary,
+                    color: sc.textSecondary,
                   ),
                   const SizedBox(width: 4),
                   Expanded(
@@ -262,7 +262,7 @@ class WeightTrendCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.numericCaption.copyWith(
                         fontSize: 11,
-                        color: AppTheme.textSecondary,
+                        color: sc.textSecondary,
                       ),
                     ),
                   ),

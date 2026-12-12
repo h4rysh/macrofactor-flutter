@@ -34,7 +34,7 @@ class MacroColorsExtension extends ThemeExtension<MacroColorsExtension> {
   static const light = MacroColorsExtension(
     calories: Color(0xFFC2410C),
     protein: Color(0xFFE11D48),
-    carbs: Color(0xFF0284C7),
+    carbs: Color(0xFF0369A1),
     fat: Color(0xFF7C3AED),
   );
 

@@ -13,6 +13,7 @@ class RecentWorkoutsFeed extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     final workouts = ref.watch(recentWorkoutsProvider);
 
     return Column(
@@ -21,19 +22,19 @@ class RecentWorkoutsFeed extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Recent Workouts',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
+                color: sc.textPrimary,
               ),
             ),
             Text(
               '${workouts.length} total',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppTheme.textSecondary,
+                color: sc.textSecondary,
               ),
             ),
           ],
@@ -60,38 +61,39 @@ class _EmptyWorkoutsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Container(
       key: const Key('recent_workouts_empty_state'),
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(
             Icons.fitness_center_outlined,
             size: 36,
-            color: AppTheme.textMuted,
+            color: sc.textMuted,
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             'No workouts synced yet',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: sc.textPrimary,
             ),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
             'Workouts synced from Health Connect, fitness apps, or logged manually will appear here.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
             ),
           ),
         ],
@@ -108,6 +110,7 @@ class RecentWorkoutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final formattedDate =
         DateFormat('EEE, MMM d • h:mm a').format(session.startTime);
 
@@ -116,9 +119,9 @@ class RecentWorkoutCard extends StatelessWidget {
         key: Key('recent_workout_card_${session.id}'),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppTheme.cardSurface,
+          color: sc.cardSurface,
           borderRadius: AppRadii.lgBorderRadius,
-          border: Border.all(color: AppTheme.cardBorder),
+          border: Border.all(color: sc.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,40 +132,42 @@ class RecentWorkoutCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     session.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: sc.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: 8),
-                _buildSourceBadge(),
+                _buildSourceBadge(sc),
               ],
             ),
             const SizedBox(height: 4),
             Text(
               formattedDate,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
-                color: AppTheme.textMuted,
+                color: sc.textMuted,
               ),
             ),
             const SizedBox(height: 10),
             Row(
               children: [
                 _buildMetricChip(
+                  sc: sc,
                   icon: Icons.timer_outlined,
                   text: session.formattedDuration,
-                  color: AppTheme.expenditure,
+                  color: sc.expenditure,
                 ),
                 const SizedBox(width: 12),
                 _buildMetricChip(
+                  sc: sc,
                   icon: Icons.local_fire_department_rounded,
                   text: '${session.caloriesBurned.round()} kcal',
-                  color: AppTheme.calories,
+                  color: sc.calories,
                 ),
               ],
             ),
@@ -172,39 +177,40 @@ class RecentWorkoutCard extends StatelessWidget {
     );
   }
 
-  Widget _buildSourceBadge() {
+  Widget _buildSourceBadge(SiqueColors sc) {
     final lower = session.source.toLowerCase();
     if (session.isHevy || lower.contains('hevy')) {
-      return const SiqueBadge(
+      return SiqueBadge(
         label: 'Hevy',
-        color: Color(0xFF8B5CF6),
+        color: sc.trendWeight,
         icon: Icons.fitness_center_rounded,
       );
     }
     if (lower.contains('strava')) {
-      return const SiqueBadge(
+      return SiqueBadge(
         label: 'Strava',
-        color: Color(0xFFFC6100),
+        color: sc.calories,
         icon: Icons.directions_run_rounded,
       );
     }
     if (session.isHealthConnect ||
         lower.contains('health_connect') ||
         lower.contains('health connect')) {
-      return const SiqueBadge(
+      return SiqueBadge(
         label: 'Health Connect',
-        color: AppTheme.carbs,
+        color: sc.carbs,
         icon: Icons.sync_rounded,
       );
     }
     final displaySource = session.source.isEmpty ? 'Workout' : session.source;
     return SiqueBadge(
       label: displaySource,
-      color: AppTheme.textSecondary,
+      color: sc.textSecondary,
     );
   }
 
   Widget _buildMetricChip({
+    required SiqueColors sc,
     required IconData icon,
     required String text,
     required Color color,
@@ -216,10 +222,10 @@ class RecentWorkoutCard extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: AppTheme.textPrimary,
+            color: sc.textPrimary,
           ),
         ),
       ],

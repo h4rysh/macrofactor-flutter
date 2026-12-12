@@ -22,6 +22,8 @@ class MacroGaugeRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
+    final mc = context.macroColors;
     final calorieRatio = targets.calories > 0
         ? (consumed.calories / targets.calories).clamp(0.0, 1.5)
         : 0.0;
@@ -46,7 +48,7 @@ class MacroGaugeRing extends StatelessWidget {
         onTap: onTap,
         padding: const EdgeInsets.all(20.0),
         borderRadius: BorderRadius.circular(22.0),
-        backgroundColor: AppColors.cardSurface,
+        backgroundColor: sc.cardSurface,
         child: Column(
           children: [
             // Circular Ring Gauge with animated sweep & count-up odometer
@@ -68,9 +70,9 @@ class MacroGaugeRing extends StatelessWidget {
                           size: const Size(184, 184),
                           painter: _AnimatedRingPainter(
                             progress: animatedRatio,
-                            trackColor:
-                                AppTheme.cardBorder.withValues(alpha: 0.7),
-                            progressColor: AppTheme.calories,
+                            trackColor: sc.cardBorder.withValues(alpha: 0.7),
+                            progressColor: mc.calories,
+                            overflowColor: sc.calmOverBudget,
                           ),
                         ),
                       );
@@ -91,7 +93,7 @@ class MacroGaugeRing extends StatelessWidget {
                               style: AppTypography.numericDisplay.copyWith(
                                 fontSize: 36,
                                 fontWeight: FontWeight.w900,
-                                color: AppTheme.textPrimary,
+                                color: sc.textPrimary,
                                 letterSpacing: -1.0,
                               ),
                             ),
@@ -100,7 +102,7 @@ class MacroGaugeRing extends StatelessWidget {
                               style: AppTypography.labelSmall.copyWith(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: AppTheme.textSecondary,
+                                color: sc.textSecondary,
                                 letterSpacing: 0.1,
                               ),
                             ),
@@ -109,20 +111,18 @@ class MacroGaugeRing extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: AppColors.surface,
+                                color: sc.surface,
                                 borderRadius: AppRadii.mdBorderRadius,
                                 border: Border.all(
                                   color: isTargetAchieved
-                                      ? AppTheme.calmOverBudget
-                                          .withValues(alpha: 0.8)
-                                      : AppTheme.cardBorder
-                                          .withValues(alpha: 0.8),
+                                      ? sc.calmOverBudget.withValues(alpha: 0.8)
+                                      : sc.cardBorder.withValues(alpha: 0.8),
                                   width: isTargetAchieved ? 1.4 : 0.8,
                                 ),
                                 boxShadow: isTargetAchieved
                                     ? [
                                         BoxShadow(
-                                          color: AppTheme.calmOverBudget
+                                          color: sc.calmOverBudget
                                               .withValues(alpha: 0.25),
                                           blurRadius: 10,
                                           spreadRadius: 1,
@@ -138,8 +138,8 @@ class MacroGaugeRing extends StatelessWidget {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: remainingCalories >= 0
-                                      ? AppTheme.caloriesSecondary
-                                      : AppTheme.calmOverBudget,
+                                      ? sc.caloriesSecondary
+                                      : sc.calmOverBudget,
                                 ),
                               ),
                             ),
@@ -160,7 +160,7 @@ class MacroGaugeRing extends StatelessWidget {
                     label: 'PROTEIN',
                     consumedGrams: consumed.protein,
                     targetGrams: targets.proteinGrams,
-                    color: AppTheme.protein,
+                    color: mc.protein,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -169,7 +169,7 @@ class MacroGaugeRing extends StatelessWidget {
                     label: 'FAT',
                     consumedGrams: consumed.fat,
                     targetGrams: targets.fatGrams,
-                    color: AppTheme.fat,
+                    color: mc.fat,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -178,7 +178,7 @@ class MacroGaugeRing extends StatelessWidget {
                     label: 'CARBS',
                     consumedGrams: consumed.carbs,
                     targetGrams: targets.carbsGrams,
-                    color: AppTheme.carbs,
+                    color: mc.carbs,
                   ),
                 ),
               ],
@@ -205,6 +205,7 @@ class _AnimatedMacroProgressItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final ratio =
         targetGrams > 0 ? (consumedGrams / targetGrams).clamp(0.0, 1.0) : 0.0;
 
@@ -237,7 +238,7 @@ class _AnimatedMacroProgressItem extends StatelessWidget {
                       style: AppTypography.numericCaption.copyWith(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.textSecondary,
+                        color: sc.textSecondary,
                       ),
                     ),
                     Text(
@@ -245,7 +246,7 @@ class _AnimatedMacroProgressItem extends StatelessWidget {
                       style: AppTypography.numericCaption.copyWith(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
-                        color: AppTheme.textMuted,
+                        color: sc.textMuted,
                       ),
                     ),
                   ],
@@ -257,6 +258,7 @@ class _AnimatedMacroProgressItem extends StatelessWidget {
           AnimatedMacroBar(
             ratio: ratio,
             color: color,
+            backgroundColor: sc.cardElevated,
             height: 6.5,
           ),
         ],
@@ -270,11 +272,13 @@ class _AnimatedRingPainter extends CustomPainter {
     required this.progress,
     required this.trackColor,
     required this.progressColor,
+    required this.overflowColor,
   });
 
   final double progress;
   final Color trackColor;
   final Color progressColor;
+  final Color overflowColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -328,7 +332,7 @@ class _AnimatedRingPainter extends CustomPainter {
     if (progress > 1.0) {
       final overflowSweep = sweepAngle * (progress - 1.0).clamp(0.0, 0.5);
       final overflowPaint = Paint()
-        ..color = AppTheme.calmOverBudget
+        ..color = overflowColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 11
         ..strokeCap = StrokeCap.round;
@@ -347,5 +351,6 @@ class _AnimatedRingPainter extends CustomPainter {
   bool shouldRepaint(_AnimatedRingPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.trackColor != trackColor ||
-      oldDelegate.progressColor != progressColor;
+      oldDelegate.progressColor != progressColor ||
+      oldDelegate.overflowColor != overflowColor;
 }
