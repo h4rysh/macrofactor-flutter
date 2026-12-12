@@ -393,7 +393,8 @@ void main() {
 
         expect(find.text('Sign Out'), findsWidgets);
         expect(
-          find.textContaining('Signing out will clear all local nutrition'),
+          find.textContaining(
+              'Signing out clears the local cache on this device'),
           findsOneWidget,
         );
 

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/models/user_profile.dart';
+import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/strategy_providers.dart';
 
@@ -54,6 +55,7 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
               applyReverseRamp: enteredReverse,
             );
       }
+      _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
     } finally {
       _isUpdatingProfile = false;
     }
@@ -99,14 +101,16 @@ final userProfileProvider =
 
 /// User unit-system preference ('imperial' -> lbs, default 'metric' -> kg).
 class UseImperialUnitsNotifier extends StateNotifier<bool> {
-  UseImperialUnitsNotifier(this._db)
+  UseImperialUnitsNotifier(this._db, [this._ref])
       : super(_db.getSetting('unit_system', 'metric') == 'imperial');
 
   final AppDatabase _db;
+  final Ref? _ref;
 
   void setImperial(bool useImperial) {
     _db.setSetting('unit_system', useImperial ? 'imperial' : 'metric');
     state = useImperial;
+    _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 }
 
@@ -114,5 +118,5 @@ final useImperialUnitsProvider =
     StateNotifierProvider<UseImperialUnitsNotifier, bool>((ref) {
   ref.watch(userDataEpochProvider);
   final db = ref.watch(databaseProvider);
-  return UseImperialUnitsNotifier(db);
+  return UseImperialUnitsNotifier(db, ref);
 });

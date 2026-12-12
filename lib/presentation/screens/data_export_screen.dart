@@ -272,6 +272,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
 
       _invalidateUserProviders();
       _loadStats();
+      ref.read(cloudSyncStateProvider.notifier).syncAll();
 
       _showSnack(
         'Backup restored: ${decoded.foodLogs.length} foods, ${decoded.weightLogs.length} weights, ${decoded.workoutSessions.length} workouts, profile updated.',

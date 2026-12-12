@@ -191,6 +191,7 @@ class _HealthSyncSettingsScreenState
               ref
                   .read(databaseProvider)
                   .setSetting('hc_trailing_days', next.toString());
+              ref.read(cloudSyncStateProvider.notifier).syncRootState();
               setState(() => _selectedDays = next);
               if (changed && st.isAvailable && st.hasPermissions) {
                 unawaited(

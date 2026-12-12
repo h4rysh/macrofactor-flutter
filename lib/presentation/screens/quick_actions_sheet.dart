@@ -391,6 +391,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
     final db = ref.read(databaseProvider);
     db.diaryToolsDao.saveDayNote(widget.date, text);
     ref.read(foodLogsRevisionProvider.notifier).state++;
+    ref.read(cloudSyncStateProvider.notifier).syncDailyBucket(widget.date);
     final messenger = ScaffoldMessenger.of(context);
 
     Navigator.pop(context);

@@ -12,6 +12,7 @@ import 'package:sique/domain/models/check_in_v2_models.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/models/weekly_challenge_model.dart';
+import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/expenditure_providers.dart';
 import 'package:sique/presentation/providers/food_log_providers.dart';
@@ -53,6 +54,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     final db = _ref.read(databaseProvider);
     db.saveCoachingProgram(newProgram);
     state = newProgram;
+    _ref.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 
   /// Immediately regenerates and persists weekly program when driving profile attributes change.
@@ -163,6 +165,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     db.insertCoachingCheckIn(checkIn);
     updateProgram(recommendation.suggestedProgram);
     _ref.invalidate(coachingCheckInHistoryProvider);
+    _ref.read(cloudSyncStateProvider.notifier).syncCheckIn(checkIn);
   }
 
   void declineCheckIn(CheckInRecommendation recommendation) {
@@ -190,6 +193,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     final updated = state.copyWith(lastCheckInDate: now);
     updateProgram(updated);
     _ref.invalidate(coachingCheckInHistoryProvider);
+    _ref.read(cloudSyncStateProvider.notifier).syncCheckIn(checkIn);
   }
 
   /// Applies an accepted V2 check-in recommendation: persists [suggestedProgram],
@@ -378,6 +382,14 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
       _refreshChallengesAfterRollover();
     }
     _ref.invalidate(coachingCheckInHistoryProvider);
+    final cloud = _ref.read(cloudSyncStateProvider.notifier);
+    cloud.syncCheckIn(checkIn);
+    cloud.syncRootState();
+    if (replaceChallenges && _ref.exists(weeklyChallengesProvider)) {
+      for (final ch in _ref.read(weeklyChallengesProvider)) {
+        cloud.syncWeeklyChallenge(ch);
+      }
+    }
   }
 
   /// Reverts the most recent check-in for the active tenant if valid rollback
@@ -463,6 +475,15 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
       suppressNextChallengeInitSync(db, uid);
     }
     _ref.invalidate(coachingCheckInHistoryProvider);
+    final cloud = _ref.read(cloudSyncStateProvider.notifier);
+    cloud.syncRootState();
+    cloud.deleteCheckIn(latest.id);
+    for (final cid in discardChallengeIds) {
+      cloud.deleteWeeklyChallenge(cid);
+    }
+    for (final ch in previousChallenges) {
+      cloud.syncWeeklyChallenge(ch);
+    }
     return true;
   }
 

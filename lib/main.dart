@@ -111,9 +111,12 @@ void main() async {
 
   try {
     await Firebase.initializeApp();
-    if (!kDebugMode && Firebase.apps.isNotEmpty) {
-      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
-      _configureGlobalErrorBoundaries(enableCrashlytics: true);
+    if (Firebase.apps.isNotEmpty) {
+      await FirebaseCrashlytics.instance
+          .setCrashlyticsCollectionEnabled(!kDebugMode);
+      if (!kDebugMode) {
+        _configureGlobalErrorBoundaries(enableCrashlytics: true);
+      }
     }
   } catch (e, st) {
     developer.log(

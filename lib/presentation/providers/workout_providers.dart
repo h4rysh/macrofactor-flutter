@@ -2,17 +2,20 @@ import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database.dart';
+import 'package:sique/data/utils/backup_codec.dart';
 import 'package:sique/domain/models/workout_session.dart';
 import 'package:sique/domain/models/workout_stats.dart';
+import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 
 /// Notifier managing synced and logged workout sessions from SQLite.
 class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
-  WorkoutSessionsNotifier(this._db) : super([]) {
+  WorkoutSessionsNotifier(this._db, [this._ref]) : super([]) {
     refresh();
   }
 
   final AppDatabase _db;
+  final Ref? _ref;
 
   /// Reloads all workout sessions chronologically from SQLite.
   void refresh() {
@@ -33,6 +36,9 @@ class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
   void addSession(WorkoutSession session) {
     _db.insertWorkoutSessions([session]);
     refresh();
+    _ref?.read(cloudSyncStateProvider.notifier).syncDailyBucket(
+          BackupCodec.formatLocalDate(session.startTime),
+        );
   }
 
   /// Inserts a batch of workout sessions and refreshes state.
@@ -40,12 +46,27 @@ class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
     if (sessions.isEmpty) return;
     _db.insertWorkoutSessions(sessions);
     refresh();
+    final cloud = _ref?.read(cloudSyncStateProvider.notifier);
+    if (cloud != null) {
+      final dates = {
+        for (final s in sessions) BackupCodec.formatLocalDate(s.startTime),
+      };
+      for (final d in dates) {
+        cloud.syncDailyBucket(d);
+      }
+    }
   }
 
   /// Deletes a workout session by its identifier and refreshes state.
   void deleteSession(dynamic id) {
+    final removed = state.where((s) => s.id == id).firstOrNull;
     _db.deleteWorkoutSession(id);
     refresh();
+    if (removed != null) {
+      _ref?.read(cloudSyncStateProvider.notifier).syncDailyBucket(
+            BackupCodec.formatLocalDate(removed.startTime),
+          );
+    }
   }
 
   /// Queries workout sessions within a specific date range.
@@ -72,7 +93,7 @@ final workoutSessionsProvider =
     StateNotifierProvider<WorkoutSessionsNotifier, List<WorkoutSession>>((ref) {
   ref.watch(userDataEpochProvider);
   final db = ref.watch(databaseProvider);
-  return WorkoutSessionsNotifier(db);
+  return WorkoutSessionsNotifier(db, ref);
 });
 
 /// Pure reactive workout stats derived automatically from workoutSessionsProvider.

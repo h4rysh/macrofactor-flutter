@@ -5,6 +5,7 @@
 library;
 
 export 'auth_providers.dart';
+export 'cloud_sync_providers.dart';
 export 'core_providers.dart';
 export 'expenditure_providers.dart';
 export 'food_log_providers.dart';

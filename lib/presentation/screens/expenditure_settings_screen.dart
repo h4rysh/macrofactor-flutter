@@ -31,6 +31,7 @@ class _ExpenditureSettingsScreenState
   void _updateSensitivity(String mode) {
     ref.read(databaseProvider).setSetting('expenditure_sensitivity', mode);
     ref.read(expenditureSettingsRevisionProvider.notifier).state++;
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
     setState(() => _sensitivityMode = mode);
   }
 
@@ -39,6 +40,7 @@ class _ExpenditureSettingsScreenState
         .read(databaseProvider)
         .setSetting('exp_step_prior_enabled', enabled ? 'true' : 'false');
     ref.read(expenditureSettingsRevisionProvider.notifier).state++;
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
     setState(() => _stepPriorEnabled = enabled);
   }
 

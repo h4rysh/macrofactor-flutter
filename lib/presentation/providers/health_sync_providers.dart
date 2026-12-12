@@ -7,10 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/services/health_connect_sync_adapter.dart';
+import 'package:sique/data/utils/backup_codec.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/workout_session.dart';
 import 'package:sique/domain/services/health_sync_adapter.dart';
 import 'package:sique/presentation/providers/auth_providers.dart';
+import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/expenditure_providers.dart';
 import 'package:sique/presentation/providers/profile_providers.dart';
@@ -407,6 +409,28 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       _db.setSetting('hc_sync_enabled', 'true');
       _ref?.read(authNotifierProvider.notifier).updateLastHealthSync(now);
 
+      final cloud = _ref?.read(cloudSyncStateProvider.notifier);
+      if (cloud != null) {
+        final affectedDates = <String>{
+          for (final w in workouts) BackupCodec.formatLocalDate(w.startTime),
+          ...stepsByDate.keys,
+        };
+        for (final dateStr in affectedDates) {
+          cloud.syncDailyBucket(dateStr);
+        }
+        final syncedWeightDates = <String>{
+          for (final w in weights)
+            BackupCodec.formatLocalDate(w.date.toLocal()),
+        };
+        for (final dateStr in syncedWeightDates) {
+          final resolved = _db.weightDao.getWeightLogForDate(dateStr);
+          if (resolved != null) {
+            cloud.syncWeightLog(resolved);
+          }
+        }
+        cloud.syncRootState();
+      }
+
       if (!mounted) return false;
       state = state.copyWith(
         status: HealthSyncStatus.success,
@@ -436,6 +460,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   void setNutritionWriteBack(bool enabled) {
     _db.setSetting('hc_write_nutrition', enabled ? 'true' : 'false');
     state = state.copyWith(writeNutritionEnabled: enabled);
+    _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 }
 

@@ -12,6 +12,7 @@ import 'package:sique/data/repositories/firebase_auth_repository.dart';
 import 'package:sique/data/services/home_widget_sync_service.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/repositories/auth_repository.dart';
+import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/food_log_providers.dart';
 import 'package:sique/presentation/providers/health_sync_providers.dart';
@@ -146,6 +147,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final currentUser = await _authRepo.getCurrentUser();
       if (currentUser != null) {
         _db.saveAccountSession(currentUser);
+        await _ref
+            ?.read(cloudSyncStateProvider.notifier)
+            .hydrateForSignIn(currentUser.id);
         state = AuthAuthenticated(currentUser);
       }
     } on PlatformException catch (e, st) {
@@ -172,6 +176,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       final user = await _authRepo.signInWithGoogle();
       _db.saveAccountSession(user);
+      await _ref
+          ?.read(cloudSyncStateProvider.notifier)
+          .hydrateForSignIn(user.id);
       state = AuthAuthenticated(user);
       return true;
     } catch (e) {
@@ -185,13 +192,33 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// Permanently deletes the active account and wipes local session data.
+  /// Permanently deletes the active account, wipes Firestore user subtree
+  /// only after Firebase re-authentication succeeds, and wipes local session data.
   Future<bool> deleteAccount() async {
     final currentUser = state.user;
     state = AuthLoading(user: currentUser);
+    _ref?.read(cloudSyncStateProvider.notifier).resetState();
     try {
-      await _authRepo.deleteAccount();
+      Future<void> wipeCloudData() async {
+        if (currentUser.isAuthenticated &&
+            currentUser.id.isNotEmpty &&
+            currentUser.id != 'guest') {
+          await _ref
+              ?.read(userCloudRepositoryProvider)
+              .deleteAllUserData(uid: currentUser.id);
+        }
+      }
+
+      final authRepo = _authRepo;
+      if (authRepo is FirebaseAuthRepository) {
+        await authRepo.deleteAccount(beforeDelete: wipeCloudData);
+      } else {
+        await authRepo.deleteAccount();
+        await wipeCloudData();
+      }
       _resetLocalUserSession();
+      await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
+      _ref?.read(cloudSyncStateProvider.notifier).resetState();
       state = AuthUnauthenticated();
       return true;
     } catch (e) {
@@ -308,11 +335,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthAuthenticated(demoUser);
   }
 
-  /// Destructive sign-out: signs out of Firebase/Google and wipes all local
-  /// user data, providers, export temp files, and home widget cache.
+  /// Non-destructive cloud sign-out: signs out of Firebase/Google and wipes
+  /// local cache, providers, export temp files, Firestore persistence cache, and
+  /// home widget cache while preserving Firestore cloud data.
   Future<void> signOut() async {
     final currentUser = state.user;
     state = AuthLoading(user: currentUser);
+    _ref?.read(cloudSyncStateProvider.notifier).resetState();
     try {
       await _authRepo.signOut();
     } on PlatformException catch (e, st) {
@@ -331,6 +360,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
     } finally {
       _resetLocalUserSession();
+      await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
+      _ref?.read(cloudSyncStateProvider.notifier).resetState();
       state = AuthUnauthenticated();
     }
   }
@@ -416,7 +447,9 @@ final authNotifierProvider =
     StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   final db = ref.watch(databaseProvider);
   final authRepo = ref.watch(authRepositoryProvider);
-  return AuthNotifier(db, authRepo, ref);
+  final notifier = AuthNotifier(db, authRepo, ref);
+  Future<void>.microtask(() => notifier.checkCurrentUser());
+  return notifier;
 });
 
 /// Convenience provider returning the active [UserAccount].

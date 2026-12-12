@@ -8,6 +8,8 @@ import 'package:sique/domain/models/lifestyle_models.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/models/weekly_challenge_model.dart';
 import 'package:sique/presentation/providers/challenge_slot_replacer.dart';
+import 'package:sique/data/utils/backup_codec.dart';
+import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/food_log_providers.dart';
 import 'package:sique/presentation/providers/profile_providers.dart';
@@ -47,6 +49,9 @@ class FastingSessionNotifier extends StateNotifier<FastingSession?> {
 
     db.fastingDao.startFast(session);
     state = session;
+    _ref
+        .read(cloudSyncStateProvider.notifier)
+        .syncDailyBucket(BackupCodec.formatLocalDate(start));
   }
 
   void endFast({bool completed = true}) {
@@ -56,6 +61,9 @@ class FastingSessionNotifier extends StateNotifier<FastingSession?> {
     final db = _ref.read(databaseProvider);
     db.fastingDao.endFast(current.id, completed: completed);
     state = null;
+    _ref
+        .read(cloudSyncStateProvider.notifier)
+        .syncDailyBucket(BackupCodec.formatLocalDate(current.startTime));
   }
 }
 
@@ -86,12 +94,14 @@ class BodyMeasurementsNotifier
     final db = _ref.read(databaseProvider);
     db.bodyMeasurementsDao.upsertMeasurement(entry);
     loadRecent();
+    _ref.read(cloudSyncStateProvider.notifier).syncBodyMeasurement(entry);
   }
 
   void deleteMeasurement(String id) {
     final db = _ref.read(databaseProvider);
     db.bodyMeasurementsDao.deleteMeasurement(id);
     loadRecent();
+    _ref.read(cloudSyncStateProvider.notifier).deleteBodyMeasurement(id);
   }
 }
 
@@ -322,11 +332,13 @@ class WeeklyChallengesNotifier
           completedAt: isFulfilled ? now : null,
         );
 
-        updatedList.add(ch.copyWith(
+        final updated = ch.copyWith(
           currentValue: newVal,
           status: newStatus,
           completedAt: isFulfilled ? now : null,
-        ));
+        );
+        updatedList.add(updated);
+        _ref.read(cloudSyncStateProvider.notifier).syncWeeklyChallenge(updated);
       } else {
         updatedList.add(ch);
       }
@@ -337,11 +349,17 @@ class WeeklyChallengesNotifier
 
   void dismissChallenge(String challengeId) {
     final db = _ref.read(databaseProvider);
+    final target = state.where((ch) => ch.id == challengeId).firstOrNull;
     db.challengesDao.updateChallengeStatus(
       challengeId,
       ChallengeStatus.dismissed,
     );
     state = state.where((ch) => ch.id != challengeId).toList();
+    if (target != null) {
+      _ref.read(cloudSyncStateProvider.notifier).syncWeeklyChallenge(
+            target.copyWith(status: ChallengeStatus.dismissed),
+          );
+    }
   }
 
   /// Permanently retires [challengeId]'s template for the active user via
@@ -376,6 +394,7 @@ class WeeklyChallengesNotifier
     }
 
     final replacementId = _replaceSlotWithFreshCandidate(db, target: target);
+    _ref.read(cloudSyncStateProvider.notifier).syncRootState();
     return (previous: target, replacementId: replacementId);
   }
 
@@ -389,6 +408,7 @@ class WeeklyChallengesNotifier
       userId: db.currentUserId,
     );
     _ref.read(challengeSettingsRevisionProvider.notifier).state++;
+    _ref.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 
   /// Swaps out a challenge while strictly preserving its slot (`gap <-> gap`,
@@ -440,10 +460,17 @@ class WeeklyChallengesNotifier
         ChallengeStatus.dismissed,
         userId: uid,
       );
+      _ref
+          .read(cloudSyncStateProvider.notifier)
+          .deleteWeeklyChallenge(replacementId);
     }
 
     final restored = previous.copyWith(status: ChallengeStatus.active);
     db.challengesDao.upsertChallenge(restored, userId: uid);
+    _ref.read(cloudSyncStateProvider.notifier).syncWeeklyChallenge(restored);
+    if (unretireTemplate) {
+      _ref.read(cloudSyncStateProvider.notifier).syncRootState();
+    }
 
     final nextList = <WeeklyChallengeModel>[];
     var inserted = false;
@@ -479,6 +506,13 @@ class WeeklyChallengesNotifier
     );
     state = nextList;
     syncFromLogs();
+    final cloud = _ref.read(cloudSyncStateProvider.notifier);
+    cloud.syncWeeklyChallenge(
+      target.copyWith(status: ChallengeStatus.dismissed),
+    );
+    for (final ch in state) {
+      cloud.syncWeeklyChallenge(ch);
+    }
     for (final c in nextList) {
       if (!beforeIds.contains(c.id)) {
         return c.id;

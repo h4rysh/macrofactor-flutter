@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/recipe_models.dart';
+import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/expenditure_providers.dart';
 import 'package:sique/presentation/providers/profile_providers.dart';
@@ -29,6 +30,7 @@ class DayCompletionsNotifier extends StateNotifier<Map<String, bool>> {
     _db.setDayComplete(date, isComplete);
     state = {...state, date: isComplete};
     _ref?.read(expenditureSyncServiceProvider).syncCurrent();
+    _ref?.read(cloudSyncStateProvider.notifier).syncDailyBucket(date);
   }
 
   /// Persists `day_completions[dateStr] = true` (1) for the active tenant,
@@ -66,6 +68,7 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
     if (_ref != null) {
       _ref.read(foodLogsRevisionProvider.notifier).state++;
       _ref.read(expenditureSyncServiceProvider).syncCurrent();
+      _ref.read(cloudSyncStateProvider.notifier).syncDailyBucket(_date);
     }
   }
 

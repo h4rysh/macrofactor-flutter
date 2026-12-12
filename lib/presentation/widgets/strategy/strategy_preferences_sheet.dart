@@ -322,6 +322,7 @@ class StrategyPreferencesSection extends ConsumerWidget {
                     userId: uid,
                   );
                   ref.read(challengeSettingsRevisionProvider.notifier).state++;
+                  ref.read(cloudSyncStateProvider.notifier).syncRootState();
                 },
               ),
             ],

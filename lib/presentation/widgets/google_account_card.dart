@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/auth_providers.dart';
+import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/screens/auth/delete_account_dialog.dart';
 import 'package:sique/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
@@ -127,6 +129,13 @@ class GoogleAccountCard extends ConsumerWidget {
             ),
           ],
           _buildAuthButton(context, ref, user, isLoading),
+          if (user.isAuthenticated) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Divider(color: AppTheme.cardBorder, height: 1),
+            ),
+            _buildCloudSyncRow(ref),
+          ],
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
             child: Divider(color: AppTheme.cardBorder, height: 1),
@@ -251,7 +260,7 @@ class GoogleAccountCard extends ConsumerWidget {
                         title: const Text('Sign Out',
                             style: TextStyle(color: AppTheme.textPrimary)),
                         content: const Text(
-                          'Signing out will clear all local nutrition, weight, workout, and profile data on this device. Export a backup first if you want to keep your history until cloud sync ships.',
+                          'Signing out clears the local cache on this device. Your Sique cloud data remains safely backed up in Firebase and will restore automatically when you sign back in.',
                           style: TextStyle(color: AppTheme.textSecondary),
                         ),
                         actions: [
@@ -448,6 +457,91 @@ class GoogleAccountCard extends ConsumerWidget {
               ],
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCloudSyncRow(WidgetRef ref) {
+    final syncState = ref.watch(cloudSyncStateProvider);
+    final isSyncing = syncState.status == CloudSyncStatus.syncing;
+    final statusLabel = switch (syncState.status) {
+      CloudSyncStatus.idle => 'Idle',
+      CloudSyncStatus.syncing => 'Syncing...',
+      CloudSyncStatus.synced => 'Synced',
+      CloudSyncStatus.offline => 'Offline',
+      CloudSyncStatus.error => 'Sync Error',
+    };
+    final statusColor = switch (syncState.status) {
+      CloudSyncStatus.idle => AppTheme.textSecondary,
+      CloudSyncStatus.syncing => AppTheme.activeBlue,
+      CloudSyncStatus.synced => AppTheme.protein,
+      CloudSyncStatus.offline => AppTheme.warning,
+      CloudSyncStatus.error => AppTheme.calories,
+    };
+    final lastSyncedText = syncState.lastSyncedAt != null
+        ? 'Last synced ${DateFormat('MMM d, h:mm a').format(syncState.lastSyncedAt!)}'
+        : 'Cloud backup active';
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text(
+                    'Cloud Sync',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    statusLabel,
+                    key: const Key('cloud_sync_status_label'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: statusColor,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                syncState.errorMessage != null &&
+                        syncState.status == CloudSyncStatus.error
+                    ? syncState.errorMessage!
+                    : lastSyncedText,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppTheme.textSecondary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        TextButton.icon(
+          key: const Key('cloud_sync_now_btn'),
+          onPressed: isSyncing
+              ? null
+              : () => ref.read(cloudSyncStateProvider.notifier).syncNow(),
+          icon: isSyncing
+              ? const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.cloud_sync_rounded, size: 16),
+          label: const Text('Sync Now'),
         ),
       ],
     );

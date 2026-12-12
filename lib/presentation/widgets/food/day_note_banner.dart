@@ -192,6 +192,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
     if (savedText != null && context.mounted) {
       ref.read(databaseProvider).diaryToolsDao.saveDayNote(dateStr, savedText);
       ref.read(foodLogsRevisionProvider.notifier).state++;
+      ref.read(cloudSyncStateProvider.notifier).syncDailyBucket(dateStr);
     }
   }
 
@@ -226,25 +227,25 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                   const Icon(Icons.repeat_rounded, color: AppTheme.activeBlue),
               onTap: () {
                 final now = DateTime.now();
-                ref.read(databaseProvider).diaryToolsDao.upsertRepeatItem(
-                      RepeatItemRecord(
-                        id: 'rep_${food.id}_${now.millisecondsSinceEpoch}',
-                        foodId: food.id,
-                        foodName: food.name,
-                        mealType: MealType.breakfast.name,
-                        hour: 8,
-                        servingQuantity: 1.0,
-                        unitName: '100g',
-                        gramWeight: 100.0,
-                        calories: food.caloriesPer100g,
-                        protein: food.proteinPer100g,
-                        carbs: food.carbsPer100g,
-                        fat: food.fatPer100g,
-                        fiber: food.fiberPer100g,
-                        createdAt: now.toIso8601String(),
-                      ),
-                    );
+                final item = RepeatItemRecord(
+                  id: 'rep_${food.id}_${now.millisecondsSinceEpoch}',
+                  foodId: food.id,
+                  foodName: food.name,
+                  mealType: MealType.breakfast.name,
+                  hour: 8,
+                  servingQuantity: 1.0,
+                  unitName: '100g',
+                  gramWeight: 100.0,
+                  calories: food.caloriesPer100g,
+                  protein: food.proteinPer100g,
+                  carbs: food.carbsPer100g,
+                  fat: food.fatPer100g,
+                  fiber: food.fiberPer100g,
+                  createdAt: now.toIso8601String(),
+                );
+                ref.read(databaseProvider).diaryToolsDao.upsertRepeatItem(item);
                 ref.read(foodLogsRevisionProvider.notifier).state++;
+                ref.read(cloudSyncStateProvider.notifier).syncRepeatItem(item);
                 Navigator.pop(ctx);
               },
             ),

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:sique/data/services/open_food_facts_service.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/recipe_models.dart';
+import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/food_log_providers.dart';
 
@@ -32,12 +33,14 @@ class CustomRecipesNotifier extends StateNotifier<List<CustomRecipe>> {
     final db = _ref.read(databaseProvider);
     db.recipesDao.upsertRecipe(recipe, userId: db.currentUserId);
     refresh();
+    _ref.read(cloudSyncStateProvider.notifier).syncCustomRecipe(recipe);
   }
 
   void deleteRecipe(String recipeId) {
     final db = _ref.read(databaseProvider);
     db.recipesDao.deleteRecipe(recipeId, userId: db.currentUserId);
     refresh();
+    _ref.read(cloudSyncStateProvider.notifier).deleteCustomRecipe(recipeId);
   }
 
   /// Logs [recipe] to `dailyFoodLogsProvider`.

@@ -684,19 +684,30 @@ class FoodDao {
     }
   }
 
-  /// Deletes food logs by [ids] atomically inside a single SQLite transaction.
-  void deleteFoodLogsBatch(List<int> ids, {String? userId}) {
+  /// Deletes food logs by [ids] atomically inside a single SQLite transaction
+  /// when [manageTransaction] is true.
+  void deleteFoodLogsBatch(
+    List<int> ids, {
+    String? userId,
+    bool manageTransaction = true,
+  }) {
     if (ids.isEmpty) return;
-    _db.execute('BEGIN TRANSACTION;');
+    if (manageTransaction) {
+      _db.execute('BEGIN TRANSACTION;');
+    }
     try {
       for (final id in ids) {
         deleteFoodLog(id, userId: userId);
       }
-      _db.execute('COMMIT;');
+      if (manageTransaction) {
+        _db.execute('COMMIT;');
+      }
     } catch (_) {
-      try {
-        _db.execute('ROLLBACK;');
-      } catch (_) {}
+      if (manageTransaction) {
+        try {
+          _db.execute('ROLLBACK;');
+        } catch (_) {}
+      }
       rethrow;
     }
   }

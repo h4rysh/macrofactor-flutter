@@ -35,6 +35,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
   void _updateSetting(String key, String value, VoidCallback onUpdate) {
     ref.read(databaseProvider).setSetting(key, value);
     ref.read(foodLogSettingsRevisionProvider.notifier).state++;
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
     setState(onUpdate);
   }
 

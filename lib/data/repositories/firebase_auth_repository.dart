@@ -195,7 +195,7 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({Future<void> Function()? beforeDelete}) async {
     final auth = _firebaseAuth;
     final fbUser = auth?.currentUser;
 
@@ -213,7 +213,12 @@ class FirebaseAuthRepository implements AuthRepository {
         idToken: googleAuth.idToken,
       );
       await fbUser.reauthenticateWithCredential(credential);
+      if (beforeDelete != null) {
+        await beforeDelete();
+      }
       await fbUser.delete();
+    } else if (beforeDelete != null) {
+      await beforeDelete();
     }
 
     if (fbUser != null ||

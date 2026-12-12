@@ -1,0 +1,479 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sique/data/local/app_database_coaching.dart';
+import 'package:sique/data/local/dao/diary_tools_dao.dart';
+import 'package:sique/data/repositories/firestore_user_repository.dart';
+import 'package:sique/data/utils/backup_codec.dart';
+import 'package:sique/domain/models/body_measurement_entry.dart';
+import 'package:sique/domain/models/food_models.dart';
+import 'package:sique/domain/models/macro_program.dart';
+import 'package:sique/domain/models/recipe_models.dart';
+import 'package:sique/domain/models/scale_weight_entry.dart';
+import 'package:sique/domain/models/weekly_challenge_model.dart';
+import 'package:sique/presentation/providers/auth_providers.dart';
+import 'package:sique/presentation/providers/core_providers.dart';
+import 'package:sique/presentation/providers/food_log_providers.dart';
+import 'package:sique/presentation/providers/health_sync_providers.dart';
+import 'package:sique/presentation/providers/plate_staging_provider.dart';
+import 'package:sique/presentation/providers/profile_providers.dart';
+import 'package:sique/presentation/providers/recipes_providers.dart';
+import 'package:sique/presentation/providers/strategy_providers.dart';
+import 'package:sique/presentation/providers/weight_providers.dart';
+import 'package:sique/presentation/providers/workout_providers.dart';
+
+/// Operational status for Cloud Firestore synchronization.
+enum CloudSyncStatus {
+  idle,
+  syncing,
+  synced,
+  offline,
+  error,
+}
+
+/// Immutable state for Cloud Firestore synchronization.
+@immutable
+class CloudSyncState {
+  const CloudSyncState({
+    this.status = CloudSyncStatus.idle,
+    this.lastSyncedAt,
+    this.errorMessage,
+  });
+
+  final CloudSyncStatus status;
+  final DateTime? lastSyncedAt;
+  final String? errorMessage;
+
+  CloudSyncState copyWith({
+    CloudSyncStatus? status,
+    DateTime? lastSyncedAt,
+    String? errorMessage,
+    bool clearError = false,
+  }) {
+    return CloudSyncState(
+      status: status ?? this.status,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CloudSyncState &&
+          runtimeType == other.runtimeType &&
+          status == other.status &&
+          lastSyncedAt == other.lastSyncedAt &&
+          errorMessage == other.errorMessage;
+
+  @override
+  int get hashCode => Object.hash(status, lastSyncedAt, errorMessage);
+}
+
+/// Provides [FirestoreUserRepository] when Firebase is initialized, or
+/// [NoopUserCloudRepository] in headless unit/widget tests.
+final userCloudRepositoryProvider = Provider<UserCloudRepository>((ref) {
+  try {
+    if (Firebase.apps.isNotEmpty) {
+      return FirestoreUserRepository();
+    }
+  } catch (_) {
+    // Fall back to no-op in headless tests without Firebase initialization.
+  }
+  return const NoopUserCloudRepository();
+});
+
+/// Controller orchestrating Cloud Firestore hydration, manual sync, and
+/// debounced write-through persistence for all user-scoped mutations.
+class CloudSyncController extends StateNotifier<CloudSyncState> {
+  CloudSyncController(this._ref, this._cloudRepo)
+      : super(const CloudSyncState());
+
+  final Ref _ref;
+  final UserCloudRepository _cloudRepo;
+
+  Timer? _rootDebounce;
+  final Map<String, Timer> _dailyDebounces = {};
+  int _sessionEpoch = 0;
+  static const Duration _debounceDelay = Duration(milliseconds: 350);
+
+  String? get _authenticatedUid {
+    final auth = _ref.read(authNotifierProvider);
+    if (!auth.isAuthenticated ||
+        auth.user.id.isEmpty ||
+        auth.user.id == 'guest') {
+      return null;
+    }
+    return auth.user.id;
+  }
+
+  @override
+  void dispose() {
+    _cancelPendingTimers();
+    super.dispose();
+  }
+
+  void _cancelPendingTimers() {
+    _rootDebounce?.cancel();
+    _rootDebounce = null;
+    for (final timer in _dailyDebounces.values) {
+      timer.cancel();
+    }
+    _dailyDebounces.clear();
+  }
+
+  /// Resets sync state and cancels pending debounced writes (e.g. on sign-out).
+  void resetState() {
+    _sessionEpoch++;
+    _cancelPendingTimers();
+    if (mounted) {
+      state = const CloudSyncState();
+    }
+  }
+
+  /// Hydrates local SQLite cache from Firestore on sign-in / session restore,
+  /// then invalidates all user-scoped providers so UI reflects cloud state.
+  Future<void> hydrateForSignIn(String uid) async {
+    if (uid.isEmpty || uid == 'guest') return;
+    final epoch = _sessionEpoch;
+    if (mounted) {
+      state = state.copyWith(status: CloudSyncStatus.syncing, clearError: true);
+    }
+    try {
+      final db = _ref.read(databaseProvider);
+      await _cloudRepo.hydrateLocalCache(uid: uid, db: db);
+      if (!mounted || epoch != _sessionEpoch) return;
+      _invalidateHydratedProviders();
+      if (mounted) {
+        state = state.copyWith(
+          status: CloudSyncStatus.synced,
+          lastSyncedAt: DateTime.now(),
+          clearError: true,
+        );
+      }
+    } catch (e, st) {
+      _handleSyncError('hydrateForSignIn', e, st);
+    }
+  }
+
+  /// Manually pushes local cache and hydrates remote changes for the active user.
+  Future<bool> syncNow() async {
+    final uid = _authenticatedUid;
+    if (uid == null) return false;
+    _cancelPendingTimers();
+    final epoch = _sessionEpoch;
+    if (mounted) {
+      state = state.copyWith(status: CloudSyncStatus.syncing, clearError: true);
+    }
+    try {
+      final db = _ref.read(databaseProvider);
+      await _cloudRepo.pushAllFromLocalCache(uid: uid, db: db);
+      if (!mounted || epoch != _sessionEpoch || _authenticatedUid != uid) {
+        return false;
+      }
+      await _cloudRepo.hydrateLocalCache(uid: uid, db: db);
+      if (!mounted || epoch != _sessionEpoch || _authenticatedUid != uid) {
+        return false;
+      }
+      _invalidateHydratedProviders();
+      if (mounted) {
+        state = state.copyWith(
+          status: CloudSyncStatus.synced,
+          lastSyncedAt: DateTime.now(),
+          clearError: true,
+        );
+      }
+      return true;
+    } catch (e, st) {
+      _handleSyncError('syncNow', e, st);
+      return false;
+    }
+  }
+
+  /// Debounced write-through for root `users/{uid}` state (profile, settings, program).
+  void syncRootState() {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    final epoch = _sessionEpoch;
+    _rootDebounce?.cancel();
+    _rootDebounce = Timer(_debounceDelay, () {
+      unawaited(_pushRootNow(uid, epoch));
+    });
+  }
+
+  Future<void> _pushRootNow(String uid, int epoch) async {
+    if (!mounted || epoch != _sessionEpoch || _authenticatedUid != uid) return;
+    try {
+      final db = _ref.read(databaseProvider);
+      final settings = db.getAllSettings();
+      await _cloudRepo.pushRootState(
+        uid: uid,
+        profile: db.getUserProfile(),
+        settings: settings,
+        activeProgram: db.getCoachingProgram(),
+        onboardingCompleted: settings['onboarding_completed'] == 'true',
+      );
+      if (mounted && epoch == _sessionEpoch) _markSynced();
+    } catch (e, st) {
+      _handleSyncError('syncRootState', e, st);
+    }
+  }
+
+  /// Debounced write-through for `users/{uid}/daily_logs/{dateStr}`.
+  void syncDailyBucket(String dateStr) {
+    final uid = _authenticatedUid;
+    if (uid == null || dateStr.isEmpty) return;
+    final epoch = _sessionEpoch;
+    _dailyDebounces[dateStr]?.cancel();
+    _dailyDebounces[dateStr] = Timer(_debounceDelay, () {
+      _dailyDebounces.remove(dateStr);
+      unawaited(_pushDailyBucketNow(uid, dateStr, epoch));
+    });
+  }
+
+  Future<void> _pushDailyBucketNow(
+      String uid, String dateStr, int epoch) async {
+    if (!mounted || epoch != _sessionEpoch || _authenticatedUid != uid) return;
+    try {
+      final db = _ref.read(databaseProvider);
+      final foodLogs = db.getFoodLogsForDate(dateStr);
+      final completions = db.expenditureDao.getDayCompletions();
+      final dayNotes = db.diaryToolsDao.getAllDayNotes();
+      final bioList = db.biometricsDao.getStepsRange(dateStr, dateStr);
+      final bio = bioList.isNotEmpty ? bioList.first : null;
+      final fasts = db.fastingDao
+          .getRecentFasts(limit: 100)
+          .where((f) => BackupCodec.formatLocalDate(f.startTime) == dateStr)
+          .toList(growable: false);
+      final workouts = db
+          .getAllWorkoutSessions()
+          .where((w) => BackupCodec.formatLocalDate(w.startTime) == dateStr)
+          .toList(growable: false);
+
+      await _cloudRepo.pushDailyBucket(
+        uid: uid,
+        dateStr: dateStr,
+        foodLogs: foodLogs,
+        dayComplete: completions[dateStr],
+        dayNote: dayNotes[dateStr],
+        steps: bio?.steps,
+        stepSource: bio?.stepSource,
+        fastingSessions: fasts,
+        workouts: workouts,
+      );
+      _markSynced();
+    } catch (e, st) {
+      _handleSyncError('syncDailyBucket($dateStr)', e, st);
+    }
+  }
+
+  void syncWeightLog(ScaleWeightEntry entry) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'syncWeightLog',
+      () => _cloudRepo.pushWeightLog(uid: uid, entry: entry),
+    ));
+  }
+
+  void deleteWeightLog(String dateStr) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'deleteWeightLog',
+      () => _cloudRepo.deleteWeightLog(uid: uid, dateStr: dateStr),
+    ));
+  }
+
+  void syncBodyMeasurement(BodyMeasurementEntry entry) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'syncBodyMeasurement',
+      () => _cloudRepo.pushBodyMeasurement(uid: uid, entry: entry),
+    ));
+  }
+
+  void deleteBodyMeasurement(String id) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'deleteBodyMeasurement',
+      () => _cloudRepo.deleteBodyMeasurement(uid: uid, id: id),
+    ));
+  }
+
+  void syncCheckIn(CoachingCheckIn checkIn) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'syncCheckIn',
+      () => _cloudRepo.pushCheckIn(uid: uid, checkIn: checkIn),
+    ));
+  }
+
+  void deleteCheckIn(String id) {
+    final uid = _authenticatedUid;
+    if (uid == null || id.isEmpty) return;
+    unawaited(_runWrite(
+      'deleteCheckIn',
+      () => _cloudRepo.deleteCheckIn(uid: uid, id: id),
+    ));
+  }
+
+  void syncWeeklyChallenge(WeeklyChallengeModel challenge) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'syncWeeklyChallenge',
+      () => _cloudRepo.pushWeeklyChallenge(uid: uid, challenge: challenge),
+    ));
+  }
+
+  void deleteWeeklyChallenge(String id) {
+    final uid = _authenticatedUid;
+    if (uid == null || id.isEmpty) return;
+    unawaited(_runWrite(
+      'deleteWeeklyChallenge',
+      () => _cloudRepo.deleteWeeklyChallenge(uid: uid, id: id),
+    ));
+  }
+
+  void syncCustomRecipe(CustomRecipe recipe) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'syncCustomRecipe',
+      () => _cloudRepo.pushCustomRecipe(uid: uid, recipe: recipe),
+    ));
+  }
+
+  void deleteCustomRecipe(String id) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'deleteCustomRecipe',
+      () => _cloudRepo.deleteCustomRecipe(uid: uid, id: id),
+    ));
+  }
+
+  void syncCustomFood(FoodItem food) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'syncCustomFood',
+      () => _cloudRepo.pushCustomFood(uid: uid, food: food),
+    ));
+  }
+
+  void syncRepeatItem(RepeatItemRecord item) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'syncRepeatItem',
+      () => _cloudRepo.pushRepeatItem(uid: uid, item: item),
+    ));
+  }
+
+  void syncMicroGoal(int nutrientId, double target) {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    unawaited(_runWrite(
+      'syncMicroGoal',
+      () => _cloudRepo.pushMicroGoal(
+          uid: uid, nutrientId: nutrientId, target: target),
+    ));
+  }
+
+  /// Pushes the entire local SQLite cache to Firestore (e.g. after backup restore).
+  void syncAll() {
+    final uid = _authenticatedUid;
+    if (uid == null) return;
+    _cancelPendingTimers();
+    unawaited(_runWrite('syncAll', () {
+      final db = _ref.read(databaseProvider);
+      return _cloudRepo.pushAllFromLocalCache(uid: uid, db: db);
+    }));
+  }
+
+  Future<void> _runWrite(String label, Future<void> Function() action) async {
+    try {
+      await action();
+      _markSynced();
+    } catch (e, st) {
+      _handleSyncError(label, e, st);
+    }
+  }
+
+  void _markSynced() {
+    if (!mounted) return;
+    state = state.copyWith(
+      status: CloudSyncStatus.synced,
+      lastSyncedAt: DateTime.now(),
+      clearError: true,
+    );
+  }
+
+  void _handleSyncError(String op, Object e, StackTrace st) {
+    developer.log(
+      'Cloud sync failed during $op',
+      name: 'CloudSyncController',
+      error: e,
+      stackTrace: st,
+    );
+    if (!mounted) return;
+    if (e is FirebaseException && e.code == 'unavailable') {
+      state = state.copyWith(
+        status: CloudSyncStatus.offline,
+        errorMessage: 'Offline — changes queued locally',
+      );
+      return;
+    }
+    state = state.copyWith(
+      status: CloudSyncStatus.error,
+      errorMessage: e.toString(),
+    );
+  }
+
+  void _invalidateHydratedProviders() {
+    try {
+      _ref.read(userDataEpochProvider.notifier).state++;
+      _ref.invalidate(userProfileProvider);
+      _ref.invalidate(dayCompletionsProvider);
+      _ref.invalidate(foodLogsRevisionProvider);
+      _ref.invalidate(foodLogSettingsRevisionProvider);
+      _ref.invalidate(expenditureSettingsRevisionProvider);
+      _ref.invalidate(biometricsRevisionProvider);
+      _ref.invalidate(challengeSettingsRevisionProvider);
+      _ref.invalidate(weightLogsProvider);
+      _ref.invalidate(workoutSessionsProvider);
+      _ref.invalidate(healthConnectSyncProvider);
+      _ref.invalidate(plateStagingProvider);
+      _ref.invalidate(fastingSessionProvider);
+      _ref.invalidate(weeklyMacroProgramProvider);
+      _ref.invalidate(weeklyChallengesProvider);
+      _ref.invalidate(bodyMeasurementsProvider);
+      _ref.invalidate(customRecipesProvider);
+      _ref.invalidate(useImperialUnitsProvider);
+      _ref.invalidate(coachingCheckInHistoryProvider);
+      _ref.invalidate(dailyMicronutrientsProvider);
+    } catch (e, st) {
+      developer.log(
+        'Provider invalidation notice after cloud hydration',
+        name: 'CloudSyncController',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+}
+
+/// Riverpod provider for Cloud Firestore synchronization state & controller.
+final cloudSyncStateProvider =
+    StateNotifierProvider<CloudSyncController, CloudSyncState>((ref) {
+  final cloudRepo = ref.watch(userCloudRepositoryProvider);
+  return CloudSyncController(ref, cloudRepo);
+});
