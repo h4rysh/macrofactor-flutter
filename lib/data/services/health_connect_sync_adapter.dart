@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -41,12 +42,27 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
     try {
       await _health.configure();
       _isConfigured = true;
-    } on MissingPluginException {
-      debugPrint('HealthConnect: MissingPluginException during configure');
-    } on PlatformException catch (e) {
-      debugPrint('HealthConnect: PlatformException during configure: $e');
-    } on Exception catch (e) {
-      debugPrint('HealthConnect: Exception during configure: $e');
+    } on MissingPluginException catch (e, st) {
+      developer.log(
+        'MissingPluginException during configure',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'PlatformException during configure',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
+    } on Exception catch (e, st) {
+      developer.log(
+        'Exception during configure',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
     }
   }
 
@@ -158,11 +174,21 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
       return workouts;
     } on MissingPluginException {
       return const [];
-    } on PlatformException catch (e) {
-      debugPrint('HealthConnect: PlatformException in fetchWorkouts: $e');
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'PlatformException in fetchWorkouts',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return const [];
-    } on Exception catch (e) {
-      debugPrint('HealthConnect: Exception in fetchWorkouts: $e');
+    } on Exception catch (e, st) {
+      developer.log(
+        'Exception in fetchWorkouts',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return const [];
     }
   }
@@ -206,11 +232,21 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
       return weights;
     } on MissingPluginException {
       return const [];
-    } on PlatformException catch (e) {
-      debugPrint('HealthConnect: PlatformException in fetchWeights: $e');
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'PlatformException in fetchWeights',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return const [];
-    } on Exception catch (e) {
-      debugPrint('HealthConnect: Exception in fetchWeights: $e');
+    } on Exception catch (e, st) {
+      developer.log(
+        'Exception in fetchWeights',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return const [];
     }
   }
@@ -357,13 +393,21 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
       return result;
     } on MissingPluginException {
       return const {};
-    } on PlatformException catch (e) {
-      debugPrint(
-        'HealthConnect: PlatformException in fetchDailyStepsRange: $e',
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'PlatformException in fetchDailyStepsRange',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
       );
       return const {};
-    } on Exception catch (e) {
-      debugPrint('HealthConnect: Exception in fetchDailyStepsRange: $e');
+    } on Exception catch (e, st) {
+      developer.log(
+        'Exception in fetchDailyStepsRange',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return const {};
     }
   }
@@ -373,6 +417,39 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
     final m = date.month.toString().padLeft(2, '0');
     final d = date.day.toString().padLeft(2, '0');
     return '$y-$m-$d';
+  }
+
+  /// Requests Android Health Connect historical data read permission
+  /// (`READ_HEALTH_DATA_HISTORY`) so trailing lookbacks beyond 30 days (e.g. 90d)
+  /// can read historical workouts, weights, and steps.
+  Future<bool> requestHistoryPermission() async {
+    if (!_isAndroid) return false;
+    try {
+      await _ensureConfigured();
+      final available = await _health.isHealthDataHistoryAvailable();
+      if (!available) return false;
+      final alreadyAuthorized = await _health.isHealthDataHistoryAuthorized();
+      if (alreadyAuthorized) return true;
+      return await _health.requestHealthDataHistoryAuthorization();
+    } on MissingPluginException {
+      return false;
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'PlatformException in requestHistoryPermission',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
+      return false;
+    } on Exception catch (e, st) {
+      developer.log(
+        'Exception in requestHistoryPermission',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
+      return false;
+    }
   }
 
   /// Two-way Health Connect write-back: writes logged meal macros to Health Connect NUTRITION.

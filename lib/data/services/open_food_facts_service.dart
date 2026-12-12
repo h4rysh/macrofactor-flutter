@@ -20,6 +20,7 @@ class OpenFoodFactsService {
 
   static const Duration _requestTimeout = Duration(seconds: 5);
   static const Duration _cacheTtl = Duration(days: 30);
+  static const int _maxResponseBytes = 512 * 1024;
 
   void close() {
     _client.close();
@@ -46,20 +47,39 @@ class OpenFoodFactsService {
         '/api/v2/product/$normalized.json',
         {'fields': 'product_name,brands,serving_quantity,nutriments'},
       );
-      final response = await _client.get(
-        uri,
-        headers: const {
-          'User-Agent': 'SiqueNutrition/3.1 (https://sique.app)',
-          'Accept': 'application/json',
-        },
-      ).timeout(_requestTimeout);
+      final request = http.Request('GET', uri)
+        ..followRedirects = false
+        ..headers['User-Agent'] = 'SiqueNutrition/4.3 (https://sique.app)'
+        ..headers['Accept'] = 'application/json';
+      final streamed = await _client.send(request).timeout(_requestTimeout);
 
-      if (response.statusCode != 200 ||
-          response.bodyBytes.length > 512 * 1024) {
+      if (streamed.statusCode != 200) {
+        await streamed.stream
+            .listen((_) {})
+            .cancel()
+            .timeout(const Duration(seconds: 2), onTimeout: () {});
+        return null;
+      }
+      final contentLength = streamed.contentLength;
+      if (contentLength != null && contentLength > _maxResponseBytes) {
+        await streamed.stream
+            .listen((_) {})
+            .cancel()
+            .timeout(const Duration(seconds: 2), onTimeout: () {});
         return null;
       }
 
-      final decoded = jsonDecode(response.body);
+      final bytes = <int>[];
+      final deadline = Stopwatch()..start();
+      await for (final chunk in streamed.stream.timeout(_requestTimeout)) {
+        if (deadline.elapsed > _requestTimeout ||
+            bytes.length + chunk.length > _maxResponseBytes) {
+          return null;
+        }
+        bytes.addAll(chunk);
+      }
+
+      final decoded = jsonDecode(utf8.decode(bytes));
       if (decoded is! Map<String, dynamic>) return null;
       if (decoded['status'] != 1) return null;
 

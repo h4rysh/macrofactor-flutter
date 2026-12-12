@@ -8,11 +8,25 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-// Automatically populate google-services.json from template for CI or fresh checkouts
+// Populate google-services.json from template ONLY for non-release builds
+// unless -PallowDummyReleaseConfig=true is explicitly passed for local smoke checks.
 val googleServicesFile = file("google-services.json")
 val googleServicesTemplate = file("google-services.json.example")
-if (!googleServicesFile.exists() && googleServicesTemplate.exists()) {
-    googleServicesTemplate.copyTo(googleServicesFile)
+val isReleaseTaskRequested = gradle.startParameter.taskNames.any {
+    it.contains("Release", ignoreCase = true)
+}
+val allowDummyReleaseConfig =
+    (project.findProperty("allowDummyReleaseConfig") as? String)?.toBoolean() == true
+
+if (!googleServicesFile.exists()) {
+    if ((!isReleaseTaskRequested || allowDummyReleaseConfig) && googleServicesTemplate.exists()) {
+        googleServicesTemplate.copyTo(googleServicesFile)
+    } else if (isReleaseTaskRequested) {
+        throw GradleException(
+            "Release build aborted: android/app/google-services.json is missing. " +
+                "Provide a real Firebase configuration or pass -PallowDummyReleaseConfig=true for local smoke verification."
+        )
+    }
 }
 
 // Release keystore resolution from key.properties or environment variables
@@ -82,6 +96,12 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             if (!hasReleaseSigning) {
                 // Do NOT fall back to debug signing.
                 // Leave release signing unconfigured so attempting to build release without keys fails clearly.

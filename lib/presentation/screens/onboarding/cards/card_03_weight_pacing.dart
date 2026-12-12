@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -143,7 +144,9 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
     final weeklyChangeKg = widget.currentWeightKg * (_ratePct.abs() / 100.0);
     if (weeklyChangeKg <= 0.01) return 'Ongoing pace';
     final weeks = (deltaKg / weeklyChangeKg).clamp(0.0, 520.0);
-    final finishDate = DateTime.now().add(Duration(days: (weeks * 7).round()));
+    final now = clock.now();
+    final finishDate =
+        DateTime(now.year, now.month, now.day + (weeks * 7).round());
     return 'Est. finish: ${DateFormat('MMM yyyy').format(finishDate)} (~${weeks.round()} wks)';
   }
 

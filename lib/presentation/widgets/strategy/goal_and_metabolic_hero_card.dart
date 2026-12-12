@@ -58,8 +58,8 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
         ? (eta.atGoal ? 1.0 : 0.0)
         : ((trendKg - startKg) / deltaToTarget).clamp(0.0, 1.0);
 
-    final start7Str =
-        DateFormat('yyyy-MM-dd').format(now.subtract(const Duration(days: 7)));
+    final start7Str = DateFormat('yyyy-MM-dd')
+        .format(DateTime(now.year, now.month, now.day - 7));
     final endStr = DateFormat('yyyy-MM-dd').format(now);
     final recentSteps = db.biometricsDao
         .getStepsRange(start7Str, endStr)

@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -263,8 +264,13 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
 
       state = state.copyWith(hasPermissions: true);
 
-      final now = DateTime.now();
-      final startTime = now.subtract(Duration(days: trailingDays));
+      if (trailingDays > 30 && _adapter is HealthConnectSyncAdapter) {
+        await _adapter.requestHistoryPermission();
+        if (!mounted) return false;
+      }
+
+      final now = _ref != null ? _ref.read(clockProvider)() : clock.now();
+      final startTime = DateTime(now.year, now.month, now.day - trailingDays);
 
       // Fetch workouts, weights & daily steps concurrently
       final workoutsFuture = _adapter.fetchWorkouts(

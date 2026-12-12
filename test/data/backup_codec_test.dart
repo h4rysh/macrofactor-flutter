@@ -357,8 +357,12 @@ void main() {
       expect(restoredChallenges.single.ruleKind, equals('habit'));
       expect(restoredChallenges.single.isWildcard, isFalse);
 
-      final foodRow =
-          db.rawDb.select('SELECT * FROM foods WHERE id = 91001;').single;
+      // Wave 1b security hardening remaps customFoods with id >= 0 to negative IDs
+      // so user backups can never overwrite bundled catalog rows (id > 0).
+      final foodRow = db.rawDb.select(
+          'SELECT * FROM foods WHERE id < 0 AND name = ?;',
+          [customFood.name]).single;
+      expect(foodRow['id'] as int, lessThan(0));
       expect(foodRow['diet_tags'], isNull);
       expect(foodRow['allergen_tags'], isNull);
       expect(foodRow['tags_verified'], equals(0));

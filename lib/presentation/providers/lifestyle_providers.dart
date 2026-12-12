@@ -68,11 +68,12 @@ class FastingSessionNotifier extends StateNotifier<FastingSession?> {
 
   void startFast(FastingProtocol protocol, {DateTime? startTime}) {
     final db = _ref.read(databaseProvider);
-    final start = startTime ?? DateTime.now();
+    final now = _ref.read(clockProvider)();
+    final start = startTime ?? now;
     final targetEnd = start.add(Duration(hours: protocol.fastHours));
 
     final session = FastingSession(
-      id: 'fast_${DateTime.now().millisecondsSinceEpoch}',
+      id: 'fast_${now.millisecondsSinceEpoch}',
       protocol: protocol,
       startTime: start,
       targetEndTime: targetEnd,

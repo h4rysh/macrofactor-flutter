@@ -209,5 +209,5 @@ class UserAccount {
 
   @override
   String toString() =>
-      'UserAccount(id: $id, name: $displayName, email: $email, googleId: $googleUserId, healthConnect: $healthConnectEnabled, authed: $isAuthenticated)';
+      'UserAccount(id: $id, provider: ${authProvider.name}, healthConnect: $healthConnectEnabled, authed: $isAuthenticated)';
 }

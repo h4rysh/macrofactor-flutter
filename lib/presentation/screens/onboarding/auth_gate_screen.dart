@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/presentation/screens/data_export_screen.dart';
@@ -60,11 +62,17 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      developer.log(
+        'Google Sign-In failed in AuthGateScreen',
+        name: 'AuthGateScreen',
+        error: e,
+        stackTrace: st,
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Sign-in error: $e'),
+        const SnackBar(
+          content: Text('Unable to complete Google Sign-In. Please try again.'),
           backgroundColor: AppTheme.calories,
         ),
       );

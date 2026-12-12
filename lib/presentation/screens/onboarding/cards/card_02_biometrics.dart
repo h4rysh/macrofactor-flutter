@@ -120,13 +120,12 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
       },
     );
 
-    if (picked != null) {
-      setState(() {
-        _dob = picked;
-        _age = _calculateAgeFromDob(picked);
-      });
-      _notifyUpdate();
-    }
+    if (picked == null || !mounted) return;
+    setState(() {
+      _dob = picked;
+      _age = _calculateAgeFromDob(picked);
+    });
+    _notifyUpdate();
   }
 
   bool get _isAdult => _age >= 18;

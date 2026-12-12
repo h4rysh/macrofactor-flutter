@@ -1,16 +1,104 @@
+import 'dart:async';
 import 'dart:developer' as developer;
+import 'dart:io';
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/onboarding_coordinator.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
+void _configureGlobalErrorBoundaries() {
+  FlutterError.onError = (FlutterErrorDetails details) {
+    developer.log(
+      'Unhandled Flutter framework error',
+      name: 'FlutterError',
+      error: details.exception,
+      stackTrace: details.stack,
+    );
+    if (kDebugMode) {
+      FlutterError.presentError(details);
+    }
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    developer.log(
+      'Unhandled platform/async error',
+      name: 'PlatformDispatcher',
+      error: error,
+      stackTrace: stack,
+    );
+    return true;
+  };
+
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    return Material(
+      color: AppTheme.background,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppTheme.cardSurface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppTheme.cardBorder),
+            ),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: AppTheme.textSecondary,
+                  size: 28,
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'Something went wrong displaying this section.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  };
+}
+
+Future<void> _sweepStaleExportTempFiles() async {
+  try {
+    final tempDir = await getTemporaryDirectory();
+    final exportDir = Directory(p.join(tempDir.path, 'sique_exports'));
+    if (await exportDir.exists()) {
+      await exportDir.delete(recursive: true);
+    }
+  } catch (e, st) {
+    developer.log(
+      'Stale export sweep skipped',
+      name: 'Startup',
+      error: e,
+      stackTrace: st,
+    );
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _configureGlobalErrorBoundaries();
+  unawaited(_sweepStaleExportTempFiles());
 
   try {
     await Firebase.initializeApp();
@@ -152,7 +240,7 @@ class _DatabaseErrorFallbackAppState extends State<DatabaseErrorFallbackApp> {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  if (widget.error != null) ...[
+                  if (widget.error != null && kDebugMode) ...[
                     const SizedBox(height: 16),
                     Container(
                       padding: const EdgeInsets.all(12),

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sique/data/services/health_connect_sync_adapter.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
@@ -188,6 +191,12 @@ class _HealthSyncSettingsScreenState
                   .read(databaseProvider)
                   .setSetting('hc_trailing_days', next.toString());
               setState(() => _selectedDays = next);
+              if (next > 30) {
+                final adapter = ref.read(healthSyncAdapterProvider);
+                if (adapter is HealthConnectSyncAdapter) {
+                  unawaited(adapter.requestHistoryPermission());
+                }
+              }
             },
             style: SegmentedButton.styleFrom(
               selectedBackgroundColor:

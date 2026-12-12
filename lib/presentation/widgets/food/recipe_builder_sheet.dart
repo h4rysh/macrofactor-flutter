@@ -498,60 +498,64 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
       text: recipe.cookedWeightG?.toStringAsFixed(0) ?? '',
     );
 
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardSurface,
-        title: const Text('Edit Recipe',
-            style: TextStyle(color: AppTheme.textPrimary)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Recipe Name'),
-              ),
-              TextField(
-                controller: servingsCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Servings'),
-              ),
-              TextField(
-                controller: cookedCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Total Cooked Weight (g, optional)',
-                  hintText: 'Overrides raw ingredient weight',
+    try {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: AppTheme.cardSurface,
+          title: const Text('Edit Recipe',
+              style: TextStyle(color: AppTheme.textPrimary)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Recipe Name'),
                 ),
-              ),
-            ],
+                TextField(
+                  controller: servingsCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Servings'),
+                ),
+                TextField(
+                  controller: cookedCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Total Cooked Weight (g, optional)',
+                    hintText: 'Overrides raw ingredient weight',
+                  ),
+                ),
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Save'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) {
-      final updated = recipe.copyWith(
-        name: nameCtrl.text.trim().isEmpty ? recipe.name : nameCtrl.text.trim(),
-        servings: int.tryParse(servingsCtrl.text) ?? recipe.servings,
-        cookedWeightG: double.tryParse(cookedCtrl.text),
-        updatedAt: DateTime.now(),
       );
-      ref.read(customRecipesProvider.notifier).saveRecipe(updated);
+      if (ok == true && mounted) {
+        final updated = recipe.copyWith(
+          name:
+              nameCtrl.text.trim().isEmpty ? recipe.name : nameCtrl.text.trim(),
+          servings: int.tryParse(servingsCtrl.text) ?? recipe.servings,
+          cookedWeightG: double.tryParse(cookedCtrl.text),
+          updatedAt: DateTime.now(),
+        );
+        ref.read(customRecipesProvider.notifier).saveRecipe(updated);
+      }
+    } finally {
+      nameCtrl.dispose();
+      servingsCtrl.dispose();
+      cookedCtrl.dispose();
     }
-    nameCtrl.dispose();
-    servingsCtrl.dispose();
-    cookedCtrl.dispose();
   }
 }

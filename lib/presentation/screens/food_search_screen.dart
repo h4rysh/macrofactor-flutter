@@ -371,7 +371,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
               RecipeBuilderSheet.show(
                 context,
                 mealType: widget.mealType,
-                loggedAt: widget.initialLoggedAt ?? DateTime.now(),
+                loggedAt: widget.initialLoggedAt ?? ref.read(clockProvider)(),
                 onLogged: (msg) {
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -397,7 +397,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
               BarcodeScannerSheet.show(
                 context,
                 mealType: widget.mealType,
-                loggedAt: widget.initialLoggedAt ?? DateTime.now(),
+                loggedAt: widget.initialLoggedAt ?? ref.read(clockProvider)(),
                 stageMode: true,
               );
             },
@@ -771,7 +771,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                 StagingPlateSheet.show(
                   context,
                   mealType: widget.mealType,
-                  loggedAt: widget.initialLoggedAt ?? DateTime.now(),
+                  loggedAt: widget.initialLoggedAt ?? ref.read(clockProvider)(),
                   onCommitted: (count) {
                     if (!mounted || count <= 0) return;
                     Navigator.of(context).pop();

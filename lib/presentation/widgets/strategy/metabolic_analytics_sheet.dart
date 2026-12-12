@@ -51,10 +51,10 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
     double toDisplayWeight(double kg) =>
         useImperial ? UnitFormatter.kgToLbs(kg) : kg;
 
-    final start7Str =
-        DateFormat('yyyy-MM-dd').format(now.subtract(const Duration(days: 7)));
-    final start21Str =
-        DateFormat('yyyy-MM-dd').format(now.subtract(const Duration(days: 21)));
+    final start7Str = DateFormat('yyyy-MM-dd')
+        .format(DateTime(now.year, now.month, now.day - 7));
+    final start21Str = DateFormat('yyyy-MM-dd')
+        .format(DateTime(now.year, now.month, now.day - 21));
     final endStr = DateFormat('yyyy-MM-dd').format(now);
     final stepEntries21 = db.biometricsDao.getStepsRange(start21Str, endStr);
     final validSteps21 =
@@ -69,7 +69,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
         : validSteps21.fold<int>(0, (s, e) => s + e.steps!) /
             validSteps21.length;
 
-    final weekAgo = now.subtract(const Duration(days: 7));
+    final weekAgo = DateTime(now.year, now.month, now.day - 7);
     final weekWorkouts =
         workouts.where((w) => !w.startTime.isBefore(weekAgo)).toList();
     final weekWorkoutKcal = weekWorkouts.fold<double>(

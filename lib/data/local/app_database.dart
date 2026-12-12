@@ -295,13 +295,14 @@ class AppDatabase {
     }
   }
 
+  /// Returns the lowercase column names for [tableName].
+  /// Exposed for testing so PRAGMA errors can be verified to propagate cleanly.
+  Set<String> getTableColumnsForTesting(String tableName) =>
+      _getTableColumns(tableName);
+
   Set<String> _getTableColumns(String tableName) {
-    try {
-      final rows = _db.select("PRAGMA table_info('$tableName');");
-      return rows.map((r) => (r['name'] as String).toLowerCase()).toSet();
-    } catch (_) {
-      return <String>{};
-    }
+    final rows = _db.select("PRAGMA table_info('$tableName');");
+    return rows.map((r) => (r['name'] as String).toLowerCase()).toSet();
   }
 
   // ==========================================

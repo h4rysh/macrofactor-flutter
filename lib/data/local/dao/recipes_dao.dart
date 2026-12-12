@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:sique/domain/models/recipe_models.dart';
 import 'package:sqlite3/common.dart';
 
@@ -164,7 +166,16 @@ class RecipesDao {
       }
     } catch (_) {
       if (manageTransaction) {
-        _db.execute('ROLLBACK;');
+        try {
+          _db.execute('ROLLBACK;');
+        } catch (rbErr, rbSt) {
+          developer.log(
+            'ROLLBACK failed during upsertRecipe',
+            name: 'RecipesDao',
+            error: rbErr,
+            stackTrace: rbSt,
+          );
+        }
       }
       rethrow;
     }
@@ -196,7 +207,14 @@ class RecipesDao {
     } catch (_) {
       try {
         _db.execute('ROLLBACK;');
-      } catch (_) {}
+      } catch (rbErr, rbSt) {
+        developer.log(
+          'ROLLBACK failed during deleteRecipe',
+          name: 'RecipesDao',
+          error: rbErr,
+          stackTrace: rbSt,
+        );
+      }
       rethrow;
     }
   }

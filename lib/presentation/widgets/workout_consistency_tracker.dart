@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sique/presentation/providers/workout_providers.dart';
+import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 
@@ -13,7 +13,8 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(workoutStatsProvider);
-    final todayWeekday = DateTime.now().weekday; // 1 = Monday, 7 = Sunday
+    final todayWeekday =
+        ref.watch(clockProvider)().weekday; // 1 = Monday, 7 = Sunday
 
     return AppleGlassCard(
       padding: const EdgeInsets.all(16),

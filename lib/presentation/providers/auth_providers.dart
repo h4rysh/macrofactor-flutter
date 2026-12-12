@@ -53,7 +53,7 @@ final class AuthUnauthenticated extends AuthState {
   int get hashCode => user.hashCode ^ 0x11;
 
   @override
-  String toString() => 'AuthUnauthenticated(user: ${user.displayName})';
+  String toString() => 'AuthUnauthenticated(id: ${user.id})';
 }
 
 /// Transient loading state during authentication operations.
@@ -68,7 +68,7 @@ final class AuthLoading extends AuthState {
   int get hashCode => user.hashCode ^ 0x22;
 
   @override
-  String toString() => 'AuthLoading(user: ${user.displayName})';
+  String toString() => 'AuthLoading(id: ${user.id})';
 }
 
 /// Successfully authenticated account state.
@@ -85,7 +85,7 @@ final class AuthAuthenticated extends AuthState {
 
   @override
   String toString() =>
-      'AuthAuthenticated(user: ${user.displayName}, email: ${user.email})';
+      'AuthAuthenticated(id: ${user.id}, provider: ${user.authProvider.name})';
 }
 
 /// Error state when authentication or session operation fails.
@@ -106,8 +106,7 @@ final class AuthError extends AuthState {
   int get hashCode => Object.hash(user, message);
 
   @override
-  String toString() =>
-      'AuthError(message: "$message", user: ${user.displayName})';
+  String toString() => 'AuthError(message: "$message", id: ${user.id})';
 }
 
 /// Notifier managing authentication lifecycle, offline session persistence, and credential providers.

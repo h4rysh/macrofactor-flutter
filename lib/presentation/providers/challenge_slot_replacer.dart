@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/local/coaching_data_aggregator.dart';
 import 'package:sique/data/local/coaching_snapshot_builders.dart';
@@ -28,7 +29,7 @@ class ChallengeSlotReplacer {
       userId: uid,
     );
     return CoachingSnapshotBuilders.buildCoachingCooldowns(
-      end: DateTime.now(),
+      end: clock.now(),
       profile: null,
       activeProgram: null,
       allCheckInsUpToEnd: const [],

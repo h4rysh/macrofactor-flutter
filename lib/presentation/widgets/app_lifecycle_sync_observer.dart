@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +53,7 @@ class _AppLifecycleSyncObserverState
   Timer? _rolloverTimer;
 
   DateTime get _currentTime =>
-      widget.clock != null ? widget.clock!() : DateTime.now();
+      widget.clock != null ? widget.clock!() : ref.read(clockProvider)();
 
   @override
   void initState() {
@@ -143,8 +144,13 @@ class _AppLifecycleSyncObserverState
       final success =
           await ref.read(healthConnectSyncProvider.notifier).syncNow();
       return success;
-    } catch (e) {
-      debugPrint('Quiet background auto-sync failed ($reason): $e');
+    } catch (e, st) {
+      developer.log(
+        'Quiet background auto-sync failed ($reason)',
+        name: 'AppLifecycleSyncObserver',
+        error: e,
+        stackTrace: st,
+      );
       return false;
     }
   }

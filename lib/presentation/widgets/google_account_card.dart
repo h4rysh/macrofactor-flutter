@@ -177,16 +177,23 @@ class GoogleAccountCard extends ConsumerWidget {
     );
   }
 
+  bool _isSafePhotoUrl(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return false;
+    final uri = Uri.tryParse(raw.trim());
+    return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
+  }
+
   Widget _buildAvatar(UserAccount user) {
+    final photoUrl = user.photoUrl?.trim();
     return Semantics(
       label: 'Profile avatar',
       child: SizedBox(
         width: 52,
         height: 52,
-        child: user.photoUrl != null && user.photoUrl!.isNotEmpty
+        child: _isSafePhotoUrl(photoUrl)
             ? ClipOval(
                 child: Image.network(
-                  user.photoUrl!,
+                  photoUrl!,
                   width: 52,
                   height: 52,
                   fit: BoxFit.cover,
@@ -260,7 +267,7 @@ class GoogleAccountCard extends ConsumerWidget {
                         ],
                       ),
                     );
-                    if (confirm == true) {
+                    if (confirm == true && context.mounted) {
                       await ref.read(authNotifierProvider.notifier).signOut();
                       if (context.mounted) {
                         Navigator.of(context, rootNavigator: true)

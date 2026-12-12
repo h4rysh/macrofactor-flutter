@@ -11,6 +11,7 @@ import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/utils/backup_codec.dart';
 import 'package:sique/data/utils/backup_crypto.dart';
 import 'package:sique/data/utils/csv_sanitizer.dart';
+import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/recipes_providers.dart';
@@ -71,6 +72,53 @@ class DataExportScreen extends ConsumerStatefulWidget {
     );
   }
 
+  /// Explicit allowlist of user preference keys permitted during backup restore.
+  /// Internal/security keys (`bundled_catalog_version`, `gemini_api_key`,
+  /// `*seed*`, `*catalog*`, etc.) are never restored from untrusted archives.
+  static const Set<String> restorableSettingKeys = {
+    'active_coaching_program',
+    'auto_expand_meals',
+    'challenges_extreme_wildcards_enabled',
+    'default_oil_modifier',
+    'default_portion_unit',
+    'dietary_preference',
+    'exp_step_prior_enabled',
+    'expenditure_sensitivity',
+    'goal_started_at',
+    'hc_sync_enabled',
+    'hc_trailing_days',
+    'hc_write_nutrition',
+    'last_diet_break_at',
+    'last_refeed_at',
+    'onboarding_completed',
+    'onboarding_step',
+    'onboarding_workout_days',
+    'retired_challenge_templates',
+    'show_empty_hours',
+    'staple_preference',
+    'strategy_program_finalized',
+    'unit_system',
+  };
+
+  /// Returns true when [key] is allowed to be written from a restored backup.
+  static bool isRestorableSettingKey(String key) {
+    final normalized = key.trim();
+    if (normalized.isEmpty) return false;
+    final lower = normalized.toLowerCase();
+    if (lower.contains('seed') ||
+        lower.contains('catalog') ||
+        lower.contains('api_key') ||
+        lower.contains('token') ||
+        lower.contains('secret')) {
+      return false;
+    }
+    if (restorableSettingKeys.contains(normalized)) return true;
+    if (normalized.startsWith('day_note:') && normalized.length <= 32) {
+      return true;
+    }
+    return false;
+  }
+
   /// Restores [decoded] backup entries into [db] atomically for [userId] (defaults to `db.currentUserId`).
   static void restoreBackupIntoDatabase(
     AppDatabase db,
@@ -84,12 +132,60 @@ class DataExportScreen extends ConsumerStatefulWidget {
         db.profileDao.saveUserProfile(decoded.profile!, userId: uid);
       }
 
+      // Enforce custom foods stay strictly in the safe negative ID namespace
+      // so user backups can NEVER overwrite bundled catalog rows (id > 0),
+      // wrap int64 bounds, or forge verified catalog/tag status.
+      const minSafeCustomId = -1000000000;
+      final existingCustom = db.foodDao.getCustomFoods();
+      var nextSafeNegativeId = existingCustom.fold<int>(
+            0,
+            (minId, f) =>
+                (f.id >= minSafeCustomId && f.id < minId) ? f.id : minId,
+          ) -
+          1;
       for (final cf in decoded.customFoods) {
-        db.foodDao.insertFood(cf);
+        if (cf.id < 0 &&
+            cf.id >= minSafeCustomId &&
+            cf.id <= nextSafeNegativeId) {
+          nextSafeNegativeId = cf.id - 1;
+        }
+      }
+      final remappedFoodIds = <int, int>{};
+      for (final cf in decoded.customFoods) {
+        final needsRemap = cf.id >= 0 || cf.id < minSafeCustomId;
+        final assignedId = needsRemap ? nextSafeNegativeId-- : cf.id;
+        if (needsRemap) {
+          remappedFoodIds[cf.id] = assignedId;
+        }
+        final safeUuid = cf.uuid.startsWith('custom_')
+            ? cf.uuid
+            : 'custom_restored_${assignedId.abs()}';
+        db.foodDao.insertFood(
+          FoodItem(
+            id: assignedId,
+            uuid: safeUuid,
+            name: cf.name,
+            category: cf.category,
+            region: cf.region,
+            caloriesPer100g: cf.caloriesPer100g,
+            proteinPer100g: cf.proteinPer100g,
+            carbsPer100g: cf.carbsPer100g,
+            fatPer100g: cf.fatPer100g,
+            fiberPer100g: cf.fiberPer100g,
+            iconSvg: cf.iconSvg,
+            source: cf.source,
+            aliases: cf.aliases,
+            isVerified: false,
+            dietTags: null,
+            allergenTags: null,
+            tagsVerified: 0,
+            isSingleIngredient: 0,
+          ),
+        );
       }
 
       for (final w in decoded.weightLogs) {
-        final dateStr = w.date.toIso8601String().split('T').first;
+        final dateStr = BackupCodec.formatLocalDate(w.date);
         db.weightDao.insertWeightLog(
           dateStr,
           w.weightKg,
@@ -100,7 +196,11 @@ class DataExportScreen extends ConsumerStatefulWidget {
       }
 
       for (final f in decoded.foodLogs) {
-        db.foodDao.restoreFoodLog(f, userId: uid);
+        final remapped = remappedFoodIds[f.foodId];
+        db.foodDao.restoreFoodLog(
+          remapped != null ? f.copyWith(foodId: remapped) : f,
+          userId: uid,
+        );
       }
 
       if (decoded.workoutSessions.isNotEmpty) {
@@ -128,7 +228,9 @@ class DataExportScreen extends ConsumerStatefulWidget {
       });
 
       decoded.appSettings.forEach((k, v) {
-        db.setSetting(k, v);
+        if (isRestorableSettingKey(k)) {
+          db.settingsDao.setSetting(k, v, userId: uid);
+        }
       });
 
       for (final bm in decoded.bodyMeasurements) {
@@ -197,7 +299,16 @@ class DataExportScreen extends ConsumerStatefulWidget {
 
       db.rawDb.execute('COMMIT;');
     } catch (_) {
-      db.rawDb.execute('ROLLBACK;');
+      try {
+        db.rawDb.execute('ROLLBACK;');
+      } catch (rbErr, rbSt) {
+        developer.log(
+          'ROLLBACK failed during restoreBackupIntoDatabase',
+          name: 'DataExportScreen',
+          error: rbErr,
+          stackTrace: rbSt,
+        );
+      }
       rethrow;
     }
   }
@@ -251,7 +362,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
     buffer.writeln('Date,Weight_kg,Notes');
     for (final entry in logs) {
       final safeDate =
-          CsvSanitizer.sanitize(entry.date.toIso8601String().split('T').first);
+          CsvSanitizer.sanitize(BackupCodec.formatLocalDate(entry.date));
       final safeWeight = entry.weightKg.toString();
       final safeNote = CsvSanitizer.sanitize(entry.note ?? '');
       buffer.writeln('$safeDate,$safeWeight,$safeNote');
@@ -313,11 +424,13 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       }
       if (mounted) {
         final xFile = XFile(file.path, mimeType: mimeType, name: filename);
+        ShareResult? shareResult;
         try {
-          // ignore: deprecated_member_use
-          await Share.shareXFiles(
-            [xFile],
-            text: 'Sique Data Export: $filename',
+          shareResult = await SharePlus.instance.share(
+            ShareParams(
+              files: [xFile],
+              text: 'Sique Data Export: $filename',
+            ),
           );
         } finally {
           try {
@@ -327,13 +440,22 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
           } catch (_) {}
         }
 
-        if (mounted) {
+        if (mounted && shareResult.status == ShareResultStatus.success) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(successMessage),
               backgroundColor: color,
               behavior: SnackBarBehavior.floating,
               duration: const Duration(seconds: 4),
+            ),
+          );
+        } else if (mounted &&
+            shareResult.status == ShareResultStatus.unavailable) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Sharing is unavailable on this device.'),
+              backgroundColor: AppTheme.calories,
+              behavior: SnackBarBehavior.floating,
             ),
           );
         }
@@ -347,8 +469,8 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to export file: $e'),
+          const SnackBar(
+            content: Text('Unable to export file right now. Please try again.'),
             backgroundColor: AppTheme.calories,
             behavior: SnackBarBehavior.floating,
           ),
@@ -464,7 +586,10 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
         );
       }
       var jsonContent = rawContent;
-      if (BackupCrypto.isEncryptedEnvelope(rawContent)) {
+      final isEncrypted =
+          await BackupCrypto.isEncryptedEnvelopeAsync(rawContent);
+      if (!mounted) return;
+      if (isEncrypted) {
         final password = await showBackupPassphraseDialog(
           context,
           title: 'Decrypt Backup (.sique.enc)',
@@ -478,7 +603,8 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
         if (!mounted) return;
       }
 
-      final decoded = BackupCodec.decodeAndValidate(jsonContent);
+      final decoded = await BackupCodec.decodeAndValidateAsync(jsonContent);
+      if (!mounted) return;
       final db = ref.read(databaseProvider);
       DataExportScreen.restoreBackupIntoDatabase(db, decoded);
 
@@ -556,6 +682,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
           );
         }
         final content = await file.readAsString();
+        if (!mounted) return;
         await _restoreFromBackupContent(content);
       }
     } catch (e, st) {

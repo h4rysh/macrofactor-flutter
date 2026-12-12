@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:sique/data/local/dao/challenge_nutrient_evaluator.dart';
 import 'package:sique/data/local/dao/challenge_rule_evaluator.dart';
 import 'package:sique/data/local/dao/deficit_mining_v2.dart';
@@ -28,6 +29,11 @@ class MinedDeficitMetrics {
 
 /// Data Access Object managing weekly behavioral habit challenges and deficit mining.
 class ChallengesDao {
+  static String _formatLocalDate(DateTime date) {
+    final local = date.isUtc ? date.toLocal() : date;
+    return DateFormat('yyyy-MM-dd').format(local);
+  }
+
   ChallengesDao(
     this._db, {
     this.userId = 'default_user',
@@ -85,8 +91,8 @@ class ChallengesDao {
         challenge.currentValue,
         challenge.unit,
         challenge.status.name,
-        challenge.weekStartDate.toIso8601String().substring(0, 10),
-        challenge.weekEndDate.toIso8601String().substring(0, 10),
+        _formatLocalDate(challenge.weekStartDate),
+        _formatLocalDate(challenge.weekEndDate),
         challenge.completedAt?.toIso8601String(),
         challenge.createdAt.toIso8601String(),
         challenge.templateId,
@@ -465,8 +471,8 @@ class ChallengesDao {
     bool manageTransaction = true,
   }) {
     final uid = userId ?? effectiveUserId;
-    final startStr = challenge.weekStartDate.toIso8601String().substring(0, 10);
-    final endStr = challenge.weekEndDate.toIso8601String().substring(0, 10);
+    final startStr = _formatLocalDate(challenge.weekStartDate);
+    final endStr = _formatLocalDate(challenge.weekEndDate);
 
     final eval = ChallengeRuleEvaluator.evaluate(
       _db,
@@ -605,9 +611,8 @@ class ChallengesDao {
   }) {
     final uid = userId ?? effectiveUserId;
     final now = referenceDate ?? DateTime.now();
-    final sevenDaysAgo = now.subtract(const Duration(days: 7));
-    final startDateStr =
-        '${sevenDaysAgo.year.toString().padLeft(4, '0')}-${sevenDaysAgo.month.toString().padLeft(2, '0')}-${sevenDaysAgo.day.toString().padLeft(2, '0')}';
+    final sevenDaysAgo = DateTime(now.year, now.month, now.day - 7);
+    final startDateStr = _formatLocalDate(sevenDaysAgo);
 
     // 1. Coalesced food log analysis
     final foodStmt = _db.prepare('''
@@ -713,8 +718,8 @@ class ChallengesDao {
       final dailyFloor =
           ((proteinTargetG ?? (challenge.targetValue / 7.0)) * 0.85)
               .clamp(40.0, 300.0);
-      final endStr = challenge.weekEndDate.toIso8601String().substring(0, 10);
-      final startStr = start.toIso8601String().substring(0, 10);
+      final endStr = _formatLocalDate(challenge.weekEndDate);
+      final startStr = _formatLocalDate(start);
       final stmt = _db.prepare('''
         SELECT date FROM food_logs
         WHERE user_id = ? AND date >= ? AND date <= ?

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,6 +47,15 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
   /// for calories and protein independently to avoid repeat firing.
   bool _calHapticFired = false;
   bool _proteinHapticFired = false;
+  Timer? _calHapticTimer;
+  Timer? _proteinHapticTimer;
+
+  @override
+  void dispose() {
+    _calHapticTimer?.cancel();
+    _proteinHapticTimer?.cancel();
+    super.dispose();
+  }
 
   DateTime get _selectedDate {
     final str = ref.read(selectedDateProvider);
@@ -182,16 +193,18 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
 
     if (calReached && !_calHapticFired) {
       _calHapticFired = true;
-      HapticFeedback.mediumImpact();
-      Future.delayed(const Duration(milliseconds: 120), () {
-        if (mounted) HapticFeedback.lightImpact();
+      AppHaptics.mediumImpact();
+      _calHapticTimer?.cancel();
+      _calHapticTimer = Timer(const Duration(milliseconds: 120), () {
+        if (mounted) AppHaptics.lightImpact();
       });
     }
     if (proteinReached && !_proteinHapticFired) {
       _proteinHapticFired = true;
-      HapticFeedback.mediumImpact();
-      Future.delayed(const Duration(milliseconds: 120), () {
-        if (mounted) HapticFeedback.lightImpact();
+      AppHaptics.mediumImpact();
+      _proteinHapticTimer?.cancel();
+      _proteinHapticTimer = Timer(const Duration(milliseconds: 120), () {
+        if (mounted) AppHaptics.lightImpact();
       });
     }
   }

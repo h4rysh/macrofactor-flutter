@@ -38,6 +38,15 @@ class BackupCrypto {
     }
   }
 
+  /// Offloads [isEncryptedEnvelope] onto a background isolate for large inputs
+  /// so JSON decoding does not block the UI thread.
+  static Future<bool> isEncryptedEnvelopeAsync(String rawContent) {
+    if (rawContent.length < 4096) {
+      return Future<bool>.value(isEncryptedEnvelope(rawContent));
+    }
+    return Isolate.run(() => isEncryptedEnvelope(rawContent));
+  }
+
   /// Encrypts [plaintextJson] using PBKDF2-HMAC-SHA256 (100,000 iterations)
   /// and authenticated AES-256-GCM, returning a portable JSON envelope.
   static Future<String> encryptBackup({

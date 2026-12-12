@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/food_models.dart';
@@ -34,7 +35,7 @@ class QuickAddMacrosSheet extends ConsumerStatefulWidget {
       builder: (_) => QuickAddMacrosSheet(
         date: date,
         mealType: mealType,
-        loggedAt: loggedAt ?? DateTime.now(),
+        loggedAt: loggedAt ?? clock.now(),
       ),
     );
   }
@@ -92,10 +93,11 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
     final label = _nameCtrl.text.trim().isEmpty
         ? 'Quick Add Macros'
         : _nameCtrl.text.trim();
-    final id = -DateTime.now().millisecondsSinceEpoch;
+    final nowMs = ref.read(clockProvider)().millisecondsSinceEpoch;
+    final id = -nowMs;
     final virtualFood = FoodItem(
       id: id,
-      uuid: 'quick_${DateTime.now().millisecondsSinceEpoch}',
+      uuid: 'quick_$nowMs',
       name: label,
       category: 'Quick Add',
       region: 'Custom',

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:sique/domain/models/workout_session.dart';
@@ -79,7 +80,7 @@ class WorkoutStats {
   }) {
     if (sessions.isEmpty) return WorkoutStats.empty;
 
-    final now = referenceDate ?? DateTime.now();
+    final now = referenceDate ?? clock.now();
 
     // Sort descending by start time for consistent calculation
     final sorted = List<WorkoutSession>.from(sessions)

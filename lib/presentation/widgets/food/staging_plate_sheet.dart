@@ -45,87 +45,91 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
     final nameController = TextEditingController();
     final servingsController = TextEditingController(text: '1');
     String? nameError;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (dialogCtx, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.cardSurface,
-          title: const Text(
-            'Save Plate as Custom Recipe',
-            style: TextStyle(color: AppTheme.textPrimary, fontSize: 17),
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  autofocus: true,
-                  style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: InputDecoration(
-                    labelText: 'Recipe Name (e.g. Post-Workout Shake)',
-                    labelStyle: const TextStyle(color: AppTheme.textSecondary),
-                    errorText: nameError,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: servingsController,
-                  keyboardType: TextInputType.number,
-                  style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
-                    labelText: 'Total Servings Yielded',
-                    labelStyle: TextStyle(color: AppTheme.textSecondary),
-                  ),
-                ),
-              ],
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (dialogCtx, setDialogState) => AlertDialog(
+            backgroundColor: AppTheme.cardSurface,
+            title: const Text(
+              'Save Plate as Custom Recipe',
+              style: TextStyle(color: AppTheme.textPrimary, fontSize: 17),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (nameController.text.trim().isEmpty) {
-                  setDialogState(() {
-                    nameError = 'Please enter a recipe name';
-                  });
-                  return;
-                }
-                Navigator.of(ctx).pop(true);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.activeBlue,
-                foregroundColor: AppTheme.buttonForeground,
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: nameController,
+                    autofocus: true,
+                    style: const TextStyle(color: AppTheme.textPrimary),
+                    decoration: InputDecoration(
+                      labelText: 'Recipe Name (e.g. Post-Workout Shake)',
+                      labelStyle:
+                          const TextStyle(color: AppTheme.textSecondary),
+                      errorText: nameError,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: servingsController,
+                    keyboardType: TextInputType.number,
+                    style: const TextStyle(color: AppTheme.textPrimary),
+                    decoration: const InputDecoration(
+                      labelText: 'Total Servings Yielded',
+                      labelStyle: TextStyle(color: AppTheme.textSecondary),
+                    ),
+                  ),
+                ],
               ),
-              child: const Text('Save Recipe'),
             ),
-          ],
-        ),
-      ),
-    );
-
-    if (confirmed == true && mounted) {
-      final servings = int.tryParse(servingsController.text.trim()) ?? 1;
-      final recipe = ref
-          .read(plateStagingProvider.notifier)
-          .saveAsCustomRecipe(name: nameController.text, servings: servings);
-      if (recipe != null && mounted) {
-        AppHaptics.successFeedback();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                'Saved recipe "${recipe.name}" (${recipe.safeServings} servings)'),
-            backgroundColor: AppTheme.cardElevated,
-            behavior: SnackBarBehavior.floating,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (nameController.text.trim().isEmpty) {
+                    setDialogState(() {
+                      nameError = 'Please enter a recipe name';
+                    });
+                    return;
+                  }
+                  Navigator.of(ctx).pop(true);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.activeBlue,
+                  foregroundColor: AppTheme.buttonForeground,
+                ),
+                child: const Text('Save Recipe'),
+              ),
+            ],
           ),
-        );
+        ),
+      );
+
+      if (confirmed == true && mounted) {
+        final servings = int.tryParse(servingsController.text.trim()) ?? 1;
+        final recipe = ref
+            .read(plateStagingProvider.notifier)
+            .saveAsCustomRecipe(name: nameController.text, servings: servings);
+        if (recipe != null && mounted) {
+          AppHaptics.successFeedback();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                  'Saved recipe "${recipe.name}" (${recipe.safeServings} servings)'),
+              backgroundColor: AppTheme.cardElevated,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
       }
+    } finally {
+      nameController.dispose();
+      servingsController.dispose();
     }
-    nameController.dispose();
-    servingsController.dispose();
   }
 
   @override

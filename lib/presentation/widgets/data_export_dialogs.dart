@@ -46,80 +46,85 @@ Future<String?> showBackupPassphraseDialog(
   final confirmCtrl = TextEditingController();
   String? errorMsg;
 
-  final result = await showDialog<String>(
-    context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setDialogState) => AlertDialog(
-        backgroundColor: AppTheme.cardSurface,
-        title: Text(title, style: const TextStyle(color: AppTheme.textPrimary)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              key: const Key('backup_passphrase_input'),
-              controller: passCtrl,
-              obscureText: true,
-              autofocus: true,
-              style: const TextStyle(color: AppTheme.textPrimary),
-              decoration: InputDecoration(
-                labelText: hint,
-                labelStyle: const TextStyle(color: AppTheme.textSecondary),
-              ),
-            ),
-            if (confirmPassword) ...[
-              const SizedBox(height: 10),
+  try {
+    return await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: AppTheme.cardSurface,
+          title:
+              Text(title, style: const TextStyle(color: AppTheme.textPrimary)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               TextField(
-                controller: confirmCtrl,
+                key: const Key('backup_passphrase_input'),
+                controller: passCtrl,
                 obscureText: true,
+                autofocus: true,
                 style: const TextStyle(color: AppTheme.textPrimary),
-                decoration: const InputDecoration(
-                  labelText: 'Confirm passphrase',
-                  labelStyle: TextStyle(color: AppTheme.textSecondary),
+                decoration: InputDecoration(
+                  labelText: hint,
+                  labelStyle: const TextStyle(color: AppTheme.textSecondary),
                 ),
               ),
+              if (confirmPassword) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  controller: confirmCtrl,
+                  obscureText: true,
+                  style: const TextStyle(color: AppTheme.textPrimary),
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm passphrase',
+                    labelStyle: TextStyle(color: AppTheme.textSecondary),
+                  ),
+                ),
+              ],
+              if (errorMsg != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  errorMsg!,
+                  style:
+                      const TextStyle(fontSize: 12, color: AppTheme.calories),
+                ),
+              ],
             ],
-            if (errorMsg != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                errorMsg!,
-                style: const TextStyle(fontSize: 12, color: AppTheme.calories),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final p = passCtrl.text;
+                if (confirmPassword && p.length < 8) {
+                  setDialogState(
+                    () =>
+                        errorMsg = 'Passphrase must be at least 8 characters.',
+                  );
+                  return;
+                }
+                if (confirmPassword && p != confirmCtrl.text) {
+                  setDialogState(() => errorMsg = 'Passphrases do not match.');
+                  return;
+                }
+                Navigator.of(ctx).pop(p);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.activeBlue,
+                foregroundColor: Colors.white,
               ),
-            ],
+              child: const Text('Continue'),
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final p = passCtrl.text;
-              if (confirmPassword && p.length < 8) {
-                setDialogState(
-                  () => errorMsg = 'Passphrase must be at least 8 characters.',
-                );
-                return;
-              }
-              if (confirmPassword && p != confirmCtrl.text) {
-                setDialogState(() => errorMsg = 'Passphrases do not match.');
-                return;
-              }
-              Navigator.of(ctx).pop(p);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.activeBlue,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Continue'),
-          ),
-        ],
       ),
-    ),
-  );
-  passCtrl.dispose();
-  confirmCtrl.dispose();
-  return result;
+    );
+  } finally {
+    passCtrl.dispose();
+    confirmCtrl.dispose();
+  }
 }
 
 /// Modal dialog allowing file picker selection or raw JSON/encrypted paste restore.

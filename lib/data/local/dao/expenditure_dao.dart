@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import 'package:clock/clock.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database_expenditure.dart'
     show ExpenditureRecord;
@@ -182,9 +183,14 @@ class ExpenditureDao {
   }
 
   /// Sets whether the day was complete for food logging scoped to user_id.
-  void setDayComplete(String date, bool isComplete, {String? userId}) {
+  void setDayComplete(
+    String date,
+    bool isComplete, {
+    String? userId,
+    DateTime? now,
+  }) {
     final uid = userId ?? effectiveUserId;
-    final nowIso = DateTime.now().toUtc().toIso8601String();
+    final nowIso = (now ?? clock.now()).toUtc().toIso8601String();
     final stmt = _db.prepare('''
       INSERT INTO day_completions (user_id, date, is_complete, updated_at)
       VALUES (?, ?, ?, ?)
@@ -201,7 +207,7 @@ class ExpenditureDao {
 
   /// Checks whether a specific day is marked complete.
   /// If not recorded: past days default to true, today defaults to false.
-  bool isDayComplete(String date, {String? userId}) {
+  bool isDayComplete(String date, {String? userId, DateTime? now}) {
     final uid = userId ?? effectiveUserId;
     final stmt = _db.prepare('''
       SELECT is_complete FROM day_completions WHERE user_id = ? AND date = ? LIMIT 1;
@@ -209,7 +215,7 @@ class ExpenditureDao {
     try {
       final result = stmt.select([uid, date]);
       if (result.isEmpty) {
-        final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
+        final todayStr = DateFormat('yyyy-MM-dd').format(now ?? clock.now());
         return date.compareTo(todayStr) < 0;
       }
       return (result.first['is_complete'] as int) == 1;

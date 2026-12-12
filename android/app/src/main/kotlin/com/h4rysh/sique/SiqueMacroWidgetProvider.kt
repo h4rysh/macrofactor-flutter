@@ -60,7 +60,7 @@ class SiqueMacroWidgetProvider : AppWidgetProvider() {
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .clear()
-                .apply()
+                .commit()
 
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(

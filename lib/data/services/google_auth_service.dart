@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -70,14 +71,21 @@ class GoogleAuthServiceImpl implements AuthService {
       final account = await _googleSignIn.signInSilently(suppressErrors: true);
       if (account == null) return null;
       return _toUserAccount(account);
-    } on PlatformException catch (e) {
-      debugPrint(
-        'GoogleAuthServiceImpl: PlatformException during signInSilently: ${e.code} - ${e.message}',
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'PlatformException during signInSilently: ${e.code}',
+        name: 'GoogleAuthServiceImpl',
+        error: e,
+        stackTrace: st,
       );
       return null;
-    } catch (e) {
-      debugPrint(
-          'GoogleAuthServiceImpl: Unexpected error during signInSilently: $e');
+    } catch (e, st) {
+      developer.log(
+        'Unexpected error during signInSilently',
+        name: 'GoogleAuthServiceImpl',
+        error: e,
+        stackTrace: st,
+      );
       return null;
     }
   }
@@ -135,12 +143,20 @@ class GoogleAuthServiceImpl implements AuthService {
 
     try {
       await _googleSignIn.signOut();
-    } on PlatformException catch (e) {
-      debugPrint(
-        'GoogleAuthServiceImpl: PlatformException during signOut: ${e.code} - ${e.message}',
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'PlatformException during signOut: ${e.code}',
+        name: 'GoogleAuthServiceImpl',
+        error: e,
+        stackTrace: st,
       );
-    } catch (e) {
-      debugPrint('GoogleAuthServiceImpl: Unexpected error during signOut: $e');
+    } catch (e, st) {
+      developer.log(
+        'Unexpected error during signOut',
+        name: 'GoogleAuthServiceImpl',
+        error: e,
+        stackTrace: st,
+      );
     }
   }
 

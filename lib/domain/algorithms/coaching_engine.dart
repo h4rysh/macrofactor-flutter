@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:clock/clock.dart';
 import 'package:meta/meta.dart';
 import 'package:sique/domain/algorithms/day_intake_classifier.dart';
 import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
@@ -557,7 +558,7 @@ class CoachingEngine {
       ));
     }
 
-    final now = DateTime.now();
+    final now = clock.now();
     return WeeklyMacroProgram(
       id: 'prog_${now.millisecondsSinceEpoch}',
       style: style,

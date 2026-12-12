@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:sqlite3/common.dart';
 
 /// Categories of dynamic behavioral challenges derived from habit deficits.
@@ -248,6 +249,11 @@ class WeeklyChallengeModel {
     );
   }
 
+  static String _formatLocalDate(DateTime date) {
+    final local = date.isUtc ? date.toLocal() : date;
+    return DateFormat('yyyy-MM-dd').format(local);
+  }
+
   Map<String, dynamic> toMap() => {
         'id': id,
         'user_id': userId,
@@ -259,8 +265,8 @@ class WeeklyChallengeModel {
         'current_value': currentValue,
         'unit': unit,
         'status': status.name,
-        'week_start_date': weekStartDate.toIso8601String().substring(0, 10),
-        'week_end_date': weekEndDate.toIso8601String().substring(0, 10),
+        'week_start_date': _formatLocalDate(weekStartDate),
+        'week_end_date': _formatLocalDate(weekEndDate),
         'completed_at': completedAt?.toIso8601String(),
         'created_at': createdAt.toIso8601String(),
         'template_id': templateId,

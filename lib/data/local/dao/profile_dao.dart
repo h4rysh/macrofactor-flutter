@@ -184,19 +184,22 @@ class ProfileDao {
       'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT(id) DO UPDATE SET google_user_id = excluded.google_user_id, display_name = excluded.display_name, email = excluded.email, photo_url = excluded.photo_url, health_connect_enabled = excluded.health_connect_enabled, last_health_sync_time = excluded.last_health_sync_time, updated_at = excluded.updated_at, auth_provider = excluded.auth_provider;',
     );
-    stmt.execute([
-      session.id,
-      session.googleUserId,
-      session.displayName,
-      session.email,
-      session.photoUrl,
-      session.healthConnectEnabled ? 1 : 0,
-      session.lastHealthSyncTime?.toIso8601String(),
-      session.createdAt.toIso8601String(),
-      session.updatedAt.toIso8601String(),
-      session.authProvider.providerId,
-    ]);
-    stmt.dispose();
+    try {
+      stmt.execute([
+        session.id,
+        session.googleUserId,
+        session.displayName,
+        session.email,
+        session.photoUrl,
+        session.healthConnectEnabled ? 1 : 0,
+        session.lastHealthSyncTime?.toIso8601String(),
+        session.createdAt.toIso8601String(),
+        session.updatedAt.toIso8601String(),
+        session.authProvider.providerId,
+      ]);
+    } finally {
+      stmt.dispose();
+    }
   }
 
   /// Retrieves the active user account session, or null if unauthenticated.
@@ -204,8 +207,12 @@ class ProfileDao {
     final stmt = _db.prepare(
       'SELECT id, google_user_id, display_name, email, photo_url, health_connect_enabled, last_health_sync_time, created_at, updated_at, auth_provider FROM user_account_session LIMIT 1;',
     );
-    final result = stmt.select();
-    stmt.dispose();
+    final ResultSet result;
+    try {
+      result = stmt.select();
+    } finally {
+      stmt.dispose();
+    }
     if (result.isEmpty) return null;
 
     final row = result.first;
@@ -363,7 +370,14 @@ class ProfileDao {
       );
       try {
         _db.execute('ROLLBACK;');
-      } catch (_) {}
+      } catch (rbErr, rbSt) {
+        developer.log(
+          'ROLLBACK failed during clearUserData',
+          name: 'ProfileDao',
+          error: rbErr,
+          stackTrace: rbSt,
+        );
+      }
       rethrow;
     }
 
@@ -402,6 +416,14 @@ class ProfileDao {
       if (hasFoods) {
         _db.execute('DELETE FROM foods WHERE id < 0;');
       }
+      final hasPortionUnits = _db
+          .select(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'portion_units' LIMIT 1;",
+          )
+          .isNotEmpty;
+      if (hasPortionUnits) {
+        _db.execute('DELETE FROM portion_units WHERE food_id < 0;');
+      }
       _db.execute('DELETE FROM barcode_cache;');
       _db.execute(
         "DELETE FROM app_settings WHERE key NOT LIKE '%seed%' AND key NOT LIKE '%catalog%';",
@@ -429,7 +451,14 @@ class ProfileDao {
       );
       try {
         _db.execute('ROLLBACK;');
-      } catch (_) {}
+      } catch (rbErr, rbSt) {
+        developer.log(
+          'ROLLBACK failed during clearAllData',
+          name: 'ProfileDao',
+          error: rbErr,
+          stackTrace: rbSt,
+        );
+      }
       rethrow;
     }
 
@@ -443,9 +472,20 @@ class ProfileDao {
       final stmt = _db.prepare(
         "UPDATE user_profile SET date_of_birth = ? WHERE id = ? AND (user_id = ? OR user_id = 'default_user');",
       );
-      stmt.execute([dateOfBirth, profileId, uid]);
-      stmt.dispose();
-    } catch (_) {}
+      try {
+        stmt.execute([dateOfBirth, profileId, uid]);
+      } finally {
+        stmt.dispose();
+      }
+    } on SqliteException catch (e, st) {
+      developer.log(
+        'Failed to save date_of_birth for profile',
+        name: 'ProfileDao',
+        error: e,
+        stackTrace: st,
+      );
+      rethrow;
+    }
   }
 
   /// Retrieves date of birth (ISO-8601 yyyy-MM-dd) for a user profile, or null.
@@ -455,12 +495,22 @@ class ProfileDao {
       final stmt = _db.prepare(
         "SELECT date_of_birth FROM user_profile WHERE id = ? AND (user_id = ? OR user_id = 'default_user') LIMIT 1;",
       );
-      final result = stmt.select([profileId, uid]);
-      stmt.dispose();
+      final ResultSet result;
+      try {
+        result = stmt.select([profileId, uid]);
+      } finally {
+        stmt.dispose();
+      }
       if (result.isEmpty) return null;
       return result.first['date_of_birth'] as String?;
-    } catch (_) {
-      return null;
+    } on SqliteException catch (e, st) {
+      developer.log(
+        'Failed to read date_of_birth for profile',
+        name: 'ProfileDao',
+        error: e,
+        stackTrace: st,
+      );
+      rethrow;
     }
   }
 }

@@ -70,10 +70,12 @@ class ProfileAvatarButton extends StatelessWidget {
   }
 
   Widget _buildAvatarContent(BuildContext context) {
-    final photoUrl = user?.photoUrl;
-    if (photoUrl != null && photoUrl.trim().isNotEmpty) {
+    final photoUrl = user?.photoUrl?.trim();
+    final uri =
+        photoUrl != null && photoUrl.isNotEmpty ? Uri.tryParse(photoUrl) : null;
+    if (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty) {
       return Image.network(
-        photoUrl,
+        photoUrl!,
         width: size,
         height: size,
         fit: BoxFit.cover,
