@@ -136,9 +136,9 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+        border: Border.all(color: context.sc.cardBorder, width: 0.8),
       ),
       child: SafeArea(
         top: false,
@@ -152,13 +152,13 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                 const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Scan Packaged Food',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.textPrimary,
+                          color: context.sc.textPrimary,
                         ),
                       ),
                     ),
@@ -168,8 +168,9 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                         _torchOn
                             ? Icons.flash_on_rounded
                             : Icons.flash_off_rounded,
-                        color:
-                            _torchOn ? AppTheme.carbs : AppTheme.textSecondary,
+                        color: _torchOn
+                            ? context.sc.carbs
+                            : context.sc.textSecondary,
                       ),
                       onPressed: () async {
                         if (!_scannerController.value.isRunning) return;
@@ -185,9 +186,9 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                     ),
                     IconButton(
                       tooltip: 'Close scanner',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
-                        color: AppTheme.textSecondary,
+                        color: context.sc.textSecondary,
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -211,15 +212,15 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                         }
                       },
                       errorBuilder: (context, error) => Container(
-                        color: AppTheme.surface,
+                        color: context.sc.surface,
                         alignment: Alignment.center,
                         padding: const EdgeInsets.all(16),
                         child: Text(
                           'Camera unavailable (${error.errorCode.name}). Enter barcode manually below.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.textSecondary,
+                            color: context.sc.textSecondary,
                           ),
                         ),
                       ),
@@ -233,26 +234,26 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                       child: TextField(
                         controller: _manualCodeCtrl,
                         keyboardType: TextInputType.number,
-                        style: const TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                        style: TextStyle(
+                          color: context.sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           hintText: 'Or type EAN / UPC (e.g. 8901262010016)',
                           hintStyle: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.textMuted,
+                            color: context.sc.textMuted,
                           ),
                           filled: true,
-                          fillColor: AppTheme.surface,
-                          contentPadding: EdgeInsets.symmetric(
+                          fillColor: context.sc.surface,
+                          contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 10,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: AppRadii.mdBorderRadius,
                             borderSide: BorderSide(
-                              color: AppTheme.cardBorder,
+                              color: context.sc.cardBorder,
                             ),
                           ),
                         ),
@@ -266,8 +267,8 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                         _handleBarcode(_manualCodeCtrl.text);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.buttonBackground,
-                        foregroundColor: AppColors.buttonText,
+                        backgroundColor: context.sc.buttonBackground,
+                        foregroundColor: context.sc.buttonText,
                       ),
                       child: const Text('Lookup'),
                     ),
@@ -281,9 +282,9 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                   const SizedBox(height: 12),
                   Text(
                     _statusMessage!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppTheme.calories,
+                      color: context.sc.calories,
                     ),
                   ),
                 ],
@@ -353,28 +354,29 @@ class _ResolvedProductCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: context.sc.surface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.activeBlue.withValues(alpha: 0.45)),
+        border:
+            Border.all(color: context.sc.activeBlue.withValues(alpha: 0.45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             product.displayTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             '1 Serving (${product.servingSizeG.toStringAsFixed(0)}g) · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}P / ${nutrition.carbs.toStringAsFixed(1)}C / ${nutrition.fat.toStringAsFixed(1)}F',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
-              fontFeatures: [FontFeature.tabularFigures()],
+              color: context.sc.textSecondary,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(height: 12),
@@ -392,8 +394,8 @@ class _ResolvedProductCard extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: onLog,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.buttonBackground,
-                      foregroundColor: AppTheme.buttonText,
+                      backgroundColor: context.sc.buttonBackground,
+                      foregroundColor: context.sc.buttonText,
                     ),
                     child: const Text('Log Now'),
                   ),

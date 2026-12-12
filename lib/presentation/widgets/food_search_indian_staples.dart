@@ -189,20 +189,20 @@ class IndianStapleChips extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.local_dining_rounded,
                 size: 14,
-                color: AppTheme.textSecondary,
+                color: context.sc.textSecondary,
               ),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Text(
                 'POPULAR INDIAN STAPLES',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -226,19 +226,19 @@ class IndianStapleChips extends StatelessWidget {
                     vertical: 11,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.cardSurface,
+                    color: context.sc.cardSurface,
                     borderRadius: AppRadii.mdBorderRadius,
                     border: Border.all(
-                      color: AppTheme.cardBorder,
+                      color: context.sc.cardBorder,
                       width: 0.8,
                     ),
                   ),
                   child: Text(
                     staple,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                 ),
@@ -265,9 +265,9 @@ class FoodSearchSkeletonList extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppTheme.cardSurface,
+            color: context.sc.cardSurface,
             borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+            border: Border.all(color: context.sc.cardBorder, width: 0.8),
           ),
           child: const Row(
             children: [
@@ -347,14 +347,14 @@ class PlateReviewBar extends StatelessWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: AppTheme.cardElevated,
+                    decoration: BoxDecoration(
+                      color: context.sc.cardElevated,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.restaurant_menu_rounded,
                       size: 18,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -365,19 +365,19 @@ class PlateReviewBar extends StatelessWidget {
                       children: [
                         Text(
                           '$itemCount ${itemCount == 1 ? 'item' : 'items'} staged · Tap to edit',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
+                            color: context.sc.textPrimary,
                           ),
                         ),
                         Text(
                           '$totalCalories kcal total',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: AppTheme.textSecondary,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            color: context.sc.textSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
@@ -393,16 +393,16 @@ class PlateReviewBar extends StatelessWidget {
                         horizontal: 20,
                         vertical: 10,
                       ),
-                      decoration: const BoxDecoration(
-                        color: AppTheme.buttonBackground,
+                      decoration: BoxDecoration(
+                        color: context.sc.buttonBackground,
                         borderRadius: AppRadii.lgBorderRadius,
                       ),
                       child: Text(
                         buttonLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.buttonText,
+                          color: context.sc.buttonText,
                         ),
                       ),
                     ),

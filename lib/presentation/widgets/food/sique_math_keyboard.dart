@@ -124,16 +124,16 @@ class SiqueMathKeyboardBar extends StatelessWidget {
               child: ActionChip(
                 label: Text(
                   op,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
-                    color: AppTheme.textPrimary,
+                    color: context.sc.textPrimary,
                   ),
                 ),
                 backgroundColor: op == '='
-                    ? AppTheme.activeBlue.withValues(alpha: 0.25)
-                    : AppTheme.cardElevated,
-                side: const BorderSide(color: AppTheme.cardBorder),
+                    ? context.sc.activeBlue.withValues(alpha: 0.25)
+                    : context.sc.cardElevated,
+                side: BorderSide(color: context.sc.cardBorder),
                 onPressed: () => op == '=' ? _solve() : _append(op),
               ),
             ),

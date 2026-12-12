@@ -76,7 +76,7 @@ class QuickActionsSheet extends StatelessWidget {
           action: count > 0
               ? SnackBarAction(
                   label: 'Undo',
-                  textColor: AppTheme.activeBlue,
+                  textColor: context.sc.activeBlue,
                   onPressed: () => logsNotifier.removeEntries(insertedIds),
                 )
               : null,
@@ -111,10 +111,10 @@ class QuickActionsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border.all(
-          color: AppColors.cardBorder,
+          color: context.sc.cardBorder,
           width: 1,
         ),
       ),
@@ -136,12 +136,12 @@ class QuickActionsSheet extends StatelessWidget {
                     child: const SiqueSheetGrabber(
                         margin: EdgeInsets.only(bottom: 8)),
                   ),
-                  const Text(
+                  Text(
                     'Quick Actions',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -156,7 +156,7 @@ class QuickActionsSheet extends StatelessWidget {
                           icon: Icons.search_rounded,
                           title: 'Search Food / Add to Plate',
                           subtitle: 'Log meals & items',
-                          color: AppTheme.calories,
+                          color: context.sc.calories,
                           onTap: () {
                             final (_, loggedAt, _) =
                                 _resolveSelectedDateAndTime(context);
@@ -178,7 +178,7 @@ class QuickActionsSheet extends StatelessWidget {
                           icon: Icons.monitor_weight_outlined,
                           title: 'Log Scale Weight',
                           subtitle: 'Daily morning weigh-in',
-                          color: AppTheme.trendWeight,
+                          color: context.sc.trendWeight,
                           onTap: () {
                             final nav = Navigator.of(context);
                             nav.pop();
@@ -198,7 +198,7 @@ class QuickActionsSheet extends StatelessWidget {
                           context: context,
                           icon: Icons.flash_on_rounded,
                           title: 'Quick Add Calories',
-                          color: AppTheme.fat,
+                          color: context.sc.fat,
                           onTap: () {
                             final (selectedDate, loggedAt, _) =
                                 _resolveSelectedDateAndTime(context);
@@ -219,7 +219,7 @@ class QuickActionsSheet extends StatelessWidget {
                           context: context,
                           icon: Icons.content_copy_rounded,
                           title: 'Copy Yesterday',
-                          color: AppTheme.carbs,
+                          color: context.sc.carbs,
                           onTap: () => _handleCopyYesterday(context),
                         ),
                       ),
@@ -229,7 +229,7 @@ class QuickActionsSheet extends StatelessWidget {
                           context: context,
                           icon: Icons.note_alt_outlined,
                           title: 'Day Note',
-                          color: AppTheme.protein,
+                          color: context.sc.protein,
                           onTap: () => _handleDayNote(context),
                         ),
                       ),
@@ -264,9 +264,9 @@ class QuickActionsSheet extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppTheme.cardElevated,
+            color: context.sc.cardElevated,
             borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+            border: Border.all(color: context.sc.cardBorder, width: 0.8),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,19 +283,19 @@ class QuickActionsSheet extends StatelessWidget {
               const SizedBox(height: 14),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                   height: 1.25,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
             ],
@@ -323,9 +323,9 @@ class QuickActionsSheet extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
           decoration: BoxDecoration(
-            color: AppTheme.cardElevated,
+            color: context.sc.cardElevated,
             borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+            border: Border.all(color: context.sc.cardBorder, width: 0.8),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -344,10 +344,10 @@ class QuickActionsSheet extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
+                    color: context.sc.textPrimary,
                   ),
                 ),
               ),
@@ -416,10 +416,10 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border.all(
-          color: AppColors.cardBorder,
+          color: context.sc.cardBorder,
           width: 1,
         ),
       ),
@@ -445,28 +445,28 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Day Note',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
-                              color: AppTheme.textPrimary,
+                              color: context.sc.textPrimary,
                               letterSpacing: -0.3,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             formattedDate,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppTheme.textSecondary,
+                              color: context.sc.textSecondary,
                             ),
                           ),
                         ],
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded,
-                            color: AppTheme.textSecondary),
+                        icon: Icon(Icons.close_rounded,
+                            color: context.sc.textSecondary),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
@@ -476,38 +476,38 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
                     controller: _controller,
                     maxLines: 4,
                     autofocus: true,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                       height: 1.4,
                     ),
                     decoration: InputDecoration(
                       hintText:
                           'How did your energy, hunger, recovery, or workouts feel today?',
                       hintStyle: TextStyle(
-                        color: AppTheme.textSecondary.withValues(alpha: 0.6),
+                        color: context.sc.textSecondary.withValues(alpha: 0.6),
                         fontSize: 13,
                       ),
                       filled: true,
-                      fillColor: AppTheme.cardElevated,
+                      fillColor: context.sc.cardElevated,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: AppTheme.cardBorder,
+                        borderSide: BorderSide(
+                          color: context.sc.cardBorder,
                           width: 0.8,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: AppTheme.cardBorder,
+                        borderSide: BorderSide(
+                          color: context.sc.cardBorder,
                           width: 0.8,
                         ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                          color: AppTheme.activeBlue,
+                        borderSide: BorderSide(
+                          color: context.sc.activeBlue,
                           width: 1.2,
                         ),
                       ),
@@ -523,20 +523,20 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             decoration: BoxDecoration(
-                              color: AppTheme.cardElevated,
+                              color: context.sc.cardElevated,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: AppTheme.cardBorder,
+                                color: context.sc.cardBorder,
                                 width: 0.8,
                               ),
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Text(
                                 'Cancel',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: AppTheme.textSecondary,
+                                  color: context.sc.textSecondary,
                                 ),
                               ),
                             ),
@@ -550,16 +550,16 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             decoration: BoxDecoration(
-                              color: AppColors.buttonBackground,
+                              color: context.sc.buttonBackground,
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Text(
                                 'Save Note',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.buttonText,
+                                  color: context.sc.buttonText,
                                 ),
                               ),
                             ),

@@ -53,9 +53,9 @@ class SearchFoodResultTile extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: AppTheme.cardSurface,
+            color: context.sc.cardSurface,
             borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+            border: Border.all(color: context.sc.cardBorder, width: 0.8),
           ),
           child: Row(
             children: [
@@ -75,12 +75,12 @@ class SearchFoodResultTile extends StatelessWidget {
                         ),
                         if (food.isVerified) ...[
                           const SizedBox(width: 6),
-                          const Tooltip(
+                          Tooltip(
                             message: 'Verified catalog entry',
                             child: Icon(
                               Icons.verified_rounded,
                               size: 14,
-                              color: AppTheme.activeBlue,
+                              color: context.sc.activeBlue,
                             ),
                           ),
                         ],
@@ -91,11 +91,11 @@ class SearchFoodResultTile extends StatelessWidget {
                       macroLine,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.textSecondary,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        color: context.sc.textSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
@@ -128,30 +128,30 @@ class SearchFoodResultTile extends StatelessWidget {
                                     const EdgeInsets.symmetric(horizontal: 6),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: AppTheme.activeBlue
+                                  color: context.sc.activeBlue
                                       .withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: AppTheme.activeBlue,
+                                    color: context.sc.activeBlue,
                                     width: 1.2,
                                   ),
                                 ),
                                 child: effectiveStagedCount > 1
                                     ? Text(
                                         '$effectiveStagedCount×',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w800,
-                                          color: AppTheme.activeBlue,
-                                          fontFeatures: [
+                                          color: context.sc.activeBlue,
+                                          fontFeatures: const [
                                             FontFeature.tabularFigures(),
                                           ],
                                         ),
                                       )
-                                    : const Icon(
+                                    : Icon(
                                         Icons.check_rounded,
                                         size: 18,
-                                        color: AppTheme.activeBlue,
+                                        color: context.sc.activeBlue,
                                       ),
                               )
                             : Container(
@@ -159,17 +159,17 @@ class SearchFoodResultTile extends StatelessWidget {
                                 width: 32,
                                 height: 32,
                                 decoration: BoxDecoration(
-                                  color: AppTheme.cardElevated,
+                                  color: context.sc.cardElevated,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: AppTheme.cardBorder,
+                                    color: context.sc.cardBorder,
                                     width: 0.8,
                                   ),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.add_rounded,
                                   size: 18,
-                                  color: AppTheme.textPrimary,
+                                  color: context.sc.textPrimary,
                                 ),
                               ),
                       ),

@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 /// Fixed floating frosted chrome container for the Sique Design System.
 ///
@@ -14,8 +15,8 @@ class SiqueFrostedChrome extends StatelessWidget {
     required this.child,
     this.sigmaX = 18.0,
     this.sigmaY = 18.0,
-    this.backgroundColor = const Color(0xCC09090B),
-    this.borderColor = const Color(0x1AFFFFFF),
+    this.backgroundColor,
+    this.borderColor,
     this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
     this.showTopBorder = true,
     this.showBottomBorder = false,
@@ -26,8 +27,8 @@ class SiqueFrostedChrome extends StatelessWidget {
   final Widget child;
   final double sigmaX;
   final double sigmaY;
-  final Color backgroundColor;
-  final Color borderColor;
+  final Color? backgroundColor;
+  final Color? borderColor;
   final EdgeInsetsGeometry padding;
   final bool showTopBorder;
   final bool showBottomBorder;
@@ -36,10 +37,13 @@ class SiqueFrostedChrome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
+    final resolvedBg = backgroundColor ?? sc.dockBackground;
+    final resolvedBorder = borderColor ?? sc.dockBorder;
     final effectiveRadius = borderRadius ?? BorderRadius.zero;
     final double effectiveAlpha =
-        ((backgroundColor.a) + (elevation * 0.05)).clamp(0.0, 1.0);
-    final effectiveBg = backgroundColor.withValues(alpha: effectiveAlpha);
+        ((resolvedBg.a) + (elevation * 0.05)).clamp(0.0, 1.0);
+    final effectiveBg = resolvedBg.withValues(alpha: effectiveAlpha);
 
     return ClipRRect(
       borderRadius: effectiveRadius,
@@ -52,10 +56,10 @@ class SiqueFrostedChrome extends StatelessWidget {
             borderRadius: effectiveRadius,
             border: Border(
               top: showTopBorder
-                  ? BorderSide(color: borderColor, width: 1.0)
+                  ? BorderSide(color: resolvedBorder, width: 1.0)
                   : BorderSide.none,
               bottom: showBottomBorder
-                  ? BorderSide(color: borderColor, width: 1.0)
+                  ? BorderSide(color: resolvedBorder, width: 1.0)
                   : BorderSide.none,
             ),
           ),

@@ -275,7 +275,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
         ? 'Remaining today: +${(-remainingKcal).round()} kcal over · Adapts automatically'
         : 'Remaining today: ${remainingKcal.round()} kcal left';
     final budgetColor =
-        isOverBudget ? AppTheme.calmOverBudget : AppTheme.textSecondary;
+        isOverBudget ? context.sc.calmOverBudget : context.sc.textSecondary;
 
     final isGrams = _selectedUnit.unitName.toLowerCase().contains('gram') ||
         _selectedUnit.gramsPerUnit == 1.0;
@@ -285,9 +285,9 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+        border: Border.all(color: context.sc.cardBorder, width: 0.8),
       ),
       child: SafeArea(
         top: false,
@@ -317,7 +317,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                             IconButton(
                               tooltip: 'Close',
                               icon: const Icon(Icons.close_rounded, size: 24),
-                              color: AppTheme.textSecondary,
+                              color: context.sc.textSecondary,
                               constraints: const BoxConstraints(
                                 minWidth: 48,
                                 minHeight: 48,
@@ -330,16 +330,16 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 10, vertical: 4),
-                                  decoration: const BoxDecoration(
-                                    color: AppTheme.cardElevated,
+                                  decoration: BoxDecoration(
+                                    color: context.sc.cardElevated,
                                     borderRadius: AppRadii.mdBorderRadius,
                                   ),
                                   child: Text(
                                     timeStr,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: AppTheme.textPrimary,
+                                      color: context.sc.textPrimary,
                                     ),
                                   ),
                                 ),
@@ -351,11 +351,11 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                 child: PopupMenuButton<MealType>(
                                   initialValue: _selectedMeal,
                                   tooltip: 'Select meal',
-                                  color: AppTheme.cardElevated,
-                                  shape: const RoundedRectangleBorder(
+                                  color: context.sc.cardElevated,
+                                  shape: RoundedRectangleBorder(
                                     borderRadius: AppRadii.lgBorderRadius,
-                                    side:
-                                        BorderSide(color: AppTheme.cardBorder),
+                                    side: BorderSide(
+                                        color: context.sc.cardBorder),
                                   ),
                                   onSelected: (meal) {
                                     AppHaptics.selectionClick();
@@ -369,8 +369,8 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                         meal.displayName,
                                         style: TextStyle(
                                           color: _selectedMeal == meal
-                                              ? AppTheme.textPrimary
-                                              : AppTheme.textSecondary,
+                                              ? context.sc.textPrimary
+                                              : context.sc.textSecondary,
                                           fontWeight: _selectedMeal == meal
                                               ? FontWeight.w700
                                               : FontWeight.w500,
@@ -386,10 +386,10 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
-                                        color: AppTheme.cardElevated,
+                                        color: context.sc.cardElevated,
                                         borderRadius: AppRadii.mdBorderRadius,
                                         border: Border.all(
-                                            color: AppTheme.cardBorder,
+                                            color: context.sc.cardBorder,
                                             width: 0.8),
                                       ),
                                       child: Row(
@@ -397,17 +397,17 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                         children: [
                                           Text(
                                             _selectedMeal.displayName,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700,
-                                              color: AppTheme.textPrimary,
+                                              color: context.sc.textPrimary,
                                             ),
                                           ),
                                           const SizedBox(width: 4),
-                                          const Icon(
+                                          Icon(
                                             Icons.arrow_drop_down_rounded,
                                             size: 18,
-                                            color: AppTheme.textSecondary,
+                                            color: context.sc.textSecondary,
                                           ),
                                         ],
                                       ),
@@ -439,35 +439,35 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                     label: 'Protein',
                                     grams: _effectiveProtein,
                                     percentage: proteinPct,
-                                    color: AppTheme.protein)),
+                                    color: context.sc.protein)),
                             const SizedBox(width: 8),
                             Expanded(
                                 child: PlateMacroPill(
                                     label: 'Fat',
                                     grams: _effectiveFat,
                                     percentage: fatPct,
-                                    color: AppTheme.fat)),
+                                    color: context.sc.fat)),
                             const SizedBox(width: 8),
                             Expanded(
                                 child: PlateMacroPill(
                                     label: 'Carbs',
                                     grams: _effectiveCarbs,
                                     percentage: carbsPct,
-                                    color: AppTheme.carbs)),
+                                    color: context.sc.carbs)),
                           ],
                         ),
 
                         const SizedBox(height: 20),
-                        const Divider(color: AppTheme.cardBorder),
+                        Divider(color: context.sc.cardBorder),
                         const SizedBox(height: 14),
 
                         // Quantity & Portion Unit Selector
-                        const Text(
+                        Text(
                           'SERVING SIZE',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
-                            color: AppTheme.textSecondary,
+                            color: context.sc.textSecondary,
                             letterSpacing: 0.8,
                           ),
                         ),
@@ -524,7 +524,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                         ),
 
                         const SizedBox(height: 20),
-                        const Divider(color: AppTheme.cardBorder),
+                        Divider(color: context.sc.cardBorder),
                         const SizedBox(height: 14),
 
                         PlateTargetImpactSection(
@@ -556,8 +556,8 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                             'Add to Plate, ${_effectiveCalories.round()} calories to ${_selectedMeal.displayName}',
                         child: Container(
                           alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            color: AppTheme.buttonBackground,
+                          decoration: BoxDecoration(
+                            color: context.sc.buttonBackground,
                             borderRadius: AppRadii.lgBorderRadius,
                           ),
                           child: FittedBox(
@@ -565,12 +565,12 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
+                                Text(
                                   'Add to Plate',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
-                                    color: AppTheme.buttonText,
+                                    color: context.sc.buttonText,
                                   ),
                                 ),
                                 Text(
@@ -578,7 +578,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: AppTheme.buttonText
+                                    color: context.sc.buttonText
                                         .withValues(alpha: 0.78),
                                   ),
                                 ),

@@ -28,7 +28,7 @@ class QuickAddMacrosSheet extends ConsumerStatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardSurface,
+      backgroundColor: context.sc.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -149,22 +149,22 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
-            const Text(
+            Text(
               'Quick Add Macros',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
+                color: context.sc.textPrimary,
               ),
             ),
             if (_validationError != null) ...[
               const SizedBox(height: 8),
               Text(
                 _validationError!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.errorText,
+                  color: context.sc.errorText,
                 ),
               ),
             ],
@@ -259,8 +259,8 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
             ElevatedButton(
               onPressed: _submit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.buttonBackground,
-                foregroundColor: AppTheme.buttonText,
+                backgroundColor: context.sc.buttonBackground,
+                foregroundColor: context.sc.buttonText,
                 minimumSize: const Size.fromHeight(48),
               ),
               child: const Text(

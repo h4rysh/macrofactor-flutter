@@ -42,20 +42,21 @@ class TimelineFoodCard extends StatelessWidget {
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.only(left: 20),
         decoration: BoxDecoration(
-          color: AppTheme.activeBlue.withValues(alpha: 0.16),
+          color: context.sc.activeBlue.withValues(alpha: 0.16),
           borderRadius: AppRadii.lgBorderRadius,
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.copy_rounded, color: AppTheme.activeBlueText, size: 20),
-            SizedBox(width: 8),
+            Icon(Icons.copy_rounded,
+                color: context.sc.activeBlueText, size: 20),
+            const SizedBox(width: 8),
             Text(
               'Duplicate',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.activeBlueText,
+                color: context.sc.activeBlueText,
               ),
             ),
           ],
@@ -65,10 +66,10 @@ class TimelineFoodCard extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-          color: AppColors.errorText.withValues(alpha: 0.16),
+          color: context.sc.errorText.withValues(alpha: 0.16),
           borderRadius: AppRadii.lgBorderRadius,
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
@@ -76,12 +77,12 @@ class TimelineFoodCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: AppColors.errorText,
+                color: context.sc.errorText,
               ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Icon(Icons.delete_outline_rounded,
-                color: AppColors.errorText, size: 20),
+                color: context.sc.errorText, size: 20),
           ],
         ),
       ),
@@ -99,9 +100,9 @@ class TimelineFoodCard extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppTheme.cardSurface,
+              color: context.sc.cardSurface,
               borderRadius: AppRadii.lgBorderRadius,
-              border: Border.all(color: AppTheme.cardBorder.withAlpha(120)),
+              border: Border.all(color: context.sc.cardBorder.withAlpha(120)),
             ),
             child: Row(
               children: [
@@ -121,7 +122,7 @@ class TimelineFoodCard extends StatelessWidget {
                             style: AppTypography.numericCaption.copyWith(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.textSecondary,
+                              color: context.sc.textSecondary,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -131,7 +132,7 @@ class TimelineFoodCard extends StatelessWidget {
                               style: AppTypography.titleSmall.copyWith(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: AppTheme.textPrimary,
+                                color: context.sc.textPrimary,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -148,7 +149,7 @@ class TimelineFoodCard extends StatelessWidget {
                           style: AppTypography.numericCaption.copyWith(
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
-                            color: AppTheme.textSecondary,
+                            color: context.sc.textSecondary,
                           ),
                         ),
                       ),

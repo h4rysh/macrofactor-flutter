@@ -58,10 +58,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardSurface,
-        title: const Text(
+        backgroundColor: context.sc.cardSurface,
+        title: Text(
           'Create Quick Custom Recipe',
-          style: TextStyle(color: AppTheme.textPrimary, fontSize: 17),
+          style: TextStyle(color: context.sc.textPrimary, fontSize: 17),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -70,20 +70,20 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
               TextField(
                 controller: nameCtrl,
                 autofocus: true,
-                style: const TextStyle(color: AppTheme.textPrimary),
-                decoration: const InputDecoration(
+                style: TextStyle(color: context.sc.textPrimary),
+                decoration: InputDecoration(
                   labelText: 'Recipe Name',
-                  labelStyle: TextStyle(color: AppTheme.textSecondary),
+                  labelStyle: TextStyle(color: context.sc.textSecondary),
                 ),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: servingsCtrl,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(color: AppTheme.textPrimary),
-                decoration: const InputDecoration(
+                style: TextStyle(color: context.sc.textPrimary),
+                decoration: InputDecoration(
                   labelText: 'Total Servings',
-                  labelStyle: TextStyle(color: AppTheme.textSecondary),
+                  labelStyle: TextStyle(color: context.sc.textSecondary),
                 ),
               ),
               const SizedBox(height: 10),
@@ -93,10 +93,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     child: TextField(
                       controller: kcalCtrl,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(color: AppTheme.textPrimary),
-                      decoration: const InputDecoration(
+                      style: TextStyle(color: context.sc.textPrimary),
+                      decoration: InputDecoration(
                         labelText: 'Batch kcal',
-                        labelStyle: TextStyle(color: AppTheme.textSecondary),
+                        labelStyle: TextStyle(color: context.sc.textSecondary),
                       ),
                     ),
                   ),
@@ -105,10 +105,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     child: TextField(
                       controller: pCtrl,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(color: AppTheme.textPrimary),
-                      decoration: const InputDecoration(
+                      style: TextStyle(color: context.sc.textPrimary),
+                      decoration: InputDecoration(
                         labelText: 'Protein (g)',
-                        labelStyle: TextStyle(color: AppTheme.textSecondary),
+                        labelStyle: TextStyle(color: context.sc.textSecondary),
                       ),
                     ),
                   ),
@@ -121,10 +121,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     child: TextField(
                       controller: cCtrl,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(color: AppTheme.textPrimary),
-                      decoration: const InputDecoration(
+                      style: TextStyle(color: context.sc.textPrimary),
+                      decoration: InputDecoration(
                         labelText: 'Carbs (g)',
-                        labelStyle: TextStyle(color: AppTheme.textSecondary),
+                        labelStyle: TextStyle(color: context.sc.textSecondary),
                       ),
                     ),
                   ),
@@ -133,10 +133,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     child: TextField(
                       controller: fCtrl,
                       keyboardType: TextInputType.number,
-                      style: const TextStyle(color: AppTheme.textPrimary),
-                      decoration: const InputDecoration(
+                      style: TextStyle(color: context.sc.textPrimary),
+                      decoration: InputDecoration(
                         labelText: 'Fat (g)',
-                        labelStyle: TextStyle(color: AppTheme.textSecondary),
+                        labelStyle: TextStyle(color: context.sc.textSecondary),
                       ),
                     ),
                   ),
@@ -153,8 +153,8 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
           ElevatedButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.activeBlue,
-              foregroundColor: Colors.white,
+              backgroundColor: context.sc.activeBlue,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
             ),
             child: const Text('Save'),
           ),
@@ -213,7 +213,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
     var servings = 1.0;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppTheme.cardSurface,
+      backgroundColor: context.sc.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -231,18 +231,18 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                 children: [
                   Text(
                     recipe.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '$kcal kcal · ${protein.toStringAsFixed(1)}g P for $servings serving(s)',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -259,10 +259,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                       ),
                       Text(
                         '${servings.toStringAsFixed(servings == servings.roundToDouble() ? 0 : 1)} servings',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.textPrimary,
+                          color: context.sc.textPrimary,
                         ),
                       ),
                       IconButton(
@@ -291,8 +291,8 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.buttonBackground,
-                        foregroundColor: AppTheme.buttonText,
+                        backgroundColor: context.sc.buttonBackground,
+                        foregroundColor: context.sc.buttonText,
                       ),
                       child: const Text('Log as Single Recipe Entry'),
                     ),
@@ -344,9 +344,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.80,
       ),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+        border: Border.all(color: context.sc.cardBorder, width: 0.8),
       ),
       child: SafeArea(
         top: false,
@@ -358,13 +358,13 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
               const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Custom Recipes',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
+                        color: context.sc.textPrimary,
                       ),
                     ),
                   ),
@@ -377,12 +377,13 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
               ),
               const SizedBox(height: 8),
               if (recipes.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
                   child: Text(
                     'No custom recipes yet. Stage items on your plate and tap "Save Recipe", or tap "+ New Recipe".',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppTheme.textSecondary),
+                    style: TextStyle(color: context.sc.textSecondary),
                   ),
                 )
               else
@@ -398,10 +399,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppTheme.surface,
+                            color: context.sc.surface,
                             borderRadius: AppRadii.mdBorderRadius,
                             border: Border.all(
-                              color: AppTheme.cardBorder,
+                              color: context.sc.cardBorder,
                               width: 0.7,
                             ),
                           ),
@@ -413,18 +414,18 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                                   children: [
                                     Text(
                                       recipe.name,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
-                                        color: AppTheme.textPrimary,
+                                        color: context.sc.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 3),
                                     Text(
                                       '${recipe.caloriesPerServing.round()} kcal / serving · ${recipe.proteinPerServing.toStringAsFixed(1)}g P · ${recipe.ingredients.length} items',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
-                                        color: AppTheme.textSecondary,
+                                        color: context.sc.textSecondary,
                                       ),
                                     ),
                                   ],
@@ -432,25 +433,25 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                               ),
                               IconButton(
                                 tooltip: 'Edit recipe & cooked weight',
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.edit_outlined,
                                   size: 20,
-                                  color: AppTheme.activeBlue,
+                                  color: context.sc.activeBlue,
                                 ),
                                 onPressed: () => _openEditRecipeDialog(recipe),
                               ),
                               IconButton(
                                 tooltip: 'Delete recipe',
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_outline_rounded,
                                   size: 20,
-                                  color: AppTheme.textSecondary,
+                                  color: context.sc.textSecondary,
                                 ),
                                 onPressed: () async {
                                   final confirmed = await showDialog<bool>(
                                     context: context,
                                     builder: (ctx) => AlertDialog(
-                                      backgroundColor: AppTheme.cardSurface,
+                                      backgroundColor: context.sc.cardSurface,
                                       title: const Text('Delete recipe?'),
                                       content: Text(
                                         'Delete "${recipe.name}" permanently?',
@@ -502,9 +503,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: AppTheme.cardSurface,
-          title: const Text('Edit Recipe',
-              style: TextStyle(color: AppTheme.textPrimary)),
+          backgroundColor: context.sc.cardSurface,
+          title: Text('Edit Recipe',
+              style: TextStyle(color: context.sc.textPrimary)),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

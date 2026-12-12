@@ -45,13 +45,13 @@ class BestMatchFoodCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              AppTheme.activeBlue.withValues(alpha: 0.16),
-              AppTheme.cardSurface,
+              context.sc.activeBlue.withValues(alpha: 0.16),
+              context.sc.cardSurface,
             ],
           ),
           borderRadius: AppRadii.xlBorderRadius,
           border: Border.all(
-            color: AppTheme.activeBlue.withValues(alpha: 0.55),
+            color: context.sc.activeBlue.withValues(alpha: 0.55),
             width: 1.2,
           ),
         ),
@@ -61,9 +61,9 @@ class BestMatchFoodCard extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: AppTheme.cardElevated,
+                color: context.sc.cardElevated,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.cardBorder),
+                border: Border.all(color: context.sc.cardBorder),
               ),
               alignment: Alignment.center,
               child: FoodSvgIcon(iconName: food.iconName, size: 40),
@@ -81,15 +81,15 @@ class BestMatchFoodCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: AppTheme.activeBlue,
+                          color: context.sc.activeBlue,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Text(
+                        child: Text(
                           'BEST MATCH',
                           style: TextStyle(
                             fontSize: 9,
                             fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.onPrimary,
                             letterSpacing: 0.6,
                           ),
                         ),
@@ -100,9 +100,9 @@ class BestMatchFoodCard extends StatelessWidget {
                           food.defaultPortionUnit.unitName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: AppTheme.textSecondary,
+                            color: context.sc.textSecondary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -114,10 +114,10 @@ class BestMatchFoodCard extends StatelessWidget {
                     food.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -127,38 +127,38 @@ class BestMatchFoodCard extends StatelessWidget {
                     children: [
                       Text(
                         '${nutrition.calories.round()} kcal',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.calories,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          color: context.sc.calories,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       Text(
                         '${nutrition.protein.toStringAsFixed(1)}P',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.protein,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          color: context.sc.protein,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       Text(
                         '${nutrition.fat.toStringAsFixed(1)}F',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.fat,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          color: context.sc.fat,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       Text(
                         '${nutrition.carbs.toStringAsFixed(1)}C',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.carbs,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          color: context.sc.carbs,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
@@ -187,22 +187,25 @@ class BestMatchFoodCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: staged ? AppTheme.success : AppTheme.activeBlue,
+                        color:
+                            staged ? context.sc.success : context.sc.activeBlue,
                         borderRadius: BorderRadius.circular(19),
                       ),
                       child: staged && effectiveStagedCount > 1
                           ? Text(
                               '$effectiveStagedCount×',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                fontFeatures: [FontFeature.tabularFigures()],
+                                color: Theme.of(context).colorScheme.onPrimary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
                               ),
                             )
                           : Icon(
                               staged ? Icons.check_rounded : Icons.add_rounded,
-                              color: Colors.white,
+                              color: Theme.of(context).colorScheme.onPrimary,
                               size: 20,
                             ),
                     ),
