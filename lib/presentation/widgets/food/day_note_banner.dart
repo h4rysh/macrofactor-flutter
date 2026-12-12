@@ -117,6 +117,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                             (r.servingQuantity > 0 ? r.servingQuantity : 1.0),
                         isDefault: true,
                       );
+                      db.diaryToolsDao.markRepeatItemLogged(r.id, dateStr);
                       ref.read(dailyFoodLogsProvider.notifier).addEntry(
                             food: virtualFood,
                             portionUnit: unit,
@@ -126,7 +127,6 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                             loggedAt: DateTime(
                                 date.year, date.month, date.day, r.hour, 0),
                           );
-                      db.diaryToolsDao.markRepeatItemLogged(r.id, dateStr);
                     },
                   ),
                 ],

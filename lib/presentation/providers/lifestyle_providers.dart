@@ -291,8 +291,13 @@ class WeeklyChallengesNotifier
       if (changed) {
         state = syncedList;
       }
-      if (dayCompletionsUpdated && _ref.exists(dayCompletionsProvider)) {
-        _ref.read(dayCompletionsProvider.notifier).refresh();
+      if (dayCompletionsUpdated) {
+        Future<void>.microtask(() {
+          if (!mounted) return;
+          if (_ref.exists(dayCompletionsProvider)) {
+            _ref.read(dayCompletionsProvider.notifier).refresh();
+          }
+        });
       }
     } finally {
       _isSyncing = false;
