@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,7 +16,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/onboarding_coordinator.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
-void _configureGlobalErrorBoundaries() {
+void _configureGlobalErrorBoundaries({bool enableCrashlytics = false}) {
   FlutterError.onError = (FlutterErrorDetails details) {
     developer.log(
       'Unhandled Flutter framework error',
@@ -23,6 +24,9 @@ void _configureGlobalErrorBoundaries() {
       error: details.exception,
       stackTrace: details.stack,
     );
+    if (enableCrashlytics && !kDebugMode && Firebase.apps.isNotEmpty) {
+      unawaited(FirebaseCrashlytics.instance.recordFlutterFatalError(details));
+    }
     if (kDebugMode) {
       FlutterError.presentError(details);
     }
@@ -35,6 +39,11 @@ void _configureGlobalErrorBoundaries() {
       error: error,
       stackTrace: stack,
     );
+    if (enableCrashlytics && !kDebugMode && Firebase.apps.isNotEmpty) {
+      unawaited(
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
+      );
+    }
     return true;
   };
 
@@ -102,6 +111,10 @@ void main() async {
 
   try {
     await Firebase.initializeApp();
+    if (!kDebugMode && Firebase.apps.isNotEmpty) {
+      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+      _configureGlobalErrorBoundaries(enableCrashlytics: true);
+    }
   } catch (e, st) {
     developer.log(
       'Firebase.initializeApp skipped or failed; continuing with local fallback',

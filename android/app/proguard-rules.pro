@@ -19,6 +19,10 @@
 -keep class io.flutter.plugins.firebase.** { *; }
 -keep class com.google.firebase.FirebaseApp { *; }
 -keep class com.google.firebase.auth.** { *; }
+-keep class com.google.firebase.firestore.** { *; }
+-keep class com.google.firebase.crashlytics.** { *; }
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
 # Health Connect & Flutter health plugin
 -keep class cachet.plugins.health.** { *; }

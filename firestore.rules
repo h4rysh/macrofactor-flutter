@@ -1,0 +1,65 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isValidDateDoc(dateId) {
+      return dateId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // User root document: profile, settings, activeProgram, onboardingCompleted
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasAny(['profile', 'settings', 'activeProgram', 'onboardingCompleted', 'updatedAt']);
+      allow delete: if isOwner(uid);
+
+      // Day-bucketed daily logs (foodLogs, dayComplete, dayNote, steps, fasts, workouts)
+      match /daily_logs/{dateId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidDateDoc(dateId);
+      }
+
+      // Weight logs keyed by YYYY-MM-DD
+      match /weight_logs/{dateId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && isValidDateDoc(dateId)
+          && request.resource.data.weightKg is number
+          && request.resource.data.weightKg >= 20
+          && request.resource.data.weightKg <= 350;
+      }
+
+      // Dedicated user subcollections
+      match /body_measurements/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /check_ins/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /weekly_challenges/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /custom_recipes/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /custom_foods/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /repeat_items/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /micro_goals/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
