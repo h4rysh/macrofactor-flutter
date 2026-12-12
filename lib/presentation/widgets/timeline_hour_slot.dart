@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../domain/models/food_models.dart';
 import '../theme/app_theme.dart';
-import 'apple_tactile_card.dart';
 import 'food_svg_icon.dart';
 import 'timeline_food_card.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Hourly slot on the Sique timeline (e.g. 8 AM +, 12 PM +).
 class TimelineHourSlot extends StatelessWidget {
@@ -75,7 +75,7 @@ class TimelineHourSlot extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Hour Header Row: [ 8 AM + ] ................ [ 298 🔥 17P 21F 13C ]
+          // Hour Header Row: [ 8 AM + ] ................ [ 298 kcal 17P 21F 13C ]
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -83,7 +83,7 @@ class TimelineHourSlot extends StatelessWidget {
               Semantics(
                 button: true,
                 label: 'Add food at ${_formatHour(hour)}',
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.94,
                   semanticLabel: 'Add food at ${_formatHour(hour)}',
                   onTap: () {
@@ -91,14 +91,14 @@ class TimelineHourSlot extends StatelessWidget {
                     onAddTap();
                   },
                   child: Container(
-                    constraints: BoxConstraints(
-                      minHeight: isEmptySlot ? 28 : 44,
+                    constraints: const BoxConstraints(
+                      minHeight: 48,
                       minWidth: 56,
                     ),
                     alignment: Alignment.center,
                     padding: EdgeInsets.symmetric(
-                      horizontal: isEmptySlot ? 8 : 12,
-                      vertical: isEmptySlot ? 3 : 8,
+                      horizontal: isEmptySlot ? 10 : 12,
+                      vertical: isEmptySlot ? 8 : 10,
                     ),
                     decoration: BoxDecoration(
                       color: isEmptySlot
@@ -124,6 +124,7 @@ class TimelineHourSlot extends StatelessWidget {
                             color: isEmptySlot
                                 ? AppTheme.textSecondary
                                 : AppTheme.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -144,7 +145,7 @@ class TimelineHourSlot extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFAB47BC).withValues(alpha: 0.14),
+                    color: AppColors.trendWeight.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
@@ -152,7 +153,7 @@ class TimelineHourSlot extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFCE93D8),
+                      color: AppColors.trendWeight,
                     ),
                   ),
                 ),
@@ -162,11 +163,12 @@ class TimelineHourSlot extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      '${totalCalories.round()} 🔥',
+                      '${totalCalories.round()} kcal',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.textPrimary,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -176,6 +178,7 @@ class TimelineHourSlot extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.protein,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -185,6 +188,7 @@ class TimelineHourSlot extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.fat,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -194,6 +198,7 @@ class TimelineHourSlot extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.carbs,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
@@ -230,7 +235,7 @@ class TimelineHourSlot extends StatelessWidget {
                           children: entries.map((entry) {
                             return Padding(
                               padding: const EdgeInsets.only(right: 10),
-                              child: AppleBouncy(
+                              child: SiqueBouncy(
                                 scaleDown: 0.90,
                                 onTap: () => onEntryTap(entry),
                                 child: FoodSvgIcon(

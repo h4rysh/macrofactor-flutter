@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/food_models.dart';
 import '../../domain/models/oil_modifier_display.dart';
 import '../theme/app_theme.dart';
-import 'animated_primitives.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Micro pill component displaying macro contribution grams and percentage.
 class PlateMacroPill extends StatelessWidget {
@@ -153,7 +153,7 @@ class PlatePresetRow extends StatelessWidget {
                   : preset.toString());
           return Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: AppleBouncy(
+            child: SiqueBouncy(
               scaleDown: 0.92,
               onTap: () => onSelect(preset),
               child: Container(
@@ -244,7 +244,7 @@ class PlateOilModifierSelector extends StatelessWidget {
                   button: true,
                   label:
                       '${OilModifierDisplay.getTierLabel(oil, isVegan: isVegan)} $fatLabel',
-                  child: AppleBouncy(
+                  child: SiqueBouncy(
                     scaleDown: 0.94,
                     onTap: () {
                       AppHaptics.selectionClick();

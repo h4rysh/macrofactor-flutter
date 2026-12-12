@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:sique/presentation/widgets/sique_shimmer.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_entrance.dart';
 
 void main() {
-  group('Adversarial Stress Suite: AppleBouncy Tactile Dwell & Clock', () {
+  group('Adversarial Stress Suite: SiqueBouncy Tactile Dwell & Clock', () {
     testWidgets(
         'Quick tap (10ms) holds pressed visual scale for 100ms dwell window',
         (tester) async {
@@ -18,7 +20,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: Center(
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.90,
                   minDwell: const Duration(milliseconds: 100),
                   duration: const Duration(milliseconds: 100),
@@ -35,7 +37,7 @@ void main() {
         );
 
         final scaleFinder = find.descendant(
-          of: find.byType(AppleBouncy),
+          of: find.byType(SiqueBouncy),
           matching: find.byType(AnimatedScale),
         );
 
@@ -98,7 +100,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: Center(
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.85,
                   minDwell: const Duration(milliseconds: 100),
                   duration: const Duration(milliseconds: 100),
@@ -111,7 +113,7 @@ void main() {
         );
 
         final scaleFinder = find.descendant(
-          of: find.byType(AppleBouncy),
+          of: find.byType(SiqueBouncy),
           matching: find.byType(AnimatedScale),
         );
 
@@ -154,7 +156,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: Center(
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.90,
                   minDwell: const Duration(milliseconds: 100),
                   duration: const Duration(milliseconds: 100),
@@ -167,7 +169,7 @@ void main() {
         );
 
         final scaleFinder = find.descendant(
-          of: find.byType(AppleBouncy),
+          of: find.byType(SiqueBouncy),
           matching: find.byType(AnimatedScale),
         );
 
@@ -198,7 +200,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: Center(
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.90,
                   onTap: () => tapCount++,
                   child: const Text('DoubleTap'),
@@ -234,7 +236,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final scaleFinder = find.descendant(
-          of: find.byType(AppleBouncy),
+          of: find.byType(SiqueBouncy),
           matching: find.byType(AnimatedScale),
         );
         expect((tester.widget(scaleFinder) as AnimatedScale).scale, 1.0);
@@ -250,7 +252,7 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: Center(
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.88,
                   onTap: () => tapCount++,
                   child: const Text('ReducedMotionBouncy'),
@@ -262,7 +264,7 @@ void main() {
       );
 
       final scaleFinder = find.descendant(
-        of: find.byType(AppleBouncy),
+        of: find.byType(SiqueBouncy),
         matching: find.byType(AnimatedScale),
       );
       final AnimatedScale scaleWidget = tester.widget(scaleFinder);
@@ -293,7 +295,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: AppleBouncy(
+              child: SiqueBouncy(
                 scaleDown: 0.90,
                 onTap: () => tapCount++,
                 child: const Text('CancelTest'),
@@ -304,7 +306,7 @@ void main() {
       );
 
       final scaleFinder = find.descendant(
-        of: find.byType(AppleBouncy),
+        of: find.byType(SiqueBouncy),
         matching: find.byType(AnimatedScale),
       );
 
@@ -332,7 +334,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: AppleBouncy(
+              child: SiqueBouncy(
                 focusNode: focusNode,
                 focusBorderRadius: BorderRadius.circular(18),
                 onTap: () {},
@@ -344,7 +346,7 @@ void main() {
       );
 
       final boxFinder = find.descendant(
-        of: find.byType(AppleBouncy),
+        of: find.byType(SiqueBouncy),
         matching: find.byType(DecoratedBox),
       );
       expect(boxFinder, findsOneWidget);
@@ -385,7 +387,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: AppleBouncy(
+              child: SiqueBouncy(
                 enabled: false,
                 focusNode: focusNode,
                 onTap: () => tapCount++,
@@ -404,7 +406,7 @@ void main() {
       await tester.pump();
 
       final boxFinder = find.descendant(
-        of: find.byType(AppleBouncy),
+        of: find.byType(SiqueBouncy),
         matching: find.byType(DecoratedBox),
       );
       final DecoratedBox box = tester.widget(boxFinder);
@@ -496,7 +498,7 @@ void main() {
     });
 
     testWidgets(
-        'AppleStaggeredEntrance plays once and does not replay on multiple rebuilds',
+        'SiqueEntrance plays once and does not replay on multiple rebuilds',
         (tester) async {
       var rebuildState = 0;
       late StateSetter parentSetState;
@@ -510,7 +512,7 @@ void main() {
                 return Column(
                   children: [
                     Text('RebuildState: $rebuildState'),
-                    const AppleStaggeredEntrance(
+                    const SiqueEntrance(
                       index: 0,
                       duration: Duration(milliseconds: 200),
                       child: Text('StaggeredItem'),
@@ -543,19 +545,18 @@ void main() {
         expect(find.text('RebuildState: $i'), findsOneWidget);
         // Opacity MUST remain 1.0 and not reset to 0.0
         expect((tester.widget(opacityFinder) as Opacity).opacity, 1.0,
-            reason: 'AppleStaggeredEntrance must never replay on rebuild $i');
+            reason: 'SiqueEntrance must never replay on rebuild $i');
       }
     });
 
-    testWidgets(
-        'AppleStaggeredEntrance respects disableAnimations: true immediately',
+    testWidgets('SiqueEntrance respects disableAnimations: true immediately',
         (tester) async {
       await tester.pumpWidget(
         const MediaQuery(
           data: MediaQueryData(disableAnimations: true),
           child: MaterialApp(
             home: Scaffold(
-              body: AppleStaggeredEntrance(
+              body: SiqueEntrance(
                 index: 2,
                 child: Text('DirectItem'),
               ),

@@ -65,11 +65,25 @@ class TimelineFoodCard extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
-          color: AppTheme.protein.withAlpha(50),
+          color: AppColors.errorText.withValues(alpha: 0.16),
           borderRadius: AppRadii.lgBorderRadius,
         ),
-        child:
-            const Icon(Icons.delete_outline_rounded, color: AppTheme.protein),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Delete',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.errorText,
+              ),
+            ),
+            SizedBox(width: 8),
+            Icon(Icons.delete_outline_rounded,
+                color: AppColors.errorText, size: 20),
+          ],
+        ),
       ),
       child: Semantics(
         customSemanticsActions: {
@@ -130,7 +144,7 @@ class TimelineFoodCard extends StatelessWidget {
                         label:
                             '${entry.effectiveCalories.round()} calories, ${entry.effectiveProtein.toStringAsFixed(1)} grams protein, ${entry.effectiveFat.toStringAsFixed(1)} grams fat, ${entry.effectiveCarbs.toStringAsFixed(1)} grams carbs, ${entry.quantity.toStringAsFixed(1)} ${entry.portionUnit.unitName}',
                         child: Text(
-                          '${entry.effectiveCalories.round()} 🔥 • ${entry.effectiveProtein.toStringAsFixed(1)}P • ${entry.effectiveFat.toStringAsFixed(1)}F • ${entry.effectiveCarbs.toStringAsFixed(1)}C • ${entry.quantity.toStringAsFixed(1)} ${entry.portionUnit.unitName}',
+                          '${entry.effectiveCalories.round()} kcal • ${entry.effectiveProtein.toStringAsFixed(1)}P • ${entry.effectiveFat.toStringAsFixed(1)}F • ${entry.effectiveCarbs.toStringAsFixed(1)}C • ${entry.quantity.toStringAsFixed(1)} ${entry.portionUnit.unitName}',
                           style: AppTypography.numericCaption.copyWith(
                             fontSize: 12,
                             fontWeight: FontWeight.w400,

@@ -11,10 +11,10 @@ import 'package:sique/presentation/screens/food_log_settings_screen.dart';
 import 'package:sique/presentation/screens/health_sync_settings_screen.dart';
 import 'package:sique/presentation/screens/profile_targets_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import 'package:sique/presentation/widgets/profile_avatar_button.dart';
 import 'package:sique/utils/unit_formatter.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Hub screen for the "More" bottom navigation destination.
 /// Grouped into 4 obsidian cards:
@@ -52,102 +52,71 @@ class MoreScreen extends ConsumerWidget {
             children: [
               // 1. ACCOUNT & PROFILE
               _buildSectionHeader('Account & Profile'),
-              AppleStaggeredEntrance(
-                index: 0,
-                child: _buildAccountCard(context, user),
-              ),
+              _buildAccountCard(context, user),
               const SizedBox(height: 8),
-              AppleStaggeredEntrance(
-                index: 1,
-                child: _buildSettingsTile(
-                  context: context,
-                  icon: Icons.account_circle_outlined,
-                  title: 'Profile & Targets',
-                  subtitle: profileSummary,
-                  destination: const ProfileTargetsScreen(),
-                ),
+              _buildSettingsTile(
+                context: context,
+                icon: Icons.account_circle_outlined,
+                title: 'Profile & Targets',
+                subtitle: profileSummary,
+                destination: const ProfileTargetsScreen(),
               ),
 
               const SizedBox(height: 16),
 
               // 2. COACHING & LOGGING
               _buildSectionHeader('Coaching & Logging'),
-              AppleStaggeredEntrance(
-                index: 2,
-                child: _buildSettingsTile(
-                  context: context,
-                  icon: Icons.restaurant_outlined,
-                  title: 'Food Log Settings',
-                  subtitle:
-                      'Timeline display, portion units, cooking oil modifiers',
-                  destination: const FoodLogSettingsScreen(),
-                ),
+              _buildSettingsTile(
+                context: context,
+                icon: Icons.restaurant_outlined,
+                title: 'Food Log Settings',
+                subtitle:
+                    'Timeline display, portion units, cooking oil modifiers',
+                destination: const FoodLogSettingsScreen(),
               ),
-              AppleStaggeredEntrance(
-                index: 3,
-                child: _buildSettingsTile(
-                  context: context,
-                  icon: Icons.monitor_weight_outlined,
-                  title: 'Expenditure & Weight Settings',
-                  subtitle: 'Adaptation speed & weight trend smoothing',
-                  destination: const ExpenditureSettingsScreen(),
-                ),
+              _buildSettingsTile(
+                context: context,
+                icon: Icons.monitor_weight_outlined,
+                title: 'Expenditure & Weight Settings',
+                subtitle: 'Adaptation speed & weight trend smoothing',
+                destination: const ExpenditureSettingsScreen(),
               ),
-              AppleStaggeredEntrance(
-                index: 4,
-                child: _buildUnitsTile(ref, useLbs),
-              ),
+              _buildUnitsTile(ref, useLbs),
 
               const SizedBox(height: 16),
 
               // 3. DATA & INTEGRATIONS
               _buildSectionHeader('Data & Integrations'),
-              AppleStaggeredEntrance(
-                index: 4,
-                child: _buildSettingsTile(
-                  context: context,
-                  icon: Icons.sync_rounded,
-                  title: 'Health Connect Sync',
-                  subtitle:
-                      'Scale weight, workout sessions, permission diagnostics',
-                  destination: const HealthSyncSettingsScreen(),
-                ),
+              _buildSettingsTile(
+                context: context,
+                icon: Icons.sync_rounded,
+                title: 'Health Connect Sync',
+                subtitle:
+                    'Scale weight, workout sessions, permission diagnostics',
+                destination: const HealthSyncSettingsScreen(),
               ),
-              AppleStaggeredEntrance(
-                index: 5,
-                child: _buildSettingsTile(
-                  context: context,
-                  icon: Icons.download_rounded,
-                  title: 'Data Export & Diagnostics',
-                  subtitle:
-                      'Export logs to JSON or CSV, inspect database health',
-                  destination: const DataExportScreen(),
-                ),
+              _buildSettingsTile(
+                context: context,
+                icon: Icons.download_rounded,
+                title: 'Data Export & Diagnostics',
+                subtitle: 'Export logs to JSON or CSV, inspect database health',
+                destination: const DataExportScreen(),
               ),
 
               const SizedBox(height: 16),
 
               // 4. DATA MANAGEMENT & LEGAL
               _buildSectionHeader('Data Management & Legal'),
-              AppleStaggeredEntrance(
-                index: 6,
-                child: _buildSettingsTile(
-                  context: context,
-                  icon: Icons.info_outline_rounded,
-                  title: 'About Sique',
-                  subtitle: 'v4.2.0 • Clean-Room Adherence-Neutral',
-                  destination: const AboutScreen(),
-                ),
+              _buildSettingsTile(
+                context: context,
+                icon: Icons.info_outline_rounded,
+                title: 'About Sique',
+                subtitle: 'v4.2.0 • Clean-Room Adherence-Neutral',
+                destination: const AboutScreen(),
               ),
-              AppleStaggeredEntrance(
-                index: 7,
-                child: _buildAttributionAndLegalCard(context),
-              ),
+              _buildAttributionAndLegalCard(context),
               const SizedBox(height: 10),
-              AppleStaggeredEntrance(
-                index: 8,
-                child: _buildDeleteDataTile(context, user),
-              ),
+              _buildDeleteDataTile(context, user),
               const SizedBox(height: 110),
             ],
           ),
@@ -300,7 +269,7 @@ class MoreScreen extends ConsumerWidget {
   }
 
   Widget _buildDeleteDataTile(BuildContext context, UserAccount? user) {
-    return AppleBouncy(
+    return SiqueBouncy(
       key: const Key('more_delete_data_tile'),
       onTap: () {
         DeleteAccountDialog.show(
@@ -311,17 +280,17 @@ class MoreScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: AppTheme.calories.withValues(alpha: 0.08),
+          color: AppColors.errorText.withValues(alpha: 0.08),
           borderRadius: AppRadii.lgBorderRadius,
           border: Border.all(
-            color: AppTheme.calories.withValues(alpha: 0.3),
+            color: AppColors.errorText.withValues(alpha: 0.3),
             width: 1,
           ),
         ),
         child: const Row(
           children: [
             Icon(Icons.delete_forever_rounded,
-                color: AppTheme.calories, size: 22),
+                color: AppColors.errorText, size: 22),
             SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -332,7 +301,7 @@ class MoreScreen extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.calories,
+                      color: AppColors.errorText,
                     ),
                   ),
                   SizedBox(height: 2),
@@ -349,7 +318,7 @@ class MoreScreen extends ConsumerWidget {
             Icon(
               Icons.arrow_forward_ios_rounded,
               size: 14,
-              color: AppTheme.calories,
+              color: AppColors.errorText,
             ),
           ],
         ),
@@ -366,7 +335,7 @@ class MoreScreen extends ConsumerWidget {
         ? user.email.trim()
         : 'Sign in with Google to sync workouts & scale data';
 
-    return AppleBouncy(
+    return SiqueBouncy(
       key: const Key('more_account_card'),
       onTap: () {
         Navigator.of(context).push(
@@ -387,13 +356,6 @@ class MoreScreen extends ConsumerWidget {
             ProfileAvatarButton(
               user: user,
               size: 46,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const AccountProfileScreen(),
-                  ),
-                );
-              },
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -470,7 +432,7 @@ class MoreScreen extends ConsumerWidget {
     return Semantics(
       button: true,
       hint: 'Navigates to $title screen',
-      child: AppleBouncy(
+      child: SiqueBouncy(
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(

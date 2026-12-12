@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/food_search_highlight.dart';
 import 'package:sique/presentation/widgets/food_svg_icon.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Result row card rendered in [FoodSearchScreen] displaying one clean tabular
 /// macro line, optional verified micro-tag, and tactile stage/quantity badge.
@@ -47,7 +47,7 @@ class SearchFoodResultTile extends StatelessWidget {
       button: true,
       label:
           '${food.name}, ${defaultNutrition.calories.round()} calories, ${defaultNutrition.protein.toStringAsFixed(1)} grams protein, item ${index + 1} of $totalCount',
-      child: AppleBouncy(
+      child: SiqueBouncy(
         scaleDown: 0.98,
         onTap: onTap,
         child: Container(
@@ -110,7 +110,7 @@ class SearchFoodResultTile extends StatelessWidget {
                 child: SizedBox(
                   width: 48,
                   height: 48,
-                  child: AppleBouncy(
+                  child: SiqueBouncy(
                     scaleDown: 0.88,
                     onTap:
                         staged ? (onStagedTap ?? onQuickStage) : onQuickStage,

@@ -4,7 +4,6 @@ import '../../domain/models/user_profile.dart';
 import '../providers/app_providers.dart';
 import '../providers/ui_query_providers.dart';
 import '../theme/app_theme.dart';
-import '../widgets/animated_primitives.dart';
 import '../widgets/sique_tonal_card.dart';
 import '../widgets/strategy/checkin_history_sheet.dart';
 import '../widgets/strategy/collaborative_macro_editor_sheet.dart';
@@ -14,6 +13,8 @@ import '../widgets/strategy/strategy_preferences_sheet.dart';
 import '../widgets/body_measurements_sheet.dart';
 import '../widgets/weekly_challenge_card.dart';
 import 'onboarding/strategy_setup_wizard.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_entrance.dart';
 
 /// Strategy & Coaching Screen with adherence-neutral adaptive targets,
 /// 7-day calorie distribution, and weekly check-in tuning.
@@ -134,8 +135,8 @@ class StrategyScreen extends ConsumerWidget {
                         icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
                         label: const Text('Refigure Split'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.calories,
-                          foregroundColor: AppTheme.buttonForeground,
+                          backgroundColor: AppColors.buttonBackground,
+                          foregroundColor: AppColors.buttonText,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: const RoundedRectangleBorder(
                             borderRadius: AppRadii.mdBorderRadius,
@@ -195,7 +196,7 @@ class StrategyScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!isFinalized) ...[
-                  AppleStaggeredEntrance(
+                  SiqueEntrance(
                     index: 0,
                     child: SiqueTonalCard(
                       key: const Key('strategy_first_run_card'),
@@ -246,8 +247,8 @@ class StrategyScreen extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppTheme.activeBlue,
-                                foregroundColor: AppTheme.buttonForeground,
+                                backgroundColor: AppColors.buttonBackground,
+                                foregroundColor: AppColors.buttonText,
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 13),
                                 shape: const RoundedRectangleBorder(
@@ -264,21 +265,21 @@ class StrategyScreen extends ConsumerWidget {
                 ],
 
                 // 1. Goal & Metabolic Hero Card
-                const AppleStaggeredEntrance(
+                const SiqueEntrance(
                   index: 0,
                   child: GoalAndMetabolicHeroCard(),
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
                 // 2. Program, 7-Day Split & Diet/Allergies Card
-                const AppleStaggeredEntrance(
+                const SiqueEntrance(
                   index: 1,
                   child: ProgramAndSplitCard(),
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
                 // 3. Weekly Focus Challenges (2+1)
-                const AppleStaggeredEntrance(
+                const SiqueEntrance(
                   index: 2,
                   child: WeeklyChallengesSection(),
                 ),
@@ -375,7 +376,7 @@ class StrategyScreen extends ConsumerWidget {
           ),
           if (activeMode != ProgramMode.coached) ...[
             const SizedBox(height: 12),
-            AppleBouncy(
+            SiqueBouncy(
               scaleDown: 0.96,
               onTap: () {
                 final navigator = Navigator.of(context);
@@ -399,15 +400,26 @@ class StrategyScreen extends ConsumerWidget {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  activeMode == ProgramMode.manual
-                      ? 'Configure Manual Targets ->'
-                      : 'Customize Carb/Fat & Refeed Split ->',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.activeBlueText,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      activeMode == ProgramMode.manual
+                          ? 'Configure Manual Targets'
+                          : 'Customize Carb/Fat & Refeed Split',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.activeBlueText,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 14,
+                      color: AppTheme.activeBlueText,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -441,7 +453,7 @@ class StrategyScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              Switch.adaptive(
+              Switch(
                 value: profile.isInDietBreak,
                 activeThumbColor: AppTheme.expenditure,
                 onChanged: (enabled) {
@@ -513,7 +525,7 @@ class StrategyScreen extends ConsumerWidget {
     required bool isSelected,
   }) {
     return Expanded(
-      child: AppleBouncy(
+      child: SiqueBouncy(
         scaleDown: 0.94,
         onTap: () {
           AppHaptics.selectionClick();

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/presentation/providers/health_sync_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_badge.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Section 6: Health Connect Sync Card with telemetry, last-synced time,
 /// and "Sync Now" button (Key('profile_sync_now_btn')).
@@ -14,7 +15,7 @@ class HealthConnectSyncCard extends ConsumerWidget {
     final healthState = ref.watch(healthConnectSyncProvider);
     final isSyncing = healthState.isSyncing;
 
-    return AppleGlassCard(
+    return SiqueTonalCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,26 +223,26 @@ class HealthConnectSyncCard extends ConsumerWidget {
 
   Widget _buildStatusBadge(HealthSyncState state) {
     if (state.isSyncing) {
-      return const AppleBadge(
+      return const SiqueBadge(
         label: 'Syncing',
         color: AppTheme.activeBlue,
       );
     }
     if (state.isSuccess) {
-      return const AppleBadge(
+      return const SiqueBadge(
         label: 'Active',
         color: AppTheme.success,
         icon: Icons.check_circle_rounded,
       );
     }
     if (state.isError) {
-      return const AppleBadge(
+      return const SiqueBadge(
         label: 'Sync Error',
         color: AppTheme.calories,
         icon: Icons.error_outline_rounded,
       );
     }
-    return const AppleBadge(
+    return const SiqueBadge(
       label: 'Idle',
       color: AppTheme.textSecondary,
     );

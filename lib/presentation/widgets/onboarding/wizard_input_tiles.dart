@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
-import '../apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Reusable selection card for onboarding wizard.
 class WizardSelectionCard extends StatelessWidget {
@@ -23,7 +23,7 @@ class WizardSelectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppleTactileCard(
+    return SiqueTonalCard(
       onTap: () {
         AppHaptics.selectionClick();
         onTap();
@@ -34,7 +34,7 @@ class WizardSelectionCard extends StatelessWidget {
         color: selected ? accentColor : AppTheme.cardBorder,
         width: selected ? 1.5 : 1,
       ),
-      borderRadius: 16,
+      borderRadius: BorderRadius.circular(16),
       padding: const EdgeInsets.all(16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

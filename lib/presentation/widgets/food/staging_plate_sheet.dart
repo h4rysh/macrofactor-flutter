@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/providers/plate_staging_provider.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Expandable review & batch-commit modal sheet for the Multi-Add Staging Plate.
 class StagingPlateSheet extends ConsumerStatefulWidget {
@@ -159,7 +159,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
+              const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
               Row(
                 children: [
                   const Expanded(
@@ -372,6 +372,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
@@ -406,6 +407,7 @@ class _MacroStat extends StatelessWidget {
             fontSize: 15,
             fontWeight: FontWeight.w800,
             color: color,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         Text(

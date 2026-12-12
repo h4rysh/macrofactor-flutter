@@ -8,9 +8,9 @@ import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
-import 'package:sique/presentation/widgets/apple_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Best-effort diet & allergen tag notice shared across onboarding, settings,
 /// and whole-food challenge hints.
@@ -310,7 +310,7 @@ class StrategyPreferencesSection extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Switch.adaptive(
+              Switch(
                 key: const Key('strategy_extreme_wildcards_switch'),
                 value: extremeEnabled,
                 activeThumbColor: AppColors.calories,
@@ -401,7 +401,7 @@ class StrategyPreferencesSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 12)),
+              const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 12)),
               Row(
                 children: [
                   const Expanded(

@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sique/presentation/theme/extensions/macro_colors.dart';
@@ -75,6 +74,8 @@ class AppTheme {
       brightness: Brightness.dark,
       scaffoldBackgroundColor: background,
       primaryColor: calories,
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
       fontFamily: AppTypography.fontFamily,
       colorScheme: const ColorScheme.dark(
         surface: surface,
@@ -199,8 +200,8 @@ class AppTheme {
       // Elevated Button Component Theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: calories,
-          foregroundColor: buttonForeground,
+          backgroundColor: buttonBackground,
+          foregroundColor: buttonText,
           disabledBackgroundColor: cardElevated,
           disabledForegroundColor: textMuted,
           elevation: 0,
@@ -214,9 +215,76 @@ class AppTheme {
           ),
           textStyle: AppTypography.labelLarge.copyWith(
             fontWeight: FontWeight.w700,
-            color: buttonForeground,
+            color: buttonText,
           ),
         ),
+      ),
+
+      // Segmented Button Component Theme (Matte Obsidian)
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return buttonBackground;
+            }
+            return cardElevated;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return buttonText;
+            }
+            return textSecondary;
+          }),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: cardBorder, width: 1),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadii.md),
+            ),
+          ),
+          textStyle: WidgetStatePropertyAll(
+            AppTypography.labelMedium.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+
+      // Chip Component Theme (Matte Obsidian)
+      chipTheme: ChipThemeData(
+        backgroundColor: chipBackground,
+        selectedColor: buttonBackground,
+        disabledColor: cardSurface,
+        deleteIconColor: textSecondary,
+        labelStyle: AppTypography.labelMedium.copyWith(color: textPrimary),
+        secondaryLabelStyle: AppTypography.labelMedium.copyWith(
+          color: buttonText,
+          fontWeight: FontWeight.w700,
+        ),
+        side: const BorderSide(color: cardBorder, width: 1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
+        ),
+      ),
+
+      // Switch Component Theme (Matte Obsidian)
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return buttonBackground;
+          }
+          return textSecondary;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return activeBlue;
+          }
+          return cardElevated;
+        }),
+        trackOutlineColor: const WidgetStatePropertyAll(cardBorder),
       ),
 
       // Outlined Button Component Theme
@@ -258,8 +326,8 @@ class AppTheme {
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
+          TargetPlatform.macOS: ZoomPageTransitionsBuilder(),
           TargetPlatform.linux: ZoomPageTransitionsBuilder(),
           TargetPlatform.windows: ZoomPageTransitionsBuilder(),
         },

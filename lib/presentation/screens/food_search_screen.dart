@@ -8,7 +8,6 @@ import '../../domain/nutrition/food_search_ranker.dart';
 import '../providers/app_providers.dart';
 import '../providers/plate_staging_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/apple_tactile_card.dart';
 import '../widgets/food/barcode_scanner_sheet.dart';
 import '../widgets/food/best_match_food_card.dart';
 import '../widgets/food/quick_add_macros_sheet.dart';
@@ -19,6 +18,7 @@ import '../widgets/food_search_indian_staples.dart';
 import '../widgets/food_svg_icon.dart';
 import '../widgets/sique_empty_state.dart';
 import 'plate_serving_sheet.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 enum FoodFilterType {
   all('All'),
@@ -459,7 +459,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                         button: true,
                         selected: isSelected,
                         label: 'Filter: ${filter.displayName}',
-                        child: AppleBouncy(
+                        child: SiqueBouncy(
                           scaleDown: 0.94,
                           onTap: () {
                             _debounceTimer?.cancel();
@@ -553,7 +553,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                     separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final food = recentFoods[index];
-                      return AppleBouncy(
+                      return SiqueBouncy(
                         scaleDown: 0.94,
                         onTap: () {
                           AppHaptics.lightImpact();

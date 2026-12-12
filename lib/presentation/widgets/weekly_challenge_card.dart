@@ -118,19 +118,19 @@ class WeeklyChallengeCard extends ConsumerWidget {
       case ChallengeType.proteinVolume:
         return AppColors.protein;
       case ChallengeType.fiberBuilder:
-        return const Color(0xFF66BB6A);
+        return AppColors.expenditure;
       case ChallengeType.produceBooster:
         return AppColors.carbs;
       case ChallengeType.micronutrientFix:
-        return const Color(0xFF26C6DA);
+        return AppColors.neutralInfo;
       case ChallengeType.scaleCadence:
         return AppColors.calories;
       case ChallengeType.trainingConsistency:
-        return const Color(0xFFFF7043);
+        return AppColors.caloriesSecondary;
       case ChallengeType.nightCapTamer:
-        return const Color(0xFFAB47BC);
+        return AppColors.trendWeight;
       case ChallengeType.recompMeasure:
-        return const Color(0xFF9CCC65);
+        return AppColors.success;
     }
   }
 
@@ -390,7 +390,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
                 onTap: () =>
                     _showFixingFoodsSheet(context, db, profile, themeColor),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
@@ -440,7 +440,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
                       .swapChallenge(challenge.id);
                 },
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: const BoxDecoration(
@@ -490,7 +490,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
                       .notForMeChallenge(challenge.id);
                 },
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Card 1: Primary Goal Selection (Fat Loss, Maintenance, Muscle Gain).
 class Card01Goal extends StatelessWidget {
@@ -92,7 +93,7 @@ class Card01Goal extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
               child: SizedBox(
                 width: double.infinity,
-                child: AppleTactileCard(
+                child: SiqueTonalCard(
                   key: const Key('onboarding_card_1_continue_btn'),
                   semanticLabel: 'Continue to biometrics',
                   onTap: () {
@@ -100,7 +101,7 @@ class Card01Goal extends StatelessWidget {
                     onNext();
                   },
                   backgroundColor: AppTheme.buttonBackground,
-                  borderRadius: AppRadii.lg,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: const Center(
                     child: FittedBox(
@@ -137,7 +138,7 @@ class Card01Goal extends StatelessWidget {
       selected: isSelected,
       button: true,
       label: '$title. $subtitle',
-      child: AppleBouncy(
+      child: SiqueBouncy(
         onTap: () {
           AppHaptics.selectionClick();
           onGoalSelected(goal);

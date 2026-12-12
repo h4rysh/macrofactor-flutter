@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
+import 'package:sique/presentation/widgets/sique_entrance.dart';
 
 void main() {
   group('AnimatedCountText Tests', () {
@@ -97,13 +98,13 @@ void main() {
     });
   });
 
-  group('AppleStaggeredEntrance Tests', () {
+  group('SiqueEntrance Tests', () {
     testWidgets('animates fade and slide translation from offsetY to zero',
         (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: AppleStaggeredEntrance(
+            body: SiqueEntrance(
               index: 0,
               offsetY: 20.0,
               duration: Duration(milliseconds: 400),
@@ -159,7 +160,7 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: AppleStaggeredEntrance(
+            body: SiqueEntrance(
               index: 2,
               interval: Duration(milliseconds: 50),
               duration: Duration(milliseconds: 300),
@@ -199,7 +200,7 @@ void main() {
             body: Column(
               children: [
                 Text('Count: $rebuildCount'),
-                const AppleStaggeredEntrance(
+                const SiqueEntrance(
                   index: 0,
                   duration: Duration(milliseconds: 250),
                   child: Text('Keep Alive Item'),
@@ -237,7 +238,7 @@ void main() {
           data: MediaQueryData(disableAnimations: true),
           child: MaterialApp(
             home: Scaffold(
-              body: AppleStaggeredEntrance(
+              body: SiqueEntrance(
                 index: 3,
                 duration: Duration(milliseconds: 400),
                 child: Text('Immediate Item'),

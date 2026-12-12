@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../theme/app_theme.dart';
-import 'animated_primitives.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Signature Sique Horizontal Date Carousel Ribbon.
 /// Renders the `< Today >` header and the circular day badges.
@@ -217,7 +217,7 @@ class DateCarouselRibbon extends StatelessWidget {
                 selected: isSelected,
                 label:
                     '${DateFormat('EEEE, MMMM d').format(day)}${isSelected ? ', selected' : ''}${isToday ? ', today' : ''}',
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.94,
                   onTap: () {
                     AppHaptics.lightImpact();
@@ -269,6 +269,9 @@ class DateCarouselRibbon extends StatelessWidget {
                                   : (isToday
                                       ? AppTheme.textPrimary
                                       : AppTheme.textSecondary),
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
                             ),
                           ),
                           const SizedBox(height: 2),

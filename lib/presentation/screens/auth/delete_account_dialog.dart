@@ -104,16 +104,16 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppTheme.calories.withValues(alpha: 0.12),
+                  color: AppColors.errorText.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                      color: AppTheme.calories.withValues(alpha: 0.4)),
+                      color: AppColors.errorText.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   _errorMessage!,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: AppTheme.calories,
+                    color: AppColors.errorText,
                   ),
                 ),
               ),
@@ -131,8 +131,8 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
           key: const Key('delete_account_confirm_btn'),
           onPressed: _isLoading ? null : _handleDelete,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.calories,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.errorText,
+            foregroundColor: AppColors.buttonText,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -141,7 +141,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white),
+                      strokeWidth: 2, color: AppColors.buttonText),
                 )
               : const Text('Permanently Delete'),
         ),

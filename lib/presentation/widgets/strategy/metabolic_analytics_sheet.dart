@@ -9,13 +9,13 @@ import 'package:sique/presentation/theme/tokens/app_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
-import 'package:sique/presentation/widgets/apple_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/body_measurements_sheet.dart';
 import 'package:sique/presentation/widgets/charts/metabolic_series_chart.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 import 'package:sique/presentation/widgets/strategy/metabolic_driver_summary_card.dart';
 import 'package:sique/presentation/widgets/strategy/what_if_eta_simulator.dart';
 import 'package:sique/utils/unit_formatter.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 export 'package:sique/presentation/widgets/strategy/what_if_eta_simulator.dart'
     show WhatIfEtaSimulator;
@@ -117,7 +117,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
+                    const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
                     Row(
                       children: [
                         const Expanded(
@@ -137,8 +137,8 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                           ),
                         ),
                         SizedBox(
-                          width: 44,
-                          height: 44,
+                          width: 48,
+                          height: 48,
                           child: IconButton(
                             tooltip: 'Close',
                             onPressed: () => Navigator.of(context).maybePop(),

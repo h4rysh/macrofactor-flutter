@@ -5,7 +5,9 @@ import 'package:sique/presentation/providers/auth_providers.dart';
 import 'package:sique/presentation/screens/auth/delete_account_dialog.dart';
 import 'package:sique/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_badge.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Section 1: Google Account Card displaying user info and auth controls.
 class GoogleAccountCard extends ConsumerWidget {
@@ -17,7 +19,7 @@ class GoogleAccountCard extends ConsumerWidget {
     final user = authState.user;
     final isLoading = authState is AuthLoading;
 
-    return AppleGlassCard(
+    return SiqueTonalCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,7 +162,7 @@ class GoogleAccountCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Switch.adaptive(
+              Switch(
                 key: const Key('profile_health_connect_toggle'),
                 value: user.healthConnectEnabled,
                 activeTrackColor: AppTheme.activeBlue,
@@ -238,7 +240,7 @@ class GoogleAccountCard extends ConsumerWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppleBouncy(
+          SiqueBouncy(
             onTap: isLoading
                 ? null
                 : () async {
@@ -381,7 +383,7 @@ class GoogleAccountCard extends ConsumerWidget {
             ),
           ),
         ],
-        AppleBouncy(
+        SiqueBouncy(
           onTap: isLoading
               ? null
               : () {
@@ -453,14 +455,14 @@ class GoogleAccountCard extends ConsumerWidget {
 
   Widget _buildAuthProviderBadge(UserAccount user) {
     if (!user.isAuthenticated || user.authProvider == AuthProviderType.guest) {
-      return const AppleBadge(
+      return const SiqueBadge(
         key: Key('profile_auth_provider_badge'),
         label: 'Guest Mode',
         color: AppTheme.warning,
         icon: Icons.cloud_off_rounded,
       );
     }
-    return const AppleBadge(
+    return const SiqueBadge(
       key: Key('profile_auth_provider_badge'),
       label: 'Google Account',
       color: AppTheme.activeBlue,

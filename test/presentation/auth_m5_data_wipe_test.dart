@@ -8,9 +8,9 @@ import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/auth/delete_account_dialog.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import 'package:sique/presentation/widgets/google_account_card.dart';
+import 'package:sique/presentation/widgets/sique_badge.dart';
 
 void main() {
   group('Milestone 5: Auth Data Wipe & Account Deletion Tests', () {
@@ -218,7 +218,7 @@ void main() {
       expect(guestBadgeFinder, findsOneWidget);
       expect(find.text('Guest Mode'), findsOneWidget);
 
-      final AppleBadge guestBadge = tester.widget(guestBadgeFinder);
+      final SiqueBadge guestBadge = tester.widget(guestBadgeFinder);
       expect(guestBadge.color, equals(AppTheme.warning));
 
       // 2. Google Account Mode
@@ -254,7 +254,7 @@ void main() {
       expect(googleBadgeFinder, findsOneWidget);
       expect(find.text('Google Account'), findsOneWidget);
 
-      final AppleBadge googleBadge = tester.widget(googleBadgeFinder);
+      final SiqueBadge googleBadge = tester.widget(googleBadgeFinder);
       expect(googleBadge.color, equals(AppTheme.activeBlue));
     });
 

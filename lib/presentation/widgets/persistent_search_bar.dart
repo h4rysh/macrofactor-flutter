@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import 'apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Persistent quick search bar docked above the bottom nav bar.
 /// Styled with Apple Liquid Glass frosted obsidian blur and tactile response.
@@ -46,7 +46,7 @@ class PersistentSearchBar extends StatelessWidget {
               children: [
                 // Search Icon & Prompt with tactile bounce
                 Expanded(
-                  child: AppleBouncy(
+                  child: SiqueBouncy(
                     onTap: () {
                       AppHaptics.lightImpact();
                       onSearchTap();
@@ -85,7 +85,7 @@ class PersistentSearchBar extends StatelessWidget {
                   Semantics(
                     button: true,
                     label: 'Scan barcode',
-                    child: AppleBouncy(
+                    child: SiqueBouncy(
                       scaleDown: 0.90,
                       onTap: () {
                         AppHaptics.lightImpact();
@@ -93,8 +93,8 @@ class PersistentSearchBar extends StatelessWidget {
                       },
                       child: Container(
                         constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
+                          minWidth: 48,
+                          minHeight: 48,
                         ),
                         alignment: Alignment.center,
                         child: const Icon(
@@ -110,7 +110,7 @@ class PersistentSearchBar extends StatelessWidget {
                 Semantics(
                   button: true,
                   label: 'Quick custom food log',
-                  child: AppleBouncy(
+                  child: SiqueBouncy(
                     scaleDown: 0.90,
                     onTap: () {
                       AppHaptics.lightImpact();
@@ -118,8 +118,8 @@ class PersistentSearchBar extends StatelessWidget {
                     },
                     child: Container(
                       constraints: const BoxConstraints(
-                        minWidth: 44,
-                        minHeight: 44,
+                        minWidth: 48,
+                        minHeight: 48,
                       ),
                       alignment: Alignment.center,
                       child: Container(
@@ -129,7 +129,7 @@ class PersistentSearchBar extends StatelessWidget {
                           color: Colors.transparent,
                         ),
                         child: const Icon(
-                          Icons.restaurant_menu_rounded,
+                          Icons.bolt_rounded,
                           size: 20,
                           color: AppTheme.textSecondary,
                         ),

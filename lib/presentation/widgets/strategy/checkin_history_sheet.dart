@@ -5,8 +5,8 @@ import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
-import '../apple_sheet_grabber.dart';
 import '../sique_empty_state.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Modal sheet showing historical weekly coaching check-ins.
 /// Styled with matte obsidian surface card and countdown banner.
@@ -100,7 +100,7 @@ class CheckinHistorySheet extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
+                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
                 // Title
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

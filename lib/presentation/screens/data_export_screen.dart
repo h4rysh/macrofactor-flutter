@@ -73,14 +73,14 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
 
   void _showSnack(
     String message, {
-    Color color = AppTheme.calories,
+    Color color = AppColors.cardElevated,
     Duration duration = const Duration(seconds: 4),
   }) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: color,
+        backgroundColor: AppColors.cardElevated,
         behavior: SnackBarBehavior.floating,
         duration: duration,
       ),
@@ -275,7 +275,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
 
       _showSnack(
         'Backup restored: ${decoded.foodLogs.length} foods, ${decoded.weightLogs.length} weights, ${decoded.workoutSessions.length} workouts, profile updated.',
-        color: const Color(0xFF34C759),
+        color: AppColors.success,
         duration: const Duration(seconds: 5),
       );
     } catch (e, st) {

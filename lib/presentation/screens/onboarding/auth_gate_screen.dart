@@ -8,7 +8,7 @@ import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
 import '../scaffold_with_nav_bar.dart';
-import '../../widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Screen presented where users authenticate with Google or restore an encrypted backup.
 class AuthGateScreen extends ConsumerStatefulWidget {
@@ -73,7 +73,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Unable to complete Google Sign-In. Please try again.'),
-          backgroundColor: AppTheme.calories,
+          backgroundColor: AppColors.cardElevated,
         ),
       );
     } finally {
@@ -191,7 +191,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                         ],
 
                         // Button 1: Google Sign-In
-                        AppleTactileCard(
+                        SiqueTonalCard(
                           key: const Key('auth_gate_google_btn'),
                           onTap: (_isLoading ||
                                   !ref
@@ -203,7 +203,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                               ref.watch(authRepositoryProvider).isConfigured
                                   ? Colors.white
                                   : AppTheme.cardElevated,
-                          borderRadius: 16,
+                          borderRadius: BorderRadius.circular(16),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,

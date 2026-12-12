@@ -62,7 +62,7 @@ class _HealthSyncSettingsScreenState
     final connected = st.isAvailable && st.hasPermissions;
     final color = !st.isAvailable
         ? AppTheme.textMuted
-        : (connected ? const Color(0xFF34C759) : const Color(0xFFFF9500));
+        : (connected ? AppColors.success : AppColors.warning);
     final label = !st.isAvailable
         ? 'Not Available'
         : (connected ? 'Connected' : 'Action Required');
@@ -131,9 +131,9 @@ class _HealthSyncSettingsScreenState
                     .read(healthConnectSyncProvider.notifier)
                     .requestPermissions(),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.activeBlue,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(double.infinity, 40),
+                  backgroundColor: AppColors.buttonBackground,
+                  foregroundColor: AppColors.buttonText,
+                  minimumSize: const Size(double.infinity, 48),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10)),
                 ),
@@ -211,10 +211,10 @@ class _HealthSyncSettingsScreenState
               key: const Key('health_sync_settings_error_recovery_card'),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFFF453A).withValues(alpha: 0.12),
+                color: AppColors.errorText.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: const Color(0xFFFF453A).withValues(alpha: 0.35),
+                  color: AppColors.errorText.withValues(alpha: 0.35),
                 ),
               ),
               child: Column(
@@ -226,7 +226,7 @@ class _HealthSyncSettingsScreenState
                       const Icon(
                         Icons.error_outline_rounded,
                         size: 18,
-                        color: Color(0xFFFF453A),
+                        color: AppColors.errorText,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -234,7 +234,7 @@ class _HealthSyncSettingsScreenState
                           st.errorMessage!,
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Color(0xFFFF453A),
+                            color: AppColors.errorText,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -274,11 +274,11 @@ class _HealthSyncSettingsScreenState
                           icon: const Icon(Icons.refresh_rounded, size: 14),
                           label: const Text('Retry'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.activeBlue,
-                            foregroundColor: Colors.white,
+                            backgroundColor: AppColors.buttonBackground,
+                            foregroundColor: AppColors.buttonText,
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             textStyle: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w600),
+                                fontSize: 12, fontWeight: FontWeight.w700),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -398,7 +398,7 @@ class _HealthSyncSettingsScreenState
                   ],
                 ),
               ),
-              Switch.adaptive(
+              Switch(
                 value: sync.writeNutritionEnabled,
                 onChanged: (val) {
                   ref
@@ -424,7 +424,7 @@ class _HealthSyncSettingsScreenState
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.shield_outlined, size: 18, color: Color(0xFF34C759)),
+          Icon(Icons.shield_outlined, size: 18, color: AppColors.success),
           SizedBox(width: 10),
           Expanded(
             child: Text(

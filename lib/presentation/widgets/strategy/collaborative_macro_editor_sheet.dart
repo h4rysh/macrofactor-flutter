@@ -5,8 +5,8 @@ import '../../../domain/models/macro_program.dart';
 import '../../../domain/models/user_profile.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
-import '../animated_primitives.dart';
-import '../apple_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Interactive MacroFactor-grade customization sheet supporting both:
 /// - Collaborative Mode: Locks Bayesian calorie budget while customizing Carb/Fat ratio,
@@ -141,7 +141,7 @@ class _CollaborativeMacroEditorSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
+                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
                 Row(
                   children: [
                     Icon(
@@ -197,7 +197,7 @@ class _CollaborativeMacroEditorSheetState
                   ),
                 ],
                 const SizedBox(height: 18),
-                AppleBouncy(
+                SiqueBouncy(
                   scaleDown: 0.96,
                   onTap: () {
                     if (isManual) {

@@ -6,6 +6,7 @@ import '../providers/logging_streak_provider.dart';
 import '../theme/app_theme.dart';
 import 'animated_primitives.dart';
 import 'food/micronutrient_breakdown_sheet.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Authentic Sique Nutrition Summary Banner right below the Date Carousel.
 /// Shows consumed vs target for Calories, Protein (P), Fat (F), and Carbs (C).
@@ -49,26 +50,27 @@ class NutritionSummaryBanner extends ConsumerWidget {
     return Semantics(
       label: semanticsLabel,
       container: true,
-      child: AppleTactileCard(
+      child: SiqueTonalCard(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Single Sleek Horizontal Row: 🔥 Cal | P | F | C | Weekly coverage
+            // Single Sleek Horizontal Row: kcal | P | F | C | Weekly coverage
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // 1. Calories (Flame)
+                // 1. Calories (Monochrome vector icon)
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          '🔥',
-                          style: TextStyle(fontSize: 13),
+                        const Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 14,
+                          color: AppColors.calories,
                         ),
                         const SizedBox(width: 4),
                         Text(

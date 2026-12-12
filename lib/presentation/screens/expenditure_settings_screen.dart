@@ -462,7 +462,7 @@ class _ExpenditureSettingsScreenState
             ),
           ),
           const SizedBox(width: 12),
-          Switch.adaptive(
+          Switch(
             key: const Key('exp_step_prior_switch'),
             value: _stepPriorEnabled,
             onChanged: _toggleStepPrior,

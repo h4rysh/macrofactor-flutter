@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/profile_targets_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/utils/unit_formatter.dart';
+import 'package:sique/presentation/widgets/sique_badge.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Section 5: Physical Stats & Targets overview card.
 class PhysicalStatsSummaryCard extends ConsumerWidget {
@@ -16,7 +18,7 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
     final macroTarget = ref.watch(dailyMacroTargetProvider);
     final useImperial = ref.watch(useImperialUnitsProvider);
 
-    return AppleGlassCard(
+    return SiqueTonalCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +44,7 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
                   ),
                 ],
               ),
-              AppleBouncy(
+              SiqueBouncy(
                 key: const Key('physical_stats_edit_btn'),
                 onTap: () {
                   Navigator.of(context).push(
@@ -115,16 +117,16 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              AppleBadge(
+              SiqueBadge(
                 label: profile.goalType.displayName,
                 color: AppTheme.activeBlue,
               ),
-              AppleBadge(
+              SiqueBadge(
                 label:
                     '${profile.weeklyRateOfChangePct >= 0 ? "+" : ""}${profile.weeklyRateOfChangePct.toStringAsFixed(2)}% / wk',
                 color: AppTheme.trendWeight,
               ),
-              AppleBadge(
+              SiqueBadge(
                 label: profile.proteinPreference.displayName,
                 color: AppTheme.protein,
               ),

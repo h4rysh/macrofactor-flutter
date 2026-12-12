@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -7,9 +6,9 @@ import 'package:sique/presentation/widgets/food/quick_add_macros_sheet.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import '../../domain/models/food_models.dart';
 import '../theme/app_theme.dart';
-import '../widgets/apple_sheet_grabber.dart';
 import 'food_search_screen.dart';
 import 'weight_log_modal.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Quick actions bottom sheet triggered by the center '+' navigation button.
 /// Refactored into a high-craft 2+3 obsidian bento grid layout.
@@ -104,136 +103,132 @@ class QuickActionsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface.withValues(alpha: 0.92),
+        color: AppColors.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.12),
-          width: 0.5,
+          color: AppColors.cardBorder,
+          width: 1,
         ),
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-          child: SafeArea(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      label: 'Close sheet',
-                      hint: 'Double tap to dismiss',
-                      button: true,
-                      onTap: () => Navigator.pop(context),
-                      child: const AppleSheetGrabber(
-                          margin: EdgeInsets.only(bottom: 8)),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    label: 'Close sheet',
+                    hint: 'Double tap to dismiss',
+                    button: true,
+                    onTap: () => Navigator.pop(context),
+                    child: const SiqueSheetGrabber(
+                        margin: EdgeInsets.only(bottom: 8)),
+                  ),
+                  const Text(
+                    'Quick Actions',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textPrimary,
+                      letterSpacing: -0.3,
                     ),
-                    const Text(
-                      'Quick Actions',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
+                  ),
+                  const SizedBox(height: 16),
 
-                    // Top Row: 2 Large Hero Bento Tiles
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildHeroBentoTile(
-                            context: context,
-                            icon: Icons.search_rounded,
-                            title: 'Search Food / Add to Plate',
-                            subtitle: 'Log meals & items',
-                            color: AppTheme.calories,
-                            onTap: () {
-                              final (_, loggedAt, _) =
-                                  _resolveSelectedDateAndTime(context);
-                              final nav = Navigator.of(context);
-                              nav.pop();
-                              nav.push(
-                                FoodSearchScreen.route(
-                                  mealType: MealType.forHour(loggedAt.hour),
-                                  initialLoggedAt: loggedAt,
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildHeroBentoTile(
-                            context: context,
-                            icon: Icons.monitor_weight_outlined,
-                            title: 'Log Scale Weight',
-                            subtitle: 'Daily morning weigh-in',
-                            color: AppTheme.trendWeight,
-                            onTap: () {
-                              final nav = Navigator.of(context);
-                              nav.pop();
-                              WeightLogModal.show(nav.context);
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Bottom Row: 3 Compact Bento Tiles
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildCompactBentoTile(
-                            context: context,
-                            icon: Icons.flash_on_rounded,
-                            title: 'Quick Add Calories',
-                            color: AppTheme.fat,
-                            onTap: () {
-                              final (selectedDate, loggedAt, _) =
-                                  _resolveSelectedDateAndTime(context);
-                              final nav = Navigator.of(context);
-                              nav.pop();
-                              QuickAddMacrosSheet.show(
-                                nav.context,
-                                date: selectedDate,
+                  // Top Row: 2 Large Hero Bento Tiles
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildHeroBentoTile(
+                          context: context,
+                          icon: Icons.search_rounded,
+                          title: 'Search Food / Add to Plate',
+                          subtitle: 'Log meals & items',
+                          color: AppTheme.calories,
+                          onTap: () {
+                            final (_, loggedAt, _) =
+                                _resolveSelectedDateAndTime(context);
+                            final nav = Navigator.of(context);
+                            nav.pop();
+                            nav.push(
+                              FoodSearchScreen.route(
                                 mealType: MealType.forHour(loggedAt.hour),
-                                loggedAt: loggedAt,
-                              );
-                            },
-                          ),
+                                initialLoggedAt: loggedAt,
+                              ),
+                            );
+                          },
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _buildCompactBentoTile(
-                            context: context,
-                            icon: Icons.content_copy_rounded,
-                            title: 'Copy Yesterday',
-                            color: AppTheme.carbs,
-                            onTap: () => _handleCopyYesterday(context),
-                          ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildHeroBentoTile(
+                          context: context,
+                          icon: Icons.monitor_weight_outlined,
+                          title: 'Log Scale Weight',
+                          subtitle: 'Daily morning weigh-in',
+                          color: AppTheme.trendWeight,
+                          onTap: () {
+                            final nav = Navigator.of(context);
+                            nav.pop();
+                            WeightLogModal.show(nav.context);
+                          },
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _buildCompactBentoTile(
-                            context: context,
-                            icon: Icons.note_alt_outlined,
-                            title: 'Day Note',
-                            color: AppTheme.protein,
-                            onTap: () => _handleDayNote(context),
-                          ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Bottom Row: 3 Compact Bento Tiles
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildCompactBentoTile(
+                          context: context,
+                          icon: Icons.flash_on_rounded,
+                          title: 'Quick Add Calories',
+                          color: AppTheme.fat,
+                          onTap: () {
+                            final (selectedDate, loggedAt, _) =
+                                _resolveSelectedDateAndTime(context);
+                            final nav = Navigator.of(context);
+                            nav.pop();
+                            QuickAddMacrosSheet.show(
+                              nav.context,
+                              date: selectedDate,
+                              mealType: MealType.forHour(loggedAt.hour),
+                              loggedAt: loggedAt,
+                            );
+                          },
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildCompactBentoTile(
+                          context: context,
+                          icon: Icons.content_copy_rounded,
+                          title: 'Copy Yesterday',
+                          color: AppTheme.carbs,
+                          onTap: () => _handleCopyYesterday(context),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildCompactBentoTile(
+                          context: context,
+                          icon: Icons.note_alt_outlined,
+                          title: 'Day Note',
+                          color: AppTheme.protein,
+                          onTap: () => _handleDayNote(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
               ),
             ),
           ),
@@ -412,163 +407,159 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface.withValues(alpha: 0.96),
+        color: AppColors.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.12),
-          width: 0.5,
+          color: AppColors.cardBorder,
+          width: 1,
         ),
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 12,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const AppleSheetGrabber(
-                        margin: EdgeInsets.only(bottom: 12)),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Day Note',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.textPrimary,
-                                letterSpacing: -0.3,
-                              ),
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 12,
+              bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 12)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Day Note',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.textPrimary,
+                              letterSpacing: -0.3,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              formattedDate,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppTheme.textSecondary,
-                              ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            formattedDate,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppTheme.textSecondary,
                             ),
-                          ],
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close_rounded,
-                              color: AppTheme.textSecondary),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _controller,
-                      maxLines: 4,
-                      autofocus: true,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppTheme.textPrimary,
-                        height: 1.4,
+                          ),
+                        ],
                       ),
-                      decoration: InputDecoration(
-                        hintText:
-                            'How did your energy, hunger, recovery, or workouts feel today?',
-                        hintStyle: TextStyle(
-                          color: AppTheme.textSecondary.withValues(alpha: 0.6),
-                          fontSize: 13,
-                        ),
-                        filled: true,
-                        fillColor: AppTheme.cardElevated,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                            color: AppTheme.cardBorder,
-                            width: 0.8,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                            color: AppTheme.cardBorder,
-                            width: 0.8,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                            color: AppTheme.activeBlue,
-                            width: 1.2,
-                          ),
-                        ),
-                        contentPadding: const EdgeInsets.all(14),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded,
+                            color: AppTheme.textSecondary),
+                        onPressed: () => Navigator.pop(context),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _controller,
+                    maxLines: 4,
+                    autofocus: true,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppTheme.textPrimary,
+                      height: 1.4,
                     ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SiqueBouncy(
-                            onTap: () => Navigator.pop(context),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              decoration: BoxDecoration(
-                                color: AppTheme.cardElevated,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: AppTheme.cardBorder,
-                                  width: 0.8,
-                                ),
+                    decoration: InputDecoration(
+                      hintText:
+                          'How did your energy, hunger, recovery, or workouts feel today?',
+                      hintStyle: TextStyle(
+                        color: AppTheme.textSecondary.withValues(alpha: 0.6),
+                        fontSize: 13,
+                      ),
+                      filled: true,
+                      fillColor: AppTheme.cardElevated,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: AppTheme.cardBorder,
+                          width: 0.8,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: AppTheme.cardBorder,
+                          width: 0.8,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: AppTheme.activeBlue,
+                          width: 1.2,
+                        ),
+                      ),
+                      contentPadding: const EdgeInsets.all(14),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SiqueBouncy(
+                          onTap: () => Navigator.pop(context),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            decoration: BoxDecoration(
+                              color: AppTheme.cardElevated,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: AppTheme.cardBorder,
+                                width: 0.8,
                               ),
-                              child: const Center(
-                                child: Text(
-                                  'Cancel',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppTheme.textSecondary,
-                                  ),
+                            ),
+                            child: const Center(
+                              child: Text(
+                                'Cancel',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.textSecondary,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: SiqueBouncy(
-                            onTap: _saveNote,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFAFAFA),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: const Center(
-                                child: Text(
-                                  'Save Note',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF09090B),
-                                  ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SiqueBouncy(
+                          onTap: _saveNote,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            decoration: BoxDecoration(
+                              color: AppColors.buttonBackground,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Center(
+                              child: Text(
+                                'Save Note',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.buttonText,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),

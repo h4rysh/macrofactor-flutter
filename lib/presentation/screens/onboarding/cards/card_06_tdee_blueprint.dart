@@ -3,6 +3,7 @@ import 'package:sique/domain/legal/legal_copy.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Card 6: Personalized TDEE & Macro Blueprint Reveal (Value delivery).
 class Card06TdeeBlueprint extends StatefulWidget {
@@ -218,7 +219,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Switch.adaptive(
+                        Switch(
                           key: const Key('step_13_override_toggle'),
                           value: _hasOverride,
                           activeTrackColor: AppTheme.activeBlue,
@@ -443,7 +444,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                   const SizedBox(height: 6),
                   SizedBox(
                     width: double.infinity,
-                    child: AppleTactileCard(
+                    child: SiqueTonalCard(
                       key: const Key('onboarding_card_6_continue_btn'),
                       onTap: _disclaimerAccepted
                           ? () {
@@ -455,7 +456,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                       backgroundColor: _disclaimerAccepted
                           ? AppTheme.buttonBackground
                           : AppTheme.cardElevated,
-                      borderRadius: AppRadii.lg,
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Center(
                         child: Text(

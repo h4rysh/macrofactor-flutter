@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_lifecycle_sync_observer.dart';
-import '../widgets/apple_tactile_card.dart';
 import '../widgets/sique_bouncy.dart';
 import 'dashboard_screen.dart';
 import 'food_log_screen.dart';
@@ -215,7 +214,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
         button: true,
         selected: isSelected,
         label: label,
-        child: AppleBouncy(
+        child: SiqueBouncy(
           semanticLabel: label,
           onTap: () => _onTabSelected(index),
           child: AnimatedContainer(

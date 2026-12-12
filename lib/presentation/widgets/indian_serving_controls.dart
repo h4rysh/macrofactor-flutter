@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../domain/models/food_models.dart';
 import '../theme/app_theme.dart';
-import 'animated_primitives.dart';
 import 'food_svg_icon.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Household measure chip options for Indian foods.
 class IndianServingChips extends StatelessWidget {
@@ -47,7 +47,7 @@ class IndianServingChips extends StatelessWidget {
                 button: true,
                 selected: isSelected,
                 label: 'Unit: $label',
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.94,
                   onTap: () {
                     AppHaptics.selectionClick();
@@ -157,7 +157,7 @@ class PreparationStateSelector extends StatelessWidget {
               toggled: isRaw,
               label:
                   'Preparation state: ${isRaw ? 'Raw Uncooked' : 'Cooked / Boiled'}',
-              child: AppleBouncy(
+              child: SiqueBouncy(
                 scaleDown: 0.94,
                 onTap: () {
                   AppHaptics.selectionClick();

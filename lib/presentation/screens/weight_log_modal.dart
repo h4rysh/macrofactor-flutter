@@ -6,9 +6,9 @@ import 'package:intl/intl.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_sheet_grabber.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/utils/unit_formatter.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Modal bottom sheet for logging scale weight with instant trend weight preview.
 class WeightLogModal extends ConsumerStatefulWidget {
@@ -251,7 +251,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Apple Sheet Grabber
-                const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 12)),
+                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 12)),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -325,7 +325,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         onLongPressStart: (_) => _startStepperHold(-0.1),
                         onLongPressEnd: (_) => _stopStepperHold(),
                         onLongPressCancel: _stopStepperHold,
-                        child: AppleBouncy(
+                        child: SiqueBouncy(
                           scaleDown: 0.90,
                           onTap: () => _adjustWeight(-0.1),
                           child: Container(
@@ -427,7 +427,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         onLongPressStart: (_) => _startStepperHold(0.1),
                         onLongPressEnd: (_) => _stopStepperHold(),
                         onLongPressCancel: _stopStepperHold,
-                        child: AppleBouncy(
+                        child: SiqueBouncy(
                           scaleDown: 0.90,
                           onTap: () => _adjustWeight(0.1),
                           child: Container(
@@ -532,7 +532,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                       button: true,
                       selected: isSelected,
                       label: chip,
-                      child: AppleBouncy(
+                      child: SiqueBouncy(
                         scaleDown: 0.94,
                         onTap: () => _toggleContextChip(chip),
                         child: Container(
@@ -637,11 +637,11 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                       key: const Key('weight_log_delete_text_btn'),
                       onPressed: () => _handleDelete(existingEntryForDate),
                       icon: const Icon(Icons.delete_outline_rounded,
-                          size: 16, color: AppTheme.calories),
+                          size: 16, color: AppColors.errorText),
                       label: const Text(
                         'Delete Weight Log for This Date',
                         style: TextStyle(
-                          color: AppTheme.calories,
+                          color: AppColors.errorText,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),

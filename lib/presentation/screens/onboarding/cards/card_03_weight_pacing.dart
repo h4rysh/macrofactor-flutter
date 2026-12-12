@@ -6,9 +6,10 @@ import 'package:sique/domain/algorithms/goal_eta_calculator.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/validation/domain_validator.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
 import 'package:sique/utils/unit_formatter.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Card 3: Weight Goal & Dynamic Rate Pacing (live kcal/day preview + BMI guardrail).
 class Card03WeightPacing extends StatefulWidget {
@@ -644,7 +645,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
               child: SizedBox(
                 width: double.infinity,
-                child: AppleTactileCard(
+                child: SiqueTonalCard(
                   key: const Key('step_15_continue_btn'),
                   onTap: _isValid
                       ? () {
@@ -656,7 +657,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                   backgroundColor: _isValid
                       ? AppTheme.buttonBackground
                       : AppTheme.cardElevated,
-                  borderRadius: AppRadii.lg,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Center(
                     child: Text(
@@ -688,7 +689,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
     final isSelected = (_ratePct - rate).abs() < 0.05;
 
     return Expanded(
-      child: AppleBouncy(
+      child: SiqueBouncy(
         onTap: () {
           AppHaptics.selectionClick();
           setState(() => _ratePct = rate);

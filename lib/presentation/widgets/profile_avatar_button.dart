@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
-/// 36x36 (or customizable) circular profile avatar button with AppleBouncy tactile feedback.
+/// 36x36 (or customizable) circular profile avatar button with SiqueBouncy tactile feedback.
 /// Displays user photo if available, user initial if authenticated, or guest person icon.
 class ProfileAvatarButton extends StatelessWidget {
   const ProfileAvatarButton({
@@ -30,7 +30,7 @@ class ProfileAvatarButton extends StatelessWidget {
       tooltip: 'Profile & Account Settings',
       child: Tooltip(
         message: 'Profile & Account Settings',
-        child: AppleBouncy(
+        child: SiqueBouncy(
           onTap: onTap,
           scaleDown: 0.92,
           child: ConstrainedBox(

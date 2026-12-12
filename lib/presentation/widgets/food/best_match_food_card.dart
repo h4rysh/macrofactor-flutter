@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/food_svg_icon.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Highlighted top-ranked food result card shown for non-empty search queries.
 class BestMatchFoodCard extends StatelessWidget {
@@ -34,7 +34,7 @@ class BestMatchFoodCard extends StatelessWidget {
         stagedCount > 0 ? stagedCount : (isStaged ? 1 : 0);
     final staged = effectiveStagedCount > 0;
 
-    return AppleBouncy(
+    return SiqueBouncy(
       scaleDown: 0.98,
       onTap: onTap,
       child: Container(
@@ -131,6 +131,7 @@ class BestMatchFoodCard extends StatelessWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                           color: AppTheme.calories,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                       Text(
@@ -139,6 +140,7 @@ class BestMatchFoodCard extends StatelessWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.protein,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                       Text(
@@ -147,6 +149,7 @@ class BestMatchFoodCard extends StatelessWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.fat,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                       Text(
@@ -155,6 +158,7 @@ class BestMatchFoodCard extends StatelessWidget {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.carbs,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],

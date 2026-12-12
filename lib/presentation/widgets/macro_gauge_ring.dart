@@ -4,6 +4,7 @@ import '../../domain/models/food_models.dart';
 import '../../domain/models/user_profile.dart';
 import '../theme/app_theme.dart';
 import 'animated_primitives.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Radial Calorie & Macro Gauge with Apple Liquid Glass aesthetic,
 /// animated radial sweep, smooth numeric odometers, and adherence-neutral feedback.
@@ -36,16 +37,16 @@ class MacroGaugeRing extends StatelessWidget {
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final sweepDuration =
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 950);
+        disableAnimations ? Duration.zero : const Duration(milliseconds: 450);
 
     return Semantics(
       label: semanticsLabel,
       container: true,
-      child: AppleTactileCard(
+      child: SiqueTonalCard(
         onTap: onTap,
         padding: const EdgeInsets.all(20.0),
-        borderRadius: 22.0,
-        backgroundColor: AppTheme.cardSurface.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(22.0),
+        backgroundColor: AppColors.cardSurface,
         child: Column(
           children: [
             // Circular Ring Gauge with animated sweep & count-up odometer
@@ -58,7 +59,7 @@ class MacroGaugeRing extends StatelessWidget {
                   TweenAnimationBuilder<double>(
                     tween: Tween<double>(begin: 0.0, end: calorieRatio),
                     duration: sweepDuration,
-                    curve: Curves.easeOutBack,
+                    curve: Curves.easeOutCubic,
                     builder: (context, animatedRatio, child) {
                       return Semantics(
                         value:
@@ -108,7 +109,7 @@ class MacroGaugeRing extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: AppTheme.surface.withValues(alpha: 0.9),
+                                color: AppColors.surface,
                                 borderRadius: AppRadii.mdBorderRadius,
                                 border: Border.all(
                                   color: isTargetAchieved
@@ -327,7 +328,7 @@ class _AnimatedRingPainter extends CustomPainter {
     if (progress > 1.0) {
       final overflowSweep = sweepAngle * (progress - 1.0).clamp(0.0, 0.5);
       final overflowPaint = Paint()
-        ..color = AppTheme.neutralInfo
+        ..color = AppTheme.calmOverBudget
         ..style = PaintingStyle.stroke
         ..strokeWidth = 11
         ..strokeCap = StrokeCap.round;

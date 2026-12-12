@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Card 4: Activity & Training (Daily activity + weekly workouts; reveals training days inline only if workouts > 0).
 class Card04ActivityTraining extends StatefulWidget {
@@ -284,7 +285,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                                 left: idx == 0 ? 0 : 2,
                                 right: idx == 6 ? 0 : 2,
                               ),
-                              child: AppleBouncy(
+                              child: SiqueBouncy(
                                 scaleDown: 0.90,
                                 onTap: () {
                                   AppHaptics.selectionClick();
@@ -345,7 +346,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
               child: SizedBox(
                 width: double.infinity,
-                child: AppleTactileCard(
+                child: SiqueTonalCard(
                   key: const Key('onboarding_card_4_continue_btn'),
                   onTap: () {
                     AppHaptics.lightImpact();
@@ -353,7 +354,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                     widget.onNext();
                   },
                   backgroundColor: AppTheme.buttonBackground,
-                  borderRadius: AppRadii.lg,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: const Center(
                     child: Text(
@@ -382,7 +383,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
   }) {
     final isSelected = _dailyActivity == slug;
 
-    return AppleBouncy(
+    return SiqueBouncy(
       onTap: () {
         AppHaptics.selectionClick();
         setState(() => _dailyActivity = slug);

@@ -1,28 +1,21 @@
 import 'package:flutter/material.dart';
 
-/// Reusable Apple Human Interface Guidelines drag-to-dismiss sheet grabber pill.
+/// Matte Obsidian drag-to-dismiss modal sheet grabber pill.
 ///
-/// Implements Apple's standardized 36x5 pt grabber with 2.5 pt corner radii,
-/// subtle 30% white specular luminosity, and accessible semantics.
-class AppleSheetGrabber extends StatelessWidget {
-  const AppleSheetGrabber({
+/// Standardized 36x4 dp grabber pill with subtle translucent specular contrast
+/// and accessible drag-handle semantics.
+class SiqueSheetGrabber extends StatelessWidget {
+  const SiqueSheetGrabber({
     super.key,
     this.width = 36.0,
-    this.height = 5.0,
+    this.height = 4.0,
     this.color,
     this.margin = const EdgeInsets.only(top: 8.0, bottom: 12.0),
   });
 
-  /// Horizontal pill length (default 36 pt).
   final double width;
-
-  /// Vertical pill thickness (default 5 pt).
   final double height;
-
-  /// Specular pill tint (defaults to 30% translucent white).
   final Color? color;
-
-  /// External spacing framing the pill inside modal headers.
   final EdgeInsetsGeometry margin;
 
   @override

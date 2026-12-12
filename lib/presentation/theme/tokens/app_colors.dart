@@ -11,20 +11,20 @@ class AppColors {
   // Surface Tokens
   // ===========================================================================
 
-  /// Root obsidian background (#0B0B0E).
-  static const Color background = Color(0xFF0B0B0E);
+  /// Root obsidian background (#09090B).
+  static const Color background = Color(0xFF09090B);
 
-  /// Elevated dark card / container surface (#141418).
-  static const Color surface = Color(0xFF141418);
+  /// Elevated dark card / container surface (#111115).
+  static const Color surface = Color(0xFF111115);
 
-  /// Card surface for standard content modules (#16161C).
-  static const Color cardSurface = Color(0xFF16161C);
+  /// Card surface for standard content modules (#111115).
+  static const Color cardSurface = Color(0xFF111115);
 
-  /// Elevated surface for inputs, chips, and pills (#1F1F26).
-  static const Color cardElevated = Color(0xFF1F1F26);
+  /// Elevated surface for inputs, chips, and pills (#191920).
+  static const Color cardElevated = Color(0xFF191920);
 
-  /// Subtle hairline divider and border token (#26262E).
-  static const Color cardBorder = Color(0xFF26262E);
+  /// Subtle hairline divider and border token (rgba(255,255,255,0.065)).
+  static const Color cardBorder = Color(0x11FFFFFF);
 
   /// Top-edge specular highlight for physical anodized surface depth (12% white).
   static const Color specularHighlightTop = Color(0x1FFFFFFF);
@@ -143,7 +143,6 @@ class AppColors {
     'surface': surface,
     'cardSurface': cardSurface,
     'cardElevated': cardElevated,
-    'cardBorder': cardBorder,
   };
 
   /// Map of all text tokens for automated contrast testing against surfaces.

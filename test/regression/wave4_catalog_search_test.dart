@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/nutrition/food_search_ranker.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/food/search_food_result_tile.dart';
 import 'package:sique/presentation/widgets/food_search_indian_staples.dart';
 import 'package:sique/presentation/widgets/food_svg_icon.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:sique/presentation/widgets/sique_badge.dart';
 
 void main() {
   const masterDbPath = 'assets/database/foods_master.db';
@@ -300,7 +300,7 @@ void main() {
     );
 
     testWidgets(
-      'SearchFoodResultTile renders tabular macro line without AppleBadge clutter and handles staged tap',
+      'SearchFoodResultTile renders tabular macro line without SiqueBadge clutter and handles staged tap',
       (tester) async {
         var quickStageCount = 0;
         var stagedTapCount = 0;
@@ -349,8 +349,8 @@ void main() {
           ),
         );
 
-        // No 5-badge AppleBadge clutter.
-        expect(find.byType(AppleBadge), findsNothing);
+        // No 5-badge SiqueBadge clutter.
+        expect(find.byType(SiqueBadge), findsNothing);
         // Clean tabular macro line present.
         expect(
             find.textContaining('215 kcal · 15P · 22C · 8F'), findsOneWidget);

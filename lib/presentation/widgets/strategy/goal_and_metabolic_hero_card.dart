@@ -107,7 +107,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
 
     return SiqueTonalCard(
       borderColor: checkIn.isDue
-          ? AppColors.calories.withValues(alpha: 0.55)
+          ? AppColors.buttonBackground.withValues(alpha: 0.35)
           : AppColors.cardBorder,
       borderRadius: AppRadii.cardLarge,
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -147,7 +147,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                 onTap: triggerEditGoal,
                 child: Container(
                   constraints:
-                      const BoxConstraints(minWidth: 44, minHeight: 44),
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
                   padding:
                       const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                   decoration: BoxDecoration(
@@ -226,101 +226,84 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                   ],
                 ],
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.cardElevated,
-                  borderRadius: AppRadii.mdBorderRadius,
-                  border: Border.all(color: AppColors.cardBorder),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'GOAL ETA',
-                      style: AppTypography.labelSmall.copyWith(
-                        letterSpacing: 0.7,
-                      ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'GOAL ETA',
+                    style: AppTypography.labelSmall.copyWith(
+                      letterSpacing: 0.7,
                     ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      etaLabel,
-                      style: AppTypography.titleSmall.copyWith(
-                        color: eta.isRecompMode
-                            ? AppColors.success
-                            : AppColors.activeBlueText,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    etaLabel,
+                    style: AppTypography.titleSmall.copyWith(
+                      color: eta.isRecompMode
+                          ? AppColors.success
+                          : AppColors.activeBlueText,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      UnitFormatter.formatWeeklyRate(
-                        eta.velocityKgPerWeek,
-                        useLbs: useImperial,
-                      ),
-                      style: AppTypography.bodySmall.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    UnitFormatter.formatWeeklyRate(
+                      eta.velocityKgPerWeek,
+                      useLbs: useImperial,
                     ),
-                  ],
-                ),
+                    style: AppTypography.bodySmall.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
+          const Divider(color: AppColors.cardBorder, height: 1),
+          const SizedBox(height: AppSpacing.md),
 
           // 3. Trajectory Bar: Start -> Trend -> Target
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.cardElevated,
-              borderRadius: AppRadii.mdBorderRadius,
-              border: Border.all(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  alignment: WrapAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Start ${UnitFormatter.formatWeight(startKg, useLbs: useImperial)}',
-                      style: AppTypography.bodySmall.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                alignment: WrapAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Start ${UnitFormatter.formatWeight(startKg, useLbs: useImperial)}',
+                    style: AppTypography.bodySmall.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
-                    Text(
-                      'Trend ${UnitFormatter.formatWeight(trendKg, useLbs: useImperial)}',
-                      style: AppTypography.numericCaption.copyWith(
-                        color: AppColors.trendWeight,
-                      ),
-                    ),
-                    Text(
-                      'Target ${UnitFormatter.formatWeight(targetKg, useLbs: useImperial)}',
-                      style: AppTypography.bodySmall.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                ClipRRect(
-                  borderRadius: AppRadii.pillShape,
-                  child: LinearProgressIndicator(
-                    value: math.max(0.04, progress),
-                    minHeight: 6,
-                    backgroundColor: AppColors.surface,
-                    valueColor: AlwaysStoppedAnimation<Color>(goalColor),
                   ),
+                  Text(
+                    'Trend ${UnitFormatter.formatWeight(trendKg, useLbs: useImperial)}',
+                    style: AppTypography.numericCaption.copyWith(
+                      color: AppColors.trendWeight,
+                    ),
+                  ),
+                  Text(
+                    'Target ${UnitFormatter.formatWeight(targetKg, useLbs: useImperial)}',
+                    style: AppTypography.bodySmall.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              ClipRRect(
+                borderRadius: AppRadii.pillShape,
+                child: LinearProgressIndicator(
+                  value: math.max(0.04, progress),
+                  minHeight: 6,
+                  backgroundColor: AppColors.cardElevated,
+                  valueColor: AlwaysStoppedAnimation<Color>(goalColor),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
 
           // 4. Excluded-day & step signal pills
@@ -337,7 +320,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                         '${driverSummary.excludedDaysLabel}. Tap to inspect in analytics.',
                     onTap: openAnalytics,
                     child: Container(
-                      constraints: const BoxConstraints(minHeight: 44),
+                      constraints: const BoxConstraints(minHeight: 48),
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,
                         vertical: AppSpacing.xs,
@@ -412,13 +395,15 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
           ],
           const SizedBox(height: AppSpacing.md),
 
-          // 5. View Analytics button (>= 44dp)
+          // 5. View Analytics button (>= 48dp)
+          const Divider(color: AppColors.cardBorder, height: 1),
+          const SizedBox(height: AppSpacing.md),
           SiqueBouncy(
             key: const Key('hero_view_analytics_btn'),
             semanticLabel: 'View Metabolic Analytics',
             onTap: openAnalytics,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.sm,
@@ -469,12 +454,14 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                 vertical: AppSpacing.md,
               ),
               decoration: BoxDecoration(
-                color:
-                    checkIn.isDue ? AppColors.calories : AppColors.cardElevated,
+                color: checkIn.isDue
+                    ? AppColors.buttonBackground
+                    : AppColors.cardElevated,
                 borderRadius: AppRadii.mdBorderRadius,
                 border: Border.all(
-                  color:
-                      checkIn.isDue ? AppColors.calories : AppColors.cardBorder,
+                  color: checkIn.isDue
+                      ? AppColors.buttonBackground
+                      : AppColors.cardBorder,
                 ),
               ),
               child: Row(
@@ -486,7 +473,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                         : Icons.event_available_rounded,
                     size: 18,
                     color: checkIn.isDue
-                        ? AppColors.buttonForeground
+                        ? AppColors.buttonText
                         : AppColors.textSecondary,
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -500,7 +487,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                       textAlign: TextAlign.center,
                       style: AppTypography.labelLarge.copyWith(
                         color: checkIn.isDue
-                            ? AppColors.buttonForeground
+                            ? AppColors.buttonText
                             : AppColors.textPrimary,
                       ),
                     ),

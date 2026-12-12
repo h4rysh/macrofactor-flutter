@@ -5,13 +5,13 @@ import '../../domain/models/user_profile.dart';
 import '../../domain/nutrition/portion_conversion_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/quantity_parser.dart';
-import '../widgets/apple_sheet_grabber.dart';
-import '../widgets/apple_tactile_card.dart';
 import '../widgets/food/plate_serving_sections.dart';
 import '../widgets/food/sique_math_keyboard.dart';
 import '../widgets/indian_serving_controls.dart';
 import '../widgets/plate_metric_dials.dart';
 import '../widgets/sique_frosted_chrome.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 typedef PlateLogCallback = void Function({
   required PortionUnit unit,
@@ -309,7 +309,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Top Bar: Drag Pill, Close X, Timestamp, Meal Selector
-                        const AppleSheetGrabber(
+                        const SiqueSheetGrabber(
                             margin: EdgeInsets.only(bottom: 8)),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -547,7 +547,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                   child: SizedBox(
                     width: double.infinity,
                     height: 52,
-                    child: AppleBouncy(
+                    child: SiqueBouncy(
                       scaleDown: 0.97,
                       onTap: _onConfirmLog,
                       child: Semantics(

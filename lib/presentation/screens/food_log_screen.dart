@@ -517,8 +517,9 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                             size: 18),
                                         label: const Text('Log Food'),
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppTheme.activeBlue,
-                                          foregroundColor: Colors.white,
+                                          backgroundColor:
+                                              AppColors.buttonBackground,
+                                          foregroundColor: AppColors.buttonText,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadius.circular(12),

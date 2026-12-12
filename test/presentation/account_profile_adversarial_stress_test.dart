@@ -463,13 +463,13 @@ void main() {
 
       expect(find.text('Outdoor Cycling'), findsOneWidget);
       expect(find.text('garmin_connect'),
-          findsOneWidget); // AppleBadge fallback to raw source
+          findsOneWidget); // SiqueBadge fallback to raw source
       expect(tester.takeException(), isNull);
     });
   });
 
   group(
-      'Challenge 6: Rapid Tactile Taps on AppleBouncy without Crash or Deadlock',
+      'Challenge 6: Rapid Tactile Taps on SiqueBouncy without Crash or Deadlock',
       () {
     testWidgets(
         'survives rapid repeated burst taps on buttons and cards without deadlock',
@@ -501,7 +501,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pumpAndSettle();
 
-      // Rapidly burst tap RecentWorkoutCard AppleBouncy
+      // Rapidly burst tap RecentWorkoutCard SiqueBouncy
       final workoutCard =
           find.byKey(const Key('recent_workout_card_rapid_tap_session'));
       expect(workoutCard, findsOneWidget);

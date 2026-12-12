@@ -4,7 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:sique/domain/models/workout_session.dart';
 import 'package:sique/presentation/providers/workout_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_badge.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Section 4: Recent Hevy Workouts Feed container.
 class RecentWorkoutsFeed extends ConsumerWidget {
@@ -110,7 +111,7 @@ class RecentWorkoutCard extends StatelessWidget {
     final formattedDate =
         DateFormat('EEE, MMM d • h:mm a').format(session.startTime);
 
-    return AppleBouncy(
+    return SiqueBouncy(
       child: Container(
         key: Key('recent_workout_card_${session.id}'),
         padding: const EdgeInsets.all(14),
@@ -174,14 +175,14 @@ class RecentWorkoutCard extends StatelessWidget {
   Widget _buildSourceBadge() {
     final lower = session.source.toLowerCase();
     if (session.isHevy || lower.contains('hevy')) {
-      return const AppleBadge(
+      return const SiqueBadge(
         label: 'Hevy',
         color: Color(0xFF8B5CF6),
         icon: Icons.fitness_center_rounded,
       );
     }
     if (lower.contains('strava')) {
-      return const AppleBadge(
+      return const SiqueBadge(
         label: 'Strava',
         color: Color(0xFFFC6100),
         icon: Icons.directions_run_rounded,
@@ -190,14 +191,14 @@ class RecentWorkoutCard extends StatelessWidget {
     if (session.isHealthConnect ||
         lower.contains('health_connect') ||
         lower.contains('health connect')) {
-      return const AppleBadge(
+      return const SiqueBadge(
         label: 'Health Connect',
         color: AppTheme.carbs,
         icon: Icons.sync_rounded,
       );
     }
     final displaySource = session.source.isEmpty ? 'Workout' : session.source;
-    return AppleBadge(
+    return SiqueBadge(
       label: displaySource,
       color: AppTheme.textSecondary,
     );

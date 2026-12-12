@@ -2,22 +2,22 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 
-/// Staggered entrance animation for cards, list items, and modal reveals.
+/// Snappy entrance animation for cards, list items, and modal reveals.
 ///
 /// Features:
-/// - Smooth fade and slide up with [Curves.easeOutCubic].
-/// - Index-based delay stagger (default 40ms interval).
+/// - Smooth fade and slide up with [Curves.easeOutCubic], capped at <= 200ms by default.
+/// - Index-based delay stagger (default 30ms interval).
 /// - Single-play guard and keep-alive so scrolling does not re-trigger jarring replays.
-/// - Respects [MediaQuery.disableAnimationsOf(context)] for accessibility.
+/// - Respects [MediaQuery.disableAnimationsOf] for accessibility.
 class SiqueEntrance extends StatefulWidget {
   const SiqueEntrance({
     super.key,
     required this.child,
     this.index = 0,
-    this.interval = const Duration(milliseconds: 40),
-    this.duration = AppMotion.slow,
-    this.curve = Curves.easeOutCubic,
-    this.offsetY = 16.0,
+    this.interval = const Duration(milliseconds: 30),
+    this.duration = const Duration(milliseconds: 200),
+    this.curve = AppMotion.decelerated,
+    this.offsetY = 12.0,
   });
 
   final Widget child;
@@ -58,22 +58,29 @@ class _SiqueEntranceState extends State<SiqueEntrance>
     _slideAnimation = Tween<Offset>(
       begin: Offset(0, widget.offsetY),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: widget.curve,
-    ));
+    ).animate(_fadeAnimation);
 
     final delay = widget.interval * widget.index;
     if (delay == Duration.zero) {
-      _controller.forward();
       _hasPlayed = true;
+      _controller.forward();
     } else {
       _delayTimer = Timer(delay, () {
-        if (mounted) {
-          _controller.forward();
+        if (mounted && !_hasPlayed && !_controller.isCompleted) {
           _hasPlayed = true;
+          _controller.forward();
         }
       });
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _delayTimer?.cancel();
+      _hasPlayed = true;
+      _controller.value = 1.0;
     }
   }
 
@@ -88,21 +95,22 @@ class _SiqueEntranceState extends State<SiqueEntrance>
   Widget build(BuildContext context) {
     super.build(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-
-    if (disableAnimations || _hasPlayed && _controller.isCompleted) {
+    if (disableAnimations) {
       return widget.child;
     }
 
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: AnimatedBuilder(
-        animation: _slideAnimation,
-        builder: (context, child) => Transform.translate(
-          offset: _slideAnimation.value,
-          child: child,
-        ),
-        child: widget.child,
-      ),
+    return AnimatedBuilder(
+      animation: _controller,
+      child: widget.child,
+      builder: (context, child) {
+        return Opacity(
+          opacity: _fadeAnimation.value.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: _slideAnimation.value,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

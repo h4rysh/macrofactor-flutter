@@ -24,7 +24,7 @@ class AppMotion {
   // Specialized Component Durations
   // ===========================================================================
 
-  /// 80–100ms. Tactile pressed state dwell time on quick taps (AppleBouncy).
+  /// 80–100ms. Tactile pressed state dwell time on quick taps (SiqueBouncy).
   static const Duration tactileDwell = Duration(milliseconds: 100);
 
   /// 650ms. Macro bar progression fill animation.

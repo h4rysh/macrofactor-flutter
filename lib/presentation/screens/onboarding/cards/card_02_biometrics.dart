@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
 import 'package:sique/utils/unit_formatter.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Card 2: Biometrics (Sex, DOB via date picker, Height, Weight with metric/imperial toggle).
 class Card02Biometrics extends StatefulWidget {
@@ -364,7 +364,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
               child: SizedBox(
                 width: double.infinity,
-                child: AppleTactileCard(
+                child: SiqueTonalCard(
                   key: const Key('onboarding_card_2_continue_btn'),
                   onTap: _isAdult
                       ? () {
@@ -376,7 +376,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   backgroundColor: _isAdult
                       ? AppTheme.buttonBackground
                       : AppTheme.cardElevated,
-                  borderRadius: AppRadii.lg,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Center(
                     child: Text(

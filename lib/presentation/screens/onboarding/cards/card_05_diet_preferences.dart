@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:sique/domain/models/oil_modifier_display.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
 import 'package:sique/presentation/widgets/strategy/strategy_preferences_sheet.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Card 5: Diet & Nutrition Preferences (Diet type, Indian staples, protein preference, oil default, allergies).
 class Card05DietPreferences extends StatefulWidget {
@@ -391,7 +392,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                   ),
                   SizedBox(
                     width: double.infinity,
-                    child: AppleTactileCard(
+                    child: SiqueTonalCard(
                       key: const Key('onboarding_card_5_continue_btn'),
                       onTap: () {
                         AppHaptics.lightImpact();
@@ -399,7 +400,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                         widget.onNext();
                       },
                       backgroundColor: AppTheme.buttonBackground,
-                      borderRadius: AppRadii.lg,
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       child: const Center(
                         child: Text(
@@ -465,7 +466,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
   }) {
     final isSelected = _proteinPref == pref;
 
-    return AppleBouncy(
+    return SiqueBouncy(
       onTap: () {
         AppHaptics.selectionClick();
         setState(() => _proteinPref = pref);
@@ -537,7 +538,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
       selected: isSelected,
       button: true,
       label: '$title. $subtitle',
-      child: AppleBouncy(
+      child: SiqueBouncy(
         scaleDown: 0.95,
         onTap: () {
           AppHaptics.selectionClick();

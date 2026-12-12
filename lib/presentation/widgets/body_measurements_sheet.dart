@@ -6,9 +6,9 @@ import '../../domain/models/body_measurement_entry.dart';
 import '../../utils/unit_formatter.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
-import 'animated_primitives.dart';
-import 'apple_sheet_grabber.dart';
-import 'apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Card on Strategy tab showing anthropometric body composition and silent recomp status.
 class AnthropometricsCard extends ConsumerWidget {
@@ -61,9 +61,9 @@ class AnthropometricsCard extends ConsumerWidget {
       }
     }
 
-    return AppleTactileCard(
+    return SiqueTonalCard(
       padding: const EdgeInsets.all(18),
-      borderRadius: 20,
+      borderRadius: BorderRadius.circular(20),
       backgroundColor: AppTheme.cardSurface,
       borderColor: isSilentRecomp
           ? const Color(0xFF66BB6A).withValues(alpha: 0.6)
@@ -211,7 +211,7 @@ class AnthropometricsCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 14),
-          AppleBouncy(
+          SiqueBouncy(
             scaleDown: 0.96,
             onTap: () {
               AppHaptics.lightImpact();
@@ -449,7 +449,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
+                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -549,7 +549,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                   ),
                 ],
                 const SizedBox(height: 20),
-                AppleBouncy(
+                SiqueBouncy(
                   scaleDown: 0.96,
                   onTap: _save,
                   child: Container(

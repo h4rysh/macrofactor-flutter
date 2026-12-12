@@ -120,6 +120,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                       fontWeight: FontWeight.w900,
                       color: AppTheme.textPrimary,
                       height: 1.0,
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -232,7 +233,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                           ),
                         ),
                       ),
-                      Switch.adaptive(
+                      Switch(
                         key: const Key('onboarding_health_connect_toggle'),
                         value: _healthConnectEnabled,
                         activeTrackColor: AppTheme.activeBlue,
@@ -531,6 +532,7 @@ class _MacroPill extends StatelessWidget {
             fontSize: 16,
             fontWeight: FontWeight.w800,
             color: color,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         const SizedBox(height: 2),

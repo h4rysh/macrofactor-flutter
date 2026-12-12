@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Standardized empty state widget for Sique.
 class SiqueEmptyState extends StatelessWidget {
@@ -81,7 +81,7 @@ class SiqueEmptyState extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               SizedBox(height: isCompact ? 14 : 20),
-              AppleBouncy(
+              SiqueBouncy(
                 scaleDown: 0.96,
                 onTap: onAction,
                 child: Container(

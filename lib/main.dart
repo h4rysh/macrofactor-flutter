@@ -269,8 +269,8 @@ class _DatabaseErrorFallbackAppState extends State<DatabaseErrorFallbackApp> {
                       label:
                           Text(_isRetrying ? 'Retrying...' : 'Retry Startup'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.calories,
-                        foregroundColor: AppTheme.background,
+                        backgroundColor: AppColors.buttonBackground,
+                        foregroundColor: AppColors.buttonText,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 24, vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -363,9 +363,9 @@ class _SiqueAppState extends State<SiqueApp> {
                         tooltip: 'Dismiss storage warning',
                         padding: EdgeInsets.zero,
                         constraints:
-                            const BoxConstraints(minWidth: 36, minHeight: 36),
+                            const BoxConstraints(minWidth: 48, minHeight: 48),
                         icon: const Icon(Icons.close_rounded,
-                            size: 16, color: AppTheme.background),
+                            size: 18, color: AppTheme.background),
                         onPressed: () =>
                             setState(() => _bannerDismissed = true),
                       ),

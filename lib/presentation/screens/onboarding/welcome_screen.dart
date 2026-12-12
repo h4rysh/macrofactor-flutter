@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sique/presentation/screens/onboarding/auth_gate_screen.dart';
 import 'package:sique/presentation/screens/onboarding/onboarding_flow_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// First-launch Welcome Screen introducing Sique's Adherence-Neutral philosophy.
 class WelcomeScreen extends StatelessWidget {
@@ -73,7 +73,7 @@ class WelcomeScreen extends StatelessWidget {
       ),
     );
 
-    final primaryCta = AppleTactileCard(
+    final primaryCta = SiqueTonalCard(
       key: const Key('welcome_configure_strategy_btn'),
       semanticLabel: 'Build my strategy — 2 minutes',
       onTap: () {
@@ -85,7 +85,7 @@ class WelcomeScreen extends StatelessWidget {
         );
       },
       backgroundColor: AppTheme.buttonBackground,
-      borderRadius: 16,
+      borderRadius: BorderRadius.circular(16),
       padding: const EdgeInsets.symmetric(vertical: 18),
       child: const FittedBox(
         fit: BoxFit.scaleDown,

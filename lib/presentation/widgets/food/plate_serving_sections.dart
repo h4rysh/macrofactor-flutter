@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/utils/quantity_parser.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 import 'package:sique/presentation/widgets/food/sique_math_keyboard.dart';
 import 'package:sique/presentation/widgets/plate_metric_dials.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Quantity stepper, numeric input field, and portion unit dropdown row
 /// extracted from [PlateServingSheet].
@@ -47,7 +47,7 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
               Semantics(
                 button: true,
                 label: 'Decrease quantity by 0.5',
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.88,
                   onTap: () {
                     final current =
@@ -113,7 +113,7 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
               Semantics(
                 button: true,
                 label: 'Increase quantity by 0.5',
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.88,
                   onTap: () {
                     final current =
@@ -170,6 +170,7 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.textPrimary,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),

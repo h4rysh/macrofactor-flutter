@@ -4,10 +4,10 @@ import '../../../domain/algorithms/coaching_engine.dart';
 import '../../../domain/models/check_in_v2_models.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
-import '../apple_sheet_grabber.dart';
 import '../sique_bouncy.dart';
 import 'checkin_review_sections.dart';
 import 'what_if_eta_simulator.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Modal sheet for reviewing weekly Bayesian coaching check-in recommendations.
 ///
@@ -69,7 +69,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
+                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
                 // Title Header
                 Row(
                   children: [
@@ -403,7 +403,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('Weekly challenges rolled over!'),
-                          backgroundColor: AppColors.calories,
+                          backgroundColor: AppColors.cardElevated,
                         ),
                       );
                     },
@@ -477,7 +477,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('Weekly coaching targets updated!'),
-                          backgroundColor: AppColors.calories,
+                          backgroundColor: AppColors.cardElevated,
                         ),
                       );
                     },

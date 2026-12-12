@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../domain/models/food_models.dart';
+import '../../domain/models/user_profile.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_primitives.dart';
@@ -13,6 +14,9 @@ import '../widgets/weight_trend_card.dart';
 import 'account_profile_screen.dart';
 import 'food_search_screen.dart';
 import 'weight_log_modal.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_entrance.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Authentic Sique Dashboard Screen (Insights & Analytics Hub).
 /// Displays Focus Tile (Macro Gauge Ring), Adaptive Expenditure,
@@ -155,17 +159,23 @@ class DashboardScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      ProfileAvatarButton(
-                        key: const Key('dashboard_profile_avatar_btn'),
-                        user: currentUser,
-                        size: 36,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const AccountProfileScreen(),
-                            ),
-                          );
-                        },
+                      SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Center(
+                          child: ProfileAvatarButton(
+                            key: const Key('dashboard_profile_avatar_btn'),
+                            user: currentUser,
+                            size: 36,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const AccountProfileScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -179,7 +189,7 @@ class DashboardScreen extends ConsumerWidget {
                   delegate: SliverChildListDelegate(
                     [
                       // A. Nutrition Focus Tile: Macro Gauge Ring (Calories + P/F/C breakdown)
-                      AppleStaggeredEntrance(
+                      SiqueEntrance(
                         index: 0,
                         child: MacroGaugeRing(
                           consumed: dailyNutrition,
@@ -189,7 +199,7 @@ class DashboardScreen extends ConsumerWidget {
                       const SizedBox(height: 14),
 
                       // Quick Action Strip
-                      AppleStaggeredEntrance(
+                      SiqueEntrance(
                         index: 1,
                         child: Row(
                           children: [
@@ -235,7 +245,7 @@ class DashboardScreen extends ConsumerWidget {
                       const SizedBox(height: 16),
 
                       // B. Adaptive Energy Expenditure + Chart
-                      AppleStaggeredEntrance(
+                      SiqueEntrance(
                         index: 2,
                         child: DynamicExpenditureCard(
                           expenditureState: expenditureState,
@@ -245,7 +255,7 @@ class DashboardScreen extends ConsumerWidget {
                       const SizedBox(height: 14),
 
                       // C. Smoothed Weight Trend V2 Card + Chart
-                      AppleStaggeredEntrance(
+                      SiqueEntrance(
                         index: 3,
                         child: WeightTrendCard(
                           latestTrendPoint: latestTrendPoint,
@@ -259,11 +269,12 @@ class DashboardScreen extends ConsumerWidget {
                       const SizedBox(height: 14),
 
                       // D. Energy Balance Tile
-                      AppleStaggeredEntrance(
+                      SiqueEntrance(
                         index: 4,
                         child: _buildEnergyBalanceCard(
                           energyBalanceKcal,
                           hasLoggedFood: dailyNutrition.calories > 0,
+                          goalType: profile.goalType,
                         ),
                       ),
                       const SizedBox(height: 110),
@@ -283,10 +294,10 @@ class DashboardScreen extends ConsumerWidget {
     required String label,
     required VoidCallback onTap,
   }) {
-    return AppleBouncy(
+    return SiqueBouncy(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 48),
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
@@ -330,6 +341,7 @@ class DashboardScreen extends ConsumerWidget {
   Widget _buildEnergyBalanceCard(
     int energyBalanceKcal, {
     required bool hasLoggedFood,
+    required GoalType goalType,
   }) {
     final bool isBalanced = energyBalanceKcal == 0;
     final bool isDeficit = energyBalanceKcal < 0;
@@ -352,16 +364,27 @@ class DashboardScreen extends ConsumerWidget {
       helperText =
           'Your daily net caloric deficit is supporting steady weight reduction.';
     } else {
-      badgeColor = AppTheme.warning;
       badgeText = 'SURPLUS';
-      helperText =
-          'Your daily intake exceeds expenditure for lean tissue accrual.';
+      switch (goalType) {
+        case GoalType.fatLoss:
+          badgeColor = AppTheme.calmOverBudget;
+          helperText =
+              'Daily intake is above estimated expenditure today. Your weekly targets adapt automatically.';
+        case GoalType.muscleGain:
+          badgeColor = AppTheme.expenditure;
+          helperText =
+              'Your daily intake exceeds expenditure to support lean tissue accrual.';
+        case GoalType.maintenance:
+          badgeColor = AppTheme.calmOverBudget;
+          helperText =
+              'Daily intake is slightly above estimated expenditure today.';
+      }
     }
 
-    return AppleTactileCard(
+    return SiqueTonalCard(
       padding: const EdgeInsets.all(18),
-      borderRadius: 18,
-      backgroundColor: AppTheme.cardSurface.withValues(alpha: 0.85),
+      borderRadius: BorderRadius.circular(18),
+      backgroundColor: AppColors.cardSurface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

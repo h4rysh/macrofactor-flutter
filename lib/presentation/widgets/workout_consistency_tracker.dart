@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_badge.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Section 3: Weekly Consistency Tracker showing 7-day visual indicator.
 class WorkoutConsistencyTracker extends ConsumerWidget {
@@ -16,7 +17,7 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
     final todayWeekday =
         ref.watch(clockProvider)().weekday; // 1 = Monday, 7 = Sunday
 
-    return AppleGlassCard(
+    return SiqueTonalCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +43,7 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              AppleBadge(
+              SiqueBadge(
                 label: '${stats.formattedWeeklyFrequency} / wk',
                 color: AppTheme.activeBlue,
               ),

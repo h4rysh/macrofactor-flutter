@@ -7,8 +7,8 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/plate_staging_provider.dart';
 import 'package:sique/presentation/providers/recipes_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/food/nutrition_label_ocr_sheet.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Offline-first Barcode Scanner modal sheet using `mobile_scanner` + local
 /// SQLite `barcode_cache` + lazy OpenFoodFacts fallback + manual code input.
@@ -146,7 +146,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
+                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
                 Row(
                   children: [
                     const Expanded(
@@ -230,7 +230,10 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                       child: TextField(
                         controller: _manualCodeCtrl,
                         keyboardType: TextInputType.number,
-                        style: const TextStyle(color: AppTheme.textPrimary),
+                        style: const TextStyle(
+                          color: AppTheme.textPrimary,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
                         decoration: const InputDecoration(
                           hintText: 'Or type EAN / UPC (e.g. 8901262010016)',
                           hintStyle: TextStyle(
@@ -260,8 +263,8 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                         _handleBarcode(_manualCodeCtrl.text);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.activeBlue,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.buttonBackground,
+                        foregroundColor: AppColors.buttonText,
                       ),
                       child: const Text('Lookup'),
                     ),
@@ -368,6 +371,7 @@ class _ResolvedProductCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: 12,
               color: AppTheme.textSecondary,
+              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(height: 12),

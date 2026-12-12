@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import 'animated_primitives.dart';
 import 'sique_entrance.dart';
 import 'sique_frosted_chrome.dart';
 import 'sique_shimmer.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Regional Indian food transliteration dictionary mapping Hindi, Tamil, Telugu,
 /// and regional vernacular names to standard English/IFCT searchable terms.
@@ -213,7 +213,7 @@ class IndianStapleChips extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: staples.map((staple) {
-              return AppleBouncy(
+              return SiqueBouncy(
                 scaleDown: 0.94,
                 onTap: () {
                   AppHaptics.lightImpact();
@@ -383,7 +383,7 @@ class PlateReviewBar extends StatelessWidget {
                       ],
                     ),
                   ),
-                  AppleBouncy(
+                  SiqueBouncy(
                     scaleDown: 0.94,
                     onTap: onDone,
                     child: Container(

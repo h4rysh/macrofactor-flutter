@@ -9,10 +9,10 @@ import '../../../utils/unit_formatter.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/ui_query_providers.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/apple_tactile_card.dart';
 import '../../widgets/onboarding/wizard_input_tiles.dart';
 import '../../widgets/onboarding/wizard_preview_step.dart';
 import '../scaffold_with_nav_bar.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Interactive Strategy Setup Questionnaire Wizard configuring the user's 7-day program.
 class StrategySetupWizard extends ConsumerStatefulWidget {
@@ -276,11 +276,11 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
                 24,
                 bottomPadding > 0 ? bottomPadding : 16,
               ),
-              child: AppleTactileCard(
+              child: SiqueTonalCard(
                 key: const Key('wizard_continue_btn'),
                 onTap: _nextPage,
-                backgroundColor: AppTheme.calories,
-                borderRadius: 16,
+                backgroundColor: AppColors.buttonBackground,
+                borderRadius: BorderRadius.circular(16),
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -293,7 +293,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: AppColors.buttonText,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -301,7 +301,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
                     const SizedBox(width: 8),
                     const Icon(
                       Icons.arrow_forward_rounded,
-                      color: Colors.white,
+                      color: AppColors.buttonText,
                       size: 20,
                     ),
                   ],

@@ -156,6 +156,7 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
                     : 'Est. surplus: +$dailyDeltaKcal kcal/day',
                 style: AppTypography.bodySmall.copyWith(
                   color: AppColors.textSecondary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               Text(

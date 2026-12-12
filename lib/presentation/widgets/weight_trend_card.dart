@@ -6,6 +6,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:sique/presentation/widgets/charts/metabolic_series_chart.dart';
 import 'package:sique/utils/unit_formatter.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Weight Trend Card displaying smoothed trend weight vs raw scale observation,
 /// water-weight noise range, interactive trend chart, and Goal ETA.
@@ -58,10 +59,10 @@ class WeightTrendCard extends StatelessWidget {
     return Semantics(
       label: semanticsLabel,
       container: true,
-      child: AppleTactileCard(
+      child: SiqueTonalCard(
         padding: const EdgeInsets.all(20.0),
-        borderRadius: 18,
-        backgroundColor: AppTheme.cardSurface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(18),
+        backgroundColor: AppColors.cardSurface,
         borderColor: AppTheme.trendWeight.withValues(alpha: 0.18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

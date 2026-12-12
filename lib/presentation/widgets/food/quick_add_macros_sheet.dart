@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// MacroFactor-parity Quick-Add Macros sheet (direct P/C/F/kcal entry without creating a food).
 class QuickAddMacrosSheet extends ConsumerStatefulWidget {
@@ -139,7 +139,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
+            const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
             const Text(
               'Quick Add Macros',
               style: TextStyle(
@@ -172,6 +172,9 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                     controller: _protCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    style: const TextStyle(
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                     decoration: const InputDecoration(labelText: 'Protein (g)'),
                     onChanged: (_) => _recalcKcalIfAuto(),
                   ),
@@ -182,6 +185,9 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                     controller: _carbCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    style: const TextStyle(
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                     decoration: const InputDecoration(labelText: 'Carbs (g)'),
                     onChanged: (_) => _recalcKcalIfAuto(),
                   ),
@@ -192,6 +198,9 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                     controller: _fatCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    style: const TextStyle(
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                     decoration: const InputDecoration(labelText: 'Fat (g)'),
                     onChanged: (_) => _recalcKcalIfAuto(),
                   ),
@@ -203,6 +212,9 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
               controller: _kcalCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              style: const TextStyle(
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
               decoration: const InputDecoration(labelText: 'Calories (kcal)'),
             ),
             const SizedBox(height: 16),

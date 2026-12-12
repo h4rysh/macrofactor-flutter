@@ -6,7 +6,9 @@ import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/main.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/strategy_setup_wizard.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_badge.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 void main() {
   late AppDatabase db;
@@ -43,12 +45,12 @@ void main() {
   }
 
   group('Apple Tactile Card & Bouncy Micro-interactions', () {
-    testWidgets('AppleBouncy animates and triggers callback', (tester) async {
+    testWidgets('SiqueBouncy animates and triggers callback', (tester) async {
       var tapped = false;
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: AppleBouncy(
+            body: SiqueBouncy(
               onTap: () => tapped = true,
               child: const Text('Bouncy Button'),
             ),
@@ -62,13 +64,13 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('AppleGlassCard and AppleBadge render correctly',
+    testWidgets('SiqueTonalCard and SiqueBadge render correctly',
         (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: AppleGlassCard(
-              child: AppleBadge(
+            body: SiqueTonalCard(
+              child: SiqueBadge(
                 label: 'FEATURED',
                 color: Colors.blue,
                 icon: Icons.star,

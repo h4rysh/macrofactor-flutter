@@ -23,7 +23,7 @@ class AccountProfileScreen extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.message),
-            backgroundColor: AppTheme.calories,
+            backgroundColor: AppColors.cardElevated,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -36,7 +36,7 @@ class AccountProfileScreen extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.errorMessage!),
-            backgroundColor: AppTheme.calories,
+            backgroundColor: AppColors.cardElevated,
             behavior: SnackBarBehavior.floating,
           ),
         );

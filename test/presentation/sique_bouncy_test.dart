@@ -2,10 +2,10 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 void main() {
-  group('AppleBouncy Widget Tests', () {
+  group('SiqueBouncy Widget Tests', () {
     testWidgets('scales down on press and returns to 1.0 on release',
         (tester) async {
       var tapped = false;
@@ -13,7 +13,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: AppleBouncy(
+              child: SiqueBouncy(
                 scaleDown: 0.90,
                 onTap: () => tapped = true,
                 child: const SizedBox(
@@ -28,7 +28,7 @@ void main() {
       );
 
       final animatedScaleFinder = find.descendant(
-        of: find.byType(AppleBouncy),
+        of: find.byType(SiqueBouncy),
         matching: find.byType(AnimatedScale),
       );
       expect(animatedScaleFinder, findsOneWidget);
@@ -65,7 +65,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: Center(
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.92,
                   minDwell: const Duration(milliseconds: 100),
                   duration: const Duration(milliseconds: 100),
@@ -78,7 +78,7 @@ void main() {
         );
 
         final scaleFinder = find.descendant(
-          of: find.byType(AppleBouncy),
+          of: find.byType(SiqueBouncy),
           matching: find.byType(AnimatedScale),
         );
 
@@ -115,7 +115,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: AppleBouncy(
+              child: SiqueBouncy(
                 semanticLabel: 'Action Card',
                 onTap: () => tapped = true,
                 child: const Text('Accessible Bouncy'),
@@ -126,7 +126,7 @@ void main() {
       );
 
       final semanticsFinder = find.descendant(
-        of: find.byType(AppleBouncy),
+        of: find.byType(SiqueBouncy),
         matching: find.byType(Semantics),
       );
       expect(semanticsFinder, findsWidgets);
@@ -151,7 +151,7 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: Center(
-                child: AppleBouncy(
+                child: SiqueBouncy(
                   scaleDown: 0.88,
                   onTap: () => tapped = true,
                   child: const Text('NoAnim'),
@@ -163,7 +163,7 @@ void main() {
       );
 
       final scaleFinder = find.descendant(
-        of: find.byType(AppleBouncy),
+        of: find.byType(SiqueBouncy),
         matching: find.byType(AnimatedScale),
       );
       final AnimatedScale scaleWidget = tester.widget(scaleFinder);
@@ -183,7 +183,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: AppleBouncy(
+              child: SiqueBouncy(
                 focusNode: focusNode,
                 focusBorderRadius: BorderRadius.circular(12),
                 onTap: () {},
@@ -195,7 +195,7 @@ void main() {
       );
 
       final decoratedBoxFinder = find.descendant(
-        of: find.byType(AppleBouncy),
+        of: find.byType(SiqueBouncy),
         matching: find.byType(DecoratedBox),
       );
       expect(decoratedBoxFinder, findsOneWidget);
@@ -226,7 +226,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: AppleBouncy(
+              child: SiqueBouncy(
                 focusNode: focusNode,
                 onTap: () => activateCount++,
                 child: const Text('IntentTest'),

@@ -7,8 +7,8 @@ import 'package:sique/domain/models/recipe_models.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/recipes_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/apple_sheet_grabber.dart';
-import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Bottom sheet for browsing, creating, and logging Custom Recipes
 /// with MacroFactor-style "Explode Ingredients to Timeline" decomposition.
@@ -355,7 +355,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const AppleSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
+              const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
               Row(
                 children: [
                   const Expanded(
@@ -393,7 +393,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (context, idx) {
                       final recipe = recipes[idx];
-                      return AppleBouncy(
+                      return SiqueBouncy(
                         onTap: () => _showLogRecipeOptions(recipe),
                         child: Container(
                           padding: const EdgeInsets.all(12),
