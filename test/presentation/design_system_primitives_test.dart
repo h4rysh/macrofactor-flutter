@@ -5,7 +5,6 @@ import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_controls.dart';
 import 'package:sique/presentation/widgets/sique_entrance.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
-import 'package:sique/presentation/widgets/sique_page_route.dart';
 import 'package:sique/presentation/widgets/sique_shimmer.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
@@ -161,90 +160,6 @@ void main() {
       await tester.tap(find.text('Secondary Action'));
       await tester.pump(const Duration(milliseconds: 200));
       expect(secondaryTapped, isTrue);
-    });
-
-    testWidgets('SiqueSegmentedControl switches segment and triggers callback',
-        (tester) async {
-      var selected = 'kg';
-      await tester.pumpWidget(
-        StatefulBuilder(
-          builder: (context, setState) => MaterialApp(
-            home: Scaffold(
-              body: SiqueSegmentedControl<String>(
-                segments: const {'kg': 'kg · cm', 'lbs': 'lbs · ft'},
-                selected: selected,
-                onChanged: (val) => setState(() => selected = val),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('kg · cm'), findsOneWidget);
-      expect(find.text('lbs · ft'), findsOneWidget);
-
-      await tester.tap(find.text('lbs · ft'));
-      await tester.pumpAndSettle();
-      expect(selected, equals('lbs'));
-    });
-
-    testWidgets('SiqueStepper increments and decrements with tactile feedback',
-        (tester) async {
-      var count = 75.0;
-      await tester.pumpWidget(
-        StatefulBuilder(
-          builder: (context, setState) => MaterialApp(
-            home: Scaffold(
-              body: SiqueStepper(
-                valueText: count.toStringAsFixed(1),
-                unitLabel: 'kg',
-                onIncrement: () => setState(() => count += 0.5),
-                onDecrement: () => setState(() => count -= 0.5),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('75.0'), findsOneWidget);
-      expect(find.text('kg'), findsOneWidget);
-
-      await tester.tap(find.byIcon(Icons.add));
-      await tester.pumpAndSettle();
-      expect(count, equals(75.5));
-
-      await tester.tap(find.byIcon(Icons.remove));
-      await tester.pumpAndSettle();
-      expect(count, equals(75.0));
-    });
-
-    testWidgets('SiquePageRoute transitions smoothly between routes',
-        (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    SiquePageRoute(
-                      builder: (_) =>
-                          const Scaffold(body: Text('Destination Screen')),
-                    ),
-                  );
-                },
-                child: const Text('Go'),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Go'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pumpAndSettle();
-      expect(find.text('Destination Screen'), findsOneWidget);
     });
   });
 }

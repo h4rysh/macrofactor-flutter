@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:meta/meta.dart';
 import 'package:sique/domain/algorithms/day_intake_classifier.dart';
-import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
 import 'package:sique/domain/algorithms/expenditure_kalman_v5.dart';
 
 /// Single calendar-day record consumed by [ExpenditureReplayRunner].

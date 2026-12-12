@@ -12,7 +12,6 @@ import '../widgets/strategy/program_and_split_card.dart';
 import '../widgets/strategy/strategy_preferences_sheet.dart';
 import '../widgets/body_measurements_sheet.dart';
 import '../widgets/weekly_challenge_card.dart';
-import 'goal_questionnaire_sheet.dart';
 import 'onboarding/strategy_setup_wizard.dart';
 
 /// Strategy & Coaching Screen with adherence-neutral adaptive targets,
@@ -26,10 +25,6 @@ class StrategyScreen extends ConsumerWidget {
         builder: (_) => const StrategySetupWizard(),
       ),
     );
-  }
-
-  void _openQuestionnaire(BuildContext context) {
-    GoalQuestionnaireSheet.show(context);
   }
 
   void _openHistorySheet(BuildContext context) {
@@ -104,8 +99,13 @@ class StrategyScreen extends ConsumerWidget {
                       child: OutlinedButton.icon(
                         key: const Key('strategy_personalize_goal_btn'),
                         onPressed: () {
+                          final nav = Navigator.of(context);
                           Navigator.pop(sheetCtx);
-                          _openQuestionnaire(context);
+                          nav.push(
+                            MaterialPageRoute(
+                              builder: (_) => const StrategySetupWizard(),
+                            ),
+                          );
                         },
                         icon: const Icon(Icons.edit_note_rounded, size: 18),
                         label: const Text('Edit Goal & Diet'),

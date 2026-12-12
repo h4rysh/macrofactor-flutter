@@ -473,11 +473,18 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Weekly Rate of Change',
+                  const Expanded(
+                    child: Text(
+                      'Weekly Rate of Change',
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.textSecondary)),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Text(
                     isMaintenance
                         ? '0.0% / wk (Maintenance)'
@@ -595,13 +602,17 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                                 color: AppTheme.textSecondary,
                               ),
                               const SizedBox(width: 10),
-                              Text(
-                                _projectedFinishDate,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.textSecondary,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                              Expanded(
+                                child: Text(
+                                  _projectedFinishDate,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.textSecondary,
+                                    fontFeatures: [
+                                      FontFeature.tabularFigures()
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],

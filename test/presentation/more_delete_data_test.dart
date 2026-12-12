@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/data/local/app_database.dart';
-import 'package:sique/data/services/mock_auth_service.dart';
+import '../mocks/mock_auth_service.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/auth/delete_account_dialog.dart';
@@ -26,7 +26,7 @@ void main() {
       return ProviderScope(
         overrides: [
           databaseProvider.overrideWithValue(db),
-          authServiceProvider.overrideWithValue(mockAuth),
+          authRepositoryProvider.overrideWithValue(mockAuth),
           if (user != null) currentUserProvider.overrideWith((ref) => user),
         ],
         child: const MaterialApp(

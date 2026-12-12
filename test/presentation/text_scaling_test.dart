@@ -7,7 +7,6 @@ import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/dashboard_screen.dart';
-import 'package:sique/presentation/screens/food_detail_modal.dart';
 import 'package:sique/presentation/screens/food_log_screen.dart';
 import 'package:sique/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:sique/presentation/screens/plate_serving_sheet.dart';
@@ -373,10 +372,32 @@ void main() {
           buildAppWrapper(
             viewport: const Size(360, 780),
             textScaleFactor: scale,
-            child: const Scaffold(
-              body: FoodDetailModal(
+            child: Scaffold(
+              body: PlateServingSheet(
                 food: dummyFood,
-                mealType: MealType.lunch,
+                portionUnits: const [
+                  PortionUnit(
+                    id: 1,
+                    foodId: 1,
+                    unitName: '100g',
+                    gramWeight: 100.0,
+                    isDefault: true,
+                  ),
+                ],
+                macroTargets: const MacroTargets(
+                  calories: 2200,
+                  proteinGrams: 160,
+                  carbsGrams: 220,
+                  fatGrams: 70,
+                ),
+                initialLoggedAt: DateTime(2026, 6, 15, 13, 0),
+                initialMealType: MealType.lunch,
+                onLogConfirmed: ({
+                  required unit,
+                  required quantity,
+                  required oilModifier,
+                  required loggedAt,
+                }) {},
               ),
             ),
           ),
@@ -385,7 +406,6 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Paneer Butter Masala'), findsOneWidget);
-        expect(find.text('Log to Lunch'), findsOneWidget);
       });
 
       testWidgets(

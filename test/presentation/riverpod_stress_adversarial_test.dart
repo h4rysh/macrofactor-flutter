@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sique/data/local/app_database.dart';
-import 'package:sique/data/services/mock_auth_service.dart';
-import 'package:sique/data/services/mock_health_sync_adapter.dart';
+import '../mocks/mock_auth_service.dart';
+import '../mocks/mock_health_sync_adapter.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/user_account.dart';
@@ -81,7 +81,7 @@ void main() {
       container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(appDb),
-          authServiceProvider.overrideWithValue(mockAuth),
+          authRepositoryProvider.overrideWithValue(mockAuth),
           healthSyncAdapterProvider.overrideWithValue(mockAdapter),
         ],
       );
@@ -167,7 +167,7 @@ void main() {
       final customContainer = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(appDb),
-          authServiceProvider.overrideWithValue(slowAuth),
+          authRepositoryProvider.overrideWithValue(slowAuth),
         ],
       );
       addTearDown(customContainer.dispose);
@@ -354,7 +354,8 @@ void main() {
       final stats = container.read(workoutStatsProvider);
       expect(stats.totalWorkouts, equals(300));
       expect(stats.hevyWorkoutsCount, equals(150)); // Exactly half are Hevy
-      expect(container.read(hevyWorkoutsCountProvider), equals(150));
+      expect(
+          container.read(workoutStatsProvider).hevyWorkoutsCount, equals(150));
 
       // Recent workouts must be strictly capped to 10 and sorted descending
       final recent = container.read(recentWorkoutsProvider);

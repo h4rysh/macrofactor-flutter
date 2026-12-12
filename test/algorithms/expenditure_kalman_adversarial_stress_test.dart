@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
+import 'package:sique/domain/algorithms/expenditure_kalman_v5.dart';
 
 double _nextGaussian(Random rng, double mean, double stdDev) {
   final u1 = rng.nextDouble().clamp(1e-10, 1.0);
@@ -10,8 +10,34 @@ double _nextGaussian(Random rng, double mean, double stdDev) {
   return mean + z0 * stdDev;
 }
 
+final Expando<int> _stepDayCounter = Expando<int>();
+
+extension _KalmanV5StepExt on ExpenditureKalmanV5 {
+  ExpenditureState step({
+    double? intakeKcal,
+    double? scaleWeightKg,
+    DateTime? date,
+    bool isDayComplete = true,
+  }) {
+    final dayIdx = _stepDayCounter[this] ?? 0;
+    _stepDayCounter[this] = dayIdx + 1;
+    final effectiveDate =
+        date ?? DateTime(2026, 1, 1).add(Duration(days: dayIdx));
+    final isLogged = intakeKcal != null && intakeKcal > 0;
+    return processDay(
+      DailyExpenditureInputV5(
+        date: effectiveDate,
+        scaleWeightKg: scaleWeightKg,
+        loggedIntakeKcal: intakeKcal,
+        isLogged: isLogged,
+        isDayComplete: isDayComplete,
+      ),
+    );
+  }
+}
+
 void main() {
-  group('ExpenditureKalmanV4 Adversarial Stress Testing Suite', () {
+  group('ExpenditureKalmanV5 Adversarial Stress Testing Suite', () {
     // -------------------------------------------------------------------------
     // 1. Extreme Initial Error
     // -------------------------------------------------------------------------
@@ -20,7 +46,7 @@ void main() {
           'Severe underestimation: true 3500 kcal vs initial 2000 kcal (-1500 kcal)',
           () {
         final rng = Random(1111);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 85.0,
           initialExpenditureKcal: 2000.0,
         );
@@ -56,7 +82,7 @@ void main() {
           'Severe overestimation: true 1500 kcal vs initial 3000 kcal (+1500 kcal)',
           () {
         final rng = Random(2222);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 60.0,
           initialExpenditureKcal: 3000.0,
         );
@@ -88,7 +114,7 @@ void main() {
           'Extreme mismatch: true 4200 kcal vs initial 1800 kcal (+2400 kcal delta)',
           () {
         final rng = Random(3333);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 95.0,
           initialExpenditureKcal: 1800.0,
         );
@@ -125,7 +151,7 @@ void main() {
           'Single-day +5.0 kg water spike on day 20 does not destabilize expenditure',
           () {
         final rng = Random(4444);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2200.0,
         );
@@ -169,7 +195,7 @@ void main() {
 
       test('Single-day -5.0 kg water flush / drop on day 20', () {
         final rng = Random(5555);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2200.0,
         );
@@ -204,7 +230,7 @@ void main() {
       test('Sustained +5.0 kg water retention plateau (5 consecutive days)',
           () {
         final rng = Random(6666);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2200.0,
         );
@@ -241,7 +267,7 @@ void main() {
           'Extreme day-to-day intake oscillation (500 kcal vs 4000 kcal, avg 2250 kcal)',
           () {
         final rng = Random(7777);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2250.0,
         );
@@ -289,7 +315,7 @@ void main() {
 
         for (int run = 0; run < 50; run++) {
           final rng = Random(8800 + run);
-          final filter = ExpenditureKalmanV4(
+          final filter = ExpenditureKalmanV5(
             initialWeightKg: 80.0,
             initialExpenditureKcal: trueExp,
           );
@@ -326,7 +352,7 @@ void main() {
           '14 consecutive unlogged days freezes expenditure and pauses correctly',
           () {
         final rng = Random(9999);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2200.0,
         );
@@ -373,7 +399,7 @@ void main() {
       });
 
       test('30 consecutive unlogged days with no scale weight either', () {
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2200.0,
         );
@@ -408,7 +434,7 @@ void main() {
       test(
           '100 consecutive unlogged days: variance and covariance remain strictly bounded and non-NaN',
           () {
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2000.0,
         );
@@ -442,7 +468,7 @@ void main() {
       test(
           'Zero and negative intake inputs are safely handled as unlogged days',
           () {
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 70.0,
           initialExpenditureKcal: 2000.0,
         );
@@ -460,7 +486,7 @@ void main() {
       test(
           'Negative scale weight input is rejected by Huber bounds or filtered safely',
           () {
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 70.0,
           initialExpenditureKcal: 2000.0,
         );
@@ -478,7 +504,7 @@ void main() {
       test(
           'Massive calorie intake (e.g. 25,000 kcal feast) does not cause numerical overflow',
           () {
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 70.0,
           initialExpenditureKcal: 2000.0,
         );
@@ -493,13 +519,13 @@ void main() {
           'Incomplete day gating: unclosed day updates measurement but does not predict forward',
           () {
         final date = DateTime(2026, 3, 15);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2000.0,
         );
 
         // Complete previous day
-        filter.processDay(DailyExpenditureInput(
+        filter.processDay(DailyExpenditureInputV5(
           date: date.subtract(const Duration(days: 1)),
           scaleWeightKg: 75.0,
           loggedIntakeKcal: 2000.0,
@@ -510,7 +536,7 @@ void main() {
         final weightBeforeToday = filter.weightKg;
 
         // Process today as INCOMPLETE
-        final incompleteState = filter.processDay(DailyExpenditureInput(
+        final incompleteState = filter.processDay(DailyExpenditureInputV5(
           date: date,
           scaleWeightKg: 75.5,
           loggedIntakeKcal: 1200.0, // Lunch time intake
@@ -528,8 +554,8 @@ void main() {
       });
 
       test('Batch process matches sequential processing identically', () {
-        final inputs = List<DailyExpenditureInput>.generate(30, (i) {
-          return DailyExpenditureInput(
+        final inputs = List<DailyExpenditureInputV5>.generate(30, (i) {
+          return DailyExpenditureInputV5(
             date: DateTime(2026, 1, 1).add(Duration(days: i)),
             scaleWeightKg: 70.0 + (i * 0.05),
             loggedIntakeKcal: 2100.0 + (i % 3 == 0 ? 300.0 : -100.0),
@@ -538,15 +564,17 @@ void main() {
           );
         });
 
-        // Method 1: batchProcess
-        final batchResults = ExpenditureKalmanV4.batchProcess(
+        // Method 1: independent batch replay
+        final batchFilter = ExpenditureKalmanV5(
           initialExpenditureKcal: 2000.0,
           initialWeightKg: 70.0,
-          inputs: inputs,
         );
+        final batchResults = [
+          for (final input in inputs) batchFilter.processDay(input),
+        ];
 
         // Method 2: sequential processDay
-        final seqFilter = ExpenditureKalmanV4(
+        final seqFilter = ExpenditureKalmanV5(
           initialExpenditureKcal: 2000.0,
           initialWeightKg: 70.0,
         );
@@ -574,7 +602,7 @@ void main() {
           '10,000 Monte Carlo steps under mixed random shocks maintain strict positive definiteness',
           () {
         final rng = Random(12345);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 80.0,
           initialExpenditureKcal: 2500.0,
         );
@@ -656,11 +684,11 @@ void main() {
       test(
           'Cold-start bootstrap: food logging prior to first scale weigh-in preserves 0.0 weight until weigh-in',
           () {
-        final filter = ExpenditureKalmanV4(initialExpenditureKcal: 2000.0);
-        expect(filter.currentWeightKg, equals(0.0));
+        final filter = ExpenditureKalmanV5(initialExpenditureKcal: 2000.0);
+        expect(filter.currentState.trendWeightKg, equals(0.0));
 
         // Day 1: Log food (2500 kcal), day complete, but no scale weight
-        filter.processDay(DailyExpenditureInput(
+        filter.processDay(DailyExpenditureInputV5(
           date: DateTime(2026, 5, 1),
           scaleWeightKg: null,
           loggedIntakeKcal: 2500.0,
@@ -669,21 +697,21 @@ void main() {
         ));
 
         // Weight must remain strictly 0.0 (not driven away by intake-expenditure delta)
-        expect(filter.currentWeightKg, equals(0.0));
-        expect(filter.crossCovariance, equals(0.0));
+        expect(filter.currentState.trendWeightKg, equals(0.0));
+        expect(filter.currentState.crossCovariance, equals(0.0));
 
         // Day 2: Another food logging day (2400 kcal) with no scale weight
-        filter.processDay(DailyExpenditureInput(
+        filter.processDay(DailyExpenditureInputV5(
           date: DateTime(2026, 5, 2),
           scaleWeightKg: null,
           loggedIntakeKcal: 2400.0,
           isLogged: true,
           isDayComplete: true,
         ));
-        expect(filter.currentWeightKg, equals(0.0));
+        expect(filter.currentState.trendWeightKg, equals(0.0));
 
         // Day 3: First scale weigh-in at 75.0 kg
-        final stateDay3 = filter.processDay(DailyExpenditureInput(
+        final stateDay3 = filter.processDay(DailyExpenditureInputV5(
           date: DateTime(2026, 5, 3),
           scaleWeightKg: 75.0,
           loggedIntakeKcal: 2000.0,
@@ -693,7 +721,7 @@ void main() {
 
         // Bootstrap immediately establishes 75.0 kg without Huber lag
         expect(stateDay3.trendWeightKg, equals(75.0));
-        expect(filter.currentWeightKg, equals(75.0));
+        expect(filter.currentState.trendWeightKg, equals(75.0));
       });
     });
   });

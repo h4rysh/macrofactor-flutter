@@ -5,7 +5,7 @@ import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/models/workout_session.dart';
-import 'package:sique/domain/services/auth_service.dart';
+import 'package:sique/domain/repositories/auth_repository.dart';
 import 'package:sique/domain/services/health_sync_adapter.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/account_profile_screen.dart';
@@ -16,7 +16,7 @@ import 'package:sique/presentation/widgets/recent_workout_card.dart';
 import 'package:sique/presentation/widgets/workout_consistency_tracker.dart';
 import 'package:sique/presentation/widgets/workout_stats_hero_grid.dart';
 
-class FakeAuthService implements AuthService {
+class FakeAuthService implements AuthRepository {
   FakeAuthService({this.currentUser});
 
   UserAccount? currentUser;
@@ -24,10 +24,13 @@ class FakeAuthService implements AuthService {
   bool signOutCalled = false;
 
   @override
-  Future<UserAccount?> getCurrentUser() async => currentUser;
+  bool get isConfigured => true;
 
   @override
-  Future<UserAccount?> signInSilently() async => currentUser;
+  Stream<UserAccount?> get authStateChanges => const Stream.empty();
+
+  @override
+  Future<UserAccount?> getCurrentUser() async => currentUser;
 
   @override
   Future<UserAccount> signInWithGoogle() async {
@@ -44,6 +47,11 @@ class FakeAuthService implements AuthService {
   Future<void> signOut() async {
     signOutCalled = true;
     currentUser = null;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    await signOut();
   }
 }
 
@@ -108,7 +116,7 @@ void main() {
     return ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        authServiceProvider.overrideWithValue(authService),
+        authRepositoryProvider.overrideWithValue(authService),
         healthSyncAdapterProvider.overrideWithValue(syncAdapter),
       ],
       child: const MaterialApp(

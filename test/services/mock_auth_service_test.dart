@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sique/data/services/mock_auth_service.dart';
+import '../mocks/mock_auth_service.dart';
 import 'package:sique/domain/models/user_account.dart';
 
 void main() {

@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/algorithms/anthropometric_service.dart';
 import 'package:sique/domain/algorithms/day_intake_classifier.dart';
-import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
 import 'package:sique/domain/algorithms/expenditure_kalman_v5.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/food_models.dart';

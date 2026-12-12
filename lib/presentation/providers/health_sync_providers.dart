@@ -440,6 +440,3 @@ final healthConnectSyncProvider =
     ref: ref,
   );
 });
-
-/// Backwards-compatible alias for healthConnectSyncProvider.
-final healthSyncProvider = healthConnectSyncProvider;

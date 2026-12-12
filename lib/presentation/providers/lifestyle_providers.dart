@@ -12,45 +12,6 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/challenge_slot_replacer.dart';
 
 // ============================================================================
-// Hydration Tracking Providers
-// ============================================================================
-
-class DailyWaterNotifier extends StateNotifier<int> {
-  DailyWaterNotifier(this._ref) : super(0) {
-    _loadTodayWater();
-  }
-
-  final Ref _ref;
-
-  void _loadTodayWater() {
-    final db = _ref.read(databaseProvider);
-    final now = _ref.read(clockProvider)();
-    state = db.waterDao.getDailyWaterMl(now);
-  }
-
-  void addWater(int amountMl) {
-    if (amountMl <= 0) return;
-    final db = _ref.read(databaseProvider);
-    final now = _ref.read(clockProvider)();
-    db.waterDao.logWater(amountMl, date: now, loggedAt: now);
-    state += amountMl;
-  }
-
-  void resetToday() {
-    final db = _ref.read(databaseProvider);
-    final now = _ref.read(clockProvider)();
-    db.waterDao.clearDayWater(now);
-    state = 0;
-  }
-}
-
-final dailyWaterProvider =
-    StateNotifierProvider<DailyWaterNotifier, int>((ref) {
-  ref.watch(userDataEpochProvider);
-  return DailyWaterNotifier(ref);
-});
-
-// ============================================================================
 // Intermittent Fasting Providers
 // ============================================================================
 

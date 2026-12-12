@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:clock/clock.dart';
 import 'package:meta/meta.dart';
 import 'package:sique/domain/algorithms/day_intake_classifier.dart';
-import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
+import 'package:sique/domain/models/expenditure_models.dart';
 import 'package:sique/domain/models/all_data_snapshot.dart';
 import 'package:sique/domain/models/check_in_v2_models.dart';
 import 'package:sique/domain/models/macro_program.dart';

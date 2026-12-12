@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sique/data/local/app_database.dart';
-import 'package:sique/data/services/mock_auth_service.dart';
+import '../mocks/mock_auth_service.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/models/workout_session.dart';
@@ -24,7 +24,7 @@ void main() {
       container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(appDb),
-          authServiceProvider.overrideWithValue(mockAuth),
+          authRepositoryProvider.overrideWithValue(mockAuth),
         ],
       );
     });
@@ -39,7 +39,7 @@ void main() {
       expect(state, isA<AuthUnauthenticated>());
       expect(state.isAuthenticated, isFalse);
       expect(state.displayName, equals('Guest Athlete'));
-      expect(container.read(isAuthenticatedProvider), isFalse);
+      expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
       expect(container.read(currentUserProvider).isAuthenticated, isFalse);
     });
 
@@ -59,7 +59,7 @@ void main() {
       final offlineContainer = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(appDb),
-          authServiceProvider.overrideWithValue(mockAuth),
+          authRepositoryProvider.overrideWithValue(mockAuth),
         ],
       );
       addTearDown(offlineContainer.dispose);
@@ -69,7 +69,8 @@ void main() {
       expect(state.isAuthenticated, isTrue);
       expect(state.displayName, equals('Offline Athlete'));
       expect(state.email, equals('offline@athletic.com'));
-      expect(offlineContainer.read(isAuthenticatedProvider), isTrue);
+      expect(
+          offlineContainer.read(authNotifierProvider).isAuthenticated, isTrue);
     });
 
     test(
@@ -166,7 +167,7 @@ void main() {
 
       // Auth state and local user data reset cleanly
       expect(container.read(authNotifierProvider), isA<AuthUnauthenticated>());
-      expect(container.read(isAuthenticatedProvider), isFalse);
+      expect(container.read(authNotifierProvider).isAuthenticated, isFalse);
       expect(appDb.getAccountSession(), isNull);
 
       // Destructive sign-out wipes local nutrition & workout data (single-user-per-device)
@@ -233,7 +234,7 @@ void main() {
       expect(state.isAuthenticated, isTrue);
       expect(state.displayName, equals('Special Athlete'));
       expect(state.email, equals('special.athlete@sique.local'));
-      expect(container.read(isAuthenticatedProvider), isTrue);
+      expect(container.read(authNotifierProvider).isAuthenticated, isTrue);
 
       final dbAccount = appDb.getAccountSession();
       expect(dbAccount, isNotNull);

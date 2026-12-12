@@ -9,8 +9,6 @@ import 'package:sique/domain/legal/legal_copy.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/about_screen.dart';
 import 'package:sique/presentation/screens/onboarding/auth_gate_screen.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_01_health_connect.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_23_medical_disclaimer.dart';
 import 'package:sique/presentation/screens/quick_actions_sheet.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 
@@ -76,41 +74,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
     });
-
-    testWidgets('Step 23 Medical Disclaimer binds to LegalCopy',
-        (tester) async {
-      tester.view.physicalSize = const Size(450, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      bool passed = false;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Step23MedicalDisclaimer(onNext: () => passed = true),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text(LegalCopy.onboardingNoticeTitle), findsOneWidget);
-      expect(find.text(LegalCopy.medicalDisclaimerTitle), findsOneWidget);
-      expect(
-          find.text(LegalCopy.onboardingDisclaimerAgreement), findsOneWidget);
-
-      // Verify continue button blocked until checked
-      await tester.tap(find.byKey(const Key('step_23_continue_btn')));
-      await tester.pumpAndSettle();
-      expect(passed, isFalse);
-
-      await tester.tap(find.byKey(const Key('step_23_disclaimer_checkbox')));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const Key('step_23_continue_btn')));
-      await tester.pumpAndSettle();
-      expect(passed, isTrue);
-    });
   });
 
   group('About Screen Metabolic Copy & Clean-Room Purge (AUD-02, AUD-08)', () {
@@ -155,27 +118,6 @@ void main() {
   });
 
   group('Sync Copy & Account Renaming (AUD-07, AUD-09)', () {
-    testWidgets('Step01HealthConnect promises sync only on open',
-        (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [databaseProvider.overrideWithValue(db)],
-          child: MaterialApp(
-            home: Scaffold(
-              body: Step01HealthConnect(onNext: () {}),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('Syncs automatically when you open Sique.'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('in the background'), findsNothing);
-    });
-
     testWidgets(
         'AuthGateScreen renamed to Account & Device Data with honest sync copy',
         (tester) async {

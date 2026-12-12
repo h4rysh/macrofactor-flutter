@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sique/data/local/app_database.dart';
-import 'package:sique/data/services/mock_auth_service.dart';
+import '../mocks/mock_auth_service.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/auth/delete_account_dialog.dart';
@@ -116,7 +116,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(appDb),
-          authServiceProvider.overrideWithValue(mockAuth),
+          authRepositoryProvider.overrideWithValue(mockAuth),
         ],
       );
       addTearDown(container.dispose);
@@ -196,7 +196,7 @@ void main() {
       final guestContainer = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(appDb),
-          authServiceProvider.overrideWithValue(mockAuth),
+          authRepositoryProvider.overrideWithValue(mockAuth),
         ],
       );
       addTearDown(guestContainer.dispose);
@@ -232,7 +232,7 @@ void main() {
       final googleContainer = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(appDb),
-          authServiceProvider.overrideWithValue(mockAuth),
+          authRepositoryProvider.overrideWithValue(mockAuth),
         ],
       );
       addTearDown(googleContainer.dispose);

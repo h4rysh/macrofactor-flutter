@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sique/data/services/mock_auth_service.dart';
-import 'package:sique/data/services/mock_health_sync_adapter.dart';
+import '../mocks/mock_auth_service.dart';
+import '../mocks/mock_health_sync_adapter.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/models/workout_session.dart';
 import 'package:sique/domain/models/workout_stats.dart';

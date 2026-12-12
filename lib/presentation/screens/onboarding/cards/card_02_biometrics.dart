@@ -212,27 +212,30 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$_age years old',
-                          key: const Key('step_03_age_display'),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.textPrimary,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '$_age years old',
+                            key: const Key('step_03_age_display'),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.textPrimary,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          DateFormat('dd/MM/yyyy').format(_dob),
-                          style: const TextStyle(
-                              fontSize: 12, color: AppTheme.textSecondary),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            DateFormat('dd/MM/yyyy').format(_dob),
+                            style: const TextStyle(
+                                fontSize: 12, color: AppTheme.textSecondary),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     OutlinedButton.icon(
                       key: const Key('card_02_dob_picker_btn'),
                       onPressed: _pickDob,
@@ -533,9 +536,16 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   child: TextField(
                     key: const Key('step_04_height_input'),
                     controller: _heightController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: false),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: false,
+                    ),
                     textInputAction: TextInputAction.next,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d*[\.,]?\d{0,1}'),
+                      ),
+                    ],
                     style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,

@@ -5,14 +5,14 @@ import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/models/workout_session.dart';
-import 'package:sique/domain/services/auth_service.dart';
+import 'package:sique/domain/repositories/auth_repository.dart';
 import 'package:sique/domain/services/health_sync_adapter.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/account_profile_screen.dart';
 import 'package:sique/presentation/widgets/recent_workout_card.dart';
 import 'package:sique/presentation/widgets/workout_consistency_tracker.dart';
 
-class _FakeAuthService implements AuthService {
+class _FakeAuthService implements AuthRepository {
   _FakeAuthService();
 
   UserAccount? currentUser;
@@ -20,10 +20,13 @@ class _FakeAuthService implements AuthService {
   int signOutCallCount = 0;
 
   @override
-  Future<UserAccount?> getCurrentUser() async => currentUser;
+  bool get isConfigured => true;
 
   @override
-  Future<UserAccount?> signInSilently() async => currentUser;
+  Stream<UserAccount?> get authStateChanges => const Stream.empty();
+
+  @override
+  Future<UserAccount?> getCurrentUser() async => currentUser;
 
   @override
   Future<UserAccount> signInWithGoogle() async {
@@ -40,6 +43,11 @@ class _FakeAuthService implements AuthService {
   Future<void> signOut() async {
     signOutCallCount++;
     currentUser = null;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    await signOut();
   }
 }
 
@@ -110,7 +118,7 @@ void main() {
     return ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        authServiceProvider.overrideWithValue(authService),
+        authRepositoryProvider.overrideWithValue(authService),
         healthSyncAdapterProvider.overrideWithValue(syncAdapter),
       ],
       child: MaterialApp(

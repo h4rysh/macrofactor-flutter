@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database_expenditure.dart';
-import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
+import 'package:sique/domain/models/expenditure_models.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:sique/presentation/widgets/charts/metabolic_series_chart.dart';

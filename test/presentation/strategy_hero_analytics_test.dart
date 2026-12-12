@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/algorithms/coaching_engine.dart';
-import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
+import 'package:sique/domain/models/expenditure_models.dart';
 import 'package:sique/domain/models/body_measurement_entry.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/lifestyle_models.dart';

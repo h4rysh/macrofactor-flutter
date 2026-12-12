@@ -63,7 +63,7 @@ void main() {
       expect(stats.totalCaloriesBurned, equals(0.0));
       expect(stats.weeklyFrequency, equals(0.0));
       expect(stats.recentWorkouts, isEmpty);
-      expect(container.read(hevyWorkoutsCountProvider), equals(0));
+      expect(container.read(workoutStatsProvider).hevyWorkoutsCount, equals(0));
       expect(container.read(recentWorkoutsProvider), isEmpty);
     });
 
@@ -113,7 +113,7 @@ void main() {
       expect(stats.averageDurationMinutes, equals(60.0));
       expect(stats.totalCaloriesBurned, equals(450.0));
       expect(stats.averageCaloriesBurned, equals(450.0));
-      expect(container.read(hevyWorkoutsCountProvider), equals(1));
+      expect(container.read(workoutStatsProvider).hevyWorkoutsCount, equals(1));
       expect(container.read(recentWorkoutsProvider).length, equals(1));
     });
 
@@ -134,7 +134,7 @@ void main() {
       expect(stats.totalWorkouts, equals(1));
       expect(stats.hevyWorkoutsCount, equals(0)); // Non-Hevy
       expect(stats.totalDurationMinutes, equals(40));
-      expect(container.read(hevyWorkoutsCountProvider), equals(0));
+      expect(container.read(workoutStatsProvider).hevyWorkoutsCount, equals(0));
     });
 
     test(

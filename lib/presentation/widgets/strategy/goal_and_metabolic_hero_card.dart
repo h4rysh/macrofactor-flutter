@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
-import 'package:sique/presentation/screens/goal_questionnaire_sheet.dart';
+import 'package:sique/presentation/screens/onboarding/strategy_setup_wizard.dart';
 import 'package:sique/presentation/theme/tokens/app_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
@@ -92,8 +92,12 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
 
     final openAnalytics =
         onViewAnalytics ?? () => MetabolicAnalyticsSheet.show(context);
-    final triggerEditGoal =
-        onEditGoal ?? () => GoalQuestionnaireSheet.show(context);
+    final triggerEditGoal = onEditGoal ??
+        () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const StrategySetupWizard(),
+              ),
+            );
     final triggerCheckIn = onCheckInTap ??
         () => showModalBottomSheet<void>(
               context: context,

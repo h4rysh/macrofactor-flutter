@@ -82,7 +82,7 @@ void main() {
     );
   }
 
-  group('loggingStreakProvider tests', () {
+  group('weeklyDataCoverageProvider tests', () {
     test('returns 0 when no logs exist (zero-day initial state)', () {
       final container = ProviderContainer(
         overrides: [
@@ -92,13 +92,11 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final streak = container.read(loggingStreakProvider);
-      expect(streak, 0);
+      final coverage = container.read(weeklyDataCoverageProvider);
+      expect(coverage, 0);
     });
 
-    test(
-        'preserves yesterday streak (1) when today has no food logged yet (grace period before breakfast)',
-        () {
+    test('counts yesterday log (1) when today has no food logged yet', () {
       final food = createTestFood();
       db.insertFood(food);
       final yesterdayLog = createTestLogEntry(
@@ -116,11 +114,11 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final streak = container.read(loggingStreakProvider);
-      expect(streak, 1);
+      final coverage = container.read(weeklyDataCoverageProvider);
+      expect(coverage, 1);
     });
 
-    test('returns 0 when neither today nor yesterday has food logged', () {
+    test('counts log from 2 days ago within 7-day rolling window', () {
       final food = createTestFood();
       db.insertFood(food);
       final oldLog = createTestLogEntry(
@@ -138,11 +136,11 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final streak = container.read(loggingStreakProvider);
-      expect(streak, 0);
+      final coverage = container.read(weeklyDataCoverageProvider);
+      expect(coverage, 1);
     });
 
-    test('calculates single-day streak when today has food logged', () {
+    test('calculates single-day coverage when today has food logged', () {
       final food = createTestFood();
       db.insertFood(food);
       final log = createTestLogEntry(
@@ -160,15 +158,15 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final streak = container.read(loggingStreakProvider);
-      expect(streak, 1);
+      final coverage = container.read(weeklyDataCoverageProvider);
+      expect(coverage, 1);
     });
 
-    test('calculates multi-day consecutive streak accurately', () {
+    test('calculates multi-day coverage accurately', () {
       final food = createTestFood();
       db.insertFood(food);
 
-      // Log for today, yesterday, and 2 days ago (3 days consecutive)
+      // Log for today, yesterday, and 2 days ago (3 days logged)
       for (int i = 0; i < 3; i++) {
         final d = fixedClock.subtract(Duration(days: i));
         final log = createTestLogEntry(
@@ -187,11 +185,12 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final streak = container.read(loggingStreakProvider);
-      expect(streak, 3);
+      final coverage = container.read(weeklyDataCoverageProvider);
+      expect(coverage, 3);
     });
 
-    test('streak breaks when there is an unlogged gap day in between', () {
+    test('adherence-neutral coverage counts both logged days across a gap day',
+        () {
       final food = createTestFood();
       db.insertFood(food);
 
@@ -217,11 +216,11 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final streak = container.read(loggingStreakProvider);
-      expect(streak, 1); // Only today counted before gap
+      final coverage = container.read(weeklyDataCoverageProvider);
+      expect(coverage, 2);
     });
 
-    test('streak updates reactively when food is logged for today', () {
+    test('coverage updates reactively when food is logged for today', () {
       final food = createTestFood();
       db.insertFood(food);
       final container = ProviderContainer(
@@ -232,7 +231,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      expect(container.read(loggingStreakProvider), 0);
+      expect(container.read(weeklyDataCoverageProvider), 0);
 
       final log = createTestLogEntry(
         id: 1,
@@ -242,7 +241,7 @@ void main() {
       db.insertFoodLog(log);
       container.read(foodLogsRevisionProvider.notifier).state++;
 
-      expect(container.read(loggingStreakProvider), 1);
+      expect(container.read(weeklyDataCoverageProvider), 1);
     });
   });
 

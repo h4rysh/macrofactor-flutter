@@ -14,7 +14,6 @@ import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/strategy/checkin_history_sheet.dart';
 import 'package:sique/presentation/widgets/strategy/checkin_review_sheet.dart';
 import 'package:sique/presentation/widgets/strategy/goal_and_metabolic_hero_card.dart';
-import 'package:sique/presentation/widgets/strategy/lifestyle_telemetry_strip.dart';
 import 'package:sique/presentation/widgets/strategy/program_and_split_card.dart';
 import 'package:sique/presentation/widgets/weekly_challenge_card.dart';
 
@@ -485,7 +484,7 @@ void main() {
       expect(find.byType(GoalAndMetabolicHeroCard), findsOneWidget);
       expect(find.byType(ProgramAndSplitCard), findsOneWidget);
       expect(find.byType(WeeklyChallengesSection), findsOneWidget);
-      expect(find.byType(LifestyleTelemetryStrip), findsNothing);
+      expect(find.byIcon(Icons.water_drop_rounded), findsNothing);
     });
   });
 }

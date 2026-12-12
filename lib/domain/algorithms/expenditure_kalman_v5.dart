@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:sique/domain/algorithms/day_intake_classifier.dart';
-import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
+import 'package:sique/domain/models/expenditure_models.dart';
+
+export 'package:sique/domain/models/expenditure_models.dart'
+    show DailyExpenditureInput, ExpenditureState;
 
 export 'package:sique/domain/algorithms/day_intake_classifier.dart'
     show DayIntakeClassification, ExcludedDayRecord, ExpenditureDriverSummary;

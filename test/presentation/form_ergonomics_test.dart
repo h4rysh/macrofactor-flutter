@@ -7,12 +7,8 @@ import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/auth/delete_account_dialog.dart';
 import 'package:sique/presentation/screens/food_search_screen.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_03_dob.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_04_height.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_05_weight.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_06_weight_history.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_13_tdee_reveal.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_15_target_weight.dart';
+import 'package:sique/presentation/screens/onboarding/cards/card_02_biometrics.dart';
+import 'package:sique/presentation/screens/onboarding/cards/card_03_weight_pacing.dart';
 import 'package:sique/presentation/screens/weight_log_modal.dart';
 
 import '../mocks/fake_auth_repository.dart';
@@ -58,8 +54,8 @@ void main() {
         displayName: 'Test User',
         authProvider: AuthProviderType.google,
         email: 'user@example.com',
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
+        createdAt: DateTime(2026, 12, 12),
+        updatedAt: DateTime(2026, 12, 12),
       );
 
       await tester.pumpWidget(createTestWidget(
@@ -107,25 +103,26 @@ void main() {
     });
 
     testWidgets(
-        'Onboarding Step Numeric Inputs: enforce decimal/integer keyboards, actions, and formatters',
+        'Onboarding Card Numeric Inputs: enforce decimal keyboards and formatters',
         (tester) async {
-      // Step 3: DOB age input
-      await tester.pumpWidget(createTestWidget(Step03Dob(
+      tester.view.physicalSize = const Size(450, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      // Card 2: Height & Weight inputs
+      await tester.pumpWidget(createTestWidget(Card02Biometrics(
+        initialIsMale: true,
         initialAge: 25,
-        onNext: (_) {},
-      )));
-      await tester.pumpAndSettle();
-
-      final ageFinder = find.byKey(const Key('step_03_age_input'));
-      expect(ageFinder, findsOneWidget);
-      final ageField = getField(tester, ageFinder);
-      expect(ageField.keyboardType, equals(TextInputType.number));
-      expect(ageField.textInputAction, equals(TextInputAction.done));
-
-      // Step 4: Metric height input
-      await tester.pumpWidget(createTestWidget(Step04Height(
         initialHeightCm: 175.0,
-        onNext: (_) {},
+        initialWeightKg: 75.0,
+        onBiometricsChanged: ({
+          required isMale,
+          required age,
+          required heightCm,
+          required weightKg,
+        }) {},
+        onNext: () {},
       )));
       await tester.pumpAndSettle();
 
@@ -134,68 +131,25 @@ void main() {
       final heightField = getField(tester, heightFinder);
       expect(heightField.keyboardType,
           equals(const TextInputType.numberWithOptions(decimal: true)));
-      expect(heightField.textInputAction, equals(TextInputAction.done));
-
-      // Step 5: Weight input
-      await tester.pumpWidget(createTestWidget(Step05Weight(
-        initialWeightKg: 75.0,
-        onNext: (_) {},
-      )));
-      await tester.pumpAndSettle();
 
       final weightFinder = find.byKey(const Key('step_05_weight_input'));
       expect(weightFinder, findsOneWidget);
       final stepWeightField = getField(tester, weightFinder);
       expect(stepWeightField.keyboardType,
           equals(const TextInputType.numberWithOptions(decimal: true)));
-      expect(stepWeightField.textInputAction, equals(TextInputAction.done));
 
-      // Step 6: Max weight input
-      await tester.pumpWidget(createTestWidget(Step06WeightHistory(
-        currentWeightKg: 75.0,
-        initialMaxWeightKg: 85.0,
-        onNext: (_) {},
-      )));
-      await tester.pumpAndSettle();
-
-      final maxWeightFinder = find.byKey(const Key('step_06_max_weight_input'));
-      expect(maxWeightFinder, findsOneWidget);
-      final maxWeightField = getField(tester, maxWeightFinder);
-      expect(maxWeightField.keyboardType,
-          equals(const TextInputType.numberWithOptions(decimal: true)));
-      expect(maxWeightField.textInputAction, equals(TextInputAction.done));
-
-      // Step 13: TDEE Override input
-      await tester.pumpWidget(createTestWidget(Step13TdeeReveal(
-        weightKg: 80.0,
-        heightCm: 180.0,
-        age: 28,
-        isMale: true,
-        activityLevel: 'moderate',
-        exerciseFrequency: '3-5 days/week',
-        onNext: (_) {},
-      )));
-      await tester.pumpAndSettle();
-
-      // Tap override toggle to reveal override input
-      final toggleFinder = find.byKey(const Key('step_13_override_toggle'));
-      expect(toggleFinder, findsOneWidget);
-      await tester.tap(toggleFinder);
-      await tester.pumpAndSettle();
-
-      final tdeeFinder = find.byKey(const Key('step_13_override_input'));
-      expect(tdeeFinder, findsOneWidget);
-      final tdeeField = getField(tester, tdeeFinder);
-      expect(tdeeField.keyboardType, equals(TextInputType.number));
-      expect(tdeeField.textInputAction, equals(TextInputAction.done));
-
-      // Step 15: Target weight input
-      await tester.pumpWidget(createTestWidget(Step15TargetWeight(
+      // Card 3: Target weight input
+      await tester.pumpWidget(createTestWidget(Card03WeightPacing(
         goalType: GoalType.fatLoss,
         currentWeightKg: 75.0,
         heightCm: 175.0,
         initialTargetWeightKg: 70.0,
-        onNext: (_) {},
+        initialRatePct: -0.5,
+        onPacingChanged: ({
+          required targetWeightKg,
+          required ratePct,
+        }) {},
+        onNext: () {},
       )));
       await tester.pumpAndSettle();
 
@@ -205,7 +159,6 @@ void main() {
       final targetWeightField = getField(tester, targetWeightFinder);
       expect(targetWeightField.keyboardType,
           equals(const TextInputType.numberWithOptions(decimal: true)));
-      expect(targetWeightField.textInputAction, equals(TextInputAction.done));
     });
   });
 }

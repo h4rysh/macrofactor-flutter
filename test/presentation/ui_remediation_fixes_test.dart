@@ -9,10 +9,10 @@ import 'package:sique/presentation/screens/expenditure_settings_screen.dart';
 import 'package:sique/presentation/screens/food_log_settings_screen.dart';
 import 'package:sique/presentation/screens/health_sync_settings_screen.dart';
 import 'package:sique/presentation/screens/more_screen.dart';
+import 'package:sique/presentation/screens/onboarding/cards/card_02_biometrics.dart';
+import 'package:sique/presentation/screens/onboarding/cards/card_07_save_strategy.dart';
 import 'package:sique/presentation/screens/onboarding/onboarding_coordinator.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_24_program_ready.dart';
 import 'package:sique/presentation/screens/onboarding/strategy_setup_wizard.dart';
-import 'package:sique/presentation/screens/onboarding/widgets/onboarding_step_scaffold.dart';
 
 void main() {
   late AppDatabase db;
@@ -51,7 +51,7 @@ void main() {
       'UI Remediation Fixes Tests (ISS-1-02, ISS-1-03, ISS-1-06, ISS-1-07, ISS-6-01, ISS-6-04, ISS-7-03, ISS-7-05, ISS-8-03)',
       () {
     testWidgets(
-        '1. OnboardingStepScaffold: ClampingScrollPhysics prevents RenderFlex overflow under simulated 219px keyboard inset',
+        '1. Card02Biometrics: ListView prevents RenderFlex overflow under compact 360x600 viewport',
         (tester) async {
       tester.view.physicalSize = const Size(360, 600);
       tester.view.devicePixelRatio = 1.0;
@@ -60,29 +60,31 @@ void main() {
 
       await tester.pumpWidget(
         createHarness(
-          child: const OnboardingStepScaffold(
-            title: 'Test Step Title',
-            subtitle: 'Test step subtitle explaining biometric targets.',
-            onContinue: null,
-            child: SizedBox(
-              height: 250,
-              child: Text('Step Content Input Body'),
+          child: Scaffold(
+            body: Card02Biometrics(
+              initialIsMale: true,
+              initialAge: 28,
+              initialHeightCm: 175.0,
+              initialWeightKg: 75.0,
+              onBiometricsChanged: ({
+                required isMale,
+                required age,
+                required heightCm,
+                required weightKg,
+              }) {},
+              onNext: () {},
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      // Find the SingleChildScrollView and verify ClampingScrollPhysics
-      final scrollFinder = find.byType(SingleChildScrollView);
-      expect(scrollFinder, findsOneWidget);
-      final scrollView = tester.widget<SingleChildScrollView>(scrollFinder);
-      expect(scrollView.physics, isA<ClampingScrollPhysics>());
+      expect(find.byType(ListView), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets(
-        '2. OnboardingFlowScreen: Resuming at Step 24 (index 23) synthesizes program without deadlock or indefinite spinner',
+        '2. OnboardingFlowScreen: Resuming at Card 7 (index 23) synthesizes program without deadlock or indefinite spinner',
         (tester) async {
       tester.view.physicalSize = const Size(450, 1000);
       tester.view.devicePixelRatio = 1.0;
@@ -99,8 +101,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Should render Step 24 Program Ready screen immediately
-      expect(find.byType(Step24ProgramReady), findsOneWidget);
+      // Should render Card07SaveStrategy Program Ready screen immediately
+      expect(find.byType(Card07SaveStrategy), findsOneWidget);
       expect(find.text('Program Ready'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });

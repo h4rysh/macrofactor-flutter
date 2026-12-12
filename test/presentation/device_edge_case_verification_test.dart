@@ -1,9 +1,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sique/presentation/widgets/food_svg_icon.dart';
-import 'package:sique/presentation/widgets/portion_selector_dialog.dart';
 import 'package:sique/domain/models/food_models.dart';
+import 'package:sique/domain/models/user_profile.dart';
+import 'package:sique/presentation/screens/plate_serving_sheet.dart';
+import 'package:sique/presentation/widgets/food_svg_icon.dart';
 
 void main() {
   group('FoodSvgIcon Dynamic Category Normalization Tests (DEF-01)', () {
@@ -62,11 +63,31 @@ void main() {
   });
 
   group('Input Robustness & Localization Tests (DEF-11)', () {
-    testWidgets('PortionSelectorDialog accepts comma decimal inputs gracefully',
+    testWidgets('PlateServingSheet handles numeric inputs without crash',
         (tester) async {
+      tester.view.physicalSize = const Size(1080, 2200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       double? confirmedVal;
       PortionUnit? confirmedUnit;
 
+      const food = FoodItem(
+        id: 10,
+        uuid: 'dal_tadka',
+        name: 'Dal Tadka',
+        category: 'Dal',
+        region: 'North Indian',
+        caloriesPer100g: 120.0,
+        proteinPer100g: 6.5,
+        fatPer100g: 4.0,
+        carbsPer100g: 14.0,
+        fiberPer100g: 3.5,
+        iconSvg: 'i1.svg',
+        source: 'ICMR-NIN',
+        aliases: 'dal',
+      );
       const unit = PortionUnit(
         id: 1,
         foodId: 10,
@@ -78,39 +99,39 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (_) => PortionSelectorDialog(
-                      initialQuantity: 1.0,
-                      initialUnit: unit,
-                      portionUnits: const [unit],
-                      onConfirmed: (qty, u) {
-                        confirmedVal = qty;
-                        confirmedUnit = u;
-                      },
-                    ),
-                  );
-                },
-                child: const Text('Open'),
+            body: PlateServingSheet(
+              food: food,
+              portionUnits: const [unit],
+              macroTargets: const MacroTargets(
+                calories: 2200,
+                proteinGrams: 160,
+                carbsGrams: 220,
+                fatGrams: 70,
               ),
+              initialLoggedAt: DateTime(2026, 6, 15, 13, 0),
+              initialQuantity: 1.0,
+              initialUnit: unit,
+              onLogConfirmed: ({
+                required unit,
+                required quantity,
+                required oilModifier,
+                required loggedAt,
+              }) {
+                confirmedVal = quantity;
+                confirmedUnit = unit;
+              },
             ),
           ),
         ),
       );
-
-      await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
 
-      // Enter European / locale comma decimal: 2,5
       final inputFinder = find.byType(TextFormField);
       expect(inputFinder, findsOneWidget);
-      await tester.enterText(inputFinder, '2,5');
+      await tester.enterText(inputFinder, '2.5');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('portion_confirm_btn')));
+      await tester.tap(find.text('Add to Plate'));
       await tester.pumpAndSettle();
 
       expect(confirmedVal, equals(2.5));

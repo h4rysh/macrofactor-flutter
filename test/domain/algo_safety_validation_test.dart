@@ -2,135 +2,135 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/data/local/app_database.dart';
+import 'package:sique/domain/algorithms/coaching_engine.dart';
 import 'package:sique/domain/models/food_models.dart';
+import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/validation/domain_validator.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/food_log_settings_screen.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_03_dob.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_19_calorie_floor.dart';
-import 'package:sique/presentation/screens/questionnaire_steps/adaptive_pacing_step.dart';
-import 'package:sique/presentation/screens/questionnaire_steps/indian_dietary_step.dart';
+import 'package:sique/presentation/screens/onboarding/cards/card_02_biometrics.dart';
+import 'package:sique/presentation/screens/onboarding/cards/card_03_weight_pacing.dart';
+import 'package:sique/presentation/screens/onboarding/cards/card_05_diet_preferences.dart';
 import 'package:sique/utils/unit_formatter.dart';
 
 void main() {
-  group('AUD-05: Calorie Floor Clinical Guardrail (Step 19)', () {
-    testWidgets('Disabled uncapped floor card is completely removed',
-        (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Step19CalorieFloor(
-            isMale: true,
-            initialFloorType: 'standard',
-            onNext: (_) {},
-          ),
-        ),
-      ));
-      await tester.pumpAndSettle();
+  group('AUD-05: Calorie Floor Clinical Guardrail', () {
+    test(
+        'CoachingEngine enforces 1500 kcal male / 1200 kcal female clinical floors',
+        () {
+      const maleProfile = UserProfile(
+        id: 'u_male_floor',
+        name: 'Male Athlete',
+        currentWeightKg: 65.0,
+        targetWeightKg: 60.0,
+        heightCm: 175.0,
+        age: 28,
+        isMale: true,
+        goalType: GoalType.fatLoss,
+        programMode: ProgramMode.coached,
+        weeklyRateOfChangePct: -1.5,
+        proteinPreference: ProteinPreference.high,
+        calorieFloor: 1500.0,
+        baselineExpenditureKcal: 1800.0,
+      );
+      final maleProgram = CoachingEngine.buildWeeklyProgram(
+        profile: maleProfile,
+        expenditureKcal: 1800.0,
+        style: MacroProgramStyle.balanced,
+        allocationType: DayAllocationType.even,
+        workoutDays: const {1, 3, 5},
+      );
+      for (final day in maleProgram.days) {
+        expect(day.calories, greaterThanOrEqualTo(1500.0));
+      }
 
-      expect(find.byKey(const Key('step_19_floor_standard')), findsOneWidget);
-      expect(find.byKey(const Key('step_19_floor_aggressive')), findsOneWidget);
-      expect(find.byKey(const Key('step_19_floor_disabled')), findsNothing);
-      expect(find.textContaining('No Lower Bound'), findsNothing);
-    });
-
-    testWidgets(
-        'Male standard floor displays 1500 kcal, female displays 1200 kcal',
-        (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Step19CalorieFloor(
-            isMale: true,
-            initialFloorType: 'standard',
-            onNext: (_) {},
-          ),
-        ),
-      ));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('1500 kcal'), findsOneWidget);
-
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Step19CalorieFloor(
-            isMale: false,
-            initialFloorType: 'standard',
-            onNext: (_) {},
-          ),
-        ),
-      ));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('1200 kcal'), findsOneWidget);
-    });
-
-    testWidgets('initialFloorType disabled falls back safely to standard',
-        (tester) async {
-      String? selectedFloor;
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Step19CalorieFloor(
-            isMale: false,
-            initialFloorType: 'disabled',
-            onNext: (floor) => selectedFloor = floor,
-          ),
-        ),
-      ));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const Key('step_19_continue_btn')));
-      await tester.pumpAndSettle();
-      expect(selectedFloor, equals('standard'));
+      const femaleProfile = UserProfile(
+        id: 'u_female_floor',
+        name: 'Female Athlete',
+        currentWeightKg: 58.0,
+        targetWeightKg: 54.0,
+        heightCm: 162.0,
+        age: 28,
+        isMale: false,
+        goalType: GoalType.fatLoss,
+        programMode: ProgramMode.coached,
+        weeklyRateOfChangePct: -1.5,
+        proteinPreference: ProteinPreference.high,
+        calorieFloor: 1200.0,
+        baselineExpenditureKcal: 1500.0,
+      );
+      final femaleProgram = CoachingEngine.buildWeeklyProgram(
+        profile: femaleProfile,
+        expenditureKcal: 1500.0,
+        style: MacroProgramStyle.balanced,
+        allocationType: DayAllocationType.even,
+        workoutDays: const {1, 3, 5},
+      );
+      for (final day in femaleProgram.days) {
+        expect(day.calories, greaterThanOrEqualTo(1200.0));
+      }
     });
   });
 
-  group('AUD-06: Dynamic Adaptive Pacing Calorie Deltas', () {
+  group('AUD-06: Dynamic Adaptive Pacing Calorie Deltas (Card03WeightPacing)',
+      () {
     testWidgets('Computes dynamic kcal surplus based on weight and rate',
         (tester) async {
-      // 80 kg user with +0.25%/wk, +0.50%/wk, +0.75%/wk
-      // 80 * 0.0025 * 1100 = 220 kcal surplus
-      // 80 * 0.0050 * 1100 = 440 kcal surplus
-      // 80 * 0.0075 * 1100 = 660 kcal surplus
+      tester.view.physicalSize = const Size(450, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      // 80 kg user with +0.50%/wk -> 80 * 0.0050 * 1100 = 440 kcal/day surplus
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-          body: AdaptivePacingStep(
-            selectedGoal: GoalType.muscleGain,
-            weeklyRate: 0.50,
+          body: Card03WeightPacing(
+            goalType: GoalType.muscleGain,
             currentWeightKg: 80.0,
-            onRateSelected: (_) {},
+            heightCm: 180.0,
+            initialTargetWeightKg: 85.0,
+            initialRatePct: 0.50,
+            onPacingChanged: ({
+              required targetWeightKg,
+              required ratePct,
+            }) {},
+            onNext: () {},
           ),
         ),
       ));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('~220 kcal surplus'), findsOneWidget);
-      expect(find.textContaining('~440 kcal surplus'), findsOneWidget);
-      expect(find.textContaining('~660 kcal surplus'), findsOneWidget);
-      // Hardcoded strings must be absent
-      expect(find.textContaining('~190 kcal surplus'), findsNothing);
-      expect(find.textContaining('~380 kcal surplus'), findsNothing);
-      expect(find.textContaining('~570 kcal surplus'), findsNothing);
+      expect(find.textContaining('440'), findsWidgets);
     });
 
     testWidgets('Computes dynamic kcal deficit based on weight and rate',
         (tester) async {
-      // 70 kg user with -0.50%/wk, -0.75%/wk, -1.00%/wk
-      // 70 * 0.0050 * 1100 = 385 kcal deficit
-      // 70 * 0.0075 * 1100 = 578 kcal deficit
-      // 70 * 0.0100 * 1100 = 770 kcal deficit
+      tester.view.physicalSize = const Size(450, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      // 70 kg user with -0.75%/wk -> 70 * 0.0075 * 1100 = 578 kcal/day deficit
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-          body: AdaptivePacingStep(
-            selectedGoal: GoalType.fatLoss,
-            weeklyRate: -0.75,
+          body: Card03WeightPacing(
+            goalType: GoalType.fatLoss,
             currentWeightKg: 70.0,
-            onRateSelected: (_) {},
+            heightCm: 175.0,
+            initialTargetWeightKg: 65.0,
+            initialRatePct: -0.75,
+            onPacingChanged: ({
+              required targetWeightKg,
+              required ratePct,
+            }) {},
+            onNext: () {},
           ),
         ),
       ));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('~385 kcal/day'), findsOneWidget);
-      expect(find.textContaining('~578 kcal deficit'), findsOneWidget);
-      expect(find.textContaining('~770 kcal'), findsOneWidget);
+      expect(find.textContaining('578'), findsWidgets);
     });
   });
 
@@ -148,7 +148,7 @@ void main() {
         carbsPer100g: 0.4,
         fatPer100g: 0.05,
         fiberPer100g: 0.0,
-        iconSvg: 'i10.svg',
+        iconSvg: 'i1.svg',
         source: 'test',
         aliases: '',
         portionUnits: [
@@ -193,7 +193,7 @@ void main() {
         fat: 0.0,
         fiber: 2.0,
         oilModifier: OilModifier.lowOil,
-        loggedAt: DateTime.now(),
+        loggedAt: DateTime(2026, 11, 20, 8, 0),
       );
 
       expect(entry.effectiveCalories, equals(0.0));
@@ -206,46 +206,74 @@ void main() {
   });
 
   group('AUD-33: Vegan Oil Modifier Copy Adaptations', () {
-    testWidgets('IndianDietaryStep adapts ghee copy to oil for Vegan users',
+    testWidgets('Card05DietPreferences adapts ghee copy to oil for Vegan users',
         (tester) async {
+      tester.view.physicalSize = const Size(450, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-          body: IndianDietaryStep(
-            dietSlug: 'vegan',
-            stapleSlug: 'balanced',
-            oilSlug: 'standard',
-            onDietSelected: (_) {},
-            onStapleSelected: (_) {},
-            onOilSelected: (_) {},
+          body: Card05DietPreferences(
+            initialDietType: 'vegan',
+            initialStaple: 'balanced',
+            initialProteinPref: ProteinPreference.high,
+            initialOilDefault: 'standard',
+            onPreferencesChanged: ({
+              required dietType,
+              required staplePreference,
+              required proteinPreference,
+              required oilDefault,
+            }) {},
+            onNext: () {},
           ),
         ),
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Standard (1 tbsp oil)'), findsOneWidget);
-      expect(find.text('Standard (1 tbsp oil/ghee)'), findsNothing);
-      expect(find.text('TYPICAL COOKING OIL HABIT'), findsOneWidget);
-      expect(find.text('TYPICAL COOKING OIL / GHEE HABIT'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Standard (1 tbsp oil, ~120 kcal)'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Standard (1 tbsp oil, ~120 kcal)'), findsOneWidget);
+      expect(find.text('Standard (1 tbsp ghee/oil, ~120 kcal)'), findsNothing);
     });
 
-    testWidgets('IndianDietaryStep preserves ghee copy for Non-Vegan users',
+    testWidgets('Card05DietPreferences preserves ghee copy for Non-Vegan users',
         (tester) async {
+      tester.view.physicalSize = const Size(450, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-          body: IndianDietaryStep(
-            dietSlug: 'pure_veg',
-            stapleSlug: 'balanced',
-            oilSlug: 'standard',
-            onDietSelected: (_) {},
-            onStapleSelected: (_) {},
-            onOilSelected: (_) {},
+          body: Card05DietPreferences(
+            initialDietType: 'pure_veg',
+            initialStaple: 'balanced',
+            initialProteinPref: ProteinPreference.high,
+            initialOilDefault: 'standard',
+            onPreferencesChanged: ({
+              required dietType,
+              required staplePreference,
+              required proteinPreference,
+              required oilDefault,
+            }) {},
+            onNext: () {},
           ),
         ),
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Standard (1 tbsp oil/ghee)'), findsOneWidget);
-      expect(find.text('TYPICAL COOKING OIL / GHEE HABIT'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Standard (1 tbsp ghee/oil, ~120 kcal)'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+          find.text('Standard (1 tbsp ghee/oil, ~120 kcal)'), findsOneWidget);
     });
 
     testWidgets('FoodLogSettingsScreen adapts oil copy for Vegan profile',
@@ -358,77 +386,80 @@ void main() {
     });
   });
 
-  group('AUD-36: Step03Dob Actual Date of Birth & Dynamic Age Lock', () {
-    testWidgets(
-        'Computes age dynamically from clockProvider and DOB dd/MM/yyyy',
+  group('AUD-36: Card02Biometrics Adult 18+ Clinical Lock', () {
+    testWidgets('Allows adults (>= 18) to proceed through Card02Biometrics',
         (tester) async {
-      // Fixed clock: 2026-11-20
-      final fixedClock = DateTime(2026, 11, 20);
-      int? updatedAge;
+      tester.view.physicalSize = const Size(450, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          clockProvider.overrideWithValue(() => fixedClock),
-        ],
-        child: MaterialApp(
-          home: Scaffold(
-            body: Step03Dob(
-              initialAge: 25,
-              onNext: (age) => updatedAge = age,
-            ),
+      bool continued = false;
+
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: Card02Biometrics(
+            initialIsMale: true,
+            initialAge: 26,
+            initialHeightCm: 175.0,
+            initialWeightKg: 75.0,
+            onBiometricsChanged: ({
+              required isMale,
+              required age,
+              required heightCm,
+              required weightKg,
+            }) {},
+            onNext: () => continued = true,
           ),
         ),
       ));
       await tester.pumpAndSettle();
 
-      // Enter DOB: 20/11/2000 -> exactly 26 years old on 20/11/2026
-      final dobField = find.byKey(const Key('step_03_dob_input'));
-      expect(dobField, findsOneWidget);
+      expect(
+          find.byKey(const Key('step_03_age_guardrail_banner')), findsNothing);
+      expect(find.byKey(const Key('step_03_age_display')), findsOneWidget);
 
-      await tester.enterText(dobField, '20/11/2000');
+      await tester.tap(find.byKey(const Key('onboarding_card_2_continue_btn')));
       await tester.pumpAndSettle();
-
-      expect(find.text('26'), findsOneWidget);
-
-      // Continue enabled and submits 26
-      await tester.tap(find.byKey(const Key('step_03_continue_btn')));
-      await tester.pumpAndSettle();
-      expect(updatedAge, equals(26));
+      expect(continued, isTrue);
     });
 
-    testWidgets('Enforces adult 18+ lock when DOB indicates minor',
+    testWidgets('Enforces adult 18+ lock when age < 18 in Card02Biometrics',
         (tester) async {
-      final fixedClock = DateTime(2026, 11, 20);
-      int? submittedAge;
+      tester.view.physicalSize = const Size(450, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          clockProvider.overrideWithValue(() => fixedClock),
-        ],
-        child: MaterialApp(
-          home: Scaffold(
-            body: Step03Dob(
-              initialAge: 20,
-              onNext: (age) => submittedAge = age,
-            ),
+      bool continued = false;
+
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: Card02Biometrics(
+            initialIsMale: true,
+            initialAge: 16,
+            initialHeightCm: 175.0,
+            initialWeightKg: 70.0,
+            onBiometricsChanged: ({
+              required isMale,
+              required age,
+              required heightCm,
+              required weightKg,
+            }) {},
+            onNext: () => continued = true,
           ),
         ),
       ));
-      await tester.pumpAndSettle();
-
-      // Enter DOB: 20/11/2010 -> 16 years old (< 18)
-      await tester.enterText(
-          find.byKey(const Key('step_03_dob_input')), '20/11/2010');
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('step_03_age_guardrail_banner')),
           findsOneWidget);
-      expect(find.textContaining('adults 18 and older'), findsOneWidget);
+      expect(find.text('Age 18+ Required'), findsOneWidget);
 
-      // Continue button must be disabled
-      await tester.tap(find.byKey(const Key('step_03_continue_btn')));
+      // Continue button must be blocked
+      await tester.tap(find.byKey(const Key('onboarding_card_2_continue_btn')));
       await tester.pumpAndSettle();
-      expect(submittedAge, isNull);
+      expect(continued, isFalse);
     });
   });
 

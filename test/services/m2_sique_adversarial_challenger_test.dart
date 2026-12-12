@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database.dart';
-import 'package:sique/data/services/mock_auth_service.dart';
-import 'package:sique/data/services/mock_health_sync_adapter.dart';
+import '../mocks/mock_auth_service.dart';
+import '../mocks/mock_health_sync_adapter.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
@@ -32,7 +32,7 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(appDb),
           healthSyncAdapterProvider.overrideWithValue(mockAdapter),
-          authServiceProvider.overrideWithValue(mockAuth),
+          authRepositoryProvider.overrideWithValue(mockAuth),
         ],
       );
     });
@@ -441,7 +441,7 @@ void main() {
       return [
         databaseProvider.overrideWithValue(appDb),
         healthSyncAdapterProvider.overrideWithValue(mockAdapter),
-        authServiceProvider.overrideWithValue(mockAuth),
+        authRepositoryProvider.overrideWithValue(mockAuth),
         currentUserProvider.overrideWithValue(UserAccount.guest),
       ];
     }

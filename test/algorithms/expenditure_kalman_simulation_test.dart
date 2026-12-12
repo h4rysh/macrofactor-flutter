@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
+import 'package:sique/domain/algorithms/expenditure_kalman_v5.dart';
 
 double _nextGaussian(Random rng, double mean, double stdDev) {
   final u1 = rng.nextDouble().clamp(1e-10, 1.0);
@@ -10,15 +10,41 @@ double _nextGaussian(Random rng, double mean, double stdDev) {
   return mean + z0 * stdDev;
 }
 
+final Expando<int> _stepDayCounter = Expando<int>();
+
+extension _KalmanV5StepExt on ExpenditureKalmanV5 {
+  ExpenditureState step({
+    double? intakeKcal,
+    double? scaleWeightKg,
+    DateTime? date,
+    bool isDayComplete = true,
+  }) {
+    final dayIdx = _stepDayCounter[this] ?? 0;
+    _stepDayCounter[this] = dayIdx + 1;
+    final effectiveDate =
+        date ?? DateTime(2026, 1, 1).add(Duration(days: dayIdx));
+    final isLogged = intakeKcal != null && intakeKcal > 0;
+    return processDay(
+      DailyExpenditureInputV5(
+        date: effectiveDate,
+        scaleWeightKg: scaleWeightKg,
+        loggedIntakeKcal: intakeKcal,
+        isLogged: isLogged,
+        isDayComplete: isDayComplete,
+      ),
+    );
+  }
+}
+
 void main() {
-  group('ExpenditureKalmanV4 8 Canonical Simulation Tests (100 Runs/Scenario)',
+  group('ExpenditureKalmanV5 8 Canonical Simulation Tests (100 Runs/Scenario)',
       () {
     test('Scenario 1: Steady state jitter < 12 kcal/day', () {
       final jitters = <double>[];
 
       for (int run = 0; run < 100; run++) {
         final rng = Random(1000 + run);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2200.0,
         );
@@ -55,7 +81,7 @@ void main() {
 
         for (int run = 0; run < 100; run++) {
           final rng = Random(seedOffset + run);
-          final filter = ExpenditureKalmanV4(
+          final filter = ExpenditureKalmanV5(
             initialWeightKg: 80.0,
             initialExpenditureKcal: 2400.0,
           );
@@ -84,7 +110,7 @@ void main() {
 
       for (int run = 0; run < 100; run++) {
         final rng = Random(3000 + run);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 70.0,
           initialExpenditureKcal: 2000.0,
         );
@@ -114,7 +140,7 @@ void main() {
 
         for (int run = 0; run < 100; run++) {
           final rng = Random(4000 + (interval * 100) + run);
-          final filter = ExpenditureKalmanV4(
+          final filter = ExpenditureKalmanV5(
             initialWeightKg: 75.0,
             initialExpenditureKcal: 2200.0,
           );
@@ -144,7 +170,7 @@ void main() {
 
       for (int run = 0; run < 100; run++) {
         final rng = Random(5000 + run);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2300.0,
         );
@@ -174,7 +200,7 @@ void main() {
 
       for (int run = 0; run < 100; run++) {
         final rng = Random(6000 + run);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2200.0,
         );
@@ -215,7 +241,7 @@ void main() {
 
       for (int run = 0; run < 100; run++) {
         final rng = Random(7000 + run);
-        final filter = ExpenditureKalmanV4(
+        final filter = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2000.0,
         );
@@ -269,7 +295,7 @@ void main() {
         final intakes = List<double>.filled(60, 2200.0);
 
         // Pass 1: 30 days
-        final filter1 = ExpenditureKalmanV4(
+        final filter1 = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2200.0,
         );
@@ -280,7 +306,7 @@ void main() {
         }
 
         // Pass 2: 60 days
-        final filter2 = ExpenditureKalmanV4(
+        final filter2 = ExpenditureKalmanV5(
           initialWeightKg: 75.0,
           initialExpenditureKcal: 2200.0,
         );

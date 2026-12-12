@@ -7,7 +7,7 @@ import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/models/workout_session.dart';
-import 'package:sique/domain/services/auth_service.dart';
+import 'package:sique/domain/repositories/auth_repository.dart';
 import 'package:sique/domain/services/health_sync_adapter.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/about_screen.dart';
@@ -20,7 +20,7 @@ import 'package:sique/presentation/screens/more_screen.dart';
 import 'package:sique/presentation/screens/profile_targets_screen.dart';
 import 'package:sique/presentation/screens/scaffold_with_nav_bar.dart';
 
-class ControllableAuthService implements AuthService {
+class ControllableAuthService implements AuthRepository {
   ControllableAuthService({this.currentUser});
 
   UserAccount? currentUser;
@@ -29,10 +29,13 @@ class ControllableAuthService implements AuthService {
   int signOutCalls = 0;
 
   @override
-  Future<UserAccount?> getCurrentUser() async => currentUser;
+  bool get isConfigured => true;
 
   @override
-  Future<UserAccount?> signInSilently() async => currentUser;
+  Stream<UserAccount?> get authStateChanges => const Stream.empty();
+
+  @override
+  Future<UserAccount?> getCurrentUser() async => currentUser;
 
   @override
   Future<UserAccount> signInWithGoogle() async {
@@ -54,6 +57,11 @@ class ControllableAuthService implements AuthService {
   Future<void> signOut() async {
     signOutCalls++;
     currentUser = null;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    await signOut();
   }
 }
 
@@ -170,7 +178,7 @@ void main() {
     return ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        authServiceProvider.overrideWithValue(authService),
+        authRepositoryProvider.overrideWithValue(authService),
         healthSyncAdapterProvider.overrideWithValue(syncAdapter),
       ],
       child: MaterialApp(

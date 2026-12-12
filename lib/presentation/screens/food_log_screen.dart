@@ -678,14 +678,6 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
               ],
             ),
 
-            // Navigation dock avoidance placeholder (always in widget tree)
-            const Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: SizedBox(height: 110),
-            ),
-
             // 5. Docked Persistent Quick Search Bar (above Bottom Nav)
             Positioned(
               left: 0,

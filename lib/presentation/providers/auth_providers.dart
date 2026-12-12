@@ -12,7 +12,6 @@ import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/repositories/firebase_auth_repository.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/repositories/auth_repository.dart';
-import 'package:sique/domain/services/auth_service.dart';
 import 'package:sique/domain/services/home_widget_sync_service.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/plate_staging_provider.dart';
@@ -111,11 +110,8 @@ final class AuthError extends AuthState {
 
 /// Notifier managing authentication lifecycle, offline session persistence, and credential providers.
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier(this._db, Object authRepoOrService, [this._ref])
-      : _authRepo = authRepoOrService is AuthRepository
-            ? authRepoOrService
-            : _AuthServiceAdapter(authRepoOrService as AuthService),
-        super(_loadInitialState(_db));
+  AuthNotifier(this._db, this._authRepo, [this._ref])
+      : super(_loadInitialState(_db));
 
   final AppDatabase _db;
   final AuthRepository _authRepo;
@@ -246,7 +242,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
       ref.invalidate(bodyMeasurementsProvider);
       ref.invalidate(customRecipesProvider);
       ref.invalidate(useImperialUnitsProvider);
-      ref.invalidate(dailyWaterProvider);
       ref.invalidate(coachingCheckInHistoryProvider);
       ref.invalidate(dailyMicronutrientsProvider);
     } catch (e, st) {
@@ -403,39 +398,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 }
 
-/// Compatibility adapter wrapping legacy [AuthService] into modern [AuthRepository].
-class _AuthServiceAdapter implements AuthRepository {
-  _AuthServiceAdapter(this._service);
-  final AuthService _service;
-
-  @override
-  bool get isConfigured => true;
-
-  @override
-  Stream<UserAccount?> get authStateChanges => const Stream.empty();
-
-  @override
-  Future<UserAccount?> getCurrentUser() => _service.getCurrentUser();
-
-  @override
-  Future<UserAccount> signInWithGoogle() => _service.signInWithGoogle();
-
-  @override
-  Future<void> signOut() => _service.signOut();
-
-  @override
-  Future<void> deleteAccount() => _service.signOut();
-}
-
-/// Legacy compatibility provider for tests overriding [AuthService].
-final authServiceProvider = Provider<AuthService?>((ref) => null);
-
 /// Provider for AuthRepository abstraction.
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  final legacyService = ref.watch(authServiceProvider);
-  if (legacyService != null) {
-    return _AuthServiceAdapter(legacyService);
-  }
   final db = ref.watch(databaseProvider);
   final repo = FirebaseAuthRepository(db: db);
   ref.onDispose(repo.dispose);
@@ -453,9 +417,4 @@ final authNotifierProvider =
 /// Convenience provider returning the active [UserAccount].
 final currentUserProvider = Provider<UserAccount>((ref) {
   return ref.watch(authNotifierProvider).user;
-});
-
-/// Convenience boolean provider indicating whether the user is authenticated.
-final isAuthenticatedProvider = Provider<bool>((ref) {
-  return ref.watch(authNotifierProvider).isAuthenticated;
 });

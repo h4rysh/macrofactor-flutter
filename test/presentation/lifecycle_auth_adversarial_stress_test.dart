@@ -10,7 +10,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sique/data/local/app_database.dart';
-import 'package:sique/data/services/google_auth_service.dart';
+import 'package:sique/data/repositories/firebase_auth_repository.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/models/workout_session.dart';
@@ -78,6 +78,16 @@ class _AdversarialGoogleSignInPlatform extends GoogleSignInPlatform {
 
   @override
   Future<bool> isSignedIn() async => userData != null;
+
+  @override
+  Future<GoogleSignInTokenData> getTokens({
+    required String email,
+    bool? shouldRecoverAuth = true,
+  }) async =>
+      GoogleSignInTokenData(
+        idToken: 'mock_id_token',
+        accessToken: 'mock_access_token',
+      );
 
   @override
   Future<void> clearAuthCache({required String token}) async {}
@@ -163,13 +173,23 @@ void main() {
 
   late _AdversarialGoogleSignInPlatform fakeGooglePlatform;
   late GoogleSignIn googleSignIn;
-  late GoogleAuthServiceImpl authService;
+  late AppDatabase authDb;
+  late FirebaseAuthRepository authService;
 
   setUp(() {
     fakeGooglePlatform = _AdversarialGoogleSignInPlatform();
     GoogleSignInPlatform.instance = fakeGooglePlatform;
     googleSignIn = GoogleSignIn();
-    authService = GoogleAuthServiceImpl(googleSignIn: googleSignIn);
+    authDb = AppDatabase.inMemory();
+    authService = FirebaseAuthRepository(
+      db: authDb,
+      googleSignIn: googleSignIn,
+    );
+  });
+
+  tearDown(() async {
+    await authService.dispose();
+    authDb.close();
   });
 
   group('Adversarial AppLifecycleSyncObserver Stress Tests', () {
@@ -456,13 +476,16 @@ void main() {
     );
   });
 
-  group('Adversarial Google Sign-In & Auth Service Stress Tests', () {
+  group('Adversarial Google Sign-In & Auth Repository Stress Tests', () {
     setUp(() {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       fakeGooglePlatform = _AdversarialGoogleSignInPlatform();
       GoogleSignInPlatform.instance = fakeGooglePlatform;
       googleSignIn = GoogleSignIn();
-      authService = GoogleAuthServiceImpl(googleSignIn: googleSignIn);
+      authService = FirebaseAuthRepository(
+        db: authDb,
+        googleSignIn: googleSignIn,
+      );
     });
 
     tearDown(() {
@@ -537,30 +560,35 @@ void main() {
     });
 
     test(
-        'Corrupted auth payload with empty and malformed emails maps safely to fallback',
+        'Corrupted auth payload with empty and null displayName maps safely to fallback',
         () async {
-      final malformedCases = <String, String>{
-        '': 'Athlete',
-        'no_at_sign_here': 'Athlete',
-        '@@multiple_ats': '',
-        'valid.prefix@custom.domain.co.uk': 'valid.prefix',
-      };
+      final malformedCases = <String>[
+        '',
+        'no_at_sign_here',
+        '@@multiple_ats',
+        'valid.prefix@custom.domain.co.uk',
+      ];
 
-      for (final entry in malformedCases.entries) {
+      for (final email in malformedCases) {
         fakeGooglePlatform.userData = GoogleSignInUserData(
-          id: 'id_${entry.key.hashCode}',
-          email: entry.key,
+          id: 'id_${email.hashCode}',
+          email: email,
           displayName: null,
         );
 
         final localGoogleSignIn = GoogleSignIn();
-        final localAuthService =
-            GoogleAuthServiceImpl(googleSignIn: localGoogleSignIn);
-        final user = await localAuthService.signInWithGoogle();
-        expect(
-          user.displayName,
-          equals(entry.value),
+        final localDb = AppDatabase.inMemory();
+        final localAuthRepo = FirebaseAuthRepository(
+          db: localDb,
+          googleSignIn: localGoogleSignIn,
         );
+        try {
+          final user = await localAuthRepo.signInWithGoogle();
+          expect(user.displayName, equals('Google Athlete'));
+        } finally {
+          await localAuthRepo.dispose();
+          localDb.close();
+        }
       }
     });
 
@@ -584,13 +612,14 @@ void main() {
     });
 
     test(
-        'Concurrent silent sign-in storm (30 calls) resolves deterministically',
+        'Concurrent getCurrentUser storm (30 calls) resolves deterministically',
         () async {
       fakeGooglePlatform.userData = GoogleSignInUserData(
         id: 'concurrent_user_1',
         email: 'concurrent@sique.test',
         displayName: 'Concurrent Athlete',
       );
+      await authService.signInWithGoogle();
 
       final futures = List.generate(
         30,
@@ -660,24 +689,20 @@ void main() {
       }
     });
 
-    test('Unsupported desktop platform guards reject operations cleanly',
+    test('Unconfigured repository rejects sign-in cleanly with StateError',
         () async {
-      for (final platform in [
-        TargetPlatform.linux,
-        TargetPlatform.macOS,
-        TargetPlatform.windows,
-      ]) {
-        debugDefaultTargetPlatformOverride = platform;
+      final unconfiguredRepo = FirebaseAuthRepository(
+        db: authDb,
+        googleSignIn: googleSignIn,
+        isConfigured: false,
+      );
+      addTearDown(unconfiguredRepo.dispose);
 
-        expect(authService.isPlatformSupported, isFalse);
-        expect(await authService.getCurrentUser(), isNull);
-        expect(await authService.signInSilently(), isNull);
-        await expectLater(authService.signOut(), completes);
-        await expectLater(
-          () => authService.signInWithGoogle(),
-          throwsA(isA<UnsupportedError>()),
-        );
-      }
+      expect(unconfiguredRepo.isConfigured, isFalse);
+      await expectLater(
+        () => unconfiguredRepo.signInWithGoogle(),
+        throwsA(isA<StateError>()),
+      );
     });
   });
 }

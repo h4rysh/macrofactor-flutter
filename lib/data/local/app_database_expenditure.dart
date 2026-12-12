@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:sique/data/local/app_database.dart';
-import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
+import 'package:sique/domain/models/expenditure_models.dart';
 
 /// Persisted record representing estimated energy expenditure and true trend weight.
 class ExpenditureRecord {

@@ -14,7 +14,6 @@ import 'package:sique/domain/validation/domain_validator.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/utils/quantity_parser.dart';
 import 'package:sique/presentation/widgets/physical_stats_summary_card.dart';
-import 'package:sique/presentation/widgets/water_dial_widget.dart';
 import 'package:sique/utils/unit_formatter.dart';
 
 void main() {
@@ -340,8 +339,6 @@ void main() {
                 child: Column(
                   children: [
                     PhysicalStatsSummaryCard(),
-                    SizedBox(height: 12),
-                    WaterDialCard(),
                   ],
                 ),
               ),
@@ -353,12 +350,6 @@ void main() {
 
       expect(find.textContaining('lbs'), findsWidgets);
       expect(find.textContaining('ft'), findsWidgets);
-      expect(find.text('+8 oz'), findsOneWidget);
-      expect(find.textContaining('oz'), findsWidgets);
-
-      await tester.tap(find.text('+8 oz'));
-      await tester.pumpAndSettle();
-      expect(db.waterDao.getDailyWaterMl(DateTime.now()), equals(237));
     });
 
     test(

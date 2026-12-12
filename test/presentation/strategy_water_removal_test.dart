@@ -4,36 +4,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/algorithms/expenditure_kalman_v5.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
-import 'package:sique/presentation/widgets/strategy/lifestyle_telemetry_strip.dart';
+import 'package:sique/presentation/screens/strategy_screen.dart';
 
 void main() {
   group('Strategy & Kalman Water Removal (Task 1.4)', () {
-    testWidgets(
-        'LifestyleTelemetryStrip renders Fasting and Workouts pills and omits Water',
+    testWidgets('StrategyScreen omits Water telemetry UI completely',
         (tester) async {
       final db = AppDatabase.inMemory();
       addTearDown(db.close);
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [databaseProvider.overrideWithValue(db)],
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            clockProvider.overrideWithValue(() => DateTime(2026, 4, 10)),
+          ],
           child: const MaterialApp(
-            home: Scaffold(
-              body: LifestyleTelemetryStrip(),
-            ),
+            home: StrategyScreen(),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Fasting'), findsOneWidget);
-      expect(find.text('Workouts'), findsOneWidget);
       expect(find.text('Water'), findsNothing);
       expect(find.byIcon(Icons.water_drop_rounded), findsNothing);
     });
 
-    test(
-        'expenditureStateProvider ignores water intake spikes and does not watch dailyWaterProvider',
+    test('expenditureStateProvider ignores water intake spikes in WaterDao',
         () {
       final db = AppDatabase.inMemory();
       addTearDown(db.close);
@@ -58,23 +55,26 @@ void main() {
 
       final before = container.read(expenditureStateProvider);
 
-      // Log a huge 3500ml water spike on 2026-04-10 (today) and read again.
-      // With waterMl removed, expenditureStateProvider must not react to dailyWaterProvider.
-      container.read(dailyWaterProvider.notifier).addWater(3500);
+      // Log a huge 3500ml water spike directly into WaterDao on 2026-04-10.
+      // Expenditure Kalman V5 must ignore water completely.
+      db.waterDao.logWater(3500, date: today, loggedAt: today);
+      container.invalidate(expenditureStateProvider);
       final after = container.read(expenditureStateProvider);
 
       expect(after.weightVariance, equals(before.weightVariance));
       expect(after.expenditureKcal, equals(before.expenditureKcal));
     });
 
-    test(
-        'weeklyChallengesProvider does not rebuild on dailyWaterProvider changes',
+    test('weeklyChallengesProvider does not rebuild on WaterDao mutations',
         () async {
       final db = AppDatabase.inMemory();
       addTearDown(db.close);
 
       final container = ProviderContainer(
-        overrides: [databaseProvider.overrideWithValue(db)],
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          clockProvider.overrideWithValue(() => DateTime(2026, 4, 10)),
+        ],
       );
       addTearDown(container.dispose);
 
@@ -85,7 +85,11 @@ void main() {
       );
       final initialCount = rebuildCount;
 
-      container.read(dailyWaterProvider.notifier).addWater(1000);
+      db.waterDao.logWater(
+        1000,
+        date: DateTime(2026, 4, 10),
+        loggedAt: DateTime(2026, 4, 10),
+      );
       await Future<void>.delayed(Duration.zero);
 
       expect(rebuildCount, equals(initialCount));

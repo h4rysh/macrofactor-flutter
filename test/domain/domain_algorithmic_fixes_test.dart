@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database.dart';
-import 'package:sique/domain/algorithms/expenditure_kalman_v4.dart';
+import 'package:sique/domain/algorithms/expenditure_kalman_v5.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
@@ -72,11 +72,11 @@ void main() {
     });
   });
 
-  group('ISS-5-01: ExpenditureKalmanV4 BMR Physiological Safety Bounds', () {
+  group('ISS-5-01: ExpenditureKalmanV5 BMR Physiological Safety Bounds', () {
     test(
         'clamps latent expenditure within [0.8x to 2.5x BMR] under severe intake inflation',
         () {
-      final filter = ExpenditureKalmanV4(
+      final filter = ExpenditureKalmanV5(
         initialExpenditureKcal: 2000.0,
         initialWeightKg: 70.0,
       );
@@ -88,10 +88,12 @@ void main() {
 
       // Simulate extreme erratic input trying to drive expenditure to infinity
       for (int i = 0; i < 60; i++) {
-        filter.step(
-          intakeKcal: 10000.0,
-          scaleWeightKg: 70.0 + (i * 0.5),
-          date: DateTime(2026, 1, 1).add(Duration(days: i)),
+        filter.processDay(
+          DailyExpenditureInputV5(
+            date: DateTime(2026, 1, 1).add(Duration(days: i)),
+            loggedIntakeKcal: 10000.0,
+            scaleWeightKg: 70.0 + (i * 0.5),
+          ),
         );
       }
 
@@ -104,7 +106,7 @@ void main() {
     test(
         'clamps latent expenditure within [0.8x to 2.5x BMR] under starvation crash',
         () {
-      final filter = ExpenditureKalmanV4(
+      final filter = ExpenditureKalmanV5(
         initialExpenditureKcal: 2500.0,
         initialWeightKg: 80.0,
         bmrKcal: 1600.0,
@@ -116,10 +118,12 @@ void main() {
 
       // Simulate starvation intake and dropping weight
       for (int i = 0; i < 60; i++) {
-        filter.step(
-          intakeKcal: 50.0,
-          scaleWeightKg: 80.0 - (i * 0.3),
-          date: DateTime(2026, 1, 1).add(Duration(days: i)),
+        filter.processDay(
+          DailyExpenditureInputV5(
+            date: DateTime(2026, 1, 1).add(Duration(days: i)),
+            loggedIntakeKcal: 50.0,
+            scaleWeightKg: 80.0 - (i * 0.3),
+          ),
         );
       }
 
@@ -130,7 +134,8 @@ void main() {
     });
   });
 
-  group('ISS-2-06: loggingStreakProvider Morning Grace Period', () {
+  group('ISS-2-06: weeklyDataCoverageProvider 7-Day Adherence-Neutral Coverage',
+      () {
     late AppDatabase db;
 
     setUp(() {
@@ -141,7 +146,8 @@ void main() {
       db.close();
     });
 
-    test('preserves multi-day streak before logging breakfast on current day',
+    test(
+        'counts prior logged days before breakfast and increments on today log',
         () {
       final fixedClock = DateTime(2026, 3, 15, 8, 30); // 8:30 AM
       const food = FoodItem(
@@ -208,8 +214,8 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      // Before breakfast on March 15, streak is preserved at 2
-      expect(container.read(loggingStreakProvider), 2);
+      // Before breakfast on March 15, 7-day coverage is 2
+      expect(container.read(weeklyDataCoverageProvider), 2);
 
       // Log breakfast today
       final logToday = FoodLogEntry(
@@ -232,8 +238,8 @@ void main() {
       db.insertFoodLog(logToday);
       container.read(foodLogsRevisionProvider.notifier).state++;
 
-      // After logging breakfast today, streak increments to 3
-      expect(container.read(loggingStreakProvider), 3);
+      // After logging breakfast today, 7-day coverage increments to 3
+      expect(container.read(weeklyDataCoverageProvider), 3);
     });
   });
 

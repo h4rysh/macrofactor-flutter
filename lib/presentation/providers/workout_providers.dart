@@ -87,9 +87,3 @@ final recentWorkoutsProvider = Provider<List<WorkoutSession>>((ref) {
   final stats = ref.watch(workoutStatsProvider);
   return stats.recentWorkouts;
 });
-
-/// Count of workouts specifically imported from Hevy.
-final hevyWorkoutsCountProvider = Provider<int>((ref) {
-  final stats = ref.watch(workoutStatsProvider);
-  return stats.hevyWorkoutsCount;
-});

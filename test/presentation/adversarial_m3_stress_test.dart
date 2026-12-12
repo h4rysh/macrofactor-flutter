@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
-import 'package:sique/presentation/widgets/apple_skeleton.dart';
+import 'package:sique/presentation/widgets/sique_shimmer.dart';
 
 void main() {
   group('Adversarial Stress Suite: AppleBouncy Tactile Dwell & Clock', () {
@@ -604,85 +604,8 @@ void main() {
     });
   });
 
-  group('Adversarial Stress Suite: Layout-Matching Skeletons', () {
-    testWidgets(
-        'DashboardSkeleton key dimensions match MacroGaugeRing without layout shift',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: DashboardSkeleton(),
-          ),
-        ),
-      );
-
-      // 1. Macro Ring Box: 184x184 circle
-      final macroRingFinder = find.byWidgetPredicate((w) {
-        return w is AppleSkeletonBox &&
-            w.width == 184 &&
-            w.height == 184 &&
-            w.shape == BoxShape.circle;
-      });
-      expect(macroRingFinder, findsOneWidget);
-
-      // 2. Card Container: 22.0 border radius
-      final cardFinder = find.byWidgetPredicate((w) {
-        if (w is Container && w.decoration is BoxDecoration) {
-          final d = w.decoration as BoxDecoration;
-          return d.borderRadius == BorderRadius.circular(22.0);
-        }
-        return false;
-      });
-      expect(cardFinder, findsOneWidget);
-
-      // 3. Quick Action Strip: 3 pills of height 48, radius 14
-      final pillsFinder = find.byWidgetPredicate((w) {
-        return w is AppleSkeletonBox && w.height == 48 && w.borderRadius == 14;
-      });
-      expect(pillsFinder, findsNWidgets(3));
-
-      // 4. Metric cards: 2 cards of height 140, radius 18
-      final metricCardsFinder = find.byWidgetPredicate((w) {
-        return w is AppleSkeletonBox && w.height == 140 && w.borderRadius == 18;
-      });
-      expect(metricCardsFinder, findsNWidgets(2));
-    });
-
-    testWidgets(
-        'FoodLogSkeleton dimensions match DateCarouselRibbon and timeline slots',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: FoodLogSkeleton(),
-          ),
-        ),
-      );
-
-      // 1. Date Carousel: 7 day pills of width 44, height 58, radius 16
-      final datePillsFinder = find.byWidgetPredicate((w) {
-        return w is AppleSkeletonBox &&
-            w.width == 44 &&
-            w.height == 58 &&
-            w.borderRadius == 16;
-      });
-      expect(datePillsFinder, findsNWidgets(7));
-
-      // 2. Summary Banner: height 52, radius 14
-      final bannerFinder = find.byWidgetPredicate((w) {
-        return w is AppleSkeletonBox && w.height == 52 && w.borderRadius == 14;
-      });
-      expect(bannerFinder, findsOneWidget);
-
-      // 3. Timeline Slot Placeholders: 4 cards with radius 16 and inner height 48
-      final timelineSlotsFinder = find.byWidgetPredicate((w) {
-        return w is AppleSkeletonBox && w.height == 48 && w.borderRadius == 10;
-      });
-      expect(timelineSlotsFinder, findsNWidgets(4));
-    });
-
-    testWidgets(
-        'AppleSkeletonShimmer dynamic toggle between normal and reduced motion',
+  group('Adversarial Stress Suite: SiqueShimmer Reduced Motion', () {
+    testWidgets('SiqueShimmer dynamic toggle between normal and reduced motion',
         (tester) async {
       var disableMotion = false;
       late StateSetter toggleSetState;
@@ -695,9 +618,7 @@ void main() {
               data: MediaQueryData(disableAnimations: disableMotion),
               child: const MaterialApp(
                 home: Scaffold(
-                  body: AppleSkeletonShimmer(
-                    child: AppleSkeletonBox(width: 120, height: 30),
-                  ),
+                  body: SiqueShimmer(width: 120, height: 30),
                 ),
               ),
             );
@@ -705,23 +626,25 @@ void main() {
         ),
       );
 
-      // Phase 1: animations enabled -> ShaderMask is active
-      expect(find.byType(ShaderMask), findsOneWidget);
+      // Phase 1: animations enabled -> LinearGradient shimmer is active
+      var container = tester.widget<Container>(find.byType(Container));
+      expect((container.decoration as BoxDecoration).gradient,
+          isA<LinearGradient>());
 
       // Phase 2: toggle disableAnimations: true
       toggleSetState(() => disableMotion = true);
       await tester.pump();
 
-      // ShaderMask must be removed and child rendered statically
-      expect(find.byType(ShaderMask), findsNothing);
-      expect(find.byType(AppleSkeletonBox), findsOneWidget);
+      container = tester.widget<Container>(find.byType(Container));
+      expect((container.decoration as BoxDecoration).gradient, isNull);
 
       // Phase 3: toggle disableAnimations: false again
       toggleSetState(() => disableMotion = false);
       await tester.pump();
 
-      // ShaderMask returns
-      expect(find.byType(ShaderMask), findsOneWidget);
+      container = tester.widget<Container>(find.byType(Container));
+      expect((container.decoration as BoxDecoration).gradient,
+          isA<LinearGradient>());
     });
   });
 }

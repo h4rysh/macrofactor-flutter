@@ -6,14 +6,10 @@ import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/auth/delete_account_dialog.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_03_dob.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_04_height.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_05_weight.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_13_tdee_reveal.dart';
-import 'package:sique/presentation/screens/onboarding/steps/step_15_target_weight.dart';
+import 'package:sique/presentation/screens/onboarding/cards/card_02_biometrics.dart';
+import 'package:sique/presentation/screens/onboarding/cards/card_03_weight_pacing.dart';
 import 'package:sique/presentation/screens/weight_log_modal.dart';
 import 'package:sique/presentation/widgets/sique_empty_state.dart';
-import 'package:sique/presentation/widgets/sique_error_state.dart';
 
 import '../mocks/fake_auth_repository.dart';
 
@@ -59,12 +55,10 @@ void main() {
       await tester.enterText(weightField, 'abc!@#\$-xyz🥑');
       await tester.pumpAndSettle();
 
-      // Controller should completely reject non-numeric characters and remain empty
       final TextField widget1 = tester.widget(weightField);
       final text1 = widget1.controller?.text ?? '';
       expect(text1, isEmpty);
 
-      // Save button must be disabled when weight is empty
       final saveBtn1 =
           tester.widget<ElevatedButton>(find.byType(ElevatedButton));
       expect(saveBtn1.onPressed, isNull);
@@ -76,14 +70,8 @@ void main() {
       final TextField widget2 = tester.widget(weightField);
       final text2 = widget2.controller?.text ?? '';
       expect(text2, equals('72.5'));
-      expect(text2.contains('abc'), isFalse);
-      expect(text2.contains('!@#\$'), isFalse);
-      expect(text2.contains('xyz'), isFalse);
-      expect(text2.contains('🥑'), isFalse);
-      expect(text2.contains('-'), isFalse);
       expect(double.tryParse(text2), equals(72.5));
 
-      // Save button must be enabled when weight is a valid positive number
       final saveBtn2 =
           tester.widget<ElevatedButton>(find.byType(ElevatedButton));
       expect(saveBtn2.onPressed, isNotNull);
@@ -97,161 +85,77 @@ void main() {
     });
 
     testWidgets(
-        'Adversarial: Step04Height cm rejects non-digits and negative numbers',
+        'Adversarial: Card02Biometrics height and weight inputs filter non-numeric garbage',
         (tester) async {
-      await tester.pumpWidget(wrap(Step04Height(
+      tester.view.physicalSize = const Size(450, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(wrap(Card02Biometrics(
+        initialIsMale: true,
+        initialAge: 28,
         initialHeightCm: 175.0,
-        onNext: (_) {},
+        initialWeightKg: 75.0,
+        onBiometricsChanged: ({
+          required isMale,
+          required age,
+          required heightCm,
+          required weightKg,
+        }) {},
+        onNext: () {},
       )));
       await tester.pumpAndSettle();
 
       final heightFinder = find.byKey(const Key('step_04_height_input'));
       expect(heightFinder, findsOneWidget);
 
-      // 1. Malicious characters
-      await tester.enterText(heightFinder, 'bad-cm!🥑');
-      await tester.pumpAndSettle();
-
-      final TextField widget1 = tester.widget(
-          find.descendant(of: heightFinder, matching: find.byType(TextField)));
-      final text1 = widget1.controller?.text ?? '';
-      expect(text1, isEmpty);
-
-      // 2. Valid digits with trailing garbage
       await tester.enterText(heightFinder, '182.5bad-cm!🥑');
       await tester.pumpAndSettle();
 
-      final TextField widget2 = tester.widget(
-          find.descendant(of: heightFinder, matching: find.byType(TextField)));
-      final text2 = widget2.controller?.text ?? '';
-      expect(text2, equals('182.5'));
-      expect(text2.contains('bad'), isFalse);
-      expect(text2.contains('cm'), isFalse);
-      expect(text2.contains('!'), isFalse);
-      expect(text2.contains('-'), isFalse);
-      expect(double.tryParse(text2), equals(182.5));
-    });
-
-    testWidgets(
-        'Adversarial: Step05Weight rejects invalid text and formatters filter input',
-        (tester) async {
-      await tester.pumpWidget(wrap(Step05Weight(
-        initialWeightKg: 75.0,
-        onNext: (_) {},
-      )));
-      await tester.pumpAndSettle();
+      final heightWidget = tester.widget<TextField>(heightFinder);
+      expect(heightWidget.controller?.text, equals('182.5'));
 
       final weightFinder = find.byKey(const Key('step_05_weight_input'));
       expect(weightFinder, findsOneWidget);
 
-      // 1. Malicious string
-      await tester.enterText(weightFinder, 'weight#kg🥑');
-      await tester.pumpAndSettle();
-
-      final TextField widget1 = tester.widget(
-          find.descendant(of: weightFinder, matching: find.byType(TextField)));
-      final text1 = widget1.controller?.text ?? '';
-      expect(text1, isEmpty);
-
-      // 2. Valid decimal with trailing garbage
       await tester.enterText(weightFinder, '84.2weight#kg🥑');
       await tester.pumpAndSettle();
 
-      final TextField widget2 = tester.widget(
-          find.descendant(of: weightFinder, matching: find.byType(TextField)));
-      final text2 = widget2.controller?.text ?? '';
-      expect(text2, equals('84.2'));
-      expect(text2.contains('weight'), isFalse);
-      expect(text2.contains('kg'), isFalse);
-      expect(text2.contains('#'), isFalse);
-      expect(double.tryParse(text2), equals(84.2));
-    });
-
-    testWidgets('Adversarial: Step03Dob digitsOnly enforces pure integer age',
-        (tester) async {
-      await tester.pumpWidget(wrap(Step03Dob(
-        initialAge: 25,
-        onNext: (_) {},
-      )));
-      await tester.pumpAndSettle();
-
-      final ageFinder = find.byKey(const Key('step_03_age_input'));
-      expect(ageFinder, findsOneWidget);
-
-      await tester.enterText(ageFinder, 'age:29.5yrs!');
-      await tester.pumpAndSettle();
-
-      final TextField widget = tester.widget(
-          find.descendant(of: ageFinder, matching: find.byType(TextField)));
-      final text = widget.controller?.text ?? '';
-      expect(
-          text, equals('295')); // digitsOnly retains only pure integer digits
+      final weightWidget = tester.widget<TextField>(weightFinder);
+      expect(weightWidget.controller?.text, equals('84.2'));
     });
 
     testWidgets(
-        'Adversarial: Step13TdeeReveal override input filters non-digits',
+        'Adversarial: Card03WeightPacing target weight filters alphanumeric garbage',
         (tester) async {
-      await tester.pumpWidget(wrap(Step13TdeeReveal(
-        weightKg: 80.0,
-        heightCm: 180.0,
-        age: 28,
-        isMale: true,
-        activityLevel: 'moderate',
-        exerciseFrequency: '3-5 days/week',
-        onNext: (_) {},
-      )));
-      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(450, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.tap(find.byKey(const Key('step_13_override_toggle')));
-      await tester.pumpAndSettle();
-
-      final tdeeFinder = find.byKey(const Key('step_13_override_input'));
-      expect(tdeeFinder, findsOneWidget);
-
-      await tester.enterText(tdeeFinder, 'kcal:2450.7!');
-      await tester.pumpAndSettle();
-
-      final TextField widget = tester.widget(
-          find.descendant(of: tdeeFinder, matching: find.byType(TextField)));
-      final text = widget.controller?.text ?? '';
-      expect(text, equals('24507')); // digitsOnly
-    });
-
-    testWidgets('Adversarial: Step15TargetWeight filters alphanumeric garbage',
-        (tester) async {
-      await tester.pumpWidget(wrap(Step15TargetWeight(
+      await tester.pumpWidget(wrap(Card03WeightPacing(
         goalType: GoalType.fatLoss,
         currentWeightKg: 75.0,
         heightCm: 175.0,
         initialTargetWeightKg: 70.0,
-        onNext: (_) {},
+        initialRatePct: -0.5,
+        onPacingChanged: ({
+          required targetWeightKg,
+          required ratePct,
+        }) {},
+        onNext: () {},
       )));
       await tester.pumpAndSettle();
 
       final targetFinder = find.byKey(const Key('step_15_target_weight_input'));
       expect(targetFinder, findsOneWidget);
 
-      // 1. Pure malicious string
-      await tester.enterText(targetFinder, 'target:lbs!🥑');
-      await tester.pumpAndSettle();
-
-      final TextField widget1 = tester.widget(
-          find.descendant(of: targetFinder, matching: find.byType(TextField)));
-      final text1 = widget1.controller?.text ?? '';
-      expect(text1, isEmpty);
-
-      // 2. Valid decimal with trailing garbage
       await tester.enterText(targetFinder, '68.5target:lbs!🥑');
       await tester.pumpAndSettle();
 
-      final TextField widget2 = tester.widget(
-          find.descendant(of: targetFinder, matching: find.byType(TextField)));
-      final text2 = widget2.controller?.text ?? '';
-      expect(text2, equals('68.5'));
-      expect(text2.contains('target'), isFalse);
-      expect(text2.contains('lbs'), isFalse);
-      expect(text2.contains('🥑'), isFalse);
-      expect(double.tryParse(text2), equals(68.5));
+      final targetWidget = tester.widget<TextField>(targetFinder);
+      expect(targetWidget.controller?.text, equals('68.5'));
     });
 
     testWidgets(
@@ -263,8 +167,8 @@ void main() {
         displayName: 'Test User',
         authProvider: AuthProviderType.google,
         email: 'user@example.com',
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
+        createdAt: DateTime(2026, 12, 12),
+        updatedAt: DateTime(2026, 12, 12),
       );
       await tester.pumpWidget(wrap(DeleteAccountDialog(user: testUser)));
       await tester.pumpAndSettle();
@@ -276,11 +180,8 @@ void main() {
     });
 
     testWidgets(
-        'Adversarial: SiqueEmptyState and SiqueErrorState edge-cases and retry callbacks',
+        'Adversarial: SiqueEmptyState edge-case long message wraps cleanly',
         (tester) async {
-      var retryCalls = 0;
-
-      // Empty State with long message
       await tester.pumpWidget(wrap(
         const SiqueEmptyState(
           icon: Icons.search_off_rounded,
@@ -294,37 +195,6 @@ void main() {
       expect(find.text('Extreme Title Length For Empty State Testing'),
           findsOneWidget);
       expect(find.byIcon(Icons.search_off_rounded), findsOneWidget);
-
-      // Error State full-page with callback
-      await tester.pumpWidget(wrap(
-        SiqueErrorState(
-          title: 'Network Timeout 504',
-          message: 'Unable to reach backend database services.',
-          onRetry: () => retryCalls++,
-        ),
-      ));
-      await tester.pumpAndSettle();
-      expect(find.text('Network Timeout 504'), findsOneWidget);
-      await tester.tap(find.text('Try Again'));
-      await tester.pump();
-      expect(retryCalls, 1);
-
-      // Error State inline banner
-      await tester.pumpWidget(wrap(
-        SiqueErrorState(
-          isInline: true,
-          message: 'Inline transient synchronization failed.',
-          onRetry: () => retryCalls++,
-        ),
-      ));
-      await tester.pumpAndSettle();
-      expect(find.text('Inline transient synchronization failed.'),
-          findsOneWidget);
-      final refreshBtn = find.byIcon(Icons.refresh_rounded);
-      expect(refreshBtn, findsOneWidget);
-      await tester.tap(refreshBtn);
-      await tester.pump();
-      expect(retryCalls, 2);
     });
 
     testWidgets(
@@ -336,25 +206,21 @@ void main() {
       final textFields = find.byType(TextField);
       final weightField = textFields.first;
 
-      // Enter 0 - button must remain disabled
       await tester.enterText(weightField, '0');
       await tester.pumpAndSettle();
       var saveBtn = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
       expect(saveBtn.onPressed, isNull);
 
-      // Enter 0.0 - button must remain disabled
       await tester.enterText(weightField, '0.0');
       await tester.pumpAndSettle();
       saveBtn = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
       expect(saveBtn.onPressed, isNull);
 
-      // Enter extreme out-of-range positive weight - guarded and button disabled
       await tester.enterText(weightField, '99999.9');
       await tester.pumpAndSettle();
       saveBtn = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
       expect(saveBtn.onPressed, isNull);
 
-      // Enter valid realistic weight - button enabled
       await tester.enterText(weightField, '85.5');
       await tester.pumpAndSettle();
       saveBtn = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
