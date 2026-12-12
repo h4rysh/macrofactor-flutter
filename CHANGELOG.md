@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [4.3.0] - 2026-12-12
+
+### 🛡️ Wave 1 — Correctness, Firebase Auth, Lifecycle & Release Security
+- **P0/P1 Bug Fixes:** Fixed deactivated `BuildContext` navigation in `QuickActionsSheet`, `MicronutrientBreakdownSheet`, and `StrategyScreen`; fixed Check-In V2 `Metabolic Math Breakdown` (`avgCalories14d` & observed trend velocity vs target) and retired V1 `coachingCheckInStatusProvider`; gated `PlateServingSheet` 2.5x Raw multiplier to `< 220 kcal/100g` cooked items; made food log edits atomic via `FoodDao.updateFoodLog`; fixed `addEntry` `iconSvg`, `OilModifierDisplay` slug canonicalization, `'i1.svg'` fallback, Kalman V5 incomplete-day sodium/step state, and spoon/exclusion challenge evaluators.
+- **Firebase Auth & Single-User Wipe:** Wired `firebase_core` + `firebase_auth` (`GoogleAuthProvider.credential`, live `currentUser`, `reauthenticateWithCredential` + `user.delete()`), removed Guest Mode, made both `signOut()` and `deleteAccount()` wipe local SQLite + custom foods (`id < 0`) + `barcode_cache` + providers + Android home widget (`clearMacros`), and formatted negative widget remainders adherence-neutrally (`+X kcal over`).
+- **Security, Reliability & Android R8:** Added `ProfileDao` `sqlite3_stmt` `try/finally` disposal, guarded `ROLLBACK`s, `mounted` checks across async dialogs, `Isolate.run` backup decoding + custom-food `id < 0` + `appSettings` allowlist + physiological clamping, streamed `OpenFoodFactsService` (`followRedirects = false`), PII-redacted `toString()`, `clockProvider` / local calendar arithmetic, `READ_HEALTH_DATA_HISTORY`, `data_extraction_rules.xml`, `proguard-rules.pro` with R8 enabled, global `FlutterError` / `ErrorWidget.builder` boundaries, and fail-fast SHA-pinned `release.yml`.
+
+### 🧹 Wave 2 — Dead Code Purge & Test Suite Alignment
+- Removed **38** dead/retired `lib/` files (legacy 24-step onboarding, `GoalQuestionnaireSheet` + 6 `questionnaire_steps/*` routed to `StrategySetupWizard`, dead fasting/water/V1 Strategy widgets, `GoogleAuthServiceImpl`, `ExpenditureKalmanV4`), moved `MockAuthService` & `MockHealthSyncAdapter` to `test/mocks/`, removed `test/presentation/goldens/failures/`, and migrated clinical Age 18+ / BMI < 18.5 / Kalman V5 / live sheet & `FirebaseAuthRepository` tests.
+
+### 🏗️ Wave 3 — Architecture, Provider Graph & Domain Math Unification
+- Split `app_providers.dart` (1,281 → 17 LOC) into 6 scoped provider modules + `ExpenditureSyncService` (zero SQL writes in read-only providers) and split `coaching_engine.dart` (1,349 → 160 LOC) into `MacroAllocationService`, `WeeklyProgramBuilder`, `WeeklyCheckInEngine`, and `WeeklyCheckInHelpers`.
+- Extracted `BackupExportRepository` from `DataExportScreen`, moved all synchronous `build()` DB reads into `ui_query_providers.dart`, eliminated `db.rawDb` & `SqliteException` from `lib/presentation/`, and unified `BmrCalculator`, `BaselineTdeeEstimator`, `GoalEtaCalculator`, `RecompositionAnalyzer`, `WhatIfEtaSimulator` (*"Preview only"*), `UnitFormatter`, and `MealType.forHour`.
+
+### 🍛 Wave 4 — Food Catalog v2 & SVG Overhaul (`foods_master.db`)
+- Replaced heuristic catalog sync with explicit `bundled_catalog_version = 2` in `app_settings`.
+- Soft-hid `1,474` synthetic variant clones (`is_verified = -1`) from search/FTS5 while preserving historical `food_logs.food_id` resolution, seeded **+70** everyday Urban Indian / Street / Indo-Chinese / Middle-Eastern / Gym foods (`4,419` total), normalized `region` tags + added `Street Food` / `Indo-Chinese` filters, upgraded `IndianFoodAliases.resolveAlias` to per-token translation, de-cluttered `SearchFoodResultTile` with staged `2×` badges, and pruned **420** unused SVGs down to **30** mapped icons (`-578 KiB` APK).
+
+### ✨ Wave 5 — Matte Obsidian UI & UX Polish
+- Upgraded `SiqueBouncy` (instant `TapUp` callback/haptics, `clock.now()`, `FocusableActionDetector`), migrated all `Apple*` primitives to `Sique*`, removed `cupertino_icons` / `Switch.adaptive` / `🔥` emojis / full-sheet `BackdropFilter`s, enforced `#FAFAFA`/`#09090B` primary CTAs, WCAG AA SnackBar/dialog contrast, `FontFeature.tabularFigures()`, `>= 48dp` tap targets, and goal-aware Energy Balance.
+- Fixed Onboarding Step 1 progress (`>= 25%`) + Card 7 `dailyAverageCalories` & Health Connect toggle (`false`), added Undo coverage (`Copy Yesterday`, `WeeklyChallengeCard` Swap/Not-for-me, in-sheet `StagingPlateSheet` decrement-to-zero), locked manual kcal + `MealType` selector in `QuickAddMacrosSheet`, added `10g` gram steppers + tap-to-edit staged items, fixed `BarcodeScannerSheet` (`OilModifier.none` + rescan), added `Sync Now` in `HealthSyncSettingsScreen`, added `×` scrub-clear chip in `MetabolicSeriesChart`, and merged alias search results cleanly.
+
+---
+
 ## [4.2.0] - 2026-12-07
 
 ### 🧠 Adaptive Strategy Hub V2 & All-Data Weekly Check-In
