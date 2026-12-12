@@ -8,6 +8,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/apple_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/apple_tactile_card.dart';
+import 'package:sique/utils/unit_formatter.dart';
 
 /// Modal bottom sheet for logging scale weight with instant trend weight preview.
 class WeightLogModal extends ConsumerStatefulWidget {
@@ -27,8 +28,6 @@ class WeightLogModal extends ConsumerStatefulWidget {
 }
 
 class _WeightLogModalState extends ConsumerState<WeightLogModal> {
-  static const double _lbsPerKg = 2.2046226218;
-
   final TextEditingController _weightController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
   late String _selectedDate;
@@ -54,7 +53,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
     final entryToShow = exact ?? (weights.isNotEmpty ? weights.last : null);
     if (entryToShow != null) {
       final kg = entryToShow.weightKg;
-      final displayVal = useLbs ? kg * _lbsPerKg : kg;
+      final displayVal = useLbs ? UnitFormatter.kgToLbs(kg) : kg;
       _weightController.text = displayVal.toStringAsFixed(1);
       _noteController.text = exact?.note ?? '';
     }
@@ -90,7 +89,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
   void _adjustWeight(double delta) {
     AppHaptics.lightImpact();
     final useLbs = ref.read(useImperialUnitsProvider);
-    final defaultDisplay = useLbs ? 70.0 * _lbsPerKg : 70.0;
+    final defaultDisplay = useLbs ? UnitFormatter.kgToLbs(70.0) : 70.0;
     final current =
         double.tryParse(_weightController.text.replaceAll(',', '.')) ??
             defaultDisplay;
@@ -124,8 +123,9 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
 
     try {
       AppHaptics.successFeedback();
-      final weightKg =
-          useLbs ? parsedDisplayWeight / _lbsPerKg : parsedDisplayWeight;
+      final weightKg = useLbs
+          ? UnitFormatter.lbsToKg(parsedDisplayWeight)
+          : parsedDisplayWeight;
       final note = _noteController.text.trim();
       ref.read(weightLogsProvider.notifier).logWeight(
             _selectedDate,
@@ -195,7 +195,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
         double.tryParse(_weightController.text.replaceAll(',', '.'));
     final double? parsedWeightKg = parsedWeight == null
         ? null
-        : (useLbs ? parsedWeight / _lbsPerKg : parsedWeight);
+        : (useLbs ? UnitFormatter.lbsToKg(parsedWeight) : parsedWeight);
     final existingWeights = ref.watch(weightLogsProvider);
     final mediaQuery = MediaQuery.of(context);
     final existingEntryForDate = existingWeights
@@ -221,7 +221,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
           entries: simulatedList, bidirectional: true);
       if (series.points.isNotEmpty) {
         final trendKg = series.points.last.trendWeightKg;
-        previewTrendWeight = useLbs ? trendKg * _lbsPerKg : trendKg;
+        previewTrendWeight = useLbs ? UnitFormatter.kgToLbs(trendKg) : trendKg;
       }
     }
 

@@ -18,16 +18,16 @@ class PhysicalStatsCard extends StatelessWidget {
   final WidgetRef ref;
   final UserProfile profile;
 
-  static const double _lbsPerKg = 2.2046226218;
-
   @override
   Widget build(BuildContext context) {
     final useLbs = ref.watch(useImperialUnitsProvider);
-    final unit = useLbs ? 'lbs' : 'kg';
-    final currentDisp =
-        useLbs ? profile.currentWeightKg * _lbsPerKg : profile.currentWeightKg;
-    final targetDisp =
-        useLbs ? profile.targetWeightKg * _lbsPerKg : profile.targetWeightKg;
+    final unit = UnitFormatter.weightUnit(useLbs: useLbs);
+    final currentDisp = useLbs
+        ? UnitFormatter.kgToLbs(profile.currentWeightKg)
+        : profile.currentWeightKg;
+    final targetDisp = useLbs
+        ? UnitFormatter.kgToLbs(profile.targetWeightKg)
+        : profile.targetWeightKg;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -176,9 +176,10 @@ class PhysicalStatsCard extends StatelessWidget {
   }
 
   void _showWeightDialog(BuildContext context, {required bool useLbs}) {
-    final unit = useLbs ? 'lbs' : 'kg';
-    final displayInit =
-        useLbs ? profile.currentWeightKg * _lbsPerKg : profile.currentWeightKg;
+    final unit = UnitFormatter.weightUnit(useLbs: useLbs);
+    final displayInit = useLbs
+        ? UnitFormatter.kgToLbs(profile.currentWeightKg)
+        : profile.currentWeightKg;
     String? errorText;
     showDialog<void>(
       context: context,
@@ -221,8 +222,9 @@ class PhysicalStatsCard extends StatelessWidget {
                 TextButton(
                   onPressed: () {
                     final raw = double.tryParse(controller.text.trim());
-                    final valKg =
-                        raw == null ? null : (useLbs ? raw / _lbsPerKg : raw);
+                    final valKg = raw == null
+                        ? null
+                        : (useLbs ? UnitFormatter.lbsToKg(raw) : raw);
                     if (valKg == null || valKg <= 20 || valKg >= 300) {
                       setDialogState(() {
                         errorText = useLbs
@@ -250,9 +252,10 @@ class PhysicalStatsCard extends StatelessWidget {
   }
 
   void _showTargetWeightDialog(BuildContext context, {required bool useLbs}) {
-    final unit = useLbs ? 'lbs' : 'kg';
-    final displayInit =
-        useLbs ? profile.targetWeightKg * _lbsPerKg : profile.targetWeightKg;
+    final unit = UnitFormatter.weightUnit(useLbs: useLbs);
+    final displayInit = useLbs
+        ? UnitFormatter.kgToLbs(profile.targetWeightKg)
+        : profile.targetWeightKg;
     String? errorText;
     showDialog<void>(
       context: context,
@@ -295,8 +298,9 @@ class PhysicalStatsCard extends StatelessWidget {
                 TextButton(
                   onPressed: () {
                     final raw = double.tryParse(controller.text.trim());
-                    final valKg =
-                        raw == null ? null : (useLbs ? raw / _lbsPerKg : raw);
+                    final valKg = raw == null
+                        ? null
+                        : (useLbs ? UnitFormatter.lbsToKg(raw) : raw);
                     if (valKg == null) {
                       setDialogState(() {
                         errorText = 'Enter a valid target weight ($unit)';

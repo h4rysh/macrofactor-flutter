@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/algorithms/coaching_engine.dart';
@@ -10,6 +8,7 @@ import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
 import '../apple_sheet_grabber.dart';
 import '../sique_bouncy.dart';
+import 'what_if_eta_simulator.dart';
 
 /// Modal sheet for reviewing weekly Bayesian coaching check-in recommendations.
 ///
@@ -632,9 +631,9 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                 const SizedBox(height: 16),
 
                 // Interactive What-If Goal ETA Pace Simulator
-                _WhatIfEtaSimulator(
+                WhatIfEtaSimulator(
                   expenditureKcal: rec.currentExpenditureKcal,
-                  recommendedCalories: rec.recommendedAverageCalories,
+                  hideWhenMaintenanceOrAtGoal: true,
                 ),
                 const SizedBox(height: 20),
 
@@ -868,100 +867,6 @@ class _NoticeBanner extends StatelessWidget {
                 ],
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WhatIfEtaSimulator extends ConsumerStatefulWidget {
-  const _WhatIfEtaSimulator({
-    required this.expenditureKcal,
-    required this.recommendedCalories,
-  });
-
-  final double expenditureKcal;
-  final double recommendedCalories;
-
-  @override
-  ConsumerState<_WhatIfEtaSimulator> createState() =>
-      _WhatIfEtaSimulatorState();
-}
-
-class _WhatIfEtaSimulatorState extends ConsumerState<_WhatIfEtaSimulator> {
-  double? _pacePct;
-
-  @override
-  Widget build(BuildContext context) {
-    final profile = ref.watch(userProfileProvider);
-    final eta = ref.watch(goalEtaProjectionProvider);
-    if (profile.goalType == GoalType.maintenance || eta.atGoal) {
-      return const SizedBox.shrink();
-    }
-    final pace =
-        (_pacePct ?? profile.weeklyRateOfChangePct.abs()).clamp(0.25, 1.50);
-    final wt = profile.currentWeightKg > 0 ? profile.currentWeightKg : 70.0;
-    final remKg = (wt - profile.targetWeightKg).abs();
-    final weeklyKg = (wt * pace / 100.0).clamp(0.10, 1.50);
-    final simWeeks = (remKg / weeklyKg).ceil().clamp(1, 260);
-    final dailyDeficitKcal = (weeklyKg * 7700.0 / 7.0).round();
-    final simDailyKcal = profile.goalType == GoalType.fatLoss
-        ? math.max(
-            profile.calorieFloor,
-            widget.expenditureKcal - dailyDeficitKcal,
-          )
-        : widget.expenditureKcal + dailyDeficitKcal;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.cardElevated,
-        borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'WHAT-IF PACE SIMULATOR',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textSecondary,
-                    letterSpacing: 0.7,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    '${pace.toStringAsFixed(2)}%/wk · ~$simWeeks wks (${simDailyKcal.round()} kcal)',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.activeBlue,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Slider(
-            value: pace,
-            min: 0.25,
-            max: 1.50,
-            divisions: 5,
-            activeColor: AppColors.activeBlue,
-            onChanged: (v) => setState(() => _pacePct = v),
           ),
         ],
       ),

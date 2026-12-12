@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:sique/domain/algorithms/goal_eta_calculator.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
@@ -30,13 +31,17 @@ class WeightTrendCard extends StatelessWidget {
 
   String? _computeGoalEtaText() {
     if (latestTrendPoint == null || targetWeightKg == null) return null;
-    final diffKg = latestTrendPoint!.trendWeightKg - targetWeightKg!;
-    if (diffKg.abs() < 0.25) return 'Goal weight reached!';
     final ratePct = (weeklyRatePct ?? 0).abs();
     if (ratePct < 0.05) return null;
-    final weeklyKgDelta = latestTrendPoint!.trendWeightKg * (ratePct / 100.0);
-    if (weeklyKgDelta <= 0) return null;
-    final weeks = (diffKg.abs() / weeklyKgDelta).ceil().clamp(1, 260);
+    final estimate = GoalEtaCalculator.estimateLinear(
+      currentWeightKg: latestTrendPoint!.trendWeightKg,
+      targetWeightKg: targetWeightKg!,
+      weeklyRatePct: ratePct,
+      atGoalThresholdKg: 0.25,
+    );
+    if (estimate.atGoal) return 'Goal weight reached!';
+    final weeks = estimate.weeks;
+    if (weeks == null) return null;
     return 'Est. Goal ETA: ~$weeks ${weeks == 1 ? 'week' : 'weeks'}';
   }
 

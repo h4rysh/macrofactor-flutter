@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/local/app_database_coaching.dart';
+import 'package:sique/domain/algorithms/bmr_tdee_calculator.dart';
 import 'package:sique/domain/algorithms/coaching_engine.dart';
+import 'package:sique/domain/algorithms/macro_allocation_service.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/oil_modifier_display.dart';
 import 'package:sique/domain/models/user_profile.dart';
@@ -222,40 +224,27 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   }
 
   double _calculateBaselineTDEE() {
-    if (_customTdeeOverride != null && _customTdeeOverride! > 0) {
-      return _customTdeeOverride!;
-    }
-    final bmr = (10.0 * _currentWeightKg) +
-        (6.25 * _heightCm) -
-        (5.0 * _age) +
-        (_isMale ? 5.0 : -161.0);
-
-    double activityMult = 1.35;
-    if (_dailyActivity == 'sedentary') activityMult = 1.20;
-    if (_dailyActivity == 'light') activityMult = 1.35;
-    if (_dailyActivity == 'moderate') activityMult = 1.50;
-    if (_dailyActivity == 'very_active') activityMult = 1.70;
-
-    double exerciseBoost = 0.0;
-    if (_workoutDays.isNotEmpty && _workoutDays.length <= 3) {
-      exerciseBoost = 100.0;
-    } else if (_workoutDays.length >= 4 && _workoutDays.length <= 6) {
-      exerciseBoost = 220.0;
-    } else if (_workoutDays.length >= 7) {
-      exerciseBoost = 350.0;
-    }
-
-    return (bmr * activityMult + exerciseBoost).roundToDouble();
+    return BaselineTdeeEstimator.estimate(
+      weightKg: _currentWeightKg,
+      heightCm: _heightCm,
+      age: _age,
+      isMale: _isMale,
+      dailyActivity: _dailyActivity,
+      weeklyWorkoutDays: _workoutDays.length,
+      customOverrideKcal: _customTdeeOverride,
+    );
   }
 
   double _calculateBmr() {
-    return (10.0 * _currentWeightKg) +
-        (6.25 * _heightCm) -
-        (5.0 * _age) +
-        (_isMale ? 5.0 : -161.0);
+    return BmrCalculator.mifflinStJeor(
+      weightKg: _currentWeightKg,
+      heightCm: _heightCm,
+      age: _age,
+      isMale: _isMale,
+    );
   }
 
-  void _persistCurrentProfile() {
+  void _persistCurrentProfile({bool regenerateProgram = true}) {
     double floorCalories;
     if (_calorieFloorType == 'aggressive') {
       floorCalories = _isMale ? 1300.0 : 1000.0;
@@ -295,7 +284,10 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
       allergies: _allergies,
     );
 
-    ref.read(userProfileProvider.notifier).updateProfile(updatedProfile);
+    ref.read(userProfileProvider.notifier).updateProfile(
+          updatedProfile,
+          regenerateProgram: regenerateProgram,
+        );
     final db = ref.read(databaseProvider);
     db.setSetting('onboarding_workout_days', _workoutDays.join(','));
     db.setSetting('dietary_preference', _dietType);
@@ -307,7 +299,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   }
 
   void _buildAndActivateProgram() {
-    _persistCurrentProfile();
+    _persistCurrentProfile(regenerateProgram: false);
     final profile = ref.read(userProfileProvider);
     final baselineTdee = _calculateBaselineTDEE();
 
@@ -334,7 +326,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   }
 
   void _finishOnboarding() {
-    _persistCurrentProfile();
+    _persistCurrentProfile(regenerateProgram: false);
     final program = _ensureProgram();
     final db = ref.read(databaseProvider);
     ref.read(weeklyMacroProgramProvider.notifier).updateProgram(program);
@@ -358,18 +350,35 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
         ? (_isMale ? 1300.0 : 1000.0)
         : (_isMale ? 1500.0 : 1200.0);
 
-    // Compute live macro targets for preview respecting calorie floor
-    final rawTargetCals = _goalType == GoalType.maintenance
-        ? tdee
-        : (_goalType == GoalType.fatLoss
-            ? tdee - (_currentWeightKg * (_ratePct.abs() / 100.0) * 7700 / 7)
-            : tdee + (_currentWeightKg * (_ratePct.abs() / 100.0) * 7700 / 7));
-    final targetCals = rawTargetCals.clamp(floorCalories, 6000.0);
-    final proteinGrams = _currentWeightKg * _proteinPref.gramsPerKg;
-    final fatGrams = (targetCals * 0.25 / 9.0).clamp(30.0, 150.0);
-    final carbsGrams =
-        ((targetCals - (proteinGrams * 4.0) - (fatGrams * 9.0)) / 4.0)
-            .clamp(50.0, 800.0);
+    // Compute live macro targets via canonical MacroAllocationService
+    final previewProfile = UserProfile(
+      id: 'preview',
+      name: _name,
+      currentWeightKg: _currentWeightKg,
+      targetWeightKg: _targetWeightKg,
+      heightCm: _heightCm,
+      age: _age,
+      isMale: _isMale,
+      goalType: _goalType,
+      programMode: ProgramMode.coached,
+      weeklyRateOfChangePct: _ratePct,
+      proteinPreference: _proteinPref,
+      calorieFloor: floorCalories,
+      baselineExpenditureKcal: tdee,
+    );
+    final targetCals = MacroAllocationService.calculateDailyAverageCalories(
+      profile: previewProfile,
+      expenditureKcal: tdee,
+    );
+    final previewMacros = MacroAllocationService.computeDayMacros(
+      calories: targetCals,
+      weightKg: _currentWeightKg,
+      style: _programStyle,
+      proteinPref: _proteinPref,
+    );
+    final proteinGrams = previewMacros.proteinGrams;
+    final fatGrams = previewMacros.fatGrams;
+    final carbsGrams = previewMacros.carbsGrams;
 
     return Scaffold(
       backgroundColor: AppTheme.background,

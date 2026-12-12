@@ -312,6 +312,9 @@ void main() {
       expect(state.expenditureKcal, greaterThan(1500.0));
       expect(state.expenditureKcal, lessThan(3500.0));
 
+      // Persist computed expenditure history explicitly via ExpenditureSyncService
+      container.read(expenditureSyncServiceProvider).syncCurrent();
+
       // Check that 365 expenditure history rows were written to DB
       final history = appDb.getExpenditureHistory();
       expect(history.length, equals(365));

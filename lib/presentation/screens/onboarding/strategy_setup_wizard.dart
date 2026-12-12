@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../domain/algorithms/bmr_tdee_calculator.dart';
 import '../../../domain/algorithms/coaching_engine.dart';
 import '../../../domain/models/macro_program.dart';
 import '../../../domain/models/user_profile.dart';
@@ -107,12 +108,15 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
   }
 
   double _calculateBaselineTDEE() {
-    // Mifflin-St Jeor formula + 1.35x activity multiplier
-    final bmr = (10.0 * _currentWeightKg) +
-        (6.25 * _heightCm) -
-        (5.0 * _age) +
-        (_isMale ? 5.0 : -161.0);
-    return (bmr * 1.35).roundToDouble();
+    final existingProfile = ref.read(userProfileProvider);
+    return BaselineTdeeEstimator.estimate(
+      weightKg: _currentWeightKg,
+      heightCm: _heightCm,
+      age: _age,
+      isMale: _isMale,
+      dailyActivity: existingProfile.dailyActivity,
+      weeklyWorkoutDays: _workoutDays.length,
+    );
   }
 
   WeeklyMacroProgram _computePreviewProgram() {
@@ -188,7 +192,9 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
 
     // Persist to Riverpod & SQLite
     HapticFeedback.mediumImpact();
-    ref.read(userProfileProvider.notifier).updateProfile(finalProfile);
+    ref
+        .read(userProfileProvider.notifier)
+        .updateProfile(finalProfile, regenerateProgram: false);
     ref.read(weeklyMacroProgramProvider.notifier).updateProgram(finalProgram);
 
     final db = ref.read(databaseProvider);

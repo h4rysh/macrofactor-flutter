@@ -27,13 +27,6 @@ class DashboardScreen extends ConsumerWidget {
   final VoidCallback? onNavigateToStrategy;
   final VoidCallback? onNavigateToFoodLog;
 
-  MealType _mealTypeForHour(int hour) {
-    if (hour < 11) return MealType.breakfast;
-    if (hour < 16) return MealType.lunch;
-    if (hour < 21) return MealType.dinner;
-    return MealType.snacks;
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider)();
@@ -208,7 +201,7 @@ class DashboardScreen extends ConsumerWidget {
                                   Navigator.push(
                                     context,
                                     FoodSearchScreen.route(
-                                      mealType: _mealTypeForHour(now.hour),
+                                      mealType: MealType.forHour(now.hour),
                                       initialLoggedAt: selectedDateWithTime,
                                     ),
                                   );
@@ -231,7 +224,7 @@ class DashboardScreen extends ConsumerWidget {
                                 onTap: () => QuickAddMacrosSheet.show(
                                   context,
                                   date: selectedDate,
-                                  mealType: _mealTypeForHour(now.hour),
+                                  mealType: MealType.forHour(now.hour),
                                   loggedAt: selectedDateWithTime,
                                 ),
                               ),

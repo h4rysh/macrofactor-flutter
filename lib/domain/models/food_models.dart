@@ -256,6 +256,14 @@ enum MealType {
   const MealType(this.displayName, this.defaultTime);
   final String displayName;
   final String defaultTime;
+
+  /// Resolves the canonical meal slot for a 24-hour clock [hour].
+  static MealType forHour(int hour) {
+    if (hour < 11) return MealType.breakfast;
+    if (hour < 16) return MealType.lunch;
+    if (hour < 21) return MealType.dinner;
+    return MealType.snacks;
+  }
 }
 
 /// Logged entry for an individual meal item.

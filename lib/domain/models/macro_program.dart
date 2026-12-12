@@ -1,4 +1,5 @@
 import 'package:meta/meta.dart';
+import 'package:sique/domain/algorithms/macro_allocation_service.dart';
 import 'package:sique/domain/models/user_profile.dart';
 
 /// Macronutrient distribution philosophy based on Sique reverse-engineered styles.
@@ -160,14 +161,18 @@ class WeeklyMacroProgram {
   /// Retrieves target for a specific DateTime.
   DayMacroTarget targetForDate(DateTime date) {
     if (days.isEmpty) {
+      final fallback = MacroAllocationService.computeFallbackMacros(
+        calories: dailyAverageCalories,
+        style: style,
+      );
       return DayMacroTarget(
         dayOfWeek: date.weekday,
         dayName: '',
         isWorkoutDay: workoutDays.contains(date.weekday),
-        calories: dailyAverageCalories,
-        proteinGrams: (dailyAverageCalories * 0.30 / 4.0).roundToDouble(),
-        carbsGrams: (dailyAverageCalories * 0.40 / 4.0).roundToDouble(),
-        fatGrams: (dailyAverageCalories * 0.30 / 9.0).roundToDouble(),
+        calories: fallback.calories,
+        proteinGrams: fallback.proteinGrams,
+        carbsGrams: fallback.carbsGrams,
+        fatGrams: fallback.fatGrams,
       );
     }
     final weekday = date.weekday; // 1..7

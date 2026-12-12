@@ -1,3 +1,5 @@
+import 'package:sique/utils/unit_formatter.dart';
+
 import '../models/user_profile.dart';
 
 /// Centralized domain validation for nutritional math, demographic guardrails,
@@ -68,14 +70,13 @@ class DomainValidator {
     required GoalType goalType,
     bool useImperial = false,
   }) {
-    const kgToLbs = 2.20462262185;
     if (!targetWeightKg.isFinite ||
         !heightCm.isFinite ||
         targetWeightKg < minWeightKg ||
         targetWeightKg > maxWeightKg) {
       if (useImperial) {
         return ValidationResult.invalid(
-          'Target weight must be between ${(minWeightKg * kgToLbs).round()} lbs and ${(maxWeightKg * kgToLbs).round()} lbs.',
+          'Target weight must be between ${UnitFormatter.kgToLbs(minWeightKg).round()} lbs and ${UnitFormatter.kgToLbs(maxWeightKg).round()} lbs.',
         );
       }
       return ValidationResult.invalid(
@@ -89,7 +90,7 @@ class DomainValidator {
       final bmi = calculateBmi(targetWeightKg, heightCm);
       if (useImperial) {
         return ValidationResult.invalid(
-          'Target weight ${(targetWeightKg * kgToLbs).toStringAsFixed(1)} lbs places BMI (${bmi.toStringAsFixed(1)}) in the clinical underweight range (< 18.5). Safe minimum target is ${(safeMin * kgToLbs).toStringAsFixed(1)} lbs.',
+          'Target weight ${UnitFormatter.formatWeight(targetWeightKg, useLbs: true)} places BMI (${bmi.toStringAsFixed(1)}) in the clinical underweight range (< 18.5). Safe minimum target is ${UnitFormatter.formatWeight(safeMin, useLbs: true)}.',
         );
       }
       return ValidationResult.invalid(

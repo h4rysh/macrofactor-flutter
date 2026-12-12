@@ -6,7 +6,11 @@ import 'package:intl/intl.dart';
 import 'package:sique/data/services/open_food_facts_service.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/recipe_models.dart';
-import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/core_providers.dart';
+import 'package:sique/presentation/providers/food_log_providers.dart';
+
+export 'package:sique/presentation/providers/food_log_providers.dart'
+    show dailyMicronutrientsProvider;
 
 /// Manages tenant-scoped Custom Recipes in SQLite and supports logging recipes
 /// either as a single combined entry or via Exploded Timeline Decomposition.
@@ -139,20 +143,4 @@ final openFoodFactsServiceProvider = Provider<OpenFoodFactsService>((ref) {
   final client = http.Client();
   ref.onDispose(client.close);
   return OpenFoodFactsService(barcodeDao: db.barcodeDao, client: client);
-});
-
-/// Aggregated micronutrient intake vs RDA for the active selected date.
-final dailyMicronutrientsProvider =
-    Provider<List<DailyMicronutrientIntake>>((ref) {
-  ref.watch(dailyFoodLogsProvider);
-  ref.watch(foodLogsRevisionProvider);
-  final dateStr = ref.watch(selectedDateProvider);
-  final profile = ref.watch(userProfileProvider);
-  final db = ref.watch(databaseProvider);
-  final parsedDate = DateTime.tryParse(dateStr) ?? ref.read(clockProvider)();
-  return db.barcodeDao.getDailyMicronutrientIntake(
-    parsedDate,
-    userId: db.currentUserId,
-    isFemale: !profile.isMale,
-  );
 });

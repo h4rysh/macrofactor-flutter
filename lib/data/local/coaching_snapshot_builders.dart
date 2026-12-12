@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:sique/data/local/dao/biometrics_dao.dart';
 import 'package:sique/domain/algorithms/anthropometric_service.dart';
+import 'package:sique/domain/algorithms/recomposition_analyzer.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/all_data_snapshot.dart';
 import 'package:sique/domain/models/body_measurement_entry.dart';
@@ -311,42 +312,13 @@ class CoachingSnapshotBuilders {
           )
         : null;
 
-    final waistEntries = entries.where((e) => e.waistCm != null).toList();
-    double? smoothedWaist;
-    double? waistDelta14d;
-    if (waistEntries.isNotEmpty) {
-      var smoothed = waistEntries.first.waistCm!;
-      final series = <({DateTime date, double value})>[
-        (date: waistEntries.first.date, value: smoothed),
-      ];
-      for (var i = 1; i < waistEntries.length; i++) {
-        smoothed = AnthropometricService.smoothCircumference(
-          currentObservedCm: waistEntries[i].waistCm!,
-          previousSmoothedCm: smoothed,
-          deltaDays:
-              waistEntries[i].date.difference(waistEntries[i - 1].date).inDays,
-        );
-        series.add((date: waistEntries[i].date, value: smoothed));
-      }
-      smoothedWaist = series.last.value;
-      if (series.length >= 2) {
-        final anchor = series.lastWhere(
-          (s) => series.last.date.difference(s.date).inDays >= 14,
-          orElse: () => series.first,
-        );
-        if (series.last.date.difference(anchor.date).inDays >= 14) {
-          waistDelta14d = smoothedWaist - anchor.value;
-        }
-      }
-    }
-
-    final silentRecomp =
-        (waistDelta14d != null && weightTrend.trendDelta7dKg != null)
-            ? AnthropometricService.isSilentRecomposition(
-                weightDelta7DayKg: weightTrend.trendDelta7dKg!,
-                smoothedWaistDelta14DayCm: waistDelta14d,
-              )
-            : false;
+    final recomp = RecompositionAnalyzer.analyze(
+      measurements: entries,
+      weightDelta7DayKg: weightTrend.trendDelta7dKg,
+    );
+    final smoothedWaist = recomp.smoothedWaistCm;
+    final waistDelta14d = recomp.waistDelta14dCm;
+    final silentRecomp = recomp.isSilentRecomposition;
 
     double? diff(double? curr, double? prev) =>
         (curr != null && prev != null) ? (curr - prev) : null;

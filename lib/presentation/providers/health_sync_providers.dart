@@ -11,7 +11,13 @@ import 'package:sique/data/services/health_connect_sync_adapter.dart';
 import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/workout_session.dart';
 import 'package:sique/domain/services/health_sync_adapter.dart';
-import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/auth_providers.dart';
+import 'package:sique/presentation/providers/core_providers.dart';
+import 'package:sique/presentation/providers/expenditure_providers.dart';
+import 'package:sique/presentation/providers/profile_providers.dart';
+import 'package:sique/presentation/providers/strategy_providers.dart';
+import 'package:sique/presentation/providers/weight_providers.dart';
+import 'package:sique/presentation/providers/workout_providers.dart';
 
 /// Discrete operational status of Health Connect synchronization.
 enum HealthSyncStatus {
@@ -329,8 +335,15 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
             source: 'health_connect',
           );
         }
-        _ref?.read(weightLogsProvider.notifier).refresh();
-        _ref?.invalidate(userProfileProvider);
+        final ref = _ref;
+        if (ref != null) {
+          ref.read(weightLogsProvider.notifier).refresh();
+          ref.invalidate(userProfileProvider);
+          final updatedProfile = ref.read(userProfileProvider);
+          ref
+              .read(weeklyMacroProgramProvider.notifier)
+              .regenerateFromProfile(updatedProfile);
+        }
       }
 
       // 2b. Persist daily steps + source into BiometricsDao (daily_biometrics)
@@ -384,6 +397,10 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
             }
           }
         }
+      }
+
+      if (workouts.isNotEmpty || weights.isNotEmpty || stepsByDate.isNotEmpty) {
+        _ref?.read(expenditureSyncServiceProvider).syncCurrent();
       }
 
       // 3. Persist sync time for both authenticated & guest users

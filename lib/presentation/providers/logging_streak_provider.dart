@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'app_providers.dart';
+import 'package:sique/presentation/providers/core_providers.dart';
 
 /// Computes adherence-neutral weekly data coverage (number of days logged
 /// out of the last 7 calendar days up to today).

@@ -340,7 +340,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     onToggle: (first) {
                       setState(() {
                         _weightInKg = first;
-                        final disp = first ? _weightKg : (_weightKg * 2.20462);
+                        final disp = first
+                            ? _weightKg
+                            : UnitFormatter.kgToLbs(_weightKg);
                         _weightController.text = disp.toStringAsFixed(1);
                       });
                       widget.onUseImperialChanged?.call(!first);
@@ -633,8 +635,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
   }
 
   Widget _buildWeightInput() {
-    final displayWeight =
-        _weightInKg ? _weightKg : (_weightKg * 2.20462).roundToDouble();
+    final displayWeight = _weightInKg
+        ? _weightKg
+        : UnitFormatter.kgToLbs(_weightKg).roundToDouble();
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -678,7 +681,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                         parsed >= minDisp &&
                         parsed <= maxDisp) {
                       setState(() {
-                        _weightKg = _weightInKg ? parsed : parsed / 2.20462;
+                        _weightKg = _weightInKg
+                            ? parsed
+                            : UnitFormatter.lbsToKg(parsed);
                       });
                       _notifyUpdate();
                     }
@@ -702,7 +707,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
             inactiveColor: AppTheme.cardBorder,
             onChanged: (newVal) {
               setState(() {
-                _weightKg = _weightInKg ? newVal : newVal / 2.20462;
+                _weightKg =
+                    _weightInKg ? newVal : UnitFormatter.lbsToKg(newVal);
                 _weightController.text = newVal.toStringAsFixed(1);
               });
               _notifyUpdate();

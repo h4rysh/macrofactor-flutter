@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:sique/domain/algorithms/goal_eta_calculator.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/validation/domain_validator.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
@@ -133,21 +134,28 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
 
   int get _dailyKcalDelta {
     if (widget.goalType == GoalType.maintenance) return 0;
-    // Dynamic formula: (currentWeightKg * (|ratePct| / 100) * 7700 / 7).round()
-    return (widget.currentWeightKg * (_ratePct.abs() / 100.0) * 7700 / 7)
-        .round();
+    return GoalEtaCalculator.estimateLinear(
+      currentWeightKg: widget.currentWeightKg,
+      targetWeightKg: _targetWeightKg,
+      weeklyRatePct: _ratePct,
+    ).dailyKcalDelta;
   }
 
   String get _projectedFinishDate {
     if (widget.goalType == GoalType.maintenance) return 'Ongoing equilibrium';
-    final deltaKg = (_targetWeightKg - widget.currentWeightKg).abs();
-    final weeklyChangeKg = widget.currentWeightKg * (_ratePct.abs() / 100.0);
-    if (weeklyChangeKg <= 0.01) return 'Ongoing pace';
-    final weeks = (deltaKg / weeklyChangeKg).clamp(0.0, 520.0);
-    final now = clock.now();
-    final finishDate =
-        DateTime(now.year, now.month, now.day + (weeks * 7).round());
-    return 'Est. finish: ${DateFormat('MMM yyyy').format(finishDate)} (~${weeks.round()} wks)';
+    final estimate = GoalEtaCalculator.estimateLinear(
+      currentWeightKg: widget.currentWeightKg,
+      targetWeightKg: _targetWeightKg,
+      weeklyRatePct: _ratePct,
+      now: clock.now(),
+      atGoalThresholdKg: 0.01,
+      minWeeklyKgDelta: 0.01,
+      maxWeeks: 520,
+    );
+    if (estimate.weeks == null || estimate.estimatedDate == null) {
+      return 'Ongoing pace';
+    }
+    return 'Est. finish: ${DateFormat('MMM yyyy').format(estimate.estimatedDate!)} (~${estimate.weeks} wks)';
   }
 
   @override

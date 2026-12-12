@@ -7,11 +7,18 @@ import 'package:sique/data/local/coaching_data_aggregator.dart';
 import 'package:sique/data/utils/backup_codec.dart';
 import 'package:sique/domain/algorithms/challenge_generation_service.dart';
 import 'package:sique/domain/algorithms/coaching_engine.dart';
+import 'package:sique/domain/algorithms/macro_allocation_service.dart';
 import 'package:sique/domain/models/check_in_v2_models.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/models/weekly_challenge_model.dart';
-import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/core_providers.dart';
+import 'package:sique/presentation/providers/expenditure_providers.dart';
+import 'package:sique/presentation/providers/food_log_providers.dart';
+import 'package:sique/presentation/providers/lifestyle_providers.dart';
+import 'package:sique/presentation/providers/profile_providers.dart';
+import 'package:sique/presentation/providers/weight_providers.dart';
+import 'package:sique/presentation/providers/workout_providers.dart';
 
 export 'lifestyle_providers.dart';
 
@@ -20,6 +27,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
   WeeklyMacroProgramNotifier(this._ref) : super(_loadInitial(_ref));
 
   final Ref _ref;
+  bool _isRegenerating = false;
 
   static WeeklyMacroProgram _loadInitial(Ref ref) {
     final db = ref.read(databaseProvider);
@@ -52,24 +60,30 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     UserProfile profile, {
     bool applyReverseRamp = false,
   }) {
-    final expenditure = _ref.read(expenditureStateProvider);
-    final currentProgram = state;
-    final updatedProgram = CoachingEngine.buildWeeklyProgram(
-      profile: profile,
-      expenditureKcal: expenditure.expenditureKcal,
-      style: currentProgram.style,
-      allocationType: currentProgram.allocationType,
-      workoutDays: currentProgram.workoutDays,
-      checkInDayOfWeek: currentProgram.checkInDayOfWeek,
-      lastCheckInDate: currentProgram.lastCheckInDate,
-      programStartDate: currentProgram.createdAt,
-      carbShareOverride: profile.programMode == ProgramMode.collaborative
-          ? currentProgram.carbShareOverride
-          : null,
-      previousAvgCalories: currentProgram.dailyAverageCalories,
-      applyReverseRamp: applyReverseRamp,
-    );
-    updateProgram(updatedProgram);
+    if (_isRegenerating) return;
+    _isRegenerating = true;
+    try {
+      final expenditure = _ref.read(expenditureStateProvider);
+      final currentProgram = state;
+      final updatedProgram = CoachingEngine.buildWeeklyProgram(
+        profile: profile,
+        expenditureKcal: expenditure.expenditureKcal,
+        style: currentProgram.style,
+        allocationType: currentProgram.allocationType,
+        workoutDays: currentProgram.workoutDays,
+        checkInDayOfWeek: currentProgram.checkInDayOfWeek,
+        lastCheckInDate: currentProgram.lastCheckInDate,
+        programStartDate: currentProgram.createdAt,
+        carbShareOverride: profile.programMode == ProgramMode.collaborative
+            ? currentProgram.carbShareOverride
+            : null,
+        previousAvgCalories: currentProgram.dailyAverageCalories,
+        applyReverseRamp: applyReverseRamp,
+      );
+      updateProgram(updatedProgram);
+    } finally {
+      _isRegenerating = false;
+    }
   }
 
   /// Rebuilds the active weekly program with custom Collaborative carb-to-fat ratio & day allocation.
@@ -79,15 +93,18 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     required Set<int> workoutDays,
   }) {
     final profile = _ref.read(userProfileProvider);
+    final updatedProfile = profile.programMode == ProgramMode.collaborative
+        ? profile
+        : profile.copyWith(programMode: ProgramMode.collaborative);
     if (profile.programMode != ProgramMode.collaborative) {
       _ref.read(userProfileProvider.notifier).updateProfile(
-            profile.copyWith(programMode: ProgramMode.collaborative),
+            updatedProfile,
+            regenerateProgram: false,
           );
     }
-    final latestProfile = _ref.read(userProfileProvider);
     final expenditure = _ref.read(expenditureStateProvider);
     final updated = CoachingEngine.buildWeeklyProgram(
-      profile: latestProfile.copyWith(programMode: ProgramMode.collaborative),
+      profile: updatedProfile,
       expenditureKcal: expenditure.expenditureKcal,
       style: state.style,
       allocationType: allocationType,
@@ -116,7 +133,11 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
           customCarbsGrams: carbsGrams,
           customFatGrams: fatGrams,
         );
-    _ref.read(userProfileProvider.notifier).updateProfile(profile);
+    _ref.read(userProfileProvider.notifier).updateProfile(
+          profile,
+          regenerateProgram: false,
+        );
+    regenerateFromProfile(profile);
   }
 
   void applyCheckIn(CheckInRecommendation recommendation) {
@@ -622,11 +643,12 @@ final dayMacroTargetForSelectedDateProvider = Provider<MacroTarget>((ref) {
   final selectedDateStr = ref.watch(selectedDateProvider);
 
   if (program.days.isEmpty) {
-    return MacroTarget(
+    final profile = ref.watch(userProfileProvider);
+    return MacroAllocationService.computeFallbackMacros(
       calories: program.dailyAverageCalories,
-      proteinGrams: 150,
-      carbsGrams: 150,
-      fatGrams: 60,
+      weightKg: profile.currentWeightKg,
+      style: program.style,
+      proteinPref: profile.proteinPreference,
     );
   }
 
@@ -643,3 +665,12 @@ final dayMacroTargetForSelectedDateProvider = Provider<MacroTarget>((ref) {
     return program.days.first.toMacroTarget();
   }
 });
+
+/// Target daily calories and macronutrient breakdown for the selected date.
+/// Automatically reflects 7-day program day-shifting (workout vs rest) when active.
+final dailyMacroTargetProvider = Provider<MacroTarget>((ref) {
+  return ref.watch(dayMacroTargetForSelectedDateProvider);
+});
+
+/// Backwards compatible alias for [dailyMacroTargetProvider].
+final macroTargetProvider = dailyMacroTargetProvider;

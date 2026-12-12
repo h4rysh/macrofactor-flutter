@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sique/domain/algorithms/macro_allocation_service.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/strategy_setup_wizard.dart';
@@ -34,16 +35,24 @@ class ProgramAndSplitCard extends ConsumerWidget {
     final profile = ref.watch(userProfileProvider);
 
     final daysCount = program.days.isNotEmpty ? program.days.length : 1;
+    final fallbackMacros = program.days.isEmpty
+        ? MacroAllocationService.computeFallbackMacros(
+            calories: program.dailyAverageCalories,
+            weightKg: profile.currentWeightKg,
+            style: program.style,
+            proteinPref: profile.proteinPreference,
+          )
+        : null;
     final avgProtein = program.days.isNotEmpty
         ? program.days.fold<double>(0.0, (s, d) => s + d.proteinGrams) /
             daysCount
-        : (program.dailyAverageCalories * 0.30 / 4.0);
+        : fallbackMacros!.proteinGrams;
     final avgFat = program.days.isNotEmpty
         ? program.days.fold<double>(0.0, (s, d) => s + d.fatGrams) / daysCount
-        : (program.dailyAverageCalories * 0.30 / 9.0);
+        : fallbackMacros!.fatGrams;
     final avgCarbs = program.days.isNotEmpty
         ? program.days.fold<double>(0.0, (s, d) => s + d.carbsGrams) / daysCount
-        : (program.dailyAverageCalories * 0.40 / 4.0);
+        : fallbackMacros!.carbsGrams;
 
     final deficitSurplus =
         program.dailyAverageCalories - expenditure.expenditureKcal;

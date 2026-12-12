@@ -25,13 +25,6 @@ class QuickActionsSheet extends StatelessWidget {
     );
   }
 
-  MealType _mealTypeForHour(int hour) {
-    if (hour < 11) return MealType.breakfast;
-    if (hour < 16) return MealType.lunch;
-    if (hour < 21) return MealType.dinner;
-    return MealType.snacks;
-  }
-
   (DateTime, DateTime, String) _resolveSelectedDateAndTime(
       BuildContext context) {
     final now = DateTime.now();
@@ -167,7 +160,7 @@ class QuickActionsSheet extends StatelessWidget {
                               nav.pop();
                               nav.push(
                                 FoodSearchScreen.route(
-                                  mealType: _mealTypeForHour(loggedAt.hour),
+                                  mealType: MealType.forHour(loggedAt.hour),
                                   initialLoggedAt: loggedAt,
                                 ),
                               );
@@ -210,7 +203,7 @@ class QuickActionsSheet extends StatelessWidget {
                               QuickAddMacrosSheet.show(
                                 nav.context,
                                 date: selectedDate,
-                                mealType: _mealTypeForHour(loggedAt.hour),
+                                mealType: MealType.forHour(loggedAt.hour),
                                 loggedAt: loggedAt,
                               );
                             },

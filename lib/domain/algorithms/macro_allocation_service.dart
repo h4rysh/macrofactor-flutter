@@ -1,0 +1,297 @@
+import 'dart:math' as math;
+
+import 'package:sique/domain/models/macro_program.dart';
+import 'package:sique/domain/models/user_profile.dart';
+
+/// Single source of truth for daily calorie targets, macronutrient allocation,
+/// fallback targets, and weekly floor-conserving calorie redistribution.
+class MacroAllocationService {
+  const MacroAllocationService._();
+
+  /// Calculates baseline daily average calories for a user profile and Bayesian expenditure.
+  /// Honors Manual custom calories, active Diet Breaks (1.0x TDEE maintenance),
+  /// and Reverse Diet weekly ramp pacing when climbing back toward expenditure.
+  static double calculateDailyAverageCalories({
+    required UserProfile profile,
+    required double expenditureKcal,
+    double? previousAvgCalories,
+    bool applyReverseRamp = true,
+  }) {
+    if (profile.customCalories != null && profile.customCalories!.isFinite) {
+      return profile.customCalories!.clamp(400.0, 10000.0).roundToDouble();
+    }
+
+    if (profile.isInDietBreak) {
+      return expenditureKcal
+          .clamp(profile.calorieFloor, 6500.0)
+          .roundToDouble();
+    }
+
+    if (profile.reverseDietPacing != 'none' &&
+        previousAvgCalories != null &&
+        previousAvgCalories > 0) {
+      if (previousAvgCalories >= expenditureKcal) {
+        return expenditureKcal
+            .clamp(profile.calorieFloor, 6500.0)
+            .roundToDouble();
+      }
+      if (!applyReverseRamp) {
+        final upper = math.max(profile.calorieFloor, expenditureKcal);
+        return previousAvgCalories
+            .clamp(profile.calorieFloor, upper)
+            .roundToDouble();
+      }
+      final rampPct = switch (profile.reverseDietPacing) {
+        'conservative' => 0.025,
+        'moderate' => 0.05,
+        'aggressive' => 0.08,
+        _ => 0.0,
+      };
+      if (rampPct > 0) {
+        final ramped = math.min(
+          expenditureKcal,
+          previousAvgCalories * (1.0 + rampPct),
+        );
+        return ramped.clamp(profile.calorieFloor, 6500.0).roundToDouble();
+      }
+    }
+
+    final double dailyEnergyDeltaKcal = switch (profile.goalType) {
+      GoalType.fatLoss => -(profile.currentWeightKg *
+          (profile.weeklyRateOfChangePct.abs() / 100.0) *
+          1100.0),
+      GoalType.maintenance => 0.0,
+      GoalType.muscleGain => (profile.currentWeightKg *
+          (profile.weeklyRateOfChangePct.abs() / 100.0) *
+          1100.0),
+    };
+
+    final rawTarget = expenditureKcal + dailyEnergyDeltaKcal;
+    return rawTarget.clamp(profile.calorieFloor, 6500.0).roundToDouble();
+  }
+
+  /// Calculates daily macronutrients based on caloric budget, body mass, and program style.
+  /// When [carbShareOverride] is provided (e.g. Collaborative mode slider in `[0.2, 0.85]`),
+  /// distributes non-protein calories smoothly by that carb-to-fat ratio.
+  static MacroTarget computeDayMacros({
+    required double calories,
+    required double weightKg,
+    required MacroProgramStyle style,
+    required ProteinPreference proteinPref,
+    bool isWorkoutDay = false,
+    double? carbShareOverride,
+  }) {
+    double proteinGrams;
+    double fatGrams;
+    double carbsGrams = 0.0;
+
+    // Physiological floors
+    final double minProteinGrams = math.max(30.0, weightKg * 1.0);
+    final double minFatGrams = math.max(20.0, weightKg * 0.4);
+    final double minCarbsGrams = switch (style) {
+      MacroProgramStyle.keto => 20.0,
+      MacroProgramStyle.lowCarb => 30.0,
+      _ => math.max(20.0, (calories * 0.10) / 4.0),
+    };
+
+    if (carbShareOverride != null) {
+      proteinGrams = (proteinPref.gramsPerKg * weightKg).roundToDouble();
+      final remainingCals = math.max(0.0, calories - (proteinGrams * 4.0));
+      final share = carbShareOverride.clamp(0.15, 0.85);
+      carbsGrams = math.max(
+        minCarbsGrams,
+        ((remainingCals * share) / 4.0).roundToDouble(),
+      );
+      fatGrams = math.max(
+        minFatGrams,
+        ((remainingCals * (1.0 - share)) / 9.0).roundToDouble(),
+      );
+    } else {
+      switch (style) {
+        case MacroProgramStyle.balanced:
+          proteinGrams = (proteinPref.gramsPerKg * weightKg).roundToDouble();
+          fatGrams = ((calories * 0.28) / 9.0).roundToDouble();
+        case MacroProgramStyle.lowFat:
+          proteinGrams = (proteinPref.gramsPerKg * weightKg).roundToDouble();
+          fatGrams = ((calories * 0.18) / 9.0).roundToDouble();
+        case MacroProgramStyle.lowCarb:
+          proteinGrams = (proteinPref.gramsPerKg * weightKg).roundToDouble();
+          carbsGrams =
+              ((calories * 0.20) / 4.0).clamp(40.0, 140.0).roundToDouble();
+          final remForFat =
+              calories - (proteinGrams * 4.0) - (carbsGrams * 4.0);
+          fatGrams = (remForFat / 9.0).roundToDouble();
+        case MacroProgramStyle.keto:
+          proteinGrams = (proteinPref.gramsPerKg * weightKg).roundToDouble();
+          carbsGrams =
+              (calories * 0.05 / 4.0).clamp(25.0, 45.0).roundToDouble();
+          final remForFat =
+              calories - (proteinGrams * 4.0) - (carbsGrams * 4.0);
+          fatGrams = (remForFat / 9.0).roundToDouble();
+        case MacroProgramStyle.highProtein:
+          final elevatedFactor =
+              (proteinPref.gramsPerKg * 1.25).clamp(2.4, 2.8);
+          proteinGrams = (elevatedFactor * weightKg).roundToDouble();
+          fatGrams = ((calories * 0.25) / 9.0).roundToDouble();
+      }
+    }
+
+    if (carbShareOverride == null &&
+        (style == MacroProgramStyle.keto ||
+            style == MacroProgramStyle.lowCarb)) {
+      final carbCap = style == MacroProgramStyle.keto ? 35.0 : 120.0;
+      carbsGrams = carbsGrams.clamp(0.0, carbCap);
+      final minProteinCals = minProteinGrams * 4.0;
+      final minFatCals = minFatGrams * 9.0;
+      final availableForProteinFat =
+          math.max(0.0, calories - (carbsGrams * 4.0));
+      if (availableForProteinFat < (minProteinCals + minFatCals)) {
+        final floorCals = minProteinCals + minFatCals;
+        final scale = floorCals > 0
+            ? (availableForProteinFat / floorCals).clamp(0.3, 1.0)
+            : 1.0;
+        proteinGrams =
+            math.max(30.0, (minProteinGrams * scale).roundToDouble());
+        fatGrams = math.max(20.0, (minFatGrams * scale).roundToDouble());
+      } else {
+        final maxAvailableForProtein = availableForProteinFat - minFatCals;
+        if (proteinGrams * 4.0 > maxAvailableForProtein) {
+          proteinGrams = math.max(
+            minProteinGrams,
+            (maxAvailableForProtein / 4.0).roundToDouble(),
+          );
+        }
+        final remForFat = calories - (proteinGrams * 4.0) - (carbsGrams * 4.0);
+        fatGrams = math.max(minFatGrams, (remForFat / 9.0).roundToDouble());
+      }
+      final remForCarbs = calories - (proteinGrams * 4.0) - (fatGrams * 9.0);
+      carbsGrams = math
+          .max(0.0, (remForCarbs / 4.0).roundToDouble())
+          .clamp(0.0, carbCap);
+    } else {
+      final maxAvailableForProteinFat = calories - (minCarbsGrams * 4.0);
+      final currentProteinFatCals = (proteinGrams * 4.0) + (fatGrams * 9.0);
+
+      if (currentProteinFatCals > maxAvailableForProteinFat) {
+        final minProteinCals = minProteinGrams * 4.0;
+        final minFatCals = minFatGrams * 9.0;
+        final baseFloorCals = minProteinCals + minFatCals;
+
+        if (maxAvailableForProteinFat <= baseFloorCals) {
+          final scale =
+              (maxAvailableForProteinFat / baseFloorCals).clamp(0.4, 1.0);
+          proteinGrams =
+              math.max(30.0, (minProteinGrams * scale).roundToDouble());
+          fatGrams = math.max(20.0, (minFatGrams * scale).roundToDouble());
+        } else {
+          final excess = currentProteinFatCals - baseFloorCals;
+          final allowedSurplus = maxAvailableForProteinFat - baseFloorCals;
+          final scale = (allowedSurplus / excess).clamp(0.0, 1.0);
+          proteinGrams =
+              (minProteinGrams + (proteinGrams - minProteinGrams) * scale)
+                  .roundToDouble();
+          fatGrams =
+              (minFatGrams + (fatGrams - minFatGrams) * scale).roundToDouble();
+        }
+      }
+
+      final remForCarbs = calories - (proteinGrams * 4.0) - (fatGrams * 9.0);
+      carbsGrams = math.max(0.0, (remForCarbs / 4.0).roundToDouble());
+    }
+
+    final targetCals = calories.roundToDouble();
+    var p = proteinGrams.clamp(30.0, 1000.0).roundToDouble();
+    var f = fatGrams.clamp(20.0, 1000.0).roundToDouble();
+    var c = carbsGrams.clamp(0.0, 2000.0).roundToDouble();
+
+    // Reconcile integer macro targets so that |4P + 9F + 4C - calories| <= 2.0 kcal
+    var residual = targetCals - ((p * 4.0) + (f * 9.0) + (c * 4.0));
+    if (residual.abs() > 2.0) {
+      final carbAdjustment = (residual / 4.0).roundToDouble();
+      if (c + carbAdjustment >= 0.0) {
+        c += carbAdjustment;
+      } else {
+        c = 0.0;
+        residual = targetCals - ((p * 4.0) + (f * 9.0));
+        final fatAdjustment = (residual / 9.0).roundToDouble();
+        f = math.max(20.0, f + fatAdjustment);
+      }
+    }
+
+    int guardIterations = 0;
+    while (((p * 4.0) + (f * 9.0) + (c * 4.0) - targetCals).abs() > 2.0 &&
+        guardIterations < 20) {
+      guardIterations++;
+      final diff = targetCals - ((p * 4.0) + (f * 9.0) + (c * 4.0));
+      if (diff > 2.0) {
+        c += 1.0;
+      } else if (diff < -2.0) {
+        if (c >= 1.0) {
+          c -= 1.0;
+        } else if (f > 20.0) {
+          f -= 1.0;
+        } else if (p > 30.0) {
+          p -= 1.0;
+        } else {
+          break;
+        }
+      }
+    }
+
+    return MacroTarget(
+      calories: targetCals,
+      proteinGrams: p,
+      carbsGrams: c,
+      fatGrams: f,
+    );
+  }
+
+  /// Canonical fallback [MacroTarget] used when a weekly program has no
+  /// materialized day schedule yet.
+  static MacroTarget computeFallbackMacros({
+    required double calories,
+    double weightKg = 70.0,
+    MacroProgramStyle style = MacroProgramStyle.balanced,
+    ProteinPreference proteinPref = ProteinPreference.high,
+  }) {
+    final safeCalories = calories.isFinite && calories > 0 ? calories : 2000.0;
+    final safeWeight = weightKg.isFinite && weightKg > 0 ? weightKg : 70.0;
+    return computeDayMacros(
+      calories: safeCalories,
+      weightKg: safeWeight,
+      style: style,
+      proteinPref: proteinPref,
+    );
+  }
+
+  /// Adjusts Sunday (day 7) so the 7-day calorie sum equals [totalWeeklyBudget],
+  /// redistributing any deficit across Saturday..Monday without breaching
+  /// [calorieFloor].
+  static void conserveWeeklyBudget({
+    required Map<int, double> dayCaloriesMap,
+    required double totalWeeklyBudget,
+    required double assignedSum,
+    required double calorieFloor,
+    required double fallbackDailyCalories,
+  }) {
+    final delta = totalWeeklyBudget - assignedSum;
+    final sundayTarget =
+        ((dayCaloriesMap[7] ?? fallbackDailyCalories) + delta).roundToDouble();
+    if (sundayTarget >= calorieFloor) {
+      dayCaloriesMap[7] = sundayTarget;
+      return;
+    }
+
+    dayCaloriesMap[7] = calorieFloor;
+    var remainingDeficit = calorieFloor - sundayTarget;
+    for (int day = 6; day >= 1 && remainingDeficit > 0; day--) {
+      final current = dayCaloriesMap[day] ?? fallbackDailyCalories;
+      final canReduce = current - calorieFloor;
+      if (canReduce > 0) {
+        final reduction = math.min(canReduce, remainingDeficit);
+        dayCaloriesMap[day] = (current - reduction).roundToDouble();
+        remainingDeficit -= reduction;
+      }
+    }
+  }
+}

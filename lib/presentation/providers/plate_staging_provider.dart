@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/recipe_models.dart';
-import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/core_providers.dart';
+import 'package:sique/presentation/providers/food_log_providers.dart';
 import 'package:sique/presentation/providers/recipes_providers.dart';
 
 /// Single staged food entry held in the multi-add Staging Plate before

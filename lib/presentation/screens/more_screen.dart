@@ -14,6 +14,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import 'package:sique/presentation/widgets/profile_avatar_button.dart';
+import 'package:sique/utils/unit_formatter.dart';
 
 /// Hub screen for the "More" bottom navigation destination.
 /// Grouped into 4 obsidian cards:
@@ -31,9 +32,10 @@ class MoreScreen extends ConsumerWidget {
     final targets = ref.watch(macroTargetProvider);
     final useLbs = ref.watch(useImperialUnitsProvider);
 
-    final weightDisplay = useLbs
-        ? '${(profile.currentWeightKg * 2.20462262185).toStringAsFixed(1)} lbs'
-        : '${profile.currentWeightKg.toStringAsFixed(1)} kg';
+    final weightDisplay = UnitFormatter.formatWeight(
+      profile.currentWeightKg,
+      useLbs: useLbs,
+    );
     final profileSummary =
         '$weightDisplay · ${targets.targetCalories.round()} kcal/day';
 

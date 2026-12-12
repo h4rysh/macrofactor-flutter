@@ -91,17 +91,10 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     Navigator.push(
       context,
       FoodSearchScreen.route(
-        mealType: _getMealTypeForHour(hour),
+        mealType: MealType.forHour(hour),
         initialLoggedAt: entryTime,
       ),
     );
-  }
-
-  MealType _getMealTypeForHour(int hour) {
-    if (hour < 11) return MealType.breakfast;
-    if (hour < 16) return MealType.lunch;
-    if (hour < 21) return MealType.dinner;
-    return MealType.snacks;
   }
 
   void _onEntryTap(DailyFoodLogEntry entry) {
@@ -233,7 +226,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                   (entry.servingQuantity > 0 ? entry.servingQuantity : 1.0),
             ),
             quantity: entry.servingQuantity,
-            mealType: _getMealTypeForHour(hour),
+            mealType: MealType.forHour(hour),
             oilModifier: entry.oilModifier,
             loggedAt: newLoggedAt,
           );
@@ -391,7 +384,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                             onPressed: () => QuickAddMacrosSheet.show(
                               context,
                               date: selectedDate,
-                              mealType: _getMealTypeForHour(now.hour),
+                              mealType: MealType.forHour(now.hour),
                               loggedAt: _selectedDateWithCurrentTime,
                             ),
                           ),
@@ -501,7 +494,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                             context,
                                             FoodSearchScreen.route(
                                               mealType:
-                                                  _getMealTypeForHour(now.hour),
+                                                  MealType.forHour(now.hour),
                                               initialLoggedAt:
                                                   _selectedDateWithCurrentTime,
                                             ),
@@ -689,7 +682,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                   Navigator.push(
                     context,
                     FoodSearchScreen.route(
-                      mealType: _getMealTypeForHour(nowHour),
+                      mealType: MealType.forHour(nowHour),
                       initialLoggedAt: _selectedDateWithCurrentTime,
                     ),
                   );
@@ -699,7 +692,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                   QuickAddMacrosSheet.show(
                     context,
                     date: selectedDate,
-                    mealType: _getMealTypeForHour(nowHour),
+                    mealType: MealType.forHour(nowHour),
                     loggedAt: _selectedDateWithCurrentTime,
                   );
                 },
@@ -707,7 +700,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                   final nowHour = ref.read(clockProvider)().hour;
                   BarcodeScannerSheet.show(
                     context,
-                    mealType: _getMealTypeForHour(nowHour),
+                    mealType: MealType.forHour(nowHour),
                     loggedAt: _selectedDateWithCurrentTime,
                   );
                 },

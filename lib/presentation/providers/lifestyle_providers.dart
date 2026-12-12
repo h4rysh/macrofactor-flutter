@@ -2,14 +2,18 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database.dart';
-import 'package:sique/domain/algorithms/anthropometric_service.dart';
-import 'package:sique/domain/algorithms/weight_trend_v2.dart';
+import 'package:sique/domain/algorithms/recomposition_analyzer.dart';
 import 'package:sique/domain/models/body_measurement_entry.dart';
 import 'package:sique/domain/models/lifestyle_models.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/models/weekly_challenge_model.dart';
-import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/challenge_slot_replacer.dart';
+import 'package:sique/presentation/providers/core_providers.dart';
+import 'package:sique/presentation/providers/food_log_providers.dart';
+import 'package:sique/presentation/providers/profile_providers.dart';
+import 'package:sique/presentation/providers/strategy_providers.dart';
+import 'package:sique/presentation/providers/weight_providers.dart';
+import 'package:sique/presentation/providers/workout_providers.dart';
 
 // ============================================================================
 // Intermittent Fasting Providers
@@ -103,77 +107,10 @@ final bodyMeasurementsProvider =
 /// and applies time-aware 1D exponential smoothing to waist measurements.
 final recompositionStatusProvider = Provider<bool>((ref) {
   final measurements = ref.watch(bodyMeasurementsProvider);
-  if (measurements.length < 2) return false;
-
   final weights = ref.watch(weightLogsProvider);
-  if (weights.length < 2) return false;
-
-  final double weightDelta7Day;
-  if (weights.length >= 5) {
-    final trendSeries = WeightTrendV2Series.compute(
-      entries: weights
-          .map((w) => ScaleWeightEntry(date: w.date, weightKg: w.weightKg))
-          .toList(),
-      bidirectional: true,
-    );
-    if (trendSeries.points.length < 2) return false;
-    final latestTrend = trendSeries.points.last;
-    if (latestTrend.date.difference(trendSeries.points.first.date).inDays < 7) {
-      return false;
-    }
-    final anchorTrend = trendSeries.points.lastWhere(
-      (p) => latestTrend.date.difference(p.date).inDays >= 7,
-      orElse: () => trendSeries.points.first,
-    );
-    weightDelta7Day = latestTrend.trendWeightKg - anchorTrend.trendWeightKg;
-  } else {
-    final sortedWeights = List.of(weights)
-      ..sort((a, b) => a.date.compareTo(b.date));
-    final latestWeightEntry = sortedWeights.last;
-    if (latestWeightEntry.date.difference(sortedWeights.first.date).inDays <
-        7) {
-      return false;
-    }
-    final anchorWeightEntry = sortedWeights.lastWhere(
-      (w) => latestWeightEntry.date.difference(w.date).inDays >= 7,
-      orElse: () => sortedWeights.first,
-    );
-    weightDelta7Day = latestWeightEntry.weightKg - anchorWeightEntry.weightKg;
-  }
-
-  // Chronological (oldest -> newest) waist series for time-aware 1D exponential smoothing.
-  final waistEntries = measurements.where((m) => m.waistCm != null).toList()
-    ..sort((a, b) => a.date.compareTo(b.date));
-  if (waistEntries.length < 2) return false;
-
-  double smoothed = waistEntries.first.waistCm!;
-  final smoothedSeries = <({DateTime date, double value})>[
-    (date: waistEntries.first.date, value: smoothed),
-  ];
-  for (var i = 1; i < waistEntries.length; i++) {
-    final deltaDays =
-        waistEntries[i].date.difference(waistEntries[i - 1].date).inDays;
-    smoothed = AnthropometricService.smoothCircumference(
-      currentObservedCm: waistEntries[i].waistCm!,
-      previousSmoothedCm: smoothed,
-      deltaDays: deltaDays,
-    );
-    smoothedSeries.add((date: waistEntries[i].date, value: smoothed));
-  }
-
-  final latestSmoothed = smoothedSeries.last;
-  final anchorSmoothed = smoothedSeries.lastWhere(
-    (s) => latestSmoothed.date.difference(s.date).inDays >= 14,
-    orElse: () => smoothedSeries.first,
-  );
-  if (latestSmoothed.date.difference(anchorSmoothed.date).inDays < 14) {
-    return false;
-  }
-  final smoothedWaistDelta = latestSmoothed.value - anchorSmoothed.value;
-
-  return AnthropometricService.isSilentRecomposition(
-    weightDelta7DayKg: weightDelta7Day,
-    smoothedWaistDelta14DayCm: smoothedWaistDelta,
+  return RecompositionAnalyzer.isSilentRecompositionFromLogs(
+    weights: weights,
+    measurements: measurements,
   );
 });
 
@@ -210,6 +147,7 @@ class WeeklyChallengesNotifier
   }
 
   final Ref _ref;
+  bool _isSyncing = false;
 
   void _initChallenges() {
     final db = _ref.read(databaseProvider);
@@ -304,55 +242,60 @@ class WeeklyChallengesNotifier
 
   /// Automatically synchronizes active challenge progress against SQLite logs.
   void syncFromLogs() {
-    if (state.isEmpty) return;
-    final db = _ref.read(databaseProvider);
-    final profile = _ref.read(userProfileProvider);
-    final program = db.getCoachingProgram(userId: db.currentUserId);
-    final now = _ref.read(clockProvider)();
-    final pTarget = (profile.programMode == ProgramMode.manual &&
-            profile.customProteinGrams != null)
-        ? profile.customProteinGrams!
-        : profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
+    if (_isSyncing || state.isEmpty) return;
+    _isSyncing = true;
+    try {
+      final db = _ref.read(databaseProvider);
+      final profile = _ref.read(userProfileProvider);
+      final program = db.getCoachingProgram(userId: db.currentUserId);
+      final now = _ref.read(clockProvider)();
+      final pTarget = (profile.programMode == ProgramMode.manual &&
+              profile.customProteinGrams != null)
+          ? profile.customProteinGrams!
+          : profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
 
-    var changed = false;
-    var dayCompletionsUpdated = false;
-    final syncedList = <WeeklyChallengeModel>[];
-    for (final ch in state) {
-      final res = db.challengesDao.syncChallengeWithLogsDetailed(
-        ch,
-        proteinTargetG: pTarget,
-        dailyCalorieTargetKcal:
-            program?.dailyAverageCalories ?? profile.customCalories,
-        scheduledWorkoutWeekdays: program?.workoutDays,
-        referenceDate: now,
-      );
-      if (res.dayCompletionsUpdated) {
-        dayCompletionsUpdated = true;
+      var changed = false;
+      var dayCompletionsUpdated = false;
+      final syncedList = <WeeklyChallengeModel>[];
+      for (final ch in state) {
+        final res = db.challengesDao.syncChallengeWithLogsDetailed(
+          ch,
+          proteinTargetG: pTarget,
+          dailyCalorieTargetKcal:
+              program?.dailyAverageCalories ?? profile.customCalories,
+          scheduledWorkoutWeekdays: program?.workoutDays,
+          referenceDate: now,
+        );
+        if (res.dayCompletionsUpdated) {
+          dayCompletionsUpdated = true;
+        }
+        final newVal = res.syncedValue;
+        final isFulfilled = newVal >= ch.targetValue;
+        final nextStatus = isFulfilled
+            ? ChallengeStatus.completed
+            : (ch.status == ChallengeStatus.completed
+                ? ChallengeStatus.active
+                : ch.status);
+        if (newVal != ch.currentValue || nextStatus != ch.status) {
+          changed = true;
+          syncedList.add(ch.copyWith(
+            currentValue: newVal,
+            status: nextStatus,
+            completedAt: isFulfilled ? (ch.completedAt ?? now) : null,
+            clearCompletedAt: !isFulfilled,
+          ));
+        } else {
+          syncedList.add(ch);
+        }
       }
-      final newVal = res.syncedValue;
-      final isFulfilled = newVal >= ch.targetValue;
-      final nextStatus = isFulfilled
-          ? ChallengeStatus.completed
-          : (ch.status == ChallengeStatus.completed
-              ? ChallengeStatus.active
-              : ch.status);
-      if (newVal != ch.currentValue || nextStatus != ch.status) {
-        changed = true;
-        syncedList.add(ch.copyWith(
-          currentValue: newVal,
-          status: nextStatus,
-          completedAt: isFulfilled ? (ch.completedAt ?? now) : null,
-          clearCompletedAt: !isFulfilled,
-        ));
-      } else {
-        syncedList.add(ch);
+      if (changed) {
+        state = syncedList;
       }
-    }
-    if (changed) {
-      state = syncedList;
-    }
-    if (dayCompletionsUpdated && _ref.exists(dayCompletionsProvider)) {
-      _ref.read(dayCompletionsProvider.notifier).refresh();
+      if (dayCompletionsUpdated && _ref.exists(dayCompletionsProvider)) {
+        _ref.read(dayCompletionsProvider.notifier).refresh();
+      }
+    } finally {
+      _isSyncing = false;
     }
   }
 
@@ -478,5 +421,13 @@ final weeklyChallengesProvider =
   ref.listen(weightLogsProvider, (_, __) => notifier.syncFromLogs());
   ref.listen(workoutSessionsProvider, (_, __) => notifier.syncFromLogs());
   ref.listen(bodyMeasurementsProvider, (_, __) => notifier.syncFromLogs());
+  ref.listen(fastingSessionProvider, (_, __) => notifier.syncFromLogs());
+  ref.listen<int>(
+      biometricsRevisionProvider, (_, __) => notifier.syncFromLogs());
+  ref.listen(dayCompletionsProvider, (_, __) => notifier.syncFromLogs());
+  ref.listen<int>(
+      challengeSettingsRevisionProvider, (_, __) => notifier.syncFromLogs());
+  ref.listen(userProfileProvider, (_, __) => notifier.syncFromLogs());
+  ref.listen(weeklyMacroProgramProvider, (_, __) => notifier.syncFromLogs());
   return notifier;
 });

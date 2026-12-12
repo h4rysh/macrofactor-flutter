@@ -3,10 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/tokens/app_colors.dart';
-import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
@@ -15,7 +13,11 @@ import 'package:sique/presentation/widgets/body_measurements_sheet.dart';
 import 'package:sique/presentation/widgets/charts/metabolic_series_chart.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 import 'package:sique/presentation/widgets/strategy/metabolic_driver_summary_card.dart';
+import 'package:sique/presentation/widgets/strategy/what_if_eta_simulator.dart';
 import 'package:sique/utils/unit_formatter.dart';
+
+export 'package:sique/presentation/widgets/strategy/what_if_eta_simulator.dart'
+    show WhatIfEtaSimulator;
 
 /// Drill-down analytics modal presenting adaptive expenditure & weight series,
 /// all-signal driver transparency with 1-tap excluded-day override,
@@ -370,132 +372,6 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Interactive read-only pace simulator showing projected weekly deficit/surplus
-/// and Goal ETA without mutating [userProfileProvider].
-class WhatIfEtaSimulator extends ConsumerStatefulWidget {
-  const WhatIfEtaSimulator({
-    super.key,
-    required this.expenditureKcal,
-  });
-
-  final double expenditureKcal;
-
-  @override
-  ConsumerState<WhatIfEtaSimulator> createState() => _WhatIfEtaSimulatorState();
-}
-
-class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
-  double? _pacePct;
-
-  @override
-  Widget build(BuildContext context) {
-    final profile = ref.watch(userProfileProvider);
-    final eta = ref.watch(goalEtaProjectionProvider);
-    final useImperial = ref.watch(useImperialUnitsProvider);
-
-    if (profile.goalType == GoalType.maintenance || eta.atGoal) {
-      return SiqueTonalCard(
-        isElevated: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'WHAT-IF ETA SIMULATOR',
-              style: AppTypography.labelSmall.copyWith(letterSpacing: 0.8),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              eta.atGoal
-                  ? 'You are currently at your goal weight. Adjust your target weight to simulate a new pace.'
-                  : 'Maintenance goal active — switch to Fat Loss or Muscle Gain to preview pace projections.',
-              style: AppTypography.bodySmall,
-            ),
-          ],
-        ),
-      );
-    }
-
-    final pace =
-        (_pacePct ?? profile.weeklyRateOfChangePct.abs()).clamp(0.25, 1.50);
-    final wt = profile.currentWeightKg > 0 ? profile.currentWeightKg : 70.0;
-    final remKg = (wt - profile.targetWeightKg).abs();
-    final weeklyKg = (wt * pace / 100.0).clamp(0.10, 1.50);
-    final simWeeks = remKg < 0.1 ? 0 : (remKg / weeklyKg).ceil().clamp(1, 260);
-    final dailyDeltaKcal = (weeklyKg * 7700.0 / 7.0).round();
-    final isFatLoss = profile.goalType == GoalType.fatLoss;
-    final simDailyKcal = isFatLoss
-        ? math.max(
-            profile.calorieFloor,
-            widget.expenditureKcal - dailyDeltaKcal,
-          )
-        : math.max(
-            profile.calorieFloor,
-            widget.expenditureKcal + dailyDeltaKcal,
-          );
-    final signedRateKg = isFatLoss ? -weeklyKg : weeklyKg;
-
-    return SiqueTonalCard(
-      isElevated: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                'WHAT-IF ETA SIMULATOR',
-                style: AppTypography.labelSmall.copyWith(letterSpacing: 0.8),
-              ),
-              Text(
-                '${pace.toStringAsFixed(2)}%/wk · ~$simWeeks wks',
-                style: AppTypography.labelMedium.copyWith(
-                  color: AppColors.activeBlueText,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Slider(
-            value: pace,
-            min: 0.25,
-            max: 1.50,
-            divisions: 5,
-            activeColor: AppColors.activeBlue,
-            onChanged: (v) {
-              AppHaptics.selectionClick();
-              setState(() => _pacePct = v);
-            },
-          ),
-          Wrap(
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.xs,
-            children: [
-              Text(
-                isFatLoss
-                    ? 'Est. deficit: -$dailyDeltaKcal kcal/day'
-                    : 'Est. surplus: +$dailyDeltaKcal kcal/day',
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              Text(
-                '${simDailyKcal.round()} kcal/day (${UnitFormatter.formatWeeklyRate(signedRateKg, useLbs: useImperial)})',
-                style: AppTypography.numericCaption.copyWith(
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

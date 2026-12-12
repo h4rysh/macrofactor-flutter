@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:sique/domain/algorithms/bmr_tdee_calculator.dart';
 import 'package:sique/domain/algorithms/day_intake_classifier.dart';
 import 'package:sique/domain/models/expenditure_models.dart';
 
@@ -8,6 +9,9 @@ export 'package:sique/domain/models/expenditure_models.dart'
 
 export 'package:sique/domain/algorithms/day_intake_classifier.dart'
     show DayIntakeClassification, ExcludedDayRecord, ExpenditureDriverSummary;
+
+export 'package:sique/domain/algorithms/goal_eta_calculator.dart'
+    show GoalEtaCalculator, GoalEtaProjection, LinearEtaEstimate;
 
 /// Multi-modal daily observation for [ExpenditureKalmanV5].
 class DailyExpenditureInputV5 extends DailyExpenditureInput {
@@ -50,40 +54,6 @@ class DailyExpenditureInputV5 extends DailyExpenditureInput {
 
   /// Pedometer data source identifier (e.g. 'health_connect', 'samsung_health').
   final String? stepSource;
-}
-
-/// 3-Band Probabilistic Goal ETA projection with Recomp & Singularity guards.
-class GoalEtaProjection {
-  const GoalEtaProjection({
-    this.optimisticWeeks,
-    this.expectedWeeks,
-    this.conservativeWeeks,
-    this.optimisticDate,
-    this.expectedDate,
-    this.conservativeDate,
-    this.isRecompMode = false,
-    this.recompSummary,
-    this.atGoal = false,
-    this.velocityKgPerWeek = 0.0,
-  });
-
-  final int? optimisticWeeks;
-  final int? expectedWeeks;
-  final int? conservativeWeeks;
-  final DateTime? optimisticDate;
-  final DateTime? expectedDate;
-  final DateTime? conservativeDate;
-  final bool isRecompMode;
-  final String? recompSummary;
-  final bool atGoal;
-  final double velocityKgPerWeek;
-
-  String get headlineLabel {
-    if (atGoal) return 'At goal weight';
-    if (isRecompMode && recompSummary != null) return recompSummary!;
-    if (expectedWeeks == null) return 'Maintain';
-    return '~$expectedWeeks wks';
-  }
 }
 
 /// 2-Dimensional Multi-Modal Adaptive Kalman Expenditure Filter (V5).
@@ -192,22 +162,13 @@ class ExpenditureKalmanV5 {
     required bool isMale,
     double? bodyFatPct,
   }) {
-    if (weightKg <= 0) return null;
-    final double? mifflin = (heightCm > 0 && age > 0)
-        ? (10.0 * weightKg) +
-            (6.25 * heightCm) -
-            (5.0 * age) +
-            (isMale ? 5.0 : -161.0)
-        : null;
-    if (bodyFatPct != null && bodyFatPct > 2.0 && bodyFatPct < 65.0) {
-      final leanMassKg = weightKg * (1.0 - bodyFatPct / 100.0);
-      final katchMcArdle = 370.0 + (21.6 * leanMassKg);
-      if (mifflin != null) {
-        return 0.5 * mifflin + 0.5 * katchMcArdle;
-      }
-      return katchMcArdle;
-    }
-    return mifflin;
+    return BmrCalculator.blended(
+      weightKg: weightKg,
+      heightCm: heightCm,
+      age: age,
+      isMale: isMale,
+      bodyFatPct: bodyFatPct,
+    );
   }
 
   /// Processes a single calendar day observation sequentially.
@@ -574,124 +535,6 @@ class ExpenditureKalmanV5 {
       unloggedDaysInWindow:
           _trailingAdherence7.where((logged) => !logged).length,
       isDayComplete: isComplete,
-    );
-  }
-}
-
-/// Computes a singularity-guarded 3-band Goal ETA projection.
-class GoalEtaCalculator {
-  const GoalEtaCalculator._();
-
-  static GoalEtaProjection compute({
-    required DateTime now,
-    required double trendWeightKg,
-    required double goalWeightKg,
-    required String goalType,
-    required double targetRatePctPerWeek,
-    required double observedVelocityKgPerWeek,
-    required double expenditureKcal,
-    required double expenditureVariance,
-    bool isSilentRecomp = false,
-    double? currentWaistCm,
-    double? waistDelta14Cm,
-    double? heightCm,
-  }) {
-    if (goalType == 'maintain' ||
-        !trendWeightKg.isFinite ||
-        !goalWeightKg.isFinite ||
-        !observedVelocityKgPerWeek.isFinite ||
-        !expenditureKcal.isFinite ||
-        trendWeightKg <= 0 ||
-        goalWeightKg <= 0) {
-      return const GoalEtaProjection();
-    }
-
-    final diffKg = trendWeightKg - goalWeightKg;
-    if ((goalType == 'lose' && diffKg <= 0.2) ||
-        (goalType == 'gain' && diffKg >= -0.2) ||
-        diffKg.abs() <= 0.2) {
-      return const GoalEtaProjection(atGoal: true);
-    }
-
-    final remainingKg = diffKg.abs();
-    final targetRateKgWk =
-        (trendWeightKg * targetRatePctPerWeek.abs() / 100.0).clamp(0.10, 1.50);
-
-    // Observed velocity in the goal direction (positive = moving toward goal)
-    final directedVelocity = goalType == 'lose'
-        ? -observedVelocityKgPerWeek
-        : observedVelocityKgPerWeek;
-
-    // Singularity guard: Recomp Mode or near-zero velocity switches Expected to Waist-to-Goal ETA
-    if (isSilentRecomp || directedVelocity <= 0.05) {
-      String? recompLabel;
-      int? waistWeeks;
-      if (heightCm != null &&
-          heightCm > 0 &&
-          currentWaistCm != null &&
-          waistDelta14Cm != null &&
-          waistDelta14Cm < -0.1) {
-        final targetWaist = 0.50 * heightCm;
-        if (currentWaistCm > targetWaist) {
-          final weeklyWaistDrop = (-waistDelta14Cm / 2.0).clamp(0.05, 5.0);
-          waistWeeks = ((currentWaistCm - targetWaist) / weeklyWaistDrop)
-              .ceil()
-              .clamp(1, 104);
-          recompLabel = 'Recomp Mode — ~$waistWeeks wks to <0.50 WHtR';
-        }
-      }
-      recompLabel ??= 'Recomp Mode — Hold & Track Waist';
-
-      final rawOptWks = (remainingKg / targetRateKgWk).ceil().clamp(1, 260);
-      final safeWks =
-          (remainingKg / math.max(directedVelocity, 0.10)).ceil().clamp(1, 260);
-      final expWks = (waistWeeks ?? safeWks).clamp(1, 260);
-      final optWks = math.min(rawOptWks, expWks);
-      final sigmaE = math.sqrt(math.max(expenditureVariance, 1.0));
-      final uncFactor =
-          (1.0 + (sigmaE / math.max(expenditureKcal, 1200.0)) * 2.0)
-              .clamp(1.1, 1.6);
-      final consWks =
-          (math.max(safeWks, expWks) * uncFactor).ceil().clamp(expWks, 260);
-
-      return GoalEtaProjection(
-        optimisticWeeks: optWks,
-        expectedWeeks: expWks,
-        conservativeWeeks: consWks,
-        optimisticDate: now.add(Duration(days: optWks * 7)),
-        expectedDate: now.add(Duration(days: expWks * 7)),
-        conservativeDate: now.add(Duration(days: consWks * 7)),
-        isRecompMode: true,
-        recompSummary: recompLabel,
-        velocityKgPerWeek: directedVelocity,
-      );
-    }
-
-    // Adaptive thermogenesis decay (-12 kcal/kg lost slows expected rate slightly)
-    final adaptationPenaltyFactor =
-        (1.0 - math.min(0.18, (remainingKg * 12.0) / 1400.0)).clamp(0.82, 1.0);
-    final effectiveExpectedRate =
-        math.max(directedVelocity * adaptationPenaltyFactor, 0.10);
-
-    final optRate = math.max(targetRateKgWk, effectiveExpectedRate);
-    final optWks = (remainingKg / optRate).ceil().clamp(1, 260);
-    final expWks =
-        (remainingKg / effectiveExpectedRate).ceil().clamp(optWks, 260);
-
-    final sigmaE = math.sqrt(math.max(expenditureVariance, 1.0));
-    final sigmaFactor =
-        (1.0 + (sigmaE / math.max(expenditureKcal, 1200.0)) * 2.2)
-            .clamp(1.10, 1.65);
-    final consWks = (expWks * sigmaFactor).ceil().clamp(expWks, 260);
-
-    return GoalEtaProjection(
-      optimisticWeeks: optWks,
-      expectedWeeks: expWks,
-      conservativeWeeks: consWks,
-      optimisticDate: now.add(Duration(days: optWks * 7)),
-      expectedDate: now.add(Duration(days: expWks * 7)),
-      conservativeDate: now.add(Duration(days: consWks * 7)),
-      velocityKgPerWeek: directedVelocity,
     );
   }
 }

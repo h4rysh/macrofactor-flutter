@@ -13,9 +13,15 @@ import 'package:sique/data/repositories/firebase_auth_repository.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/repositories/auth_repository.dart';
 import 'package:sique/domain/services/home_widget_sync_service.dart';
-import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/core_providers.dart';
+import 'package:sique/presentation/providers/food_log_providers.dart';
+import 'package:sique/presentation/providers/health_sync_providers.dart';
 import 'package:sique/presentation/providers/plate_staging_provider.dart';
+import 'package:sique/presentation/providers/profile_providers.dart';
 import 'package:sique/presentation/providers/recipes_providers.dart';
+import 'package:sique/presentation/providers/strategy_providers.dart';
+import 'package:sique/presentation/providers/weight_providers.dart';
+import 'package:sique/presentation/providers/workout_providers.dart';
 
 /// Sealed state hierarchy representing authentication status.
 @immutable
