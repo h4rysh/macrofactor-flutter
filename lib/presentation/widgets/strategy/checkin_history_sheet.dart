@@ -70,12 +70,13 @@ class CheckinHistorySheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(coachingCheckInHistoryProvider);
-    final status = ref.watch(coachingCheckInStatusProvider);
+    final status = ref.watch(checkInRecommendationV2Provider);
     final useImperial = ref.watch(useImperialUnitsProvider);
+    final now = ref.watch(clockProvider)();
 
     final daysLeft = status.daysUntilNextCheckIn;
     final nextDate =
-        DateTime.now().add(Duration(days: daysLeft > 0 ? daysLeft : 0));
+        DateTime(now.year, now.month, now.day + (daysLeft > 0 ? daysLeft : 0));
     final formattedDate = DateFormat('MMM d, yyyy').format(nextDate);
 
     return ConstrainedBox(

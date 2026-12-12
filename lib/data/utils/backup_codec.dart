@@ -373,7 +373,7 @@ class BackupCodec {
       fiber: clampedFiber,
       oilModifier: oilMod,
       loggedAt: DateTime.parse(map['loggedAt'] as String),
-      iconSvg: map['iconSvg'] as String? ?? 'i10.svg',
+      iconSvg: map['iconSvg'] as String? ?? 'i1.svg',
     );
   }
 
@@ -431,7 +431,7 @@ class BackupCodec {
         carbsPer100g: (m['carbsPer100g'] as num?)?.toDouble() ?? 0.0,
         fatPer100g: (m['fatPer100g'] as num?)?.toDouble() ?? 0.0,
         fiberPer100g: (m['fiberPer100g'] as num?)?.toDouble() ?? 0.0,
-        iconSvg: m['iconSvg'] as String? ?? 'i10.svg',
+        iconSvg: m['iconSvg'] as String? ?? 'i1.svg',
         source: m['source'] as String? ?? 'Custom',
         aliases: m['aliases'] as String? ?? '',
         isVerified: m['isVerified'] as bool? ?? false,

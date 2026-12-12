@@ -56,9 +56,9 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
                   ),
                   TextButton.icon(
                     onPressed: () {
-                      Navigator.of(context).pop();
-                      Navigator.of(context)
-                          .push(NutrientExplorerScreen.route());
+                      final nav = Navigator.of(context);
+                      nav.pop();
+                      nav.push(NutrientExplorerScreen.route());
                     },
                     icon: const Icon(Icons.explore_outlined, size: 16),
                     label: const Text('36 Biomarkers'),

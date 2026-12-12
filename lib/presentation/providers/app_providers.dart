@@ -308,9 +308,50 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
       fiber: nutrition.fiber,
       oilModifier: oilModifier,
       loggedAt: loggedAt,
-      iconSvg: food.category,
+      iconSvg: food.iconSvg,
     );
     return addFood(entry);
+  }
+
+  /// Atomically updates an existing food log entry in-place without delete+insert.
+  void updateEntry({
+    required int id,
+    required FoodItem food,
+    required PortionUnit portionUnit,
+    required double quantity,
+    required MealType mealType,
+    required OilModifier oilModifier,
+    required DateTime loggedAt,
+    double? oilGrams,
+  }) {
+    final nutrition = food.calculateNutrition(
+      quantity: quantity,
+      unit: portionUnit,
+      oilModifier: oilModifier,
+      oilGrams: oilGrams,
+    );
+
+    final updated = FoodLogEntry(
+      id: id,
+      date: DateFormat('yyyy-MM-dd').format(loggedAt),
+      mealType: mealType,
+      foodId: food.id,
+      foodName: food.name,
+      servingQuantity: quantity,
+      unitName: portionUnit.unitName,
+      gramWeight: nutrition.totalGrams,
+      calories: nutrition.calories,
+      protein: nutrition.protein,
+      carbs: nutrition.carbs,
+      fat: nutrition.fat,
+      fiber: nutrition.fiber,
+      oilModifier: oilModifier,
+      loggedAt: loggedAt,
+      iconSvg: food.iconSvg,
+    );
+    _db.updateFoodLog(updated);
+    refresh();
+    _notifyMutation();
   }
 
   /// Batch-inserts multiple pre-built entries atomically so downstream Kalman

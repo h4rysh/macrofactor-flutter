@@ -7,7 +7,6 @@ import 'package:sique/domain/repositories/auth_repository.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/account_profile_screen.dart';
 import 'package:sique/presentation/screens/onboarding/auth_gate_screen.dart';
-import 'package:sique/presentation/screens/onboarding/onboarding_flow_screen.dart';
 import 'package:sqlite3/sqlite3.dart';
 import '../mocks/fake_auth_repository.dart';
 
@@ -100,7 +99,7 @@ void main() {
     });
 
     testWidgets(
-        'Firebase unconfigured state displays clear notice without crashing or blocking guest navigation',
+        'Firebase unconfigured state displays clear notice, omits Guest Mode, and preserves backup restore',
         (tester) async {
       final unconfiguredRepo = FakeAuthRepository(isConfigured: false);
 
@@ -116,12 +115,10 @@ void main() {
       expect(find.text('Sign-in unavailable: Firebase not configured'),
           findsOneWidget);
 
-      // Guest navigation still functional -> enters OnboardingFlowScreen
-      expect(find.byKey(const Key('auth_gate_guest_btn')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('auth_gate_guest_btn')));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(OnboardingFlowScreen), findsOneWidget);
+      // Guest Mode button removed in v4.3.0; Restore from Encrypted Backup remains available
+      expect(find.byKey(const Key('auth_gate_guest_btn')), findsNothing);
+      expect(find.byKey(const Key('auth_gate_restore_backup_btn')),
+          findsOneWidget);
     });
   });
 }

@@ -385,9 +385,7 @@ void main() {
 
         expect(find.text('Sign Out'), findsWidgets);
         expect(
-          find.text(
-            'Are you sure you want to sign out? All your local workout logs and nutrition data will remain intact.',
-          ),
+          find.textContaining('Signing out will clear all local nutrition'),
           findsOneWidget,
         );
 
@@ -395,11 +393,12 @@ void main() {
         await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
         await tester.pumpAndSettle();
 
-        // User should still be authenticated
+        // User should still be authenticated and local data intact
         expect(find.text('Adversarial Athlete'), findsOneWidget);
         expect(authService.signOutCalls, 0);
+        expect(db.getFoodLogsForDate('2026-10-18'), hasLength(1));
 
-        // 5. Test Sign Out Dialog - Confirm Sign Out
+        // 5. Test Sign Out Dialog - Confirm Sign Out (destructive single-user wipe)
         await tester.tap(find.byKey(const Key('profile_sign_out_btn')));
         await tester.pumpAndSettle();
 
@@ -411,25 +410,14 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // UI transitions back to Guest Mode
+        // Resets navigation to WelcomeScreen and wipes local user data
         expect(authService.signOutCalls, 1);
-        expect(find.text('Guest Athlete'), findsOneWidget);
-        expect(find.text('Guest Mode'), findsOneWidget);
-        expect(find.byKey(const Key('profile_sign_in_btn')), findsOneWidget);
-        expect(find.byKey(const Key('profile_sign_out_btn')), findsNothing);
+        expect(find.text('SIQUE'), findsOneWidget);
 
-        // 6. RIGOROUS DATA SOVEREIGNTY ASSERTION: All pre-seeded data remains intact
-        final retainedFoodLogs = db.getFoodLogsForDate('2026-10-18');
-        expect(retainedFoodLogs, hasLength(1));
-        expect(retainedFoodLogs.first.foodName, 'Paneer Butter Masala');
-
-        final retainedWorkouts = db.getAllWorkoutSessions();
-        expect(retainedWorkouts, hasLength(1));
-        expect(retainedWorkouts.first.title, 'Full Body Hypertrophy');
-
-        final retainedWeights = db.getAllWeightLogs();
-        expect(retainedWeights, hasLength(1));
-        expect(retainedWeights.first.weightKg, 75.5);
+        // 6. Destructive sign-out clears all local user tables cleanly
+        expect(db.getFoodLogsForDate('2026-10-18'), isEmpty);
+        expect(db.getAllWorkoutSessions(), isEmpty);
+        expect(db.getAllWeightLogs(), isEmpty);
 
         // Account session table must be cleared
         expect(db.getAccountSession(), isNull);

@@ -37,7 +37,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final profile = ref.watch(userProfileProvider);
     final exp = ref.watch(expenditureStateProvider);
     final eta = ref.watch(goalEtaProjectionProvider);
-    final checkIn = ref.watch(coachingCheckInStatusProvider);
+    final checkIn = ref.watch(checkInRecommendationV2Provider);
     final driverSummary = ref.watch(expenditureDriverSummaryProvider);
     final trendSeries = ref.watch(weightTrendSeriesProvider);
     final useImperial = ref.watch(useImperialUnitsProvider);

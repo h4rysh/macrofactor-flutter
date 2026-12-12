@@ -83,20 +83,58 @@ class OilModifierDisplay {
     }
   }
 
-  /// Resolves either slug ('none'/'low'/'standard'/'extra') or display label into an [OilModifier].
+  /// Canonical preference slug (`none` | `low` | `standard` | `extra`) for persistence.
+  static String toPreferenceSlug(OilModifier modifier) {
+    switch (modifier) {
+      case OilModifier.standard:
+      case OilModifier.lowOil:
+        return 'none';
+      case OilModifier.halfTsp:
+      case OilModifier.oneTsp:
+        return 'low';
+      case OilModifier.oneTbsp:
+        return 'standard';
+      case OilModifier.twoTbsp:
+        return 'extra';
+    }
+  }
+
+  /// Normalizes any persisted slug or display label into its canonical slug.
+  static String canonicalSlugFromSetting(String? raw) =>
+      toPreferenceSlug(fromPreferenceSetting(raw));
+
+  /// Resolves either slug ('none'/'low'/'standard'/'extra'), legacy aliases
+  /// ('light'/'heavy'/'generous'), or display label into an [OilModifier].
   static OilModifier fromPreferenceSetting(String? raw) {
     final s = (raw ?? '').trim().toLowerCase();
     if (s.isEmpty) return OilModifier.standard;
-    if (s == 'none' || s.startsWith('zero oil') || s.contains('0 kcal')) {
+    if (s == 'none' ||
+        s.startsWith('none ') ||
+        s.startsWith('zero oil') ||
+        RegExp(r'\b0\s*kcal\b').hasMatch(s)) {
       return OilModifier.standard;
     }
-    if (s == 'low' || s.startsWith('low oil') || s.contains('1 tsp')) {
+    if (s == 'low' ||
+        s == 'light' ||
+        s.startsWith('low oil') ||
+        s.startsWith('light ') ||
+        s.contains('1 tsp')) {
       return OilModifier.oneTsp;
     }
-    if (s == 'extra' || s.startsWith('extra') || s.contains('2 tbsp')) {
+    if (s == 'extra' ||
+        s == 'heavy' ||
+        s == 'generous' ||
+        s.startsWith('extra') ||
+        s.startsWith('heavy') ||
+        s.startsWith('rich') ||
+        s.contains('2 tbsp')) {
       return OilModifier.twoTbsp;
     }
-    if (s == 'standard' || s.startsWith('standard') || s.contains('1 tbsp')) {
+    if (s == 'standard' ||
+        s == 'home' ||
+        s.startsWith('standard') ||
+        s.startsWith('home ') ||
+        s.contains('1 tbsp')) {
       return OilModifier.oneTbsp;
     }
     return OilModifier.standard;

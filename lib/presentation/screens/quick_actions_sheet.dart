@@ -183,8 +183,9 @@ class QuickActionsSheet extends StatelessWidget {
                             subtitle: 'Daily morning weigh-in',
                             color: AppTheme.trendWeight,
                             onTap: () {
-                              Navigator.pop(context);
-                              WeightLogModal.show(context);
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              WeightLogModal.show(nav.context);
                             },
                           ),
                         ),

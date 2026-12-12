@@ -33,6 +33,9 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 SiqueMacroWidgetProvider.saveAndRefresh(this, kcal, p, c, f)
                 result.success(true)
+            } else if (call.method == "clearMacros") {
+                SiqueMacroWidgetProvider.clearAndRefresh(this)
+                result.success(true)
             } else {
                 result.notImplemented()
             }

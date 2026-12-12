@@ -394,6 +394,15 @@ class ProfileDao {
       _db.execute('DELETE FROM day_notes;');
       _db.execute('DELETE FROM micro_goals;');
       _db.execute('DELETE FROM daily_biometrics;');
+      final hasFoods = _db
+          .select(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;",
+          )
+          .isNotEmpty;
+      if (hasFoods) {
+        _db.execute('DELETE FROM foods WHERE id < 0;');
+      }
+      _db.execute('DELETE FROM barcode_cache;');
       _db.execute(
         "DELETE FROM app_settings WHERE key NOT LIKE '%seed%' AND key NOT LIKE '%catalog%';",
       );

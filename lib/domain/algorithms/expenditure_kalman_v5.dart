@@ -246,6 +246,8 @@ class ExpenditureKalmanV5 {
 
     // 5. Incomplete day gating (skip prior drift & intake time-update until day completes)
     if (!input.isDayComplete) {
+      _lastMuStepKcal = 0.0;
+      _lastQeStepExtra = 0.0;
       return _buildState(input.date, isComplete: false);
     }
 
@@ -415,14 +417,22 @@ class ExpenditureKalmanV5 {
     var mSodium = 1.0;
     final curNa = input.sodiumMg;
     final effNa = math.max(curNa ?? 0.0, 0.7 * (_prevSodiumMg ?? 0.0));
-    if (curNa != null && curNa > 0) {
-      _sodiumHistory14.add(curNa);
-      if (_sodiumHistory14.length > 14) _sodiumHistory14.removeAt(0);
+    final List<double> effectiveHistory;
+    if (input.isDayComplete) {
+      if (curNa != null && curNa > 0) {
+        _sodiumHistory14.add(curNa);
+        if (_sodiumHistory14.length > 14) _sodiumHistory14.removeAt(0);
+      }
+      effectiveHistory = _sodiumHistory14;
+    } else {
+      effectiveHistory = (curNa != null && curNa > 0)
+          ? [..._sodiumHistory14, curNa]
+          : _sodiumHistory14;
     }
     if (effNa > 0) {
       final double naThreshold;
-      if (_sodiumHistory14.length >= 5) {
-        final sorted = List<double>.from(_sodiumHistory14)..sort();
+      if (effectiveHistory.length >= 5) {
+        final sorted = List<double>.from(effectiveHistory)..sort();
         final median = sorted[sorted.length ~/ 2];
         naThreshold = math.max(median * 1.4, 2800.0);
       } else {
@@ -432,7 +442,9 @@ class ExpenditureKalmanV5 {
         mSodium = 1.60;
       }
     }
-    _prevSodiumMg = curNa;
+    if (input.isDayComplete) {
+      _prevSodiumMg = curNa;
+    }
 
     final mFast = input.hadExtendedFast ? 1.50 : 1.0;
     return (rBase * mSodium * mFast).clamp(rBase, rMax);

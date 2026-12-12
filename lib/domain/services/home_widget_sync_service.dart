@@ -32,4 +32,16 @@ class HomeWidgetSyncService {
       // Safe no-op if widget not pinned
     }
   }
+
+  /// Clears cached macro values on the native Android Home Widget on sign-out / account deletion.
+  static Future<void> clearMacros() async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _channel.invokeMethod<bool>('clearMacros');
+    } on MissingPluginException {
+      // Safe no-op in headless/test environments
+    } on PlatformException {
+      // Safe no-op if widget not pinned
+    }
+  }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/auth_providers.dart';
 import 'package:sique/presentation/screens/auth/delete_account_dialog.dart';
+import 'package:sique/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/apple_tactile_card.dart';
 
@@ -243,7 +244,7 @@ class GoogleAccountCard extends ConsumerWidget {
                         title: const Text('Sign Out',
                             style: TextStyle(color: AppTheme.textPrimary)),
                         content: const Text(
-                          'Are you sure you want to sign out? All your local workout logs and nutrition data will remain intact.',
+                          'Signing out will clear all local nutrition, weight, workout, and profile data on this device. Export a backup first if you want to keep your history until cloud sync ships.',
                           style: TextStyle(color: AppTheme.textSecondary),
                         ),
                         actions: [
@@ -260,7 +261,16 @@ class GoogleAccountCard extends ConsumerWidget {
                       ),
                     );
                     if (confirm == true) {
-                      ref.read(authNotifierProvider.notifier).signOut();
+                      await ref.read(authNotifierProvider.notifier).signOut();
+                      if (context.mounted) {
+                        Navigator.of(context, rootNavigator: true)
+                            .pushAndRemoveUntil(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const WelcomeScreen(),
+                          ),
+                          (_) => false,
+                        );
+                      }
                     }
                   },
             child: Container(

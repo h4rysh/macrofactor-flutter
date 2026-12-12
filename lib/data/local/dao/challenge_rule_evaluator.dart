@@ -547,7 +547,10 @@ class ChallengeRuleEvaluator {
         final minProteinG = (payload['minProteinG'] as num?)?.toDouble() ??
             (payload['min_protein_g'] as num?)?.toDouble() ??
             50.0;
-        final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
+        final explicitMap =
+            ChallengeHabitWildcardEvaluator.loadExplicitCompletions(
+                db, userId, startStr, endStr);
+        final rawHits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
           db,
           sql: '''
             SELECT date, SUM(calories) AS val FROM food_logs
@@ -566,6 +569,10 @@ class ChallengeRuleEvaluator {
             minProteinG - 1e-6,
           ],
         );
+        final hits = [
+          for (final h in rawHits)
+            if (explicitMap[h.$1] != false) h,
+        ];
         return ChallengeEvalResult(
           currentValue: hits.isNotEmpty ? 1.0 : 0.0,
           hitDates: hits,

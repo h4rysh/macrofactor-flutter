@@ -1,4 +1,5 @@
 import 'dart:developer' as developer;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -10,6 +11,17 @@ import 'package:sique/presentation/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await Firebase.initializeApp();
+  } catch (e, st) {
+    developer.log(
+      'Firebase.initializeApp skipped or failed; continuing with local fallback',
+      name: 'Startup',
+      error: e,
+      stackTrace: st,
+    );
+  }
 
   // Android 15 & modern mobile edge-to-edge system UI configuration
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

@@ -392,6 +392,57 @@ class FoodDao {
     }
   }
 
+  /// Atomically updates an existing food log entry in-place by id and user_id.
+  void updateFoodLog(FoodLogEntry entry, {String? userId}) {
+    final id = entry.id;
+    if (id == null) {
+      throw ArgumentError('Cannot update a FoodLogEntry without an id.');
+    }
+    final uid = userId ?? effectiveUserId;
+    final stmt = _db.prepare('''
+      UPDATE food_logs SET
+        date = ?,
+        meal_type = ?,
+        food_id = ?,
+        food_name = ?,
+        serving_quantity = ?,
+        unit_name = ?,
+        gram_weight = ?,
+        calories = ?,
+        protein = ?,
+        carbs = ?,
+        fat = ?,
+        fiber = ?,
+        oil_modifier = ?,
+        logged_at = ?,
+        icon_svg = ?
+      WHERE id = ? AND user_id = ?;
+    ''');
+    try {
+      stmt.execute([
+        entry.date,
+        entry.mealType.name,
+        entry.foodId,
+        entry.foodName,
+        entry.servingQuantity,
+        entry.unitName,
+        entry.gramWeight,
+        entry.calories,
+        entry.protein,
+        entry.carbs,
+        entry.fat,
+        entry.fiber,
+        entry.oilModifier.name,
+        entry.loggedAt.toIso8601String(),
+        entry.iconSvg,
+        id,
+        uid,
+      ]);
+    } finally {
+      stmt.dispose();
+    }
+  }
+
   /// Restores a previously deleted food entry, preserving its original id,
   /// date, and timestamp scoped to user_id.
   int restoreFoodLog(FoodLogEntry entry, {String? userId}) {

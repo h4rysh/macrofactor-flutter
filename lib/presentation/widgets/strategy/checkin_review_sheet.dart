@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/algorithms/coaching_engine.dart';
@@ -419,23 +421,82 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      _buildMathRow(
-                        label: '14d Avg Intake',
-                        value:
-                            '${rec.previousAverageCalories.round()} kcal/day',
-                        icon: Icons.restaurant_rounded,
-                        iconColor: AppColors.calories,
-                      ),
-                      const Divider(height: 16, color: AppColors.cardBorder),
-                      _buildMathRow(
-                        label: 'Trend Weight Shift vs Target',
-                        value: UnitFormatter.formatWeeklyRate(
-                          rec.calorieDelta / 7700.0 * 7.0,
-                          useLbs: useImperial,
-                        ),
-                        icon: Icons.trending_up_rounded,
-                        iconColor: AppColors.trendWeight,
-                      ),
+                      ...() {
+                        final signal = rec.signalSummary;
+                        final frozenProfile = rec.frozenBaseline.profile;
+                        final has14dIntake = signal.completeDays14d != null &&
+                            signal.completeDays14d! >= 3 &&
+                            signal.avgCalories14d != null &&
+                            signal.avgCalories14d! > 0;
+                        final has7dIntake = signal.completeDays7d >= 3 &&
+                            signal.avgCalories7d > 0;
+                        final intakeLabel = has14dIntake
+                            ? '14d Avg Intake'
+                            : (has7dIntake
+                                ? '7d Avg Intake'
+                                : '14d Avg Intake');
+                        final intakeValue = has14dIntake
+                            ? '${signal.avgCalories14d!.round()} kcal/day'
+                            : (has7dIntake
+                                ? '${signal.avgCalories7d.round()} kcal/day'
+                                : 'Insufficient intake logs');
+
+                        final velocity14dPct = signal.weeklyTrendVelocity14dPct;
+                        final hasWeighIns = signal.weighInCount14d >= 3 &&
+                            velocity14dPct != null;
+                        final String trendShiftValue;
+                        if (!hasWeighIns) {
+                          trendShiftValue = 'Insufficient weigh-ins';
+                        } else {
+                          final baseWeightKg = (signal.trendWeightKg != null &&
+                                  signal.trendWeightKg! > 0)
+                              ? signal.trendWeightKg!
+                              : (frozenProfile.currentWeightKg > 0
+                                  ? frozenProfile.currentWeightKg
+                                  : 70.0);
+                          final observedWeeklyKg =
+                              baseWeightKg * (velocity14dPct / 100.0);
+                          final observedLabel = UnitFormatter.formatWeeklyRate(
+                            observedWeeklyKg,
+                            useLbs: useImperial,
+                          );
+                          final targetWeeklyKg =
+                              switch (frozenProfile.goalType) {
+                            GoalType.maintenance => 0.0,
+                            GoalType.fatLoss => baseWeightKg *
+                                (-frozenProfile.weeklyRateOfChangePct.abs() /
+                                    100.0),
+                            GoalType.muscleGain => baseWeightKg *
+                                (frozenProfile.weeklyRateOfChangePct.abs() /
+                                    100.0),
+                          };
+                          final targetLabel =
+                              frozenProfile.goalType == GoalType.maintenance
+                                  ? 'Maintain'
+                                  : UnitFormatter.formatWeeklyRate(
+                                      targetWeeklyKg,
+                                      useLbs: useImperial,
+                                    );
+                          trendShiftValue = '$observedLabel vs $targetLabel';
+                        }
+
+                        return [
+                          _buildMathRow(
+                            label: intakeLabel,
+                            value: intakeValue,
+                            icon: Icons.restaurant_rounded,
+                            iconColor: AppColors.calories,
+                          ),
+                          const Divider(
+                              height: 16, color: AppColors.cardBorder),
+                          _buildMathRow(
+                            label: 'Trend Weight Shift vs Target',
+                            value: trendShiftValue,
+                            icon: Icons.trending_up_rounded,
+                            iconColor: AppColors.trendWeight,
+                          ),
+                        ];
+                      }(),
                       const Divider(height: 16, color: AppColors.cardBorder),
                       _buildMathRow(
                         label: 'Updated Expenditure',
@@ -838,15 +899,18 @@ class _WhatIfEtaSimulatorState extends ConsumerState<_WhatIfEtaSimulator> {
     if (profile.goalType == GoalType.maintenance || eta.atGoal) {
       return const SizedBox.shrink();
     }
-    final pace = (_pacePct ?? profile.weeklyRateOfChangePct).clamp(0.25, 1.50);
+    final pace =
+        (_pacePct ?? profile.weeklyRateOfChangePct.abs()).clamp(0.25, 1.50);
     final wt = profile.currentWeightKg > 0 ? profile.currentWeightKg : 70.0;
     final remKg = (wt - profile.targetWeightKg).abs();
     final weeklyKg = (wt * pace / 100.0).clamp(0.10, 1.50);
     final simWeeks = (remKg / weeklyKg).ceil().clamp(1, 260);
     final dailyDeficitKcal = (weeklyKg * 7700.0 / 7.0).round();
     final simDailyKcal = profile.goalType == GoalType.fatLoss
-        ? (widget.expenditureKcal - dailyDeficitKcal)
-            .clamp(profile.calorieFloor, widget.expenditureKcal)
+        ? math.max(
+            profile.calorieFloor,
+            widget.expenditureKcal - dailyDeficitKcal,
+          )
         : widget.expenditureKcal + dailyDeficitKcal;
 
     return Container(

@@ -8,7 +8,7 @@ import '../../theme/app_theme.dart';
 import '../scaffold_with_nav_bar.dart';
 import '../../widgets/apple_tactile_card.dart';
 
-/// Screen presented after Strategy Questionnaire where users authenticate or continue as guest.
+/// Screen presented where users authenticate with Google or restore an encrypted backup.
 class AuthGateScreen extends ConsumerStatefulWidget {
   const AuthGateScreen({super.key, this.onProceed});
 
@@ -71,10 +71,6 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
-  }
-
-  void _handleContinueAsGuest() {
-    _proceed();
   }
 
   @override
@@ -141,7 +137,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                         ),
                         const SizedBox(height: 12),
                         const Text(
-                          'Connect your Google account for cross-device sign-in, or continue in guest mode. Health Connect syncs workouts and weights locally on-device in both modes. Syncs automatically when you open Sique.',
+                          'Sign in with your Google account to secure your profile. Health Connect syncs workouts and weights locally on-device. Syncs automatically when you open Sique.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,
@@ -235,24 +231,6 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-
-                        // Button 2: Continue as Guest
-                        TextButton(
-                          key: const Key('auth_gate_guest_btn'),
-                          onPressed: _isLoading ? null : _handleContinueAsGuest,
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                          ),
-                          child: const Text(
-                            'Continue as Guest (Offline Mode)',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
                         TextButton.icon(
                           key: const Key('auth_gate_restore_backup_btn'),
                           onPressed: _isLoading

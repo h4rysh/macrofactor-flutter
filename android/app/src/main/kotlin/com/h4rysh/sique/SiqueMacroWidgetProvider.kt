@@ -56,6 +56,24 @@ class SiqueMacroWidgetProvider : AppWidgetProvider() {
             }
         }
 
+        fun clearAndRefresh(context: Context) {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply()
+
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(
+                ComponentName(context, SiqueMacroWidgetProvider::class.java)
+            )
+            if (ids.isNotEmpty()) {
+                updateAllWidgets(context, manager, ids)
+            }
+        }
+
+        private fun formatMacro(value: Int): String =
+            if (value < 0) "+${-value}g" else "${value}g"
+
         private fun updateAllWidgets(
             context: Context,
             appWidgetManager: AppWidgetManager,
@@ -63,11 +81,12 @@ class SiqueMacroWidgetProvider : AppWidgetProvider() {
         ) {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val savedDate = prefs.getString("updated_date", null)
+            val isCleared = savedDate == null
             val isStaleDay = savedDate != null && savedDate != todayKey()
-            val kcal = prefs.getInt("kcal", 2000)
-            val p = prefs.getInt("p", 150)
-            val c = prefs.getInt("c", 200)
-            val f = prefs.getInt("f", 65)
+            val kcal = prefs.getInt("kcal", 0)
+            val p = prefs.getInt("p", 0)
+            val c = prefs.getInt("c", 0)
+            val f = prefs.getInt("f", 0)
 
             val launchIntent = Intent(context, MainActivity::class.java)
             val pendingIntent = PendingIntent.getActivity(
@@ -79,12 +98,19 @@ class SiqueMacroWidgetProvider : AppWidgetProvider() {
 
             for (appWidgetId in appWidgetIds) {
                 val views = RemoteViews(context.packageName, R.layout.sique_macro_widget)
-                if (isStaleDay) {
+                if (isCleared) {
+                    views.setTextViewText(R.id.widget_calories, "Sique")
+                    views.setTextViewText(R.id.widget_macros, "Open Sique to sign in")
+                } else if (isStaleDay) {
                     views.setTextViewText(R.id.widget_calories, "New Day")
                     views.setTextViewText(R.id.widget_macros, "Open Sique to refresh targets")
                 } else {
-                    views.setTextViewText(R.id.widget_calories, "$kcal kcal left")
-                    views.setTextViewText(R.id.widget_macros, "P ${p}g · C ${c}g · F ${f}g")
+                    val calText = if (kcal < 0) "+${-kcal} kcal over" else "$kcal kcal left"
+                    views.setTextViewText(R.id.widget_calories, calText)
+                    views.setTextViewText(
+                        R.id.widget_macros,
+                        "P ${formatMacro(p)} · C ${formatMacro(c)} · F ${formatMacro(f)}"
+                    )
                 }
                 views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
                 appWidgetManager.updateAppWidget(appWidgetId, views)

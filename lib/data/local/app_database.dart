@@ -328,6 +328,8 @@ class AppDatabase {
 
   int insertFoodLog(FoodLogEntry entry) =>
       foodDao.insertFoodLog(entry, userId: _currentUserId);
+  void updateFoodLog(FoodLogEntry entry) =>
+      foodDao.updateFoodLog(entry, userId: _currentUserId);
 
   int restoreFoodLog(FoodLogEntry entry) =>
       foodDao.restoreFoodLog(entry, userId: _currentUserId);

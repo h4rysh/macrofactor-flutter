@@ -116,8 +116,10 @@ class CheckInSignalSummary {
     required this.weighInCount14d,
     required this.loggingAdherencePct7d,
     required this.completeDays7d,
+    this.completeDays14d,
     required this.excludedPartialDaysCount,
     required this.avgCalories7d,
+    this.avgCalories14d,
     required this.avgProteinG7d,
     this.proteinCompliancePct7d,
     required this.avgFiberG7d,
@@ -153,8 +155,10 @@ class CheckInSignalSummary {
   final int weighInCount14d;
   final double loggingAdherencePct7d;
   final int completeDays7d;
+  final int? completeDays14d;
   final int excludedPartialDaysCount;
   final double avgCalories7d;
+  final double? avgCalories14d;
   final double avgProteinG7d;
   final double? proteinCompliancePct7d;
   final double avgFiberG7d;
@@ -191,8 +195,10 @@ class CheckInSignalSummary {
         'weighInCount14d': weighInCount14d,
         'loggingAdherencePct7d': loggingAdherencePct7d,
         'completeDays7d': completeDays7d,
+        'completeDays14d': completeDays14d,
         'excludedPartialDaysCount': excludedPartialDaysCount,
         'avgCalories7d': avgCalories7d,
+        'avgCalories14d': avgCalories14d,
         'avgProteinG7d': avgProteinG7d,
         'proteinCompliancePct7d': proteinCompliancePct7d,
         'avgFiberG7d': avgFiberG7d,

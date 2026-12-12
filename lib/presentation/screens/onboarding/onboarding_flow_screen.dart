@@ -4,6 +4,7 @@ import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/local/app_database_coaching.dart';
 import 'package:sique/domain/algorithms/coaching_engine.dart';
 import 'package:sique/domain/models/macro_program.dart';
+import 'package:sique/domain/models/oil_modifier_display.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/scaffold_with_nav_bar.dart';
@@ -166,7 +167,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     final savedStaple = db.getSetting('staple_preference', 'balanced');
     _staplePreference = savedStaple;
     final savedOil = db.getSetting('default_oil_modifier', 'standard');
-    _oilDefault = savedOil;
+    _oilDefault = OilModifierDisplay.canonicalSlugFromSetting(savedOil);
 
     final savedStepStr = db.getSetting('onboarding_step', '0');
     final savedStep = int.tryParse(savedStepStr) ?? 0;
@@ -299,7 +300,10 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     db.setSetting('onboarding_workout_days', _workoutDays.join(','));
     db.setSetting('dietary_preference', _dietType);
     db.setSetting('staple_preference', _staplePreference);
-    db.setSetting('default_oil_modifier', _oilDefault);
+    db.setSetting(
+      'default_oil_modifier',
+      OilModifierDisplay.canonicalSlugFromSetting(_oilDefault),
+    );
   }
 
   void _buildAndActivateProgram() {

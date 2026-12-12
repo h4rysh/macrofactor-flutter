@@ -191,9 +191,15 @@ class ChallengeNutrientEvaluator {
         final unit = ((r['unit_name'] as String?) ?? '').trim().toLowerCase();
         final grams = (r['gram_weight'] as num?)?.toDouble() ?? 0.0;
         final isGramUnit = unit == 'g' || unit.startsWith('gram');
+        final isSpoonUnit = unit == 'tsp' ||
+            unit.contains('teaspoon') ||
+            unit == 'tbsp' ||
+            unit.contains('tablespoon');
         final expGrams = servingGramsByFood[fid] ?? 100.0;
         final effServings =
-            isGramUnit ? (grams / math.max(1.0, expGrams)) : math.max(0.0, qty);
+            (isGramUnit || (isSpoonUnit && grams > 0 && expGrams > 0))
+                ? (grams / math.max(1.0, expGrams))
+                : math.max(0.0, qty);
         final byFood = servingsByDateFood.putIfAbsent(d, () => {});
         byFood[fid] = (byFood[fid] ?? 0.0) + effServings;
       }

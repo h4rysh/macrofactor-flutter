@@ -120,10 +120,20 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
   bool _isRaw = false;
 
   bool get _isGrainOrLentil {
+    if (widget.food.caloriesPer100g >= 220) return false;
     final name = widget.food.name.toLowerCase();
+    if (name.startsWith('raw ') ||
+        name.contains(' raw') ||
+        name.startsWith('dry ') ||
+        name.contains(' dry') ||
+        name.contains('halwa') ||
+        name.contains('vada') ||
+        name.contains('poli') ||
+        name.contains('khichdi')) {
+      return false;
+    }
     return name.contains('rice') ||
         name.contains('dal') ||
-        name.contains('khichdi') ||
         name.contains('lentil') ||
         name.contains('chana') ||
         name.contains('rajma') ||

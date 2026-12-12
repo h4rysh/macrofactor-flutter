@@ -139,15 +139,26 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
         required MealType mealType,
         required DateTime loggedAt,
       }) {
-        ref.read(dailyFoodLogsProvider.notifier).removeEntry(entry.id);
-        ref.read(dailyFoodLogsProvider.notifier).addEntry(
-              food: food,
-              portionUnit: unit,
-              quantity: quantity,
-              mealType: mealType,
-              oilModifier: oilModifier,
-              loggedAt: loggedAt,
-            );
+        if (entry.id != null) {
+          ref.read(dailyFoodLogsProvider.notifier).updateEntry(
+                id: entry.id!,
+                food: food,
+                portionUnit: unit,
+                quantity: quantity,
+                mealType: mealType,
+                oilModifier: oilModifier,
+                loggedAt: loggedAt,
+              );
+        } else {
+          ref.read(dailyFoodLogsProvider.notifier).addEntry(
+                food: food,
+                portionUnit: unit,
+                quantity: quantity,
+                mealType: mealType,
+                oilModifier: oilModifier,
+                loggedAt: loggedAt,
+              );
+        }
       },
       onLogConfirmed: ({
         required PortionUnit unit,

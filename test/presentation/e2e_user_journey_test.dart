@@ -238,8 +238,7 @@ void main() {
       await tester.tap(find.text('Low Oil (1 tsp, ~40 kcal)'));
       await tester.pumpAndSettle();
 
-      expect(db.getSetting('default_oil_modifier', ''),
-          'Low Oil (1 tsp, ~40 kcal)');
+      expect(db.getSetting('default_oil_modifier', ''), 'low');
 
       // Navigate back
       await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));

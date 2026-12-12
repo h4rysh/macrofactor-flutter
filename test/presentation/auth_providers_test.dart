@@ -164,14 +164,14 @@ void main() {
       await notifier.signOut();
       expect(mockAuth.signOutCallCount, equals(1));
 
-      // Auth state resets
+      // Auth state and local user data reset cleanly
       expect(container.read(authNotifierProvider), isA<AuthUnauthenticated>());
       expect(container.read(isAuthenticatedProvider), isFalse);
       expect(appDb.getAccountSession(), isNull);
 
-      // Local nutrition & workout data preserved
-      expect(appDb.getFoodLogsForDate('2026-10-17').length, equals(1));
-      expect(appDb.getAllWorkoutSessions().length, equals(1));
+      // Destructive sign-out wipes local nutrition & workout data (single-user-per-device)
+      expect(appDb.getFoodLogsForDate('2026-10-17'), isEmpty);
+      expect(appDb.getAllWorkoutSessions(), isEmpty);
     });
 
     test(

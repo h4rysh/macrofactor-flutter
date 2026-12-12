@@ -13,7 +13,10 @@ import 'package:sique/data/repositories/firebase_auth_repository.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/repositories/auth_repository.dart';
 import 'package:sique/domain/services/auth_service.dart';
+import 'package:sique/domain/services/home_widget_sync_service.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/providers/plate_staging_provider.dart';
+import 'package:sique/presentation/providers/recipes_providers.dart';
 
 /// Sealed state hierarchy representing authentication status.
 @immutable
@@ -188,10 +191,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthLoading(user: currentUser);
     try {
       await _authRepo.deleteAccount();
-      _db.clearAllData();
-      _invalidateUserDataProviders();
+      _resetLocalUserSession();
       state = AuthUnauthenticated();
-      unawaited(_wipeExportResidualFiles());
       return true;
     } catch (e) {
       final cleanMessage = e.toString().replaceFirst(
@@ -205,6 +206,24 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  /// Clears all local user data, resets every user-scoped Riverpod provider,
+  /// deletes residual export files, and clears the Android home widget.
+  void _resetLocalUserSession() {
+    try {
+      _db.clearAllData();
+    } on SqliteException catch (e, st) {
+      developer.log(
+        'Failed to clear SQLite user data during session reset',
+        name: 'AuthNotifier',
+        error: e,
+        stackTrace: st,
+      );
+    }
+    _invalidateUserDataProviders();
+    unawaited(_wipeExportResidualFiles());
+    unawaited(HomeWidgetSyncService.clearMacros());
+  }
+
   void _invalidateUserDataProviders() {
     final ref = _ref;
     if (ref == null) return;
@@ -213,10 +232,24 @@ class AuthNotifier extends StateNotifier<AuthState> {
       ref.invalidate(userProfileProvider);
       ref.invalidate(dayCompletionsProvider);
       ref.invalidate(foodLogsRevisionProvider);
+      ref.invalidate(foodLogSettingsRevisionProvider);
+      ref.invalidate(expenditureSettingsRevisionProvider);
+      ref.invalidate(biometricsRevisionProvider);
+      ref.invalidate(challengeSettingsRevisionProvider);
       ref.invalidate(selectedDateProvider);
       ref.invalidate(weightLogsProvider);
       ref.invalidate(workoutSessionsProvider);
       ref.invalidate(healthConnectSyncProvider);
+      ref.invalidate(plateStagingProvider);
+      ref.invalidate(fastingSessionProvider);
+      ref.invalidate(weeklyMacroProgramProvider);
+      ref.invalidate(weeklyChallengesProvider);
+      ref.invalidate(bodyMeasurementsProvider);
+      ref.invalidate(customRecipesProvider);
+      ref.invalidate(useImperialUnitsProvider);
+      ref.invalidate(dailyWaterProvider);
+      ref.invalidate(coachingCheckInHistoryProvider);
+      ref.invalidate(dailyMicronutrientsProvider);
     } catch (e, st) {
       developer.log(
         'Provider invalidation notice',
@@ -276,12 +309,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthAuthenticated(demoUser);
   }
 
-  /// Sets guest mode explicitly.
-  void continueAsGuest() {
-    state = AuthUnauthenticated();
-  }
-
-  /// Non-destructive sign-out: clears active user account session only.
+  /// Destructive sign-out: signs out of Firebase/Google and wipes all local
+  /// user data, providers, export temp files, and home widget cache.
   Future<void> signOut() async {
     final currentUser = state.user;
     state = AuthLoading(user: currentUser);
@@ -302,16 +331,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         stackTrace: st,
       );
     } finally {
-      try {
-        _db.clearAccountSession();
-      } on SqliteException catch (e, st) {
-        developer.log(
-          'Failed to clear SQLite account session during signOut',
-          name: 'AuthProviders',
-          error: e,
-          stackTrace: st,
-        );
-      }
+      _resetLocalUserSession();
       state = AuthUnauthenticated();
     }
   }
@@ -418,7 +438,9 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
     return _AuthServiceAdapter(legacyService);
   }
   final db = ref.watch(databaseProvider);
-  return FirebaseAuthRepository(db: db);
+  final repo = FirebaseAuthRepository(db: db);
+  ref.onDispose(repo.dispose);
+  return repo;
 });
 
 /// Riverpod StateNotifierProvider for authentication state.

@@ -277,7 +277,7 @@ class FoodLogEntry {
     required this.fiber,
     required this.oilModifier,
     required this.loggedAt,
-    this.iconSvg = 'i10.svg',
+    this.iconSvg = 'i1.svg',
   });
 
   final int? id;

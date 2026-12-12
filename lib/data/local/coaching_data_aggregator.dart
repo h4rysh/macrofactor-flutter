@@ -343,12 +343,19 @@ class CoachingDataAggregator {
     return null;
   }
 
+  bool _hasFoodsTable() => _db.rawDb
+      .select(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;",
+      )
+      .isNotEmpty;
+
   Map<String, DayFoodAccum> _loadFoodWindow21d(
     String uid,
     String start21Str,
     String endStr,
   ) {
-    final stmt = _db.rawDb.prepare('''
+    final sql = _hasFoodsTable()
+        ? '''
       SELECT fl.date, fl.meal_type, fl.food_id, fl.food_name,
              fl.calories, fl.protein, fl.carbs, fl.fat, fl.fiber,
              fl.oil_modifier, fl.logged_at,
@@ -357,7 +364,17 @@ class CoachingDataAggregator {
       LEFT JOIN foods f ON f.id = fl.food_id
       WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
       ORDER BY fl.date ASC, fl.logged_at ASC, fl.id ASC;
-    ''');
+    '''
+        : '''
+      SELECT fl.date, fl.meal_type, fl.food_id, fl.food_name,
+             fl.calories, fl.protein, fl.carbs, fl.fat, fl.fiber,
+             fl.oil_modifier, fl.logged_at,
+             NULL AS food_category
+      FROM food_logs fl
+      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+      ORDER BY fl.date ASC, fl.logged_at ASC, fl.id ASC;
+    ''';
+    final stmt = _db.rawDb.prepare(sql);
 
     final byDate = <String, DayFoodAccum>{};
     try {
@@ -429,13 +446,21 @@ class CoachingDataAggregator {
 
   ({Set<int> foodIds, Set<String> categories, Map<int, int> counts})
       _load30dFoodAffinities(String uid, String start30Str, String endStr) {
-    final stmt = _db.rawDb.prepare('''
+    final sql = _hasFoodsTable()
+        ? '''
       SELECT fl.food_id AS fid, COUNT(*) AS cnt, MAX(f.category) AS cat
       FROM food_logs fl
       LEFT JOIN foods f ON f.id = fl.food_id
       WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
       GROUP BY fl.food_id;
-    ''');
+    '''
+        : '''
+      SELECT fl.food_id AS fid, COUNT(*) AS cnt, NULL AS cat
+      FROM food_logs fl
+      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+      GROUP BY fl.food_id;
+    ''';
+    final stmt = _db.rawDb.prepare(sql);
     final foodIds = <int>{};
     final categories = <String>{};
     final counts = <int, int>{};

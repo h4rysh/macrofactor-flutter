@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:firebase_auth/firebase_auth.dart' as fb_auth;
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sique/data/local/app_database.dart';
@@ -8,18 +10,21 @@ import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/repositories/auth_repository.dart';
 
 /// Production implementation of [AuthRepository] combining Google OAuth,
-/// email/password authentication, and local SQLite session persistence.
+/// Firebase Authentication, and local SQLite session persistence.
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({
     required AppDatabase db,
+    fb_auth.FirebaseAuth? firebaseAuth,
     GoogleSignIn? googleSignIn,
     this.isConfigured = true,
   })  : _db = db,
+        _injectedFirebaseAuth = firebaseAuth,
         _googleSignIn = googleSignIn ??
             GoogleSignIn(
-              scopes: ['email', 'profile'],
+              scopes: const ['email', 'profile'],
+              serverClientId:
+                  _serverClientId.isNotEmpty ? _serverClientId : null,
             ) {
-    // Load cached SQLite account session on boot
     final cached = _db.getAccountSession();
     if (cached != null && cached.isAuthenticated) {
       _currentCachedUser = cached;
@@ -27,12 +32,28 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  static const String _serverClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: '',
+  );
+
   final AppDatabase _db;
+  final fb_auth.FirebaseAuth? _injectedFirebaseAuth;
   final GoogleSignIn _googleSignIn;
   final StreamController<UserAccount?> _authStateController =
       StreamController<UserAccount?>.broadcast();
 
   UserAccount? _currentCachedUser;
+
+  fb_auth.FirebaseAuth? get _firebaseAuth {
+    if (_injectedFirebaseAuth != null) return _injectedFirebaseAuth;
+    try {
+      if (Firebase.apps.isEmpty) return null;
+      return fb_auth.FirebaseAuth.instance;
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   final bool isConfigured;
@@ -40,8 +61,51 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Stream<UserAccount?> get authStateChanges => _authStateController.stream;
 
+  void _emit(UserAccount? account) {
+    if (!_authStateController.isClosed) {
+      _authStateController.add(account);
+    }
+  }
+
+  UserAccount _mapFirebaseUser(
+    fb_auth.User fbUser, {
+    String? googleUserId,
+  }) {
+    final cached = _currentCachedUser ?? _db.getAccountSession();
+    final now = DateTime.now();
+    final rawName = fbUser.displayName?.trim();
+    final email = fbUser.email ?? '';
+    final effectiveDisplayName = (rawName != null && rawName.isNotEmpty)
+        ? rawName
+        : (email.isNotEmpty && email.contains('@')
+            ? email.split('@').first
+            : 'Google Athlete');
+    return UserAccount(
+      id: fbUser.uid,
+      googleUserId: googleUserId ?? cached?.googleUserId ?? fbUser.uid,
+      displayName: effectiveDisplayName,
+      email: email,
+      photoUrl: fbUser.photoURL,
+      healthConnectEnabled: cached?.healthConnectEnabled ?? false,
+      lastHealthSyncTime: cached?.lastHealthSyncTime,
+      authProvider: AuthProviderType.google,
+      createdAt: fbUser.metadata.creationTime ?? cached?.createdAt ?? now,
+      updatedAt: now,
+      isAuthenticated: true,
+    );
+  }
+
   @override
   Future<UserAccount?> getCurrentUser() async {
+    final auth = _firebaseAuth;
+    if (auth != null) {
+      final liveUser = auth.currentUser;
+      if (liveUser == null) return null;
+      final mapped = _mapFirebaseUser(liveUser);
+      _currentCachedUser = mapped;
+      return mapped;
+    }
+
     if (_currentCachedUser != null) return _currentCachedUser;
     final cached = _db.getAccountSession();
     if (cached != null && cached.isAuthenticated) {
@@ -60,43 +124,101 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       final googleUser = await _googleSignIn.signIn();
       if (googleUser == null) {
-        throw Exception('Google Sign-In was cancelled by user');
+        throw Exception('Google Sign-In canceled by user');
+      }
+
+      final googleAuth = await googleUser.authentication;
+      final auth = _firebaseAuth;
+      fb_auth.User? fbUser;
+      if (auth != null) {
+        final credential = fb_auth.GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        );
+        final userCredential = await auth.signInWithCredential(credential);
+        fbUser = userCredential.user;
       }
 
       final now = DateTime.now();
-      final user = UserAccount(
-        id: googleUser.id,
-        googleUserId: googleUser.id,
-        displayName: googleUser.displayName ?? 'Google Athlete',
-        email: googleUser.email,
-        photoUrl: googleUser.photoUrl,
-        authProvider: AuthProviderType.google,
-        createdAt: now,
-        updatedAt: now,
-        isAuthenticated: true,
-      );
+      final user = fbUser != null
+          ? _mapFirebaseUser(fbUser, googleUserId: googleUser.id)
+          : UserAccount(
+              id: googleUser.id,
+              googleUserId: googleUser.id,
+              displayName: (googleUser.displayName?.trim().isNotEmpty == true)
+                  ? googleUser.displayName!.trim()
+                  : 'Google Athlete',
+              email: googleUser.email,
+              photoUrl: googleUser.photoUrl,
+              authProvider: AuthProviderType.google,
+              createdAt: now,
+              updatedAt: now,
+              isAuthenticated: true,
+            );
 
       _db.saveAccountSession(user);
       _currentCachedUser = user;
-      _authStateController.add(user);
+      _emit(user);
       return user;
+    } on PlatformException catch (e) {
+      if (e.code == GoogleSignIn.kSignInCanceledError) {
+        throw Exception('Google Sign-In canceled by user');
+      }
+      if (e.code == GoogleSignIn.kNetworkError) {
+        throw Exception(
+          'Network error during Google Sign-In. Please check your connection.',
+        );
+      }
+      final msg = e.message ?? '';
+      final code = e.code;
+      if (code == '10' ||
+          code.contains('10') ||
+          msg.contains('10') ||
+          msg.contains('DEVELOPER_ERROR')) {
+        throw Exception(
+          'Google Sign-In is unavailable for this build signature. '
+          'Please verify your app signing configuration.',
+        );
+      }
+      throw Exception('Google Sign-In failed: ${msg.isNotEmpty ? msg : code}');
+    } on fb_auth.FirebaseAuthException catch (e) {
+      throw Exception(
+        e.message?.isNotEmpty == true
+            ? 'Google Sign-In failed: ${e.message}'
+            : 'Google Sign-In failed (${e.code})',
+      );
     } catch (e) {
       if (e is StateError) rethrow;
+      if (e is Exception) rethrow;
       throw Exception('Google Sign-In failed: $e');
     }
   }
 
   @override
   Future<void> deleteAccount() async {
-    if (_currentCachedUser == null ||
-        _currentCachedUser!.authProvider == AuthProviderType.guest) {
-      _db.clearAccountSession();
-      _currentCachedUser = null;
-      _authStateController.add(null);
-      return;
+    final auth = _firebaseAuth;
+    final fbUser = auth?.currentUser;
+
+    if (fbUser != null) {
+      final googleUser =
+          await _googleSignIn.signInSilently() ?? await _googleSignIn.signIn();
+      if (googleUser == null) {
+        throw Exception(
+          'Re-authentication canceled. Account was not deleted.',
+        );
+      }
+      final googleAuth = await googleUser.authentication;
+      final credential = fb_auth.GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+      await fbUser.reauthenticateWithCredential(credential);
+      await fbUser.delete();
     }
 
-    if (_currentCachedUser!.authProvider == AuthProviderType.google) {
+    if (fbUser != null ||
+        (_currentCachedUser != null &&
+            _currentCachedUser!.authProvider == AuthProviderType.google)) {
       try {
         await _googleSignIn.disconnect();
       } catch (e, st) {
@@ -114,11 +236,22 @@ class FirebaseAuthRepository implements AuthRepository {
 
     _db.clearAccountSession();
     _currentCachedUser = null;
-    _authStateController.add(null);
+    _emit(null);
   }
 
   @override
   Future<void> signOut() async {
+    try {
+      await _firebaseAuth?.signOut();
+    } on Exception catch (e, st) {
+      developer.log(
+        'Exception during FirebaseAuth.signOut',
+        name: 'FirebaseAuthRepository',
+        error: e,
+        stackTrace: st,
+      );
+    }
+
     try {
       await _googleSignIn.signOut();
     } on PlatformException catch (e, st) {
@@ -139,6 +272,9 @@ class FirebaseAuthRepository implements AuthRepository {
 
     _db.clearAccountSession();
     _currentCachedUser = null;
-    _authStateController.add(null);
+    _emit(null);
   }
+
+  /// Releases the broadcast stream controller when the provider is disposed.
+  Future<void> dispose() => _authStateController.close();
 }

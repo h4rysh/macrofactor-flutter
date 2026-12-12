@@ -72,7 +72,7 @@ class ChallengeHabitWildcardEvaluator {
   }) {
     final lo = kcalTarget * (1.0 - tolerancePct / 100.0);
     final hi = kcalTarget * (1.0 + tolerancePct / 100.0);
-    final explicitMap = _loadExplicitCompletions(db, userId, startStr, endStr);
+    final explicitMap = loadExplicitCompletions(db, userId, startStr, endStr);
     final stmt = db.prepare('''
       SELECT date, SUM(calories) AS kcal, COUNT(DISTINCT meal_type) AS slots
       FROM food_logs WHERE user_id = ? AND date >= ? AND date <= ?
@@ -109,7 +109,7 @@ class ChallengeHabitWildcardEvaluator {
     required String endStr,
     required String todayStr,
   }) {
-    final explicitMap = _loadExplicitCompletions(db, userId, startStr, endStr);
+    final explicitMap = loadExplicitCompletions(db, userId, startStr, endStr);
     final kcalByDate = <String, ({double kcal, int slots})>{};
     final stmt = db.prepare('''
       SELECT date, SUM(calories) AS kcal, COUNT(DISTINCT meal_type) AS slots
@@ -296,6 +296,7 @@ class ChallengeHabitWildcardEvaluator {
     required String endStr,
     required double minHours,
   }) {
+    final explicitMap = loadExplicitCompletions(db, userId, startStr, endStr);
     final stmt = db.prepare('''
       SELECT start_time, actual_end_time FROM fasting_sessions
       WHERE user_id = ? AND state = 'completed' AND actual_end_time IS NOT NULL
@@ -313,6 +314,7 @@ class ChallengeHabitWildcardEvaluator {
             endDateStr.compareTo(endStr) > 0) {
           continue;
         }
+        if (explicitMap[endDateStr] == false) continue;
         final hours = end.difference(start).inMinutes / 60.0;
         if (hours >= minHours - 1e-6) {
           count++;
@@ -328,7 +330,10 @@ class ChallengeHabitWildcardEvaluator {
       currentValue: count.toDouble(),
       hitDates: [for (final d in sorted) (d, hitsByDate[d]!)],
       isAggregateValue: true,
-      autoCompleteDates: sorted,
+      autoCompleteDates: [
+        for (final d in sorted)
+          if (explicitMap[d] != false) d,
+      ],
     );
   }
 
@@ -415,7 +420,7 @@ class ChallengeHabitWildcardEvaluator {
     ];
   }
 
-  static Map<String, bool> _loadExplicitCompletions(
+  static Map<String, bool> loadExplicitCompletions(
     CommonDatabase db,
     String userId,
     String startStr,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/auth_providers.dart';
+import 'package:sique/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Modal confirmation dialog for permanently deleting user account and session.
@@ -37,7 +38,12 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
           await ref.read(authNotifierProvider.notifier).deleteAccount();
       if (mounted) {
         if (success) {
-          Navigator.of(context).pop(true);
+          Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+            MaterialPageRoute<void>(
+              builder: (_) => const WelcomeScreen(),
+            ),
+            (_) => false,
+          );
         } else {
           final authState = ref.read(authNotifierProvider);
           setState(() {

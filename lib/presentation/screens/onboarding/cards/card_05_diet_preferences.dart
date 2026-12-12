@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/domain/models/oil_modifier_display.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/apple_tactile_card.dart';
@@ -52,7 +53,8 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
     _dietType = widget.initialDietType;
     _staple = widget.initialStaple;
     _proteinPref = widget.initialProteinPref;
-    _oilDefault = widget.initialOilDefault;
+    _oilDefault =
+        OilModifierDisplay.canonicalSlugFromSetting(widget.initialOilDefault);
     _allergies = Set<String>.from(widget.initialAllergies);
   }
 
@@ -294,13 +296,13 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                     ),
                     const Divider(color: AppTheme.cardBorder, height: 16),
                     _buildOilRadio(
-                      slug: 'light',
+                      slug: 'low',
                       title: 'Light (1 tsp, ~40 kcal)',
                       subtitle: 'Minimal oil, air-fried, or measured spray',
                     ),
                     const Divider(color: AppTheme.cardBorder, height: 16),
                     _buildOilRadio(
-                      slug: 'heavy',
+                      slug: 'extra',
                       title: 'Heavy (2 tbsp, ~240 kcal)',
                       subtitle:
                           'Rich curries, restaurant dishes, or festive prep',

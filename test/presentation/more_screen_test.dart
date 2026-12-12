@@ -118,8 +118,7 @@ void main() {
           .tap(find.text('Extra Ghee / Restaurant Style (2 tbsp, ~240 kcal)'));
       await tester.pumpAndSettle();
 
-      expect(db.getSetting('default_oil_modifier', ''),
-          'Extra Ghee / Restaurant Style (2 tbsp, ~240 kcal)');
+      expect(db.getSetting('default_oil_modifier', ''), 'extra');
 
       // Tap back
       await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));

@@ -431,7 +431,7 @@ void main() {
     // =========================================================================
 
     test(
-        'Stress: Extreme account cycling preserves all local nutrition & workout data intact',
+        'Stress: Extreme account cycling wipes local nutrition & workout data cleanly on sign-out',
         () async {
       final authNotifier = container.read(authNotifierProvider.notifier);
       final workoutNotifier = container.read(workoutSessionsProvider.notifier);
@@ -470,16 +470,16 @@ void main() {
         await authNotifier.signOut();
       }
 
-      // Assert local data has zero data loss
-      expect(appDb.getAllWorkoutSessions().length, equals(15));
-      expect(container.read(workoutSessionsProvider).length, equals(15));
+      // Assert destructive sign-out wiped all local user data cleanly
+      expect(appDb.getAllWorkoutSessions(), isEmpty);
+      expect(container.read(workoutSessionsProvider), isEmpty);
 
       var totalFoodLogs = 0;
       for (var d = 1; d <= 28; d++) {
         final dateStr = '2026-10-${d.toString().padLeft(2, '0')}';
         totalFoodLogs += appDb.getFoodLogsForDate(dateStr).length;
       }
-      expect(totalFoodLogs, equals(20));
+      expect(totalFoodLogs, equals(0));
 
       // Account session is cleanly wiped
       expect(appDb.getAccountSession(), isNull);
