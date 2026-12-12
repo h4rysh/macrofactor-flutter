@@ -187,11 +187,18 @@ class _HealthSyncSettingsScreenState
             selected: {_selectedDays},
             onSelectionChanged: (Set<int> newSelection) {
               final next = newSelection.first;
+              final changed = next != _selectedDays;
               ref
                   .read(databaseProvider)
                   .setSetting('hc_trailing_days', next.toString());
               setState(() => _selectedDays = next);
-              if (next > 30) {
+              if (changed && st.isAvailable && st.hasPermissions) {
+                unawaited(
+                  ref
+                      .read(healthConnectSyncProvider.notifier)
+                      .syncNow(trailingDays: next),
+                );
+              } else if (next > 30) {
                 final adapter = ref.read(healthSyncAdapterProvider);
                 if (adapter is HealthConnectSyncAdapter) {
                   unawaited(adapter.requestHistoryPermission());
@@ -205,6 +212,36 @@ class _HealthSyncSettingsScreenState
               foregroundColor: AppTheme.textSecondary,
             ),
           ),
+          if (st.isAvailable && st.hasPermissions) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                key: const Key('health_sync_now_btn'),
+                onPressed: st.isSyncing
+                    ? null
+                    : () => ref
+                        .read(healthConnectSyncProvider.notifier)
+                        .syncNow(trailingDays: _selectedDays),
+                icon: st.isSyncing
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.sync_rounded, size: 16),
+                label: Text(st.isSyncing ? 'Syncing...' : 'Sync Now'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.buttonBackground,
+                  foregroundColor: AppColors.buttonText,
+                  minimumSize: const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ),
+          ],
           if (st.isError && st.errorMessage != null) ...[
             const SizedBox(height: 12),
             Container(

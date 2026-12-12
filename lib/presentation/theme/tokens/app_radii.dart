@@ -10,9 +10,6 @@ class AppRadii {
   // Corner Radius Tokens
   // ===========================================================================
 
-  /// 0.0 logical pixels. Sharp rectangular edges.
-  static const double none = 0.0;
-
   /// 8.0 logical pixels. Small tags, status chips, and micro badges.
   static const double sm = 8.0;
 
@@ -32,7 +29,6 @@ class AppRadii {
   // BorderRadius Tokens
   // ===========================================================================
 
-  static const BorderRadius noneBorderRadius = BorderRadius.zero;
   static const BorderRadius smBorderRadius =
       BorderRadius.all(Radius.circular(sm));
   static const BorderRadius mdBorderRadius =
@@ -54,26 +50,7 @@ class AppRadii {
   // Sheet Top Rounded BorderRadius Tokens
   // ===========================================================================
 
-  static const BorderRadius topMdBorderRadius = BorderRadius.vertical(
-    top: Radius.circular(md),
-  );
-
-  static const BorderRadius topLgBorderRadius = BorderRadius.vertical(
-    top: Radius.circular(lg),
-  );
-
   static const BorderRadius topXlBorderRadius = BorderRadius.vertical(
     top: Radius.circular(xl),
   );
-
-  // ===========================================================================
-  // Radius Objects (for Shapes and Sliders)
-  // ===========================================================================
-
-  static const Radius noneRadius = Radius.zero;
-  static const Radius smRadius = Radius.circular(sm);
-  static const Radius mdRadius = Radius.circular(md);
-  static const Radius lgRadius = Radius.circular(lg);
-  static const Radius xlRadius = Radius.circular(xl);
-  static const Radius pillRadius = Radius.circular(pill);
 }

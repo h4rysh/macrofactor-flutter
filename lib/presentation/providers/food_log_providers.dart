@@ -91,6 +91,16 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
     }
   }
 
+  /// Removes multiple food log entries by ID in one refresh/sync cycle.
+  void removeEntries(List<int> ids) {
+    if (ids.isEmpty) return;
+    for (final id in ids) {
+      _db.deleteFoodLog(id);
+    }
+    refresh();
+    _notifyMutation();
+  }
+
   int restoreEntry(FoodLogEntry entry) {
     final id = _db.restoreFoodLog(entry);
     refresh();
@@ -101,22 +111,28 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
   /// Copies all food entries from [fromDate] ('yyyy-MM-dd') into the current date.
   /// Returns the number of copied entries.
   int copyFromDate(String fromDate) {
+    return copyFromDateReturningIds(fromDate).length;
+  }
+
+  /// Copies all food entries from [fromDate] ('yyyy-MM-dd') into the current date.
+  /// Returns the newly inserted entry IDs (for Undo support).
+  List<int> copyFromDateReturningIds(String fromDate) {
     final sourceLogs = _db.getFoodLogsForDate(fromDate);
-    if (sourceLogs.isEmpty) return 0;
+    if (sourceLogs.isEmpty) return const [];
 
     final targetParts = _date.split('-');
-    if (targetParts.length != 3) return 0;
+    if (targetParts.length != 3) return const [];
     final targetYear = int.tryParse(targetParts[0]);
     final targetMonth = int.tryParse(targetParts[1]);
     final targetDay = int.tryParse(targetParts[2]);
     if (targetYear == null || targetMonth == null || targetDay == null) {
-      return 0;
+      return const [];
     }
     final checkDate = DateTime(targetYear, targetMonth, targetDay);
     if (checkDate.year != targetYear ||
         checkDate.month != targetMonth ||
         checkDate.day != targetDay) {
-      return 0;
+      return const [];
     }
 
     final entriesToCopy = <FoodLogEntry>[
@@ -134,10 +150,10 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
           ),
         ),
     ];
-    _db.foodDao.insertFoodLogsBatch(entriesToCopy);
+    final insertedIds = _db.foodDao.insertFoodLogsBatch(entriesToCopy);
     refresh();
     _notifyMutation();
-    return sourceLogs.length;
+    return insertedIds;
   }
 
   int addEntry({

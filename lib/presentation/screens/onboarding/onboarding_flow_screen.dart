@@ -346,7 +346,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final progress = (_currentStep + 1) / _totalSteps;
+    final progress = (_currentStep + 2) / (_totalSteps + 1);
     final tdee = _calculateBaselineTDEE();
     final bmr = _calculateBmr();
     final floorCalories = _calorieFloorType == 'aggressive'
@@ -408,7 +408,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(4),
           child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0.22, end: progress),
+            tween: Tween<double>(begin: 2 / (_totalSteps + 1), end: progress),
             duration: const Duration(milliseconds: 320),
             curve: Curves.easeOutCubic,
             builder: (context, val, _) => LinearProgressIndicator(

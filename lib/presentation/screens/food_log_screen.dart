@@ -529,20 +529,38 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                       if (yesterdayLogs.isNotEmpty)
                                         OutlinedButton.icon(
                                           onPressed: () {
-                                            final count = ref
-                                                .read(dailyFoodLogsProvider
-                                                    .notifier)
-                                                .copyFromDate(yesterdayStr);
-                                            if (count > 0) {
-                                              ScaffoldMessenger.of(context)
-                                                  .hideCurrentSnackBar();
-                                              ScaffoldMessenger.of(context)
-                                                  .showSnackBar(
+                                            final notifier = ref.read(
+                                              dailyFoodLogsProvider.notifier,
+                                            );
+                                            final insertedIds = notifier
+                                                .copyFromDateReturningIds(
+                                              yesterdayStr,
+                                            );
+                                            if (insertedIds.isNotEmpty) {
+                                              final count = insertedIds.length;
+                                              final messenger =
+                                                  ScaffoldMessenger.of(context);
+                                              messenger.hideCurrentSnackBar();
+                                              messenger.showSnackBar(
                                                 SnackBar(
                                                   content: Text(
-                                                      'Copied $count items from yesterday'),
+                                                    'Copied $count ${count == 1 ? 'item' : 'items'} from yesterday',
+                                                  ),
+                                                  action: SnackBarAction(
+                                                    label: 'Undo',
+                                                    textColor:
+                                                        AppTheme.activeBlue,
+                                                    onPressed: () {
+                                                      notifier.removeEntries(
+                                                        insertedIds,
+                                                      );
+                                                    },
+                                                  ),
                                                   behavior:
                                                       SnackBarBehavior.floating,
+                                                  duration: const Duration(
+                                                    seconds: 5,
+                                                  ),
                                                 ),
                                               );
                                             }

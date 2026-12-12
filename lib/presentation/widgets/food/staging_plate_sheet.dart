@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/food_models.dart';
+import 'package:sique/domain/models/oil_modifier_display.dart';
+import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/plate_staging_provider.dart';
+import 'package:sique/presentation/screens/plate_serving_sheet.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
@@ -41,6 +44,58 @@ class StagingPlateSheet extends ConsumerStatefulWidget {
 }
 
 class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
+  bool _isGramUnit(PortionUnit unit) =>
+      unit.unitName.toLowerCase().contains('gram') || unit.gramsPerUnit == 1.0;
+
+  void _editStagedItem(StagedPlateItem item) {
+    final db = ref.read(databaseProvider);
+    final profile = ref.read(userProfileProvider);
+    final macroTargets = ref.read(macroTargetProvider);
+    final summary = ref.read(dailyNutritionSummaryProvider);
+    final rawFood = item.food.id > 0 ? db.getFoodById(item.food.id) : null;
+    final sheetFood = rawFood ?? item.food;
+    final portionUnits =
+        rawFood != null ? db.getPortionUnits(rawFood.id) : [item.portionUnit];
+
+    PlateServingSheet.show(
+      context: context,
+      food: sheetFood,
+      portionUnits: portionUnits,
+      macroTargets: macroTargets,
+      initialLoggedAt: widget.loggedAt,
+      initialMealType: widget.mealType,
+      initialQuantity: item.quantity,
+      initialUnit: item.portionUnit,
+      initialOilModifier: item.oilModifier,
+      defaultPortionPreference:
+          db.getSetting('default_portion_unit', 'Grams (g)'),
+      isVegan: OilModifierDisplay.isVegan(profile.dietType),
+      remainingCaloriesToday: macroTargets.targetCalories - summary.calories,
+      onDetailedConfirm: ({
+        required FoodItem food,
+        required PortionUnit unit,
+        required double quantity,
+        required OilModifier oilModifier,
+        required MealType mealType,
+        required DateTime loggedAt,
+      }) {
+        ref.read(plateStagingProvider.notifier).updateItem(
+              item.id,
+              food: food,
+              portionUnit: unit,
+              quantity: quantity,
+              oilModifier: oilModifier,
+            );
+      },
+      onLogConfirmed: ({
+        required PortionUnit unit,
+        required double quantity,
+        required OilModifier oilModifier,
+        required DateTime loggedAt,
+      }) {},
+    );
+  }
+
   Future<void> _promptSaveRecipe() async {
     final nameController = TextEditingController();
     final servingsController = TextEditingController(text: '1');
@@ -268,6 +323,8 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                     itemBuilder: (context, index) {
                       final item = items[index];
                       final nutrition = item.nutrition;
+                      final isGrams = _isGramUnit(item.portionUnit);
+                      final step = isGrams ? 10.0 : 0.5;
                       return Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -284,28 +341,35 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                         child: Row(
                           children: [
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.food.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppTheme.textPrimary,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () {
+                                  AppHaptics.selectionClick();
+                                  _editStagedItem(item);
+                                },
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.food.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppTheme.textPrimary,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${item.quantity.toStringAsFixed(item.quantity == item.quantity.roundToDouble() ? 0 : 1)} × ${item.portionUnit.unitName} · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}g P',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppTheme.textSecondary,
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${item.quantity.toStringAsFixed(item.quantity == item.quantity.roundToDouble() ? 0 : 1)} × ${item.portionUnit.unitName} · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}g P',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppTheme.textSecondary,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                             IconButton(
@@ -317,10 +381,36 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                               ),
                               onPressed: () {
                                 AppHaptics.lightImpact();
-                                notifier.updateQuantity(
-                                  item.id,
-                                  item.quantity - 0.5,
-                                );
+                                final nextQty = item.quantity - step;
+                                if (nextQty <= 0) {
+                                  final removedItem = item;
+                                  final removedIndex = index;
+                                  final messenger =
+                                      ScaffoldMessenger.of(context);
+                                  notifier.removeItem(item.id);
+                                  messenger.hideCurrentSnackBar();
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Removed ${removedItem.food.name} from plate',
+                                      ),
+                                      action: SnackBarAction(
+                                        label: 'Undo',
+                                        textColor: AppTheme.activeBlue,
+                                        onPressed: () {
+                                          notifier.restoreItem(
+                                            removedItem,
+                                            index: removedIndex,
+                                          );
+                                        },
+                                      ),
+                                      duration: const Duration(seconds: 5),
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                } else {
+                                  notifier.updateQuantity(item.id, nextQty);
+                                }
                               },
                             ),
                             IconButton(
@@ -334,7 +424,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                                 AppHaptics.lightImpact();
                                 notifier.updateQuantity(
                                   item.id,
-                                  item.quantity + 0.5,
+                                  item.quantity + step,
                                 );
                               },
                             ),

@@ -31,7 +31,13 @@ class Card07SaveStrategy extends ConsumerStatefulWidget {
 }
 
 class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
-  bool _healthConnectEnabled = true;
+  bool _healthConnectEnabled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _healthConnectEnabled = ref.read(healthConnectSyncProvider).hasPermissions;
+  }
 
   void _finishAndLaunch() {
     final db = ref.read(databaseProvider);
@@ -43,7 +49,16 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
 
   @override
   Widget build(BuildContext context) {
-    final monday = widget.program.days.first;
+    final days = widget.program.days;
+    final avgProtein = days.isEmpty
+        ? 0.0
+        : days.fold<double>(0.0, (s, d) => s + d.proteinGrams) / days.length;
+    final avgCarbs = days.isEmpty
+        ? 0.0
+        : days.fold<double>(0.0, (s, d) => s + d.carbsGrams) / days.length;
+    final avgFat = days.isEmpty
+        ? 0.0
+        : days.fold<double>(0.0, (s, d) => s + d.fatGrams) / days.length;
     final authState = ref.watch(authNotifierProvider);
     final user = authState.user;
     final isAuthenticated = authState.isAuthenticated;
@@ -114,7 +129,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${monday.calories.round()}',
+                    '${widget.program.dailyAverageCalories.round()}',
                     style: const TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.w900,
@@ -134,9 +149,9 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                   const SizedBox(height: 18),
                   Center(
                     child: _MacroDonutChart(
-                      proteinGrams: monday.proteinGrams,
-                      carbsGrams: monday.carbsGrams,
-                      fatGrams: monday.fatGrams,
+                      proteinGrams: avgProtein,
+                      carbsGrams: avgCarbs,
+                      fatGrams: avgFat,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -145,17 +160,17 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                     children: [
                       _MacroPill(
                         label: 'Protein',
-                        grams: monday.proteinGrams,
+                        grams: avgProtein,
                         color: AppTheme.protein,
                       ),
                       _MacroPill(
                         label: 'Carbs',
-                        grams: monday.carbsGrams,
+                        grams: avgCarbs,
                         color: AppTheme.carbs,
                       ),
                       _MacroPill(
                         label: 'Fat',
-                        grams: monday.fatGrams,
+                        grams: avgFat,
                         color: AppTheme.fat,
                       ),
                     ],
@@ -237,15 +252,21 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                         key: const Key('onboarding_health_connect_toggle'),
                         value: _healthConnectEnabled,
                         activeTrackColor: AppTheme.activeBlue,
-                        onChanged: (val) {
+                        onChanged: (val) async {
                           setState(() => _healthConnectEnabled = val);
                           ref
                               .read(authNotifierProvider.notifier)
                               .setHealthConnectEnabled(val);
                           if (val) {
-                            ref
+                            final granted = await ref
                                 .read(healthConnectSyncProvider.notifier)
                                 .requestPermissions();
+                            if (!granted && mounted) {
+                              setState(() => _healthConnectEnabled = false);
+                              ref
+                                  .read(authNotifierProvider.notifier)
+                                  .setHealthConnectEnabled(false);
+                            }
                           }
                         },
                       ),

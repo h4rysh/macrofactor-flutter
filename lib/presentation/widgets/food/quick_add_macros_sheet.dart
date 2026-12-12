@@ -46,12 +46,20 @@ class QuickAddMacrosSheet extends ConsumerStatefulWidget {
 }
 
 class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
-  final _nameCtrl = TextEditingController(text: 'Quick Add Macros');
+  final _nameCtrl = TextEditingController();
   final _kcalCtrl = TextEditingController();
   final _protCtrl = TextEditingController();
   final _carbCtrl = TextEditingController();
   final _fatCtrl = TextEditingController();
+  late MealType _selectedMeal;
+  bool _userEditedCalories = false;
   String? _validationError;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedMeal = widget.mealType;
+  }
 
   @override
   void dispose() {
@@ -64,6 +72,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
   }
 
   void _recalcKcalIfAuto() {
+    if (_userEditedCalories) return;
     final p = double.tryParse(_protCtrl.text) ?? 0;
     final c = double.tryParse(_carbCtrl.text) ?? 0;
     final f = double.tryParse(_fatCtrl.text) ?? 0;
@@ -121,7 +130,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
           food: virtualFood,
           portionUnit: unit,
           quantity: 1.0,
-          mealType: widget.mealType,
+          mealType: _selectedMeal,
           oilModifier: OilModifier.none,
           loggedAt: widget.loggedAt,
         );
@@ -160,9 +169,34 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
               ),
             ],
             const SizedBox(height: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: MealType.values.map((meal) {
+                  final selected = _selectedMeal == meal;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      key: Key('quick_add_meal_${meal.name}'),
+                      label: Text(meal.displayName),
+                      selected: selected,
+                      onSelected: (_) {
+                        AppHaptics.selectionClick();
+                        setState(() => _selectedMeal = meal);
+                      },
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(height: 12),
             TextField(
+              key: const Key('quick_add_name_field'),
               controller: _nameCtrl,
-              decoration: const InputDecoration(labelText: 'Label (optional)'),
+              decoration: const InputDecoration(
+                labelText: 'Label (optional)',
+                hintText: 'e.g., Chicken Shawarma',
+              ),
             ),
             const SizedBox(height: 10),
             Row(
@@ -209,6 +243,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
             ),
             const SizedBox(height: 10),
             TextField(
+              key: const Key('quick_add_kcal_field'),
               controller: _kcalCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
@@ -216,6 +251,9 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                 fontFeatures: [FontFeature.tabularFigures()],
               ),
               decoration: const InputDecoration(labelText: 'Calories (kcal)'),
+              onChanged: (val) {
+                _userEditedCalories = val.trim().isNotEmpty;
+              },
             ),
             const SizedBox(height: 16),
             ElevatedButton(

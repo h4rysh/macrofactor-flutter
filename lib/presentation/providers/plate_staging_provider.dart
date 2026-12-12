@@ -128,6 +128,44 @@ class PlateStagingNotifier extends StateNotifier<List<StagedPlateItem>> {
     ];
   }
 
+  /// Updates portion unit, quantity, food, or oil modifier for a staged item in place.
+  void updateItem(
+    String itemId, {
+    FoodItem? food,
+    PortionUnit? portionUnit,
+    double? quantity,
+    OilModifier? oilModifier,
+  }) {
+    if (quantity != null && (!quantity.isFinite || quantity <= 0)) {
+      removeItem(itemId);
+      return;
+    }
+    state = [
+      for (final item in state)
+        if (item.id == itemId)
+          item.copyWith(
+            food: food,
+            portionUnit: portionUnit,
+            quantity: quantity,
+            oilModifier: oilModifier,
+          )
+        else
+          item,
+    ];
+  }
+
+  /// Re-stages a previously removed item (e.g. from an Undo SnackBar).
+  void restoreItem(StagedPlateItem item, {int? index}) {
+    if (state.any((existing) => existing.id == item.id)) return;
+    final next = List<StagedPlateItem>.from(state);
+    if (index != null && index >= 0 && index <= next.length) {
+      next.insert(index, item);
+    } else {
+      next.add(item);
+    }
+    state = List.unmodifiable(next);
+  }
+
   /// Removes a single item from the staging plate.
   void removeItem(String itemId) {
     state = state.where((i) => i.id != itemId).toList(growable: false);

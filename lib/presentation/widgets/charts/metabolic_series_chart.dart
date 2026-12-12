@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import '../../theme/app_theme.dart';
+import '../sique_bouncy.dart';
 
 /// A normalized data point for [MetabolicSeriesChart].
 @immutable
@@ -121,17 +122,51 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
               child: scrubbed != null
                   ? GestureDetector(
                       onTap: () => setState(() => _scrubIndex = null),
-                      child: Text(
-                        '${scrubbed.dateLabel}: ${scrubbed.value.toStringAsFixed(widget.decimals)} ${widget.unitLabel}'
-                        '${scrubbed.scatterValue != null ? ' (Raw: ${scrubbed.scatterValue!.toStringAsFixed(widget.decimals)})' : ''}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: widget.accentColor,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              '${scrubbed.dateLabel}: ${scrubbed.value.toStringAsFixed(widget.decimals)} ${widget.unitLabel}'
+                              '${scrubbed.scatterValue != null ? ' (Raw: ${scrubbed.scatterValue!.toStringAsFixed(widget.decimals)})' : ''}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: widget.accentColor,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Semantics(
+                            button: true,
+                            label: 'Clear pinned readout',
+                            child: Container(
+                              key: const Key('metabolic_chart_scrub_clear'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    widget.accentColor.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                '×',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: widget.accentColor,
+                                  height: 1.1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     )
                   : Text(
@@ -154,8 +189,8 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                     button: true,
                     selected: _windowDays == w.$1,
                     label: '${w.$2} time window',
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(8),
+                    child: SiqueBouncy(
+                      scaleDown: 0.94,
                       onTap: () {
                         AppHaptics.selectionClick();
                         setState(() {

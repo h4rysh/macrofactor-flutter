@@ -425,7 +425,8 @@ class WeeklyChallengeCard extends ConsumerWidget {
                 scaleDown: 0.96,
                 semanticLabel: 'Swap challenge',
                 onTap: () async {
-                  if (challenge.currentValue > 0) {
+                  final hadZeroProgress = challenge.currentValue == 0;
+                  if (!hadZeroProgress) {
                     final confirmed = await _confirmSlotReplace(
                       context,
                       title: 'Swap active challenge?',
@@ -435,9 +436,29 @@ class WeeklyChallengeCard extends ConsumerWidget {
                     );
                     if (!confirmed || !context.mounted) return;
                   }
-                  ref
-                      .read(weeklyChallengesProvider.notifier)
-                      .swapChallenge(challenge.id);
+                  final notifier = ref.read(weeklyChallengesProvider.notifier);
+                  final result = notifier.swapChallenge(challenge.id);
+                  if (hadZeroProgress && result != null && context.mounted) {
+                    final messenger = ScaffoldMessenger.of(context);
+                    messenger.hideCurrentSnackBar();
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('Swapped "${challenge.title}"'),
+                        action: SnackBarAction(
+                          label: 'Undo',
+                          textColor: AppColors.activeBlue,
+                          onPressed: () {
+                            notifier.restoreReplacedChallenge(
+                              previous: result.previous,
+                              replacementId: result.replacementId,
+                            );
+                          },
+                        ),
+                        duration: const Duration(seconds: 5),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  }
                 },
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
@@ -474,7 +495,8 @@ class WeeklyChallengeCard extends ConsumerWidget {
                 scaleDown: 0.96,
                 semanticLabel: 'Not for me, retire challenge',
                 onTap: () async {
-                  if (challenge.currentValue > 0) {
+                  final hadZeroProgress = challenge.currentValue == 0;
+                  if (!hadZeroProgress) {
                     final confirmed = await _confirmSlotReplace(
                       context,
                       title: 'Hide this challenge?',
@@ -485,9 +507,30 @@ class WeeklyChallengeCard extends ConsumerWidget {
                     if (!confirmed || !context.mounted) return;
                   }
                   AppHaptics.selectionClick();
-                  ref
-                      .read(weeklyChallengesProvider.notifier)
-                      .notForMeChallenge(challenge.id);
+                  final notifier = ref.read(weeklyChallengesProvider.notifier);
+                  final result = notifier.notForMeChallenge(challenge.id);
+                  if (hadZeroProgress && result != null && context.mounted) {
+                    final messenger = ScaffoldMessenger.of(context);
+                    messenger.hideCurrentSnackBar();
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('Hidden "${challenge.title}"'),
+                        action: SnackBarAction(
+                          label: 'Undo',
+                          textColor: AppColors.activeBlue,
+                          onPressed: () {
+                            notifier.restoreReplacedChallenge(
+                              previous: result.previous,
+                              replacementId: result.replacementId,
+                              unretireTemplate: true,
+                            );
+                          },
+                        ),
+                        duration: const Duration(seconds: 5),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  }
                 },
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),

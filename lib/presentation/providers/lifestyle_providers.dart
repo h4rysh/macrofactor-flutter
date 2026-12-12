@@ -347,7 +347,10 @@ class WeeklyChallengesNotifier
   /// Permanently retires [challengeId]'s template for the active user via
   /// `'retired_challenge_templates'`, dismisses the card, and immediately refills
   /// the exact same slot (`gap <-> gap`, `wildcard <-> wildcard`).
-  void notForMeChallenge(String challengeId) {
+  /// Returns undo metadata for restoring the previous challenge if undone.
+  ({WeeklyChallengeModel previous, String? replacementId})? notForMeChallenge(
+    String challengeId,
+  ) {
     final db = _ref.read(databaseProvider);
     final uid = db.currentUserId;
     final target = state.where((c) => c.id == challengeId).firstOrNull ??
@@ -355,7 +358,7 @@ class WeeklyChallengesNotifier
             .getActiveChallenges(userId: uid)
             .where((c) => c.id == challengeId)
             .firstOrNull;
-    if (target == null) return;
+    if (target == null) return null;
 
     final tid = target.templateId?.trim();
     if (tid != null && tid.isNotEmpty) {
@@ -372,7 +375,8 @@ class WeeklyChallengesNotifier
       _ref.read(challengeSettingsRevisionProvider.notifier).state++;
     }
 
-    _replaceSlotWithFreshCandidate(db, target: target);
+    final replacementId = _replaceSlotWithFreshCandidate(db, target: target);
+    return (previous: target, replacementId: replacementId);
   }
 
   /// Clears all user-retired challenge templates (`'retired_challenge_templates'`)
@@ -389,7 +393,10 @@ class WeeklyChallengesNotifier
 
   /// Swaps out a challenge while strictly preserving its slot (`gap <-> gap`,
   /// `wildcard <-> wildcard`) and honoring retired/allergy/diet/extreme rules.
-  void swapChallenge(String challengeId) {
+  /// Returns undo metadata for restoring the previous challenge if undone.
+  ({WeeklyChallengeModel previous, String? replacementId})? swapChallenge(
+    String challengeId,
+  ) {
     final db = _ref.read(databaseProvider);
     final uid = db.currentUserId;
     final target = state.where((c) => c.id == challengeId).firstOrNull ??
@@ -397,23 +404,87 @@ class WeeklyChallengesNotifier
             .getActiveChallenges(userId: uid)
             .where((c) => c.id == challengeId)
             .firstOrNull;
-    if (target == null) return;
+    if (target == null) return null;
 
-    _replaceSlotWithFreshCandidate(db, target: target);
+    final replacementId = _replaceSlotWithFreshCandidate(db, target: target);
+    return (previous: target, replacementId: replacementId);
   }
 
-  void _replaceSlotWithFreshCandidate(
+  /// Restores a challenge that was just swapped or hidden via "Not for me".
+  void restoreReplacedChallenge({
+    required WeeklyChallengeModel previous,
+    String? replacementId,
+    bool unretireTemplate = false,
+  }) {
+    final db = _ref.read(databaseProvider);
+    final uid = db.currentUserId;
+
+    if (unretireTemplate) {
+      final tid = previous.templateId?.trim();
+      if (tid != null && tid.isNotEmpty) {
+        final retired = ChallengeSlotReplacer.loadRetiredTemplateIds(db, uid)
+          ..remove(tid);
+        final sorted = retired.toList()..sort();
+        db.settingsDao.setSetting(
+          'retired_challenge_templates',
+          sorted.isEmpty ? '' : jsonEncode(sorted),
+          userId: uid,
+        );
+        _ref.read(challengeSettingsRevisionProvider.notifier).state++;
+      }
+    }
+
+    if (replacementId != null && replacementId != previous.id) {
+      db.challengesDao.updateChallengeStatus(
+        replacementId,
+        ChallengeStatus.dismissed,
+        userId: uid,
+      );
+    }
+
+    final restored = previous.copyWith(status: ChallengeStatus.active);
+    db.challengesDao.upsertChallenge(restored, userId: uid);
+
+    final nextList = <WeeklyChallengeModel>[];
+    var inserted = false;
+    for (final c in state) {
+      if (replacementId != null && c.id == replacementId) {
+        nextList.add(restored);
+        inserted = true;
+      } else if (c.id == restored.id) {
+        nextList.add(restored);
+        inserted = true;
+      } else {
+        nextList.add(c);
+      }
+    }
+    if (!inserted) {
+      nextList.add(restored);
+    }
+    state = nextList;
+    syncFromLogs();
+  }
+
+  String? _replaceSlotWithFreshCandidate(
     AppDatabase db, {
     required WeeklyChallengeModel target,
   }) {
-    state = ChallengeSlotReplacer.replaceSlot(
+    final beforeIds = state.map((c) => c.id).toSet();
+    final nextList = ChallengeSlotReplacer.replaceSlot(
       db,
       currentList: state,
       target: target,
       profile: _ref.read(userProfileProvider),
       now: _ref.read(clockProvider)(),
     );
+    state = nextList;
     syncFromLogs();
+    for (final c in nextList) {
+      if (!beforeIds.contains(c.id)) {
+        return c.id;
+      }
+    }
+    return null;
   }
 }
 

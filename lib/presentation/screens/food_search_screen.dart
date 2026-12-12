@@ -175,25 +175,37 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     try {
       final db = ref.read(databaseProvider);
       final filterKey = _selectedFilter.name;
+      final trimmedQuery = query.trim();
+      final alias = trimmedQuery.isNotEmpty
+          ? IndianFoodAliases.resolveAlias(trimmedQuery)
+          : null;
+      final hasDistinctAlias =
+          alias != null && alias.toLowerCase() != trimmedQuery.toLowerCase();
+
       var results = await db.foodDao.searchFoodsFilteredAsync(
         query,
         filterKey: filterKey,
         limit: 60,
       );
-      if (results.isEmpty && query.trim().isNotEmpty) {
-        final alias = IndianFoodAliases.resolveAlias(query);
-        if (alias != null &&
-            alias.toLowerCase() != query.trim().toLowerCase()) {
-          results = await db.foodDao.searchFoodsFilteredAsync(
-            alias,
-            filterKey: filterKey,
-            limit: 60,
-          );
+      var effectiveRankQuery = query;
+      if (hasDistinctAlias) {
+        final aliasResults = await db.foodDao.searchFoodsFilteredAsync(
+          alias,
+          filterKey: filterKey,
+          limit: 60,
+        );
+        if (aliasResults.isNotEmpty) {
+          final mergedById = <int, FoodItem>{
+            for (final item in aliasResults) item.id: item,
+            for (final item in results) item.id: item,
+          };
+          results = mergedById.values.toList(growable: false);
+          effectiveRankQuery = alias;
         }
       }
       if (!mounted || searchId != _searchSequence) return;
 
-      final rankedResults = FoodSearchRanker.rank(results, query);
+      final rankedResults = FoodSearchRanker.rank(results, effectiveRankQuery);
       setState(() {
         _searchResults = rankedResults;
         _isLoading = false;

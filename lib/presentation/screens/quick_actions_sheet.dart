@@ -48,9 +48,9 @@ class QuickActionsSheet extends StatelessWidget {
 
   void _handleCopyYesterday(BuildContext context) {
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     Navigator.pop(context);
     try {
-      final container = ProviderScope.containerOf(context, listen: false);
       final now = container.read(clockProvider)();
       final selectedDateStr = container.read(selectedDateProvider);
       final selectedDate = DateTime.tryParse(selectedDateStr) ?? now;
@@ -61,9 +61,9 @@ class QuickActionsSheet extends StatelessWidget {
       );
       final yesterdayStr = DateFormat('yyyy-MM-dd').format(yesterday);
 
-      final count = container
-          .read(dailyFoodLogsProvider.notifier)
-          .copyFromDate(yesterdayStr);
+      final logsNotifier = container.read(dailyFoodLogsProvider.notifier);
+      final insertedIds = logsNotifier.copyFromDateReturningIds(yesterdayStr);
+      final count = insertedIds.length;
 
       messenger.hideCurrentSnackBar();
       messenger.showSnackBar(
@@ -73,6 +73,14 @@ class QuickActionsSheet extends StatelessWidget {
                 ? 'Copied $count ${count == 1 ? 'meal' : 'meals'} from yesterday'
                 : 'No meals logged yesterday to copy',
           ),
+          action: count > 0
+              ? SnackBarAction(
+                  label: 'Undo',
+                  textColor: AppTheme.activeBlue,
+                  onPressed: () => logsNotifier.removeEntries(insertedIds),
+                )
+              : null,
+          duration: const Duration(seconds: 5),
           behavior: SnackBarBehavior.floating,
         ),
       );

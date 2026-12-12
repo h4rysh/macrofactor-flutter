@@ -86,6 +86,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
         _isLookingUp = false;
         _resolvedProduct = product;
         if (product == null) {
+          _lastScannedCode = null;
           _statusMessage =
               'Barcode "$code" not found offline or in OpenFoodFacts.';
         } else {
@@ -96,6 +97,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
       if (!mounted) return;
       setState(() {
         _isLookingUp = false;
+        _lastScannedCode = null;
         _statusMessage =
             'Unable to reach OpenFoodFacts. Try scanning a nutrition label instead.';
       });
@@ -109,6 +111,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
       ref.read(plateStagingProvider.notifier).addItem(
             foodItem,
             unit: defaultUnit,
+            oilModifier: OilModifier.none,
           );
       AppHaptics.mediumImpact();
       Navigator.of(context).pop();
@@ -120,7 +123,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
           portionUnit: defaultUnit,
           quantity: 1.0,
           mealType: widget.mealType,
-          oilModifier: OilModifier.standard,
+          oilModifier: OilModifier.none,
           loggedAt: widget.loggedAt,
         );
     AppHaptics.successFeedback();

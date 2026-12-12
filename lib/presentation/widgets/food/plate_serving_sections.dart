@@ -33,6 +33,12 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isGrams = selectedUnit.unitName.toLowerCase().contains('gram') ||
+        selectedUnit.gramsPerUnit == 1.0;
+    final step = isGrams ? 10.0 : 0.5;
+    final minQty = isGrams ? 5.0 : 0.25;
+    final stepLabel = isGrams ? '10' : '0.5';
+
     return Row(
       children: [
         Container(
@@ -46,15 +52,19 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
             children: [
               Semantics(
                 button: true,
-                label: 'Decrease quantity by 0.5',
+                label: 'Decrease quantity by $stepLabel',
                 child: SiqueBouncy(
+                  key: const Key('plate_serving_decrement_btn'),
                   scaleDown: 0.88,
                   onTap: () {
                     final current =
                         QuantityParser.parse(quantityController.text) ??
                             quantity;
-                    if (current > 0.5) {
-                      onSetQuantity(current - 0.5);
+                    final next = current - step;
+                    if (next >= minQty) {
+                      onSetQuantity(next);
+                    } else if (current > minQty) {
+                      onSetQuantity(minQty);
                     }
                   },
                   child: Container(
@@ -112,14 +122,15 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
               ),
               Semantics(
                 button: true,
-                label: 'Increase quantity by 0.5',
+                label: 'Increase quantity by $stepLabel',
                 child: SiqueBouncy(
+                  key: const Key('plate_serving_increment_btn'),
                   scaleDown: 0.88,
                   onTap: () {
                     final current =
                         QuantityParser.parse(quantityController.text) ??
                             quantity;
-                    onSetQuantity(current + 0.5);
+                    onSetQuantity(current + step);
                   },
                   child: Container(
                     constraints: const BoxConstraints(
