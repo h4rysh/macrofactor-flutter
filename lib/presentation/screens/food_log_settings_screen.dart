@@ -42,7 +42,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       appBar: AppBar(
         title: const Text('Food Log Settings'),
         leading: IconButton(
@@ -81,35 +81,35 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.scale_rounded, size: 20, color: AppTheme.activeBlue),
-              SizedBox(width: 8),
+              Icon(Icons.scale_rounded, size: 20, color: context.sc.activeBlue),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Default Portion Unit',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: context.sc.textPrimary,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'The initial serving measurement selected when opening any food item.',
             style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
             ),
           ),
           const SizedBox(height: 14),
@@ -128,12 +128,13 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppTheme.activeBlue.withAlpha(30)
-                      : AppTheme.cardElevated,
+                      ? context.sc.activeBlue.withAlpha(30)
+                      : context.sc.cardElevated,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color:
-                        isSelected ? AppTheme.activeBlue : AppTheme.cardBorder,
+                    color: isSelected
+                        ? context.sc.activeBlue
+                        : context.sc.cardBorder,
                   ),
                 ),
                 child: Row(
@@ -143,8 +144,9 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                           ? Icons.radio_button_checked_rounded
                           : Icons.radio_button_off_rounded,
                       size: 18,
-                      color:
-                          isSelected ? AppTheme.activeBlue : AppTheme.textMuted,
+                      color: isSelected
+                          ? context.sc.activeBlue
+                          : context.sc.textMuted,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -155,8 +157,8 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected
-                              ? AppTheme.textPrimary
-                              : AppTheme.textSecondary,
+                              ? context.sc.textPrimary
+                              : context.sc.textSecondary,
                         ),
                       ),
                     ),
@@ -189,24 +191,24 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.water_drop_outlined, size: 20, color: AppTheme.fat),
-              SizedBox(width: 8),
+              Icon(Icons.water_drop_outlined, size: 20, color: context.sc.fat),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Default Cooking Oil Modifier',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: context.sc.textPrimary,
                   ),
                 ),
               ),
@@ -215,9 +217,9 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
           const SizedBox(height: 6),
           Text(
             'In Indian cooking, hidden preparation fat (tadka, $fatMedium) is the #1 source of calorie estimation error. This sets your default presumption.',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
             ),
           ),
           const SizedBox(height: 14),
@@ -237,11 +239,11 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppTheme.fat.withAlpha(25)
-                      : AppTheme.cardElevated,
+                      ? context.sc.fat.withAlpha(25)
+                      : context.sc.cardElevated,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: isSelected ? AppTheme.fat : AppTheme.cardBorder,
+                    color: isSelected ? context.sc.fat : context.sc.cardBorder,
                   ),
                 ),
                 child: Row(
@@ -251,7 +253,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                           ? Icons.radio_button_checked_rounded
                           : Icons.radio_button_off_rounded,
                       size: 18,
-                      color: isSelected ? AppTheme.fat : AppTheme.textMuted,
+                      color: isSelected ? context.sc.fat : context.sc.textMuted,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -262,8 +264,8 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected
-                              ? AppTheme.textPrimary
-                              : AppTheme.textSecondary,
+                              ? context.sc.textPrimary
+                              : context.sc.textSecondary,
                         ),
                       ),
                     ),
@@ -281,25 +283,25 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.view_timeline_rounded,
-                  size: 20, color: AppTheme.expenditure),
-              SizedBox(width: 8),
+                  size: 20, color: context.sc.expenditure),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Timeline & Display',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: context.sc.textPrimary,
                   ),
                 ),
               ),
@@ -310,23 +312,23 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
             type: MaterialType.transparency,
             child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
+              title: Text(
                 'Show Empty Hourly Slots',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                 ),
               ),
-              subtitle: const Text(
+              subtitle: Text(
                 'Displays unoccupied hour slots on the Food Log timeline for fast chronological logging.',
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
               value: _showEmptyHours,
-              activeThumbColor: AppTheme.expenditure,
+              activeThumbColor: context.sc.expenditure,
               onChanged: (val) {
                 _updateSetting(
                   'show_empty_hours',
@@ -336,28 +338,28 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
               },
             ),
           ),
-          const Divider(height: 16, color: AppTheme.cardBorder),
+          Divider(height: 16, color: context.sc.cardBorder),
           Material(
             type: MaterialType.transparency,
             child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
+              title: Text(
                 'Auto-Expand Meal Sections',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                 ),
               ),
-              subtitle: const Text(
+              subtitle: Text(
                 'Keep Breakfast, Lunch, Snack, and Dinner accordion lists open by default.',
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
               value: _autoExpandMeals,
-              activeThumbColor: AppTheme.expenditure,
+              activeThumbColor: context.sc.expenditure,
               onChanged: (val) {
                 _updateSetting(
                   'auto_expand_meals',
@@ -379,9 +381,9 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
       key: const Key('settings_health_connect_card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,44 +393,44 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.activeBlue.withValues(alpha: 0.15),
+                  color: context.sc.activeBlue.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.sync_rounded,
-                  color: AppTheme.activeBlue,
+                  color: context.sc.activeBlue,
                   size: 20,
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Health Connect Sync',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: context.sc.textPrimary,
                   ),
                 ),
               ),
               if (syncState.isSyncing)
-                const SizedBox(
+                SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor:
-                        AlwaysStoppedAnimation<Color>(AppTheme.activeBlue),
+                        AlwaysStoppedAnimation<Color>(context.sc.activeBlue),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Synchronize workout sessions and smart scale weigh-ins automatically or on demand.',
             style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
             ),
           ),
           const SizedBox(height: 14),
@@ -440,7 +442,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                     ? Icons.sync_rounded
                     : Icons.autorenew_rounded,
                 size: 16,
-                color: AppTheme.activeBlue,
+                color: context.sc.activeBlue,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -449,9 +451,9 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                       ? 'Auto-syncing health data...'
                       : 'Auto-syncs on app open • Last synced: ${syncState.formattedLastSync}',
                   key: const Key('settings_last_sync_text'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textMuted,
+                    color: context.sc.textMuted,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -467,21 +469,22 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: context.sc.cardElevated,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.lightbulb_outline_rounded, size: 22, color: AppTheme.fat),
-          SizedBox(width: 12),
+          Icon(Icons.lightbulb_outline_rounded,
+              size: 22, color: context.sc.fat),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               'All settings are instantly auto-saved on device. Changes immediately adjust portion selectors across plate sheets and food search.',
               style: TextStyle(
                 fontSize: 12,
-                color: AppTheme.textSecondary,
+                color: context.sc.textSecondary,
                 height: 1.4,
               ),
             ),

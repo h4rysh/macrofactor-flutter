@@ -19,10 +19,10 @@ class FoodSearchHighlight extends StatelessWidget {
         !name.toLowerCase().contains(trimmed.toLowerCase())) {
       return Text(
         name,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w700,
-          color: AppTheme.textPrimary,
+          color: context.sc.textPrimary,
         ),
       );
     }
@@ -31,16 +31,16 @@ class FoodSearchHighlight extends StatelessWidget {
     final lowerQuery = trimmed.toLowerCase();
     final spans = <TextSpan>[];
     int start = 0;
-    const baseStyle = TextStyle(
+    final baseStyle = TextStyle(
       fontSize: 15,
       fontWeight: FontWeight.w700,
-      color: AppTheme.textPrimary,
+      color: context.sc.textPrimary,
     );
-    const matchStyle = TextStyle(
+    final matchStyle = TextStyle(
       fontSize: 15,
       fontWeight: FontWeight.w900,
-      color: AppTheme.buttonBackground,
-      backgroundColor: Color(0x33FAFAFA),
+      color: context.sc.activeBlueText,
+      backgroundColor: context.sc.activeBlue.withValues(alpha: 0.14),
     );
 
     while (start < name.length) {

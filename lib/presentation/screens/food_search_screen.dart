@@ -127,7 +127,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         SnackBar(
           content:
               Text('Logged $count staged ${count == 1 ? 'item' : 'items'}'),
-          backgroundColor: AppTheme.cardElevated,
+          backgroundColor: context.sc.cardElevated,
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
@@ -271,7 +271,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         messenger.showSnackBar(
           SnackBar(
             content: Text('Logged ${food.name} to Plate'),
-            backgroundColor: AppTheme.cardElevated,
+            backgroundColor: context.sc.cardElevated,
             duration: const Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
           ),
@@ -313,7 +313,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Logged 1x ${food.name} to Plate'),
-        backgroundColor: AppTheme.cardElevated,
+        backgroundColor: context.sc.cardElevated,
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ),
@@ -336,7 +336,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         stagedItems.fold(0.0, (sum, i) => sum + i.nutrition.calories).round();
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       appBar: AppBar(
         leading: IconButton(
           tooltip: 'Back',
@@ -364,7 +364,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(msg),
-                      backgroundColor: AppTheme.cardElevated,
+                      backgroundColor: context.sc.cardElevated,
                       behavior: SnackBarBehavior.floating,
                     ),
                   );
@@ -375,10 +375,10 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
           ),
           IconButton(
             tooltip: 'Scan Barcode',
-            icon: const Icon(
+            icon: Icon(
               Icons.qr_code_scanner_rounded,
               size: 22,
-              color: AppTheme.activeBlue,
+              color: context.sc.activeBlue,
             ),
             onPressed: () {
               BarcodeScannerSheet.show(
@@ -409,18 +409,18 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                     _performSearch(query);
                     FocusScope.of(context).unfocus();
                   },
-                  style: const TextStyle(
-                    color: AppTheme.textPrimary,
+                  style: TextStyle(
+                    color: context.sc.textPrimary,
                     fontSize: 16,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Search 2,500+ Indian & Global foods...',
-                    hintStyle: const TextStyle(
-                      color: AppTheme.textSecondary,
+                    hintStyle: TextStyle(
+                      color: context.sc.textSecondary,
                     ),
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: AppTheme.activeBlue,
+                      color: context.sc.activeBlue,
                     ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
@@ -429,9 +429,9 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                               minWidth: 48,
                               minHeight: 48,
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.clear_rounded,
-                              color: AppTheme.textSecondary,
+                              color: context.sc.textSecondary,
                             ),
                             onPressed: () {
                               _debounceTimer?.cancel();
@@ -441,19 +441,19 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                           )
                         : null,
                     filled: true,
-                    fillColor: AppTheme.cardSurface,
+                    fillColor: context.sc.cardSurface,
                     contentPadding: const EdgeInsets.symmetric(
                         vertical: 12, horizontal: 16),
-                    border: const OutlineInputBorder(
+                    border: OutlineInputBorder(
                         borderRadius: AppRadii.lgBorderRadius,
-                        borderSide: BorderSide(color: AppTheme.cardBorder)),
-                    enabledBorder: const OutlineInputBorder(
+                        borderSide: BorderSide(color: context.sc.cardBorder)),
+                    enabledBorder: OutlineInputBorder(
                         borderRadius: AppRadii.lgBorderRadius,
-                        borderSide: BorderSide(color: AppTheme.cardBorder)),
-                    focusedBorder: const OutlineInputBorder(
+                        borderSide: BorderSide(color: context.sc.cardBorder)),
+                    focusedBorder: OutlineInputBorder(
                         borderRadius: AppRadii.lgBorderRadius,
-                        borderSide:
-                            BorderSide(color: AppTheme.activeBlue, width: 1.5)),
+                        borderSide: BorderSide(
+                            color: context.sc.activeBlue, width: 1.5)),
                   ),
                   onChanged: _onSearchChanged,
                 ),
@@ -496,13 +496,14 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppTheme.activeBlue.withValues(alpha: 0.16)
-                                  : AppTheme.cardSurface,
+                                  ? context.sc.activeBlue
+                                      .withValues(alpha: 0.16)
+                                  : context.sc.cardSurface,
                               borderRadius: AppRadii.xlBorderRadius,
                               border: Border.all(
                                 color: isSelected
-                                    ? AppTheme.activeBlue
-                                    : AppTheme.cardBorder,
+                                    ? context.sc.activeBlue
+                                    : context.sc.cardBorder,
                                 width: isSelected ? 1.2 : 0.8,
                               ),
                             ),
@@ -514,8 +515,8 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                     ? FontWeight.w700
                                     : FontWeight.w500,
                                 color: isSelected
-                                    ? AppTheme.activeBlue
-                                    : AppTheme.textSecondary,
+                                    ? context.sc.activeBlue
+                                    : context.sc.textSecondary,
                               ),
                             ),
                           ),
@@ -537,22 +538,22 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
             children: [
               // Recent & Frequent 1-Tap Row
               if (_searchController.text.isEmpty && recentFoods.isNotEmpty) ...[
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: Row(
                     children: [
                       Icon(
                         Icons.history_rounded,
                         size: 16,
-                        color: AppTheme.activeBlue,
+                        color: context.sc.activeBlue,
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Text(
                         'RECENT & FREQUENT (1-TAP)',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.textSecondary,
+                          color: context.sc.textSecondary,
                           letterSpacing: 0.6,
                         ),
                       ),
@@ -580,10 +581,10 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.cardSurface,
+                            color: context.sc.cardSurface,
                             borderRadius: AppRadii.mdBorderRadius,
                             border: Border.all(
-                              color: AppTheme.cardBorder,
+                              color: context.sc.cardBorder,
                               width: 0.8,
                             ),
                           ),
@@ -599,10 +600,10 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                   food.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color: AppTheme.textPrimary,
+                                    color: context.sc.textPrimary,
                                   ),
                                 ),
                               ),
@@ -620,14 +621,14 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                       child: Container(
                                         padding: const EdgeInsets.all(4),
                                         decoration: BoxDecoration(
-                                          color:
-                                              AppTheme.activeBlue.withAlpha(35),
+                                          color: context.sc.activeBlue
+                                              .withAlpha(35),
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.add_rounded,
                                           size: 16,
-                                          color: AppTheme.activeBlue,
+                                          color: context.sc.activeBlue,
                                         ),
                                       ),
                                     ),
@@ -642,7 +643,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Divider(height: 1, color: AppTheme.cardBorder),
+                Divider(height: 1, color: context.sc.cardBorder),
               ],
               if (_searchController.text.isEmpty &&
                   _selectedFilter == FoodFilterType.all &&
@@ -725,12 +726,12 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                         ),
                                         if (_searchResults.length > 1) ...[
                                           const SizedBox(height: 16),
-                                          const Text(
+                                          Text(
                                             'OTHER VARIATIONS',
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w800,
-                                              color: AppTheme.textSecondary,
+                                              color: context.sc.textSecondary,
                                               letterSpacing: 0.7,
                                             ),
                                           ),

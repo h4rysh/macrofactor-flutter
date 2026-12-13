@@ -11,6 +11,7 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     final stats = ref.watch(workoutStatsProvider);
 
     return Column(
@@ -19,7 +20,7 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Workout & Training Stats',
                 overflow: TextOverflow.ellipsis,
@@ -27,7 +28,7 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
+                  color: sc.textPrimary,
                 ),
               ),
             ),
@@ -36,7 +37,7 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
               label: stats.totalWorkouts > 0
                   ? '${stats.totalWorkouts} Synced'
                   : '0 Synced',
-              color: const Color(0xFF8B5CF6),
+              color: sc.trendWeight,
               icon: Icons.fitness_center_rounded,
             ),
           ],
@@ -51,14 +52,16 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
           childAspectRatio: 1.45,
           children: [
             _buildStatCard(
+              sc: sc,
               key: const Key('hero_stat_total_workouts'),
               title: 'Total Workouts',
               value: '${stats.totalWorkouts}',
               subtitle: 'All sources',
               icon: Icons.fitness_center_rounded,
-              accentColor: AppTheme.activeBlue,
+              accentColor: sc.activeBlue,
             ),
             _buildStatCard(
+              sc: sc,
               key: const Key('hero_stat_training_time'),
               title: 'Workout Minutes',
               value: stats.totalDurationMinutes >= 60
@@ -66,23 +69,25 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
                   : '${stats.totalDurationMinutes}m',
               subtitle: '${stats.totalDurationMinutes} mins total',
               icon: Icons.timer_outlined,
-              accentColor: AppTheme.expenditure,
+              accentColor: sc.expenditure,
             ),
             _buildStatCard(
+              sc: sc,
               key: const Key('hero_stat_avg_duration'),
               title: 'Average Duration',
               value: '${stats.roundedAverageDurationMinutes}m',
               subtitle: 'Per workout',
               icon: Icons.timelapse_rounded,
-              accentColor: AppTheme.protein,
+              accentColor: sc.protein,
             ),
             _buildStatCard(
+              sc: sc,
               key: const Key('hero_stat_active_calories'),
               title: 'Active Calories',
               value: '${stats.totalCaloriesBurned.round()}',
               subtitle: 'Avg ${stats.roundedAverageCaloriesBurned} kcal',
               icon: Icons.local_fire_department_rounded,
-              accentColor: AppTheme.calories,
+              accentColor: sc.calories,
             ),
           ],
         ),
@@ -91,6 +96,7 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
   }
 
   Widget _buildStatCard({
+    required SiqueColors sc,
     required Key key,
     required String title,
     required String value,
@@ -102,9 +108,9 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
       key: key,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,9 +124,9 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
                   title,
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: sc.textSecondary,
                   ),
                 ),
               ),
@@ -139,19 +145,19 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
             value,
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimary,
+              color: sc.textPrimary,
             ),
           ),
           Text(
             subtitle,
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
-              color: AppTheme.textMuted,
+              color: sc.textMuted,
             ),
           ),
         ],

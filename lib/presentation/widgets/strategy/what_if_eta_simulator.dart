@@ -7,7 +7,7 @@ import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/profile_providers.dart';
 import 'package:sique/presentation/providers/weight_providers.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
@@ -38,6 +38,7 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final profile = ref.watch(userProfileProvider);
     final eta = ref.watch(goalEtaProjectionProvider);
     final useImperial = ref.watch(useImperialUnitsProvider);
@@ -128,7 +129,7 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
               Text(
                 '${pace.toStringAsFixed(2)}%/wk · ~$simWeeks wks',
                 style: AppTypography.labelMedium.copyWith(
-                  color: AppColors.activeBlueText,
+                  color: sc.activeBlueText,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -140,7 +141,7 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
             min: 0.25,
             max: 1.50,
             divisions: 5,
-            activeColor: AppColors.activeBlue,
+            activeColor: sc.activeBlue,
             onChanged: (v) {
               AppHaptics.selectionClick();
               setState(() => _pacePct = v);
@@ -155,14 +156,14 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
                     ? 'Est. deficit: -$dailyDeltaKcal kcal/day'
                     : 'Est. surplus: +$dailyDeltaKcal kcal/day',
                 style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
+                  color: sc.textSecondary,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               Text(
                 '${simDailyKcal.round()} kcal/day (${UnitFormatter.formatWeeklyRate(signedRateKg, useLbs: useImperial)})',
                 style: AppTypography.numericCaption.copyWith(
-                  color: AppColors.textPrimary,
+                  color: sc.textPrimary,
                 ),
               ),
             ],
@@ -178,18 +179,19 @@ class _PreviewOnlyBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.smBorderRadius,
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Text(
         'Preview only',
         style: AppTypography.labelSmall.copyWith(
           fontSize: 10,
-          color: AppColors.textSecondary,
+          color: sc.textSecondary,
         ),
       ),
     );

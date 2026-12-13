@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 /// Matte Obsidian drag-to-dismiss modal sheet grabber pill.
 ///
@@ -29,7 +30,7 @@ class SiqueSheetGrabber extends StatelessWidget {
           width: width,
           height: height,
           decoration: BoxDecoration(
-            color: color ?? const Color(0x4DFFFFFF),
+            color: color ?? context.sc.textMuted.withValues(alpha: 0.35),
             borderRadius: BorderRadius.circular(height / 2),
           ),
         ),

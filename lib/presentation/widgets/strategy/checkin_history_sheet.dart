@@ -22,32 +22,35 @@ class CheckinHistorySheet extends ConsumerWidget {
   Future<void> _confirmAndRevert(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogCtx) => AlertDialog(
-        backgroundColor: AppColors.cardSurface,
-        title: const Text(
-          'Revert Last Check-In?',
-          style: TextStyle(color: AppColors.textPrimary),
-        ),
-        content: const Text(
-          'This restores your previous macro program, profile settings, and prior weekly challenges. Any new-week challenge progress will be discarded.',
-          style: TextStyle(color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogCtx).pop(false),
-            child: const Text('Cancel'),
+      builder: (dialogCtx) {
+        final sc = dialogCtx.sc;
+        return AlertDialog(
+          backgroundColor: sc.cardSurface,
+          title: Text(
+            'Revert Last Check-In?',
+            style: TextStyle(color: sc.textPrimary),
           ),
-          ElevatedButton(
-            key: const Key('confirm_revert_checkin_btn'),
-            onPressed: () => Navigator.of(dialogCtx).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.errorText,
-              foregroundColor: AppColors.buttonForeground,
+          content: Text(
+            'This restores your previous macro program, profile settings, and prior weekly challenges. Any new-week challenge progress will be discarded.',
+            style: TextStyle(color: sc.textSecondary),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(false),
+              child: const Text('Cancel'),
             ),
-            child: const Text('Revert Check-In'),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              key: const Key('confirm_revert_checkin_btn'),
+              onPressed: () => Navigator.of(dialogCtx).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: sc.errorText,
+                foregroundColor: sc.buttonForeground,
+              ),
+              child: const Text('Revert Check-In'),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirmed != true || !context.mounted) return;
@@ -55,13 +58,14 @@ class CheckinHistorySheet extends ConsumerWidget {
         ref.read(weeklyMacroProgramProvider.notifier).revertLastCheckIn();
     if (!context.mounted) return;
     if (reverted) {
+      final sc = context.sc;
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Last check-in reverted.'),
-          backgroundColor: AppColors.cardElevated,
+        SnackBar(
+          content: const Text('Last check-in reverted.'),
+          backgroundColor: sc.cardElevated,
         ),
       );
     }
@@ -69,6 +73,7 @@ class CheckinHistorySheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     final history = ref.watch(coachingCheckInHistoryProvider);
     final status = ref.watch(checkInRecommendationV2Provider);
     final useImperial = ref.watch(useImperialUnitsProvider);
@@ -85,11 +90,11 @@ class CheckinHistorySheet extends ConsumerWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: AppTheme.cardSurface,
+          color: sc.cardSurface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.12),
-            width: 0.5,
+            color: sc.cardBorder,
+            width: 0.8,
           ),
         ),
         child: SafeArea(
@@ -105,19 +110,18 @@ class CheckinHistorySheet extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Check-In History',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: sc.textPrimary,
                       ),
                     ),
                     IconButton(
                       tooltip: 'Close',
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded,
-                          color: AppTheme.textSecondary),
+                      icon: Icon(Icons.close_rounded, color: sc.textSecondary),
                     ),
                   ],
                 ),
@@ -128,10 +132,10 @@ class CheckinHistorySheet extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      color: AppTheme.cardElevated,
+                      color: sc.cardElevated,
                       borderRadius: AppRadii.lgBorderRadius,
                       border: Border.all(
-                        color: AppTheme.cardBorder,
+                        color: sc.cardBorder,
                         width: 1,
                       ),
                     ),
@@ -140,12 +144,12 @@ class CheckinHistorySheet extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: AppTheme.activeBlue.withValues(alpha: 0.12),
+                            color: sc.activeBlue.withValues(alpha: 0.12),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.event_available_rounded,
-                            color: AppTheme.activeBlue,
+                            color: sc.activeBlue,
                             size: 18,
                           ),
                         ),
@@ -154,12 +158,12 @@ class CheckinHistorySheet extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'Next Coaching Check-In',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: AppTheme.textSecondary,
+                                  color: sc.textSecondary,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -167,11 +171,13 @@ class CheckinHistorySheet extends ConsumerWidget {
                                 daysLeft <= 0
                                     ? 'Due today ($formattedDate)'
                                     : '$formattedDate (in $daysLeft ${daysLeft == 1 ? 'day' : 'days'})',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
-                                  color: AppTheme.textPrimary,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  color: sc.textPrimary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
                                 ),
                               ),
                             ],
@@ -205,10 +211,9 @@ class CheckinHistorySheet extends ConsumerWidget {
                         return Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: AppTheme.background,
+                            color: sc.background,
                             borderRadius: AppRadii.lgBorderRadius,
-                            border: Border.all(
-                                color: AppTheme.cardBorder, width: 1),
+                            border: Border.all(color: sc.cardBorder, width: 1),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,10 +224,10 @@ class CheckinHistorySheet extends ConsumerWidget {
                                 children: [
                                   Text(
                                     dateStr,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w700,
-                                      color: AppTheme.textPrimary,
+                                      color: sc.textPrimary,
                                     ),
                                   ),
                                   Container(
@@ -230,9 +235,8 @@ class CheckinHistorySheet extends ConsumerWidget {
                                         horizontal: 8, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: item.isAccepted
-                                          ? AppTheme.calories
-                                              .withValues(alpha: 0.15)
-                                          : AppTheme.cardElevated,
+                                          ? sc.calories.withValues(alpha: 0.15)
+                                          : sc.cardElevated,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -243,8 +247,8 @@ class CheckinHistorySheet extends ConsumerWidget {
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                         color: item.isAccepted
-                                            ? AppTheme.calories
-                                            : AppTheme.textSecondary,
+                                            ? sc.calories
+                                            : sc.textSecondary,
                                       ),
                                     ),
                                   ),
@@ -255,11 +259,11 @@ class CheckinHistorySheet extends ConsumerWidget {
                                 children: [
                                   Text(
                                     '${item.previousCalories.round()} → ${item.recommendedCalories.round()} kcal',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w800,
-                                      color: AppTheme.textPrimary,
-                                      fontFeatures: [
+                                      color: sc.textPrimary,
+                                      fontFeatures: const [
                                         FontFeature.tabularFigures()
                                       ],
                                     ),
@@ -272,9 +276,7 @@ class CheckinHistorySheet extends ConsumerWidget {
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: isSurplus
-                                          ? AppTheme.carbs
-                                          : AppTheme.calories,
+                                      color: isSurplus ? sc.carbs : sc.calories,
                                       fontFeatures: const [
                                         FontFeature.tabularFigures()
                                       ],
@@ -285,19 +287,21 @@ class CheckinHistorySheet extends ConsumerWidget {
                               const SizedBox(height: 6),
                               Text(
                                 'Weight Trend: ${UnitFormatter.formatWeight(item.weightTrendKg, useLbs: useImperial)} • Burn: ${item.expenditureKcal.round()} kcal',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: AppTheme.textSecondary,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  color: sc.textSecondary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
                                 ),
                               ),
                               if (item.statusNote.isNotEmpty) ...[
                                 const SizedBox(height: 8),
                                 Text(
                                   item.statusNote,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: AppTheme.textSecondary,
+                                    color: sc.textSecondary,
                                     fontStyle: FontStyle.italic,
                                   ),
                                 ),
@@ -316,9 +320,9 @@ class CheckinHistorySheet extends ConsumerWidget {
                                     ),
                                     label: const Text('Revert Last Check-In'),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: AppColors.errorText,
+                                      foregroundColor: sc.errorText,
                                       side: BorderSide(
-                                        color: AppColors.errorText
+                                        color: sc.errorText
                                             .withValues(alpha: 0.45),
                                       ),
                                       minimumSize: const Size(0, 44),

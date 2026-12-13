@@ -17,13 +17,14 @@ class AccountProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     // Listen for transient auth errors to show feedback
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
       if (next is AuthError) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.message),
-            backgroundColor: AppColors.cardElevated,
+            backgroundColor: sc.cardElevated,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -36,7 +37,7 @@ class AccountProfileScreen extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.errorMessage!),
-            backgroundColor: AppColors.cardElevated,
+            backgroundColor: sc.cardElevated,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -44,7 +45,7 @@ class AccountProfileScreen extends ConsumerWidget {
     });
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: sc.background,
       appBar: AppBar(
         title: const Text('Account & Profile'),
         leading: IconButton(

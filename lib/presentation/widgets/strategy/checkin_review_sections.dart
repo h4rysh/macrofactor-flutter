@@ -23,6 +23,7 @@ class CheckInNoticeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
@@ -54,9 +55,9 @@ class CheckInNoticeBanner extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: sc.textSecondary,
                     ),
                   ),
                 ],
@@ -84,15 +85,16 @@ class CheckInAdaptationsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'COACHED ADAPTATIONS',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
-            color: AppColors.textSecondary,
+            color: sc.textSecondary,
             letterSpacing: 0.8,
           ),
         ),
@@ -109,18 +111,14 @@ class CheckInAdaptationsSection extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: opt.isEnabled
-                        ? AppColors.activeBlueText
-                        : AppColors.textSecondary,
+                    color: opt.isEnabled ? sc.activeBlueText : sc.textSecondary,
                   ),
                 ),
                 selected: opt.isEnabled,
-                selectedColor: AppColors.activeBlue.withValues(alpha: 0.2),
-                backgroundColor: AppColors.cardElevated,
+                selectedColor: sc.activeBlue.withValues(alpha: 0.2),
+                backgroundColor: sc.cardElevated,
                 side: BorderSide(
-                  color: opt.isEnabled
-                      ? AppColors.activeBlue
-                      : AppColors.cardBorder,
+                  color: opt.isEnabled ? sc.activeBlue : sc.cardBorder,
                 ),
                 onSelected: !isReadOnly
                     ? (_) {
@@ -199,25 +197,26 @@ class CheckInMathBreakdownCard extends StatelessWidget {
       trendShiftValue = '$observedLabel vs $targetLabel';
     }
 
+    final sc = context.sc;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: sc.background,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(color: sc.cardBorder, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'METABOLIC MATH BREAKDOWN',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.textSecondary,
+                    color: sc.textSecondary,
                     letterSpacing: 0.8,
                   ),
                 ),
@@ -226,7 +225,7 @@ class CheckInMathBreakdownCard extends StatelessWidget {
                 Text(
                   '${rec.excludedPartialDaysCount} partial ${rec.excludedPartialDaysCount == 1 ? 'day' : 'days'} excluded',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textMuted,
+                    color: sc.textMuted,
                   ),
                 ),
             ],
@@ -236,21 +235,21 @@ class CheckInMathBreakdownCard extends StatelessWidget {
             label: intakeLabel,
             value: intakeValue,
             icon: Icons.restaurant_rounded,
-            iconColor: AppColors.calories,
+            iconColor: sc.calories,
           ),
-          const Divider(height: 16, color: AppColors.cardBorder),
+          Divider(height: 16, color: sc.cardBorder),
           _MathRow(
             label: 'Trend Weight Shift vs Target',
             value: trendShiftValue,
             icon: Icons.trending_up_rounded,
-            iconColor: AppColors.trendWeight,
+            iconColor: sc.trendWeight,
           ),
-          const Divider(height: 16, color: AppColors.cardBorder),
+          Divider(height: 16, color: sc.cardBorder),
           _MathRow(
             label: 'Updated Expenditure',
             value: '${rec.currentExpenditureKcal.round()} kcal/day',
             icon: Icons.psychology_rounded,
-            iconColor: AppColors.expenditure,
+            iconColor: sc.expenditure,
           ),
         ],
       ),
@@ -273,6 +272,7 @@ class _MathRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Row(
       children: [
         Icon(icon, size: 16, color: iconColor),
@@ -281,10 +281,10 @@ class _MathRow extends StatelessWidget {
           flex: 3,
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: AppColors.textSecondary,
+              color: sc.textSecondary,
             ),
           ),
         ),
@@ -296,11 +296,11 @@ class _MathRow extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-                fontFeatures: [FontFeature.tabularFigures()],
+                color: sc.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -321,22 +321,23 @@ class CheckInProposedChallengesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: sc.background,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'PROPOSED WEEKLY CHALLENGES',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              color: AppColors.textSecondary,
+              color: sc.textSecondary,
               letterSpacing: 0.8,
             ),
           ),
@@ -351,14 +352,14 @@ class CheckInProposedChallengesCard extends StatelessWidget {
                         ? Icons.bolt_rounded
                         : Icons.emoji_events_rounded,
                     size: 15,
-                    color: c.isWildcard ? AppColors.calories : AppColors.carbs,
+                    color: c.isWildcard ? sc.calories : sc.carbs,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       c.title,
                       style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textPrimary,
+                        color: sc.textPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -370,13 +371,13 @@ class CheckInProposedChallengesCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.calories.withValues(alpha: 0.16),
+                        color: sc.calories.withValues(alpha: 0.16),
                         borderRadius: AppRadii.smBorderRadius,
                       ),
                       child: Text(
                         'WILDCARD',
                         style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.calories,
+                          color: sc.calories,
                           fontSize: 9,
                         ),
                       ),

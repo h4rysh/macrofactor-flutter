@@ -25,6 +25,7 @@ class AnthropometricsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     final measurements = ref.watch(bodyMeasurementsProvider);
     final profile = ref.watch(userProfileProvider);
     final isSilentRecomp = ref.watch(recompositionStatusProvider);
@@ -64,10 +65,9 @@ class AnthropometricsCard extends ConsumerWidget {
     return SiqueTonalCard(
       padding: const EdgeInsets.all(18),
       borderRadius: BorderRadius.circular(20),
-      backgroundColor: AppTheme.cardSurface,
-      borderColor: isSilentRecomp
-          ? const Color(0xFF66BB6A).withValues(alpha: 0.6)
-          : AppTheme.cardBorder,
+      backgroundColor: sc.cardSurface,
+      borderColor:
+          isSilentRecomp ? sc.success.withValues(alpha: 0.6) : sc.cardBorder,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -77,8 +77,8 @@ class AnthropometricsCard extends ConsumerWidget {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: isSilentRecomp
-                      ? const Color(0xFF66BB6A).withValues(alpha: 0.16)
-                      : AppTheme.activeBlue.withValues(alpha: 0.16),
+                      ? sc.success.withValues(alpha: 0.16)
+                      : sc.activeBlue.withValues(alpha: 0.16),
                   borderRadius: AppRadii.mdBorderRadius,
                 ),
                 child: Icon(
@@ -86,9 +86,7 @@ class AnthropometricsCard extends ConsumerWidget {
                       ? Icons.fitness_center_rounded
                       : Icons.straighten_rounded,
                   size: 20,
-                  color: isSilentRecomp
-                      ? const Color(0xFF66BB6A)
-                      : AppTheme.activeBlue,
+                  color: isSilentRecomp ? sc.success : sc.activeBlue,
                 ),
               ),
               const SizedBox(width: 12),
@@ -103,9 +101,7 @@ class AnthropometricsCard extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: isSilentRecomp
-                            ? const Color(0xFF66BB6A)
-                            : AppTheme.textSecondary,
+                        color: isSilentRecomp ? sc.success : sc.textSecondary,
                         letterSpacing: 0.8,
                       ),
                     ),
@@ -114,10 +110,10 @@ class AnthropometricsCard extends ConsumerWidget {
                       isSilentRecomp
                           ? 'Fat Loss & Muscle Growth Detected'
                           : 'Circumference & Navy BF% Radar',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: sc.textPrimary,
                       ),
                     ),
                   ],
@@ -125,9 +121,9 @@ class AnthropometricsCard extends ConsumerWidget {
               ),
               IconButton(
                 onPressed: () => _openMeasurementsSheet(context),
-                icon: const Icon(
+                icon: Icon(
                   Icons.edit_calendar_rounded,
-                  color: AppTheme.activeBlue,
+                  color: sc.activeBlue,
                   size: 20,
                 ),
                 tooltip: 'Log Body Measurements',
@@ -139,27 +135,27 @@ class AnthropometricsCard extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF66BB6A).withValues(alpha: 0.12),
+                color: sc.success.withValues(alpha: 0.12),
                 borderRadius: AppRadii.mdBorderRadius,
                 border: Border.all(
-                  color: const Color(0xFF66BB6A).withValues(alpha: 0.3),
+                  color: sc.success.withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(
                     Icons.auto_awesome_rounded,
                     size: 16,
-                    color: Color(0xFF66BB6A),
+                    color: sc.success,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Scale weight holds steady while waist circumference shrank. Sique preserves your calorie targets to support muscle building.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textPrimary,
+                        color: sc.textPrimary,
                         height: 1.35,
                       ),
                     ),
@@ -181,31 +177,34 @@ class AnthropometricsCard extends ConsumerWidget {
                           ? '${(waist / UnitFormatter.cmPerInch).toStringAsFixed(1)} in'
                           : '${waist.toStringAsFixed(1)} cm';
                   return _buildMetricTile(
+                    sc: sc,
                     label: 'Waist',
                     value: waistDisplay,
                     sub: whtrClassification ?? 'Not logged',
-                    color: AppTheme.activeBlue,
+                    color: sc.activeBlue,
                   );
                 }),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _buildMetricTile(
+                  sc: sc,
                   label: 'Navy Body Fat',
                   value: navyBf != null ? '${navyBf.toStringAsFixed(1)}%' : '—',
                   sub: navyBf != null ? 'US Navy formula' : 'Add neck + waist',
-                  color: AppTheme.protein,
+                  color: sc.protein,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _buildMetricTile(
+                  sc: sc,
                   label: 'WHtR Ratio',
                   value: whtr != null ? whtr.toStringAsFixed(2) : '—',
                   sub: whtr != null
                       ? (whtr < 0.50 ? 'Optimal' : 'Elevated')
                       : 'Target < 0.50',
-                  color: AppTheme.carbs,
+                  color: sc.carbs,
                 ),
               ),
             ],
@@ -220,25 +219,24 @@ class AnthropometricsCard extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: AppTheme.cardElevated,
+                color: sc.cardElevated,
                 borderRadius: AppRadii.mdBorderRadius,
-                border: Border.all(color: AppTheme.cardBorder, width: 1),
+                border: Border.all(color: sc.cardBorder, width: 1),
               ),
               alignment: Alignment.center,
-              child: const FittedBox(
+              child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.add_rounded,
-                        size: 16, color: AppTheme.activeBlue),
-                    SizedBox(width: 6),
+                    Icon(Icons.add_rounded, size: 16, color: sc.activeBlue),
+                    const SizedBox(width: 6),
                     Text(
                       'Log Circumference & Body Fat',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.activeBlue,
+                        color: sc.activeBlue,
                       ),
                     ),
                   ],
@@ -252,6 +250,7 @@ class AnthropometricsCard extends ConsumerWidget {
   }
 
   Widget _buildMetricTile({
+    required SiqueColors sc,
     required String label,
     required String value,
     required String sub,
@@ -259,8 +258,8 @@ class AnthropometricsCard extends ConsumerWidget {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-      decoration: const BoxDecoration(
-        color: AppTheme.cardElevated,
+      decoration: BoxDecoration(
+        color: sc.cardElevated,
         borderRadius: AppRadii.mdBorderRadius,
       ),
       child: Column(
@@ -268,10 +267,10 @@ class AnthropometricsCard extends ConsumerWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
             ),
           ),
           const SizedBox(height: 4),
@@ -290,9 +289,9 @@ class AnthropometricsCard extends ConsumerWidget {
           const SizedBox(height: 2),
           Text(
             sub,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -430,14 +429,15 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final unit = _useImperial ? 'in' : 'cm';
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+        border: Border.all(color: sc.cardBorder, width: 0.8),
       ),
       child: SafeArea(
         top: false,
@@ -453,12 +453,12 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Log Body Measurements',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
+                        color: sc.textPrimary,
                       ),
                     ),
                     IconButton(
@@ -471,9 +471,9 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                 const SizedBox(height: 6),
                 Text(
                   'Record circumferences in ${_useImperial ? 'inches' : 'centimeters'}. Sique calculates US Navy Body Fat % and monitors waist trends for muscle retention.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: sc.textSecondary,
                     height: 1.35,
                   ),
                 ),
@@ -541,10 +541,10 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                   const SizedBox(height: 10),
                   Text(
                     _errorText!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.calories,
+                      color: sc.calories,
                     ),
                   ),
                 ],
@@ -555,17 +555,17 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    decoration: const BoxDecoration(
-                      color: AppTheme.activeBlue,
+                    decoration: BoxDecoration(
+                      color: sc.activeBlue,
                       borderRadius: AppRadii.lgBorderRadius,
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
+                    child: Text(
                       'Save Measurements',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.buttonForeground,
+                        color: sc.buttonForeground,
                       ),
                     ),
                   ),
@@ -583,15 +583,16 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
     required String label,
     required String hint,
   }) {
+    final sc = context.sc;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: AppTheme.textSecondary,
+            color: sc.textSecondary,
           ),
         ),
         const SizedBox(height: 6),
@@ -603,12 +604,12 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
           ],
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
+            hintStyle: TextStyle(
               fontSize: 13,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
             ),
             filled: true,
-            fillColor: AppTheme.cardElevated,
+            fillColor: sc.cardElevated,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,

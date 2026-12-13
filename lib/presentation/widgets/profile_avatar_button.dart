@@ -41,18 +41,19 @@ class ProfileAvatarButton extends StatelessWidget {
                 height: size,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppTheme.cardElevated,
+                  color: context.sc.cardElevated,
                   border: Border.all(
                     color: isAuthenticated
-                        ? AppTheme.activeBlue.withValues(alpha: 0.7)
-                        : AppTheme.cardBorder,
+                        ? context.sc.activeBlue.withValues(alpha: 0.7)
+                        : context.sc.cardBorder,
                     width: 1.5,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color:
-                          (isAuthenticated ? AppTheme.activeBlue : Colors.black)
-                              .withValues(alpha: 0.2),
+                      color: (isAuthenticated
+                              ? context.sc.activeBlue
+                              : Theme.of(context).colorScheme.shadow)
+                          .withValues(alpha: 0.2),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -79,36 +80,37 @@ class ProfileAvatarButton extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _buildFallback(),
+        errorBuilder: (context, error, stackTrace) => _buildFallback(context),
       );
     }
-    return _buildFallback();
+    return _buildFallback(context);
   }
 
-  Widget _buildFallback() {
+  Widget _buildFallback(BuildContext context) {
+    final sc = context.sc;
     final u = user;
     if (u != null && u.isAuthenticated && u.displayName.trim().isNotEmpty) {
       final initial = u.displayName.trim().characters.first.toUpperCase();
       return Container(
-        color: AppTheme.activeBlue.withValues(alpha: 0.2),
+        color: sc.activeBlue.withValues(alpha: 0.2),
         alignment: Alignment.center,
         child: Text(
           initial,
           style: TextStyle(
             fontSize: size * 0.44,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textPrimary,
+            color: sc.textPrimary,
           ),
         ),
       );
     }
     return Container(
-      color: AppTheme.cardElevated,
+      color: sc.cardElevated,
       alignment: Alignment.center,
       child: Icon(
         Icons.person_rounded,
         size: size * 0.55,
-        color: AppTheme.textSecondary,
+        color: sc.textSecondary,
       ),
     );
   }

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/ui_query_providers.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
@@ -61,6 +61,7 @@ class _SevenDayDistributionChartState
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final program = ref.watch(weeklyMacroProgramProvider);
     final days = program.days;
     if (days.isEmpty) {
@@ -115,7 +116,7 @@ class _SevenDayDistributionChartState
                     '7-DAY ENERGY ALLOCATION',
                     style: AppTypography.labelMedium.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textSecondary,
+                      color: sc.textSecondary,
                       letterSpacing: 0.8,
                     ),
                   ),
@@ -130,15 +131,15 @@ class _SevenDayDistributionChartState
                       horizontal: AppSpacing.sm,
                       vertical: 3,
                     ),
-                    decoration: const BoxDecoration(
-                      color: AppColors.cardElevated,
+                    decoration: BoxDecoration(
+                      color: sc.cardElevated,
                       borderRadius: AppRadii.smBorderRadius,
                     ),
                     child: Text(
                       program.allocationType.displayName,
                       style: AppTypography.labelSmall.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: sc.textPrimary,
                       ),
                     ),
                   ),
@@ -155,17 +156,17 @@ class _SevenDayDistributionChartState
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _LegendDot(
-                color: AppColors.calories.withValues(alpha: 0.35),
-                borderColor: AppColors.calories.withValues(alpha: 0.7),
+                color: sc.calories.withValues(alpha: 0.35),
+                borderColor: sc.calories.withValues(alpha: 0.7),
                 label: 'Planned',
               ),
-              const _LegendDot(
-                color: AppColors.calories,
+              _LegendDot(
+                color: sc.calories,
                 label: 'Logged',
               ),
               if (hasWildcardDay)
-                const _LegendDot(
-                  color: AppColors.expenditure,
+                _LegendDot(
+                  color: sc.expenditure,
                   label: 'Wildcard Bonus',
                 ),
             ],
@@ -214,10 +215,10 @@ class _SevenDayDistributionChartState
                       final isOverBudget =
                           stats.loggedKcal > day.calories * 1.05;
                       final loggedColor = stats.isCompletedWildcardBonusDay
-                          ? AppColors.expenditure
+                          ? sc.expenditure
                           : isOverBudget
-                              ? AppColors.calmOverBudget
-                              : AppColors.calories;
+                              ? sc.calmOverBudget
+                              : sc.calories;
 
                       return Expanded(
                         child: Semantics(
@@ -247,8 +248,8 @@ class _SevenDayDistributionChartState
                                             ? FontWeight.w700
                                             : FontWeight.w600,
                                         color: isSelected
-                                            ? AppColors.caloriesSecondary
-                                            : AppColors.textSecondary,
+                                            ? sc.caloriesSecondary
+                                            : sc.textSecondary,
                                         fontFeatures: const [
                                           FontFeature.tabularFigures()
                                         ],
@@ -268,25 +269,23 @@ class _SevenDayDistributionChartState
                                             decoration: BoxDecoration(
                                               color: hasLoggedInWeek
                                                   ? (isWorkout
-                                                      ? AppColors.calories
-                                                          .withValues(
-                                                              alpha: 0.22)
-                                                      : AppColors.cardElevated)
+                                                      ? sc.calories.withValues(
+                                                          alpha: 0.22)
+                                                      : sc.cardElevated)
                                                   : (isSelected
-                                                      ? AppColors.calories
+                                                      ? sc.calories
                                                       : isWorkout
-                                                          ? AppColors.calories
+                                                          ? sc.calories
                                                               .withValues(
                                                                   alpha: 0.45)
-                                                          : AppColors
-                                                              .cardElevated),
+                                                          : sc.cardElevated),
                                               borderRadius:
                                                   AppRadii.smBorderRadius,
                                               border: Border.all(
                                                 color: isSelected
-                                                    ? AppColors.textPrimary
+                                                    ? sc.textPrimary
                                                     : hasLoggedInWeek
-                                                        ? AppColors.calories
+                                                        ? sc.calories
                                                             .withValues(
                                                                 alpha: 0.45)
                                                         : Colors.transparent,
@@ -320,17 +319,17 @@ class _SevenDayDistributionChartState
                                       children: [
                                         if (stats
                                             .isCompletedWildcardBonusDay) ...[
-                                          const Icon(
+                                          Icon(
                                             Icons.bolt_rounded,
                                             size: 10,
-                                            color: AppColors.expenditure,
+                                            color: sc.expenditure,
                                           ),
                                         ] else if (isWorkout) ...[
                                           Container(
                                             width: 4,
                                             height: 4,
-                                            decoration: const BoxDecoration(
-                                              color: AppColors.calories,
+                                            decoration: BoxDecoration(
+                                              color: sc.calories,
                                               shape: BoxShape.circle,
                                             ),
                                           ),
@@ -344,8 +343,8 @@ class _SevenDayDistributionChartState
                                                 ? FontWeight.w800
                                                 : FontWeight.w600,
                                             color: isSelected
-                                                ? AppColors.textPrimary
-                                                : AppColors.textSecondary,
+                                                ? sc.textPrimary
+                                                : sc.textSecondary,
                                           ),
                                         ),
                                       ],
@@ -369,9 +368,9 @@ class _SevenDayDistributionChartState
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: sc.background,
               borderRadius: AppRadii.lgBorderRadius,
-              border: Border.all(color: AppColors.cardBorder, width: 1),
+              border: Border.all(color: sc.cardBorder, width: 1),
             ),
             child: Row(
               children: [
@@ -395,8 +394,8 @@ class _SevenDayDistributionChartState
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: selectedDay.isWorkoutDay
-                                  ? AppColors.calories.withValues(alpha: 0.15)
-                                  : AppColors.cardElevated,
+                                  ? sc.calories.withValues(alpha: 0.15)
+                                  : sc.cardElevated,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -405,8 +404,8 @@ class _SevenDayDistributionChartState
                                 fontSize: 9,
                                 fontWeight: FontWeight.w800,
                                 color: selectedDay.isWorkoutDay
-                                    ? AppColors.calories
-                                    : AppColors.textSecondary,
+                                    ? sc.calories
+                                    : sc.textSecondary,
                               ),
                             ),
                           ),
@@ -415,16 +414,15 @@ class _SevenDayDistributionChartState
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: AppColors.expenditure
-                                    .withValues(alpha: 0.16),
+                                color: sc.expenditure.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'WILDCARD BONUS',
                                 style: TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.expenditure,
+                                  color: sc.expenditure,
                                 ),
                               ),
                             ),
@@ -437,7 +435,7 @@ class _SevenDayDistributionChartState
                         child: Text(
                           'P: ${selectedDay.proteinGrams.round()}g • F: ${selectedDay.fatGrams.round()}g • C: ${selectedDay.carbsGrams.round()}g',
                           style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
+                            color: sc.textSecondary,
                           ),
                         ),
                       ),
@@ -447,8 +445,8 @@ class _SevenDayDistributionChartState
                           'Logged: ${selectedDayStats.loggedKcal.round()} kcal',
                           style: AppTypography.numericCaption.copyWith(
                             color: selectedDayStats.isCompletedWildcardBonusDay
-                                ? AppColors.expenditure
-                                : AppColors.textPrimary,
+                                ? sc.expenditure
+                                : sc.textPrimary,
                           ),
                         ),
                       ],
@@ -463,7 +461,7 @@ class _SevenDayDistributionChartState
                       '${selectedDay.calories.round()} kcal',
                       style: AppTypography.titleLarge.copyWith(
                         fontWeight: FontWeight.w900,
-                        color: AppColors.calories,
+                        color: sc.calories,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -504,10 +502,10 @@ class _SevenDayDistributionChartState
                   vertical: AppSpacing.sm,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.activeBlue.withValues(alpha: 0.14),
+                  color: sc.activeBlue.withValues(alpha: 0.14),
                   borderRadius: AppRadii.pillBorderRadius,
                   border: Border.all(
-                    color: AppColors.activeBlue.withValues(alpha: 0.45),
+                    color: sc.activeBlue.withValues(alpha: 0.45),
                   ),
                 ),
                 child: Wrap(
@@ -516,22 +514,22 @@ class _SevenDayDistributionChartState
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.xxs,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.balance_rounded,
                       size: 16,
-                      color: AppColors.activeBlueText,
+                      color: sc.activeBlueText,
                     ),
                     Text(
                       'Rebalance Week',
                       style: AppTypography.labelMedium.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: AppColors.activeBlueText,
+                        color: sc.activeBlueText,
                       ),
                     ),
                     Text(
                       '(${summary.effectiveDeviationKcal >= 0 ? '+' : ''}${summary.effectiveDeviationKcal.round()} kcal)',
                       style: AppTypography.numericCaption.copyWith(
-                        color: AppColors.textSecondary,
+                        color: sc.textSecondary,
                       ),
                     ),
                   ],
@@ -545,10 +543,10 @@ class _SevenDayDistributionChartState
           // Energy Conservation Proof Note
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.check_circle_outline_rounded,
                 size: 14,
-                color: AppColors.carbs,
+                color: sc.carbs,
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -558,7 +556,7 @@ class _SevenDayDistributionChartState
                       : 'Your 7-day total matches your weekly calorie goal.',
                   style: AppTypography.bodySmall.copyWith(
                     fontSize: 11,
-                    color: AppColors.textSecondary,
+                    color: sc.textSecondary,
                   ),
                 ),
               ),
@@ -574,9 +572,9 @@ class _SevenDayDistributionChartState
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.cardLarge,
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        border: Border.all(color: sc.cardBorder, width: 1),
       ),
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: content,
@@ -597,6 +595,7 @@ class _LegendDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -614,7 +613,7 @@ class _LegendDot extends StatelessWidget {
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: AppColors.textSecondary,
+            color: sc.textSecondary,
             letterSpacing: 0.2,
           ),
         ),

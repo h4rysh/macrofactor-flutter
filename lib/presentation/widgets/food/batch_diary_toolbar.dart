@@ -142,7 +142,7 @@ class BatchDiaryToolbar extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardSurface,
+        backgroundColor: context.sc.cardSurface,
         title: Text('Delete $count selected item${count == 1 ? '' : 's'}?'),
         content: const Text(
           'This removes the selected food log entries from this day.',
@@ -176,18 +176,18 @@ class BatchDiaryToolbar extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: context.sc.cardElevated,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.activeBlue.withValues(alpha: 0.5)),
+        border: Border.all(color: context.sc.activeBlue.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
           Text(
             '${selectedIds.length} selected',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
           const Spacer(),
@@ -208,16 +208,16 @@ class BatchDiaryToolbar extends ConsumerWidget {
           IconButton(
             tooltip: 'Delete selected',
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            icon: const Icon(Icons.delete_outline_rounded,
-                size: 18, color: AppTheme.errorText),
+            icon: Icon(Icons.delete_outline_rounded,
+                size: 18, color: context.sc.errorText),
             onPressed:
                 selectedIds.isEmpty ? null : () => _batchDelete(context, ref),
           ),
           IconButton(
             tooltip: 'Clear selection',
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            icon: const Icon(Icons.close_rounded,
-                size: 18, color: AppTheme.textSecondary),
+            icon: Icon(Icons.close_rounded,
+                size: 18, color: context.sc.textSecondary),
             onPressed: onClear,
           ),
         ],

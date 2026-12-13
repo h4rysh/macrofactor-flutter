@@ -37,7 +37,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
 
     final isOverTarget = consumed.totalCalories > targets.targetCalories;
     final calorieTextColor =
-        isOverTarget ? AppTheme.calmOverBudget : AppTheme.textPrimary;
+        isOverTarget ? context.sc.calmOverBudget : context.sc.textPrimary;
 
     final semanticsLabel =
         'Daily Nutrition: ${consumed.totalCalories.round()} of ${targets.targetCalories.round()} calories consumed, '
@@ -67,10 +67,10 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.local_fire_department_rounded,
                           size: 14,
-                          color: AppColors.calories,
+                          color: context.sc.calories,
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -92,11 +92,12 @@ class NutritionSummaryBanner extends ConsumerWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: _buildMacroPill(
+                      context,
                       label: 'P',
                       consumed: consumed.totalProtein.round(),
                       target: targets.targetProteinGrams.round(),
                       progress: proteinProgress,
-                      color: AppTheme.protein,
+                      color: context.sc.protein,
                     ),
                   ),
                 ),
@@ -107,11 +108,12 @@ class NutritionSummaryBanner extends ConsumerWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: _buildMacroPill(
+                      context,
                       label: 'F',
                       consumed: consumed.totalFat.round(),
                       target: targets.targetFatGrams.round(),
                       progress: fatProgress,
-                      color: AppTheme.fat,
+                      color: context.sc.fat,
                     ),
                   ),
                 ),
@@ -122,11 +124,12 @@ class NutritionSummaryBanner extends ConsumerWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: _buildMacroPill(
+                      context,
                       label: 'C',
                       consumed: consumed.totalCarbs.round(),
                       target: targets.targetCarbsGrams.round(),
                       progress: carbsProgress,
-                      color: AppTheme.carbs,
+                      color: context.sc.carbs,
                     ),
                   ),
                 ),
@@ -159,15 +162,15 @@ class NutritionSummaryBanner extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 5),
                         decoration: BoxDecoration(
-                          color: AppTheme.activeBlue.withValues(alpha: 0.14),
+                          color: context.sc.activeBlue.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Micros ▸',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.activeBlueText,
+                            color: context.sc.activeBlueText,
                           ),
                         ),
                       ),
@@ -182,7 +185,8 @@ class NutritionSummaryBanner extends ConsumerWidget {
     );
   }
 
-  Widget _buildMacroPill({
+  Widget _buildMacroPill(
+    BuildContext context, {
     required String label,
     required int consumed,
     required int target,
@@ -210,7 +214,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
               style: AppTypography.numericCaption.copyWith(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
+                color: context.sc.textPrimary,
               ),
             ),
           ],
@@ -240,10 +244,10 @@ class _WeeklyCoverageBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: AppTheme.cardBorder,
+          color: context.sc.cardBorder,
           width: 0.8,
         ),
       ),
@@ -252,7 +256,7 @@ class _WeeklyCoverageBadge extends StatelessWidget {
         style: AppTypography.labelSmall.copyWith(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: AppTheme.textSecondary,
+          color: context.sc.textSecondary,
         ),
       ),
     );

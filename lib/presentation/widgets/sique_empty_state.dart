@@ -27,6 +27,7 @@ class SiqueEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Center(
       child: Padding(
         padding: padding,
@@ -38,10 +39,10 @@ class SiqueEmptyState extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(isCompact ? 12 : 16),
               decoration: BoxDecoration(
-                color: AppTheme.cardSurface,
+                color: sc.cardSurface,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppTheme.cardBorder,
+                  color: sc.cardBorder,
                   width: 1,
                 ),
               ),
@@ -50,7 +51,7 @@ class SiqueEmptyState extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: isCompact ? iconSize * 0.75 : iconSize,
-                  color: AppTheme.textMuted,
+                  color: sc.textMuted,
                 ),
               ),
             ),
@@ -61,7 +62,7 @@ class SiqueEmptyState extends StatelessWidget {
               style: TextStyle(
                 fontSize: isCompact ? 15 : 17,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
+                color: sc.textPrimary,
                 letterSpacing: -0.2,
               ),
             ),
@@ -74,7 +75,7 @@ class SiqueEmptyState extends StatelessWidget {
                 style: TextStyle(
                   fontSize: isCompact ? 12 : 13,
                   fontWeight: FontWeight.w400,
-                  color: AppTheme.textSecondary,
+                  color: sc.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -91,19 +92,19 @@ class SiqueEmptyState extends StatelessWidget {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.activeBlue.withValues(alpha: 0.16),
+                    color: sc.activeBlue.withValues(alpha: 0.16),
                     borderRadius: AppRadii.xlBorderRadius,
                     border: Border.all(
-                      color: AppTheme.activeBlue.withValues(alpha: 0.6),
+                      color: sc.activeBlue.withValues(alpha: 0.6),
                       width: 1,
                     ),
                   ),
                   child: Text(
                     actionLabel!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.activeBlueText,
+                      color: sc.activeBlueText,
                     ),
                   ),
                 ),

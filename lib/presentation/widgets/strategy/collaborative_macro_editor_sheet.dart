@@ -99,6 +99,7 @@ class _CollaborativeMacroEditorSheetState
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final isManual = widget.mode == ProgramMode.manual;
     final profile = ref.watch(userProfileProvider);
     final expenditure = ref.watch(expenditureStateProvider);
@@ -122,9 +123,9 @@ class _CollaborativeMacroEditorSheetState
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+        border: Border.all(color: sc.cardBorder, width: 0.8),
       ),
       child: SafeArea(
         top: false,
@@ -146,7 +147,7 @@ class _CollaborativeMacroEditorSheetState
                   children: [
                     Icon(
                       isManual ? Icons.edit_rounded : Icons.handshake_rounded,
-                      color: AppTheme.activeBlue,
+                      color: sc.activeBlue,
                       size: 22,
                     ),
                     const SizedBox(width: 10),
@@ -155,17 +156,16 @@ class _CollaborativeMacroEditorSheetState
                         isManual
                             ? 'Manual Macro & Calorie Override'
                             : 'Collaborative Budget Designer',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.textPrimary,
+                          color: sc.textPrimary,
                         ),
                       ),
                     ),
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded,
-                          color: AppTheme.textSecondary),
+                      icon: Icon(Icons.close_rounded, color: sc.textSecondary),
                     ),
                   ],
                 ),
@@ -174,9 +174,9 @@ class _CollaborativeMacroEditorSheetState
                   isManual
                       ? 'Set your exact daily macro targets. Sique continues tracking your daily burn in the background.'
                       : 'Your energy budget (${avgCals.round()} kcal/day) is optimized by the expenditure engine. Fine-tune your carb-to-fat balance and high-day schedule below.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: sc.textSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -189,10 +189,10 @@ class _CollaborativeMacroEditorSheetState
                   const SizedBox(height: 10),
                   Text(
                     _errorText!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.calories,
+                      color: sc.calories,
                     ),
                   ),
                 ],
@@ -247,8 +247,8 @@ class _CollaborativeMacroEditorSheetState
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    decoration: const BoxDecoration(
-                      color: AppTheme.calories,
+                    decoration: BoxDecoration(
+                      color: sc.calories,
                       borderRadius: AppRadii.lgBorderRadius,
                     ),
                     alignment: Alignment.center,
@@ -256,10 +256,10 @@ class _CollaborativeMacroEditorSheetState
                       isManual
                           ? 'Lock Manual Targets'
                           : 'Apply Collaborative Split',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.buttonForeground,
+                        color: sc.buttonForeground,
                       ),
                     ),
                   ),
@@ -273,6 +273,7 @@ class _CollaborativeMacroEditorSheetState
   }
 
   Widget _buildCollaborativeControls(MacroTarget preview) {
+    final sc = context.sc;
     final fatSharePct = ((1.0 - _carbSharePct) * 100).round();
     final carbPct = (_carbSharePct * 100).round();
     const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -283,9 +284,9 @@ class _CollaborativeMacroEditorSheetState
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppTheme.background,
+            color: sc.background,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.cardBorder),
+            border: Border.all(color: sc.cardBorder),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -293,15 +294,15 @@ class _CollaborativeMacroEditorSheetState
               _MacroMini(
                   label: 'Protein',
                   value: '${preview.proteinGrams.round()}g',
-                  color: AppTheme.protein),
+                  color: sc.protein),
               _MacroMini(
                   label: 'Carbs',
                   value: '${preview.carbsGrams.round()}g',
-                  color: AppTheme.carbs),
+                  color: sc.carbs),
               _MacroMini(
                   label: 'Fat',
                   value: '${preview.fatGrams.round()}g',
-                  color: AppTheme.fat),
+                  color: sc.fat),
             ],
           ),
         ),
@@ -309,21 +310,21 @@ class _CollaborativeMacroEditorSheetState
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'ENERGY FUEL SPLIT (CARB vs FAT)',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.textSecondary,
+                color: sc.textSecondary,
                 letterSpacing: 0.7,
               ),
             ),
             Text(
               '$carbPct% Carbs / $fatSharePct% Fat',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.carbs,
+                color: sc.carbs,
               ),
             ),
           ],
@@ -333,20 +334,20 @@ class _CollaborativeMacroEditorSheetState
           min: 0.20,
           max: 0.80,
           divisions: 12,
-          activeColor: AppTheme.carbs,
-          inactiveColor: AppTheme.fat.withValues(alpha: 0.35),
+          activeColor: sc.carbs,
+          inactiveColor: sc.fat.withValues(alpha: 0.35),
           onChanged: (v) {
             AppHaptics.selectionClick();
             setState(() => _carbSharePct = v);
           },
         ),
         const SizedBox(height: 10),
-        const Text(
+        Text(
           'WEEKLY DAY SHIFTING',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textSecondary,
+            color: sc.textSecondary,
             letterSpacing: 0.7,
           ),
         ),
@@ -362,7 +363,7 @@ class _CollaborativeMacroEditorSheetState
               ChoiceChip(
                 label: Text(type.displayName),
                 selected: _allocationType == type,
-                selectedColor: AppTheme.calories.withValues(alpha: 0.22),
+                selectedColor: sc.calories.withValues(alpha: 0.22),
                 onSelected: (_) {
                   AppHaptics.selectionClick();
                   setState(() => _allocationType = type);
@@ -372,12 +373,12 @@ class _CollaborativeMacroEditorSheetState
         ),
         if (_allocationType == DayAllocationType.shiftedWorkout) ...[
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'HIGH-ENERGY TRAINING DAYS',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
               letterSpacing: 0.7,
             ),
           ),
@@ -404,16 +405,14 @@ class _CollaborativeMacroEditorSheetState
                   child: Center(
                     child: CircleAvatar(
                       radius: 18,
-                      backgroundColor:
-                          active ? AppTheme.calories : AppTheme.cardElevated,
+                      backgroundColor: active ? sc.calories : sc.cardElevated,
                       child: Text(
                         dayLabels[idx],
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: active
-                              ? AppTheme.buttonForeground
-                              : AppTheme.textSecondary,
+                          color:
+                              active ? sc.buttonForeground : sc.textSecondary,
                         ),
                       ),
                     ),
@@ -428,6 +427,7 @@ class _CollaborativeMacroEditorSheetState
   }
 
   Widget _buildManualFields(double calorieFloor) {
+    final sc = context.sc;
     final cal = double.tryParse(_calCtrl.text) ?? 0;
     final belowFloor = cal > 0 && cal < calorieFloor;
     return Column(
@@ -436,14 +436,14 @@ class _CollaborativeMacroEditorSheetState
         _ManualField(
           controller: _calCtrl,
           label: 'Daily Calories (kcal)',
-          color: AppTheme.calories,
+          color: sc.calories,
         ),
         if (belowFloor)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               'Note: Below your configured safety floor (${calorieFloor.round()} kcal).',
-              style: const TextStyle(fontSize: 11, color: AppTheme.warning),
+              style: TextStyle(fontSize: 11, color: sc.warning),
             ),
           ),
         const SizedBox(height: 10),
@@ -453,7 +453,7 @@ class _CollaborativeMacroEditorSheetState
               child: _ManualField(
                 controller: _proteinCtrl,
                 label: 'Protein (g)',
-                color: AppTheme.protein,
+                color: sc.protein,
                 onChanged: (_) => _reconcileManualCaloriesFromMacros(),
               ),
             ),
@@ -462,7 +462,7 @@ class _CollaborativeMacroEditorSheetState
               child: _ManualField(
                 controller: _carbsCtrl,
                 label: 'Carbs (g)',
-                color: AppTheme.carbs,
+                color: sc.carbs,
                 onChanged: (_) => _reconcileManualCaloriesFromMacros(),
               ),
             ),
@@ -471,7 +471,7 @@ class _CollaborativeMacroEditorSheetState
               child: _ManualField(
                 controller: _fatCtrl,
                 label: 'Fat (g)',
-                color: AppTheme.fat,
+                color: sc.fat,
                 onChanged: (_) => _reconcileManualCaloriesFromMacros(),
               ),
             ),
@@ -495,11 +495,12 @@ class _MacroMini extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Column(
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 11, color: sc.textSecondary),
         ),
         const SizedBox(height: 4),
         Text(
@@ -531,20 +532,21 @@ class _ManualField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return TextField(
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: false),
       onChanged: onChanged,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w700,
-        color: AppTheme.textPrimary,
+        color: sc.textPrimary,
       ),
       decoration: InputDecoration(
         labelText: label,
         labelStyle: TextStyle(fontSize: 11, color: color),
         filled: true,
-        fillColor: AppTheme.background,
+        fillColor: sc.background,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         border: OutlineInputBorder(

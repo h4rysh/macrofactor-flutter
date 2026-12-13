@@ -35,9 +35,9 @@ class _NutrientExplorerScreenState
         : data.items.where((i) => i.category == _category).toList();
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.background,
+        backgroundColor: context.sc.background,
         title: const Text('Nutrient Explorer (36 Biomarkers)'),
       ),
       body: ListView.builder(
@@ -66,16 +66,16 @@ class _NutrientExplorerScreenState
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: AppTheme.cardSurface,
+                        color: context.sc.cardSurface,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppTheme.cardBorder),
+                        border: Border.all(color: context.sc.cardBorder),
                       ),
                       child: Text(
                         'Data coverage: ${data.coveragePct.round()}%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.textSecondary,
+                          color: context.sc.textSecondary,
                         ),
                       ),
                     ),
@@ -112,13 +112,13 @@ class _NutrientExplorerScreenState
             );
           }
           if (filtered.isEmpty) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 36),
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 36),
               child: Center(
                 child: Text(
                   'No biomarkers match this category.',
                   style: TextStyle(
-                    color: AppTheme.textSecondary,
+                    color: context.sc.textSecondary,
                     fontSize: 13,
                   ),
                 ),
@@ -142,11 +142,11 @@ class _NutrientExplorerScreenState
     final isOverUl =
         item.upperLimit != null && item.avgDailyIntake > item.upperLimit!;
     final barColor = isOverUl
-        ? Colors.amber
-        : (ratio >= 0.80 ? AppTheme.calories : AppTheme.activeBlue);
+        ? context.sc.warning
+        : (ratio >= 0.80 ? context.sc.calories : context.sc.activeBlue);
 
     return Card(
-      color: AppTheme.cardSurface,
+      color: context.sc.cardSurface,
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: ListTile(
@@ -156,18 +156,18 @@ class _NutrientExplorerScreenState
             Expanded(
               child: Text(
                 item.displayName,
-                style: const TextStyle(
-                  color: AppTheme.textPrimary,
+                style: TextStyle(
+                  color: context.sc.textPrimary,
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
               ),
             ),
             if (item.isCustomGoal)
-              const Padding(
-                padding: EdgeInsets.only(right: 6),
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
                 child: Icon(Icons.star_rounded,
-                    size: 14, color: AppTheme.activeBlue),
+                    size: 14, color: context.sc.activeBlue),
               ),
             Flexible(
               child: FittedBox(
@@ -175,10 +175,10 @@ class _NutrientExplorerScreenState
                 alignment: Alignment.centerRight,
                 child: Text(
                   '${item.avgDailyIntake.toStringAsFixed(1)} / ${item.targetAmount < 10 ? item.targetAmount.toStringAsFixed(1) : item.targetAmount.toStringAsFixed(0)} ${item.unit} ($pct%)',
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
+                  style: TextStyle(
+                    color: context.sc.textSecondary,
                     fontSize: 12,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
@@ -192,7 +192,7 @@ class _NutrientExplorerScreenState
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 6,
-              backgroundColor: AppTheme.cardElevated,
+              backgroundColor: context.sc.cardElevated,
               valueColor: AlwaysStoppedAnimation<Color>(barColor),
             ),
           ),
@@ -221,7 +221,7 @@ class _NutrientExplorerScreenState
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppTheme.cardSurface,
+      backgroundColor: context.sc.cardSurface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -240,26 +240,26 @@ class _NutrientExplorerScreenState
             children: [
               Text(
                 '${item.displayName} (${_windowDays}d Avg)',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'TOP FOOD CONTRIBUTORS',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
               const SizedBox(height: 6),
               if (contributors.isEmpty)
-                const Text(
+                Text(
                   'No logged foods with tracked data for this nutrient in this window.',
-                  style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                  style: TextStyle(color: context.sc.textMuted, fontSize: 12),
                 )
               else
                 for (final c in contributors)
@@ -271,14 +271,14 @@ class _NutrientExplorerScreenState
                         Expanded(
                           child: Text(
                             c.foodName,
-                            style: const TextStyle(
-                                color: AppTheme.textPrimary, fontSize: 13),
+                            style: TextStyle(
+                                color: context.sc.textPrimary, fontSize: 13),
                           ),
                         ),
                         Text(
                           '${c.totalAmount.toStringAsFixed(1)} ${item.unit}',
-                          style: const TextStyle(
-                              color: AppTheme.activeBlueText,
+                          style: TextStyle(
+                              color: context.sc.activeBlueText,
                               fontWeight: FontWeight.w700,
                               fontSize: 12),
                         ),

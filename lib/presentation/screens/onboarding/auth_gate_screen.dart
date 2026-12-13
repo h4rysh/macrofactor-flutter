@@ -56,9 +56,9 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
         _proceed();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Google Sign-In was cancelled or incomplete.'),
-            backgroundColor: AppTheme.surface,
+          SnackBar(
+            content: const Text('Google Sign-In was cancelled or incomplete.'),
+            backgroundColor: context.sc.surface,
           ),
         );
       }
@@ -71,9 +71,10 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to complete Google Sign-In. Please try again.'),
-          backgroundColor: AppColors.cardElevated,
+        SnackBar(
+          content: const Text(
+              'Unable to complete Google Sign-In. Please try again.'),
+          backgroundColor: context.sc.cardElevated,
         ),
       );
     } finally {
@@ -86,14 +87,14 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppTheme.textPrimary, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              color: context.sc.textPrimary, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -117,39 +118,39 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                             height: 72,
                             decoration: BoxDecoration(
                               color:
-                                  AppTheme.activeBlue.withValues(alpha: 0.15),
+                                  context.sc.activeBlue.withValues(alpha: 0.15),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color:
-                                    AppTheme.activeBlue.withValues(alpha: 0.35),
+                                color: context.sc.activeBlue
+                                    .withValues(alpha: 0.35),
                                 width: 2,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.lock_person_rounded,
-                              color: AppTheme.activeBlue,
+                              color: context.sc.activeBlue,
                               size: 36,
                             ),
                           ),
                         ),
                         const SizedBox(height: 28),
-                        const Text(
+                        Text(
                           'Account & Device Data',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
-                            color: AppTheme.textPrimary,
+                            color: context.sc.textPrimary,
                             letterSpacing: -0.5,
                           ),
                         ),
                         const SizedBox(height: 12),
-                        const Text(
+                        Text(
                           'Sign in with your Google account to secure your profile. Health Connect syncs workouts and weights locally on-device. Syncs automatically when you open Sique.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,
-                            color: AppTheme.textSecondary,
+                            color: context.sc.textSecondary,
                             height: 1.4,
                           ),
                         ),
@@ -163,25 +164,26 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                             margin: const EdgeInsets.only(bottom: 16),
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: AppTheme.warning.withValues(alpha: 0.12),
+                              color: context.sc.warning.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppTheme.warning.withValues(alpha: 0.4),
+                                color:
+                                    context.sc.warning.withValues(alpha: 0.4),
                                 width: 1,
                               ),
                             ),
-                            child: const Row(
+                            child: Row(
                               children: [
                                 Icon(Icons.info_outline_rounded,
-                                    color: AppTheme.warning, size: 18),
-                                SizedBox(width: 8),
+                                    color: context.sc.warning, size: 18),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Sign-in unavailable: Firebase not configured',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: AppTheme.warning,
+                                      color: context.sc.warning,
                                     ),
                                   ),
                                 ),
@@ -201,21 +203,21 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                               : _handleGoogleSignIn,
                           backgroundColor:
                               ref.watch(authRepositoryProvider).isConfigured
-                                  ? Colors.white
-                                  : AppTheme.cardElevated,
+                                  ? Theme.of(context).colorScheme.onPrimary
+                                  : context.sc.cardElevated,
                           borderRadius: BorderRadius.circular(16),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               if (_isLoading)
-                                const SizedBox(
+                                SizedBox(
                                   width: 20,
                                   height: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.5,
                                     valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.black87),
+                                        Theme.of(context).colorScheme.primary),
                                   ),
                                 )
                               else ...[
@@ -230,8 +232,8 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                                     color: ref
                                             .watch(authRepositoryProvider)
                                             .isConfigured
-                                        ? Colors.black87
-                                        : AppTheme.textSecondary,
+                                        ? Theme.of(context).colorScheme.primary
+                                        : context.sc.textSecondary,
                                   ),
                                 ),
                               ],
@@ -250,17 +252,17 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                                     ),
                                   );
                                 },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.restore_rounded,
                             size: 16,
-                            color: AppTheme.activeBlue,
+                            color: context.sc.activeBlue,
                           ),
-                          label: const Text(
+                          label: Text(
                             'Restore from Encrypted Backup',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.activeBlue,
+                              color: context.sc.activeBlue,
                             ),
                           ),
                         ),

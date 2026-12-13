@@ -32,7 +32,7 @@ class _HealthSyncSettingsScreenState
     final sync = ref.watch(healthConnectSyncProvider);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       appBar: AppBar(
         title: const Text('Health Connect Sync'),
         leading: IconButton(
@@ -61,8 +61,8 @@ class _HealthSyncSettingsScreenState
   Widget _buildStatusCard(HealthSyncState st) {
     final connected = st.isAvailable && st.hasPermissions;
     final color = !st.isAvailable
-        ? AppTheme.textMuted
-        : (connected ? AppColors.success : AppColors.warning);
+        ? context.sc.textMuted
+        : (connected ? context.sc.success : context.sc.warning);
     final label = !st.isAvailable
         ? 'Not Available'
         : (connected ? 'Connected' : 'Action Required');
@@ -74,9 +74,9 @@ class _HealthSyncSettingsScreenState
         key: const Key('health_sync_status_card'),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppTheme.cardSurface,
+          color: context.sc.cardSurface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.cardBorder),
+          border: Border.all(color: context.sc.cardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,17 +96,17 @@ class _HealthSyncSettingsScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Google Health Connect',
+                      Text('Google Health Connect',
                           style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.textPrimary)),
+                              color: context.sc.textPrimary)),
                       Text(
                           st.isAvailable
                               ? 'On-device health sync'
                               : 'Not available on device',
-                          style: const TextStyle(
-                              fontSize: 12, color: AppTheme.textSecondary)),
+                          style: TextStyle(
+                              fontSize: 12, color: context.sc.textSecondary)),
                     ],
                   ),
                 ),
@@ -131,8 +131,8 @@ class _HealthSyncSettingsScreenState
                     .read(healthConnectSyncProvider.notifier)
                     .requestPermissions(),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.buttonBackground,
-                  foregroundColor: AppColors.buttonText,
+                  backgroundColor: context.sc.buttonBackground,
+                  foregroundColor: context.sc.buttonText,
                   minimumSize: const Size(double.infinity, 48),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10)),
@@ -153,9 +153,9 @@ class _HealthSyncSettingsScreenState
       key: const Key('health_sync_manual_card'),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,20 +163,19 @@ class _HealthSyncSettingsScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Synchronization',
+              Text('Synchronization',
                   style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary)),
+                      color: context.sc.textPrimary)),
               Text('Last: ${st.formattedLastSync}',
-                  style:
-                      const TextStyle(fontSize: 12, color: AppTheme.textMuted)),
+                  style: TextStyle(fontSize: 12, color: context.sc.textMuted)),
             ],
           ),
           const SizedBox(height: 6),
           Text(
             'Syncs the past $_selectedDays days of workouts, scale weights, and daily steps privately on your device. Works 100% offline.',
-            style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
           ),
           const SizedBox(height: 12),
           SegmentedButton<int>(
@@ -208,9 +207,9 @@ class _HealthSyncSettingsScreenState
             },
             style: SegmentedButton.styleFrom(
               selectedBackgroundColor:
-                  AppTheme.activeBlue.withValues(alpha: 0.2),
-              selectedForegroundColor: AppTheme.activeBlue,
-              foregroundColor: AppTheme.textSecondary,
+                  context.sc.activeBlue.withValues(alpha: 0.2),
+              selectedForegroundColor: context.sc.activeBlue,
+              foregroundColor: context.sc.textSecondary,
             ),
           ),
           if (st.isAvailable && st.hasPermissions) ...[
@@ -233,8 +232,8 @@ class _HealthSyncSettingsScreenState
                     : const Icon(Icons.sync_rounded, size: 16),
                 label: Text(st.isSyncing ? 'Syncing...' : 'Sync Now'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.buttonBackground,
-                  foregroundColor: AppColors.buttonText,
+                  backgroundColor: context.sc.buttonBackground,
+                  foregroundColor: context.sc.buttonText,
                   minimumSize: const Size(double.infinity, 48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -249,10 +248,10 @@ class _HealthSyncSettingsScreenState
               key: const Key('health_sync_settings_error_recovery_card'),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.errorText.withValues(alpha: 0.12),
+                color: context.sc.errorText.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.errorText.withValues(alpha: 0.35),
+                  color: context.sc.errorText.withValues(alpha: 0.35),
                 ),
               ),
               child: Column(
@@ -261,18 +260,18 @@ class _HealthSyncSettingsScreenState
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline_rounded,
                         size: 18,
-                        color: AppColors.errorText,
+                        color: context.sc.errorText,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           st.errorMessage!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.errorText,
+                            color: context.sc.errorText,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -290,8 +289,8 @@ class _HealthSyncSettingsScreenState
                           icon: const Icon(Icons.security_rounded, size: 14),
                           label: const Text('Permissions'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppTheme.textPrimary,
-                            side: const BorderSide(color: AppTheme.cardBorder),
+                            foregroundColor: context.sc.textPrimary,
+                            side: BorderSide(color: context.sc.cardBorder),
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             textStyle: const TextStyle(
                                 fontSize: 12, fontWeight: FontWeight.w600),
@@ -312,8 +311,8 @@ class _HealthSyncSettingsScreenState
                           icon: const Icon(Icons.refresh_rounded, size: 14),
                           label: const Text('Retry'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.buttonBackground,
-                            foregroundColor: AppColors.buttonText,
+                            backgroundColor: context.sc.buttonBackground,
+                            foregroundColor: context.sc.buttonText,
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             textStyle: const TextStyle(
                                 fontSize: 12, fontWeight: FontWeight.w700),
@@ -335,16 +334,16 @@ class _HealthSyncSettingsScreenState
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppTheme.surface,
+              color: context.sc.surface,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppTheme.cardBorder),
+              border: Border.all(color: context.sc.cardBorder),
             ),
             child: Row(
               children: [
                 Icon(
                   st.isSyncing ? Icons.sync_rounded : Icons.autorenew_rounded,
                   size: 16,
-                  color: AppTheme.activeBlue,
+                  color: context.sc.activeBlue,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -352,9 +351,9 @@ class _HealthSyncSettingsScreenState
                     st.isSyncing
                         ? 'Syncing past $_selectedDays days automatically...'
                         : 'Auto-syncs past $_selectedDays days whenever you open Sique. Using Google Fit? Enable "Sync Fit with Health Connect" in Google Fit Settings.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                 ),
@@ -369,20 +368,20 @@ class _HealthSyncSettingsScreenState
   Widget _buildChannelsCard(HealthSyncState sync) {
     Widget row(IconData icon, String title, String sub) => Row(
           children: [
-            Icon(icon, color: AppTheme.activeBlue, size: 18),
+            Icon(icon, color: context.sc.activeBlue, size: 18),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.textPrimary)),
+                          color: context.sc.textPrimary)),
                   Text(sub,
-                      style: const TextStyle(
-                          fontSize: 11, color: AppTheme.textSecondary)),
+                      style: TextStyle(
+                          fontSize: 11, color: context.sc.textSecondary)),
                 ],
               ),
             ),
@@ -392,31 +391,31 @@ class _HealthSyncSettingsScreenState
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Supported Channels',
+          Text('Supported Channels',
               style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary)),
+                  color: context.sc.textPrimary)),
           const SizedBox(height: 12),
           row(Icons.fitness_center_rounded, 'Workouts & Exercises',
               'Running, strength, HIIT, cycling & yoga'),
-          const Divider(height: 16, color: AppTheme.cardBorder),
+          Divider(height: 16, color: context.sc.cardBorder),
           row(Icons.monitor_weight_rounded, 'Scale Body Weight',
               'Smart scale daily logs feed trend weight'),
-          const Divider(height: 16, color: AppTheme.cardBorder),
+          Divider(height: 16, color: context.sc.cardBorder),
           row(Icons.directions_walk_rounded, 'Daily Steps',
               'Reads daily step counts and step sources'),
-          const Divider(height: 16, color: AppTheme.cardBorder),
+          Divider(height: 16, color: context.sc.cardBorder),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -425,13 +424,13 @@ class _HealthSyncSettingsScreenState
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary,
+                        color: context.sc.textPrimary,
                       ),
                     ),
                     Text(
                       'Write daily logged macros back to Health Connect Nutrition',
                       style: TextStyle(
-                          fontSize: 11, color: AppTheme.textSecondary),
+                          fontSize: 11, color: context.sc.textSecondary),
                     ),
                   ],
                 ),
@@ -455,20 +454,20 @@ class _HealthSyncSettingsScreenState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: context.sc.cardElevated,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.shield_outlined, size: 18, color: AppColors.success),
-          SizedBox(width: 10),
+          Icon(Icons.shield_outlined, size: 18, color: context.sc.success),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               '100% On-Device Privacy: Your health data stays privately on this device—no account required.',
               style: TextStyle(
-                  fontSize: 11, color: AppTheme.textSecondary, height: 1.4),
+                  fontSize: 11, color: context.sc.textSecondary, height: 1.4),
             ),
           ),
         ],

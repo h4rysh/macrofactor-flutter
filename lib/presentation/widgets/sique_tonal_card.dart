@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
@@ -50,10 +50,11 @@ class SiqueTonalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBg = backgroundColor ??
-        (isElevated ? AppColors.cardElevated : AppColors.cardSurface);
-    final effectiveBorder = border ??
-        Border.all(color: borderColor ?? AppColors.cardBorder, width: 1.0);
+    final sc = context.sc;
+    final effectiveBg =
+        backgroundColor ?? (isElevated ? sc.cardElevated : sc.cardSurface);
+    final effectiveBorder =
+        border ?? Border.all(color: borderColor ?? sc.cardBorder, width: 1.0);
     final effectiveRadius = borderRadius ?? AppRadii.card;
 
     final cardContent = Container(
@@ -64,11 +65,11 @@ class SiqueTonalCard extends StatelessWidget {
         borderRadius: effectiveRadius,
         border: effectiveBorder,
         boxShadow: boxShadow ??
-            const [
+            [
               BoxShadow(
-                color: Color(0x33000000),
+                color: sc.cardShadow,
                 blurRadius: 16,
-                offset: Offset(0, 4),
+                offset: const Offset(0, 4),
               ),
             ],
       ),

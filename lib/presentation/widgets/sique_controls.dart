@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
@@ -32,6 +32,7 @@ class SiqueButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final effectiveRadius = borderRadius ?? AppRadii.button;
     final isEnabled = onPressed != null && !isLoading;
 
@@ -41,21 +42,21 @@ class SiqueButton extends StatelessWidget {
 
     switch (variant) {
       case SiqueButtonVariant.primary:
-        bg = isEnabled ? AppColors.calories : AppColors.calories.withAlpha(80);
-        fg = AppColors.buttonForeground;
+        bg = isEnabled ? sc.calories : sc.calories.withAlpha(80);
+        fg = sc.buttonForeground;
         break;
       case SiqueButtonVariant.secondary:
-        bg = AppColors.cardElevated;
-        fg = isEnabled ? AppColors.textPrimary : AppColors.textMuted;
-        border = Border.all(color: AppColors.cardBorder);
+        bg = sc.cardElevated;
+        fg = isEnabled ? sc.textPrimary : sc.textMuted;
+        border = Border.all(color: sc.cardBorder);
         break;
       case SiqueButtonVariant.destructive:
-        bg = isEnabled ? AppColors.protein : AppColors.protein.withAlpha(80);
-        fg = AppColors.buttonForeground;
+        bg = isEnabled ? sc.protein : sc.protein.withAlpha(80);
+        fg = sc.buttonForeground;
         break;
       case SiqueButtonVariant.ghost:
         bg = Colors.transparent;
-        fg = isEnabled ? AppColors.textPrimary : AppColors.textMuted;
+        fg = isEnabled ? sc.textPrimary : sc.textMuted;
         break;
     }
 

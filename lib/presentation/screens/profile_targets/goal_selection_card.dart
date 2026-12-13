@@ -22,19 +22,19 @@ class GoalSelectionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Goal & Strategy',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -63,18 +63,18 @@ class GoalSelectionCard extends StatelessWidget {
                             fontWeight:
                                 isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected
-                                ? Colors.white
-                                : AppTheme.textSecondary,
+                                ? Theme.of(context).colorScheme.onPrimary
+                                : context.sc.textSecondary,
                           ),
                         ),
                       ),
                       selected: isSelected,
-                      selectedColor: AppTheme.activeBlue,
-                      backgroundColor: AppTheme.cardElevated,
+                      selectedColor: context.sc.activeBlue,
+                      backgroundColor: context.sc.cardElevated,
                       side: BorderSide(
                         color: isSelected
-                            ? AppTheme.activeBlue
-                            : AppTheme.cardBorder,
+                            ? context.sc.activeBlue
+                            : context.sc.cardBorder,
                       ),
                       onSelected: (selected) {
                         if (selected) {
@@ -109,7 +109,7 @@ class GoalSelectionCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -117,7 +117,7 @@ class GoalSelectionCard extends StatelessWidget {
                     'Weekly Rate of Change',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                 ),
@@ -129,10 +129,10 @@ class GoalSelectionCard extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   child: Text(
                     '${profile.weeklyRateOfChangePct >= 0 ? "+" : ""}${profile.weeklyRateOfChangePct.toStringAsFixed(2)}% / wk',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.trendWeight,
+                      color: context.sc.trendWeight,
                     ),
                   ),
                 ),
@@ -141,9 +141,9 @@ class GoalSelectionCard extends StatelessWidget {
           ),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: AppTheme.trendWeight,
-              inactiveTrackColor: AppTheme.cardBorder,
-              thumbColor: AppTheme.trendWeight,
+              activeTrackColor: context.sc.trendWeight,
+              inactiveTrackColor: context.sc.cardBorder,
+              thumbColor: context.sc.trendWeight,
               trackHeight: 4,
             ),
             child: Semantics(

@@ -112,9 +112,9 @@ class FoodSvgIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: context.sc.surface,
         borderRadius: BorderRadius.circular(size * 0.25),
-        border: Border.all(color: AppTheme.cardBorder, width: 1),
+        border: Border.all(color: context.sc.cardBorder, width: 1),
       ),
       padding: EdgeInsets.all(size * 0.15),
       child: SvgPicture.asset(
@@ -124,12 +124,12 @@ class FoodSvgIcon extends StatelessWidget {
         placeholderBuilder: (_) => Icon(
           Icons.restaurant_menu,
           size: size * 0.5,
-          color: AppTheme.textSecondary,
+          color: context.sc.textSecondary,
         ),
         errorBuilder: (_, __, ___) => Icon(
           Icons.restaurant_menu,
           size: size * 0.5,
-          color: AppTheme.textSecondary,
+          color: context.sc.textSecondary,
         ),
       ),
     );

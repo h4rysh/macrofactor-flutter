@@ -20,7 +20,7 @@ class ProfileTargetsScreen extends ConsumerWidget {
     final macroTarget = ref.watch(dailyMacroTargetProvider);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       appBar: AppBar(
         title: const Text('Profile & Targets'),
         leading: IconButton(

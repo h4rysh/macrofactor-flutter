@@ -13,6 +13,7 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     final stats = ref.watch(workoutStatsProvider);
     final todayWeekday =
         ref.watch(clockProvider)().weekday; // 1 = Monday, 7 = Sunday
@@ -24,13 +25,13 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.calendar_month_rounded,
                 size: 18,
-                color: AppTheme.activeBlue,
+                color: sc.activeBlue,
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Weekly Consistency',
                   overflow: TextOverflow.ellipsis,
@@ -38,14 +39,14 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: sc.textPrimary,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               SiqueBadge(
                 label: '${stats.formattedWeeklyFrequency} / wk',
-                color: AppTheme.activeBlue,
+                color: sc.activeBlue,
               ),
             ],
           ),
@@ -57,6 +58,7 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
               final isActive = stats.activeDaysThisWeek.contains(weekday);
               final isToday = weekday == todayWeekday;
               return _buildDayPill(
+                sc: sc,
                 label: _dayLabels[index],
                 isActive: isActive,
                 isToday: isToday,
@@ -72,9 +74,9 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
                   '${stats.workoutsThisWeek} sessions this week',
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: sc.textSecondary,
                   ),
                 ),
               ),
@@ -85,9 +87,9 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                   textAlign: TextAlign.end,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textMuted,
+                    color: sc.textMuted,
                   ),
                 ),
               ),
@@ -99,6 +101,7 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
   }
 
   Widget _buildDayPill({
+    required SiqueColors sc,
     required String label,
     required bool isActive,
     required bool isToday,
@@ -110,15 +113,15 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
           height: 44,
           decoration: BoxDecoration(
             color: isActive
-                ? AppTheme.activeBlue.withValues(alpha: 0.25)
-                : AppTheme.cardElevated,
+                ? sc.activeBlue.withValues(alpha: 0.25)
+                : sc.cardElevated,
             borderRadius: AppRadii.mdBorderRadius,
             border: Border.all(
               color: isActive
-                  ? AppTheme.activeBlue
+                  ? sc.activeBlue
                   : (isToday
-                      ? AppTheme.textSecondary.withValues(alpha: 0.6)
-                      : AppTheme.cardBorder),
+                      ? sc.textSecondary.withValues(alpha: 0.6)
+                      : sc.cardBorder),
               width: isToday ? 1.5 : 1.0,
             ),
           ),
@@ -133,16 +136,16 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
                   fontWeight:
                       isActive || isToday ? FontWeight.w800 : FontWeight.w500,
                   color: isActive
-                      ? Colors.white
-                      : (isToday ? AppTheme.textPrimary : AppTheme.textMuted),
+                      ? sc.activeBlueText
+                      : (isToday ? sc.textPrimary : sc.textMuted),
                 ),
               ),
               const SizedBox(height: 2),
               if (isActive)
-                const Icon(
+                Icon(
                   Icons.check_rounded,
                   size: 12,
-                  color: AppTheme.activeBlue,
+                  color: sc.activeBlue,
                 )
               else
                 Container(
@@ -150,7 +153,7 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
                   height: 4,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isToday ? AppTheme.textMuted : Colors.transparent,
+                    color: isToday ? sc.textMuted : Colors.transparent,
                   ),
                 ),
             ],

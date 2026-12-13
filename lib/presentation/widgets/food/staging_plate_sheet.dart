@@ -144,10 +144,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (dialogCtx, setDialogState) => AlertDialog(
-            backgroundColor: AppTheme.cardSurface,
-            title: const Text(
+            backgroundColor: context.sc.cardSurface,
+            title: Text(
               'Save Plate as Custom Recipe',
-              style: TextStyle(color: AppTheme.textPrimary, fontSize: 17),
+              style: TextStyle(color: context.sc.textPrimary, fontSize: 17),
             ),
             content: SingleChildScrollView(
               child: Column(
@@ -156,11 +156,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                   TextField(
                     controller: nameController,
                     autofocus: true,
-                    style: const TextStyle(color: AppTheme.textPrimary),
+                    style: TextStyle(color: context.sc.textPrimary),
                     decoration: InputDecoration(
                       labelText: 'Recipe Name (e.g. Post-Workout Shake)',
-                      labelStyle:
-                          const TextStyle(color: AppTheme.textSecondary),
+                      labelStyle: TextStyle(color: context.sc.textSecondary),
                       errorText: nameError,
                     ),
                   ),
@@ -168,10 +167,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                   TextField(
                     controller: servingsController,
                     keyboardType: TextInputType.number,
-                    style: const TextStyle(color: AppTheme.textPrimary),
-                    decoration: const InputDecoration(
+                    style: TextStyle(color: context.sc.textPrimary),
+                    decoration: InputDecoration(
                       labelText: 'Total Servings Yielded',
-                      labelStyle: TextStyle(color: AppTheme.textSecondary),
+                      labelStyle: TextStyle(color: context.sc.textSecondary),
                     ),
                   ),
                 ],
@@ -193,8 +192,8 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                   Navigator.of(ctx).pop(true);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.activeBlue,
-                  foregroundColor: AppTheme.buttonForeground,
+                  backgroundColor: context.sc.activeBlue,
+                  foregroundColor: context.sc.buttonForeground,
                 ),
                 child: const Text('Save Recipe'),
               ),
@@ -214,7 +213,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
             SnackBar(
               content: Text(
                   'Saved recipe "${recipe.name}" (${recipe.safeServings} servings)'),
-              backgroundColor: AppTheme.cardElevated,
+              backgroundColor: context.sc.cardElevated,
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -242,9 +241,9 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.82,
       ),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+        border: Border.all(color: context.sc.cardBorder, width: 0.8),
       ),
       child: SafeArea(
         top: false,
@@ -256,13 +255,13 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
               const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Staging Plate',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
+                        color: context.sc.textPrimary,
                       ),
                     ),
                   ),
@@ -275,16 +274,16 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                   if (items.isNotEmpty)
                     IconButton(
                       tooltip: 'Clear Plate',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.delete_sweep_outlined,
-                        color: AppTheme.textSecondary,
+                        color: context.sc.textSecondary,
                       ),
                       onPressed: () async {
                         AppHaptics.lightImpact();
                         final confirmed = await showDialog<bool>(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            backgroundColor: AppTheme.cardSurface,
+                            backgroundColor: context.sc.cardSurface,
                             title: const Text('Clear staging plate?'),
                             content: Text(
                               'Remove all ${items.length} staged item${items.length == 1 ? '' : 's'} without logging?',
@@ -314,9 +313,9 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppTheme.surface,
+                  color: context.sc.surface,
                   borderRadius: AppRadii.mdBorderRadius,
-                  border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+                  border: Border.all(color: context.sc.cardBorder, width: 0.8),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -324,33 +323,33 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                     _MacroStat(
                       label: 'Calories',
                       value: '$totalCals',
-                      color: AppTheme.calories,
+                      color: context.sc.calories,
                     ),
                     _MacroStat(
                       label: 'Protein',
                       value: '${totalP.toStringAsFixed(1)}g',
-                      color: AppTheme.protein,
+                      color: context.sc.protein,
                     ),
                     _MacroStat(
                       label: 'Carbs',
                       value: '${totalC.toStringAsFixed(1)}g',
-                      color: AppTheme.carbs,
+                      color: context.sc.carbs,
                     ),
                     _MacroStat(
                       label: 'Fat',
                       value: '${totalF.toStringAsFixed(1)}g',
-                      color: AppTheme.fat,
+                      color: context.sc.fat,
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 10),
               if (items.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 32),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
                   child: Text(
                     'Tap + on any food to stage multiple items before logging.',
-                    style: TextStyle(color: AppTheme.textSecondary),
+                    style: TextStyle(color: context.sc.textSecondary),
                   ),
                 )
               else
@@ -370,10 +369,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: AppTheme.surface,
+                          color: context.sc.surface,
                           borderRadius: AppRadii.mdBorderRadius,
                           border: Border.all(
-                            color: AppTheme.cardBorder,
+                            color: context.sc.cardBorder,
                             width: 0.7,
                           ),
                         ),
@@ -393,18 +392,18 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                                       item.food.name,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
-                                        color: AppTheme.textPrimary,
+                                        color: context.sc.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       '${item.quantity.toStringAsFixed(item.quantity == item.quantity.roundToDouble() ? 0 : 1)} × ${item.portionUnit.unitName} · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}g P',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
-                                        color: AppTheme.textSecondary,
+                                        color: context.sc.textSecondary,
                                       ),
                                     ),
                                   ],
@@ -413,10 +412,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                             ),
                             IconButton(
                               tooltip: 'Decrease quantity',
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.remove_circle_outline_rounded,
                                 size: 20,
-                                color: AppTheme.textSecondary,
+                                color: context.sc.textSecondary,
                               ),
                               onPressed: () {
                                 AppHaptics.lightImpact();
@@ -436,10 +435,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                             ),
                             IconButton(
                               tooltip: 'Increase quantity',
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.add_circle_outline_rounded,
                                 size: 20,
-                                color: AppTheme.activeBlue,
+                                color: context.sc.activeBlue,
                               ),
                               onPressed: () {
                                 AppHaptics.lightImpact();
@@ -465,9 +464,9 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.cardElevated,
+                    color: context.sc.cardElevated,
                     borderRadius: AppRadii.mdBorderRadius,
-                    border: Border.all(color: AppTheme.cardBorder),
+                    border: Border.all(color: context.sc.cardBorder),
                   ),
                   child: Row(
                     children: [
@@ -476,18 +475,18 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                           'Removed ${_lastRemovedItem!.food.name} from plate',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
-                            color: AppTheme.textPrimary,
+                            color: context.sc.textPrimary,
                           ),
                         ),
                       ),
                       TextButton(
                         onPressed: () => _undoLastRemoval(notifier),
-                        child: const Text(
+                        child: Text(
                           'Undo',
                           style: TextStyle(
-                            color: AppTheme.activeBlue,
+                            color: context.sc.activeBlue,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -512,8 +511,8 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                           widget.onCommitted?.call(count);
                         },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.buttonBackground,
-                    foregroundColor: AppTheme.buttonText,
+                    backgroundColor: context.sc.buttonBackground,
+                    foregroundColor: context.sc.buttonText,
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadii.lgBorderRadius,
                     ),
@@ -563,9 +562,9 @@ class _MacroStat extends StatelessWidget {
         ),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
       ],

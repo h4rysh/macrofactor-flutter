@@ -244,7 +244,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
         ),
         action: SnackBarAction(
           label: 'Undo',
-          textColor: AppTheme.activeBlue,
+          textColor: context.sc.activeBlue,
           onPressed: () {
             // Remove the just-added entries (last `count` entries of this hour)
             final current = ref.read(dailyFoodLogsProvider);
@@ -358,7 +358,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     final loggedDateSet = ref.watch(dailyCalorieTotalsProvider).keys.toSet();
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       body: SafeArea(
         child: Stack(
           children: [
@@ -392,7 +392,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                           },
                           leading: IconButton(
                             icon: const Icon(Icons.bolt_rounded, size: 22),
-                            color: AppTheme.calories,
+                            color: context.sc.calories,
                             tooltip: 'Quick Add Macros',
                             onPressed: () => QuickAddMacrosSheet.show(
                               context,
@@ -412,8 +412,8 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                   size: 21,
                                 ),
                                 color: _isMultiSelect
-                                    ? AppTheme.activeBlue
-                                    : AppTheme.textSecondary,
+                                    ? context.sc.activeBlue
+                                    : context.sc.textSecondary,
                                 tooltip: 'Batch Select',
                                 onPressed: () {
                                   setState(() {
@@ -429,7 +429,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                       : Icons.format_list_bulleted_rounded,
                                   size: 21,
                                 ),
-                                color: AppTheme.textSecondary,
+                                color: context.sc.textSecondary,
                                 tooltip: _isCollapsed
                                     ? 'Expand Timeline'
                                     : 'Collapse Timeline',
@@ -466,33 +466,34 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: AppTheme.cardSurface,
+                                color: context.sc.cardSurface,
                                 borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: AppTheme.cardBorder),
+                                border:
+                                    Border.all(color: context.sc.cardBorder),
                               ),
                               child: Column(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.restaurant_menu_rounded,
                                     size: 36,
-                                    color: AppTheme.textMuted,
+                                    color: context.sc.textMuted,
                                   ),
                                   const SizedBox(height: 12),
-                                  const Text(
+                                  Text(
                                     'No meals logged yet',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
-                                      color: AppTheme.textPrimary,
+                                      color: context.sc.textPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 6),
-                                  const Text(
+                                  Text(
                                     'Search or scan a food below to start your day.',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 13,
-                                      color: AppTheme.textSecondary,
+                                      color: context.sc.textSecondary,
                                     ),
                                   ),
                                   const SizedBox(height: 16),
@@ -518,8 +519,9 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                         label: const Text('Log Food'),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
-                                              AppColors.buttonBackground,
-                                          foregroundColor: AppColors.buttonText,
+                                              context.sc.buttonBackground,
+                                          foregroundColor:
+                                              context.sc.buttonText,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadius.circular(12),
@@ -549,7 +551,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                                   action: SnackBarAction(
                                                     label: 'Undo',
                                                     textColor:
-                                                        AppTheme.activeBlue,
+                                                        context.sc.activeBlue,
                                                     onPressed: () {
                                                       notifier.removeEntries(
                                                         insertedIds,
@@ -571,9 +573,9 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                           label: const Text('Copy Yesterday'),
                                           style: OutlinedButton.styleFrom(
                                             foregroundColor:
-                                                AppTheme.textPrimary,
-                                            side: const BorderSide(
-                                                color: AppTheme.cardBorder),
+                                                context.sc.textPrimary,
+                                            side: BorderSide(
+                                                color: context.sc.cardBorder),
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
                                                   BorderRadius.circular(12),
@@ -651,7 +653,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                           Text('Duplicated ${entry.foodName}'),
                                       action: SnackBarAction(
                                         label: 'Undo',
-                                        textColor: AppTheme.activeBlue,
+                                        textColor: context.sc.activeBlue,
                                         onPressed: () {
                                           ref
                                               .read(dailyFoodLogsProvider
@@ -677,7 +679,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                           Text('Removed ${entry.foodName}'),
                                       action: SnackBarAction(
                                         label: 'Undo',
-                                        textColor: AppTheme.activeBlue,
+                                        textColor: context.sc.activeBlue,
                                         onPressed: () {
                                           ref
                                               .read(dailyFoodLogsProvider

@@ -102,13 +102,13 @@ class TimelineHourSlot extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isEmptySlot
-                          ? AppTheme.cardSurface.withAlpha(140)
-                          : AppTheme.cardSurface,
+                          ? context.sc.cardSurface.withAlpha(140)
+                          : context.sc.cardSurface,
                       borderRadius: AppRadii.lgBorderRadius,
                       border: Border.all(
                         color: isEmptySlot
-                            ? AppTheme.cardBorder.withAlpha(80)
-                            : AppTheme.cardBorder,
+                            ? context.sc.cardBorder.withAlpha(80)
+                            : context.sc.cardBorder,
                         width: 0.8,
                       ),
                     ),
@@ -122,8 +122,8 @@ class TimelineHourSlot extends StatelessWidget {
                             fontWeight:
                                 isEmptySlot ? FontWeight.w600 : FontWeight.w700,
                             color: isEmptySlot
-                                ? AppTheme.textSecondary
-                                : AppTheme.textPrimary,
+                                ? context.sc.textSecondary
+                                : context.sc.textPrimary,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -131,7 +131,7 @@ class TimelineHourSlot extends StatelessWidget {
                         Icon(
                           Icons.add_rounded,
                           size: isEmptySlot ? 12 : 14,
-                          color: AppTheme.activeBlue,
+                          color: context.sc.activeBlue,
                         ),
                       ],
                     ),
@@ -145,15 +145,15 @@ class TimelineHourSlot extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: AppColors.trendWeight.withValues(alpha: 0.14),
+                    color: context.sc.trendWeight.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Fasting Window',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.trendWeight,
+                      color: context.sc.trendWeight,
                     ),
                   ),
                 ),
@@ -164,41 +164,41 @@ class TimelineHourSlot extends StatelessWidget {
                   children: [
                     Text(
                       '${totalCalories.round()} kcal',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        color: context.sc.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       '${totalProtein.round()}P',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.protein,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        color: context.sc.protein,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       '${totalFat.round()}F',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.fat,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        color: context.sc.fat,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       '${totalCarbs.round()}C',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.carbs,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        color: context.sc.carbs,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
@@ -224,10 +224,10 @@ class TimelineHourSlot extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           vertical: 8, horizontal: 12),
                       decoration: BoxDecoration(
-                        color: AppTheme.cardSurface.withAlpha(150),
+                        color: context.sc.cardSurface.withAlpha(150),
                         borderRadius: AppRadii.mdBorderRadius,
                         border: Border.all(
-                            color: AppTheme.cardBorder.withAlpha(80)),
+                            color: context.sc.cardBorder.withAlpha(80)),
                       ),
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
@@ -275,7 +275,7 @@ class TimelineHourSlot extends StatelessWidget {
                     Container(
                       margin: const EdgeInsets.only(top: 4),
                       height: 0.6,
-                      color: AppTheme.cardBorder.withAlpha(25),
+                      color: context.sc.cardBorder.withAlpha(25),
                     ),
                 ],
               ],
@@ -309,10 +309,10 @@ class _CopyYesterdayButton extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: AppTheme.activeBlue.withAlpha(18),
+            color: context.sc.activeBlue.withAlpha(18),
             borderRadius: AppRadii.mdBorderRadius,
             border: Border.all(
-              color: AppTheme.activeBlue.withAlpha(60),
+              color: context.sc.activeBlue.withAlpha(60),
               width: 0.8,
             ),
           ),
@@ -322,7 +322,7 @@ class _CopyYesterdayButton extends StatelessWidget {
               Icon(
                 Icons.content_copy_rounded,
                 size: 13,
-                color: AppTheme.activeBlue.withAlpha(200),
+                color: context.sc.activeBlue.withAlpha(200),
               ),
               const SizedBox(width: 6),
               Text(
@@ -330,7 +330,7 @@ class _CopyYesterdayButton extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.activeBlue.withAlpha(220),
+                  color: context.sc.activeBlue.withAlpha(220),
                 ),
               ),
             ],

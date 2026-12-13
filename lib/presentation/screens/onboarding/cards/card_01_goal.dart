@@ -26,60 +26,63 @@ class Card01Goal extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
-              const Text(
+              Text(
                 'GOAL SELECTION',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.activeBlue,
+                  color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'What is your primary goal?',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Sique calibrates your nutritional targets, metabolic pacing, and protein distributions to your goal.',
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                   height: 1.35,
                 ),
               ),
               const SizedBox(height: 20),
               _buildGoalTile(
+                context: context,
                 goal: GoalType.fatLoss,
                 title: 'Fat Loss',
                 subtitle:
                     'Burn body fat while preserving lean tissue via calibrated, adherence-neutral caloric deficit.',
                 icon: Icons.local_fire_department_rounded,
-                color: AppTheme.calories,
+                color: context.sc.calories,
               ),
               const SizedBox(height: 12),
               _buildGoalTile(
+                context: context,
                 goal: GoalType.maintenance,
                 title: 'Maintenance',
                 subtitle:
                     'Maintain body weight, track baseline expenditure, and fuel optimal performance.',
                 icon: Icons.balance_rounded,
-                color: AppTheme.expenditure,
+                color: context.sc.expenditure,
               ),
               const SizedBox(height: 12),
               _buildGoalTile(
+                context: context,
                 goal: GoalType.muscleGain,
                 title: 'Muscle Gain',
                 subtitle:
                     'Build lean muscle mass with progressive caloric surplus and elevated protein synthesis.',
                 icon: Icons.fitness_center_rounded,
-                color: AppTheme.trendWeight,
+                color: context.sc.trendWeight,
               ),
               const SizedBox(height: 16),
             ],
@@ -100,10 +103,10 @@ class Card01Goal extends StatelessWidget {
                     AppHaptics.lightImpact();
                     onNext();
                   },
-                  backgroundColor: AppTheme.buttonBackground,
+                  backgroundColor: context.sc.buttonBackground,
                   borderRadius: BorderRadius.circular(AppRadii.lg),
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: const Center(
+                  child: Center(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -111,7 +114,7 @@ class Card01Goal extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.buttonText,
+                          color: context.sc.buttonText,
                         ),
                       ),
                     ),
@@ -126,6 +129,7 @@ class Card01Goal extends StatelessWidget {
   }
 
   Widget _buildGoalTile({
+    required BuildContext context,
     required GoalType goal,
     required String title,
     required String subtitle,
@@ -149,10 +153,10 @@ class Card01Goal extends StatelessWidget {
           decoration: BoxDecoration(
             color: isSelected
                 ? color.withValues(alpha: 0.12)
-                : AppTheme.surface.withValues(alpha: 0.7),
+                : context.sc.surface.withValues(alpha: 0.7),
             borderRadius: AppRadii.lgBorderRadius,
             border: Border.all(
-              color: isSelected ? color : AppTheme.cardBorder,
+              color: isSelected ? color : context.sc.cardBorder,
               width: isSelected ? 1.5 : 1.0,
             ),
           ),
@@ -163,13 +167,13 @@ class Card01Goal extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? color.withValues(alpha: 0.25)
-                      : AppTheme.cardElevated,
+                      : context.sc.cardElevated,
                   borderRadius: AppRadii.mdBorderRadius,
                 ),
                 child: Icon(
                   icon,
                   size: 24,
-                  color: isSelected ? color : AppTheme.textSecondary,
+                  color: isSelected ? color : context.sc.textSecondary,
                 ),
               ),
               const SizedBox(width: 14),
@@ -182,16 +186,16 @@ class Card01Goal extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: isSelected ? color : AppTheme.textPrimary,
+                        color: isSelected ? color : context.sc.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
                       softWrap: true,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: context.sc.textSecondary,
                         height: 1.3,
                       ),
                     ),

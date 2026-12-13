@@ -29,9 +29,9 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
         maxHeight: MediaQuery.of(context).size.height * 0.80,
       ),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+        border: Border.all(color: context.sc.cardBorder, width: 0.8),
       ),
       child: SafeArea(
         top: false,
@@ -44,13 +44,13 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
               const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Micronutrients & Electrolytes',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: context.sc.textPrimary,
                       ),
                     ),
                   ),
@@ -66,19 +66,19 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Estimated from verified ICMR-NIN & USDA food entries logged today.',
-                style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
               ),
               const SizedBox(height: 14),
               if (micros.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 28),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
                   child: Center(
                     child: Text(
                       'No micronutrient data yet. Log meals today to see your estimated vitamin, mineral, and electrolyte intake.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppTheme.textSecondary),
+                      style: TextStyle(color: context.sc.textSecondary),
                     ),
                   ),
                 )
@@ -112,13 +112,13 @@ class _NutrientProgressRow extends StatelessWidget {
     final progress = (pct / 100.0).clamp(0.0, 1.0);
     final Color barColor;
     if (item.exceedsUpperLimit) {
-      barColor = AppTheme.calories;
+      barColor = context.sc.calories;
     } else if (pct >= 90) {
-      barColor = AppTheme.protein;
+      barColor = context.sc.protein;
     } else if (pct >= 40) {
-      barColor = AppTheme.activeBlue;
+      barColor = context.sc.activeBlue;
     } else {
-      barColor = AppTheme.carbs;
+      barColor = context.sc.carbs;
     }
 
     final targetText = item.targetAmount != null
@@ -128,9 +128,9 @@ class _NutrientProgressRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.surface,
+        color: context.sc.surface,
         borderRadius: AppRadii.mdBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder, width: 0.7),
+        border: Border.all(color: context.sc.cardBorder, width: 0.7),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,10 +140,10 @@ class _NutrientProgressRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   def.displayName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: context.sc.textPrimary,
                   ),
                 ),
               ),
@@ -163,7 +163,7 @@ class _NutrientProgressRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
-              backgroundColor: AppTheme.cardBorder.withValues(alpha: 0.35),
+              backgroundColor: context.sc.cardBorder.withValues(alpha: 0.35),
               valueColor: AlwaysStoppedAnimation<Color>(barColor),
             ),
           ),

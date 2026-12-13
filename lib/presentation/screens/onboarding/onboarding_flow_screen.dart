@@ -384,24 +384,24 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     final carbsGrams = previewMacros.carbsGrams;
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       appBar: AppBar(
-        backgroundColor: AppTheme.background,
+        backgroundColor: context.sc.background,
         elevation: 0,
         leading: IconButton(
           key: const Key('onboarding_back_btn'),
           tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              size: 20, color: AppTheme.textPrimary),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              size: 20, color: context.sc.textPrimary),
           onPressed: _previousStep,
         ),
         title: Text(
           'Step ${_currentStep + 1} of $_totalSteps',
           key: const Key('onboarding_step_title'),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w700,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
         centerTitle: true,
@@ -413,9 +413,8 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
             curve: Curves.easeOutCubic,
             builder: (context, val, _) => LinearProgressIndicator(
               value: val,
-              backgroundColor: AppTheme.cardBorder,
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppTheme.activeBlue),
+              backgroundColor: context.sc.cardBorder,
+              valueColor: AlwaysStoppedAnimation<Color>(context.sc.activeBlue),
               minHeight: 3,
             ),
           ),

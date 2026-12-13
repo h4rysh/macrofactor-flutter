@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sique/presentation/theme/tokens/app_motion.dart';
-import 'package:sique/presentation/theme/tokens/app_typography.dart';
+import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Silky-smooth numeric count-up / count-down odometer text.
 /// Interpolates numbers with [Curves.easeOutCubic] so changes feel organic.
@@ -80,7 +79,7 @@ class AnimatedMacroBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBg = backgroundColor ?? const Color(0xFF282834);
+    final effectiveBg = backgroundColor ?? context.sc.cardBorder;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return LayoutBuilder(

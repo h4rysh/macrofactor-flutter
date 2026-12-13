@@ -28,7 +28,7 @@ class GoogleAccountCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              _buildAvatar(user),
+              _buildAvatar(context, user),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -36,10 +36,10 @@ class GoogleAccountCard extends ConsumerWidget {
                   children: [
                     Text(
                       user.displayName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: context.sc.textPrimary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -51,15 +51,15 @@ class GoogleAccountCard extends ConsumerWidget {
                           'Account email: ${user.email.isNotEmpty ? user.email : "Not signed in"}',
                       child: Text(
                         user.email.isNotEmpty ? user.email : 'Not signed in',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppTheme.textSecondary,
+                          color: context.sc.textSecondary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    _buildAuthProviderBadge(user),
+                    _buildAuthProviderBadge(context, user),
                   ],
                 ),
               ),
@@ -71,10 +71,10 @@ class GoogleAccountCard extends ConsumerWidget {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.calories.withValues(alpha: 0.12),
+                color: context.sc.calories.withValues(alpha: 0.12),
                 borderRadius: AppRadii.mdBorderRadius,
                 border: Border.all(
-                  color: AppTheme.calories.withValues(alpha: 0.35),
+                  color: context.sc.calories.withValues(alpha: 0.35),
                   width: 1,
                 ),
               ),
@@ -83,28 +83,28 @@ class GoogleAccountCard extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline_rounded,
-                        color: AppTheme.calories,
+                        color: context.sc.calories,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Google Sign-In Alert',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.calories,
+                            color: context.sc.calories,
                           ),
                         ),
                       ),
                       IconButton(
                         tooltip: 'Dismiss error',
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
                           size: 16,
-                          color: AppTheme.calories,
+                          color: context.sc.calories,
                         ),
                         constraints: const BoxConstraints(
                           minWidth: 48,
@@ -119,9 +119,9 @@ class GoogleAccountCard extends ConsumerWidget {
                   const SizedBox(height: 6),
                   Text(
                     authState.message,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                 ],
@@ -130,20 +130,20 @@ class GoogleAccountCard extends ConsumerWidget {
           ],
           _buildAuthButton(context, ref, user, isLoading),
           if (user.isAuthenticated) ...[
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Divider(color: AppTheme.cardBorder, height: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Divider(color: context.sc.cardBorder, height: 1),
             ),
-            _buildCloudSyncRow(ref),
+            _buildCloudSyncRow(context, ref),
           ],
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(color: AppTheme.cardBorder, height: 1),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Divider(color: context.sc.cardBorder, height: 1),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -152,17 +152,17 @@ class GoogleAccountCard extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary,
+                        color: context.sc.textPrimary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Auto-sync workouts & smart scale weights directly from device',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppTheme.textSecondary,
+                        color: context.sc.textSecondary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -174,7 +174,7 @@ class GoogleAccountCard extends ConsumerWidget {
               Switch(
                 key: const Key('profile_health_connect_toggle'),
                 value: user.healthConnectEnabled,
-                activeTrackColor: AppTheme.activeBlue,
+                activeTrackColor: context.sc.activeBlue,
                 onChanged: (val) => ref
                     .read(authNotifierProvider.notifier)
                     .setHealthConnectEnabled(val),
@@ -192,7 +192,7 @@ class GoogleAccountCard extends ConsumerWidget {
     return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
   }
 
-  Widget _buildAvatar(UserAccount user) {
+  Widget _buildAvatar(BuildContext context, UserAccount user) {
     final photoUrl = user.photoUrl?.trim();
     return Semantics(
       label: 'Profile avatar',
@@ -206,15 +206,16 @@ class GoogleAccountCard extends ConsumerWidget {
                   width: 52,
                   height: 52,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _buildFallbackInitial(user),
+                  errorBuilder: (_, __, ___) =>
+                      _buildFallbackInitial(context, user),
                 ),
               )
-            : _buildFallbackInitial(user),
+            : _buildFallbackInitial(context, user),
       ),
     );
   }
 
-  Widget _buildFallbackInitial(UserAccount user) {
+  Widget _buildFallbackInitial(BuildContext context, UserAccount user) {
     final initial = user.displayName.trim().isNotEmpty
         ? user.displayName.trim().characters.first.toUpperCase()
         : 'G';
@@ -224,17 +225,17 @@ class GoogleAccountCard extends ConsumerWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(colors: [
-          AppTheme.activeBlue.withValues(alpha: 0.8),
-          AppTheme.expenditure.withValues(alpha: 0.8),
+          context.sc.activeBlue.withValues(alpha: 0.8),
+          context.sc.expenditure.withValues(alpha: 0.8),
         ]),
       ),
       alignment: Alignment.center,
       child: Text(
         initial,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w800,
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.onPrimary,
         ),
       ),
     );
@@ -256,12 +257,12 @@ class GoogleAccountCard extends ConsumerWidget {
                     final confirm = await showDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        backgroundColor: AppTheme.cardSurface,
-                        title: const Text('Sign Out',
-                            style: TextStyle(color: AppTheme.textPrimary)),
-                        content: const Text(
+                        backgroundColor: context.sc.cardSurface,
+                        title: Text('Sign Out',
+                            style: TextStyle(color: context.sc.textPrimary)),
+                        content: Text(
                           'Signing out clears the local cache on this device. Your Sique cloud data remains safely backed up in Firebase and will restore automatically when you sign back in.',
-                          style: TextStyle(color: AppTheme.textSecondary),
+                          style: TextStyle(color: context.sc.textSecondary),
                         ),
                         actions: [
                           TextButton(
@@ -270,8 +271,8 @@ class GoogleAccountCard extends ConsumerWidget {
                           ),
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('Sign Out',
-                                style: TextStyle(color: AppTheme.calories)),
+                            child: Text('Sign Out',
+                                style: TextStyle(color: context.sc.calories)),
                           ),
                         ],
                       ),
@@ -294,10 +295,11 @@ class GoogleAccountCard extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 11),
               decoration: BoxDecoration(
-                color: AppTheme.calories.withValues(alpha: 0.12),
+                color: context.sc.calories.withValues(alpha: 0.12),
                 borderRadius: AppRadii.mdBorderRadius,
                 border: Border.all(
-                    color: AppTheme.calories.withValues(alpha: 0.4), width: 1),
+                    color: context.sc.calories.withValues(alpha: 0.4),
+                    width: 1),
               ),
               alignment: Alignment.center,
               child: Row(
@@ -305,22 +307,22 @@ class GoogleAccountCard extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (isLoading)
-                    const SizedBox(
+                    SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppTheme.calories,
+                        color: context.sc.calories,
                       ),
                     )
                   else ...[
-                    const Icon(
+                    Icon(
                       Icons.logout_rounded,
                       size: 18,
-                      color: AppTheme.calories,
+                      color: context.sc.calories,
                     ),
                     const SizedBox(width: 8),
-                    const Flexible(
+                    Flexible(
                       child: Text(
                         'Sign Out',
                         maxLines: 1,
@@ -328,7 +330,7 @@ class GoogleAccountCard extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.calories,
+                          color: context.sc.calories,
                         ),
                       ),
                     ),
@@ -344,11 +346,11 @@ class GoogleAccountCard extends ConsumerWidget {
               onPressed: isLoading
                   ? null
                   : () => DeleteAccountDialog.show(context, user: user),
-              child: const Text(
+              child: Text(
                 'Delete Account',
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                   decoration: TextDecoration.underline,
                 ),
               ),
@@ -366,25 +368,25 @@ class GoogleAccountCard extends ConsumerWidget {
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppTheme.warning.withValues(alpha: 0.12),
+              color: context.sc.warning.withValues(alpha: 0.12),
               borderRadius: AppRadii.mdBorderRadius,
               border: Border.all(
-                color: AppTheme.warning.withValues(alpha: 0.4),
+                color: context.sc.warning.withValues(alpha: 0.4),
                 width: 1,
               ),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(Icons.info_outline_rounded,
-                    color: AppTheme.warning, size: 18),
-                SizedBox(width: 8),
+                    color: context.sc.warning, size: 18),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Sign-in unavailable: Firebase not configured',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.warning,
+                      color: context.sc.warning,
                     ),
                   ),
                 ),
@@ -398,10 +400,10 @@ class GoogleAccountCard extends ConsumerWidget {
               : () {
                   if (!isConfigured) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
+                      SnackBar(
+                        content: const Text(
                             'Sign-in unavailable: Firebase not configured'),
-                        backgroundColor: AppTheme.warning,
+                        backgroundColor: context.sc.warning,
                       ),
                     );
                     return;
@@ -413,11 +415,13 @@ class GoogleAccountCard extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 11),
             decoration: BoxDecoration(
-              color: isConfigured ? AppTheme.activeBlue : AppTheme.cardElevated,
+              color: isConfigured
+                  ? context.sc.activeBlue
+                  : context.sc.cardElevated,
               borderRadius: AppRadii.mdBorderRadius,
               border: isConfigured
                   ? null
-                  : Border.all(color: AppTheme.cardBorder, width: 1),
+                  : Border.all(color: context.sc.cardBorder, width: 1),
             ),
             alignment: Alignment.center,
             child: Row(
@@ -425,19 +429,20 @@ class GoogleAccountCard extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (isLoading)
-                  const SizedBox(
+                  SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onPrimary,
                     ),
                   )
                 else ...[
                   Icon(Icons.login_rounded,
                       size: 18,
-                      color:
-                          isConfigured ? Colors.white : AppTheme.textSecondary),
+                      color: isConfigured
+                          ? Theme.of(context).colorScheme.onPrimary
+                          : context.sc.textSecondary),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
@@ -448,8 +453,8 @@ class GoogleAccountCard extends ConsumerWidget {
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: isConfigured
-                            ? Colors.white
-                            : AppTheme.textSecondary,
+                            ? Theme.of(context).colorScheme.onPrimary
+                            : context.sc.textSecondary,
                       ),
                     ),
                   ),
@@ -462,7 +467,7 @@ class GoogleAccountCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildCloudSyncRow(WidgetRef ref) {
+  Widget _buildCloudSyncRow(BuildContext context, WidgetRef ref) {
     final syncState = ref.watch(cloudSyncStateProvider);
     final isSyncing = syncState.status == CloudSyncStatus.syncing;
     final statusLabel = switch (syncState.status) {
@@ -473,11 +478,11 @@ class GoogleAccountCard extends ConsumerWidget {
       CloudSyncStatus.error => 'Sync Error',
     };
     final statusColor = switch (syncState.status) {
-      CloudSyncStatus.idle => AppTheme.textSecondary,
-      CloudSyncStatus.syncing => AppTheme.activeBlue,
-      CloudSyncStatus.synced => AppTheme.protein,
-      CloudSyncStatus.offline => AppTheme.warning,
-      CloudSyncStatus.error => AppTheme.calories,
+      CloudSyncStatus.idle => context.sc.textSecondary,
+      CloudSyncStatus.syncing => context.sc.activeBlue,
+      CloudSyncStatus.synced => context.sc.protein,
+      CloudSyncStatus.offline => context.sc.warning,
+      CloudSyncStatus.error => context.sc.calories,
     };
     final lastSyncedText = syncState.lastSyncedAt != null
         ? 'Last synced ${DateFormat('MMM d, h:mm a').format(syncState.lastSyncedAt!)}'
@@ -492,12 +497,12 @@ class GoogleAccountCard extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const Text(
+                  Text(
                     'Cloud Sync',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -518,9 +523,9 @@ class GoogleAccountCard extends ConsumerWidget {
                         syncState.status == CloudSyncStatus.error
                     ? syncState.errorMessage!
                     : lastSyncedText,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -547,19 +552,19 @@ class GoogleAccountCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildAuthProviderBadge(UserAccount user) {
+  Widget _buildAuthProviderBadge(BuildContext context, UserAccount user) {
     if (!user.isAuthenticated || user.authProvider == AuthProviderType.guest) {
-      return const SiqueBadge(
-        key: Key('profile_auth_provider_badge'),
+      return SiqueBadge(
+        key: const Key('profile_auth_provider_badge'),
         label: 'Guest Mode',
-        color: AppTheme.warning,
+        color: context.sc.warning,
         icon: Icons.cloud_off_rounded,
       );
     }
-    return const SiqueBadge(
-      key: Key('profile_auth_provider_badge'),
+    return SiqueBadge(
+      key: const Key('profile_auth_provider_badge'),
       label: 'Google Account',
-      color: AppTheme.activeBlue,
+      color: context.sc.activeBlue,
       icon: Icons.g_mobiledata_rounded,
     );
   }

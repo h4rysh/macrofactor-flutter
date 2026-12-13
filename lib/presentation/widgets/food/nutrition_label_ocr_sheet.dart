@@ -24,7 +24,7 @@ class NutritionLabelOcrSheet extends StatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.cardSurface,
+      backgroundColor: context.sc.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -84,12 +84,12 @@ class _NutritionLabelOcrSheetState extends State<NutritionLabelOcrSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
-            const Text(
+            Text(
               'Nutrition Label Parser (FSSAI / FDA)',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
+                color: context.sc.textPrimary,
               ),
             ),
             const SizedBox(height: 10),
@@ -115,15 +115,15 @@ class _NutritionLabelOcrSheetState extends State<NutritionLabelOcrSheet> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.cardElevated,
+                  color: context.sc.cardElevated,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   'Per 100g: ${_preview!.caloriesPer100g.round()} kcal · ${_preview!.proteinPer100g.toStringAsFixed(1)}g P · ${_preview!.carbsPer100g.toStringAsFixed(1)}g C · ${_preview!.fatPer100g.toStringAsFixed(1)}g F',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.activeBlueText,
+                    color: context.sc.activeBlueText,
                   ),
                 ),
               ),
@@ -140,8 +140,8 @@ class _NutritionLabelOcrSheetState extends State<NutritionLabelOcrSheet> {
                       Navigator.of(context).pop();
                     },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.activeBlue,
-                foregroundColor: AppTheme.buttonForeground,
+                backgroundColor: context.sc.activeBlue,
+                foregroundColor: context.sc.buttonForeground,
                 minimumSize: const Size.fromHeight(46),
               ),
               child: const Text('Save & Log Product'),

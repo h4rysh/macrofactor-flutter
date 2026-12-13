@@ -23,25 +23,25 @@ class HealthConnectSyncCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(
                     Icons.sync_rounded,
                     size: 18,
-                    color: AppTheme.activeBlue,
+                    color: context.sc.activeBlue,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
                     'Google Health Connect',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                 ],
               ),
-              _buildStatusBadge(healthState),
+              _buildStatusBadge(context, healthState),
             ],
           ),
           const SizedBox(height: 14),
@@ -51,21 +51,21 @@ class HealthConnectSyncCard extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Last Synced',
                     style: TextStyle(
                       fontSize: 11,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     healthState.formattedLastSync,
                     key: const Key('profile_last_sync_text'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                 ],
@@ -75,20 +75,20 @@ class HealthConnectSyncCard extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
+                    Text(
                       'Synced Telemetry',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppTheme.textSecondary,
+                        color: context.sc.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${healthState.syncedWorkoutsCount} workouts, ${healthState.syncedWeightsCount} weights',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary,
+                        color: context.sc.textPrimary,
                       ),
                     ),
                   ],
@@ -101,10 +101,10 @@ class HealthConnectSyncCard extends ConsumerWidget {
               key: const Key('health_sync_error_recovery_card'),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.calories.withValues(alpha: 0.12),
+                color: context.sc.calories.withValues(alpha: 0.12),
                 borderRadius: AppRadii.mdBorderRadius,
                 border: Border.all(
-                  color: AppTheme.calories.withValues(alpha: 0.35),
+                  color: context.sc.calories.withValues(alpha: 0.35),
                 ),
               ),
               child: Column(
@@ -113,18 +113,18 @@ class HealthConnectSyncCard extends ConsumerWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline_rounded,
                         size: 18,
-                        color: AppTheme.calories,
+                        color: context.sc.calories,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           healthState.errorMessage!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.calories,
+                            color: context.sc.calories,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -143,8 +143,8 @@ class HealthConnectSyncCard extends ConsumerWidget {
                           icon: const Icon(Icons.security_rounded, size: 14),
                           label: const Text('Permissions'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppTheme.textPrimary,
-                            side: const BorderSide(color: AppTheme.cardBorder),
+                            foregroundColor: context.sc.textPrimary,
+                            side: BorderSide(color: context.sc.cardBorder),
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             textStyle: const TextStyle(
                                 fontSize: 12, fontWeight: FontWeight.w600),
@@ -166,8 +166,9 @@ class HealthConnectSyncCard extends ConsumerWidget {
                           icon: const Icon(Icons.refresh_rounded, size: 14),
                           label: const Text('Retry'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.activeBlue,
-                            foregroundColor: Colors.white,
+                            backgroundColor: context.sc.activeBlue,
+                            foregroundColor:
+                                Theme.of(context).colorScheme.onPrimary,
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             textStyle: const TextStyle(
                                 fontSize: 12, fontWeight: FontWeight.w600),
@@ -188,16 +189,16 @@ class HealthConnectSyncCard extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: AppTheme.cardElevated,
+              color: context.sc.cardElevated,
               borderRadius: AppRadii.mdBorderRadius,
-              border: Border.all(color: AppTheme.cardBorder),
+              border: Border.all(color: context.sc.cardBorder),
             ),
             child: Row(
               children: [
                 Icon(
                   isSyncing ? Icons.sync_rounded : Icons.autorenew_rounded,
                   size: 16,
-                  color: AppTheme.activeBlue,
+                  color: context.sc.activeBlue,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -207,9 +208,9 @@ class HealthConnectSyncCard extends ConsumerWidget {
                         : healthState.syncedWorkoutsCount == 0
                             ? 'Auto-syncs on open. Using Google Fit? Enable "Sync Fit with Health Connect" in Fit Settings.'
                             : 'Workouts & weights sync automatically on open.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                 ),
@@ -221,30 +222,30 @@ class HealthConnectSyncCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusBadge(HealthSyncState state) {
+  Widget _buildStatusBadge(BuildContext context, HealthSyncState state) {
     if (state.isSyncing) {
-      return const SiqueBadge(
+      return SiqueBadge(
         label: 'Syncing',
-        color: AppTheme.activeBlue,
+        color: context.sc.activeBlue,
       );
     }
     if (state.isSuccess) {
-      return const SiqueBadge(
+      return SiqueBadge(
         label: 'Active',
-        color: AppTheme.success,
+        color: context.sc.success,
         icon: Icons.check_circle_rounded,
       );
     }
     if (state.isError) {
-      return const SiqueBadge(
+      return SiqueBadge(
         label: 'Sync Error',
-        color: AppTheme.calories,
+        color: context.sc.calories,
         icon: Icons.error_outline_rounded,
       );
     }
-    return const SiqueBadge(
+    return SiqueBadge(
       label: 'Idle',
-      color: AppTheme.textSecondary,
+      color: context.sc.textSecondary,
     );
   }
 }

@@ -2,7 +2,7 @@ name: sique
 description: "Sique: Adherence-neutral nutritional coaching with metabolic expenditure modeling."
 publish_to: 'none'
 
-version: 4.4.0+45
+version: 5.0.0+46
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -51,6 +51,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^3.0.0
 
+  google_sign_in_platform_interface: any
 flutter:
   uses-material-design: true
 

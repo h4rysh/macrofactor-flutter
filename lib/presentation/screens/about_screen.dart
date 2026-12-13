@@ -10,7 +10,7 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       appBar: AppBar(
         title: const Text('About'),
         leading: IconButton(
@@ -22,35 +22,39 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         children: [
-          _buildHeaderCard(),
+          _buildHeaderCard(context),
           const SizedBox(height: 16),
           _buildPillarTile(
+            context: context,
             icon: Icons.biotech_rounded,
-            color: AppTheme.activeBlue,
+            color: context.sc.activeBlue,
             title: 'Adaptive Nutrition Science',
             description:
                 'Daily calorie and macro targets adapt automatically from your real weight trends and food logs—no static formulas or guesswork.',
           ),
           const SizedBox(height: 12),
           _buildPillarTile(
+            context: context,
             icon: Icons.shield_rounded,
-            color: AppTheme.expenditure,
+            color: context.sc.expenditure,
             title: 'Adherence-Neutral Philosophy',
             description:
                 'Targets adjust smoothly to your real progress. Sique never punishes off-plan days—every log simply helps refine your daily burn.',
           ),
           const SizedBox(height: 12),
           _buildPillarTile(
+            context: context,
             icon: Icons.restaurant_rounded,
-            color: AppTheme.fat,
+            color: context.sc.fat,
             title: 'Verified Regional & Global Food Database',
             description:
                 'Over 2,400 curated foods grounded in the Indian Food Composition Tables (NIN Hyderabad) alongside global staples, with verified macro and micronutrient profiles.',
           ),
           const SizedBox(height: 12),
           _buildPillarTile(
+            context: context,
             icon: Icons.lock_outline_rounded,
-            color: AppTheme.trendWeight,
+            color: context.sc.trendWeight,
             title: 'Local Data Sovereignty',
             description:
                 'All nutrition entries, body weights, and profile settings stay privately on your device with zero cloud tracking.',
@@ -58,7 +62,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 16),
           _buildLegalSection(context),
           const SizedBox(height: 24),
-          _buildFooterCard(),
+          _buildFooterCard(context),
           const SizedBox(height: 32),
         ],
       ),
@@ -67,10 +71,10 @@ class AboutScreen extends StatelessWidget {
 
   Widget _buildLegalSection(BuildContext context) {
     return Material(
-      color: AppTheme.cardSurface,
+      color: context.sc.cardSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppTheme.cardBorder),
+        side: BorderSide(color: context.sc.cardBorder),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -80,53 +84,53 @@ class AboutScreen extends StatelessWidget {
             label: 'Open Medical Disclaimer',
             child: ListTile(
               key: const Key('about_medical_disclaimer_btn'),
-              leading: const Icon(Icons.health_and_safety_outlined,
-                  color: AppTheme.activeBlue),
-              title: const Text(
+              leading: Icon(Icons.health_and_safety_outlined,
+                  color: context.sc.activeBlue),
+              title: Text(
                 LegalCopy.medicalDisclaimerTitle,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                 ),
               ),
-              subtitle: const Text(
+              subtitle: Text(
                 LegalCopy.medicalDisclaimerSubtitle,
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
-              trailing: const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: AppTheme.textMuted),
+              trailing: Icon(Icons.arrow_forward_ios_rounded,
+                  size: 14, color: context.sc.textMuted),
               onTap: () => AuthLegalFooter.showMedicalDisclaimer(context),
             ),
           ),
-          const Divider(height: 1, indent: 56, color: AppTheme.cardBorder),
+          Divider(height: 1, indent: 56, color: context.sc.cardBorder),
           Semantics(
             link: true,
             label: 'Open Privacy Policy',
             child: ListTile(
               key: const Key('about_privacy_policy_btn'),
-              leading: const Icon(Icons.privacy_tip_outlined,
-                  color: AppTheme.activeBlue),
-              title: const Text(
+              leading: Icon(Icons.privacy_tip_outlined,
+                  color: context.sc.activeBlue),
+              title: Text(
                 LegalCopy.privacyPolicyTitle,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                 ),
               ),
-              subtitle: const Text(
+              subtitle: Text(
                 LegalCopy.privacyPolicySubtitle,
                 style: TextStyle(
                   fontSize: 12,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
-              trailing: const Icon(Icons.arrow_forward_ios_rounded,
-                  size: 14, color: AppTheme.textMuted),
+              trailing: Icon(Icons.arrow_forward_ios_rounded,
+                  size: 14, color: context.sc.textMuted),
               onTap: () => AuthLegalFooter.showPrivacyPolicy(context),
             ),
           ),
@@ -135,13 +139,13 @@ class AboutScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeaderCard() {
+  Widget _buildHeaderCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         children: [
@@ -149,58 +153,58 @@ class AboutScreen extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppTheme.activeBlue, AppTheme.calories],
+              gradient: LinearGradient(
+                colors: [context.sc.activeBlue, context.sc.calories],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: AppTheme.activeBlue.withAlpha(60),
+                  color: context.sc.activeBlue.withAlpha(60),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: const Icon(
+            child: Icon(
               Icons.bolt_rounded,
               size: 38,
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.onPrimary,
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Sique',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
               letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Indian Edition • Adherence-Neutral',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppTheme.activeBlue,
+              color: context.sc.activeBlue,
             ),
           ),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: AppTheme.cardElevated,
+              color: context.sc.cardElevated,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppTheme.cardBorder),
+              border: Border.all(color: context.sc.cardBorder),
             ),
-            child: const Text(
+            child: Text(
               'v4.2.0 • Build 2026.12',
               style: TextStyle(
                 fontSize: 11,
-                color: AppTheme.textMuted,
+                color: context.sc.textMuted,
               ),
             ),
           ),
@@ -210,6 +214,7 @@ class AboutScreen extends StatelessWidget {
   }
 
   Widget _buildPillarTile({
+    required BuildContext context,
     required IconData icon,
     required Color color,
     required String title,
@@ -218,9 +223,9 @@ class AboutScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,18 +245,18 @@ class AboutScreen extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: context.sc.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: context.sc.textSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -263,30 +268,30 @@ class AboutScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFooterCard() {
+  Widget _buildFooterCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: context.sc.cardElevated,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Text(
             'MIT Open Source License',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
             'Crafted with Flutter & Riverpod. Designed for high-performance athletic macro tracking and evidence-based nutrition.',
             style: TextStyle(
               fontSize: 11,
-              color: AppTheme.textMuted,
+              color: context.sc.textMuted,
               height: 1.4,
             ),
             textAlign: TextAlign.center,

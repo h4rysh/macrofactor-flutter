@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/models/user_profile.dart';
@@ -119,4 +120,34 @@ final useImperialUnitsProvider =
   ref.watch(userDataEpochProvider);
   final db = ref.watch(databaseProvider);
   return UseImperialUnitsNotifier(db, ref);
+});
+
+/// User theme-mode preference ('system', 'light', 'dark').
+class ThemeModeNotifier extends StateNotifier<ThemeMode> {
+  ThemeModeNotifier(this._db, [this._ref]) : super(_readInitial(_db));
+
+  final AppDatabase _db;
+  final Ref? _ref;
+
+  static ThemeMode _readInitial(AppDatabase db) {
+    final raw = db.getSetting('theme_mode', 'system');
+    return switch (raw) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+  }
+
+  void setThemeMode(ThemeMode mode) {
+    _db.setSetting('theme_mode', mode.name);
+    state = mode;
+    _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
+  }
+}
+
+final themeModeProvider =
+    StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
+  ref.watch(userDataEpochProvider);
+  final db = ref.watch(databaseProvider);
+  return ThemeModeNotifier(db, ref);
 });

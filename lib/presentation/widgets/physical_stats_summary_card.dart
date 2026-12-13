@@ -14,6 +14,7 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     final profile = ref.watch(userProfileProvider);
     final macroTarget = ref.watch(dailyMacroTargetProvider);
     final useImperial = ref.watch(useImperialUnitsProvider);
@@ -26,20 +27,20 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
                   Icon(
                     Icons.accessibility_new_rounded,
                     size: 18,
-                    color: AppTheme.trendWeight,
+                    color: sc.trendWeight,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
                     'Physical Stats & Targets',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: sc.textPrimary,
                     ),
                   ),
                 ],
@@ -56,7 +57,7 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
                 child: ConstrainedBox(
                   constraints:
                       const BoxConstraints(minWidth: 44, minHeight: 44),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
@@ -65,14 +66,14 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.activeBlueText,
+                          color: sc.activeBlueText,
                         ),
                       ),
-                      SizedBox(width: 2),
+                      const SizedBox(width: 2),
                       Icon(
                         Icons.arrow_forward_ios_rounded,
                         size: 11,
-                        color: AppTheme.activeBlueText,
+                        color: sc.activeBlueText,
                       ),
                     ],
                   ),
@@ -85,6 +86,7 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: _buildMetricCol(
+                  sc,
                   'Current Weight',
                   UnitFormatter.formatWeight(
                     profile.currentWeightKg,
@@ -94,6 +96,7 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
               ),
               Expanded(
                 child: _buildMetricCol(
+                  sc,
                   'Target Weight',
                   UnitFormatter.formatWeight(
                     profile.targetWeightKg,
@@ -103,6 +106,7 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
               ),
               Expanded(
                 child: _buildMetricCol(
+                  sc,
                   'Height',
                   UnitFormatter.formatHeight(
                     profile.heightCm,
@@ -119,48 +123,52 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
             children: [
               SiqueBadge(
                 label: profile.goalType.displayName,
-                color: AppTheme.activeBlue,
+                color: sc.activeBlue,
               ),
               SiqueBadge(
                 label:
                     '${profile.weeklyRateOfChangePct >= 0 ? "+" : ""}${profile.weeklyRateOfChangePct.toStringAsFixed(2)}% / wk',
-                color: AppTheme.trendWeight,
+                color: sc.trendWeight,
               ),
               SiqueBadge(
                 label: profile.proteinPreference.displayName,
-                color: AppTheme.protein,
+                color: sc.protein,
               ),
             ],
           ),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: const BoxDecoration(
-              color: AppTheme.cardElevated,
+            decoration: BoxDecoration(
+              color: sc.cardElevated,
               borderRadius: AppRadii.mdBorderRadius,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _buildMacroText(
+                  sc,
                   'Calories',
                   '${macroTarget.calories.round()} kcal',
-                  AppTheme.calories,
+                  sc.calories,
                 ),
                 _buildMacroText(
+                  sc,
                   'Protein',
                   '${macroTarget.proteinGrams.round()}g',
-                  AppTheme.protein,
+                  sc.protein,
                 ),
                 _buildMacroText(
+                  sc,
                   'Fat',
                   '${macroTarget.fatGrams.round()}g',
-                  AppTheme.fat,
+                  sc.fat,
                 ),
                 _buildMacroText(
+                  sc,
                   'Carbs',
                   '${macroTarget.carbsGrams.round()}g',
-                  AppTheme.carbs,
+                  sc.carbs,
                 ),
               ],
             ),
@@ -170,31 +178,36 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
     );
   }
 
-  Widget _buildMetricCol(String label, String value) {
+  Widget _buildMetricCol(SiqueColors sc, String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: AppTheme.textSecondary,
+            color: sc.textSecondary,
           ),
         ),
         const SizedBox(height: 3),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
-            color: AppTheme.textPrimary,
+            color: sc.textPrimary,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildMacroText(String label, String value, Color color) {
+  Widget _buildMacroText(
+    SiqueColors sc,
+    String label,
+    String value,
+    Color color,
+  ) {
     return Column(
       children: [
         Text(
@@ -207,10 +220,10 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: AppTheme.textPrimary,
+            color: sc.textPrimary,
           ),
         ),
       ],

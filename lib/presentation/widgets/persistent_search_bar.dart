@@ -28,15 +28,15 @@ class PersistentSearchBar extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.cardSurface.withValues(alpha: 0.75),
+              color: context.sc.dockBackground,
               borderRadius: BorderRadius.circular(30),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: context.sc.dockBorder,
                 width: 0.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.35),
+                  color: context.sc.cardShadow,
                   blurRadius: 20,
                   offset: const Offset(0, 6),
                 ),
@@ -54,14 +54,14 @@ class PersistentSearchBar extends StatelessWidget {
                     scaleDown: 0.98,
                     child: Container(
                       color: Colors.transparent,
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(
                             Icons.search_rounded,
-                            color: AppTheme.textSecondary,
+                            color: context.sc.textSecondary,
                             size: 20,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Search for a food',
@@ -70,7 +70,7 @@ class PersistentSearchBar extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                color: AppTheme.textSecondary,
+                                color: context.sc.textSecondary,
                               ),
                             ),
                           ),
@@ -97,10 +97,10 @@ class PersistentSearchBar extends StatelessWidget {
                           minHeight: 48,
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           Icons.qr_code_scanner_rounded,
                           size: 20,
-                          color: AppTheme.activeBlue,
+                          color: context.sc.activeBlue,
                         ),
                       ),
                     ),
@@ -128,10 +128,10 @@ class PersistentSearchBar extends StatelessWidget {
                           shape: BoxShape.circle,
                           color: Colors.transparent,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.bolt_rounded,
                           size: 20,
-                          color: AppTheme.textSecondary,
+                          color: context.sc.textSecondary,
                         ),
                       ),
                     ),

@@ -66,13 +66,13 @@ class IndianServingChips extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppTheme.activeBlue.withValues(alpha: 0.18)
-                          : AppTheme.cardElevated,
+                          ? context.sc.activeBlue.withValues(alpha: 0.18)
+                          : context.sc.cardElevated,
                       borderRadius: AppRadii.mdBorderRadius,
                       border: Border.all(
                         color: isSelected
-                            ? AppTheme.activeBlue
-                            : AppTheme.cardBorder,
+                            ? context.sc.activeBlue
+                            : context.sc.cardBorder,
                         width: isSelected ? 1.2 : 0.8,
                       ),
                     ),
@@ -83,8 +83,8 @@ class IndianServingChips extends StatelessWidget {
                         fontWeight:
                             isSelected ? FontWeight.w700 : FontWeight.w500,
                         color: isSelected
-                            ? AppTheme.activeBlueText
-                            : AppTheme.textSecondary,
+                            ? context.sc.activeBlueText
+                            : context.sc.textSecondary,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -117,19 +117,19 @@ class PreparationStateSelector extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: AppTheme.cardElevated,
+          color: context.sc.cardElevated,
           borderRadius: AppRadii.mdBorderRadius,
-          border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+          border: Border.all(color: context.sc.cardBorder, width: 0.8),
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.soup_kitchen_rounded,
               size: 16,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
             ),
             const SizedBox(width: 8),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -139,14 +139,14 @@ class PreparationStateSelector extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                   Text(
                     'Values reflect cooked preparation by default',
                     style: TextStyle(
                       fontSize: 11,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                 ],
@@ -170,11 +170,12 @@ class PreparationStateSelector extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: isRaw
-                        ? AppTheme.calories.withValues(alpha: 0.2)
-                        : AppTheme.activeBlue.withValues(alpha: 0.16),
+                        ? context.sc.calories.withValues(alpha: 0.2)
+                        : context.sc.activeBlue.withValues(alpha: 0.16),
                     borderRadius: AppRadii.smBorderRadius,
                     border: Border.all(
-                      color: isRaw ? AppTheme.calories : AppTheme.activeBlue,
+                      color:
+                          isRaw ? context.sc.calories : context.sc.activeBlue,
                       width: 0.8,
                     ),
                   ),
@@ -184,8 +185,8 @@ class PreparationStateSelector extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: isRaw
-                          ? AppTheme.caloriesSecondary
-                          : AppTheme.activeBlueText,
+                          ? context.sc.caloriesSecondary
+                          : context.sc.activeBlueText,
                     ),
                   ),
                 ),
@@ -229,10 +230,10 @@ class PlateHeaderSummary extends StatelessWidget {
                 children: [
                   Text(
                     food.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                   if (food.region.isNotEmpty)
@@ -241,15 +242,15 @@ class PlateHeaderSummary extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppTheme.activeBlue.withValues(alpha: 0.16),
+                        color: context.sc.activeBlue.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         food.region,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.activeBlue,
+                          color: context.sc.activeBlue,
                         ),
                       ),
                     ),
@@ -270,22 +271,22 @@ class PlateHeaderSummary extends StatelessWidget {
             children: [
               Text(
                 '${effectiveCalories.round()}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 40,
                   fontWeight: FontWeight.w900,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                   height: 1.0,
                 ),
               ),
               const SizedBox(width: 8),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 6),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
                   'Calories',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.textSecondary,
+                    color: context.sc.textSecondary,
                   ),
                 ),
               ),

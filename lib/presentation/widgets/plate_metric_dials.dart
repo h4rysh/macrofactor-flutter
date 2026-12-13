@@ -24,7 +24,7 @@ class PlateMacroPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: context.sc.cardElevated,
         borderRadius: AppRadii.mdBorderRadius,
         border: Border.all(color: color.withAlpha(80)),
       ),
@@ -52,11 +52,11 @@ class PlateMacroPill extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               '${grams.toStringAsFixed(1)}g ${label.isNotEmpty ? label[0] : ''}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
-                fontFeatures: [FontFeature.tabularFigures()],
+                color: context.sc.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],
@@ -92,7 +92,7 @@ class PlateTargetDial extends StatelessWidget {
               child: CircularProgressIndicator(
                 value: (percentage / 100).clamp(0.0, 1.0),
                 strokeWidth: 4,
-                backgroundColor: AppTheme.cardBorder,
+                backgroundColor: context.sc.cardBorder,
                 valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
             ),
@@ -100,11 +100,11 @@ class PlateTargetDial extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 '$percentage%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  color: context.sc.textPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
@@ -113,10 +113,10 @@ class PlateTargetDial extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
       ],
@@ -163,13 +163,13 @@ class PlatePresetRow extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppTheme.buttonBackground
-                      : AppTheme.cardElevated,
+                      ? context.sc.buttonBackground
+                      : context.sc.cardElevated,
                   borderRadius: AppRadii.mdBorderRadius,
                   border: Border.all(
                     color: isSelected
-                        ? AppTheme.buttonBackground
-                        : AppTheme.cardBorder,
+                        ? context.sc.buttonBackground
+                        : context.sc.cardBorder,
                     width: 0.8,
                   ),
                 ),
@@ -179,8 +179,8 @@ class PlatePresetRow extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: isSelected
-                        ? AppTheme.buttonText
-                        : AppTheme.textSecondary,
+                        ? context.sc.buttonText
+                        : context.sc.textSecondary,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -214,20 +214,20 @@ class PlateOilModifierSelector extends StatelessWidget {
       children: [
         Text(
           isVegan ? '1-TAP OIL MODIFIER' : '1-TAP OIL / GHEE MODIFIER',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
             letterSpacing: 0.8,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           OilModifierDisplay.getTierSubtitle(selectedOil, isVegan: isVegan),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w500,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
         const SizedBox(height: 10),
@@ -261,13 +261,13 @@ class PlateOilModifierSelector extends StatelessWidget {
                           horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppTheme.activeBlue.withValues(alpha: 0.18)
-                            : AppTheme.cardElevated,
+                            ? context.sc.activeBlue.withValues(alpha: 0.18)
+                            : context.sc.cardElevated,
                         borderRadius: AppRadii.mdBorderRadius,
                         border: Border.all(
                           color: isSelected
-                              ? AppTheme.activeBlue
-                              : AppTheme.cardBorder,
+                              ? context.sc.activeBlue
+                              : context.sc.cardBorder,
                           width: isSelected ? 1.4 : 1.0,
                         ),
                       ),
@@ -278,8 +278,8 @@ class PlateOilModifierSelector extends StatelessWidget {
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected
-                              ? AppTheme.textPrimary
-                              : AppTheme.textSecondary,
+                              ? context.sc.textPrimary
+                              : context.sc.textSecondary,
                         ),
                       ),
                     ),

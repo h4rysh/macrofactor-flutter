@@ -43,9 +43,9 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: AppTheme.cardElevated,
+            color: context.sc.cardElevated,
             borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: AppTheme.cardBorder),
+            border: Border.all(color: context.sc.cardBorder),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -73,10 +73,10 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                       minHeight: 48,
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Icons.remove,
                       size: 18,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                 ),
@@ -94,11 +94,11 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                         const TextInputType.numberWithOptions(decimal: true),
                     textInputAction: TextInputAction.done,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.textPrimary,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                      color: context.sc.textPrimary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[\d.,+\-*/ ]'))
@@ -138,10 +138,10 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                       minHeight: 48,
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Icons.add,
                       size: 18,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                 ),
@@ -154,20 +154,20 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: AppTheme.cardElevated,
+              color: context.sc.cardElevated,
               borderRadius: AppRadii.lgBorderRadius,
-              border: Border.all(color: AppTheme.cardBorder),
+              border: Border.all(color: context.sc.cardBorder),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<PortionUnit>(
                 value: effectiveUnits.contains(selectedUnit)
                     ? selectedUnit
                     : effectiveUnits.first,
-                dropdownColor: AppTheme.cardSurface,
+                dropdownColor: context.sc.cardSurface,
                 isExpanded: true,
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_drop_down_rounded,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
                 items: effectiveUnits.map((u) {
                   return DropdownMenuItem(
@@ -177,11 +177,11 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         '${u.unitName} (${u.gramsPerUnit.round()}g)',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.textPrimary,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          color: context.sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -222,12 +222,12 @@ class PlateTargetImpactSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'IMPACT ON TARGETS',
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
             letterSpacing: 0.8,
           ),
         ),
@@ -239,28 +239,28 @@ class PlateTargetImpactSection extends StatelessWidget {
               child: PlateTargetDial(
                 label: 'Calories',
                 percentage: targetCalPct,
-                color: AppTheme.calories,
+                color: context.sc.calories,
               ),
             ),
             Expanded(
               child: PlateTargetDial(
                 label: 'Protein',
                 percentage: targetProteinPct,
-                color: AppTheme.protein,
+                color: context.sc.protein,
               ),
             ),
             Expanded(
               child: PlateTargetDial(
                 label: 'Fat',
                 percentage: targetFatPct,
-                color: AppTheme.fat,
+                color: context.sc.fat,
               ),
             ),
             Expanded(
               child: PlateTargetDial(
                 label: 'Carbs',
                 percentage: targetCarbsPct,
-                color: AppTheme.carbs,
+                color: context.sc.carbs,
               ),
             ),
           ],

@@ -110,9 +110,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
       builder: (context, child) {
         return Theme(
           data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: AppTheme.activeBlue,
-              surface: AppTheme.cardSurface,
+            colorScheme: ColorScheme.dark(
+              primary: context.sc.activeBlue,
+              surface: context.sc.cardSurface,
             ),
           ),
           child: child!,
@@ -138,41 +138,41 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
-              const Text(
+              Text(
                 'BIOMETRIC PROFILE',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.activeBlue,
+                  color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Your Physical Foundation',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Used to estimate your daily resting metabolic baseline.',
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
               const SizedBox(height: 18),
 
               // Section A: Biological Sex
-              const Text('Biological Sex',
+              Text('Biological Sex',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -196,18 +196,18 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               const SizedBox(height: 18),
 
               // Section B: Date of Birth & Age (with 18+ guardrail)
-              const Text('Date of Birth & Age',
+              Text('Date of Birth & Age',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppTheme.cardSurface,
+                  color: context.sc.cardSurface,
                   borderRadius: AppRadii.lgBorderRadius,
-                  border: Border.all(color: AppTheme.cardBorder),
+                  border: Border.all(color: context.sc.cardBorder),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -219,18 +219,20 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                           Text(
                             '$_age years old',
                             key: const Key('step_03_age_display'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: AppTheme.textPrimary,
-                              fontFeatures: [FontFeature.tabularFigures()],
+                              color: context.sc.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             DateFormat('dd/MM/yyyy').format(_dob),
-                            style: const TextStyle(
-                                fontSize: 12, color: AppTheme.textSecondary),
+                            style: TextStyle(
+                                fontSize: 12, color: context.sc.textSecondary),
                           ),
                         ],
                       ),
@@ -242,8 +244,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                       icon: const Icon(Icons.calendar_today_rounded, size: 14),
                       label: const Text('Change Date'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.activeBlue,
-                        side: const BorderSide(color: AppTheme.cardBorder),
+                        foregroundColor: context.sc.activeBlue,
+                        side: BorderSide(color: context.sc.cardBorder),
                         shape: const RoundedRectangleBorder(
                             borderRadius: AppRadii.mdBorderRadius),
                       ),
@@ -259,23 +261,23 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   key: const Key('step_03_age_guardrail_banner'),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.calories.withValues(alpha: 0.12),
+                    color: context.sc.calories.withValues(alpha: 0.12),
                     borderRadius: AppRadii.mdBorderRadius,
                     border: Border.all(
-                      color: AppTheme.calories.withValues(alpha: 0.35),
+                      color: context.sc.calories.withValues(alpha: 0.35),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(Icons.shield_outlined,
-                          color: AppTheme.calories, size: 18),
-                      SizedBox(width: 8),
+                          color: context.sc.calories, size: 18),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Sique is designed for adults 18 and older. Metabolic algorithms require adult physiological baseline.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.calories,
+                            color: context.sc.calories,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -290,11 +292,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Height',
+                  Text('Height',
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.textSecondary)),
+                          color: context.sc.textSecondary)),
                   _buildUnitToggle(
                     isFirst: _heightInCm,
                     firstLabel: 'cm',
@@ -326,11 +328,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Current Weight',
+                  Text('Current Weight',
                       style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.textSecondary)),
+                          color: context.sc.textSecondary)),
                   _buildUnitToggle(
                     isFirst: _weightInKg,
                     firstLabel: 'kg',
@@ -374,8 +376,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                         }
                       : null,
                   backgroundColor: _isAdult
-                      ? AppTheme.buttonBackground
-                      : AppTheme.cardElevated,
+                      ? context.sc.buttonBackground
+                      : context.sc.cardElevated,
                   borderRadius: BorderRadius.circular(AppRadii.lg),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Center(
@@ -384,8 +386,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color:
-                            _isAdult ? AppTheme.buttonText : AppTheme.textMuted,
+                        color: _isAdult
+                            ? context.sc.buttonText
+                            : context.sc.textMuted,
                       ),
                     ),
                   ),
@@ -416,11 +419,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.activeBlue.withValues(alpha: 0.15)
-              : AppTheme.cardSurface,
+              ? context.sc.activeBlue.withValues(alpha: 0.15)
+              : context.sc.cardSurface,
           borderRadius: AppRadii.lgBorderRadius,
           border: Border.all(
-            color: isSelected ? AppTheme.activeBlue : AppTheme.cardBorder,
+            color: isSelected ? context.sc.activeBlue : context.sc.cardBorder,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -430,7 +433,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
             Icon(
               isMaleOption ? Icons.male_rounded : Icons.female_rounded,
               size: 20,
-              color: isSelected ? AppTheme.activeBlue : AppTheme.textSecondary,
+              color:
+                  isSelected ? context.sc.activeBlue : context.sc.textSecondary,
             ),
             const SizedBox(width: 8),
             Text(
@@ -438,7 +442,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: isSelected ? AppTheme.activeBlue : AppTheme.textPrimary,
+                color:
+                    isSelected ? context.sc.activeBlue : context.sc.textPrimary,
               ),
             ),
           ],
@@ -457,9 +462,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: context.sc.cardElevated,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.cardBorder, width: 0.5),
+        border: Border.all(color: context.sc.cardBorder, width: 0.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -479,7 +484,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: isFirst ? AppTheme.activeBlue : Colors.transparent,
+                color: isFirst ? context.sc.activeBlue : Colors.transparent,
                 borderRadius: BorderRadius.circular(7),
               ),
               child: Text(firstLabel,
@@ -487,8 +492,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: isFirst
-                          ? AppTheme.buttonForeground
-                          : AppTheme.textSecondary)),
+                          ? context.sc.buttonForeground
+                          : context.sc.textSecondary)),
             ),
           ),
           GestureDetector(
@@ -506,7 +511,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: !isFirst ? AppTheme.activeBlue : Colors.transparent,
+                color: !isFirst ? context.sc.activeBlue : Colors.transparent,
                 borderRadius: BorderRadius.circular(7),
               ),
               child: Text(secondLabel,
@@ -514,8 +519,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: !isFirst
-                          ? AppTheme.buttonForeground
-                          : AppTheme.textSecondary)),
+                          ? context.sc.buttonForeground
+                          : context.sc.textSecondary)),
             ),
           ),
         ],
@@ -527,9 +532,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: _heightInCm
           ? Row(
@@ -548,11 +553,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                         RegExp(r'^\d*[\.,]?\d{0,1}'),
                       ),
                     ],
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
-                        fontFeatures: [FontFeature.tabularFigures()]),
+                        color: context.sc.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()]),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
                       hintText: '175',
@@ -566,11 +571,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     },
                   ),
                 ),
-                const Text('cm',
+                Text('cm',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textSecondary)),
+                        color: context.sc.textSecondary)),
               ],
             )
           : Row(
@@ -580,11 +585,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     key: const Key('step_04_feet_input'),
                     controller: _feetController,
                     keyboardType: TextInputType.number,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
-                        fontFeatures: [FontFeature.tabularFigures()]),
+                        color: context.sc.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()]),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
                       hintText: '5',
@@ -592,22 +597,22 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     onChanged: (val) => _updateHeightFromFtIn(),
                   ),
                 ),
-                const Text('ft',
+                Text('ft',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textSecondary)),
+                        color: context.sc.textSecondary)),
                 const SizedBox(width: 16),
                 Expanded(
                   child: TextField(
                     key: const Key('step_04_inches_input'),
                     controller: _inchesController,
                     keyboardType: TextInputType.number,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textPrimary,
-                        fontFeatures: [FontFeature.tabularFigures()]),
+                        color: context.sc.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()]),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
                       hintText: '9',
@@ -615,11 +620,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     onChanged: (val) => _updateHeightFromFtIn(),
                   ),
                 ),
-                const Text('in',
+                Text('in',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textSecondary)),
+                        color: context.sc.textSecondary)),
               ],
             ),
     );
@@ -642,9 +647,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         children: [
@@ -664,11 +669,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                       RegExp(r'^\d*[\.,]?\d{0,1}'),
                     ),
                   ],
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.textPrimary,
-                      fontFeatures: [FontFeature.tabularFigures()]),
+                      color: context.sc.textPrimary,
+                      fontFeatures: const [FontFeature.tabularFigures()]),
                   decoration: const InputDecoration(
                     border: InputBorder.none,
                     hintText: '75.0',
@@ -691,10 +696,10 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                 ),
               ),
               Text(_weightInKg ? 'kg' : 'lb',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
             ],
           ),
           Slider(
@@ -703,8 +708,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                 _weightInKg ? 35.0 : 80.0, _weightInKg ? 180.0 : 400.0),
             min: _weightInKg ? 35.0 : 80.0,
             max: _weightInKg ? 180.0 : 400.0,
-            activeColor: AppTheme.activeBlue,
-            inactiveColor: AppTheme.cardBorder,
+            activeColor: context.sc.activeBlue,
+            inactiveColor: context.sc.cardBorder,
             onChanged: (newVal) {
               setState(() {
                 _weightKg =

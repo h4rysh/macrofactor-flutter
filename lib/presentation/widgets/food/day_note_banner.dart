@@ -31,41 +31,41 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
               scrollDirection: Axis.horizontal,
               children: [
                 ActionChip(
-                  avatar: const Icon(Icons.add_rounded,
-                      size: 14, color: AppTheme.textSecondary),
-                  label: const Text(
+                  avatar: Icon(Icons.add_rounded,
+                      size: 14, color: context.sc.textSecondary),
+                  label: Text(
                     'Repeat',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
-                  backgroundColor: AppTheme.cardSurface,
-                  side: const BorderSide(color: AppTheme.cardBorder),
+                  backgroundColor: context.sc.cardSurface,
+                  side: BorderSide(color: context.sc.cardBorder),
                   onPressed: () => _pickRepeatFood(context, ref, date),
                 ),
                 for (final r in repeats) ...[
                   const SizedBox(width: 8),
                   InputChip(
-                    avatar: const Icon(Icons.repeat_rounded,
-                        size: 14, color: AppTheme.activeBlue),
+                    avatar: Icon(Icons.repeat_rounded,
+                        size: 14, color: context.sc.activeBlue),
                     label: Text(
                       '${r.foodName} (${r.calories.round()})',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: context.sc.textPrimary,
                       ),
                     ),
-                    backgroundColor: AppTheme.cardSurface,
+                    backgroundColor: context.sc.cardSurface,
                     side: BorderSide(
-                        color: AppTheme.activeBlue.withValues(alpha: 0.4)),
+                        color: context.sc.activeBlue.withValues(alpha: 0.4)),
                     onDeleted: () async {
                       final confirmed = await showDialog<bool>(
                         context: context,
                         builder: (ctx) => AlertDialog(
-                          backgroundColor: AppTheme.cardSurface,
+                          backgroundColor: context.sc.cardSurface,
                           title: const Text('Remove repeat item?'),
                           content: Text(
                             'Stop showing "${r.foodName}" as a daily repeat suggestion?',
@@ -141,9 +141,9 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
               constraints: const BoxConstraints(minHeight: 44),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: AppTheme.cardSurface,
+                color: context.sc.cardSurface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.cardBorder),
+                border: Border.all(color: context.sc.cardBorder),
               ),
               child: Row(
                 children: [
@@ -151,8 +151,8 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                     Icons.edit_note_rounded,
                     size: 16,
                     color: note != null && note.isNotEmpty
-                        ? AppTheme.calories
-                        : AppTheme.textMuted,
+                        ? context.sc.calories
+                        : context.sc.textMuted,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -165,8 +165,8 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 12,
                         color: note != null && note.isNotEmpty
-                            ? AppTheme.textPrimary
-                            : AppTheme.textMuted,
+                            ? context.sc.textPrimary
+                            : context.sc.textMuted,
                       ),
                     ),
                   ),
@@ -200,7 +200,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
     final recent = ref.read(recentLoggedFoodsProvider);
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppTheme.cardSurface,
+      backgroundColor: context.sc.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -208,23 +208,23 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          const Text(
+          Text(
             'Pin Daily Repeat Item',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
           const SizedBox(height: 10),
           for (final food in recent.take(8))
             ListTile(
               title: Text(food.name,
-                  style: const TextStyle(color: AppTheme.textPrimary)),
+                  style: TextStyle(color: context.sc.textPrimary)),
               subtitle: Text('${food.caloriesPer100g.round()} kcal / 100g',
-                  style: const TextStyle(color: AppTheme.textSecondary)),
+                  style: TextStyle(color: context.sc.textSecondary)),
               trailing:
-                  const Icon(Icons.repeat_rounded, color: AppTheme.activeBlue),
+                  Icon(Icons.repeat_rounded, color: context.sc.activeBlue),
               onTap: () {
                 final now = DateTime.now();
                 final item = RepeatItemRecord(
@@ -286,10 +286,10 @@ class _DayNoteDialogState extends State<_DayNoteDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppTheme.cardSurface,
+      backgroundColor: context.sc.cardSurface,
       title: Text(
         'Note for ${widget.dateStr}',
-        style: const TextStyle(color: AppTheme.textPrimary, fontSize: 16),
+        style: TextStyle(color: context.sc.textPrimary, fontSize: 16),
       ),
       content: SingleChildScrollView(
         child: TextField(

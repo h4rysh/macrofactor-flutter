@@ -218,22 +218,22 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppTheme.textPrimary, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              color: context.sc.textPrimary, size: 20),
           onPressed: _previousPage,
         ),
         title: Text(
           'Step ${_currentStep + 1} of $_totalSteps',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
         centerTitle: true,
@@ -244,9 +244,8 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
             // Progress Bar
             LinearProgressIndicator(
               value: (_currentStep + 1) / _totalSteps,
-              backgroundColor: AppTheme.cardBorder,
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppTheme.calories),
+              backgroundColor: context.sc.cardBorder,
+              valueColor: AlwaysStoppedAnimation<Color>(context.sc.calories),
               minHeight: 3,
             ),
             const SizedBox(height: 8),
@@ -279,7 +278,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
               child: SiqueTonalCard(
                 key: const Key('wizard_continue_btn'),
                 onTap: _nextPage,
-                backgroundColor: AppColors.buttonBackground,
+                backgroundColor: context.sc.buttonBackground,
                 borderRadius: BorderRadius.circular(16),
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Row(
@@ -290,18 +289,18 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
                         _currentStep == _totalSteps - 1
                             ? 'Confirm Strategy & Continue'
                             : 'Continue',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.buttonText,
+                          color: context.sc.buttonText,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward_rounded,
-                      color: AppColors.buttonText,
+                      color: context.sc.buttonText,
                       size: 20,
                     ),
                   ],
@@ -319,20 +318,20 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Text(
+        Text(
           'Tell us about yourself',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Used to compute your initial metabolic expenditure baseline.',
           style: TextStyle(
             fontSize: 14,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
         const SizedBox(height: 28),
@@ -414,20 +413,20 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Text(
+        Text(
           'What is your primary goal?',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Sique recommends an adherence-neutral pacing strategy.',
           style: TextStyle(
             fontSize: 14,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
         const SizedBox(height: 24),
@@ -435,7 +434,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           title: 'Fat Loss',
           subtitle: 'Sustainable deficit protecting lean muscle tissue.',
           icon: Icons.local_fire_department_rounded,
-          accentColor: AppTheme.calories,
+          accentColor: context.sc.calories,
           selected: _goalType == GoalType.fatLoss,
           onTap: () => setState(() {
             _goalType = GoalType.fatLoss;
@@ -448,7 +447,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           subtitle:
               'Eat at your true dynamic expenditure without weight change.',
           icon: Icons.balance_rounded,
-          accentColor: AppTheme.expenditure,
+          accentColor: context.sc.expenditure,
           selected: _goalType == GoalType.maintenance,
           onTap: () => setState(() {
             _goalType = GoalType.maintenance;
@@ -460,7 +459,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           title: 'Muscle Gain',
           subtitle: 'Lean mass accrual with controlled energetic surplus.',
           icon: Icons.fitness_center_rounded,
-          accentColor: AppTheme.carbs,
+          accentColor: context.sc.carbs,
           selected: _goalType == GoalType.muscleGain,
           onTap: () => setState(() {
             _goalType = GoalType.muscleGain;
@@ -488,8 +487,8 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: _targetRatePct.abs() <= 0.6
-                  ? AppTheme.expenditure
-                  : AppTheme.fat,
+                  ? context.sc.expenditure
+                  : context.sc.fat,
             ),
           ),
         ],
@@ -502,20 +501,20 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Text(
+        Text(
           'Choose your coaching mode',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'How much adaptive guidance do you want in your weekly check-ins?',
           style: TextStyle(
             fontSize: 14,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
         const SizedBox(height: 24),
@@ -524,7 +523,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           subtitle:
               'Full automated coaching. Calories & macros adjust weekly based on your adaptive daily energy burn.',
           icon: Icons.auto_awesome_rounded,
-          accentColor: AppTheme.calories,
+          accentColor: context.sc.calories,
           selected: _programMode == ProgramMode.coached,
           onTap: () => setState(() => _programMode = ProgramMode.coached),
         ),
@@ -534,7 +533,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           subtitle:
               'Sique recommends weekly calorie adjustments, while you customise macro splits and day-to-day distributions.',
           icon: Icons.handshake_outlined,
-          accentColor: AppTheme.carbs,
+          accentColor: context.sc.carbs,
           selected: _programMode == ProgramMode.collaborative,
           onTap: () => setState(() => _programMode = ProgramMode.collaborative),
         ),
@@ -544,7 +543,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           subtitle:
               'You set all calorie and macro targets yourself while Sique keeps estimating your true daily burn in the background.',
           icon: Icons.edit_note_rounded,
-          accentColor: AppTheme.textSecondary,
+          accentColor: context.sc.textSecondary,
           selected: _programMode == ProgramMode.manual,
           onTap: () => setState(() => _programMode = ProgramMode.manual),
         ),
@@ -557,20 +556,20 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Text(
+        Text(
           'Macro Program Style',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Select how your non-protein calories are divided between carbs and fats.',
           style: TextStyle(
             fontSize: 14,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
         const SizedBox(height: 20),
@@ -579,19 +578,19 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
             title: style.displayName,
             subtitle: style.description,
             icon: Icons.pie_chart_outline_rounded,
-            accentColor: AppTheme.calories,
+            accentColor: context.sc.calories,
             selected: _programStyle == style,
             onTap: () => setState(() => _programStyle = style),
           ),
           const SizedBox(height: 10),
         ],
         const SizedBox(height: 20),
-        const Text(
+        Text(
           'Dietary Habit (Indian Nutrition)',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
         const SizedBox(height: 10),
@@ -640,20 +639,20 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Text(
+        Text(
           'Day Calorie Shifting',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Allocate higher energy to workout or weekend days without changing your weekly calorie total.',
           style: TextStyle(
             fontSize: 14,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
         const SizedBox(height: 20),
@@ -662,7 +661,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
             title: alloc.displayName,
             subtitle: alloc.description,
             icon: Icons.calendar_today_rounded,
-            accentColor: AppTheme.carbs,
+            accentColor: context.sc.carbs,
             selected: _allocationType == alloc,
             onTap: () => setState(() => _allocationType = alloc),
           ),
@@ -670,12 +669,12 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
         ],
         if (_allocationType == DayAllocationType.shiftedWorkout) ...[
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'Select Workout Days (Energy Surplus)',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -705,12 +704,14 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
                     constraints:
                         const BoxConstraints(minWidth: 44, minHeight: 48),
                     decoration: BoxDecoration(
-                      color:
-                          isWorkout ? AppTheme.calories : AppTheme.cardSurface,
+                      color: isWorkout
+                          ? context.sc.calories
+                          : context.sc.cardSurface,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color:
-                            isWorkout ? AppTheme.calories : AppTheme.cardBorder,
+                        color: isWorkout
+                            ? context.sc.calories
+                            : context.sc.cardBorder,
                         width: 1.5,
                       ),
                     ),
@@ -721,8 +722,8 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: isWorkout
-                            ? AppTheme.buttonForeground
-                            : AppTheme.textSecondary,
+                            ? context.sc.buttonForeground
+                            : context.sc.textSecondary,
                       ),
                     ),
                   ),

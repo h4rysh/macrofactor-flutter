@@ -28,10 +28,11 @@ class WizardSelectionCard extends StatelessWidget {
         AppHaptics.selectionClick();
         onTap();
       },
-      backgroundColor:
-          selected ? accentColor.withValues(alpha: 0.12) : AppTheme.cardSurface,
+      backgroundColor: selected
+          ? accentColor.withValues(alpha: 0.12)
+          : context.sc.cardSurface,
       border: Border.all(
-        color: selected ? accentColor : AppTheme.cardBorder,
+        color: selected ? accentColor : context.sc.cardBorder,
         width: selected ? 1.5 : 1,
       ),
       borderRadius: BorderRadius.circular(16),
@@ -44,12 +45,12 @@ class WizardSelectionCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected
                   ? accentColor.withValues(alpha: 0.25)
-                  : AppTheme.cardElevated,
+                  : context.sc.cardElevated,
               borderRadius: AppRadii.mdBorderRadius,
             ),
             child: Icon(
               icon,
-              color: selected ? accentColor : AppTheme.textSecondary,
+              color: selected ? accentColor : context.sc.textSecondary,
               size: 22,
             ),
           ),
@@ -63,15 +64,15 @@ class WizardSelectionCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: selected ? accentColor : AppTheme.textPrimary,
+                    color: selected ? accentColor : context.sc.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textSecondary,
+                    color: context.sc.textSecondary,
                     height: 1.3,
                   ),
                 ),
@@ -110,9 +111,9 @@ class WizardSliderTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder, width: 1),
+        border: Border.all(color: context.sc.cardBorder, width: 1),
       ),
       child: Column(
         children: [
@@ -125,10 +126,10 @@ class WizardSliderTile extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                 ),
@@ -140,11 +141,11 @@ class WizardSliderTile extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   child: Text(
                     valueText,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.calories,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                      color: context.sc.calories,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
@@ -155,8 +156,8 @@ class WizardSliderTile extends StatelessWidget {
             value: value.clamp(min, max),
             min: min,
             max: max,
-            activeColor: AppTheme.calories,
-            inactiveColor: AppTheme.cardBorder,
+            activeColor: context.sc.calories,
+            inactiveColor: context.sc.cardBorder,
             onChanged: (newVal) {
               if (newVal.round() != value.round()) {
                 AppHaptics.selectionClick();
@@ -196,11 +197,11 @@ class WizardChoiceChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
           color: selected
-              ? AppTheme.calories.withValues(alpha: 0.15)
-              : AppTheme.cardSurface,
+              ? context.sc.calories.withValues(alpha: 0.15)
+              : context.sc.cardSurface,
           borderRadius: AppRadii.lgBorderRadius,
           border: Border.all(
-            color: selected ? AppTheme.calories : AppTheme.cardBorder,
+            color: selected ? context.sc.calories : context.sc.cardBorder,
             width: 1.5,
           ),
         ),
@@ -214,7 +215,8 @@ class WizardChoiceChip extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  color: selected ? AppTheme.calories : AppTheme.textSecondary,
+                  color:
+                      selected ? context.sc.calories : context.sc.textSecondary,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
@@ -223,7 +225,8 @@ class WizardChoiceChip extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: selected ? AppTheme.calories : AppTheme.textPrimary,
+                    color:
+                        selected ? context.sc.calories : context.sc.textPrimary,
                   ),
                 ),
               ],
@@ -259,11 +262,11 @@ class WizardSmallChoiceChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: selected
-              ? AppTheme.calories.withValues(alpha: 0.15)
-              : AppTheme.cardSurface,
+              ? context.sc.calories.withValues(alpha: 0.15)
+              : context.sc.cardSurface,
           borderRadius: AppRadii.mdBorderRadius,
           border: Border.all(
-            color: selected ? AppTheme.calories : AppTheme.cardBorder,
+            color: selected ? context.sc.calories : context.sc.cardBorder,
             width: 1,
           ),
         ),
@@ -274,7 +277,7 @@ class WizardSmallChoiceChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected ? AppTheme.calories : AppTheme.textSecondary,
+              color: selected ? context.sc.calories : context.sc.textSecondary,
             ),
           ),
         ),
@@ -294,18 +297,18 @@ class WizardMacroBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: context.sc.cardElevated,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppTheme.cardBorder, width: 1),
+        border: Border.all(color: context.sc.cardBorder, width: 1),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
       ),

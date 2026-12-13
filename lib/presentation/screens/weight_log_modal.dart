@@ -139,7 +139,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
         SnackBar(
           content: Text(
               'Logged ${parsedDisplayWeight.toStringAsFixed(1)} $unitLabel for $_selectedDate'),
-          backgroundColor: AppTheme.cardSurface,
+          backgroundColor: context.sc.cardSurface,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -168,7 +168,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
           content: Text('Deleted weight log for $dateStr'),
           action: SnackBarAction(
             label: 'Undo',
-            textColor: AppTheme.activeBlue,
+            textColor: context.sc.activeBlue,
             onPressed: () {
               weightNotifier.logWeight(
                 dateStr,
@@ -190,6 +190,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final useLbs = ref.watch(useImperialUnitsProvider);
     final double? parsedWeight =
         double.tryParse(_weightController.text.replaceAll(',', '.'));
@@ -227,10 +228,10 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border.all(
-          color: AppTheme.cardBorder,
+          color: sc.cardBorder,
           width: 0.8,
         ),
       ),
@@ -255,7 +256,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
@@ -264,7 +265,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: AppTheme.textPrimary,
+                            color: sc.textPrimary,
                             letterSpacing: 0.5,
                           ),
                         ),
@@ -274,8 +275,8 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     if (existingEntryForDate != null) ...[
                       IconButton(
                         key: const Key('weight_log_delete_btn'),
-                        icon: const Icon(Icons.delete_outline_rounded,
-                            size: 20, color: AppTheme.calories),
+                        icon: Icon(Icons.delete_outline_rounded,
+                            size: 20, color: sc.calories),
                         tooltip: 'Delete weight log',
                         onPressed: () => _handleDelete(existingEntryForDate),
                       ),
@@ -298,13 +299,13 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                           });
                         }
                       },
-                      icon: const Icon(Icons.calendar_today,
-                          size: 14, color: AppTheme.calories),
+                      icon: Icon(Icons.calendar_today,
+                          size: 14, color: sc.calories),
                       label: Text(
                         _selectedDate,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: AppTheme.calories,
+                          color: sc.calories,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -332,19 +333,21 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                             width: 48,
                             height: 52,
                             decoration: BoxDecoration(
-                              color: AppTheme.cardElevated,
+                              color: sc.cardElevated,
                               borderRadius: AppRadii.lgBorderRadius,
-                              border: Border.all(
-                                  color: AppTheme.cardBorder, width: 0.8),
+                              border:
+                                  Border.all(color: sc.cardBorder, width: 0.8),
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Text(
                                 '-0.1',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: AppTheme.textSecondary,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  color: sc.textSecondary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
                                 ),
                               ),
                             ),
@@ -358,10 +361,9 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: AppTheme.surface,
+                          color: sc.surface,
                           borderRadius: AppRadii.lgBorderRadius,
-                          border:
-                              Border.all(color: AppTheme.cardBorder, width: 1),
+                          border: Border.all(color: sc.cardBorder, width: 1),
                         ),
                         child: Row(
                           children: [
@@ -385,20 +387,20 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                                   ],
                                   autofocus: true,
                                   onChanged: (_) => setState(() {}),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 32,
                                     fontWeight: FontWeight.w900,
-                                    color: AppTheme.textPrimary,
-                                    fontFeatures: [
+                                    color: sc.textPrimary,
+                                    fontFeatures: const [
                                       FontFeature.tabularFigures()
                                     ],
                                   ),
-                                  decoration: const InputDecoration(
+                                  decoration: InputDecoration(
                                     hintText: '0.0',
                                     hintStyle: TextStyle(
                                       fontSize: 32,
                                       fontWeight: FontWeight.w900,
-                                      color: AppTheme.textMuted,
+                                      color: sc.textMuted,
                                     ),
                                     border: InputBorder.none,
                                   ),
@@ -407,10 +409,10 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                             ),
                             Text(
                               useLbs ? 'LBS' : 'KG',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
-                                color: AppTheme.textSecondary,
+                                color: sc.textSecondary,
                               ),
                             ),
                           ],
@@ -434,19 +436,21 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                             width: 48,
                             height: 52,
                             decoration: BoxDecoration(
-                              color: AppTheme.cardElevated,
+                              color: sc.cardElevated,
                               borderRadius: AppRadii.lgBorderRadius,
-                              border: Border.all(
-                                  color: AppTheme.cardBorder, width: 0.8),
+                              border:
+                                  Border.all(color: sc.cardBorder, width: 0.8),
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Text(
                                 '+0.1',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: AppTheme.textSecondary,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  color: sc.textSecondary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
                                 ),
                               ),
                             ),
@@ -457,20 +461,20 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Row(
+                Row(
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
                       size: 13,
-                      color: AppTheme.textSecondary,
+                      color: sc.textSecondary,
                     ),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         'Scale weight fluctuates with hydration and salt. Trend weight smooths the noise.',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppTheme.textSecondary,
+                          color: sc.textSecondary,
                           height: 1.3,
                         ),
                       ),
@@ -485,10 +489,10 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: AppTheme.trendWeight.withValues(alpha: 0.12),
+                      color: sc.trendWeight.withValues(alpha: 0.12),
                       borderRadius: AppRadii.mdBorderRadius,
                       border: Border.all(
-                          color: AppTheme.trendWeight.withValues(alpha: 0.4),
+                          color: sc.trendWeight.withValues(alpha: 0.4),
                           width: 1),
                     ),
                     child: Row(
@@ -496,23 +500,24 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: const BoxDecoration(
-                            color: AppTheme.trendWeight,
+                          decoration: BoxDecoration(
+                            color: sc.trendWeight,
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Icon(Icons.auto_graph,
-                            size: 16, color: AppTheme.trendWeight),
+                        Icon(Icons.auto_graph, size: 16, color: sc.trendWeight),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Preview: Resulting Trend Weight will be ${previewTrendWeight.toStringAsFixed(1)} ${useLbs ? 'lbs' : 'kg'}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
-                              color: AppTheme.textPrimary,
-                              fontFeatures: [FontFeature.tabularFigures()],
+                              color: sc.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
                             ),
                           ),
                         ),
@@ -541,13 +546,13 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                               horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? AppTheme.buttonBackground
-                                : AppTheme.cardElevated,
+                                ? sc.buttonBackground
+                                : sc.cardElevated,
                             borderRadius: AppRadii.xlBorderRadius,
                             border: Border.all(
                               color: isSelected
-                                  ? AppTheme.buttonBackground
-                                  : AppTheme.cardBorder,
+                                  ? sc.buttonBackground
+                                  : sc.cardBorder,
                               width: 0.8,
                             ),
                           ),
@@ -558,9 +563,8 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                               fontWeight: isSelected
                                   ? FontWeight.w700
                                   : FontWeight.w500,
-                              color: isSelected
-                                  ? AppTheme.buttonText
-                                  : AppTheme.textSecondary,
+                              color:
+                                  isSelected ? sc.buttonText : sc.textSecondary,
                             ),
                           ),
                         ),
@@ -575,24 +579,22 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                   controller: _noteController,
                   keyboardType: TextInputType.text,
                   textInputAction: TextInputAction.done,
-                  style: const TextStyle(
-                      fontSize: 14, color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
+                  style: TextStyle(fontSize: 14, color: sc.textPrimary),
+                  decoration: InputDecoration(
                     hintText:
                         'Note (optional, e.g. morning fasted, post walk)...',
-                    hintStyle:
-                        TextStyle(fontSize: 13, color: AppTheme.textMuted),
+                    hintStyle: TextStyle(fontSize: 13, color: sc.textMuted),
                     filled: true,
-                    fillColor: AppTheme.surface,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    fillColor: sc.surface,
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: AppRadii.mdBorderRadius,
-                      borderSide: BorderSide(color: AppTheme.cardBorder),
+                      borderSide: BorderSide(color: sc.cardBorder),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: AppRadii.mdBorderRadius,
-                      borderSide: BorderSide(color: AppTheme.cardBorder),
+                      borderSide: BorderSide(color: sc.cardBorder),
                     ),
                   ),
                 ),
@@ -611,10 +613,10 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         ? () => _handleSave(parsedWeight, useLbs: useLbs)
                         : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.buttonBackground,
-                      foregroundColor: AppTheme.buttonText,
-                      disabledBackgroundColor: AppTheme.cardBorder,
-                      disabledForegroundColor: AppTheme.textMuted,
+                      backgroundColor: sc.buttonBackground,
+                      foregroundColor: sc.buttonText,
+                      disabledBackgroundColor: sc.cardBorder,
+                      disabledForegroundColor: sc.textMuted,
                       elevation: 0,
                       shape: const RoundedRectangleBorder(
                           borderRadius: AppRadii.lgBorderRadius),
@@ -636,12 +638,12 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     child: TextButton.icon(
                       key: const Key('weight_log_delete_text_btn'),
                       onPressed: () => _handleDelete(existingEntryForDate),
-                      icon: const Icon(Icons.delete_outline_rounded,
-                          size: 16, color: AppColors.errorText),
-                      label: const Text(
+                      icon: Icon(Icons.delete_outline_rounded,
+                          size: 16, color: sc.errorText),
+                      label: Text(
                         'Delete Weight Log for This Date',
                         style: TextStyle(
-                          color: AppColors.errorText,
+                          color: sc.errorText,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),

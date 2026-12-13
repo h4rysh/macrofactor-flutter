@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
 
 /// Centralized typography tokens for the Sique Clean-Room Design System.
 ///
@@ -22,7 +21,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 32,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: -0.5,
     height: 1.25,
   );
@@ -32,7 +30,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 28,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: -0.5,
     height: 1.25,
   );
@@ -42,7 +39,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 24,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: -0.25,
     height: 1.25,
   );
@@ -52,7 +48,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 28,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: -0.25,
     height: 1.3,
   );
@@ -63,7 +58,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 24,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: 0.0,
     height: 1.3,
   );
@@ -73,7 +67,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 20,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: 0.0,
     height: 1.35,
   );
@@ -84,7 +77,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 18,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     letterSpacing: 0.0,
     height: 1.4,
   );
@@ -95,7 +87,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 15,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     letterSpacing: 0.1,
     height: 1.4,
   );
@@ -106,7 +97,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     letterSpacing: 0.1,
     height: 1.4,
   );
@@ -117,7 +107,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
     letterSpacing: 0.15,
     height: 1.5,
   );
@@ -128,7 +117,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w400,
-    color: AppColors.textSecondary,
     letterSpacing: 0.25,
     height: 1.5,
   );
@@ -139,7 +127,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w400,
-    color: AppColors.textMuted,
     letterSpacing: 0.4,
     height: 1.4,
   );
@@ -150,7 +137,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: 0.5,
     height: 1.25,
   );
@@ -161,7 +147,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     letterSpacing: 0.5,
     height: 1.25,
   );
@@ -172,7 +157,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 11,
     fontWeight: FontWeight.w600,
-    color: AppColors.textSecondary,
     letterSpacing: 0.5,
     height: 1.25,
   );
@@ -208,7 +192,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 36,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     fontFeatures: [FontFeature.tabularFigures()],
     letterSpacing: -0.5,
     height: 1.2,
@@ -219,7 +202,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 32,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     fontFeatures: [FontFeature.tabularFigures()],
     letterSpacing: -0.25,
     height: 1.2,
@@ -230,7 +212,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 24,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     fontFeatures: [FontFeature.tabularFigures()],
     height: 1.25,
   );
@@ -240,7 +221,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     fontFeatures: [FontFeature.tabularFigures()],
     height: 1.3,
   );
@@ -250,7 +230,6 @@ class AppTypography {
     fontFamily: fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w600,
-    color: AppColors.textSecondary,
     fontFeatures: [FontFeature.tabularFigures()],
     height: 1.3,
   );

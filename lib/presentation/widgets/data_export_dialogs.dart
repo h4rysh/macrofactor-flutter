@@ -7,14 +7,14 @@ Future<String?> showBackupFormatDialog(BuildContext context) {
   return showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: AppTheme.cardSurface,
-      title: const Text(
+      backgroundColor: context.sc.cardSurface,
+      title: Text(
         'Choose Backup Format',
-        style: TextStyle(color: AppTheme.textPrimary),
+        style: TextStyle(color: context.sc.textPrimary),
       ),
-      content: const Text(
+      content: Text(
         'Protect your health data with an AES-256-GCM passphrase (.sique.enc) or export an unencrypted archive (.sique.json).',
-        style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+        style: TextStyle(fontSize: 13, color: context.sc.textSecondary),
       ),
       actions: [
         TextButton(
@@ -26,8 +26,8 @@ Future<String?> showBackupFormatDialog(BuildContext context) {
           icon: const Icon(Icons.lock_rounded, size: 16),
           label: const Text('Encrypted (.sique.enc)'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.activeBlue,
-            foregroundColor: Colors.white,
+            backgroundColor: context.sc.activeBlue,
+            foregroundColor: Theme.of(context).colorScheme.onPrimary,
           ),
         ),
       ],
@@ -51,9 +51,8 @@ Future<String?> showBackupPassphraseDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: AppTheme.cardSurface,
-          title:
-              Text(title, style: const TextStyle(color: AppTheme.textPrimary)),
+          backgroundColor: context.sc.cardSurface,
+          title: Text(title, style: TextStyle(color: context.sc.textPrimary)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -62,10 +61,10 @@ Future<String?> showBackupPassphraseDialog(
                 controller: passCtrl,
                 obscureText: true,
                 autofocus: true,
-                style: const TextStyle(color: AppTheme.textPrimary),
+                style: TextStyle(color: context.sc.textPrimary),
                 decoration: InputDecoration(
                   labelText: hint,
-                  labelStyle: const TextStyle(color: AppTheme.textSecondary),
+                  labelStyle: TextStyle(color: context.sc.textSecondary),
                 ),
               ),
               if (confirmPassword) ...[
@@ -73,10 +72,10 @@ Future<String?> showBackupPassphraseDialog(
                 TextField(
                   controller: confirmCtrl,
                   obscureText: true,
-                  style: const TextStyle(color: AppTheme.textPrimary),
-                  decoration: const InputDecoration(
+                  style: TextStyle(color: context.sc.textPrimary),
+                  decoration: InputDecoration(
                     labelText: 'Confirm passphrase',
-                    labelStyle: TextStyle(color: AppTheme.textSecondary),
+                    labelStyle: TextStyle(color: context.sc.textSecondary),
                   ),
                 ),
               ],
@@ -84,8 +83,7 @@ Future<String?> showBackupPassphraseDialog(
                 const SizedBox(height: 8),
                 Text(
                   errorMsg!,
-                  style:
-                      const TextStyle(fontSize: 12, color: AppTheme.calories),
+                  style: TextStyle(fontSize: 12, color: context.sc.calories),
                 ),
               ],
             ],
@@ -112,8 +110,8 @@ Future<String?> showBackupPassphraseDialog(
                 Navigator.of(ctx).pop(p);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.activeBlue,
-                foregroundColor: Colors.white,
+                backgroundColor: context.sc.activeBlue,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
               child: const Text('Continue'),
             ),
@@ -137,14 +135,14 @@ void showBackupRestoreDialog(
   showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: AppTheme.cardSurface,
-      title: const Row(
+      backgroundColor: context.sc.cardSurface,
+      title: Row(
         children: [
-          Icon(Icons.restore_page_rounded, color: AppTheme.activeBlue),
-          SizedBox(width: 8),
+          Icon(Icons.restore_page_rounded, color: context.sc.activeBlue),
+          const SizedBox(width: 8),
           Text(
             'Restore from Backup',
-            style: TextStyle(color: AppTheme.textPrimary, fontSize: 18),
+            style: TextStyle(color: context.sc.textPrimary, fontSize: 18),
           ),
         ],
       ),
@@ -160,8 +158,8 @@ void showBackupRestoreDialog(
                 icon: const Icon(Icons.file_open_rounded, size: 18),
                 label: const Text('Choose .sique.enc or .json File'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.activeBlue,
-                  foregroundColor: Colors.white,
+                  backgroundColor: context.sc.activeBlue,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -173,21 +171,21 @@ void showBackupRestoreDialog(
                 },
               ),
               const SizedBox(height: 16),
-              const Row(
+              Row(
                 children: [
-                  Expanded(child: Divider(color: AppTheme.cardBorder)),
+                  Expanded(child: Divider(color: context.sc.cardBorder)),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
                       'OR PASTE JSON',
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.textMuted,
+                        color: context.sc.textMuted,
                       ),
                     ),
                   ),
-                  Expanded(child: Divider(color: AppTheme.cardBorder)),
+                  Expanded(child: Divider(color: context.sc.cardBorder)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -195,20 +193,20 @@ void showBackupRestoreDialog(
                 key: const Key('restore_backup_json_input'),
                 controller: controller,
                 maxLines: 5,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontFamily: 'monospace',
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                 ),
                 decoration: InputDecoration(
                   hintText:
                       '{\n  "app": "Sique",\n  "schemaVersion": 7,\n  ...\n}',
-                  hintStyle: const TextStyle(color: AppTheme.textMuted),
+                  hintStyle: TextStyle(color: context.sc.textMuted),
                   filled: true,
-                  fillColor: AppTheme.cardElevated,
+                  fillColor: context.sc.cardElevated,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppTheme.cardBorder),
+                    borderSide: BorderSide(color: context.sc.cardBorder),
                   ),
                 ),
               ),
@@ -224,8 +222,8 @@ void showBackupRestoreDialog(
         ElevatedButton(
           key: const Key('restore_backup_confirm_btn'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.activeBlue.withValues(alpha: 0.2),
-            foregroundColor: AppTheme.activeBlue,
+            backgroundColor: context.sc.activeBlue.withValues(alpha: 0.2),
+            foregroundColor: context.sc.activeBlue,
           ),
           onPressed: () {
             final text = controller.text.trim();
@@ -256,17 +254,17 @@ void showExportPreviewDialog(
   showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: AppTheme.cardSurface,
-      title: Text(title, style: const TextStyle(color: AppTheme.textPrimary)),
+      backgroundColor: context.sc.cardSurface,
+      title: Text(title, style: TextStyle(color: context.sc.textPrimary)),
       content: SizedBox(
         width: double.maxFinite,
         height: 320,
         child: SingleChildScrollView(
           child: Text(
             displayContent,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
             ),
           ),
         ),

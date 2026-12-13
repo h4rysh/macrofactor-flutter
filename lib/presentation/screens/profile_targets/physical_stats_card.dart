@@ -31,19 +31,19 @@ class PhysicalStatsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.fitness_center_rounded,
-                  size: 20, color: AppTheme.activeBlue),
+              Icon(Icons.fitness_center_rounded,
+                  size: 20, color: context.sc.activeBlue),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -52,7 +52,7 @@ class PhysicalStatsCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                 ),
@@ -66,10 +66,10 @@ class PhysicalStatsCard extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: AppTheme.cardElevated,
+                      color: context.sc.cardElevated,
                       borderRadius: BorderRadius.circular(8),
                       border:
-                          Border.all(color: AppTheme.cardBorder, width: 0.6),
+                          Border.all(color: context.sc.cardBorder, width: 0.6),
                     ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -78,14 +78,14 @@ class PhysicalStatsCard extends StatelessWidget {
                         children: [
                           Text(
                             '${profile.age} yrs • ${profile.isMale ? "Male" : "Female"}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppTheme.textSecondary,
+                              color: context.sc.textSecondary,
                             ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(Icons.edit_outlined,
-                              size: 12, color: AppTheme.activeBlue),
+                          Icon(Icons.edit_outlined,
+                              size: 12, color: context.sc.activeBlue),
                         ],
                       ),
                     ),
@@ -99,6 +99,7 @@ class PhysicalStatsCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildMetricTile(
+                  context: context,
                   label: 'Current Weight',
                   value: '${currentDisp.toStringAsFixed(1)} $unit',
                   onTap: () => _showWeightDialog(context, useLbs: useLbs),
@@ -107,6 +108,7 @@ class PhysicalStatsCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildMetricTile(
+                  context: context,
                   label: 'Target Weight',
                   value: '${targetDisp.toStringAsFixed(1)} $unit',
                   onTap: () => _showTargetWeightDialog(context, useLbs: useLbs),
@@ -115,6 +117,7 @@ class PhysicalStatsCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildMetricTile(
+                  context: context,
                   label: 'Height',
                   value: UnitFormatter.formatHeight(
                     profile.heightCm,
@@ -131,6 +134,7 @@ class PhysicalStatsCard extends StatelessWidget {
   }
 
   Widget _buildMetricTile({
+    required BuildContext context,
     required String label,
     required String value,
     required VoidCallback onTap,
@@ -141,9 +145,9 @@ class PhysicalStatsCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
-          color: AppTheme.cardElevated,
+          color: context.sc.cardElevated,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppTheme.cardBorder),
+          border: Border.all(color: context.sc.cardBorder),
         ),
         child: Column(
           children: [
@@ -151,9 +155,9 @@ class PhysicalStatsCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
             ),
@@ -162,10 +166,10 @@ class PhysicalStatsCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                 ),
               ),
             ),
@@ -189,9 +193,9 @@ class PhysicalStatsCard extends StatelessWidget {
           final controller = ctrls[0];
           return StatefulBuilder(
             builder: (ctx, setDialogState) => AlertDialog(
-              backgroundColor: AppTheme.cardSurface,
-              title: const Text('Update Current Weight',
-                  style: TextStyle(color: AppTheme.textPrimary)),
+              backgroundColor: context.sc.cardSurface,
+              title: Text('Update Current Weight',
+                  style: TextStyle(color: context.sc.textPrimary)),
               content: TextField(
                 controller: controller,
                 keyboardType:
@@ -201,7 +205,7 @@ class PhysicalStatsCard extends StatelessWidget {
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
                 ],
                 autofocus: true,
-                style: const TextStyle(color: AppTheme.textPrimary),
+                style: TextStyle(color: context.sc.textPrimary),
                 onChanged: (_) {
                   if (errorText != null) {
                     setDialogState(() => errorText = null);
@@ -209,7 +213,7 @@ class PhysicalStatsCard extends StatelessWidget {
                 },
                 decoration: InputDecoration(
                   labelText: 'Current Weight ($unit)',
-                  labelStyle: const TextStyle(color: AppTheme.textSecondary),
+                  labelStyle: TextStyle(color: context.sc.textSecondary),
                   suffixText: unit,
                   errorText: errorText,
                 ),
@@ -238,10 +242,10 @@ class PhysicalStatsCard extends StatelessWidget {
                         );
                     Navigator.of(ctx).pop();
                   },
-                  child: const Text('Save changes',
+                  child: Text('Save changes',
                       style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.activeBlueText)),
+                          color: context.sc.activeBlueText)),
                 ),
               ],
             ),
@@ -265,9 +269,9 @@ class PhysicalStatsCard extends StatelessWidget {
           final controller = ctrls[0];
           return StatefulBuilder(
             builder: (ctx, setDialogState) => AlertDialog(
-              backgroundColor: AppTheme.cardSurface,
-              title: const Text('Update Target Weight',
-                  style: TextStyle(color: AppTheme.textPrimary)),
+              backgroundColor: context.sc.cardSurface,
+              title: Text('Update Target Weight',
+                  style: TextStyle(color: context.sc.textPrimary)),
               content: TextField(
                 controller: controller,
                 keyboardType:
@@ -277,7 +281,7 @@ class PhysicalStatsCard extends StatelessWidget {
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
                 ],
                 autofocus: true,
-                style: const TextStyle(color: AppTheme.textPrimary),
+                style: TextStyle(color: context.sc.textPrimary),
                 onChanged: (_) {
                   if (errorText != null) {
                     setDialogState(() => errorText = null);
@@ -285,7 +289,7 @@ class PhysicalStatsCard extends StatelessWidget {
                 },
                 decoration: InputDecoration(
                   labelText: 'Target Weight ($unit)',
-                  labelStyle: const TextStyle(color: AppTheme.textSecondary),
+                  labelStyle: TextStyle(color: context.sc.textSecondary),
                   suffixText: unit,
                   errorText: errorText,
                 ),
@@ -324,10 +328,10 @@ class PhysicalStatsCard extends StatelessWidget {
                       });
                     }
                   },
-                  child: const Text('Save changes',
+                  child: Text('Save changes',
                       style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.activeBlueText)),
+                          color: context.sc.activeBlueText)),
                 ),
               ],
             ),
@@ -354,9 +358,9 @@ class PhysicalStatsCard extends StatelessWidget {
           final inController = ctrls[2];
           return StatefulBuilder(
             builder: (ctx, setDialogState) => AlertDialog(
-              backgroundColor: AppTheme.cardSurface,
-              title: const Text('Update Height',
-                  style: TextStyle(color: AppTheme.textPrimary)),
+              backgroundColor: context.sc.cardSurface,
+              title: Text('Update Height',
+                  style: TextStyle(color: context.sc.textPrimary)),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,16 +377,16 @@ class PhysicalStatsCard extends StatelessWidget {
                               LengthLimitingTextInputFormatter(1),
                             ],
                             autofocus: true,
-                            style: const TextStyle(color: AppTheme.textPrimary),
+                            style: TextStyle(color: context.sc.textPrimary),
                             onChanged: (_) {
                               if (errorText != null) {
                                 setDialogState(() => errorText = null);
                               }
                             },
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               labelText: 'Feet',
                               labelStyle:
-                                  TextStyle(color: AppTheme.textSecondary),
+                                  TextStyle(color: context.sc.textSecondary),
                               suffixText: 'ft',
                             ),
                           ),
@@ -396,16 +400,16 @@ class PhysicalStatsCard extends StatelessWidget {
                               FilteringTextInputFormatter.digitsOnly,
                               LengthLimitingTextInputFormatter(2),
                             ],
-                            style: const TextStyle(color: AppTheme.textPrimary),
+                            style: TextStyle(color: context.sc.textPrimary),
                             onChanged: (_) {
                               if (errorText != null) {
                                 setDialogState(() => errorText = null);
                               }
                             },
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               labelText: 'Inches',
                               labelStyle:
-                                  TextStyle(color: AppTheme.textSecondary),
+                                  TextStyle(color: context.sc.textSecondary),
                               suffixText: 'in',
                             ),
                           ),
@@ -422,7 +426,7 @@ class PhysicalStatsCard extends StatelessWidget {
                         LengthLimitingTextInputFormatter(3),
                       ],
                       autofocus: true,
-                      style: const TextStyle(color: AppTheme.textPrimary),
+                      style: TextStyle(color: context.sc.textPrimary),
                       onChanged: (_) {
                         if (errorText != null) {
                           setDialogState(() => errorText = null);
@@ -430,8 +434,7 @@ class PhysicalStatsCard extends StatelessWidget {
                       },
                       decoration: InputDecoration(
                         labelText: UnitFormatter.heightLabel(),
-                        labelStyle:
-                            const TextStyle(color: AppTheme.textSecondary),
+                        labelStyle: TextStyle(color: context.sc.textSecondary),
                         suffixText: UnitFormatter.heightUnit(),
                       ),
                     ),
@@ -439,9 +442,9 @@ class PhysicalStatsCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       errorText!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.calories,
+                        color: context.sc.calories,
                       ),
                     ),
                   ],
@@ -479,10 +482,10 @@ class PhysicalStatsCard extends StatelessWidget {
                         );
                     Navigator.of(ctx).pop();
                   },
-                  child: const Text('Save changes',
+                  child: Text('Save changes',
                       style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.activeBlueText)),
+                          color: context.sc.activeBlueText)),
                 ),
               ],
             ),
@@ -505,10 +508,10 @@ class PhysicalStatsCard extends StatelessWidget {
           final ageController = ctrls[0];
           return StatefulBuilder(
             builder: (ctx, setDialogState) => AlertDialog(
-              backgroundColor: AppTheme.cardSurface,
-              title: const Text(
+              backgroundColor: context.sc.cardSurface,
+              title: Text(
                 'Edit Age & Biological Sex',
-                style: TextStyle(color: AppTheme.textPrimary, fontSize: 18),
+                style: TextStyle(color: context.sc.textPrimary, fontSize: 18),
               ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -518,11 +521,10 @@ class PhysicalStatsCard extends StatelessWidget {
                     controller: ageController,
                     keyboardType: TextInputType.number,
                     autofocus: true,
-                    style: const TextStyle(color: AppTheme.textPrimary),
+                    style: TextStyle(color: context.sc.textPrimary),
                     decoration: InputDecoration(
                       labelText: 'Age (years)',
-                      labelStyle:
-                          const TextStyle(color: AppTheme.textSecondary),
+                      labelStyle: TextStyle(color: context.sc.textSecondary),
                       errorText: errorText,
                     ),
                     onChanged: (_) {
@@ -532,11 +534,11 @@ class PhysicalStatsCard extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Biological Sex (for baseline metabolism)',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -579,11 +581,11 @@ class PhysicalStatsCard extends StatelessWidget {
                         );
                     Navigator.of(ctx).pop();
                   },
-                  child: const Text(
+                  child: Text(
                     'Save changes',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.activeBlueText,
+                      color: context.sc.activeBlueText,
                     ),
                   ),
                 ),

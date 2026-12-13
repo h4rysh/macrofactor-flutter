@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/widgets/sique_shimmer.dart';
 
 void main() {
@@ -40,7 +40,7 @@ void main() {
       final container = tester.widget<Container>(find.byType(Container));
       final decoration = container.decoration as BoxDecoration;
       expect(decoration.gradient, isNull);
-      expect(decoration.color, equals(AppColors.cardElevated));
+      expect(decoration.color, equals(SiqueColors.dark.cardElevated));
     });
 
     testWidgets('SiqueShimmer accepts custom borderRadius and colors',

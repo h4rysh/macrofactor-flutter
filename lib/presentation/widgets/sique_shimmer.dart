@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 
@@ -48,9 +48,10 @@ class _SiqueShimmerState extends State<SiqueShimmer>
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final effectiveRadius = widget.borderRadius ?? AppRadii.pillShape;
-    final base = widget.baseColor ?? AppColors.cardElevated;
-    final highlight = widget.highlightColor ?? AppColors.cardBorder;
+    final base = widget.baseColor ?? sc.cardElevated;
+    final highlight = widget.highlightColor ?? sc.cardBorder;
 
     if (MediaQuery.disableAnimationsOf(context)) {
       return Container(

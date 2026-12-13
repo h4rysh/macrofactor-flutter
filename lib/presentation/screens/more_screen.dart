@@ -31,6 +31,8 @@ class MoreScreen extends ConsumerWidget {
     final profile = ref.watch(userProfileProvider);
     final targets = ref.watch(macroTargetProvider);
     final useLbs = ref.watch(useImperialUnitsProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final sc = context.sc;
 
     final weightDisplay = UnitFormatter.formatWeight(
       profile.currentWeightKg,
@@ -40,7 +42,7 @@ class MoreScreen extends ConsumerWidget {
         '$weightDisplay · ${targets.targetCalories.round()} kcal/day';
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: sc.background,
       appBar: AppBar(
         title: const Text('More'),
       ),
@@ -51,7 +53,7 @@ class MoreScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             children: [
               // 1. ACCOUNT & PROFILE
-              _buildSectionHeader('Account & Profile'),
+              _buildSectionHeader(context, 'Account & Profile'),
               _buildAccountCard(context, user),
               const SizedBox(height: 8),
               _buildSettingsTile(
@@ -65,7 +67,7 @@ class MoreScreen extends ConsumerWidget {
               const SizedBox(height: 16),
 
               // 2. COACHING & LOGGING
-              _buildSectionHeader('Coaching & Logging'),
+              _buildSectionHeader(context, 'Coaching & Logging'),
               _buildSettingsTile(
                 context: context,
                 icon: Icons.restaurant_outlined,
@@ -81,12 +83,13 @@ class MoreScreen extends ConsumerWidget {
                 subtitle: 'Adaptation speed & weight trend smoothing',
                 destination: const ExpenditureSettingsScreen(),
               ),
-              _buildUnitsTile(ref, useLbs),
+              _buildUnitsTile(context, ref, useLbs),
+              _buildAppearanceTile(context, ref, themeMode),
 
               const SizedBox(height: 16),
 
               // 3. DATA & INTEGRATIONS
-              _buildSectionHeader('Data & Integrations'),
+              _buildSectionHeader(context, 'Data & Integrations'),
               _buildSettingsTile(
                 context: context,
                 icon: Icons.sync_rounded,
@@ -106,7 +109,7 @@ class MoreScreen extends ConsumerWidget {
               const SizedBox(height: 16),
 
               // 4. DATA MANAGEMENT & LEGAL
-              _buildSectionHeader('Data Management & Legal'),
+              _buildSectionHeader(context, 'Data Management & Legal'),
               _buildSettingsTile(
                 context: context,
                 icon: Icons.info_outline_rounded,
@@ -125,37 +128,36 @@ class MoreScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildUnitsTile(WidgetRef ref, bool useLbs) {
+  Widget _buildUnitsTile(BuildContext context, WidgetRef ref, bool useLbs) {
+    final sc = context.sc;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.cardBorder, width: 0.8),
+        border: Border.all(color: sc.cardBorder, width: 0.8),
       ),
       child: Row(
         children: [
-          const Icon(Icons.straighten_rounded,
-              color: AppTheme.activeBlue, size: 22),
+          Icon(Icons.straighten_rounded, color: sc.activeBlue, size: 22),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Display Units',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: sc.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   useLbs ? 'Imperial (lbs, ft/in)' : 'Metric (kg, cm)',
-                  style: const TextStyle(
-                      fontSize: 12, color: AppTheme.textSecondary),
+                  style: TextStyle(fontSize: 12, color: sc.textSecondary),
                 ),
               ],
             ),
@@ -185,15 +187,93 @@ class MoreScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildAppearanceTile(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeMode themeMode,
+  ) {
+    final sc = context.sc;
+    final modeLabel = switch (themeMode) {
+      ThemeMode.system => 'System (Auto)',
+      ThemeMode.light => 'Pure Paper Light',
+      ThemeMode.dark => 'Obsidian Dark',
+    };
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: sc.cardSurface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: sc.cardBorder, width: 0.8),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.palette_outlined, color: sc.activeBlue, size: 22),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Appearance',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: sc.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  modeLabel,
+                  style: TextStyle(fontSize: 12, color: sc.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: SegmentedButton<ThemeMode>(
+                key: const Key('more_appearance_segmented'),
+                segments: const [
+                  ButtonSegment<ThemeMode>(
+                    value: ThemeMode.system,
+                    label: Text('System'),
+                  ),
+                  ButtonSegment<ThemeMode>(
+                    value: ThemeMode.light,
+                    label: Text('Light'),
+                  ),
+                  ButtonSegment<ThemeMode>(
+                    value: ThemeMode.dark,
+                    label: Text('Dark'),
+                  ),
+                ],
+                selected: {themeMode},
+                onSelectionChanged: (sel) {
+                  AppHaptics.selectionClick();
+                  ref.read(themeModeProvider.notifier).setThemeMode(sel.first);
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8, top: 4),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: AppTheme.textSecondary,
+          color: context.sc.textSecondary,
           letterSpacing: 0.2,
         ),
       ),
@@ -201,27 +281,28 @@ class MoreScreen extends ConsumerWidget {
   }
 
   Widget _buildAttributionAndLegalCard(BuildContext context) {
+    final sc = context.sc;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.restaurant_menu_rounded,
-                  size: 16, color: AppTheme.textSecondary),
-              SizedBox(width: 8),
+                  size: 16, color: sc.textSecondary),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Nutritional data sourced from ICMR-NIN IFCT 2017 (Indian Food Composition Tables).',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: sc.textSecondary,
                     height: 1.35,
                   ),
                 ),
@@ -229,7 +310,7 @@ class MoreScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppTheme.cardBorder),
+          Divider(height: 1, color: sc.cardBorder),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -237,26 +318,26 @@ class MoreScreen extends ConsumerWidget {
               TextButton(
                 key: const Key('more_medical_disclaimer_btn'),
                 onPressed: () => AuthLegalFooter.showMedicalDisclaimer(context),
-                child: const Text(
+                child: Text(
                   'Medical Disclaimer',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.activeBlue,
+                    color: sc.activeBlue,
                     decoration: TextDecoration.underline,
                   ),
                 ),
               ),
-              const Text('•', style: TextStyle(color: AppTheme.textMuted)),
+              Text('•', style: TextStyle(color: sc.textMuted)),
               TextButton(
                 key: const Key('more_privacy_policy_btn'),
                 onPressed: () => AuthLegalFooter.showPrivacyPolicy(context),
-                child: const Text(
+                child: Text(
                   'Privacy Policy',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.activeBlue,
+                    color: sc.activeBlue,
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -269,6 +350,7 @@ class MoreScreen extends ConsumerWidget {
   }
 
   Widget _buildDeleteDataTile(BuildContext context, UserAccount? user) {
+    final sc = context.sc;
     return SiqueBouncy(
       key: const Key('more_delete_data_tile'),
       onTap: () {
@@ -280,18 +362,17 @@ class MoreScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.errorText.withValues(alpha: 0.08),
+          color: sc.errorText.withValues(alpha: 0.08),
           borderRadius: AppRadii.lgBorderRadius,
           border: Border.all(
-            color: AppColors.errorText.withValues(alpha: 0.3),
+            color: sc.errorText.withValues(alpha: 0.3),
             width: 1,
           ),
         ),
-        child: const Row(
+        child: Row(
           children: [
-            Icon(Icons.delete_forever_rounded,
-                color: AppColors.errorText, size: 22),
-            SizedBox(width: 14),
+            Icon(Icons.delete_forever_rounded, color: sc.errorText, size: 22),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,15 +382,15 @@ class MoreScreen extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.errorText,
+                      color: sc.errorText,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
                     'Permanently wipe local databases and reset account',
                     style: TextStyle(
                       fontSize: 12,
-                      color: AppTheme.textSecondary,
+                      color: sc.textSecondary,
                     ),
                   ),
                 ],
@@ -318,7 +399,7 @@ class MoreScreen extends ConsumerWidget {
             Icon(
               Icons.arrow_forward_ios_rounded,
               size: 14,
-              color: AppColors.errorText,
+              color: sc.errorText,
             ),
           ],
         ),
@@ -327,6 +408,7 @@ class MoreScreen extends ConsumerWidget {
   }
 
   Widget _buildAccountCard(BuildContext context, UserAccount? user) {
+    final sc = context.sc;
     final isSignedIn = user != null && user.isAuthenticated;
     final displayName = isSignedIn && user.displayName.trim().isNotEmpty
         ? user.displayName.trim()
@@ -347,9 +429,9 @@ class MoreScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppTheme.cardSurface,
+          color: sc.cardSurface,
           borderRadius: AppRadii.lgBorderRadius,
-          border: Border.all(color: AppTheme.cardBorder),
+          border: Border.all(color: sc.cardBorder),
         ),
         child: Row(
           children: [
@@ -367,10 +449,10 @@ class MoreScreen extends ConsumerWidget {
                       Flexible(
                         child: Text(
                           displayName,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
+                            color: sc.textPrimary,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -383,15 +465,15 @@ class MoreScreen extends ConsumerWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.activeBlue.withValues(alpha: 0.15),
+                            color: sc.activeBlue.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text(
+                          child: Text(
                             'SYNC ACTIVE',
                             style: TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w800,
-                              color: AppTheme.activeBlue,
+                              color: sc.activeBlue,
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -402,19 +484,19 @@ class MoreScreen extends ConsumerWidget {
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppTheme.textSecondary,
+                      color: sc.textSecondary,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.arrow_forward_ios_rounded,
               size: 14,
-              color: AppTheme.textMuted,
+              color: sc.textMuted,
             ),
           ],
         ),
@@ -429,6 +511,7 @@ class MoreScreen extends ConsumerWidget {
     required String subtitle,
     required Widget destination,
   }) {
+    final sc = context.sc;
     return Semantics(
       button: true,
       hint: 'Navigates to $title screen',
@@ -443,22 +526,22 @@ class MoreScreen extends ConsumerWidget {
         child: Container(
           margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
-            color: AppTheme.cardSurface,
+            color: sc.cardSurface,
             borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: AppTheme.cardBorder),
+            border: Border.all(color: sc.cardBorder),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
-                decoration: const BoxDecoration(
-                  color: AppTheme.cardElevated,
+                decoration: BoxDecoration(
+                  color: sc.cardElevated,
                   borderRadius: AppRadii.mdBorderRadius,
                 ),
                 child: Icon(
                   icon,
-                  color: AppTheme.textSecondary,
+                  color: sc.textSecondary,
                   size: 20,
                 ),
               ),
@@ -469,27 +552,27 @@ class MoreScreen extends ConsumerWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: sc.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: sc.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 14,
-                color: AppTheme.textMuted,
+                color: sc.textMuted,
               ),
             ],
           ),
