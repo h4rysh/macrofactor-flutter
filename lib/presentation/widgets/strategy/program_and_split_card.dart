@@ -4,7 +4,7 @@ import 'package:sique/domain/algorithms/macro_allocation_service.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/strategy_setup_wizard.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
@@ -30,6 +30,7 @@ class ProgramAndSplitCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     final program = ref.watch(weeklyMacroProgramProvider);
     final expenditure = ref.watch(expenditureStateProvider);
     final profile = ref.watch(userProfileProvider);
@@ -98,11 +99,11 @@ class ProgramAndSplitCard extends ConsumerWidget {
                   children: [
                     _ProgramBadge(
                       label: program.mode.displayName.toUpperCase(),
-                      color: AppColors.caloriesSecondary,
+                      color: sc.caloriesSecondary,
                     ),
                     _ProgramBadge(
                       label: program.style.displayName.toUpperCase(),
-                      color: AppColors.activeBlueText,
+                      color: sc.activeBlueText,
                     ),
                   ],
                 ),
@@ -118,15 +119,15 @@ class ProgramAndSplitCard extends ConsumerWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                   decoration: BoxDecoration(
-                    color: AppColors.cardElevated,
+                    color: sc.cardElevated,
                     borderRadius: AppRadii.mdBorderRadius,
-                    border: Border.all(color: AppColors.cardBorder),
+                    border: Border.all(color: sc.cardBorder),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: Icon(
                     Icons.tune_rounded,
                     size: 18,
-                    color: AppColors.textSecondary,
+                    color: sc.textSecondary,
                   ),
                 ),
               ),
@@ -151,7 +152,7 @@ class ProgramAndSplitCard extends ConsumerWidget {
                     Text(
                       '${program.dailyAverageCalories.round()}',
                       style: AppTypography.numericDisplay.copyWith(
-                        color: AppColors.calories,
+                        color: sc.calories,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),
@@ -169,20 +170,20 @@ class ProgramAndSplitCard extends ConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: isDeficit
-                      ? AppColors.calories.withValues(alpha: 0.14)
+                      ? sc.calories.withValues(alpha: 0.14)
                       : isSurplus
-                          ? AppColors.carbs.withValues(alpha: 0.14)
-                          : AppColors.cardElevated,
+                          ? sc.carbs.withValues(alpha: 0.14)
+                          : sc.cardElevated,
                   borderRadius: AppRadii.smBorderRadius,
                 ),
                 child: Text(
                   deficitText,
                   style: AppTypography.labelMedium.copyWith(
                     color: isDeficit
-                        ? AppColors.caloriesSecondary
+                        ? sc.caloriesSecondary
                         : isSurplus
-                            ? AppColors.carbs
-                            : AppColors.textSecondary,
+                            ? sc.carbs
+                            : sc.textSecondary,
                   ),
                 ),
               ),
@@ -196,30 +197,30 @@ class ProgramAndSplitCard extends ConsumerWidget {
               _MacroPill(
                 label: 'PROTEIN',
                 grams: '${avgProtein.round()}g',
-                color: AppColors.protein,
+                color: sc.protein,
               ),
               const SizedBox(width: AppSpacing.sm),
               _MacroPill(
                 label: 'FAT',
                 grams: '${avgFat.round()}g',
-                color: AppColors.fat,
+                color: sc.fat,
               ),
               const SizedBox(width: AppSpacing.sm),
               _MacroPill(
                 label: 'CARBS',
                 grams: '${avgCarbs.round()}g',
-                color: AppColors.carbs,
+                color: sc.carbs,
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
-          const Divider(color: AppColors.cardBorder, height: 1),
+          Divider(color: sc.cardBorder, height: 1),
           const SizedBox(height: AppSpacing.lg),
 
           // 4. Embedded 7-Day Planned-vs-Logged Chart with Rebalance Week
           const SevenDayDistributionChart(embedded: true),
           const SizedBox(height: AppSpacing.lg),
-          const Divider(color: AppColors.cardBorder, height: 1),
+          Divider(color: sc.cardBorder, height: 1),
           const SizedBox(height: AppSpacing.md),
 
           // 5. Active Diet & Allergies Summary + Edit Diet & Allergies / Preferences CTA
@@ -231,19 +232,19 @@ class ProgramAndSplitCard extends ConsumerWidget {
               _ProgramBadge(
                 label: StrategyPreferencesSection.dietDisplayName(
                     profile.dietType),
-                color: AppColors.expenditure,
+                color: sc.expenditure,
               ),
               if (sortedAllergies.isEmpty)
-                const _ProgramBadge(
+                _ProgramBadge(
                   label: 'No Allergies',
-                  color: AppColors.textMuted,
+                  color: sc.textMuted,
                 )
               else
                 for (final allergen in sortedAllergies)
                   _ProgramBadge(
                     label:
                         'No ${AllergyFilterChips.labelForAllergen(allergen)}',
-                    color: AppColors.protein,
+                    color: sc.protein,
                   ),
             ],
           ),
@@ -260,17 +261,17 @@ class ProgramAndSplitCard extends ConsumerWidget {
                 vertical: 10,
               ),
               decoration: BoxDecoration(
-                color: AppColors.cardElevated,
+                color: sc.cardElevated,
                 borderRadius: AppRadii.mdBorderRadius,
-                border: Border.all(color: AppColors.cardBorder),
+                border: Border.all(color: sc.cardBorder),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.restaurant_menu_rounded,
                     size: 16,
-                    color: AppColors.activeBlueText,
+                    color: sc.activeBlueText,
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Flexible(
@@ -280,7 +281,7 @@ class ProgramAndSplitCard extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelLarge.copyWith(
                         fontSize: 13,
-                        color: AppColors.textPrimary,
+                        color: sc.textPrimary,
                       ),
                     ),
                   ),

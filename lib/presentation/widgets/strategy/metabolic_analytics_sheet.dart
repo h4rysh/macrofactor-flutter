@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/ui_query_providers.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
@@ -40,6 +40,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     final exp = ref.watch(expenditureStateProvider);
     final historySeries = ref.watch(expenditureHistorySeriesProvider);
     final trendSeries = ref.watch(weightTrendSeriesProvider);
@@ -97,9 +98,9 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: sc.background,
           borderRadius: AppRadii.topXlBorderRadius,
-          border: Border.all(color: AppColors.cardBorder, width: 0.8),
+          border: Border.all(color: sc.cardBorder, width: 0.8),
         ),
         child: SafeArea(
           top: false,
@@ -142,9 +143,9 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                           child: IconButton(
                             tooltip: 'Close',
                             onPressed: () => Navigator.of(context).maybePop(),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.close_rounded,
-                              color: AppColors.textSecondary,
+                              color: sc.textSecondary,
                             ),
                           ),
                         ),
@@ -153,7 +154,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                   ],
                 ),
               ),
-              const Divider(height: 1, color: AppColors.cardBorder),
+              Divider(height: 1, color: sc.cardBorder),
               Flexible(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
@@ -168,8 +169,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                     children: [
                       // 1. Expenditure Trend Series Chart
                       SiqueTonalCard(
-                        borderColor:
-                            AppColors.expenditure.withValues(alpha: 0.28),
+                        borderColor: sc.expenditure.withValues(alpha: 0.28),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -181,14 +181,14 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                                 Text(
                                   'ADAPTIVE EXPENDITURE',
                                   style: AppTypography.labelSmall.copyWith(
-                                    color: AppColors.expenditure,
+                                    color: sc.expenditure,
                                     letterSpacing: 0.8,
                                   ),
                                 ),
                                 MetabolicPillTag(
                                   label:
                                       '${(exp.confidence * 100).round()}% conf',
-                                  color: AppColors.expenditure,
+                                  color: sc.expenditure,
                                 ),
                               ],
                             ),
@@ -217,7 +217,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                                     bandHigh: r.expenditureKcal + sigma,
                                   );
                                 }).toList(),
-                                accentColor: AppColors.expenditure,
+                                accentColor: sc.expenditure,
                                 unitLabel: 'kcal',
                                 decimals: 0,
                               )
@@ -233,15 +233,14 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
 
                       // 2. Weight Trend Series Chart
                       SiqueTonalCard(
-                        borderColor:
-                            AppColors.trendWeight.withValues(alpha: 0.28),
+                        borderColor: sc.trendWeight.withValues(alpha: 0.28),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'WEIGHT TREND',
                               style: AppTypography.labelSmall.copyWith(
-                                color: AppColors.trendWeight,
+                                color: sc.trendWeight,
                                 letterSpacing: 0.8,
                               ),
                             ),
@@ -277,7 +276,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                                               toDisplayWeight(p.scaleWeightKg),
                                         ))
                                     .toList(),
-                                accentColor: AppColors.trendWeight,
+                                accentColor: sc.trendWeight,
                                 unitLabel: weightUnit,
                                 decimals: 1,
                                 targetLineValue:
@@ -329,7 +328,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                             const SizedBox(height: AppSpacing.md),
                             _TelemetryRow(
                               icon: Icons.fitness_center_rounded,
-                              color: AppColors.calories,
+                              color: sc.calories,
                               title: 'Workouts (7d)',
                               value: weekWorkouts.isEmpty
                                   ? '0 sessions'
@@ -338,11 +337,10 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                                   ? '$weekWorkoutMins active min factored into burn'
                                   : 'Workout energy computed on read',
                             ),
-                            const Divider(
-                                height: 20, color: AppColors.cardBorder),
+                            Divider(height: 20, color: sc.cardBorder),
                             _TelemetryRow(
                               icon: Icons.timer_outlined,
-                              color: AppColors.trendWeight,
+                              color: sc.trendWeight,
                               title: 'Fasting',
                               value: fast != null
                                   ? 'Active (${fast.protocol.displayName})'
@@ -351,11 +349,10 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                                   ? '${driverSummary.intentionalFastDays}d >=18h fasted windows calibrated'
                                   : 'Zero-intake >=18h fasts preserved in Kalman',
                             ),
-                            const Divider(
-                                height: 20, color: AppColors.cardBorder),
+                            Divider(height: 20, color: sc.cardBorder),
                             _TelemetryRow(
                               icon: Icons.directions_walk_rounded,
-                              color: AppColors.activeBlueText,
+                              color: sc.activeBlueText,
                               title: 'Steps',
                               value: avgSteps7 != null
                                   ? '${NumberFormat('#,###').format(avgSteps7.round())} / day (7d)'

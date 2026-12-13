@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sique/domain/algorithms/day_intake_classifier.dart';
-import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
@@ -56,12 +56,12 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final hasExcluded = summary.excludedPartialDays.isNotEmpty;
 
     return SiqueTonalCard(
-      borderColor: hasExcluded
-          ? AppColors.warning.withValues(alpha: 0.45)
-          : AppColors.cardBorder,
+      borderColor:
+          hasExcluded ? sc.warning.withValues(alpha: 0.45) : sc.cardBorder,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -78,7 +78,7 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
               ),
               MetabolicPillTag(
                 label: summary.excludedDaysLabel,
-                color: hasExcluded ? AppColors.warning : AppColors.expenditure,
+                color: hasExcluded ? sc.warning : sc.expenditure,
               ),
             ],
           ),
@@ -90,24 +90,24 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
               _MetricChip(
                 label: 'Calibrated',
                 value: '${summary.activeCalibratedDays}d',
-                color: AppColors.expenditure,
+                color: sc.expenditure,
               ),
               _MetricChip(
                 label: 'Full Logs',
                 value: '${summary.completeLoggedDays}d',
-                color: AppColors.textPrimary,
+                color: sc.textPrimary,
               ),
               _MetricChip(
                 label: 'Avg Intake',
                 value: '${summary.meanLoggedIntakeKcal.round()} kcal',
-                color: AppColors.caloriesSecondary,
+                color: sc.caloriesSecondary,
               ),
               if (summary.expenditureDeltaTrendKcal != null)
                 _MetricChip(
                   label: '7d Burn Shift',
                   value:
                       '${summary.expenditureDeltaTrendKcal! >= 0 ? '+' : ''}${summary.expenditureDeltaTrendKcal!.round()} kcal',
-                  color: AppColors.expenditure,
+                  color: sc.expenditure,
                 ),
               if (summary.weightDeltaTrendKg != null)
                 _MetricChip(
@@ -116,7 +116,7 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
                     summary.weightDeltaTrendKg!,
                     useLbs: useImperial,
                   ),
-                  color: AppColors.trendWeight,
+                  color: sc.trendWeight,
                 ),
             ],
           ),
@@ -158,14 +158,15 @@ class _ExcludedDayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final mealLabel =
         record.mealCount == 1 ? '1 meal' : '${record.mealCount} meals';
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.cardElevated,
+        color: sc.cardElevated,
         borderRadius: AppRadii.mdBorderRadius,
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -185,7 +186,7 @@ class _ExcludedDayTile extends StatelessWidget {
               Text(
                 '${record.loggedKcal.round()} kcal · $mealLabel',
                 style: AppTypography.numericCaption.copyWith(
-                  color: AppColors.warning,
+                  color: sc.warning,
                 ),
               ),
             ],
@@ -207,17 +208,17 @@ class _ExcludedDayTile extends StatelessWidget {
                 vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
-                color: AppColors.activeBlue.withValues(alpha: 0.16),
+                color: sc.activeBlue.withValues(alpha: 0.16),
                 borderRadius: AppRadii.mdBorderRadius,
                 border: Border.all(
-                  color: AppColors.activeBlue.withValues(alpha: 0.45),
+                  color: sc.activeBlue.withValues(alpha: 0.45),
                 ),
               ),
               alignment: Alignment.center,
               child: Text(
                 'Count as full day',
                 style: AppTypography.labelMedium.copyWith(
-                  color: AppColors.activeBlueText,
+                  color: sc.activeBlueText,
                 ),
               ),
             ),
@@ -241,15 +242,16 @@ class _MetricChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.cardElevated,
+        color: sc.cardElevated,
         borderRadius: AppRadii.mdBorderRadius,
-        border: Border.all(color: AppColors.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

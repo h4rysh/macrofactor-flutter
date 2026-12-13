@@ -44,10 +44,11 @@ class StrategyScreen extends ConsumerWidget {
     ProgramMode activeMode,
     UserProfile profile,
   ) {
+    final sc = context.sc;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.background,
+      backgroundColor: sc.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -55,6 +56,7 @@ class StrategyScreen extends ConsumerWidget {
         builder: (consumerCtx, sheetRef, _) {
           final liveProgram = sheetRef.watch(weeklyMacroProgramProvider);
           final liveProfile = sheetRef.watch(userProfileProvider);
+          final sheetSc = consumerCtx.sc;
           return DraggableScrollableSheet(
             expand: false,
             initialChildSize: 0.78,
@@ -70,17 +72,17 @@ class StrategyScreen extends ConsumerWidget {
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 16),
                     decoration: BoxDecoration(
-                      color: AppTheme.cardBorder,
+                      color: sheetSc.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
-                const Text(
+                Text(
                   'Program & Goal Settings',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.textPrimary,
+                    color: sheetSc.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -112,9 +114,9 @@ class StrategyScreen extends ConsumerWidget {
                         icon: const Icon(Icons.edit_note_rounded, size: 18),
                         label: const Text('Edit Goal & Diet'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppTheme.activeBlueText,
+                          foregroundColor: sheetSc.activeBlueText,
                           side: BorderSide(
-                            color: AppTheme.activeBlue.withValues(alpha: 0.4),
+                            color: sheetSc.activeBlue.withValues(alpha: 0.4),
                           ),
                           minimumSize: const Size(0, 44),
                           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -135,8 +137,8 @@ class StrategyScreen extends ConsumerWidget {
                         icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
                         label: const Text('Refigure Split'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.buttonBackground,
-                          foregroundColor: AppColors.buttonText,
+                          backgroundColor: sheetSc.buttonBackground,
+                          foregroundColor: sheetSc.buttonText,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: const RoundedRectangleBorder(
                             borderRadius: AppRadii.mdBorderRadius,
@@ -156,12 +158,13 @@ class StrategyScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sc = context.sc;
     final program = ref.watch(weeklyMacroProgramProvider);
     final profile = ref.watch(userProfileProvider);
     final isFinalized = ref.watch(strategyFinalizedProvider);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: sc.background,
       appBar: AppBar(
         title: const Text('Strategy'),
         actions: [
@@ -178,7 +181,7 @@ class StrategyScreen extends ConsumerWidget {
               program.mode,
               profile,
             ),
-            icon: const Icon(Icons.tune_rounded, color: AppTheme.activeBlue),
+            icon: Icon(Icons.tune_rounded, color: sc.activeBlue),
             tooltip: 'Program & Goal Settings',
           ),
           const SizedBox(width: 4),
@@ -200,36 +203,36 @@ class StrategyScreen extends ConsumerWidget {
                     index: 0,
                     child: SiqueTonalCard(
                       key: const Key('strategy_first_run_card'),
-                      borderColor: AppColors.activeBlue.withValues(alpha: 0.45),
+                      borderColor: sc.activeBlue.withValues(alpha: 0.45),
                       borderRadius: AppRadii.xlBorderRadius,
                       padding: const EdgeInsets.all(18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'SET UP YOUR STRATEGY',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.activeBlueText,
+                              color: sc.activeBlueText,
                               letterSpacing: 0.8,
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
+                          Text(
                             'Build your personalized calorie & macro plan',
                             style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.textPrimary,
+                              color: sc.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
+                          Text(
                             'Answer 6 quick questions to tailor your daily targets, protein level, and workout-day split.',
                             style: TextStyle(
                               fontSize: 13,
-                              color: AppTheme.textSecondary,
+                              color: sc.textSecondary,
                               height: 1.4,
                             ),
                           ),
@@ -247,8 +250,8 @@ class StrategyScreen extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.buttonBackground,
-                                foregroundColor: AppColors.buttonText,
+                                backgroundColor: sc.buttonBackground,
+                                foregroundColor: sc.buttonText,
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 13),
                                 shape: const RoundedRectangleBorder(
@@ -296,8 +299,8 @@ class StrategyScreen extends ConsumerWidget {
                   icon: const Icon(Icons.tune_rounded, size: 18),
                   label: const Text('Program & Goal Settings'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.textSecondary,
-                    side: const BorderSide(color: AppTheme.cardBorder),
+                    foregroundColor: sc.textSecondary,
+                    side: BorderSide(color: sc.cardBorder),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadii.mdBorderRadius,
@@ -319,31 +322,32 @@ class StrategyScreen extends ConsumerWidget {
     ProgramMode activeMode,
     UserProfile profile,
   ) {
+    final sc = context.sc;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.xlBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder, width: 1),
+        border: Border.all(color: sc.cardBorder, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'COACHING MODE',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
               letterSpacing: 0.8,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             _modeDescription(activeMode),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
             ),
           ),
           const SizedBox(height: 14),
@@ -393,10 +397,10 @@ class StrategyScreen extends ConsumerWidget {
                 constraints: const BoxConstraints(minHeight: 44),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppTheme.activeBlue.withValues(alpha: 0.14),
+                  color: sc.activeBlue.withValues(alpha: 0.14),
                   borderRadius: AppRadii.mdBorderRadius,
                   border: Border.all(
-                    color: AppTheme.activeBlue.withValues(alpha: 0.35),
+                    color: sc.activeBlue.withValues(alpha: 0.35),
                   ),
                 ),
                 alignment: Alignment.center,
@@ -407,17 +411,17 @@ class StrategyScreen extends ConsumerWidget {
                       activeMode == ProgramMode.manual
                           ? 'Configure Manual Targets'
                           : 'Customize Carb/Fat & Refeed Split',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.activeBlueText,
+                        color: sc.activeBlueText,
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward_rounded,
                       size: 14,
-                      color: AppTheme.activeBlueText,
+                      color: sc.activeBlueText,
                     ),
                   ],
                 ),
@@ -425,11 +429,11 @@ class StrategyScreen extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 16),
-          Divider(color: AppTheme.cardBorder.withValues(alpha: 0.6), height: 1),
+          Divider(color: sc.cardBorder.withValues(alpha: 0.6), height: 1),
           const SizedBox(height: 14),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -438,16 +442,16 @@ class StrategyScreen extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textSecondary,
+                        color: sc.textSecondary,
                         letterSpacing: 0.8,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Pause deficit temporarily at 1.0x estimated expenditure.',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppTheme.textMuted,
+                        color: sc.textMuted,
                       ),
                     ),
                   ],
@@ -455,7 +459,7 @@ class StrategyScreen extends ConsumerWidget {
               ),
               Switch(
                 value: profile.isInDietBreak,
-                activeThumbColor: AppTheme.expenditure,
+                activeThumbColor: sc.expenditure,
                 onChanged: (enabled) {
                   AppHaptics.selectionClick();
                   ref.read(userProfileProvider.notifier).updateProfile(
@@ -466,12 +470,12 @@ class StrategyScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'REVERSE DIET PACING',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
               letterSpacing: 0.8,
             ),
           ),
@@ -488,10 +492,15 @@ class StrategyScreen extends ConsumerWidget {
                 ChoiceChip(
                   label: Text(
                     opt.$2,
-                    style: const TextStyle(fontSize: 11),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: profile.reverseDietPacing == opt.$1
+                          ? sc.textPrimary
+                          : sc.textSecondary,
+                    ),
                   ),
                   selected: profile.reverseDietPacing == opt.$1,
-                  selectedColor: AppTheme.expenditure.withValues(alpha: 0.22),
+                  selectedColor: sc.expenditure.withValues(alpha: 0.22),
                   onSelected: (_) {
                     AppHaptics.selectionClick();
                     ref.read(userProfileProvider.notifier).updateProfile(
@@ -524,6 +533,7 @@ class StrategyScreen extends ConsumerWidget {
     required ProgramMode mode,
     required bool isSelected,
   }) {
+    final sc = context.sc;
     return Expanded(
       child: SiqueBouncy(
         scaleDown: 0.94,
@@ -552,17 +562,17 @@ class StrategyScreen extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppTheme.calories.withValues(alpha: 0.16)
-                : AppTheme.cardElevated,
+                ? sc.calories.withValues(alpha: 0.16)
+                : sc.cardElevated,
             borderRadius: AppRadii.mdBorderRadius,
             border: Border.all(
-              color: isSelected ? AppTheme.calories : Colors.transparent,
+              color: isSelected ? sc.calories : Colors.transparent,
               width: 1.5,
             ),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: AppTheme.calories.withValues(alpha: 0.25),
+                      color: sc.calories.withValues(alpha: 0.25),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                     ),
@@ -577,7 +587,7 @@ class StrategyScreen extends ConsumerWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? AppTheme.calories : AppTheme.textSecondary,
+                color: isSelected ? sc.calories : sc.textSecondary,
               ),
             ),
           ),

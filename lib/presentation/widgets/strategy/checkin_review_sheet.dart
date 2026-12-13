@@ -43,6 +43,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final rec = _frozenRec;
     final delta = rec.calorieDelta;
     final isIncrease = delta > 0;
@@ -52,10 +53,10 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardSurface,
+        color: sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border.all(
-          color: AppColors.cardBorder,
+          color: sc.cardBorder,
           width: 0.8,
         ),
       ),
@@ -76,12 +77,12 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.calories.withValues(alpha: 0.15),
+                        color: sc.calories.withValues(alpha: 0.15),
                         borderRadius: AppRadii.mdBorderRadius,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.auto_awesome_rounded,
-                        color: AppColors.calories,
+                        color: sc.calories,
                         size: 22,
                       ),
                     ),
@@ -90,7 +91,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const FittedBox(
+                          FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(
@@ -98,7 +99,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.calories,
+                                color: sc.calories,
                                 letterSpacing: 0.8,
                               ),
                             ),
@@ -111,10 +112,10 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                               rec.isManualMode
                                   ? 'Manual Mode Check-In'
                                   : 'Metabolic Recommendation',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                color: sc.textPrimary,
                               ),
                             ),
                           ),
@@ -124,9 +125,9 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                     IconButton(
                       tooltip: 'Close',
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
-                        color: AppColors.textSecondary,
+                        color: sc.textSecondary,
                       ),
                     ),
                   ],
@@ -136,7 +137,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                   const SizedBox(height: 12),
                   CheckInNoticeBanner(
                     icon: Icons.visibility_rounded,
-                    color: AppColors.activeBlue,
+                    color: sc.activeBlue,
                     title:
                         'Preview — Next check-in in $daysLeft ${daysLeft == 1 ? 'day' : 'days'}',
                     subtitle:
@@ -148,7 +149,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                   const SizedBox(height: 12),
                   CheckInNoticeBanner(
                     icon: Icons.warning_amber_rounded,
-                    color: AppColors.warning,
+                    color: sc.warning,
                     title: 'Intake and weight trend disagree',
                     subtitle: rec.intakeWeightDisagreementNotice!,
                   ),
@@ -160,9 +161,9 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: AppColors.background,
+                    color: sc.background,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.cardBorder, width: 1),
+                    border: Border.all(color: sc.cardBorder, width: 1),
                   ),
                   child: Row(
                     children: [
@@ -170,11 +171,11 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Current Target',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: sc.textSecondary,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -183,19 +184,21 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 '${rec.previousAverageCalories.round()}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  color: sc.textPrimary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
                                 ),
                               ),
                             ),
-                            const Text(
+                            Text(
                               'kcal / day',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: AppColors.textSecondary,
+                                color: sc.textSecondary,
                               ),
                             ),
                           ],
@@ -204,10 +207,10 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       Icon(
                         Icons.arrow_forward_rounded,
                         color: isZero
-                            ? AppColors.textSecondary
+                            ? sc.textSecondary
                             : isIncrease
-                                ? AppColors.carbs
-                                : AppColors.calories,
+                                ? sc.carbs
+                                : sc.calories,
                         size: 22,
                       ),
                       Expanded(
@@ -218,9 +221,9 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                               rec.isManualMode
                                   ? 'Locked Target'
                                   : 'Recommended',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppColors.textSecondary,
+                                color: sc.textSecondary,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -233,10 +236,10 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                                   fontSize: 24,
                                   fontWeight: FontWeight.w900,
                                   color: isZero
-                                      ? AppColors.textPrimary
+                                      ? sc.textPrimary
                                       : isIncrease
-                                          ? AppColors.carbs
-                                          : AppColors.calories,
+                                          ? sc.carbs
+                                          : sc.calories,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
@@ -256,10 +259,10 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   color: isZero
-                                      ? AppColors.textSecondary
+                                      ? sc.textSecondary
                                       : isIncrease
-                                          ? AppColors.carbs
-                                          : AppColors.calories,
+                                          ? sc.carbs
+                                          : sc.calories,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
@@ -279,9 +282,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                     icon: rec.silentRecompDetected
                         ? Icons.fitness_center_rounded
                         : Icons.security_rounded,
-                    color: rec.silentRecompDetected
-                        ? AppColors.carbs
-                        : AppColors.calories,
+                    color: rec.silentRecompDetected ? sc.carbs : sc.calories,
                     title: rec.silentRecompDetected
                         ? 'Silent Recomp: Calories held to preserve muscle gain.'
                         : 'Protected Adjustment: Weekly changes stay within safe bounds.',
@@ -314,10 +315,10 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.expenditure.withValues(alpha: 0.08),
+                    color: sc.expenditure.withValues(alpha: 0.08),
                     borderRadius: AppRadii.lgBorderRadius,
                     border: Border.all(
-                      color: AppColors.expenditure.withValues(alpha: 0.25),
+                      color: sc.expenditure.withValues(alpha: 0.25),
                     ),
                   ),
                   child: Column(
@@ -325,20 +326,22 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.psychology_rounded,
                             size: 18,
-                            color: AppColors.expenditure,
+                            color: sc.expenditure,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Estimated Expenditure: ${rec.currentExpenditureKcal.round()} kcal',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.expenditure,
-                                fontFeatures: [FontFeature.tabularFigures()],
+                                color: sc.expenditure,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
                               ),
                             ),
                           ),
@@ -347,9 +350,9 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       const SizedBox(height: 8),
                       Text(
                         rec.metabolicInsight,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: AppColors.textPrimary,
+                          color: sc.textPrimary,
                           height: 1.4,
                         ),
                       ),
@@ -378,15 +381,15 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.cardElevated,
+                      color: sc.cardElevated,
                       borderRadius: AppRadii.lgBorderRadius,
-                      border: Border.all(color: AppColors.cardBorder),
+                      border: Border.all(color: sc.cardBorder),
                     ),
                     child: Text(
                       'Next check-in unlocks in $daysLeft ${daysLeft == 1 ? 'day' : 'days'}.',
                       textAlign: TextAlign.center,
                       style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
+                        color: sc.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -401,19 +404,19 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                           .rolloverManualChallengesCheckIn(rec);
                       Navigator.of(context).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Weekly challenges rolled over!'),
-                          backgroundColor: AppColors.cardElevated,
+                        SnackBar(
+                          content: const Text('Weekly challenges rolled over!'),
+                          backgroundColor: sc.cardElevated,
                         ),
                       );
                     },
                     child: Container(
                       height: 52,
-                      decoration: const BoxDecoration(
-                        color: AppColors.buttonBackground,
+                      decoration: BoxDecoration(
+                        color: sc.buttonBackground,
                         borderRadius: AppRadii.lgBorderRadius,
                       ),
-                      child: const Center(
+                      child: Center(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
@@ -421,7 +424,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.buttonText,
+                              color: sc.buttonText,
                             ),
                           ),
                         ),
@@ -437,20 +440,20 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                           .skipManualChallengesCheckIn(rec);
                       Navigator.of(context).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Weekly check-in skipped.'),
-                          backgroundColor: AppColors.cardSurface,
+                        SnackBar(
+                          content: const Text('Weekly check-in skipped.'),
+                          backgroundColor: sc.cardSurface,
                         ),
                       );
                     },
                     child: Container(
                       height: 48,
                       decoration: BoxDecoration(
-                        color: AppColors.cardElevated,
+                        color: sc.cardElevated,
                         borderRadius: AppRadii.lgBorderRadius,
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: sc.cardBorder),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
@@ -458,7 +461,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
+                              color: sc.textSecondary,
                             ),
                           ),
                         ),
@@ -475,19 +478,20 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                           .applyCheckInV2(rec);
                       Navigator.of(context).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Weekly coaching targets updated!'),
-                          backgroundColor: AppColors.cardElevated,
+                        SnackBar(
+                          content:
+                              const Text('Weekly coaching targets updated!'),
+                          backgroundColor: sc.cardElevated,
                         ),
                       );
                     },
                     child: Container(
                       height: 52,
-                      decoration: const BoxDecoration(
-                        color: AppColors.buttonBackground,
+                      decoration: BoxDecoration(
+                        color: sc.buttonBackground,
                         borderRadius: AppRadii.lgBorderRadius,
                       ),
-                      child: const Center(
+                      child: Center(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
@@ -495,7 +499,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.buttonText,
+                              color: sc.buttonText,
                             ),
                           ),
                         ),
@@ -511,20 +515,21 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                           .declineCheckInV2(rec);
                       Navigator.of(context).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Current program targets retained.'),
-                          backgroundColor: AppColors.cardSurface,
+                        SnackBar(
+                          content:
+                              const Text('Current program targets retained.'),
+                          backgroundColor: sc.cardSurface,
                         ),
                       );
                     },
                     child: Container(
                       height: 48,
                       decoration: BoxDecoration(
-                        color: AppColors.cardElevated,
+                        color: sc.cardElevated,
                         borderRadius: AppRadii.lgBorderRadius,
-                        border: Border.all(color: AppColors.cardBorder),
+                        border: Border.all(color: sc.cardBorder),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
@@ -532,7 +537,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
+                              color: sc.textSecondary,
                             ),
                           ),
                         ),

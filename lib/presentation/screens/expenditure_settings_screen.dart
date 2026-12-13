@@ -46,12 +46,13 @@ class _ExpenditureSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     final profile = ref.watch(userProfileProvider);
     final expenditureState = ref.watch(expenditureStateProvider);
     final trendPoint = ref.watch(latestTrendWeightProvider);
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: sc.background,
       appBar: AppBar(
         title: const Text('Expenditure & Weight'),
         leading: IconButton(
@@ -83,22 +84,23 @@ class _ExpenditureSettingsScreenState
   }
 
   Widget _buildLiveMetricsCard(double expenditureKcal, double? trendWeightKg) {
+    final sc = context.sc;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Live Adaptive State',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: sc.textPrimary,
             ),
           ),
           const SizedBox(height: 14),
@@ -108,38 +110,37 @@ class _ExpenditureSettingsScreenState
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.cardElevated,
+                    color: sc.cardElevated,
                     borderRadius: AppRadii.mdBorderRadius,
-                    border:
-                        Border.all(color: AppTheme.expenditure.withAlpha(50)),
+                    border: Border.all(color: sc.expenditure.withAlpha(50)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Expenditure',
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppTheme.expenditure,
+                          color: sc.expenditure,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${expenditureKcal.toStringAsFixed(0)} kcal',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.textPrimary,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          color: sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
+                      Text(
                         'Adaptive Expenditure Estimate',
                         style: TextStyle(
                           fontSize: 10,
-                          color: AppTheme.textMuted,
+                          color: sc.textMuted,
                         ),
                       ),
                     ],
@@ -151,19 +152,18 @@ class _ExpenditureSettingsScreenState
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.cardElevated,
+                    color: sc.cardElevated,
                     borderRadius: AppRadii.mdBorderRadius,
-                    border:
-                        Border.all(color: AppTheme.trendWeight.withAlpha(50)),
+                    border: Border.all(color: sc.trendWeight.withAlpha(50)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Trend Weight',
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppTheme.trendWeight,
+                          color: sc.trendWeight,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -175,19 +175,19 @@ class _ExpenditureSettingsScreenState
                                 useLbs: ref.watch(useImperialUnitsProvider),
                               )
                             : 'No logs yet',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.textPrimary,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          color: sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
+                      Text(
                         'Bidirectional Smoothed',
                         style: TextStyle(
                           fontSize: 10,
-                          color: AppTheme.textMuted,
+                          color: sc.textMuted,
                         ),
                       ),
                     ],
@@ -202,13 +202,14 @@ class _ExpenditureSettingsScreenState
   }
 
   Widget _buildBaselineSettingCard(UserProfile profile) {
+    final sc = context.sc;
     final baseline = profile.baselineExpenditureKcal;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,42 +217,42 @@ class _ExpenditureSettingsScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Baseline Expenditure Prior',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: sc.textPrimary,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 '${baseline.toStringAsFixed(0)} kcal',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.expenditure,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  color: sc.expenditure,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Initial mathematical prior used before sufficient longitudinal weight and intake observations are collected.',
             style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
             ),
           ),
           const SizedBox(height: 12),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: AppTheme.expenditure,
-              inactiveTrackColor: AppTheme.cardBorder,
-              thumbColor: AppTheme.expenditure,
+              activeTrackColor: sc.expenditure,
+              inactiveTrackColor: sc.cardBorder,
+              thumbColor: sc.expenditure,
               trackHeight: 4,
             ),
             child: Slider(
@@ -267,13 +268,13 @@ class _ExpenditureSettingsScreenState
               },
             ),
           ),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('1,400 kcal',
-                  style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                  style: TextStyle(fontSize: 11, color: sc.textMuted)),
               Text('3,500 kcal',
-                  style: TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                  style: TextStyle(fontSize: 11, color: sc.textMuted)),
             ],
           ),
         ],
@@ -282,6 +283,7 @@ class _ExpenditureSettingsScreenState
   }
 
   Widget _buildSensitivityCard() {
+    final sc = context.sc;
     final modes = [
       {'name': 'Conservative', 'desc': 'Dampened updates, lower variance.'},
       {'name': 'Standard', 'desc': 'Balanced day-to-day adaptation.'},
@@ -294,27 +296,27 @@ class _ExpenditureSettingsScreenState
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Adaptation Speed',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: sc.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Controls how quickly your estimated daily burn responds to changes in intake and scale trends.',
             style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
             ),
           ),
           const SizedBox(height: 14),
@@ -328,9 +330,9 @@ class _ExpenditureSettingsScreenState
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: AppTheme.cardElevated,
+                color: sc.cardElevated,
                 borderRadius: AppRadii.mdBorderRadius,
-                border: Border.all(color: AppTheme.cardBorder),
+                border: Border.all(color: sc.cardBorder),
               ),
               child: TweenAnimationBuilder<double>(
                 tween: Tween<double>(
@@ -344,7 +346,8 @@ class _ExpenditureSettingsScreenState
                   return CustomPaint(
                     painter: _SensitivityCurvePainter(
                       progress: progress,
-                      curveColor: AppTheme.expenditure,
+                      curveColor: sc.expenditure,
+                      gridColor: sc.cardBorder.withValues(alpha: 0.7),
                     ),
                   );
                 },
@@ -371,13 +374,11 @@ class _ExpenditureSettingsScreenState
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppTheme.expenditure.withAlpha(25)
-                        : AppTheme.cardElevated,
+                        ? sc.expenditure.withAlpha(25)
+                        : sc.cardElevated,
                     borderRadius: AppRadii.mdBorderRadius,
                     border: Border.all(
-                      color: isSelected
-                          ? AppTheme.expenditure
-                          : AppTheme.cardBorder,
+                      color: isSelected ? sc.expenditure : sc.cardBorder,
                     ),
                   ),
                   child: Row(
@@ -387,9 +388,7 @@ class _ExpenditureSettingsScreenState
                             ? Icons.radio_button_checked_rounded
                             : Icons.radio_button_off_rounded,
                         size: 18,
-                        color: isSelected
-                            ? AppTheme.expenditure
-                            : AppTheme.textMuted,
+                        color: isSelected ? sc.expenditure : sc.textMuted,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -404,15 +403,15 @@ class _ExpenditureSettingsScreenState
                                     ? FontWeight.w700
                                     : FontWeight.w600,
                                 color: isSelected
-                                    ? AppTheme.textPrimary
-                                    : AppTheme.textSecondary,
+                                    ? sc.textPrimary
+                                    : sc.textSecondary,
                               ),
                             ),
                             Text(
                               desc,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: AppTheme.textMuted,
+                                color: sc.textMuted,
                               ),
                             ),
                           ],
@@ -430,17 +429,18 @@ class _ExpenditureSettingsScreenState
   }
 
   Widget _buildStepPriorCard() {
+    final sc = context.sc;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -449,15 +449,15 @@ class _ExpenditureSettingsScreenState
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: sc.textPrimary,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Uses 7d vs 21d step shifts as a soft Bayesian prior when Health Connect steps are synced (resets on source change).',
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppTheme.textSecondary,
+                    color: sc.textSecondary,
                   ),
                 ),
               ],
@@ -475,33 +475,34 @@ class _ExpenditureSettingsScreenState
   }
 
   Widget _buildAdherenceNeutralityCard() {
+    final sc = context.sc;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.shield_outlined, size: 20, color: AppTheme.activeBlue),
-              SizedBox(width: 8),
+              Icon(Icons.shield_outlined, size: 20, color: sc.activeBlue),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Adherence Neutrality Guarantee',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: sc.textPrimary,
                   ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           Text(
             'Unlike legacy trackers that punish you with red alerts or arbitrary calorie drops when you overshoot targets, Sique treats your body as a thermodynamic system:\n\n'
             '• Overeating does not decrease your expenditure.\n'
@@ -509,7 +510,7 @@ class _ExpenditureSettingsScreenState
             '• A smooth ±150 kcal daily bound prevents erratic swings from temporary water weight or sodium shifts.',
             style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
               height: 1.45,
             ),
           ),
@@ -519,26 +520,26 @@ class _ExpenditureSettingsScreenState
   }
 
   Widget _buildNoiseEnvelopeEducationCard() {
+    final sc = context.sc;
     final useLbs = ref.watch(useImperialUnitsProvider);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: sc.cardElevated,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.auto_graph_rounded,
-              size: 22, color: AppTheme.trendWeight),
+          Icon(Icons.auto_graph_rounded, size: 22, color: sc.trendWeight),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Scale weight fluctuates up to ±${UnitFormatter.formatWeight(2.5, useLbs: useLbs)} daily due to glycogen hydration, fiber transit, and sodium. Sique’s weight trend filters out this day-to-day noise so you see your real trajectory.',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppTheme.textSecondary,
+                color: sc.textSecondary,
                 height: 1.4,
               ),
             ),
@@ -555,10 +556,12 @@ class _SensitivityCurvePainter extends CustomPainter {
   const _SensitivityCurvePainter({
     required this.progress,
     required this.curveColor,
+    required this.gridColor,
   });
 
   final double progress;
   final Color curveColor;
+  final Color gridColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -567,7 +570,7 @@ class _SensitivityCurvePainter extends CustomPainter {
 
     // Draw horizontal dashed reference line (midline)
     final gridPaint = Paint()
-      ..color = AppTheme.cardBorder.withValues(alpha: 0.7)
+      ..color = gridColor
       ..strokeWidth = 1;
 
     for (double x = 0; x < w; x += 10) {
@@ -630,6 +633,7 @@ class _SensitivityCurvePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SensitivityCurvePainter oldDelegate) {
     return oldDelegate.progress != progress ||
-        oldDelegate.curveColor != curveColor;
+        oldDelegate.curveColor != curveColor ||
+        oldDelegate.gridColor != gridColor;
   }
 }
