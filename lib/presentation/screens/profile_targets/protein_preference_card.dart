@@ -20,27 +20,27 @@ class ProteinPreferenceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Protein Target Strategy',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Protein intake protects lean body mass during energy deficits and supports muscle protein synthesis.',
             style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
             ),
           ),
           const SizedBox(height: 12),
@@ -59,14 +59,17 @@ class ProteinPreferenceCard extends StatelessWidget {
                       fontSize: 12,
                       fontWeight:
                           isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? Colors.white : AppTheme.textSecondary,
+                      color: isSelected
+                          ? Theme.of(context).colorScheme.onPrimary
+                          : context.sc.textSecondary,
                     ),
                   ),
                   selected: isSelected,
-                  selectedColor: AppTheme.protein,
-                  backgroundColor: AppTheme.cardElevated,
+                  selectedColor: context.sc.protein,
+                  backgroundColor: context.sc.cardElevated,
                   side: BorderSide(
-                    color: isSelected ? AppTheme.protein : AppTheme.cardBorder,
+                    color:
+                        isSelected ? context.sc.protein : context.sc.cardBorder,
                   ),
                   onSelected: (selected) {
                     if (selected) {

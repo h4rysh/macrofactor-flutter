@@ -16,19 +16,19 @@ class MacroDistributionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Target Macro Breakdown',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
           const SizedBox(height: 14),
@@ -36,25 +36,28 @@ class MacroDistributionCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildMacroPill(
+                  context: context,
                   label: 'Protein',
                   grams: '${target.proteinGrams.toStringAsFixed(0)}g',
-                  color: AppTheme.protein,
+                  color: context.sc.protein,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _buildMacroPill(
+                  context: context,
                   label: 'Fat',
                   grams: '${target.fatGrams.toStringAsFixed(0)}g',
-                  color: AppTheme.fat,
+                  color: context.sc.fat,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _buildMacroPill(
+                  context: context,
                   label: 'Carbs',
                   grams: '${target.carbsGrams.toStringAsFixed(0)}g',
-                  color: AppTheme.carbs,
+                  color: context.sc.carbs,
                 ),
               ),
             ],
@@ -65,6 +68,7 @@ class MacroDistributionCard extends StatelessWidget {
   }
 
   Widget _buildMacroPill({
+    required BuildContext context,
     required String label,
     required String grams,
     required Color color,
@@ -72,7 +76,7 @@ class MacroDistributionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: context.sc.cardElevated,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: color.withAlpha(70)),
       ),
@@ -94,10 +98,10 @@ class MacroDistributionCard extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               grams,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.textPrimary,
+                color: context.sc.textPrimary,
               ),
             ),
           ),

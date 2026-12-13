@@ -73,14 +73,14 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
 
   void _showSnack(
     String message, {
-    Color color = AppColors.cardElevated,
+    Color? color,
     Duration duration = const Duration(seconds: 4),
   }) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: AppColors.cardElevated,
+        backgroundColor: color ?? context.sc.cardElevated,
         behavior: SnackBarBehavior.floating,
         duration: duration,
       ),
@@ -154,7 +154,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       content: jsonStr,
       mimeType: 'application/json',
       successMessage: 'Food logs exported ($_totalFoodLogs entries)',
-      color: AppTheme.activeBlue,
+      color: context.sc.activeBlue,
     );
   }
 
@@ -166,7 +166,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       content: csvStr,
       mimeType: 'text/csv',
       successMessage: 'Weight logs exported ($_totalWeightLogs entries)',
-      color: AppTheme.trendWeight,
+      color: context.sc.trendWeight,
     );
   }
 
@@ -221,7 +221,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
         content: encrypted,
         mimeType: 'application/json',
         successMessage: 'Encrypted AES-256-GCM backup created & shared',
-        color: AppTheme.activeBlue,
+        color: context.sc.activeBlue,
       );
       return;
     }
@@ -231,7 +231,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       content: backupJson,
       mimeType: 'application/json',
       successMessage: 'Full backup archive created & shared',
-      color: AppTheme.calories,
+      color: context.sc.calories,
     );
   }
 
@@ -276,7 +276,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
 
       _showSnack(
         'Backup restored: ${decoded.foodLogs.length} foods, ${decoded.weightLogs.length} weights, ${decoded.workoutSessions.length} workouts, profile updated.',
-        color: AppColors.success,
+        color: context.sc.success,
         duration: const Duration(seconds: 5),
       );
     } catch (e, st) {
@@ -343,7 +343,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       appBar: AppBar(
         title: const Text('Data & Export'),
         leading: IconButton(
@@ -359,7 +359,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
           const SizedBox(height: 16),
           ExportCardTile(
             icon: Icons.data_object_rounded,
-            color: AppTheme.activeBlue,
+            color: context.sc.activeBlue,
             title: 'Export Food Logs (JSON)',
             subtitle:
                 'Complete nutritional history formatted with ISO timestamps, portion weights, and oil modifiers.',
@@ -382,7 +382,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
           const SizedBox(height: 16),
           ExportCardTile(
             icon: Icons.table_chart_rounded,
-            color: AppTheme.trendWeight,
+            color: context.sc.trendWeight,
             title: 'Export Scale Weights (CSV)',
             subtitle:
                 'Chronological weigh-ins compatible with Excel, Google Sheets, or custom statistical models.',
@@ -405,7 +405,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
           ExportCardTile(
             actionKey: const Key('full_backup_card'),
             icon: Icons.backup_rounded,
-            color: AppTheme.calories,
+            color: context.sc.calories,
             title: 'Full Backup & Recovery (.sique.enc / .json)',
             subtitle:
                 'Export or restore an encrypted AES-256-GCM or plaintext snapshot of all nutrition, metabolic, lifestyle, and recipe data.',
@@ -435,19 +435,19 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Local Storage Diagnostics',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
           const SizedBox(height: 14),
@@ -459,7 +459,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                   value: _foodCatalogCount > 0
                       ? _foodCatalogCount.toString()
                       : '2,500+',
-                  color: AppTheme.expenditure,
+                  color: context.sc.expenditure,
                 ),
               ),
               const SizedBox(width: 8),
@@ -467,7 +467,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                 child: _buildMetricTile(
                   label: 'Food Logs',
                   value: _totalFoodLogs.toString(),
-                  color: AppTheme.calories,
+                  color: context.sc.calories,
                 ),
               ),
               const SizedBox(width: 8),
@@ -475,7 +475,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                 child: _buildMetricTile(
                   label: 'Weight Logs',
                   value: _totalWeightLogs.toString(),
-                  color: AppTheme.trendWeight,
+                  color: context.sc.trendWeight,
                 ),
               ),
             ],
@@ -493,7 +493,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: context.sc.cardElevated,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: color.withAlpha(50)),
       ),
@@ -501,7 +501,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 11, color: context.sc.textSecondary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
@@ -523,25 +523,25 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardElevated,
+        color: context.sc.cardElevated,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             Icons.lock_outline_rounded,
             size: 22,
-            color: AppTheme.expenditure,
+            color: context.sc.expenditure,
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Zero Tracking • Private by Default\nYour health and nutrition data never leaves your device. All calculations and logs stay 100% offline on this device.',
               style: TextStyle(
                 fontSize: 12,
-                color: AppTheme.textSecondary,
+                color: context.sc.textSecondary,
                 height: 1.4,
               ),
             ),

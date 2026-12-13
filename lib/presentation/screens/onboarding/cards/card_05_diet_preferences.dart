@@ -82,41 +82,41 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
-              const Text(
+              Text(
                 'NUTRITION PREFERENCES',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.activeBlue,
+                  color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Diet, Staples & Protein',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Personalized for Indian culinary staples and macronutrient satiety preferences.',
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
               const SizedBox(height: 18),
 
               // Section 1: Dietary Pattern
-              const Text('Dietary Pattern',
+              Text('Dietary Pattern',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -172,11 +172,11 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               const SizedBox(height: 18),
 
               // Section 2: Indian Carbohydrate Staples
-              const Text('Primary Indian Staple',
+              Text('Primary Indian Staple',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -243,11 +243,11 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               const SizedBox(height: 18),
 
               // Section 3: Protein Preference
-              const Text('Protein Preference',
+              Text('Protein Preference',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               _buildProteinOption(
                 pref: ProteinPreference.moderate,
@@ -275,18 +275,18 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               const SizedBox(height: 18),
 
               // Section 4: Default Cooking Oil Modifier
-              const Text('Default Cooking Oil Allocation',
+              Text('Default Cooking Oil Allocation',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppTheme.cardSurface,
+                  color: context.sc.cardSurface,
                   borderRadius: AppRadii.lgBorderRadius,
-                  border: Border.all(color: AppTheme.cardBorder),
+                  border: Border.all(color: context.sc.cardBorder),
                 ),
                 child: Column(
                   children: [
@@ -295,13 +295,13 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                       title: oilCopy,
                       subtitle: 'Standard Indian home meal preparation',
                     ),
-                    const Divider(color: AppTheme.cardBorder, height: 16),
+                    Divider(color: context.sc.cardBorder, height: 16),
                     _buildOilRadio(
                       slug: 'low',
                       title: 'Light (1 tsp, ~40 kcal)',
                       subtitle: 'Minimal oil, air-fried, or measured spray',
                     ),
-                    const Divider(color: AppTheme.cardBorder, height: 16),
+                    Divider(color: context.sc.cardBorder, height: 16),
                     _buildOilRadio(
                       slug: 'extra',
                       title: 'Heavy (2 tbsp, ~240 kcal)',
@@ -314,11 +314,11 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               const SizedBox(height: 18),
 
               // Section 5: Allergies & Exclusions
-              const Text('Allergies & Exclusions',
+              Text('Allergies & Exclusions',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               AllergyFilterChips(
                 selectedAllergies: _allergies,
@@ -347,10 +347,10 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
-                      color: AppTheme.cardElevated,
+                      color: context.sc.cardElevated,
                       borderRadius: AppRadii.mdBorderRadius,
                       border:
-                          Border.all(color: AppTheme.cardBorder, width: 0.5),
+                          Border.all(color: context.sc.cardBorder, width: 0.5),
                     ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -359,31 +359,33 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                         children: [
                           Text(
                             'Protein: ${(widget.currentWeightKg * _proteinPref.gramsPerKg).round()}g/d',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.protein,
-                              fontFeatures: [FontFeature.tabularFigures()],
+                              color: context.sc.protein,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
                             ),
                           ),
-                          const Text(' • ',
-                              style: TextStyle(color: AppTheme.textMuted)),
+                          Text(' • ',
+                              style: TextStyle(color: context.sc.textMuted)),
                           Text(
                             'Staple: ${_staple.toUpperCase()}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.carbs,
+                              color: context.sc.carbs,
                             ),
                           ),
-                          const Text(' • ',
-                              style: TextStyle(color: AppTheme.textMuted)),
+                          Text(' • ',
+                              style: TextStyle(color: context.sc.textMuted)),
                           Text(
                             'Oil: ${_oilDefault.toUpperCase()}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.fat,
+                              color: context.sc.fat,
                             ),
                           ),
                         ],
@@ -399,16 +401,16 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                         _notifyUpdate();
                         widget.onNext();
                       },
-                      backgroundColor: AppTheme.buttonBackground,
+                      backgroundColor: context.sc.buttonBackground,
                       borderRadius: BorderRadius.circular(AppRadii.lg),
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: const Center(
+                      child: Center(
                         child: Text(
                           'Reveal your blueprint',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.buttonText,
+                            color: context.sc.buttonText,
                           ),
                         ),
                       ),
@@ -438,11 +440,11 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.activeBlue.withValues(alpha: 0.15)
-              : AppTheme.cardSurface,
+              ? context.sc.activeBlue.withValues(alpha: 0.15)
+              : context.sc.cardSurface,
           borderRadius: AppRadii.mdBorderRadius,
           border: Border.all(
-            color: isSelected ? AppTheme.activeBlue : AppTheme.cardBorder,
+            color: isSelected ? context.sc.activeBlue : context.sc.cardBorder,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -452,7 +454,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: isSelected ? AppTheme.activeBlue : AppTheme.textPrimary,
+            color: isSelected ? context.sc.activeBlue : context.sc.textPrimary,
           ),
         ),
       ),
@@ -477,11 +479,11 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.protein.withValues(alpha: 0.12)
-              : AppTheme.cardSurface,
+              ? context.sc.protein.withValues(alpha: 0.12)
+              : context.sc.cardSurface,
           borderRadius: AppRadii.lgBorderRadius,
           border: Border.all(
-            color: isSelected ? AppTheme.protein : AppTheme.cardBorder,
+            color: isSelected ? context.sc.protein : context.sc.cardBorder,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -489,7 +491,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
           children: [
             Icon(
               Icons.egg_alt_rounded,
-              color: isSelected ? AppTheme.protein : AppTheme.textSecondary,
+              color: isSelected ? context.sc.protein : context.sc.textSecondary,
               size: 20,
             ),
             const SizedBox(width: 12),
@@ -502,24 +504,25 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color:
-                          isSelected ? AppTheme.protein : AppTheme.textPrimary,
+                      color: isSelected
+                          ? context.sc.protein
+                          : context.sc.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
             if (isSelected)
-              const Icon(Icons.check_circle_rounded,
-                  color: AppTheme.protein, size: 20),
+              Icon(Icons.check_circle_rounded,
+                  color: context.sc.protein, size: 20),
           ],
         ),
       ),
@@ -554,7 +557,8 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                     ? Icons.radio_button_checked_rounded
                     : Icons.radio_button_unchecked_rounded,
                 size: 18,
-                color: isSelected ? AppTheme.activeBlue : AppTheme.textMuted,
+                color:
+                    isSelected ? context.sc.activeBlue : context.sc.textMuted,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -567,15 +571,15 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: isSelected
-                            ? AppTheme.textPrimary
-                            : AppTheme.textSecondary,
+                            ? context.sc.textPrimary
+                            : context.sc.textSecondary,
                       ),
                     ),
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppTheme.textMuted,
+                        color: context.sc.textMuted,
                       ),
                     ),
                   ],

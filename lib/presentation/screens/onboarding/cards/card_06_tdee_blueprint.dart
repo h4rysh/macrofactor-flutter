@@ -85,31 +85,31 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
-              const Text(
+              Text(
                 'YOUR BLUEPRINT',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.activeBlue,
+                  color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Personalized Metabolic Profile',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Calculated from your resting metabolic rate and activity priors.',
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
               const SizedBox(height: 18),
@@ -120,45 +120,45 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      AppTheme.calories.withValues(alpha: 0.15),
-                      AppTheme.cardSurface,
+                      context.sc.calories.withValues(alpha: 0.15),
+                      context.sc.cardSurface,
                     ],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
                   borderRadius: AppRadii.xlBorderRadius,
                   border: Border.all(
-                    color: AppTheme.calories.withValues(alpha: 0.35),
+                    color: context.sc.calories.withValues(alpha: 0.35),
                   ),
                 ),
                 child: Column(
                   children: [
-                    const Text(
+                    Text(
                       'DAILY TARGET CALORIES',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.2,
-                        color: AppTheme.calories,
+                        color: context.sc.calories,
                       ),
                     ),
                     const SizedBox(height: 6),
                     AnimatedCountText(
                       value: widget.targetCalories,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 48,
                         fontWeight: FontWeight.w900,
-                        color: AppTheme.textPrimary,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        color: context.sc.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                         height: 1.0,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text('kcal / day',
+                    Text('kcal / day',
                         style: TextStyle(
-                            fontSize: 13, color: AppTheme.textSecondary)),
+                            fontSize: 13, color: context.sc.textSecondary)),
                     const SizedBox(height: 16),
-                    const Divider(color: AppTheme.cardBorder, height: 1),
+                    Divider(color: context.sc.cardBorder, height: 1),
                     const SizedBox(height: 14),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -166,14 +166,14 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                         _buildSubMetric(
                           label: 'Resting BMR',
                           value: '${widget.bmrKcal.round()} kcal',
-                          color: AppTheme.textSecondary,
+                          color: context.sc.textSecondary,
                         ),
                         Container(
-                            width: 1, height: 28, color: AppTheme.cardBorder),
+                            width: 1, height: 28, color: context.sc.cardBorder),
                         _buildSubMetric(
                           label: 'Daily Energy Burn',
                           value: '${_effectiveTdee.round()} kcal',
-                          color: AppTheme.expenditure,
+                          color: context.sc.expenditure,
                         ),
                       ],
                     ),
@@ -186,16 +186,16 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppTheme.cardSurface,
+                  color: context.sc.cardSurface,
                   borderRadius: AppRadii.lgBorderRadius,
-                  border: Border.all(color: AppTheme.cardBorder),
+                  border: Border.all(color: context.sc.cardBorder),
                 ),
                 child: Column(
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -204,15 +204,15 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
-                                  color: AppTheme.textPrimary,
+                                  color: context.sc.textPrimary,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
                                 'Enable if you already know your accurate daily maintenance burn.',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: AppTheme.textSecondary,
+                                  color: context.sc.textSecondary,
                                 ),
                               ),
                             ],
@@ -222,7 +222,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                         Switch(
                           key: const Key('step_13_override_toggle'),
                           value: _hasOverride,
-                          activeTrackColor: AppTheme.activeBlue,
+                          activeTrackColor: context.sc.activeBlue,
                           onChanged: (val) {
                             setState(() {
                               _hasOverride = val;
@@ -239,15 +239,15 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                         key: const Key('step_13_override_input'),
                         controller: _overrideController,
                         keyboardType: TextInputType.number,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: AppTheme.textPrimary,
-                            fontFeatures: [FontFeature.tabularFigures()]),
+                            color: context.sc.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()]),
                         decoration: InputDecoration(
                           labelText: 'Enter known expenditure (kcal/day)',
-                          labelStyle: const TextStyle(
-                              fontSize: 12, color: AppTheme.textSecondary),
+                          labelStyle: TextStyle(
+                              fontSize: 12, color: context.sc.textSecondary),
                           errorText: (_hasOverride &&
                                   _overrideController.text.isNotEmpty &&
                                   (double.tryParse(
@@ -262,10 +262,11 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                               ? 'Must be between 800 and 6,000 kcal/day'
                               : null,
                           filled: true,
-                          fillColor: AppTheme.cardElevated,
-                          border: const OutlineInputBorder(
+                          fillColor: context.sc.cardElevated,
+                          border: OutlineInputBorder(
                             borderRadius: AppRadii.mdBorderRadius,
-                            borderSide: BorderSide(color: AppTheme.cardBorder),
+                            borderSide:
+                                BorderSide(color: context.sc.cardBorder),
                           ),
                         ),
                         onChanged: (val) {
@@ -289,11 +290,11 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
               const SizedBox(height: 16),
 
               // Section C: Macronutrient Breakdown
-              const Text('Target Macronutrients',
+              Text('Target Macronutrients',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -301,7 +302,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                     child: _buildMacroCard(
                       label: 'Protein',
                       grams: widget.proteinGrams,
-                      color: AppTheme.protein,
+                      color: context.sc.protein,
                       icon: Icons.egg_alt_rounded,
                     ),
                   ),
@@ -310,7 +311,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                     child: _buildMacroCard(
                       label: 'Carbs',
                       grams: widget.carbsGrams,
-                      color: AppTheme.carbs,
+                      color: context.sc.carbs,
                       icon: Icons.grain_rounded,
                     ),
                   ),
@@ -319,7 +320,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                     child: _buildMacroCard(
                       label: 'Fat',
                       grams: widget.fatGrams,
-                      color: AppTheme.fat,
+                      color: context.sc.fat,
                       icon: Icons.opacity_rounded,
                     ),
                   ),
@@ -328,11 +329,11 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
               const SizedBox(height: 16),
 
               // Section D: Calorie Distribution Mode (Even vs Shifted)
-              const Text('Calorie Distribution',
+              Text('Calorie Distribution',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -361,33 +362,33 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppTheme.cardSurface,
+                  color: context.sc.cardSurface,
                   borderRadius: AppRadii.lgBorderRadius,
-                  border: Border.all(color: AppTheme.cardBorder),
+                  border: Border.all(color: context.sc.cardBorder),
                 ),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
                         Icon(Icons.health_and_safety_rounded,
-                            color: AppTheme.activeBlue, size: 20),
-                        SizedBox(width: 8),
+                            color: context.sc.activeBlue, size: 20),
+                        const SizedBox(width: 8),
                         Text(
                           LegalCopy.onboardingNoticeTitle,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
+                            color: context.sc.textPrimary,
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 6),
+                    const SizedBox(height: 6),
                     Text(
                       LegalCopy.onboardingNoticeSubtitle,
                       style: TextStyle(
-                          fontSize: 12, color: AppTheme.textSecondary),
+                          fontSize: 12, color: context.sc.textSecondary),
                     ),
                   ],
                 ),
@@ -420,20 +421,20 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                         children: [
                           Checkbox(
                             value: _disclaimerAccepted,
-                            activeColor: AppTheme.activeBlue,
+                            activeColor: context.sc.activeBlue,
                             onChanged: (val) {
                               AppHaptics.selectionClick();
                               setState(
                                   () => _disclaimerAccepted = val ?? false);
                             },
                           ),
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               LegalCopy.onboardingDisclaimerAgreement,
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: AppTheme.textPrimary,
+                                color: context.sc.textPrimary,
                               ),
                             ),
                           ),
@@ -454,8 +455,8 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                             }
                           : null,
                       backgroundColor: _disclaimerAccepted
-                          ? AppTheme.buttonBackground
-                          : AppTheme.cardElevated,
+                          ? context.sc.buttonBackground
+                          : context.sc.cardElevated,
                       borderRadius: BorderRadius.circular(AppRadii.lg),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Center(
@@ -467,8 +468,8 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: _disclaimerAccepted
-                                ? AppTheme.buttonText
-                                : AppTheme.textMuted,
+                                ? context.sc.buttonText
+                                : context.sc.textMuted,
                           ),
                         ),
                       ),
@@ -491,8 +492,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
     return Column(
       children: [
         Text(label,
-            style:
-                const TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+            style: TextStyle(fontSize: 11, color: context.sc.textSecondary)),
         const SizedBox(height: 2),
         Text(
           value,
@@ -516,7 +516,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
@@ -526,10 +526,10 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
           const SizedBox(height: 6),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
             ),
           ),
           const SizedBox(height: 4),
@@ -566,11 +566,11 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.activeBlue.withValues(alpha: 0.15)
-              : AppTheme.cardSurface,
+              ? context.sc.activeBlue.withValues(alpha: 0.15)
+              : context.sc.cardSurface,
           borderRadius: AppRadii.mdBorderRadius,
           border: Border.all(
-            color: isSelected ? AppTheme.activeBlue : AppTheme.cardBorder,
+            color: isSelected ? context.sc.activeBlue : context.sc.cardBorder,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -584,7 +584,8 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                       ? Icons.radio_button_checked_rounded
                       : Icons.radio_button_unchecked_rounded,
                   size: 16,
-                  color: isSelected ? AppTheme.activeBlue : AppTheme.textMuted,
+                  color:
+                      isSelected ? context.sc.activeBlue : context.sc.textMuted,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -594,8 +595,8 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: isSelected
-                          ? AppTheme.activeBlue
-                          : AppTheme.textPrimary,
+                          ? context.sc.activeBlue
+                          : context.sc.textPrimary,
                     ),
                   ),
                 ),
@@ -604,8 +605,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style:
-                  const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+              style: TextStyle(fontSize: 11, color: context.sc.textSecondary),
             ),
           ],
         ),

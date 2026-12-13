@@ -10,34 +10,34 @@ class AuthLegalFooter extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardSurface,
+        backgroundColor: context.sc.cardSurface,
         shape:
             const RoundedRectangleBorder(borderRadius: AppRadii.lgBorderRadius),
-        title: const Text(
+        title: Text(
           LegalCopy.privacyPolicyTitle,
           style: TextStyle(
             fontWeight: FontWeight.w700,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
-        content: const SingleChildScrollView(
+        content: SingleChildScrollView(
           child: Text(
             LegalCopy.privacyPolicyText,
             style: TextStyle(
               fontSize: 13,
               height: 1.45,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
             ),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text(
+            child: Text(
               'Close',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: AppTheme.activeBlueText,
+                color: context.sc.activeBlueText,
               ),
             ),
           ),
@@ -50,34 +50,34 @@ class AuthLegalFooter extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.cardSurface,
+        backgroundColor: context.sc.cardSurface,
         shape:
             const RoundedRectangleBorder(borderRadius: AppRadii.lgBorderRadius),
-        title: const Text(
+        title: Text(
           LegalCopy.medicalDisclaimerTitle,
           style: TextStyle(
             fontWeight: FontWeight.w700,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
-        content: const SingleChildScrollView(
+        content: SingleChildScrollView(
           child: Text(
             LegalCopy.medicalDisclaimerText,
             style: TextStyle(
               fontSize: 13,
               height: 1.45,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
             ),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text(
+            child: Text(
               'Understood',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: AppTheme.activeBlueText,
+                color: context.sc.activeBlueText,
               ),
             ),
           ),
@@ -101,19 +101,19 @@ class AuthLegalFooter extends StatelessWidget {
             minimumSize: const Size(44, 44),
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
-          child: const Text(
+          child: Text(
             'Privacy Policy',
             style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
               decoration: TextDecoration.underline,
             ),
           ),
         ),
-        const Text(
+        Text(
           '•',
           style: TextStyle(
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
             fontSize: 12,
           ),
         ),
@@ -125,11 +125,11 @@ class AuthLegalFooter extends StatelessWidget {
             minimumSize: const Size(44, 44),
             tapTargetSize: MaterialTapTargetSize.padded,
           ),
-          child: const Text(
+          child: Text(
             'Medical Disclaimer',
             style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
               decoration: TextDecoration.underline,
             ),
           ),

@@ -27,9 +27,9 @@ class CalorieTargetCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,7 +41,7 @@ class CalorieTargetCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const FittedBox(
+                    FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
@@ -49,7 +49,7 @@ class CalorieTargetCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.textPrimary,
+                          color: context.sc.textPrimary,
                         ),
                       ),
                     ),
@@ -64,8 +64,8 @@ class CalorieTargetCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           color: isCustom
-                              ? AppTheme.warning
-                              : AppTheme.expenditure,
+                              ? context.sc.warning
+                              : context.sc.expenditure,
                         ),
                       ),
                     ),
@@ -83,13 +83,13 @@ class CalorieTargetCard extends StatelessWidget {
                           ),
                         );
                   },
-                  child: const FittedBox(
+                  child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       'Reset',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.activeBlue,
+                        color: context.sc.activeBlue,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -109,18 +109,18 @@ class CalorieTargetCard extends StatelessWidget {
                 children: [
                   Text(
                     currentTarget.toStringAsFixed(0),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.calories,
+                      color: context.sc.calories,
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Text(
+                  Text(
                     'kcal / day',
                     style: TextStyle(
                       fontSize: 14,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                 ],
@@ -130,9 +130,9 @@ class CalorieTargetCard extends StatelessWidget {
           const SizedBox(height: 8),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: AppTheme.calories,
-              inactiveTrackColor: AppTheme.cardBorder,
-              thumbColor: AppTheme.calories,
+              activeTrackColor: context.sc.calories,
+              inactiveTrackColor: context.sc.cardBorder,
+              thumbColor: context.sc.calories,
               trackHeight: 4,
             ),
             child: Slider(
@@ -150,7 +150,7 @@ class CalorieTargetCard extends StatelessWidget {
               },
             ),
           ),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
@@ -159,17 +159,17 @@ class CalorieTargetCard extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text('1,200 kcal',
                       style:
-                          TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                          TextStyle(fontSize: 11, color: context.sc.textMuted)),
                 ),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
                   child: Text('4,000 kcal',
                       style:
-                          TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                          TextStyle(fontSize: 11, color: context.sc.textMuted)),
                 ),
               ),
             ],

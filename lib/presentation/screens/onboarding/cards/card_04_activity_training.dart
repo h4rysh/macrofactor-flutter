@@ -103,41 +103,41 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
-              const Text(
+              Text(
                 'EXPENDITURE PRIORS',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.activeBlue,
+                  color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Activity & Training Schedule',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
+                  color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Your daily movement and resistance workouts set your starting calorie budget.',
                 style: TextStyle(
                   fontSize: 14,
-                  color: AppTheme.textSecondary,
+                  color: context.sc.textSecondary,
                 ),
               ),
               const SizedBox(height: 18),
 
               // Section 1: Daily Activity (NEAT)
-              const Text('Daily Baseline Activity (Non-Exercise)',
+              Text('Daily Baseline Activity (Non-Exercise)',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               _buildActivityOption(
                 slug: 'sedentary',
@@ -173,18 +173,18 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
               const SizedBox(height: 22),
 
               // Section 2: Weekly Workouts
-              const Text('Weekly Training Frequency',
+              Text('Weekly Training Frequency',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary)),
+                      color: context.sc.textSecondary)),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppTheme.cardSurface,
+                  color: context.sc.cardSurface,
                   borderRadius: AppRadii.lgBorderRadius,
-                  border: Border.all(color: AppTheme.cardBorder),
+                  border: Border.all(color: context.sc.cardBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,20 +192,20 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Weekly Workouts',
+                        Text('Weekly Workouts',
                             style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
-                                color: AppTheme.textPrimary)),
+                                color: context.sc.textPrimary)),
                         Flexible(
                           child: Text(
                             _workoutCount == 0
                                 ? '0 days (Rest only)'
                                 : '$_workoutCount ${_workoutCount == 1 ? "day" : "days"} / week',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.activeBlue,
+                              color: context.sc.activeBlue,
                             ),
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.end,
@@ -234,13 +234,13 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                                 height: 36,
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? AppTheme.activeBlue
-                                      : AppTheme.cardElevated,
+                                      ? context.sc.activeBlue
+                                      : context.sc.cardElevated,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: isSelected
-                                        ? AppTheme.activeBlue
-                                        : AppTheme.cardBorder,
+                                        ? context.sc.activeBlue
+                                        : context.sc.cardBorder,
                                   ),
                                 ),
                                 alignment: Alignment.center,
@@ -250,8 +250,10 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color: isSelected
-                                        ? Colors.white
-                                        : AppTheme.textSecondary,
+                                        ? Theme.of(context)
+                                            .colorScheme
+                                            .onPrimary
+                                        : context.sc.textSecondary,
                                   ),
                                 ),
                               ),
@@ -264,14 +266,14 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                     // Inline Training Days Selector: ONLY REVEALED IF WORKOUTS > 0
                     if (_workoutCount > 0) ...[
                       const SizedBox(height: 16),
-                      const Divider(color: AppTheme.cardBorder, height: 1),
+                      Divider(color: context.sc.cardBorder, height: 1),
                       const SizedBox(height: 14),
-                      const Text(
+                      Text(
                         'Select Training Days',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.textSecondary,
+                          color: context.sc.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -297,14 +299,14 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                                       const EdgeInsets.symmetric(vertical: 8),
                                   decoration: BoxDecoration(
                                     color: isTraining
-                                        ? AppTheme.activeBlue
+                                        ? context.sc.activeBlue
                                             .withValues(alpha: 0.18)
-                                        : AppTheme.cardElevated,
+                                        : context.sc.cardElevated,
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                       color: isTraining
-                                          ? AppTheme.activeBlue
-                                          : AppTheme.cardBorder,
+                                          ? context.sc.activeBlue
+                                          : context.sc.cardBorder,
                                       width: isTraining ? 1.5 : 1.0,
                                     ),
                                   ),
@@ -319,8 +321,8 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                                             ? FontWeight.w700
                                             : FontWeight.w500,
                                         color: isTraining
-                                            ? AppTheme.activeBlue
-                                            : AppTheme.textSecondary,
+                                            ? context.sc.activeBlue
+                                            : context.sc.textSecondary,
                                       ),
                                     ),
                                   ),
@@ -353,16 +355,16 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                     _notifyUpdate();
                     widget.onNext();
                   },
-                  backgroundColor: AppTheme.buttonBackground,
+                  backgroundColor: context.sc.buttonBackground,
                   borderRadius: BorderRadius.circular(AppRadii.lg),
                   padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       'Continue to nutrition preferences',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.buttonText,
+                        color: context.sc.buttonText,
                       ),
                     ),
                   ),
@@ -394,11 +396,11 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.activeBlue.withValues(alpha: 0.12)
-              : AppTheme.cardSurface,
+              ? context.sc.activeBlue.withValues(alpha: 0.12)
+              : context.sc.cardSurface,
           borderRadius: AppRadii.lgBorderRadius,
           border: Border.all(
-            color: isSelected ? AppTheme.activeBlue : AppTheme.cardBorder,
+            color: isSelected ? context.sc.activeBlue : context.sc.cardBorder,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -408,15 +410,16 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppTheme.activeBlue.withValues(alpha: 0.25)
-                    : AppTheme.cardElevated,
+                    ? context.sc.activeBlue.withValues(alpha: 0.25)
+                    : context.sc.cardElevated,
                 borderRadius: AppRadii.mdBorderRadius,
               ),
               child: Icon(
                 icon,
                 size: 20,
-                color:
-                    isSelected ? AppTheme.activeBlue : AppTheme.textSecondary,
+                color: isSelected
+                    ? context.sc.activeBlue
+                    : context.sc.textSecondary,
               ),
             ),
             const SizedBox(width: 12),
@@ -430,16 +433,16 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: isSelected
-                          ? AppTheme.activeBlue
-                          : AppTheme.textPrimary,
+                          ? context.sc.activeBlue
+                          : context.sc.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                       height: 1.25,
                     ),
                   ),
@@ -447,8 +450,8 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
               ),
             ),
             if (isSelected)
-              const Icon(Icons.check_circle_rounded,
-                  color: AppTheme.activeBlue, size: 20),
+              Icon(Icons.check_circle_rounded,
+                  color: context.sc.activeBlue, size: 20),
           ],
         ),
       ),

@@ -38,13 +38,14 @@ class ExportCardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sc = context.sc;
     return Container(
       key: actionKey,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder),
+        border: Border.all(color: sc.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,10 +60,10 @@ class ExportCardTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
+                        color: sc.textPrimary,
                       ),
                     ),
                     Text(
@@ -81,9 +82,9 @@ class ExportCardTile extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: sc.textSecondary,
               height: 1.35,
             ),
           ),
@@ -102,8 +103,8 @@ class ExportCardTile extends StatelessWidget {
                           size: 16),
                       label: Text(secondaryButtonLabel!),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.textPrimary,
-                        side: const BorderSide(color: AppTheme.cardBorder),
+                        foregroundColor: sc.textPrimary,
+                        side: BorderSide(color: sc.cardBorder),
                         shape: const RoundedRectangleBorder(
                             borderRadius: AppRadii.mdBorderRadius),
                       ),

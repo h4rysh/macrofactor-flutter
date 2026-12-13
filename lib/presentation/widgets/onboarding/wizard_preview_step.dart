@@ -35,20 +35,20 @@ class WizardPreviewStep extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Text(
+        Text(
           'Your Custom Strategy',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Personalised targets calibrated to your physiology and preferences.',
           style: TextStyle(
             fontSize: 14,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
         const SizedBox(height: 24),
@@ -57,28 +57,28 @@ class WizardPreviewStep extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppTheme.cardSurface,
+            color: context.sc.cardSurface,
             borderRadius: AppRadii.xlBorderRadius,
-            border: Border.all(color: AppTheme.cardBorder, width: 1),
+            border: Border.all(color: context.sc.cardBorder, width: 1),
           ),
           child: Column(
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Estimated Daily Burn',
                     style: TextStyle(
                       fontSize: 14,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                   Text(
                     '${tdee.toStringAsFixed(0)} kcal',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.expenditure,
+                      color: context.sc.expenditure,
                     ),
                   ),
                 ],
@@ -87,19 +87,19 @@ class WizardPreviewStep extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Daily Average Target',
                     style: TextStyle(
                       fontSize: 14,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                   Text(
                     '${previewProgram.dailyAverageCalories.toStringAsFixed(0)} kcal',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
-                      color: AppTheme.calories,
+                      color: context.sc.calories,
                     ),
                   ),
                 ],
@@ -110,12 +110,12 @@ class WizardPreviewStep extends StatelessWidget {
         const SizedBox(height: 20),
 
         // Workout vs Rest Day Breakdown
-        const Text(
+        Text(
           'Day-to-Day Distribution',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -123,6 +123,7 @@ class WizardPreviewStep extends StatelessWidget {
           children: [
             Expanded(
               child: _buildDayTargetCard(
+                context: context,
                 title: 'Workout Days',
                 target: workoutDay,
                 isWorkout: true,
@@ -131,6 +132,7 @@ class WizardPreviewStep extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _buildDayTargetCard(
+                context: context,
                 title: 'Rest Days',
                 target: restDay,
                 isWorkout: false,
@@ -157,6 +159,7 @@ class WizardPreviewStep extends StatelessWidget {
   }
 
   Widget _buildDayTargetCard({
+    required BuildContext context,
     required String title,
     required DayMacroTarget target,
     required bool isWorkout,
@@ -164,12 +167,12 @@ class WizardPreviewStep extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
         border: Border.all(
           color: isWorkout
-              ? AppTheme.calories.withValues(alpha: 0.35)
-              : AppTheme.cardBorder,
+              ? context.sc.calories.withValues(alpha: 0.35)
+              : context.sc.cardBorder,
           width: 1,
         ),
       ),
@@ -183,7 +186,8 @@ class WizardPreviewStep extends StatelessWidget {
                     ? Icons.fitness_center_rounded
                     : Icons.bedtime_outlined,
                 size: 16,
-                color: isWorkout ? AppTheme.calories : AppTheme.textSecondary,
+                color:
+                    isWorkout ? context.sc.calories : context.sc.textSecondary,
               ),
               const SizedBox(width: 6),
               Text(
@@ -191,7 +195,8 @@ class WizardPreviewStep extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: isWorkout ? AppTheme.calories : AppTheme.textPrimary,
+                  color:
+                      isWorkout ? context.sc.calories : context.sc.textPrimary,
                 ),
               ),
             ],
@@ -199,18 +204,18 @@ class WizardPreviewStep extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             '${target.calories.toStringAsFixed(0)} kcal',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'P: ${target.proteinGrams.toStringAsFixed(0)}g | C: ${target.carbsGrams.toStringAsFixed(0)}g | F: ${target.fatGrams.toStringAsFixed(0)}g',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppTheme.textSecondary,
+              color: context.sc.textSecondary,
             ),
           ),
         ],

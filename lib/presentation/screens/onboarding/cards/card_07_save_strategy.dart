@@ -68,31 +68,31 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
         ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
           children: [
-            const Text(
+            Text(
               'Program Ready',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.activeBlueText,
+                color: context.sc.activeBlueText,
                 letterSpacing: 0.8,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Your Blueprint is Live.',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.textPrimary,
+                color: context.sc.textPrimary,
                 letterSpacing: -0.4,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Your initial adaptive coaching targets have been calibrated to your metabolic rate and body goal.',
               style: TextStyle(
                 fontSize: 14,
-                color: AppTheme.textSecondary,
+                color: context.sc.textSecondary,
                 height: 1.35,
               ),
             ),
@@ -104,46 +104,46 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    AppTheme.activeBlue.withValues(alpha: 0.12),
-                    AppTheme.cardSurface,
+                    context.sc.activeBlue.withValues(alpha: 0.12),
+                    context.sc.cardSurface,
                   ],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
                 borderRadius: AppRadii.xlBorderRadius,
                 border: Border.all(
-                  color: AppTheme.activeBlue.withValues(alpha: 0.35),
+                  color: context.sc.activeBlue.withValues(alpha: 0.35),
                   width: 1,
                 ),
               ),
               child: Column(
                 children: [
-                  const Text(
+                  Text(
                     'DAILY BASELINE TARGET',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.2,
-                      color: AppTheme.activeBlue,
+                      color: context.sc.activeBlue,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '${widget.program.dailyAverageCalories.round()}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.w900,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                       height: 1.0,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Calories / day',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppTheme.textSecondary,
+                      color: context.sc.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -161,17 +161,17 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                       _MacroPill(
                         label: 'Protein',
                         grams: avgProtein,
-                        color: AppTheme.protein,
+                        color: context.sc.protein,
                       ),
                       _MacroPill(
                         label: 'Carbs',
                         grams: avgCarbs,
-                        color: AppTheme.carbs,
+                        color: context.sc.carbs,
                       ),
                       _MacroPill(
                         label: 'Fat',
                         grams: avgFat,
-                        color: AppTheme.fat,
+                        color: context.sc.fat,
                       ),
                     ],
                   ),
@@ -181,19 +181,19 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
             const SizedBox(height: 16),
 
             // Adherence Neutral Card
-            const SiqueTonalCard(
-              padding: EdgeInsets.all(16),
+            SiqueTonalCard(
+              padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
                   Icon(Icons.auto_awesome_rounded,
-                      color: AppTheme.activeBlue, size: 20),
-                  SizedBox(width: 12),
+                      color: context.sc.activeBlue, size: 20),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       'Adherence-Neutral: Sique never judges food choices. Log what you actually eat, and your targets will continuously adapt to your true burn.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: context.sc.textSecondary,
                         height: 1.35,
                       ),
                     ),
@@ -209,49 +209,49 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(Icons.favorite_rounded,
-                          color: AppTheme.calories, size: 20),
-                      SizedBox(width: 8),
+                          color: context.sc.calories, size: 20),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Google Health Connect',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
+                            color: context.sc.textPrimary,
                           ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     '100% on-device sync. Automatically ingest scale weights and workouts from Health Connect, smart scales, and third-party apps.',
                     style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: context.sc.textSecondary,
                         height: 1.3),
                   ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Enable Automatic Ingestion',
                           softWrap: true,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimary,
+                            color: context.sc.textPrimary,
                           ),
                         ),
                       ),
                       Switch(
                         key: const Key('onboarding_health_connect_toggle'),
                         value: _healthConnectEnabled,
-                        activeTrackColor: AppTheme.activeBlue,
+                        activeTrackColor: context.sc.activeBlue,
                         onChanged: (val) async {
                           setState(() => _healthConnectEnabled = val);
                           ref
@@ -283,29 +283,29 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(Icons.account_circle_outlined,
-                          color: AppTheme.activeBlue, size: 20),
-                      SizedBox(width: 8),
+                          color: context.sc.activeBlue, size: 20),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Sique Account (Required)',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
+                            color: context.sc.textPrimary,
                           ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Sign in with Google to activate your account and save your strategy.',
                     style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.textSecondary,
+                        color: context.sc.textSecondary,
                         height: 1.3),
                   ),
                   const SizedBox(height: 14),
@@ -314,21 +314,21 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
-                        color: AppTheme.activeBlue.withValues(alpha: 0.12),
+                        color: context.sc.activeBlue.withValues(alpha: 0.12),
                         borderRadius: AppRadii.mdBorderRadius,
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.account_circle_rounded,
-                              color: AppTheme.activeBlue, size: 18),
+                          Icon(Icons.account_circle_rounded,
+                              color: context.sc.activeBlue, size: 18),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Signed in as ${user.displayName.isNotEmpty ? user.displayName : (user.email.isNotEmpty ? user.email : "Athlete")}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: AppTheme.textPrimary,
+                                color: context.sc.textPrimary,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -342,17 +342,17 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: AppTheme.calories.withValues(alpha: 0.12),
+                          color: context.sc.calories.withValues(alpha: 0.12),
                           borderRadius: AppRadii.mdBorderRadius,
                           border: Border.all(
-                            color: AppTheme.calories.withValues(alpha: 0.35),
+                            color: context.sc.calories.withValues(alpha: 0.35),
                           ),
                         ),
                         child: Text(
                           authState.message,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.caloriesSecondary,
+                            color: context.sc.caloriesSecondary,
                           ),
                         ),
                       ),
@@ -386,8 +386,8 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                                   : 'Sign in with Google'),
                         ),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppTheme.textPrimary,
-                          side: const BorderSide(color: AppTheme.cardBorder),
+                          foregroundColor: context.sc.textPrimary,
+                          side: BorderSide(color: context.sc.cardBorder),
                           minimumSize: const Size(0, 46),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: const RoundedRectangleBorder(
@@ -463,6 +463,7 @@ class _MacroDonutChart extends StatelessWidget {
           builder: (context, progress, child) {
             return CustomPaint(
               painter: _DonutChartPainter(
+                sc: context.sc,
                 protein: (proteinGrams * 4.0) * progress,
                 carbs: (carbsGrams * 4.0) * progress,
                 fat: (fatGrams * 9.0) * progress,
@@ -477,11 +478,13 @@ class _MacroDonutChart extends StatelessWidget {
 
 class _DonutChartPainter extends CustomPainter {
   _DonutChartPainter({
+    required this.sc,
     required this.protein,
     required this.carbs,
     required this.fat,
   });
 
+  final SiqueColors sc;
   final double protein;
   final double carbs;
   final double fat;
@@ -495,7 +498,7 @@ class _DonutChartPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: center, radius: radius);
 
     final bgPaint = Paint()
-      ..color = AppTheme.cardBorder
+      ..color = sc.cardBorder
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
     canvas.drawCircle(center, radius, bgPaint);
@@ -520,9 +523,9 @@ class _DonutChartPainter extends CustomPainter {
       startAngle += sweepAngle;
     }
 
-    drawSegment(pRatio, AppTheme.protein);
-    drawSegment(cRatio, AppTheme.carbs);
-    drawSegment(fRatio, AppTheme.fat);
+    drawSegment(pRatio, sc.protein);
+    drawSegment(cRatio, sc.carbs);
+    drawSegment(fRatio, sc.fat);
   }
 
   @override
@@ -559,9 +562,9 @@ class _MacroPill extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
-            color: AppTheme.textSecondary,
+            color: context.sc.textSecondary,
           ),
         ),
       ],

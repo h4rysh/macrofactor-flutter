@@ -18,40 +18,40 @@ class WelcomeScreen extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppTheme.calories, AppTheme.caloriesSecondary],
+            gradient: LinearGradient(
+              colors: [context.sc.calories, context.sc.caloriesSecondary],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: AppRadii.mdBorderRadius,
             boxShadow: [
               BoxShadow(
-                color: AppTheme.calories.withValues(alpha: 0.35),
+                color: context.sc.calories.withValues(alpha: 0.35),
                 blurRadius: 16,
                 offset: const Offset(0, 4),
               ),
             ],
           ),
-          child: const Icon(
+          child: Icon(
             Icons.bolt_rounded,
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.onPrimary,
             size: 26,
           ),
         ),
         const SizedBox(width: 12),
-        const Text(
+        Text(
           'SIQUE',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w900,
             letterSpacing: 2.0,
-            color: AppTheme.textPrimary,
+            color: context.sc.textPrimary,
           ),
         ),
       ],
     );
 
-    const heroTitle = Text(
+    final heroTitle = Text(
       'Smarter Nutrition.\nZero Guilt.',
       textAlign: TextAlign.center,
       style: TextStyle(
@@ -59,16 +59,16 @@ class WelcomeScreen extends StatelessWidget {
         fontWeight: FontWeight.w800,
         height: 1.15,
         letterSpacing: -0.5,
-        color: AppTheme.textPrimary,
+        color: context.sc.textPrimary,
       ),
     );
 
-    const heroSubtitle = Text(
+    final heroSubtitle = Text(
       'Sique reverse-engineers your metabolism and dynamically adapts your targets — no matter what you eat.',
       textAlign: TextAlign.center,
       style: TextStyle(
         fontSize: 15,
-        color: AppTheme.textSecondary,
+        color: context.sc.textSecondary,
         height: 1.4,
       ),
     );
@@ -84,10 +84,10 @@ class WelcomeScreen extends StatelessWidget {
           ),
         );
       },
-      backgroundColor: AppTheme.buttonBackground,
+      backgroundColor: context.sc.buttonBackground,
       borderRadius: BorderRadius.circular(16),
       padding: const EdgeInsets.symmetric(vertical: 18),
-      child: const FittedBox(
+      child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -97,13 +97,13 @@ class WelcomeScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.buttonText,
+                color: context.sc.buttonText,
               ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Icon(
               Icons.arrow_forward_rounded,
-              color: AppTheme.buttonText,
+              color: context.sc.buttonText,
               size: 20,
             ),
           ],
@@ -122,19 +122,19 @@ class WelcomeScreen extends StatelessWidget {
       style: TextButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 8),
       ),
-      child: const Text(
+      child: Text(
         'Already have a backup or account? Sign in / Restore',
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: AppTheme.textSecondary,
+          color: context.sc.textSecondary,
         ),
       ),
     );
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: context.sc.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -153,9 +153,9 @@ class WelcomeScreen extends StatelessWidget {
                   const SizedBox(height: 28),
 
                   // Feature 1
-                  const _FeatureTile(
+                  _FeatureTile(
                     icon: Icons.favorite_border_rounded,
-                    iconColor: AppTheme.calories,
+                    iconColor: context.sc.calories,
                     title: 'Adherence-Neutral Coaching',
                     description:
                         'No guilt, no red numbers, no streaks. Eat more or less than planned, and the algorithm adapts without judgment.',
@@ -167,9 +167,9 @@ class WelcomeScreen extends StatelessWidget {
                   const SizedBox(height: 14),
 
                   // Feature 3
-                  const _FeatureTile(
+                  _FeatureTile(
                     icon: Icons.tune_rounded,
-                    iconColor: AppTheme.carbs,
+                    iconColor: context.sc.carbs,
                     title: 'Strategic Day Calorie Shifting',
                     description:
                         'Shift carbs and calories into heavy workout days while keeping weekly energy balance invariant.',
@@ -215,9 +215,9 @@ class _LiveMiniPreviewCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppTheme.cardSurface,
+          color: context.sc.cardSurface,
           borderRadius: AppRadii.lgBorderRadius,
-          border: Border.all(color: AppTheme.cardBorder, width: 1),
+          border: Border.all(color: context.sc.cardBorder, width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,23 +227,23 @@ class _LiveMiniPreviewCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppTheme.expenditure.withValues(alpha: 0.12),
+                    color: context.sc.expenditure.withValues(alpha: 0.12),
                     borderRadius: AppRadii.mdBorderRadius,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.trending_up_rounded,
-                    color: AppTheme.expenditure,
+                    color: context.sc.expenditure,
                     size: 20,
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Adaptive Daily Targets',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
+                      color: context.sc.textPrimary,
                     ),
                   ),
                 ),
@@ -252,8 +252,8 @@ class _LiveMiniPreviewCard extends StatelessWidget {
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: const BoxDecoration(
-                color: AppTheme.cardElevated,
+              decoration: BoxDecoration(
+                color: context.sc.cardElevated,
                 borderRadius: AppRadii.mdBorderRadius,
               ),
               child: Row(
@@ -263,7 +263,7 @@ class _LiveMiniPreviewCard extends StatelessWidget {
                     width: 44,
                     height: 44,
                     child: CustomPaint(
-                      painter: _MiniMacroRingPainter(),
+                      painter: _MiniMacroRingPainter(sc: context.sc),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -272,7 +272,7 @@ class _LiveMiniPreviewCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Flexible(
@@ -281,20 +281,22 @@ class _LiveMiniPreviewCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w800,
-                                  color: AppTheme.textPrimary,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  color: context.sc.textPrimary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Flexible(
                               child: Text(
                                 '±28 kcal conf.',
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: AppTheme.expenditure,
+                                  color: context.sc.expenditure,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -307,7 +309,7 @@ class _LiveMiniPreviewCard extends StatelessWidget {
                           height: 20,
                           child: CustomPaint(
                             size: const Size(double.infinity, 20),
-                            painter: _MiniCurvePainter(),
+                            painter: _MiniCurvePainter(sc: context.sc),
                           ),
                         ),
                       ],
@@ -317,11 +319,11 @@ class _LiveMiniPreviewCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'Your daily targets adapt automatically from your weight trends and food logs.',
               style: TextStyle(
                 fontSize: 12,
-                color: AppTheme.textSecondary,
+                color: context.sc.textSecondary,
                 height: 1.35,
               ),
             ),
@@ -333,18 +335,22 @@ class _LiveMiniPreviewCard extends StatelessWidget {
 }
 
 class _MiniMacroRingPainter extends CustomPainter {
+  const _MiniMacroRingPainter({required this.sc});
+
+  final SiqueColors sc;
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2 - 3;
     final bgPaint = Paint()
-      ..color = AppTheme.cardBorder
+      ..color = sc.cardBorder
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.5;
     canvas.drawCircle(center, radius, bgPaint);
 
     final fgPaint = Paint()
-      ..color = AppTheme.calories
+      ..color = sc.calories
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 3.5;
@@ -362,10 +368,14 @@ class _MiniMacroRingPainter extends CustomPainter {
 }
 
 class _MiniCurvePainter extends CustomPainter {
+  const _MiniCurvePainter({required this.sc});
+
+  final SiqueColors sc;
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppTheme.expenditure
+      ..color = sc.expenditure
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0
       ..strokeCap = StrokeCap.round;
@@ -405,9 +415,9 @@ class _FeatureTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.cardSurface,
+        color: context.sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: AppTheme.cardBorder, width: 1),
+        border: Border.all(color: context.sc.cardBorder, width: 1),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,18 +437,18 @@ class _FeatureTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textPrimary,
+                    color: context.sc.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textSecondary,
+                    color: context.sc.textSecondary,
                     height: 1.35,
                   ),
                 ),

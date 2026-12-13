@@ -69,18 +69,19 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppTheme.cardSurface,
+      backgroundColor: context.sc.cardSurface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Row(
+      title: Row(
         children: [
-          Icon(Icons.warning_amber_rounded, color: AppTheme.calories, size: 24),
-          SizedBox(width: 8),
+          Icon(Icons.warning_amber_rounded,
+              color: context.sc.calories, size: 24),
+          const SizedBox(width: 8),
           Text(
             'Delete Account',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
+              color: context.sc.textPrimary,
             ),
           ),
         ],
@@ -93,9 +94,9 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
           children: [
             Text(
               'Permanently delete your account (${widget.user.displayName}). All local workout, nutrition, and weight data will be permanently wiped. This cannot be undone. Only your personal logs and profile are cleared; the verified Indian food catalog is preserved.',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppTheme.textSecondary,
+                color: context.sc.textSecondary,
                 height: 1.4,
               ),
             ),
@@ -104,16 +105,16 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.errorText.withValues(alpha: 0.12),
+                  color: context.sc.errorText.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                      color: AppColors.errorText.withValues(alpha: 0.4)),
+                      color: context.sc.errorText.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   _errorMessage!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.errorText,
+                    color: context.sc.errorText,
                   ),
                 ),
               ),
@@ -131,17 +132,17 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
           key: const Key('delete_account_confirm_btn'),
           onPressed: _isLoading ? null : _handleDelete,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.errorText,
-            foregroundColor: AppColors.buttonText,
+            backgroundColor: context.sc.errorText,
+            foregroundColor: context.sc.buttonText,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
           child: _isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: AppColors.buttonText),
+                      strokeWidth: 2, color: context.sc.buttonText),
                 )
               : const Text('Permanently Delete'),
         ),
