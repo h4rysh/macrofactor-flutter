@@ -59,18 +59,18 @@ void main() {
     expect(find.text('Dashboard'), findsWidgets);
 
     // Verify Core Dynamic Algorithm Cards
-    expect(find.text('ENERGY EXPENDITURE'), findsOneWidget);
+    expect(find.text('Energy Expenditure'), findsOneWidget);
 
     // Scroll until Weight Trend and Energy Balance are visible
     await tester.scrollUntilVisible(
-      find.text('WEIGHT TREND'),
+      find.text('Weight Trend'),
       200.0,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('WEIGHT TREND'), findsOneWidget);
-    expect(find.text('ENERGY BALANCE'), findsOneWidget);
+    expect(find.text('Weight Trend'), findsOneWidget);
+    expect(find.text('Energy Balance'), findsOneWidget);
 
     // Verify Quick Actions
     expect(find.text('Log Food'), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
 
     // Verify Strategy screen is displayed
     expect(find.text('Strategy'), findsWidgets);
-    expect(find.text('ADAPTIVE BURN'), findsOneWidget);
+    expect(find.text('Adaptive burn'), findsOneWidget);
     expect(find.text('kcal / day avg'), findsOneWidget);
     expect(find.text('PROTEIN'), findsOneWidget);
   });

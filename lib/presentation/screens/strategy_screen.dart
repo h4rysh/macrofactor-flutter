@@ -210,12 +210,10 @@ class StrategyScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'SET UP YOUR STRATEGY',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                            'Set up your strategy',
+                            style: AppTypography.bodySmall.copyWith(
+                              fontWeight: FontWeight.w600,
                               color: sc.activeBlueText,
-                              letterSpacing: 0.8,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -264,7 +262,7 @@ class StrategyScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: 20),
                 ],
 
                 // 1. Goal & Metabolic Hero Card
@@ -272,21 +270,21 @@ class StrategyScreen extends ConsumerWidget {
                   index: 0,
                   child: GoalAndMetabolicHeroCard(),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: 20),
 
                 // 2. Program, 7-Day Split & Diet/Allergies Card
                 const SiqueEntrance(
                   index: 1,
                   child: ProgramAndSplitCard(),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: 20),
 
                 // 3. Weekly Focus Challenges (2+1)
                 const SiqueEntrance(
                   index: 2,
                   child: WeeklyChallengesSection(),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: 20),
 
                 // Compact secondary settings trigger
                 OutlinedButton.icon(

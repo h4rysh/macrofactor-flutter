@@ -139,7 +139,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text('Dashboard'), findsWidgets);
-        expect(find.text('ENERGY EXPENDITURE'), findsOneWidget);
+        expect(find.text('Energy Expenditure'), findsOneWidget);
       });
 
       testWidgets('FoodLogScreen renders with 0 overflows at ${scale}x scale',

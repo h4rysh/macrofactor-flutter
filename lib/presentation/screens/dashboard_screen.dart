@@ -246,7 +246,7 @@ class DashboardScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 20),
 
                       // B. Adaptive Energy Expenditure + Chart
                       SiqueEntrance(
@@ -256,7 +256,7 @@ class DashboardScreen extends ConsumerWidget {
                           historySeries: expenditureSeries,
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 20),
 
                       // C. Smoothed Weight Trend V2 Card + Chart
                       SiqueEntrance(
@@ -270,7 +270,7 @@ class DashboardScreen extends ConsumerWidget {
                           onLogWeightTap: () => WeightLogModal.show(context),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 20),
 
                       // D. Energy Balance Tile
                       SiqueEntrance(
@@ -399,12 +399,11 @@ class DashboardScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'ENERGY BALANCE',
+                'Energy Balance',
                 style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: sc.textMuted,
-                  letterSpacing: 0.8,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: sc.textPrimary,
                 ),
               ),
               Container(

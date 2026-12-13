@@ -495,7 +495,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       decoration: BoxDecoration(
         color: context.sc.cardElevated,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withAlpha(50)),
+        border: Border.all(color: context.sc.cardBorder),
       ),
       child: Column(
         children: [
@@ -510,7 +510,8 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: color,
+              color: context.sc.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
             textAlign: TextAlign.center,
           ),

@@ -90,13 +90,10 @@ class WeightTrendCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'WEIGHT TREND',
+                          'Weight Trend',
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.labelSmall.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: sc.trendWeight,
-                            letterSpacing: 0.8,
+                          style: AppTypography.titleSmall.copyWith(
+                            color: sc.textPrimary,
                           ),
                         ),
                       ),

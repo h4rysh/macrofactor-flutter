@@ -18,7 +18,7 @@ class SiqueTonalCard extends StatelessWidget {
     this.borderColor,
     this.border,
     this.borderRadius,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(20),
     this.margin,
     this.boxShadow,
     this.onTap,
@@ -51,10 +51,13 @@ class SiqueTonalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sc = context.sc;
+    final isLight = Theme.of(context).brightness == Brightness.light;
     final effectiveBg =
         backgroundColor ?? (isElevated ? sc.cardElevated : sc.cardSurface);
-    final effectiveBorder =
-        border ?? Border.all(color: borderColor ?? sc.cardBorder, width: 1.0);
+    final effectiveBorder = border ??
+        (borderColor != null
+            ? Border.all(color: borderColor!, width: 1.0)
+            : (isLight ? null : Border.all(color: sc.cardBorder, width: 1.0)));
     final effectiveRadius = borderRadius ?? AppRadii.card;
 
     final cardContent = Container(
@@ -68,8 +71,8 @@ class SiqueTonalCard extends StatelessWidget {
             [
               BoxShadow(
                 color: sc.cardShadow,
-                blurRadius: 16,
-                offset: const Offset(0, 4),
+                blurRadius: isLight ? 20 : 16,
+                offset: isLight ? const Offset(0, 6) : const Offset(0, 4),
               ),
             ],
       ),

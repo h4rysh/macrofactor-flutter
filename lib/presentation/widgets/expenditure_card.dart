@@ -64,14 +64,11 @@ class DynamicExpenditureCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'ENERGY EXPENDITURE',
+                          'Energy Expenditure',
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
-                          style: AppTypography.labelSmall.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: sc.expenditure,
-                            letterSpacing: 0.8,
+                          style: AppTypography.titleSmall.copyWith(
+                            color: sc.textPrimary,
                           ),
                         ),
                       ),

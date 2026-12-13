@@ -148,9 +148,9 @@ class WelcomeScreen extends StatelessWidget {
                   headerBadge,
                   const SizedBox(height: 28),
                   heroTitle,
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   heroSubtitle,
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 20),
 
                   // Feature 1
                   _FeatureTile(
@@ -160,11 +160,11 @@ class WelcomeScreen extends StatelessWidget {
                     description:
                         'No guilt, no red numbers, no streaks. Eat more or less than planned, and the algorithm adapts without judgment.',
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
 
                   // Feature 2: Live Mini Preview Card (Expenditure Curve + Macro Ring)
                   const _LiveMiniPreviewCard(),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
 
                   // Feature 3
                   _FeatureTile(
@@ -174,7 +174,7 @@ class WelcomeScreen extends StatelessWidget {
                     description:
                         'Shift carbs and calories into heavy workout days while keeping weekly energy balance invariant.',
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
@@ -412,13 +412,8 @@ class _FeatureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.sc.cardSurface,
-        borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: context.sc.cardBorder, width: 1),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -79,7 +79,14 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
 
     final rateLabel = profile.goalType == GoalType.maintenance
         ? 'Maintain'
-        : '${profile.weeklyRateOfChangePct > 0 ? '+' : ''}${profile.weeklyRateOfChangePct.toStringAsFixed(2)}%/wk';
+        : '${profile.weeklyRateOfChangePct > 0 ? '+' : ''}${profile.weeklyRateOfChangePct.toStringAsFixed(1)}%/wk';
+    final metadataParts = <String>[
+      profile.goalType.displayName,
+      rateLabel,
+      if (eta.isRecompMode) 'Recomp',
+      '$confPct% conf',
+    ];
+    final metadataLine = metadataParts.join(' · ');
 
     final burnDelta = driverSummary.expenditureDeltaTrendKcal;
     final burnDeltaLabel = (burnDelta != null && burnDelta.abs() >= 1.0)
@@ -115,30 +122,25 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 1. Goal pill + rate + Edit Goal button
+          // 1. Calm sentence-case metadata line + Edit Goal button
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: goalColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    _HeroBadge(
-                      label: profile.goalType.displayName.toUpperCase(),
-                      color: goalColor,
-                    ),
-                    _HeroBadge(
-                      label: rateLabel,
-                      color: sc.activeBlueText,
-                    ),
-                    if (eta.isRecompMode)
-                      _HeroBadge(
-                        label: 'RECOMP',
-                        color: sc.success,
-                      ),
-                  ],
+                child: Text(
+                  metadataLine,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: sc.textSecondary,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -179,22 +181,11 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xxs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        'ADAPTIVE BURN',
-                        style: AppTypography.labelSmall.copyWith(
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                      _HeroBadge(
-                        label: '$confPct% conf',
-                        color: sc.expenditure,
-                      ),
-                    ],
+                  Text(
+                    'Adaptive burn',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: sc.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   FittedBox(
@@ -232,9 +223,9 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'GOAL ETA',
-                    style: AppTypography.labelSmall.copyWith(
-                      letterSpacing: 0.7,
+                    'Goal ETA',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: sc.textSecondary,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxs),
@@ -488,38 +479,6 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _HeroBadge extends StatelessWidget {
-  const _HeroBadge({
-    required this.label,
-    required this.color,
-  });
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: AppRadii.smBorderRadius,
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
-      child: Text(
-        label,
-        style: AppTypography.labelSmall.copyWith(
-          color: color,
-          letterSpacing: 0.5,
-        ),
       ),
     );
   }

@@ -479,8 +479,17 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       Navigator.of(context).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content:
-                              const Text('Weekly coaching targets updated!'),
+                          content: Row(
+                            children: [
+                              Icon(
+                                Icons.check_circle_rounded,
+                                color: sc.success,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 10),
+                              const Text('Strategy updated for the week'),
+                            ],
+                          ),
                           backgroundColor: sc.cardElevated,
                         ),
                       );

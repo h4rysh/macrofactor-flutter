@@ -462,130 +462,56 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                       if (visibleHours.isEmpty)
                         SliverToBoxAdapter(
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-                            child: Container(
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color: context.sc.cardSurface,
-                                borderRadius: BorderRadius.circular(18),
-                                border:
-                                    Border.all(color: context.sc.cardBorder),
-                              ),
-                              child: Column(
-                                children: [
-                                  Icon(
-                                    Icons.restaurant_menu_rounded,
-                                    size: 36,
-                                    color: context.sc.textMuted,
+                            padding: const EdgeInsets.fromLTRB(24, 48, 24, 48),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.restaurant_menu_rounded,
+                                  size: 36,
+                                  color: context.sc.textMuted,
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'No meals logged yet',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.sc.textPrimary,
                                   ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'No meals logged yet',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: context.sc.textPrimary,
-                                    ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Search or scan a food below to start your day.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: context.sc.textSecondary,
                                   ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    'Search or scan a food below to start your day.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: context.sc.textSecondary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Wrap(
-                                    spacing: 10,
-                                    runSpacing: 8,
-                                    alignment: WrapAlignment.center,
-                                    children: [
-                                      ElevatedButton.icon(
-                                        onPressed: () {
-                                          Navigator.push(
-                                            context,
-                                            FoodSearchScreen.route(
-                                              mealType:
-                                                  MealType.forHour(now.hour),
-                                              initialLoggedAt:
-                                                  _selectedDateWithCurrentTime,
-                                            ),
-                                          );
-                                        },
-                                        icon: const Icon(Icons.add_rounded,
-                                            size: 18),
-                                        label: const Text('Log Food'),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              context.sc.buttonBackground,
-                                          foregroundColor:
-                                              context.sc.buttonText,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                          ),
-                                        ),
+                                ),
+                                const SizedBox(height: 20),
+                                ElevatedButton.icon(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      FoodSearchScreen.route(
+                                        mealType: MealType.forHour(now.hour),
+                                        initialLoggedAt:
+                                            _selectedDateWithCurrentTime,
                                       ),
-                                      if (yesterdayLogs.isNotEmpty)
-                                        OutlinedButton.icon(
-                                          onPressed: () {
-                                            final notifier = ref.read(
-                                              dailyFoodLogsProvider.notifier,
-                                            );
-                                            final insertedIds = notifier
-                                                .copyFromDateReturningIds(
-                                              yesterdayStr,
-                                            );
-                                            if (insertedIds.isNotEmpty) {
-                                              final count = insertedIds.length;
-                                              final messenger =
-                                                  ScaffoldMessenger.of(context);
-                                              messenger.hideCurrentSnackBar();
-                                              messenger.showSnackBar(
-                                                SnackBar(
-                                                  content: Text(
-                                                    'Copied $count ${count == 1 ? 'item' : 'items'} from yesterday',
-                                                  ),
-                                                  action: SnackBarAction(
-                                                    label: 'Undo',
-                                                    textColor:
-                                                        context.sc.activeBlue,
-                                                    onPressed: () {
-                                                      notifier.removeEntries(
-                                                        insertedIds,
-                                                      );
-                                                    },
-                                                  ),
-                                                  behavior:
-                                                      SnackBarBehavior.floating,
-                                                  duration: const Duration(
-                                                    seconds: 5,
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                          },
-                                          icon: const Icon(
-                                              Icons.content_copy_rounded,
-                                              size: 16),
-                                          label: const Text('Copy Yesterday'),
-                                          style: OutlinedButton.styleFrom(
-                                            foregroundColor:
-                                                context.sc.textPrimary,
-                                            side: BorderSide(
-                                                color: context.sc.cardBorder),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
+                                    );
+                                  },
+                                  icon: const Icon(Icons.add_rounded, size: 18),
+                                  label: const Text('Log Food'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor:
+                                        context.sc.buttonBackground,
+                                    foregroundColor: context.sc.buttonText,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                         )

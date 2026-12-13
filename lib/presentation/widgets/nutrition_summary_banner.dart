@@ -144,35 +144,31 @@ class NutritionSummaryBanner extends ConsumerWidget {
 
             const SizedBox(height: 2),
 
-            // Quick Micros pill (44dp accessible touch target)
+            // Subtle inline Micros link (44dp accessible touch target)
             Align(
-              alignment: Alignment.center,
+              alignment: Alignment.centerRight,
               child: Semantics(
                 button: true,
                 label: 'View micronutrient breakdown',
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(8),
                   onTap: () => MicronutrientBreakdownSheet.show(context),
                   child: ConstrainedBox(
-                    constraints:
-                        const BoxConstraints(minHeight: 44, minWidth: 88),
-                    child: Center(
-                      widthFactor: 1.0,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: context.sc.activeBlue.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'Micros ▸',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: context.sc.activeBlueText,
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Micros ›',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: context.sc.textSecondary,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
