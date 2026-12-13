@@ -58,6 +58,23 @@ class MacroGaugeRing extends StatelessWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
+                  if (isTargetAchieved ||
+                      (targets.proteinGrams > 0 &&
+                          consumed.protein >= targets.proteinGrams))
+                    Container(
+                      width: 156,
+                      height: 156,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: mc.calories.withValues(alpha: 0.14),
+                            blurRadius: 28,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                    ),
                   TweenAnimationBuilder<double>(
                     tween: Tween<double>(begin: 0.0, end: calorieRatio),
                     duration: sweepDuration,

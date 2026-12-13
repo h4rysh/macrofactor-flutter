@@ -18,6 +18,7 @@ import '../widgets/food/day_note_banner.dart';
 import '../widgets/food/quick_add_macros_sheet.dart';
 import '../widgets/nutrition_summary_banner.dart';
 import '../widgets/persistent_search_bar.dart';
+import '../widgets/sique_illustrations.dart';
 import '../widgets/timeline_hour_slot.dart';
 import 'food_search_screen.dart';
 import 'plate_serving_sheet.dart';
@@ -495,11 +496,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                             padding: const EdgeInsets.fromLTRB(24, 48, 24, 48),
                             child: Column(
                               children: [
-                                Icon(
-                                  Icons.restaurant_menu_rounded,
-                                  size: 36,
-                                  color: context.sc.textMuted,
-                                ),
+                                const SiquePlateIllustration(size: 80),
                                 const SizedBox(height: 16),
                                 Text(
                                   'No meals logged yet',

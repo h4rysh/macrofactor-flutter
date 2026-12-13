@@ -18,7 +18,7 @@ class SiqueTonalCard extends StatelessWidget {
     this.borderColor,
     this.border,
     this.borderRadius,
-    this.padding = const EdgeInsets.all(20),
+    this.padding = const EdgeInsets.all(24),
     this.margin,
     this.boxShadow,
     this.onTap,

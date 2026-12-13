@@ -209,7 +209,7 @@ class CheckinHistorySheet extends ConsumerWidget {
                         final isSurplus = delta > 0;
 
                         return Container(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
                             color: sc.background,
                             borderRadius: AppRadii.lgBorderRadius,

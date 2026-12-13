@@ -6,6 +6,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:sique/presentation/widgets/charts/metabolic_series_chart.dart';
 import 'package:sique/utils/unit_formatter.dart';
+import 'package:sique/presentation/widgets/sique_illustrations.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Weight Trend Card displaying smoothed trend weight vs raw scale observation,
@@ -122,6 +123,12 @@ class WeightTrendCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             if (latestTrendPoint == null) ...[
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: SiqueTrendWaveIllustration(size: 96),
+                ),
+              ),
               Text(
                 'No Scale Entries Yet',
                 style: AppTypography.headlineSmall.copyWith(

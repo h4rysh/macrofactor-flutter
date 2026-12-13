@@ -5,6 +5,7 @@ import '../../../domain/models/check_in_v2_models.dart';
 import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
 import '../sique_bouncy.dart';
+import '../sique_celebration.dart';
 import 'checkin_review_sections.dart';
 import 'what_if_eta_simulator.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
@@ -481,10 +482,20 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                         SnackBar(
                           content: Row(
                             children: [
-                              Icon(
-                                Icons.check_circle_rounded,
-                                color: sc.success,
-                                size: 18,
+                              SizedBox(
+                                width: 28,
+                                height: 28,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    const SiqueSparkleBurst(size: 28),
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      color: sc.success,
+                                      size: 18,
+                                    ),
+                                  ],
+                                ),
                               ),
                               const SizedBox(width: 10),
                               const Text('Strategy updated for the week'),

@@ -3,6 +3,7 @@ import 'package:sique/presentation/screens/onboarding/auth_gate_screen.dart';
 import 'package:sique/presentation/screens/onboarding/onboarding_flow_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
+import 'package:sique/presentation/widgets/sique_illustrations.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// First-launch Welcome Screen introducing Sique's Adherence-Neutral philosophy.
@@ -147,6 +148,12 @@ class WelcomeScreen extends StatelessWidget {
                   const SizedBox(height: 24),
                   headerBadge,
                   const SizedBox(height: 28),
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: 16),
+                      child: SiqueMetabolicOrbIllustration(size: 96),
+                    ),
+                  ),
                   heroTitle,
                   const SizedBox(height: 10),
                   heroSubtitle,

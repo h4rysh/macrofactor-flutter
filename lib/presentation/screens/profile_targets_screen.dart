@@ -33,7 +33,7 @@ class ProfileTargetsScreen extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             children: [
               PhysicalStatsCard(ref: ref, profile: profile),
               const SizedBox(height: 16),

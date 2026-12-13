@@ -12,6 +12,7 @@ import '../theme/tokens/app_radii.dart';
 import '../theme/tokens/app_spacing.dart';
 import '../theme/tokens/app_typography.dart';
 import 'sique_bouncy.dart';
+import 'sique_illustrations.dart';
 import 'sique_tonal_card.dart';
 import 'strategy/strategy_preferences_sheet.dart';
 
@@ -150,21 +151,33 @@ class WeeklyChallengeCard extends ConsumerWidget {
     return SiqueTonalCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
       borderRadius: AppRadii.cardLarge,
-      borderColor: isDone ? themeColor.withValues(alpha: 0.5) : sc.cardBorder,
+      borderColor: isDone ? sc.success.withValues(alpha: 0.5) : sc.cardBorder,
+      boxShadow: isDone
+          ? [
+              BoxShadow(
+                color: sc.success.withValues(alpha: 0.12),
+                blurRadius: 20,
+                offset: const Offset(0, 6),
+              ),
+            ]
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: themeColor.withValues(alpha: 0.14),
-                  borderRadius: AppRadii.mdBorderRadius,
+              if (isDone)
+                const SiqueTrophyRingIllustration(size: 36)
+              else
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: themeColor.withValues(alpha: 0.14),
+                    borderRadius: AppRadii.mdBorderRadius,
+                  ),
+                  child: Icon(iconData, size: 20, color: themeColor),
                 ),
-                child: Icon(iconData, size: 20, color: themeColor),
-              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

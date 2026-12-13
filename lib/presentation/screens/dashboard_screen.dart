@@ -16,6 +16,7 @@ import 'food_search_screen.dart';
 import 'weight_log_modal.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_entrance.dart';
+import 'package:sique/presentation/widgets/sique_celebration.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Authentic Sique Dashboard Screen (Insights & Analytics Hub).
@@ -197,6 +198,20 @@ class DashboardScreen extends ConsumerWidget {
                           targets: macroTarget,
                         ),
                       ),
+                      if ((macroTarget.calories > 0 &&
+                              dailyNutrition.calories >=
+                                  macroTarget.calories * 0.80) ||
+                          (macroTarget.proteinGrams > 0 &&
+                              dailyNutrition.protein >=
+                                  macroTarget.proteinGrams * 0.80)) ...[
+                        const SizedBox(height: 12),
+                        SiqueEndOfDayWrapCard(
+                          consumedCalories: dailyNutrition.calories,
+                          targetCalories: macroTarget.calories,
+                          consumedProtein: dailyNutrition.protein,
+                          targetProtein: macroTarget.proteinGrams,
+                        ),
+                      ],
                       const SizedBox(height: 14),
 
                       // Quick Action Strip
