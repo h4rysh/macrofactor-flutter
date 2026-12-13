@@ -52,7 +52,7 @@ class ProfileAvatarButton extends StatelessWidget {
                     BoxShadow(
                       color: (isAuthenticated
                               ? context.sc.activeBlue
-                              : Colors.black)
+                              : Theme.of(context).colorScheme.shadow)
                           .withValues(alpha: 0.2),
                       blurRadius: 6,
                       offset: const Offset(0, 2),

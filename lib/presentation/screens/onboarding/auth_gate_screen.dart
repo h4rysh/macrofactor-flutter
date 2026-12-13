@@ -211,13 +211,13 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               if (_isLoading)
-                                const SizedBox(
+                                SizedBox(
                                   width: 20,
                                   height: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.5,
                                     valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.black87),
+                                        Theme.of(context).colorScheme.primary),
                                   ),
                                 )
                               else ...[
@@ -232,7 +232,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                                     color: ref
                                             .watch(authRepositoryProvider)
                                             .isConfigured
-                                        ? Colors.black87
+                                        ? Theme.of(context).colorScheme.primary
                                         : context.sc.textSecondary,
                                   ),
                                 ),

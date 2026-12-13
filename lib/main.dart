@@ -225,80 +225,83 @@ class _DatabaseErrorFallbackAppState extends State<DatabaseErrorFallbackApp> {
       restorationScopeId: 'sique_error_root',
       title: 'Sique',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
-      home: Scaffold(
-        backgroundColor: AppTheme.background,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.warning_amber_rounded,
-                    size: 64,
-                    color: AppTheme.calories,
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Storage Initialization Error',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.textPrimary,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      home: Builder(
+        builder: (context) => Scaffold(
+          backgroundColor: context.sc.background,
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 64,
+                      color: context.sc.calories,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Sique could not open local device storage safely. Your existing data is protected.',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: AppTheme.textSecondary,
-                      height: 1.4,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  if (widget.error != null && kDebugMode) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppTheme.cardSurface,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppTheme.cardBorder),
+                    const SizedBox(height: 20),
+                    Text(
+                      'Storage Initialization Error',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: context.sc.textPrimary,
                       ),
-                      child: Text(
-                        widget.error.toString(),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontFamily: 'monospace',
-                          color: AppTheme.textMuted,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Sique could not open local device storage safely. Your existing data is protected.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.sc.textSecondary,
+                        height: 1.4,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    if (widget.error != null && kDebugMode) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: context.sc.cardSurface,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: context.sc.cardBorder),
                         ),
-                        maxLines: 4,
-                        overflow: TextOverflow.ellipsis,
+                        child: Text(
+                          widget.error.toString(),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontFamily: 'monospace',
+                            color: context.sc.textMuted,
+                          ),
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
+                    ],
+                    const SizedBox(height: 28),
+                    if (widget.onRetry != null)
+                      ElevatedButton.icon(
+                        onPressed: _isRetrying ? null : _handleRetry,
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label:
+                            Text(_isRetrying ? 'Retrying...' : 'Retry Startup'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: context.sc.buttonBackground,
+                          foregroundColor: context.sc.buttonText,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 24, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
                   ],
-                  const SizedBox(height: 28),
-                  if (widget.onRetry != null)
-                    ElevatedButton.icon(
-                      onPressed: _isRetrying ? null : _handleRetry,
-                      icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label:
-                          Text(_isRetrying ? 'Retrying...' : 'Retry Startup'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.buttonBackground,
-                        foregroundColor: AppColors.buttonText,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 24, vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           ),
@@ -375,7 +378,7 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
         return Column(
           children: [
             Material(
-              color: AppTheme.warning,
+              color: context.sc.warning,
               child: SafeArea(
                 bottom: false,
                 child: Padding(
@@ -383,16 +386,16 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded,
-                          size: 16, color: AppTheme.background),
+                      Icon(Icons.warning_amber_rounded,
+                          size: 16, color: context.sc.background),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Temporary storage active: logs will not persist after closing Sique.',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.background,
+                            color: context.sc.background,
                           ),
                         ),
                       ),
@@ -401,8 +404,8 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
                         padding: EdgeInsets.zero,
                         constraints:
                             const BoxConstraints(minWidth: 48, minHeight: 48),
-                        icon: const Icon(Icons.close_rounded,
-                            size: 18, color: AppTheme.background),
+                        icon: Icon(Icons.close_rounded,
+                            size: 18, color: context.sc.background),
                         onPressed: () =>
                             setState(() => _bannerDismissed = true),
                       ),
