@@ -23,7 +23,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Fresh install routes to WelcomeScreen
-    expect(find.text('SIQUE'), findsOneWidget);
+    expect(find.text('Smarter Nutrition.\nZero Guilt.'), findsOneWidget);
     expect(find.text('Build my strategy — 2 min'), findsOneWidget);
 
     db.close();

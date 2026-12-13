@@ -119,7 +119,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
               ratio: calorieProgress,
               color: isOverTarget
                   ? context.sc.calmOverBudget
-                  : context.sc.calories,
+                  : context.sc.expenditure,
               height: 6.0,
             ),
 
@@ -135,7 +135,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     consumed: consumed.totalProtein.round(),
                     target: targets.targetProteinGrams.round(),
                     progress: proteinProgress,
-                    color: context.sc.protein,
+                    color: context.sc.expenditure,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -146,7 +146,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     consumed: consumed.totalFat.round(),
                     target: targets.targetFatGrams.round(),
                     progress: fatProgress,
-                    color: context.sc.fat,
+                    color: context.sc.expenditure,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -157,7 +157,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     consumed: consumed.totalCarbs.round(),
                     target: targets.targetCarbsGrams.round(),
                     progress: carbsProgress,
-                    color: context.sc.carbs,
+                    color: context.sc.expenditure,
                   ),
                 ),
               ],

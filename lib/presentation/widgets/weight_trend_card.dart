@@ -20,6 +20,7 @@ class WeightTrendCard extends StatelessWidget {
     this.targetWeightKg,
     this.weeklyRatePct,
     this.useLbs = false,
+    this.compact = false,
   });
 
   static final DateFormat _shortDateFmt = DateFormat('MMM d');
@@ -30,6 +31,7 @@ class WeightTrendCard extends StatelessWidget {
   final double? targetWeightKg;
   final double? weeklyRatePct;
   final bool useLbs;
+  final bool compact;
 
   double _toDisplay(double kg) => useLbs ? UnitFormatter.kgToLbs(kg) : kg;
 
@@ -57,6 +59,80 @@ class WeightTrendCard extends StatelessWidget {
     final semanticsLabel = latestTrendPoint != null
         ? 'Weight Trend: ${_toDisplay(latestTrendPoint!.trendWeightKg).toStringAsFixed(1)} $unit trend, ${_toDisplay(latestTrendPoint!.scaleWeightKg).toStringAsFixed(1)} $unit raw scale.'
         : 'Weight Trend: No weight entries logged yet.';
+
+    if (compact) {
+      final hasWeight = latestTrendPoint != null;
+      final weightText = hasWeight
+          ? _toDisplay(latestTrendPoint!.trendWeightKg).toStringAsFixed(1)
+          : '—';
+      return Semantics(
+        label: semanticsLabel,
+        container: true,
+        child: SiqueTonalCard(
+          onTap: onLogWeightTap,
+          padding: const EdgeInsets.all(16.0),
+          borderRadius: BorderRadius.circular(18),
+          backgroundColor: sc.cardSurface,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Weight Trend',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodySmall.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: sc.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      weightText,
+                      style: AppTypography.numericMedium.copyWith(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: sc.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      hasWeight ? unit : '$unit · Tap to log',
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: 12,
+                        color: sc.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 28,
+                width: double.infinity,
+                child: CustomPaint(
+                  painter: _CompactWeightSparklinePainter(
+                    values: trendSeries
+                        .map((p) => _toDisplay(p.trendWeightKg))
+                        .toList(growable: false),
+                    color: sc.expenditure,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Semantics(
       label: semanticsLabel,
@@ -284,4 +360,67 @@ class WeightTrendCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CompactWeightSparklinePainter extends CustomPainter {
+  const _CompactWeightSparklinePainter({
+    required this.values,
+    required this.color,
+  });
+
+  final List<double> values;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final linePaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final dotPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    if (values.length < 2) {
+      final y = size.height * 0.5;
+      canvas.drawLine(Offset(0, y), Offset(size.width - 4, y), linePaint);
+      canvas.drawCircle(Offset(size.width - 4, y), 3.5, dotPaint);
+      return;
+    }
+
+    var minVal = values.first;
+    var maxVal = values.first;
+    for (final v in values) {
+      if (v < minVal) minVal = v;
+      if (v > maxVal) maxVal = v;
+    }
+    final range = maxVal - minVal;
+    final usableHeight = size.height - 8;
+    final usableWidth = size.width - 6;
+
+    final path = Path();
+    Offset lastPoint = Offset.zero;
+    for (int i = 0; i < values.length; i++) {
+      final x = (i / (values.length - 1)) * usableWidth;
+      final normY = range > 0 ? (values[i] - minVal) / range : 0.5;
+      final y = 4 + (1.0 - normY) * usableHeight;
+      final pt = Offset(x, y);
+      if (i == 0) {
+        path.moveTo(pt.dx, pt.dy);
+      } else {
+        path.lineTo(pt.dx, pt.dy);
+      }
+      lastPoint = pt;
+    }
+
+    canvas.drawPath(path, linePaint);
+    canvas.drawCircle(lastPoint, 3.5, dotPaint);
+  }
+
+  @override
+  bool shouldRepaint(_CompactWeightSparklinePainter oldDelegate) =>
+      oldDelegate.values != values || oldDelegate.color != color;
 }

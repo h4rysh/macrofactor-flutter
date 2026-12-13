@@ -132,7 +132,7 @@ void main() {
     // Verify Strategy screen is displayed
     expect(find.text('Strategy'), findsWidgets);
     expect(find.text('Adaptive Burn'), findsOneWidget);
-    expect(find.text('kcal / day avg'), findsOneWidget);
-    expect(find.text('PROTEIN'), findsOneWidget);
+    expect(find.textContaining('kcal / day'), findsWidgets);
+    expect(find.textContaining('g P ·'), findsOneWidget);
   });
 }

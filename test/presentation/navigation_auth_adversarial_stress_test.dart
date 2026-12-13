@@ -421,7 +421,7 @@ void main() {
 
         // Resets navigation to WelcomeScreen and wipes local user data
         expect(authService.signOutCalls, 1);
-        expect(find.text('SIQUE'), findsOneWidget);
+        expect(find.text('Smarter Nutrition.\nZero Guilt.'), findsOneWidget);
 
         // 6. Destructive sign-out clears all local user tables cleanly
         expect(db.getFoodLogsForDate('2026-10-18'), isEmpty);

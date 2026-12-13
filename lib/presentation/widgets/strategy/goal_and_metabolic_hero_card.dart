@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
-import 'package:sique/presentation/screens/onboarding/strategy_setup_wizard.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
@@ -83,12 +82,6 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
 
     final openAnalytics =
         onViewAnalytics ?? () => MetabolicAnalyticsSheet.show(context);
-    final triggerEditGoal = onEditGoal ??
-        () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const StrategySetupWizard(),
-              ),
-            );
     final triggerCheckIn = onCheckInTap ??
         () => showModalBottomSheet<void>(
               context: context,
@@ -127,29 +120,6 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodySmall.copyWith(
-                        color: sc.textSecondary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  SiqueBouncy(
-                    key: const Key('hero_edit_goal_btn'),
-                    semanticLabel: 'Edit Goal',
-                    onTap: triggerEditGoal,
-                    child: Container(
-                      constraints:
-                          const BoxConstraints(minWidth: 48, minHeight: 48),
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                      decoration: BoxDecoration(
-                        color: sc.cardElevated,
-                        borderRadius: AppRadii.mdBorderRadius,
-                        border: Border.all(color: sc.cardBorder),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.edit_note_rounded,
-                        size: 20,
                         color: sc.textSecondary,
                       ),
                     ),
@@ -314,7 +284,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                       Text(
                         '${(progress * 100).round()}%',
                         style: AppTypography.numericCaption.copyWith(
-                          color: goalColor,
+                          color: sc.expenditure,
                           fontWeight: FontWeight.w800,
                         ),
                       ),

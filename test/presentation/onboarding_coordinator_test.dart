@@ -41,7 +41,7 @@ void main() {
 
     // Verify WelcomeScreen is displayed
     expect(find.byType(WelcomeScreen), findsOneWidget);
-    expect(find.text('SIQUE'), findsOneWidget);
+    expect(find.text('Smarter Nutrition.\nZero Guilt.'), findsOneWidget);
     expect(find.text('Smarter Nutrition.\nZero Guilt.'), findsOneWidget);
     expect(find.byKey(const Key('welcome_configure_strategy_btn')),
         findsOneWidget);

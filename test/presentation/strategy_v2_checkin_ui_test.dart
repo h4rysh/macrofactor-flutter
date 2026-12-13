@@ -14,7 +14,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/strategy/checkin_history_sheet.dart';
 import 'package:sique/presentation/widgets/strategy/checkin_review_sheet.dart';
 import 'package:sique/presentation/widgets/strategy/goal_and_metabolic_hero_card.dart';
-import 'package:sique/presentation/widgets/strategy/program_and_split_card.dart';
+import 'package:sique/presentation/widgets/strategy/seven_day_distribution_chart.dart';
 import 'package:sique/presentation/widgets/weekly_challenge_card.dart';
 
 void _seedVerifiedWholeFoods(AppDatabase db) {
@@ -482,7 +482,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(GoalAndMetabolicHeroCard), findsOneWidget);
-      expect(find.byType(ProgramAndSplitCard), findsOneWidget);
+      expect(find.byType(SevenDayDistributionChart), findsOneWidget);
       expect(find.byType(WeeklyChallengesSection), findsOneWidget);
       expect(find.byIcon(Icons.water_drop_rounded), findsNothing);
     });

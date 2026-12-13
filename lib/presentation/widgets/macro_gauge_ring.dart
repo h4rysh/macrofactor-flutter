@@ -23,7 +23,6 @@ class MacroGaugeRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sc = context.sc;
-    final mc = context.macroColors;
     final calorieRatio = targets.calories > 0
         ? (consumed.calories / targets.calories).clamp(0.0, 1.5)
         : 0.0;
@@ -71,7 +70,7 @@ class MacroGaugeRing extends StatelessWidget {
                           painter: _AnimatedRingPainter(
                             progress: animatedRatio,
                             trackColor: sc.cardBorder.withValues(alpha: 0.7),
-                            progressColor: mc.calories,
+                            progressColor: sc.expenditure,
                             overflowColor: sc.calmOverBudget,
                           ),
                         ),
@@ -132,7 +131,7 @@ class MacroGaugeRing extends StatelessWidget {
                     label: 'Protein',
                     consumedGrams: consumed.protein,
                     targetGrams: targets.proteinGrams,
-                    color: mc.protein,
+                    color: sc.expenditure,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -141,7 +140,7 @@ class MacroGaugeRing extends StatelessWidget {
                     label: 'Fat',
                     consumedGrams: consumed.fat,
                     targetGrams: targets.fatGrams,
-                    color: mc.fat,
+                    color: sc.expenditure,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -150,7 +149,7 @@ class MacroGaugeRing extends StatelessWidget {
                     label: 'Carbs',
                     consumedGrams: consumed.carbs,
                     targetGrams: targets.carbsGrams,
-                    color: mc.carbs,
+                    color: sc.expenditure,
                   ),
                 ),
               ],
@@ -208,7 +207,7 @@ class _AnimatedMacroProgressItem extends StatelessWidget {
                   style: AppTypography.numericCaption.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: color,
+                    color: sc.textPrimary,
                   ),
                 ),
               ],

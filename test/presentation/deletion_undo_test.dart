@@ -250,8 +250,9 @@ void main() {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 120));
       await tester.pumpAndSettle();
 
-      // Now tap the previous day chevron button to change the selected date
-      final prevDayBtn = find.byTooltip('Previous day');
+      // Now tap yesterday's day pill in DateCarouselRibbon to change the selected date
+      final yesterday = DateTime.now().subtract(const Duration(days: 1));
+      final prevDayBtn = find.text('${yesterday.day}').first;
       expect(prevDayBtn, findsOneWidget);
       await tester.tap(prevDayBtn);
       await tester.pumpAndSettle();

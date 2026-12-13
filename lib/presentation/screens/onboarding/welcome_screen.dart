@@ -12,63 +12,23 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final headerBadge = Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [context.sc.calories, context.sc.caloriesSecondary],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: AppRadii.mdBorderRadius,
-            boxShadow: [
-              BoxShadow(
-                color: context.sc.calories.withValues(alpha: 0.35),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Icon(
-            Icons.bolt_rounded,
-            color: Theme.of(context).colorScheme.onPrimary,
-            size: 26,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Text(
-          'SIQUE',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 2.0,
-            color: context.sc.textPrimary,
-          ),
-        ),
-      ],
-    );
-
     final heroTitle = Text(
       'Smarter Nutrition.\nZero Guilt.',
       textAlign: TextAlign.center,
       style: TextStyle(
-        fontSize: 34,
-        fontWeight: FontWeight.w800,
+        fontSize: 28,
+        fontWeight: FontWeight.w700,
         height: 1.15,
-        letterSpacing: -0.5,
+        letterSpacing: -0.4,
         color: context.sc.textPrimary,
       ),
     );
 
     final heroSubtitle = Text(
-      'Sique reverse-engineers your metabolism and dynamically adapts your targets — no matter what you eat.',
+      'Sique adapts your daily targets from your weight trends and food logs — no streaks, no judgment.',
       textAlign: TextAlign.center,
       style: TextStyle(
-        fontSize: 15,
+        fontSize: 14,
         color: context.sc.textSecondary,
         height: 1.4,
       ),
@@ -146,13 +106,11 @@ class WelcomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 children: [
                   const SizedBox(height: 24),
-                  headerBadge,
-                  const SizedBox(height: 28),
                   Center(
                     child: Container(
-                      width: 112,
-                      height: 112,
-                      margin: const EdgeInsets.only(bottom: 20),
+                      width: 72,
+                      height: 72,
+                      margin: const EdgeInsets.only(bottom: 18),
                       decoration: BoxDecoration(
                         color: context.sc.cardElevated,
                         shape: BoxShape.circle,
@@ -163,42 +121,45 @@ class WelcomeScreen extends StatelessWidget {
                         boxShadow: [
                           BoxShadow(
                             color: context.sc.cardShadow,
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
                       child: const Center(
-                        child: SiqueMetabolicOrbIllustration(size: 84),
+                        child: SiqueMetabolicOrbIllustration(size: 56),
                       ),
                     ),
                   ),
                   heroTitle,
                   const SizedBox(height: 10),
                   heroSubtitle,
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
 
                   // Feature 1
                   _FeatureTile(
                     icon: Icons.favorite_border_rounded,
                     iconColor: context.sc.calories,
                     title: 'Adherence-Neutral Coaching',
-                    description:
-                        'No guilt, no red numbers, no streaks. Eat more or less than planned, and the algorithm adapts without judgment.',
+                    description: 'Objective feedback without alarmist alerts',
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
-                  // Feature 2: Live Mini Preview Card (Expenditure Curve + Macro Ring)
-                  const _LiveMiniPreviewCard(),
-                  const SizedBox(height: 16),
+                  // Feature 2
+                  _FeatureTile(
+                    icon: Icons.trending_up_rounded,
+                    iconColor: context.sc.expenditure,
+                    title: 'Adaptive Daily Targets',
+                    description: 'Calibrated weekly to your metabolic rate',
+                  ),
+                  const SizedBox(height: 12),
 
                   // Feature 3
                   _FeatureTile(
                     icon: Icons.tune_rounded,
                     iconColor: context.sc.carbs,
-                    title: 'Strategic Day Calorie Shifting',
-                    description:
-                        'Shift carbs and calories into heavy workout days while keeping weekly energy balance invariant.',
+                    title: 'Strategic Calorie Shifting',
+                    description: 'Flexible intake across high and low days',
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -229,207 +190,6 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-class _LiveMiniPreviewCard extends StatelessWidget {
-  const _LiveMiniPreviewCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label:
-          'Adaptive Daily Targets preview showing calorie and macro target rings',
-      container: true,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: context.sc.cardSurface,
-          borderRadius: AppRadii.lgBorderRadius,
-          border: Border.all(color: context.sc.cardBorder, width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: context.sc.cardShadow,
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: context.sc.expenditure.withValues(alpha: 0.12),
-                    borderRadius: AppRadii.mdBorderRadius,
-                  ),
-                  child: Icon(
-                    Icons.trending_up_rounded,
-                    color: context.sc.expenditure,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Adaptive Daily Targets',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textPrimary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: context.sc.cardElevated,
-                borderRadius: AppRadii.mdBorderRadius,
-              ),
-              child: Row(
-                children: [
-                  // Mini Macro Ring
-                  SizedBox(
-                    width: 44,
-                    height: 44,
-                    child: CustomPaint(
-                      painter: _MiniMacroRingPainter(sc: context.sc),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  // Expenditure Curve & Stats
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                '2,420 kcal/day',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: context.sc.textPrimary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures()
-                                  ],
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                '±28 kcal conf.',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: context.sc.expenditure,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        // Mini Curve Canvas
-                        SizedBox(
-                          height: 20,
-                          child: CustomPaint(
-                            size: const Size(double.infinity, 20),
-                            painter: _MiniCurvePainter(sc: context.sc),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Your daily targets adapt automatically from your weight trends and food logs.',
-              style: TextStyle(
-                fontSize: 12,
-                color: context.sc.textSecondary,
-                height: 1.35,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniMacroRingPainter extends CustomPainter {
-  const _MiniMacroRingPainter({required this.sc});
-
-  final SiqueColors sc;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 3;
-    final bgPaint = Paint()
-      ..color = sc.cardBorder
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5;
-    canvas.drawCircle(center, radius, bgPaint);
-
-    final fgPaint = Paint()
-      ..color = sc.calories
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 3.5;
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -1.57,
-      4.2,
-      false,
-      fgPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _MiniCurvePainter extends CustomPainter {
-  const _MiniCurvePainter({required this.sc});
-
-  final SiqueColors sc;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = sc.expenditure
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round;
-
-    final path = Path();
-    path.moveTo(0, size.height * 0.7);
-    path.cubicTo(
-      size.width * 0.3,
-      size.height * 0.8,
-      size.width * 0.6,
-      size.height * 0.2,
-      size.width,
-      size.height * 0.35,
-    );
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
 class _FeatureTile extends StatelessWidget {
   const _FeatureTile({
     required this.icon,
@@ -446,7 +206,7 @@ class _FeatureTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: context.sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
@@ -454,42 +214,45 @@ class _FeatureTile extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: context.sc.cardShadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
               color: iconColor.withValues(alpha: 0.12),
               borderRadius: AppRadii.mdBorderRadius,
             ),
-            child: Icon(icon, color: iconColor, size: 22),
+            child: Icon(icon, color: iconColor, size: 20),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: context.sc.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
                   description,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 12.5,
                     color: context.sc.textSecondary,
-                    height: 1.35,
+                    height: 1.3,
                   ),
                 ),
               ],

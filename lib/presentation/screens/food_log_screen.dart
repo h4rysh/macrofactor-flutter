@@ -485,9 +485,10 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
 
                       const SliverToBoxAdapter(child: SizedBox(height: 8)),
 
-                      SliverToBoxAdapter(
-                        child: DayNoteAndRepeatsBanner(date: selectedDate),
-                      ),
+                      if (visibleHours.isNotEmpty)
+                        SliverToBoxAdapter(
+                          child: DayNoteAndRepeatsBanner(date: selectedDate),
+                        ),
 
                       // 4. Hourly Timeline Slots (or clean empty state when empty slots are hidden)
                       if (visibleHours.isEmpty)

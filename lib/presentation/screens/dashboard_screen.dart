@@ -10,6 +10,7 @@ import '../widgets/expenditure_card.dart';
 import '../widgets/food/quick_add_macros_sheet.dart';
 import '../widgets/macro_gauge_ring.dart';
 import '../widgets/profile_avatar_button.dart';
+import '../widgets/strategy/metabolic_analytics_sheet.dart';
 import '../widgets/weight_trend_card.dart';
 import 'account_profile_screen.dart';
 import 'food_search_screen.dart';
@@ -275,6 +276,8 @@ class DashboardScreen extends ConsumerWidget {
                           final expenditureCard = DynamicExpenditureCard(
                             expenditureState: expenditureState,
                             historySeries: expenditureSeries,
+                            compact: true,
+                            onTap: () => MetabolicAnalyticsSheet.show(context),
                           );
                           final weightCard = WeightTrendCard(
                             latestTrendPoint: latestTrendPoint,
@@ -282,6 +285,7 @@ class DashboardScreen extends ConsumerWidget {
                             targetWeightKg: profile.targetWeightKg,
                             weeklyRatePct: profile.weeklyRateOfChangePct,
                             useLbs: useLbs,
+                            compact: true,
                             onLogWeightTap: () => WeightLogModal.show(context),
                           );
 
@@ -453,12 +457,16 @@ class DashboardScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Energy Balance',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: sc.textPrimary,
+              Flexible(
+                child: Text(
+                  'Energy Balance',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: sc.textPrimary,
+                  ),
                 ),
               ),
               Container(
@@ -501,12 +509,16 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Text(
-                'kcal / day',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: sc.textSecondary,
+              Flexible(
+                child: Text(
+                  'kcal / day',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: sc.textSecondary,
+                  ),
                 ),
               ),
             ],

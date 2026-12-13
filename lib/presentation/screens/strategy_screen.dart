@@ -8,7 +8,7 @@ import '../widgets/sique_tonal_card.dart';
 import '../widgets/strategy/checkin_history_sheet.dart';
 import '../widgets/strategy/collaborative_macro_editor_sheet.dart';
 import '../widgets/strategy/goal_and_metabolic_hero_card.dart';
-import '../widgets/strategy/program_and_split_card.dart';
+import '../widgets/strategy/seven_day_distribution_chart.dart';
 import '../widgets/strategy/strategy_preferences_sheet.dart';
 import '../widgets/body_measurements_sheet.dart';
 import '../widgets/weekly_challenge_card.dart';
@@ -272,10 +272,10 @@ class StrategyScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 20),
 
-                // 2. Program, 7-Day Split & Diet/Allergies Card
+                // 2. 7-Day Calorie Split
                 const SiqueEntrance(
                   index: 1,
-                  child: ProgramAndSplitCard(),
+                  child: SevenDayDistributionChart(),
                 ),
                 const SizedBox(height: 20),
 

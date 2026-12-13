@@ -59,139 +59,85 @@ class DateCarouselRibbon extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Authentic Sique Top Navigation Bar:
-        // [ ≡ ]          < Today ▾ >          [ ☰ ]
+        // Clean Stitch Top Navigation Bar:
+        // Today ▾                                    [ ☰ ]
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              leading ?? const SizedBox(width: 48),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.chevron_left_rounded, size: 26),
-                        color: context.sc.textSecondary,
-                        tooltip: 'Previous day',
-                        padding: EdgeInsets.zero,
-                        constraints:
-                            const BoxConstraints(minWidth: 48, minHeight: 48),
-                        onPressed: () {
-                          AppHaptics.selectionClick();
-                          onDateSelected(
-                            DateTime(
-                              selectedDate.year,
-                              selectedDate.month,
-                              selectedDate.day - 1,
+              Semantics(
+                button: true,
+                label: 'Pick date',
+                child: GestureDetector(
+                  onTap: () async {
+                    AppHaptics.selectionClick();
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: selectedDate,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2030),
+                      builder: (context, child) {
+                        final sc = context.sc;
+                        final baseTheme = Theme.of(context);
+                        return Theme(
+                          data: baseTheme.copyWith(
+                            colorScheme: baseTheme.colorScheme.copyWith(
+                              primary: sc.activeBlue,
+                              surface: sc.cardSurface,
                             ),
-                          );
-                        },
-                      ),
-                      const SizedBox(width: 6),
-                      Semantics(
-                        button: true,
-                        label: 'Pick date',
-                        child: GestureDetector(
-                          onTap: () async {
-                            AppHaptics.selectionClick();
-                            final picked = await showDatePicker(
-                              context: context,
-                              initialDate: selectedDate,
-                              firstDate: DateTime(2020),
-                              lastDate: DateTime(2030),
-                              builder: (context, child) {
-                                final sc = context.sc;
-                                final baseTheme = Theme.of(context);
-                                return Theme(
-                                  data: baseTheme.copyWith(
-                                    colorScheme: baseTheme.colorScheme.copyWith(
-                                      primary: sc.activeBlue,
-                                      surface: sc.cardSurface,
-                                    ),
-                                  ),
-                                  child: child!,
-                                );
-                              },
-                            );
-                            if (picked != null && context.mounted) {
-                              onDateSelected(picked);
-                            }
-                          },
-                          child: Container(
-                            constraints: const BoxConstraints(
-                              minHeight: 44,
-                              minWidth: 44,
+                          ),
+                          child: child!,
+                        );
+                      },
+                    );
+                    if (picked != null && context.mounted) {
+                      onDateSelected(picked);
+                    }
+                  },
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedSwitcher(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 220),
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                            opacity: animation,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0.0, 0.15),
+                                end: Offset.zero,
+                              ).animate(animation),
+                              child: child,
                             ),
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                AnimatedSwitcher(
-                                  duration:
-                                      MediaQuery.disableAnimationsOf(context)
-                                          ? Duration.zero
-                                          : const Duration(milliseconds: 220),
-                                  transitionBuilder: (child, animation) =>
-                                      FadeTransition(
-                                    opacity: animation,
-                                    child: SlideTransition(
-                                      position: Tween<Offset>(
-                                        begin: const Offset(0.0, 0.15),
-                                        end: Offset.zero,
-                                      ).animate(animation),
-                                      child: child,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    _formatHeaderDate(selectedDate, currentNow),
-                                    key: ValueKey(selectedDate),
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w800,
-                                      color: context.sc.textPrimary,
-                                      letterSpacing: -0.3,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures()
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 2),
-                                Icon(
-                                  Icons.arrow_drop_down_rounded,
-                                  color: context.sc.textSecondary,
-                                  size: 22,
-                                ),
+                          ),
+                          child: Text(
+                            _formatHeaderDate(selectedDate, currentNow),
+                            key: ValueKey(selectedDate),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: context.sc.textPrimary,
+                              letterSpacing: -0.3,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
                               ],
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      IconButton(
-                        icon: const Icon(Icons.chevron_right_rounded, size: 26),
-                        color: context.sc.textSecondary,
-                        tooltip: 'Next day',
-                        padding: EdgeInsets.zero,
-                        constraints:
-                            const BoxConstraints(minWidth: 48, minHeight: 48),
-                        onPressed: () {
-                          AppHaptics.selectionClick();
-                          onDateSelected(
-                            DateTime(
-                              selectedDate.year,
-                              selectedDate.month,
-                              selectedDate.day + 1,
-                            ),
-                          );
-                        },
-                      ),
-                    ],
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.arrow_drop_down_rounded,
+                          color: context.sc.textSecondary,
+                          size: 22,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

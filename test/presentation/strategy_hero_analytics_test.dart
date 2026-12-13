@@ -197,14 +197,13 @@ void main() {
         'GoalAndMetabolicHeroCard renders goal rate, live TDEE, excluded days pill, check-in CTA, and triggers callbacks',
         (tester) async {
       var analyticsTapped = false;
-      var editGoalTapped = false;
       var checkInTapped = false;
 
       await tester.pumpWidget(
         wrapTestApp(
           child: GoalAndMetabolicHeroCard(
             onViewAnalytics: () => analyticsTapped = true,
-            onEditGoal: () => editGoalTapped = true,
+            onEditGoal: () {},
             onCheckInTap: () => checkInTapped = true,
           ),
         ),
@@ -237,14 +236,6 @@ void main() {
       await tester.tap(analyticsBtn);
       await tester.pumpAndSettle();
       expect(analyticsTapped, isTrue);
-
-      final editBtn = find.byKey(const Key('hero_edit_goal_btn'));
-      expect(editBtn, findsOneWidget);
-      expect(tester.getSize(editBtn).height, greaterThanOrEqualTo(44.0));
-      expect(tester.getSize(editBtn).width, greaterThanOrEqualTo(44.0));
-      await tester.tap(editBtn);
-      await tester.pumpAndSettle();
-      expect(editGoalTapped, isTrue);
 
       final checkInBtn = find.byKey(const Key('hero_checkin_cta_btn'));
       expect(checkInBtn, findsOneWidget);
