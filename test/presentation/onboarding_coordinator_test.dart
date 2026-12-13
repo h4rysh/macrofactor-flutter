@@ -45,7 +45,7 @@ void main() {
     expect(find.text('Smarter Nutrition.\nZero Guilt.'), findsOneWidget);
     expect(find.byKey(const Key('welcome_configure_strategy_btn')),
         findsOneWidget);
-    expect(find.textContaining('Already have a backup or account?'),
+    expect(find.textContaining('Already have an account? Sign in'),
         findsOneWidget);
   });
 
@@ -185,7 +185,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap Sign In link
-    await tester.tap(find.textContaining('Already have a backup or account?'));
+    await tester.tap(find.textContaining('Already have an account? Sign in'));
     await tester.pumpAndSettle();
 
     // Verify AuthGateScreen is open

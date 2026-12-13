@@ -224,6 +224,7 @@ class DashboardScreen extends ConsumerWidget {
                                 sc: sc,
                                 icon: Icons.add_rounded,
                                 label: 'Log Food',
+                                isPrimary: true,
                                 onTap: () {
                                   Navigator.push(
                                     context,
@@ -263,27 +264,57 @@ class DashboardScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 20),
 
-                      // B. Adaptive Energy Expenditure + Chart
-                      SiqueEntrance(
-                        index: 2,
-                        child: DynamicExpenditureCard(
-                          expenditureState: expenditureState,
-                          historySeries: expenditureSeries,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+                      // B. Adaptive Energy Expenditure + Weight Trend 2-Column Bento Row
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final textScale =
+                              MediaQuery.textScalerOf(context).scale(1.0);
+                          final stackCards =
+                              textScale >= 1.5 || constraints.maxWidth < 360;
 
-                      // C. Smoothed Weight Trend V2 Card + Chart
-                      SiqueEntrance(
-                        index: 3,
-                        child: WeightTrendCard(
-                          latestTrendPoint: latestTrendPoint,
-                          trendSeries: weightSeries,
-                          targetWeightKg: profile.targetWeightKg,
-                          weeklyRatePct: profile.weeklyRateOfChangePct,
-                          useLbs: useLbs,
-                          onLogWeightTap: () => WeightLogModal.show(context),
-                        ),
+                          final expenditureCard = DynamicExpenditureCard(
+                            expenditureState: expenditureState,
+                            historySeries: expenditureSeries,
+                          );
+                          final weightCard = WeightTrendCard(
+                            latestTrendPoint: latestTrendPoint,
+                            trendSeries: weightSeries,
+                            targetWeightKg: profile.targetWeightKg,
+                            weeklyRatePct: profile.weeklyRateOfChangePct,
+                            useLbs: useLbs,
+                            onLogWeightTap: () => WeightLogModal.show(context),
+                          );
+
+                          if (stackCards) {
+                            return Column(
+                              children: [
+                                SiqueEntrance(
+                                  index: 2,
+                                  child: expenditureCard,
+                                ),
+                                const SizedBox(height: 14),
+                                SiqueEntrance(
+                                  index: 3,
+                                  child: weightCard,
+                                ),
+                              ],
+                            );
+                          }
+
+                          return SiqueEntrance(
+                            index: 2,
+                            child: IntrinsicHeight(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Expanded(child: expenditureCard),
+                                  const SizedBox(width: 12),
+                                  Expanded(child: weightCard),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 20),
 
@@ -314,7 +345,12 @@ class DashboardScreen extends ConsumerWidget {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
+    bool isPrimary = false,
   }) {
+    final bgColor = isPrimary ? sc.buttonBackground : sc.cardSurface;
+    final fgColor = isPrimary ? sc.buttonText : sc.textPrimary;
+    final iconColor = isPrimary ? sc.buttonText : sc.textSecondary;
+
     return SiqueBouncy(
       onTap: onTap,
       child: Container(
@@ -322,12 +358,14 @@ class DashboardScreen extends ConsumerWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
-          color: sc.cardSurface,
+          color: bgColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: sc.cardBorder,
-            width: 0.8,
-          ),
+          border: isPrimary
+              ? null
+              : Border.all(
+                  color: sc.cardBorder,
+                  width: 0.8,
+                ),
           boxShadow: [
             BoxShadow(
               color: sc.cardShadow,
@@ -336,24 +374,26 @@ class DashboardScreen extends ConsumerWidget {
             ),
           ],
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: sc.textSecondary, size: 15),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: iconColor, size: 15),
+              const SizedBox(width: 4),
+              Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: sc.textPrimary,
+                  color: fgColor,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

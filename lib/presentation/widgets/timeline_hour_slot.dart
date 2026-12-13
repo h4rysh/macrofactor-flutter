@@ -53,14 +53,6 @@ class TimelineHourSlot extends StatelessWidget {
       0,
       (sum, e) => sum + e.effectiveProtein,
     );
-    final totalFat = entries.fold<double>(
-      0,
-      (sum, e) => sum + e.effectiveFat,
-    );
-    final totalCarbs = entries.fold<double>(
-      0,
-      (sum, e) => sum + e.effectiveCarbs,
-    );
 
     final bool showCopyYesterday = entries.isEmpty &&
         yesterdayEntries.isNotEmpty &&
@@ -70,139 +62,111 @@ class TimelineHourSlot extends StatelessWidget {
     return Container(
       margin: EdgeInsets.symmetric(
         horizontal: 16,
-        vertical: isEmptySlot ? 1.5 : 8,
+        vertical: isEmptySlot ? 2 : 8,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Hour Header Row: [ 8 AM + ] ................ [ 298 kcal 17P 21F 13C ]
+          // Hour Header Row: [ 9 AM  (480 kcal) (32g P) ] .......... [ (+) ]
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Time capsule with plus button
+              // Left: Clean hour rail + subtle soft pill chips
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      _formatHour(hour),
+                      style: TextStyle(
+                        fontSize: isEmptySlot ? 12 : 13,
+                        fontWeight:
+                            isEmptySlot ? FontWeight.w600 : FontWeight.w700,
+                        color: isEmptySlot
+                            ? context.sc.textSecondary
+                            : context.sc.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    if (entries.isEmpty && isFastingWindow)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.sc.trendWeight.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Text(
+                          'Fasting Window',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: context.sc.trendWeight,
+                          ),
+                        ),
+                      ),
+                    if (entries.isNotEmpty) ...[
+                      _HourStatChip(
+                        label: '${totalCalories.round()} kcal',
+                        textColor: context.sc.textPrimary,
+                      ),
+                      _HourStatChip(
+                        label: '${totalProtein.round()}g P',
+                        textColor: context.sc.protein,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+
+              // Right: Circular + button
               Semantics(
                 button: true,
                 label: 'Add food at ${_formatHour(hour)}',
                 child: SiqueBouncy(
-                  scaleDown: 0.94,
+                  scaleDown: 0.92,
                   semanticLabel: 'Add food at ${_formatHour(hour)}',
                   onTap: () {
                     AppHaptics.lightImpact();
                     onAddTap();
                   },
-                  child: Container(
-                    constraints: const BoxConstraints(
-                      minHeight: 48,
-                      minWidth: 56,
-                    ),
-                    alignment: Alignment.center,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isEmptySlot ? 10 : 12,
-                      vertical: isEmptySlot ? 8 : 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isEmptySlot
-                          ? context.sc.cardSurface.withAlpha(140)
-                          : context.sc.cardSurface,
-                      borderRadius: AppRadii.lgBorderRadius,
-                      border: Border.all(
-                        color: isEmptySlot
-                            ? context.sc.cardBorder.withAlpha(80)
-                            : context.sc.cardBorder,
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _formatHour(hour),
-                          style: TextStyle(
-                            fontSize: isEmptySlot ? 11 : 12,
-                            fontWeight:
-                                isEmptySlot ? FontWeight.w600 : FontWeight.w700,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: isEmptySlot
+                              ? context.sc.cardSurface.withAlpha(160)
+                              : context.sc.chipBackground,
+                          shape: BoxShape.circle,
+                          border: Border.all(
                             color: isEmptySlot
-                                ? context.sc.textSecondary
-                                : context.sc.textPrimary,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                                ? context.sc.cardBorder.withAlpha(90)
+                                : context.sc.cardBorder,
+                            width: 0.8,
                           ),
                         ),
-                        const SizedBox(width: 4),
-                        Icon(
+                        child: Icon(
                           Icons.add_rounded,
-                          size: isEmptySlot ? 12 : 14,
-                          color: context.sc.activeBlue,
+                          size: 18,
+                          color: isEmptySlot
+                              ? context.sc.textSecondary
+                              : context.sc.textPrimary,
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ),
-
-              // Fasting window subtle pill when empty
-              if (entries.isEmpty && isFastingWindow)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: context.sc.trendWeight.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    'Fasting Window',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.trendWeight,
-                    ),
-                  ),
-                ),
-
-              // Macro Subtotals for this Hour (if items logged)
-              if (entries.isNotEmpty)
-                Row(
-                  children: [
-                    Text(
-                      '${totalCalories.round()} kcal',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: context.sc.textPrimary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${totalProtein.round()}P',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: context.sc.protein,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${totalFat.round()}F',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: context.sc.fat,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${totalCarbs.round()}C',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: context.sc.carbs,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ),
             ],
           ),
 
@@ -335,6 +299,36 @@ class _CopyYesterdayButton extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HourStatChip extends StatelessWidget {
+  const _HourStatChip({
+    required this.label,
+    required this.textColor,
+  });
+
+  final String label;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: context.sc.chipBackground,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: textColor,
+          fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
     );

@@ -86,8 +86,8 @@ class WelcomeScreen extends StatelessWidget {
         );
       },
       backgroundColor: context.sc.buttonBackground,
-      borderRadius: BorderRadius.circular(16),
-      padding: const EdgeInsets.symmetric(vertical: 18),
+      borderRadius: BorderRadius.circular(AppRadii.pill),
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 24),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(
@@ -124,7 +124,7 @@ class WelcomeScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
       ),
       child: Text(
-        'Already have a backup or account? Sign in / Restore',
+        'Already have an account? Sign in',
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 13,
@@ -148,10 +148,29 @@ class WelcomeScreen extends StatelessWidget {
                   const SizedBox(height: 24),
                   headerBadge,
                   const SizedBox(height: 28),
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: 16),
-                      child: SiqueMetabolicOrbIllustration(size: 96),
+                  Center(
+                    child: Container(
+                      width: 112,
+                      height: 112,
+                      margin: const EdgeInsets.only(bottom: 20),
+                      decoration: BoxDecoration(
+                        color: context.sc.cardElevated,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: context.sc.cardBorder,
+                          width: 1,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: context.sc.cardShadow,
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: SiqueMetabolicOrbIllustration(size: 84),
+                      ),
                     ),
                   ),
                   heroTitle,
@@ -225,6 +244,13 @@ class _LiveMiniPreviewCard extends StatelessWidget {
           color: context.sc.cardSurface,
           borderRadius: AppRadii.lgBorderRadius,
           border: Border.all(color: context.sc.cardBorder, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: context.sc.cardShadow,
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,8 +445,20 @@ class _FeatureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: context.sc.cardSurface,
+        borderRadius: AppRadii.lgBorderRadius,
+        border: Border.all(color: context.sc.cardBorder, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: context.sc.cardShadow,
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

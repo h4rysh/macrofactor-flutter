@@ -205,7 +205,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
   }) {
     final sc = context.sc;
     final isSelected = _currentIndex == index;
-    final color = isSelected ? sc.textPrimary : sc.textSecondary;
+    final color = isSelected ? sc.buttonText : sc.textSecondary;
     final effectiveIcon =
         (isSelected && selectedIcon != null) ? selectedIcon : icon;
 
@@ -225,14 +225,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
             duration: animDuration,
             curve: Curves.easeOutCubic,
             margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             decoration: BoxDecoration(
-              color: isSelected ? sc.chipBackground : Colors.transparent,
+              color: isSelected ? sc.buttonBackground : Colors.transparent,
               borderRadius: BorderRadius.circular(AppRadii.pill),
-              border: Border.all(
-                color: isSelected ? sc.cardBorder : Colors.transparent,
-                width: 0.8,
-              ),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

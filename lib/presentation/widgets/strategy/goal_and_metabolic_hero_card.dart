@@ -1,11 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
-import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/screens/onboarding/strategy_setup_wizard.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
@@ -40,10 +36,9 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final exp = ref.watch(expenditureStateProvider);
     final eta = ref.watch(goalEtaProjectionProvider);
     final checkIn = ref.watch(checkInRecommendationV2Provider);
-    final driverSummary = ref.watch(expenditureDriverSummaryProvider);
+    final program = ref.watch(weeklyMacroProgramProvider);
     final trendSeries = ref.watch(weightTrendSeriesProvider);
     final useImperial = ref.watch(useImperialUnitsProvider);
-    final now = ref.watch(clockProvider)();
 
     final confPct = (exp.confidence * 100).round();
     final trendKg =
@@ -58,19 +53,6 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
         ? (eta.atGoal ? 1.0 : 0.0)
         : ((trendKg - startKg) / deltaToTarget).clamp(0.0, 1.0);
 
-    final start7Str = DateFormat('yyyy-MM-dd')
-        .format(DateTime(now.year, now.month, now.day - 7));
-    final endStr = DateFormat('yyyy-MM-dd').format(now);
-    final recentSteps = ref
-        .watch(stepsRangeProvider((start: start7Str, end: endStr)))
-        .where((e) => e.steps != null && e.steps! > 0)
-        .toList();
-    final avgSteps7 = recentSteps.isEmpty
-        ? null
-        : (recentSteps.fold<int>(0, (s, e) => s + e.steps!) /
-                recentSteps.length)
-            .round();
-
     final goalColor = switch (profile.goalType) {
       GoalType.fatLoss => sc.caloriesSecondary,
       GoalType.muscleGain => sc.carbs,
@@ -80,22 +62,24 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final rateLabel = profile.goalType == GoalType.maintenance
         ? 'Maintain'
         : '${profile.weeklyRateOfChangePct > 0 ? '+' : ''}${profile.weeklyRateOfChangePct.toStringAsFixed(1)}%/wk';
-    final metadataParts = <String>[
-      profile.goalType.displayName,
-      rateLabel,
-      if (eta.isRecompMode) 'Recomp',
-      '$confPct% conf',
-    ];
-    final metadataLine = metadataParts.join(' · ');
+    final heroMetadataLine =
+        '• ${profile.goalType.displayName} · $rateLabel · ${program.mode.displayName}';
 
-    final burnDelta = driverSummary.expenditureDeltaTrendKcal;
-    final burnDeltaLabel = (burnDelta != null && burnDelta.abs() >= 1.0)
-        ? '${burnDelta >= 0 ? '+' : ''}${burnDelta.round()} kcal 7d'
-        : null;
-
-    final etaLabel = eta.expectedDate != null && !eta.isRecompMode
-        ? '${eta.headlineLabel} · ${DateFormat('MMM d').format(eta.expectedDate!)}'
-        : eta.headlineLabel;
+    final days = program.days;
+    final avgKcal = days.isNotEmpty
+        ? (program.weeklyTotalCalories / days.length).round()
+        : exp.expenditureKcal.round();
+    final avgP = days.isNotEmpty
+        ? (days.fold<double>(0, (s, d) => s + d.proteinGrams) / days.length)
+            .round()
+        : 0;
+    final avgF = days.isNotEmpty
+        ? (days.fold<double>(0, (s, d) => s + d.fatGrams) / days.length).round()
+        : 0;
+    final avgC = days.isNotEmpty
+        ? (days.fold<double>(0, (s, d) => s + d.carbsGrams) / days.length)
+            .round()
+        : 0;
 
     final openAnalytics =
         onViewAnalytics ?? () => MetabolicAnalyticsSheet.show(context);
@@ -113,373 +97,304 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
               builder: (_) => const CheckinReviewSheet(),
             );
 
-    return SiqueTonalCard(
-      borderColor: checkIn.isDue
-          ? sc.buttonBackground.withValues(alpha: 0.35)
-          : sc.cardBorder,
-      borderRadius: AppRadii.cardLarge,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // 1. Calm sentence-case metadata line + Edit Goal button
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: goalColor,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  metadataLine,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: sc.textSecondary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              SiqueBouncy(
-                key: const Key('hero_edit_goal_btn'),
-                semanticLabel: 'Edit Goal',
-                onTap: triggerEditGoal,
-                child: Container(
-                  constraints:
-                      const BoxConstraints(minWidth: 48, minHeight: 48),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: sc.cardElevated,
-                    borderRadius: AppRadii.mdBorderRadius,
-                    border: Border.all(color: sc.cardBorder),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.edit_note_rounded,
-                    size: 20,
-                    color: sc.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-
-          // 2. Live Metabolic TDEE + Confidence + Velocity + ETA
-          Wrap(
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.sm,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Adaptive burn',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: sc.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(
-                          '${exp.expenditureKcal.round()}',
-                          style: AppTypography.numericLarge,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        const Text(
-                          'kcal/day',
-                          style: AppTypography.bodyMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (burnDeltaLabel != null) ...[
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      burnDeltaLabel,
-                      style: AppTypography.numericCaption.copyWith(
-                        color: sc.expenditure,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Goal ETA',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: sc.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    etaLabel,
-                    style: AppTypography.titleSmall.copyWith(
-                      color: eta.isRecompMode ? sc.success : sc.activeBlueText,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  Text(
-                    UnitFormatter.formatWeeklyRate(
-                      eta.velocityKgPerWeek,
-                      useLbs: useImperial,
-                    ),
-                    style: AppTypography.bodySmall.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Divider(color: sc.cardBorder, height: 1),
-          const SizedBox(height: AppSpacing.md),
-
-          // 3. Trajectory Bar: Start -> Trend -> Target
-          Column(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // 1. Hero Card ("Your Week")
+        SiqueTonalCard(
+          borderColor: checkIn.isDue
+              ? sc.buttonBackground.withValues(alpha: 0.35)
+              : sc.cardBorder,
+          borderRadius: AppRadii.cardLarge,
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xs,
-                alignment: WrapAlignment.spaceBetween,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
-                    'Start ${UnitFormatter.formatWeight(startKg, useLbs: useImperial)}',
-                    style: AppTypography.bodySmall.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                    'Your Week',
+                    style: AppTypography.titleSmall.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: sc.textPrimary,
                     ),
                   ),
-                  Text(
-                    'Trend ${UnitFormatter.formatWeight(trendKg, useLbs: useImperial)}',
-                    style: AppTypography.numericCaption.copyWith(
-                      color: sc.trendWeight,
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      heroMetadataLine,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: sc.textSecondary,
+                      ),
                     ),
                   ),
-                  Text(
-                    'Target ${UnitFormatter.formatWeight(targetKg, useLbs: useImperial)}',
-                    style: AppTypography.bodySmall.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  const SizedBox(width: AppSpacing.xs),
+                  SiqueBouncy(
+                    key: const Key('hero_edit_goal_btn'),
+                    semanticLabel: 'Edit Goal',
+                    onTap: triggerEditGoal,
+                    child: Container(
+                      constraints:
+                          const BoxConstraints(minWidth: 48, minHeight: 48),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: sc.cardElevated,
+                        borderRadius: AppRadii.mdBorderRadius,
+                        border: Border.all(color: sc.cardBorder),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.edit_note_rounded,
+                        size: 20,
+                        color: sc.textSecondary,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              ClipRRect(
-                borderRadius: AppRadii.pillShape,
-                child: LinearProgressIndicator(
-                  value: math.max(0.04, progress),
-                  minHeight: 6,
-                  backgroundColor: sc.cardElevated,
-                  valueColor: AlwaysStoppedAnimation<Color>(goalColor),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '${_formatWithCommas(avgKcal)} kcal / day',
+                  style: AppTypography.numericLarge.copyWith(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: sc.textPrimary,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${avgP}g P · ${avgF}g F · ${avgC}g C',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: sc.textSecondary,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              SiqueBouncy(
+                key: const Key('hero_checkin_cta_btn'),
+                enableHaptics: false,
+                semanticLabel: checkIn.isDue
+                    ? 'Weekly Check-In Ready. Tap to Review.'
+                    : 'Next check-in in ${checkIn.daysUntilNextCheckIn} days. Tap to Preview.',
+                onTap: () {
+                  AppHaptics.mediumImpact();
+                  triggerCheckIn();
+                },
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 13,
+                  ),
+                  decoration: BoxDecoration(
+                    color: sc.buttonBackground,
+                    borderRadius: AppRadii.mdBorderRadius,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          checkIn.isDue
+                              ? 'Weekly Check-In Ready →'
+                              : 'Next Check-In in ${checkIn.daysUntilNextCheckIn}d · Preview →',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: AppTypography.labelLarge.copyWith(
+                            color: sc.buttonText,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
+        ),
+        const SizedBox(height: 12),
 
-          // 4. Excluded-day & step signal pills
-          if (driverSummary.excludedPartialDays.isNotEmpty ||
-              avgSteps7 != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xs,
-              children: [
-                if (driverSummary.excludedPartialDays.isNotEmpty)
-                  SiqueBouncy(
-                    semanticLabel:
-                        '${driverSummary.excludedDaysLabel}. Tap to inspect in analytics.',
-                    onTap: openAnalytics,
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: sc.warning.withValues(alpha: 0.14),
-                        borderRadius: AppRadii.smBorderRadius,
-                        border: Border.all(
-                          color: sc.warning.withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.filter_alt_outlined,
-                            size: 15,
-                            color: sc.warning,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Flexible(
-                            child: Text(
-                              driverSummary.excludedDaysLabel,
-                              style: AppTypography.labelMedium.copyWith(
-                                color: sc.warning,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                if (avgSteps7 != null)
-                  Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: sc.activeBlue.withValues(alpha: 0.12),
-                      borderRadius: AppRadii.smBorderRadius,
-                      border: Border.all(
-                        color: sc.activeBlue.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+        // 2. 2-Column Bento Row: Adaptive Burn | Goal Progress
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+            final stackCards = textScale >= 1.5 || constraints.maxWidth < 360;
+
+            final adaptiveBurnCard = SiqueBouncy(
+              key: const Key('hero_view_analytics_btn'),
+              semanticLabel: 'View Metabolic Analytics',
+              onTap: openAnalytics,
+              child: SiqueTonalCard(
+                borderRadius: AppRadii.mdBorderRadius,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Icon(
-                          Icons.directions_walk_rounded,
-                          size: 15,
-                          color: sc.activeBlueText,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
                         Flexible(
                           child: Text(
-                            '${NumberFormat('#,###').format(avgSteps7)} steps/d',
+                            'Adaptive Burn',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: AppTypography.labelMedium.copyWith(
-                              color: sc.activeBlueText,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
+                              color: sc.textSecondary,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
+                        ),
+                        Icon(
+                          Icons.insights_rounded,
+                          size: 16,
+                          color: sc.expenditure,
                         ),
                       ],
                     ),
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: AppSpacing.md),
-
-          // 5. View Analytics button (>= 48dp)
-          Divider(color: sc.cardBorder, height: 1),
-          const SizedBox(height: AppSpacing.md),
-          SiqueBouncy(
-            key: const Key('hero_view_analytics_btn'),
-            semanticLabel: 'View Metabolic Analytics',
-            onTap: openAnalytics,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: sc.cardElevated,
-                borderRadius: AppRadii.mdBorderRadius,
-                border: Border.all(color: sc.cardBorder),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.insights_rounded,
-                    size: 18,
-                    color: sc.expenditure,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  const Flexible(
-                    child: Text(
-                      'View Analytics',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelLarge,
+                    const SizedBox(height: 8),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${_formatWithCommas(exp.expenditureKcal.round())} kcal/day',
+                        style: AppTypography.numericMedium.copyWith(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: sc.textPrimary,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-
-          // 6. Dedicated Check-In Status CTA (>= 44dp)
-          SiqueBouncy(
-            key: const Key('hero_checkin_cta_btn'),
-            enableHaptics: false,
-            semanticLabel: checkIn.isDue
-                ? 'Weekly Check-In Ready. Tap to Review.'
-                : 'Next check-in in ${checkIn.daysUntilNextCheckIn} days. Tap to Preview.',
-            onTap: () {
-              AppHaptics.mediumImpact();
-              triggerCheckIn();
-            },
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.md,
-              ),
-              decoration: BoxDecoration(
-                color: checkIn.isDue ? sc.buttonBackground : sc.cardElevated,
-                borderRadius: AppRadii.mdBorderRadius,
-                border: Border.all(
-                  color: checkIn.isDue ? sc.buttonBackground : sc.cardBorder,
+                    const SizedBox(height: 4),
+                    Text(
+                      '$confPct% conf',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: sc.expenditure,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+            );
+
+            final goalProgressCard = SiqueTonalCard(
+              borderRadius: AppRadii.mdBorderRadius,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(
-                    checkIn.isDue
-                        ? Icons.auto_awesome_rounded
-                        : Icons.event_available_rounded,
-                    size: 18,
-                    color: checkIn.isDue ? sc.buttonText : sc.textSecondary,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Goal Progress',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelMedium.copyWith(
+                            color: sc.textSecondary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${(progress * 100).round()}%',
+                        style: AppTypography.numericCaption.copyWith(
+                          color: goalColor,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Flexible(
+                  const SizedBox(height: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
                     child: Text(
-                      checkIn.isDue
-                          ? 'Weekly Check-In Ready · Review'
-                          : 'Next Check-In in ${checkIn.daysUntilNextCheckIn}d · Preview',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: AppTypography.labelLarge.copyWith(
-                        color: checkIn.isDue ? sc.buttonText : sc.textPrimary,
+                      '${UnitFormatter.formatWeight(trendKg, useLbs: useImperial)} trend',
+                      style: AppTypography.numericMedium.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: sc.textPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '→ ${UnitFormatter.formatWeight(targetKg, useLbs: useImperial)} target',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: sc.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: AppRadii.pillBorderRadius,
+                    child: SizedBox(
+                      height: 6,
+                      child: LinearProgressIndicator(
+                        value: progress.clamp(0.04, 1.0),
+                        backgroundColor: sc.cardElevated,
+                        valueColor: AlwaysStoppedAnimation<Color>(goalColor),
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
-          ),
-        ],
-      ),
+            );
+
+            if (stackCards) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  adaptiveBurnCard,
+                  const SizedBox(height: 12),
+                  goalProgressCard,
+                ],
+              );
+            }
+
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: adaptiveBurnCard),
+                  const SizedBox(width: 12),
+                  Expanded(child: goalProgressCard),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
+}
+
+String _formatWithCommas(int value) {
+  final str = value.toString();
+  final buffer = StringBuffer();
+  for (int i = 0; i < str.length; i++) {
+    final reverseIndex = str.length - i;
+    if (i > 0 && reverseIndex % 3 == 0) {
+      buffer.write(',');
+    }
+    buffer.write(str[i]);
+  }
+  return buffer.toString();
 }

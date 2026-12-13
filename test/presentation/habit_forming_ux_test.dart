@@ -453,7 +453,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Look for weekly coverage badge (adherence-neutral)
-      expect(find.text('3/7d logged'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+            RegExp('Weekly data coverage: 3 of 7 days logged')),
+        findsOneWidget,
+      );
     });
   });
 

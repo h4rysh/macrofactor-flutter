@@ -35,9 +35,17 @@ class NutritionSummaryBanner extends ConsumerWidget {
         ? (consumed.totalCarbs / targets.targetCarbsGrams).clamp(0.0, 1.0)
         : 0.0;
 
-    final isOverTarget = consumed.totalCalories > targets.targetCalories;
+    final remainingCalories =
+        (targets.targetCalories - consumed.totalCalories).round();
+    final isOverTarget = remainingCalories < 0;
+    final calorieProgress = targets.targetCalories > 0
+        ? (consumed.totalCalories / targets.targetCalories).clamp(0.0, 1.0)
+        : 0.0;
     final calorieTextColor =
         isOverTarget ? context.sc.calmOverBudget : context.sc.textPrimary;
+    final calorieHeadline = isOverTarget
+        ? '${_formatInt(remainingCalories.abs())} over'
+        : '${_formatInt(remainingCalories)} left';
 
     final semanticsLabel =
         'Daily Nutrition: ${consumed.totalCalories.round()} of ${targets.targetCalories.round()} calories consumed, '
@@ -52,128 +60,107 @@ class NutritionSummaryBanner extends ConsumerWidget {
       container: true,
       child: SiqueTonalCard(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Single Sleek Horizontal Row: kcal | P | F | C | Weekly coverage
+            // Top Row: Bold "1,420 left" + "Micros ›"
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // 1. Calories (Monochrome vector icon)
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.local_fire_department_rounded,
-                          size: 14,
-                          color: context.sc.calories,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${consumed.totalCalories.round()} / ${targets.targetCalories.round()}',
-                          style: AppTypography.numericSmall.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: calorieTextColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-
-                // 2. Protein (P)
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: _buildMacroPill(
-                      context,
-                      label: 'P',
-                      consumed: consumed.totalProtein.round(),
-                      target: targets.targetProteinGrams.round(),
-                      progress: proteinProgress,
-                      color: context.sc.protein,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-
-                // 3. Fat (F)
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: _buildMacroPill(
-                      context,
-                      label: 'F',
-                      consumed: consumed.totalFat.round(),
-                      target: targets.targetFatGrams.round(),
-                      progress: fatProgress,
-                      color: context.sc.fat,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-
-                // 4. Carbs (C)
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: _buildMacroPill(
-                      context,
-                      label: 'C',
-                      consumed: consumed.totalCarbs.round(),
-                      target: targets.targetCarbsGrams.round(),
-                      progress: carbsProgress,
-                      color: context.sc.carbs,
-                    ),
-                  ),
-                ),
-
-                // 5. Weekly Coverage Badge (calm adherence-neutral)
-                if (coverage > 0) ...[
-                  const SizedBox(width: 6),
-                  _WeeklyCoverageBadge(coverage: coverage),
-                ],
-              ],
-            ),
-
-            const SizedBox(height: 2),
-
-            // Subtle inline Micros link (44dp accessible touch target)
-            Align(
-              alignment: Alignment.centerRight,
-              child: Semantics(
-                button: true,
-                label: 'View micronutrient breakdown',
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () => MicronutrientBreakdownSheet.show(context),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Micros ›',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: context.sc.textSecondary,
-                            ),
-                          ),
-                        ],
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      calorieHeadline,
+                      style: AppTypography.numericMedium.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: calorieTextColor,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
                 ),
-              ),
+                Semantics(
+                  button: true,
+                  label: 'View micronutrient breakdown',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => MicronutrientBreakdownSheet.show(context),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Center(
+                          child: Text(
+                            'Micros ›',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: context.sc.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 6),
+
+            // Full-width rounded calorie progress bar
+            AnimatedMacroBar(
+              ratio: calorieProgress,
+              color: isOverTarget
+                  ? context.sc.calmOverBudget
+                  : context.sc.calories,
+              height: 6.0,
+            ),
+
+            const SizedBox(height: 12),
+
+            // 3 clean macro columns: Protein, Fat, Carbs
+            Row(
+              children: [
+                Expanded(
+                  child: _buildMacroColumn(
+                    context,
+                    label: 'Protein',
+                    consumed: consumed.totalProtein.round(),
+                    target: targets.targetProteinGrams.round(),
+                    progress: proteinProgress,
+                    color: context.sc.protein,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildMacroColumn(
+                    context,
+                    label: 'Fat',
+                    consumed: consumed.totalFat.round(),
+                    target: targets.targetFatGrams.round(),
+                    progress: fatProgress,
+                    color: context.sc.fat,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildMacroColumn(
+                    context,
+                    label: 'Carbs',
+                    consumed: consumed.totalCarbs.round(),
+                    target: targets.targetCarbsGrams.round(),
+                    progress: carbsProgress,
+                    color: context.sc.carbs,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -181,7 +168,20 @@ class NutritionSummaryBanner extends ConsumerWidget {
     );
   }
 
-  Widget _buildMacroPill(
+  String _formatInt(int value) {
+    final s = value.toString();
+    if (s.length <= 3) return s;
+    final buf = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) {
+        buf.write(',');
+      }
+      buf.write(s[i]);
+    }
+    return buf.toString();
+  }
+
+  Widget _buildMacroColumn(
     BuildContext context, {
     required String label,
     required int consumed,
@@ -193,68 +193,39 @@ class NutritionSummaryBanner extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: AppTypography.labelSmall.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            label,
+            style: AppTypography.labelSmall.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: context.sc.textSecondary,
             ),
-            const SizedBox(width: 2),
-            Text(
-              '$consumed/$target',
-              style: AppTypography.numericCaption.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: context.sc.textPrimary,
-              ),
-            ),
-          ],
+          ),
         ),
-        const SizedBox(height: 3),
-        SizedBox(
-          width: 46,
-          child: AnimatedMacroBar(
-            ratio: progress,
-            color: color,
-            height: 3.0,
+        const SizedBox(height: 4),
+        AnimatedMacroBar(
+          ratio: progress,
+          color: color,
+          height: 4.0,
+        ),
+        const SizedBox(height: 4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            '$consumed/${target}g',
+            style: AppTypography.numericCaption.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: context.sc.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Calm weekly data coverage pill badge.
-class _WeeklyCoverageBadge extends StatelessWidget {
-  const _WeeklyCoverageBadge({required this.coverage});
-
-  final int coverage;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: context.sc.cardSurface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: context.sc.cardBorder,
-          width: 0.8,
-        ),
-      ),
-      child: Text(
-        '$coverage/7d logged',
-        style: AppTypography.labelSmall.copyWith(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: context.sc.textSecondary,
-        ),
-      ),
     );
   }
 }

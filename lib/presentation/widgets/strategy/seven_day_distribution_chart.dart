@@ -113,11 +113,10 @@ class _SevenDayDistributionChartState
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    '7-DAY ENERGY ALLOCATION',
-                    style: AppTypography.labelMedium.copyWith(
+                    '7-Day Calorie Split',
+                    style: AppTypography.titleSmall.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: sc.textSecondary,
-                      letterSpacing: 0.8,
+                      color: sc.textPrimary,
                     ),
                   ),
                 ),
@@ -126,21 +125,11 @@ class _SevenDayDistributionChartState
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: sc.cardElevated,
-                      borderRadius: AppRadii.smBorderRadius,
-                    ),
-                    child: Text(
-                      program.allocationType.displayName,
-                      style: AppTypography.labelSmall.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: sc.textPrimary,
-                      ),
+                  child: Text(
+                    'Avg ${_formatWithCommas((program.weeklyTotalCalories / orderedDays.length).round())}',
+                    style: AppTypography.numericSmall.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: sc.textSecondary,
                     ),
                   ),
                 ),
@@ -620,4 +609,17 @@ class _LegendDot extends StatelessWidget {
       ],
     );
   }
+}
+
+String _formatWithCommas(int value) {
+  final str = value.toString();
+  final buffer = StringBuffer();
+  for (int i = 0; i < str.length; i++) {
+    final reverseIndex = str.length - i;
+    if (i > 0 && reverseIndex % 3 == 0) {
+      buffer.write(',');
+    }
+    buffer.write(str[i]);
+  }
+  return buffer.toString();
 }

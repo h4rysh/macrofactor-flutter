@@ -124,7 +124,7 @@ void main() {
 
       // Verify that the Dashboard Macro Ring displays the newly logged calories
       final expectedCals = allLogs.first.calories.round();
-      expect(find.text('$expectedCals'), findsWidgets);
+      expect(find.textContaining('$expectedCals'), findsWidgets);
     });
 
     testWidgets(

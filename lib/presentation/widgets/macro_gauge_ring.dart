@@ -28,8 +28,8 @@ class MacroGaugeRing extends StatelessWidget {
         ? (consumed.calories / targets.calories).clamp(0.0, 1.5)
         : 0.0;
     final remainingCalories = (targets.calories - consumed.calories).round();
-    final isTargetAchieved =
-        remainingCalories.abs() <= 50 && targets.calories > 0;
+    final consumedFormatted = _formatWithCommas(consumed.calories.round());
+    final remainingFormatted = _formatWithCommas(remainingCalories.abs());
 
     final semanticsLabel =
         'Daily Nutrition Gauge. Consumed: ${consumed.calories.round()} of ${targets.calories.round()} kcal. '
@@ -51,30 +51,13 @@ class MacroGaugeRing extends StatelessWidget {
         backgroundColor: sc.cardSurface,
         child: Column(
           children: [
-            // Circular Ring Gauge with animated sweep & count-up odometer
+            // Semicircular Arc Gauge with animated sweep & count-up odometer
             SizedBox(
-              height: 184,
-              width: 184,
+              height: 132,
+              width: 240,
               child: Stack(
-                alignment: Alignment.center,
+                alignment: Alignment.bottomCenter,
                 children: [
-                  if (isTargetAchieved ||
-                      (targets.proteinGrams > 0 &&
-                          consumed.protein >= targets.proteinGrams))
-                    Container(
-                      width: 156,
-                      height: 156,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: mc.calories.withValues(alpha: 0.14),
-                            blurRadius: 28,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                    ),
                   TweenAnimationBuilder<double>(
                     tween: Tween<double>(begin: 0.0, end: calorieRatio),
                     duration: sweepDuration,
@@ -84,7 +67,7 @@ class MacroGaugeRing extends StatelessWidget {
                         value:
                             '${consumed.calories.round()} of ${targets.calories.round()} kcal consumed, ${remainingCalories >= 0 ? "$remainingCalories left" : "${remainingCalories.abs()} over"}',
                         child: CustomPaint(
-                          size: const Size(184, 184),
+                          size: const Size(240, 124),
                           painter: _AnimatedRingPainter(
                             progress: animatedRatio,
                             trackColor: sc.cardBorder.withValues(alpha: 0.7),
@@ -99,65 +82,37 @@ class MacroGaugeRing extends StatelessWidget {
                     message:
                         'Sique targets are ranges, not strict limits. Fuel your body without judgment.',
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      padding: const EdgeInsets.only(
+                        left: 32,
+                        right: 32,
+                        bottom: 6,
+                      ),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            AnimatedCountText(
-                              value: consumed.calories,
+                            Text(
+                              remainingCalories >= 0
+                                  ? '$remainingFormatted left'
+                                  : '+$remainingFormatted over',
                               style: AppTypography.numericDisplay.copyWith(
-                                fontSize: 36,
+                                fontSize: 30,
                                 fontWeight: FontWeight.w900,
-                                color: sc.textPrimary,
-                                letterSpacing: -1.0,
+                                color: remainingCalories >= 0
+                                    ? sc.textPrimary
+                                    : sc.calmOverBudget,
+                                letterSpacing: -0.8,
                               ),
                             ),
+                            const SizedBox(height: 2),
                             Text(
-                              'Calories consumed',
+                              '$consumedFormatted consumed',
                               style: AppTypography.labelSmall.copyWith(
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: sc.textSecondary,
                                 letterSpacing: 0.1,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: sc.surface,
-                                borderRadius: AppRadii.mdBorderRadius,
-                                border: Border.all(
-                                  color: isTargetAchieved
-                                      ? sc.calmOverBudget.withValues(alpha: 0.8)
-                                      : sc.cardBorder.withValues(alpha: 0.8),
-                                  width: isTargetAchieved ? 1.4 : 0.8,
-                                ),
-                                boxShadow: isTargetAchieved
-                                    ? [
-                                        BoxShadow(
-                                          color: sc.calmOverBudget
-                                              .withValues(alpha: 0.25),
-                                          blurRadius: 10,
-                                          spreadRadius: 1,
-                                        ),
-                                      ]
-                                    : null,
-                              ),
-                              child: Text(
-                                remainingCalories >= 0
-                                    ? '$remainingCalories left'
-                                    : '+${remainingCalories.abs()} kcal · Adapts automatically',
-                                style: AppTypography.numericSmall.copyWith(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: remainingCalories >= 0
-                                      ? sc.caloriesSecondary
-                                      : sc.calmOverBudget,
-                                ),
                               ),
                             ),
                           ],
@@ -168,13 +123,13 @@ class MacroGaugeRing extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 22),
-            // Macro Bars: Protein, Fat, Carbs with animated fill and glowing caps
+            const SizedBox(height: 20),
+            // Macro Columns: Protein, Fat, Carbs
             Row(
               children: [
                 Expanded(
                   child: _AnimatedMacroProgressItem(
-                    label: 'PROTEIN',
+                    label: 'Protein',
                     consumedGrams: consumed.protein,
                     targetGrams: targets.proteinGrams,
                     color: mc.protein,
@@ -183,7 +138,7 @@ class MacroGaugeRing extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: _AnimatedMacroProgressItem(
-                    label: 'FAT',
+                    label: 'Fat',
                     consumedGrams: consumed.fat,
                     targetGrams: targets.fatGrams,
                     color: mc.fat,
@@ -192,7 +147,7 @@ class MacroGaugeRing extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: _AnimatedMacroProgressItem(
-                    label: 'CARBS',
+                    label: 'Carbs',
                     consumedGrams: consumed.carbs,
                     targetGrams: targets.carbsGrams,
                     color: mc.carbs,
@@ -225,6 +180,7 @@ class _AnimatedMacroProgressItem extends StatelessWidget {
     final sc = context.sc;
     final ratio =
         targetGrams > 0 ? (consumedGrams / targetGrams).clamp(0.0, 1.0) : 0.0;
+    final remainingGrams = (targetGrams - consumedGrams).round();
 
     return Semantics(
       label:
@@ -234,49 +190,49 @@ class _AnimatedMacroProgressItem extends StatelessWidget {
         children: [
           FittedBox(
             fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   label,
                   style: AppTypography.labelMedium.copyWith(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: color,
-                    letterSpacing: 0.5,
+                    color: sc.textPrimary,
                   ),
                 ),
                 const SizedBox(width: 4),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedCountText(
-                      value: consumedGrams,
-                      style: AppTypography.numericCaption.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: sc.textSecondary,
-                      ),
-                    ),
-                    Text(
-                      '/${targetGrams.round()}g',
-                      style: AppTypography.numericCaption.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: sc.textMuted,
-                      ),
-                    ),
-                  ],
+                Text(
+                  '${consumedGrams.round()}g',
+                  style: AppTypography.numericCaption.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 7),
+          const SizedBox(height: 6),
           AnimatedMacroBar(
             ratio: ratio,
             color: color,
             backgroundColor: sc.cardElevated,
             height: 6.5,
+          ),
+          const SizedBox(height: 5),
+          Text(
+            remainingGrams >= 0
+                ? '${remainingGrams}g left'
+                : '${remainingGrams.abs()}g over',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.numericCaption.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              color: sc.textMuted,
+            ),
           ),
         ],
       ),
@@ -299,31 +255,32 @@ class _AnimatedRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.width - 18) / 2;
+    const strokeWidth = 13.0;
+    final radius = math.min(size.width / 2, size.height) - strokeWidth / 2;
+    final center = Offset(size.width / 2, size.height - strokeWidth / 2);
 
     final trackPaint = Paint()
       ..color = trackColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 11
+      ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
     final progressPaint = Paint()
       ..shader = SweepGradient(
-        startAngle: -math.pi * 1.25,
-        endAngle: math.pi * 0.25,
+        startAngle: math.pi,
+        endAngle: math.pi * 2,
         colors: [
           progressColor.withValues(alpha: 0.85),
           progressColor,
         ],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 11
+      ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    // Draw background track (-225 deg to +45 deg)
-    const startAngle = -math.pi * 1.25;
-    const sweepAngle = math.pi * 1.5;
+    // Draw background semicircular track (180 deg: pi to 2*pi)
+    const startAngle = math.pi;
+    const sweepAngle = math.pi;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
@@ -351,7 +308,7 @@ class _AnimatedRingPainter extends CustomPainter {
       final overflowPaint = Paint()
         ..color = overflowColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 11
+        ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
 
       canvas.drawArc(
@@ -370,4 +327,17 @@ class _AnimatedRingPainter extends CustomPainter {
       oldDelegate.trackColor != trackColor ||
       oldDelegate.progressColor != progressColor ||
       oldDelegate.overflowColor != overflowColor;
+}
+
+String _formatWithCommas(int value) {
+  final str = value.toString();
+  final buffer = StringBuffer();
+  for (int i = 0; i < str.length; i++) {
+    final reverseIndex = str.length - i;
+    if (i > 0 && reverseIndex % 3 == 0) {
+      buffer.write(',');
+    }
+    buffer.write(str[i]);
+  }
+  return buffer.toString();
 }

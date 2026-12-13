@@ -102,7 +102,14 @@ class TimelineFoodCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: context.sc.cardSurface,
               borderRadius: AppRadii.lgBorderRadius,
-              border: Border.all(color: context.sc.cardBorder.withAlpha(120)),
+              border: Border.all(color: context.sc.cardBorder, width: 1),
+              boxShadow: [
+                BoxShadow(
+                  color: context.sc.cardShadow,
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Row(
               children: [
@@ -155,6 +162,54 @@ class TimelineFoodCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+
+                // Trailing ••• menu
+                PopupMenuButton<String>(
+                  tooltip: 'Food options',
+                  icon: Icon(
+                    Icons.more_horiz_rounded,
+                    color: context.sc.textSecondary,
+                    size: 20,
+                  ),
+                  color: context.sc.cardElevated,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppRadii.mdBorderRadius,
+                    side: BorderSide(color: context.sc.cardBorder),
+                  ),
+                  onSelected: (value) {
+                    if (value == 'edit') {
+                      onTap();
+                    } else if (value == 'duplicate') {
+                      onDuplicate?.call();
+                    } else if (value == 'delete') {
+                      onDelete();
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Text(
+                        'Edit',
+                        style: TextStyle(color: context.sc.textPrimary),
+                      ),
+                    ),
+                    if (onDuplicate != null)
+                      PopupMenuItem(
+                        value: 'duplicate',
+                        child: Text(
+                          'Duplicate',
+                          style: TextStyle(color: context.sc.textPrimary),
+                        ),
+                      ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(
+                        'Delete',
+                        style: TextStyle(color: context.sc.errorText),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

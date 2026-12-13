@@ -17,12 +17,89 @@ import 'sique_tonal_card.dart';
 import 'strategy/strategy_preferences_sheet.dart';
 
 /// Interactive container displaying active weekly behavioral challenges
-/// mined from SQLite nutritional and cadence deficits.
-class WeeklyChallengesSection extends ConsumerWidget {
+/// as an Apple Fitness 3-Ring Progress Strip.
+class WeeklyChallengesSection extends ConsumerStatefulWidget {
   const WeeklyChallengesSection({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WeeklyChallengesSection> createState() =>
+      _WeeklyChallengesSectionState();
+}
+
+class _WeeklyChallengesSectionState
+    extends ConsumerState<WeeklyChallengesSection> {
+  int _selectedIndex = 0;
+
+  Color _ringColor(SiqueColors sc, WeeklyChallengeModel c) {
+    if (c.isWildcard) return sc.carbs;
+    switch (c.type) {
+      case ChallengeType.proteinAnchor:
+      case ChallengeType.proteinVolume:
+        return sc.protein;
+      case ChallengeType.fiberBuilder:
+        return sc.expenditure;
+
+      default:
+        return sc.fat;
+    }
+  }
+
+  IconData _ringIcon(WeeklyChallengeModel c) {
+    if (c.isWildcard) return Icons.bolt_rounded;
+    switch (c.type) {
+      case ChallengeType.proteinAnchor:
+      case ChallengeType.proteinVolume:
+        return Icons.fitness_center_rounded;
+      case ChallengeType.fiberBuilder:
+        return Icons.grass_rounded;
+      default:
+        return Icons.emoji_events_rounded;
+    }
+  }
+
+  void _openDetailSheet(BuildContext context, WeeklyChallengeModel challenge) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) {
+        final sc = sheetCtx.sc;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Material(
+              color: sc.surface,
+              borderRadius: AppRadii.cardLarge,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: sc.cardBorder,
+                        borderRadius: AppRadii.pillBorderRadius,
+                      ),
+                    ),
+                    WeeklyChallengeCard(
+                      challenge: challenge,
+                      key: Key('weekly_challenge_${challenge.id}'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final sc = context.sc;
     final challenges = ref.watch(weeklyChallengesProvider);
 
@@ -30,55 +107,251 @@ class WeeklyChallengesSection extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
-          child: Row(
+    final visible = challenges.take(3).toList();
+    final safeIdx = _selectedIndex.clamp(0, visible.length - 1);
+    final selected = visible[safeIdx];
+    final totalDone =
+        visible.fold<int>(0, (sum, c) => sum + c.currentValue.round());
+    final totalTarget =
+        visible.fold<int>(0, (sum, c) => sum + c.targetValue.round());
+
+    return SiqueTonalCard(
+      borderRadius: AppRadii.cardLarge,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header: "Weekly Challenges" left + aggregate progress right
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(
-                Icons.emoji_events_rounded,
-                size: 16,
-                color: sc.carbs,
-              ),
-              const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'WEEKLY BEHAVIORAL CHALLENGES',
-                    style: AppTypography.labelMedium.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: sc.textSecondary,
-                      letterSpacing: 0.8,
-                    ),
+                child: Text(
+                  'Weekly Challenges',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleSmall.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: sc.textPrimary,
                   ),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                '${challenges.where((c) => c.isFulfilled).length}/${challenges.length} Done',
-                style: AppTypography.labelMedium.copyWith(
+                '$totalDone / $totalTarget days',
+                style: AppTypography.numericSmall.copyWith(
                   fontWeight: FontWeight.w700,
                   color: sc.textSecondary,
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 10),
-        for (int i = 0; i < challenges.length; i++) ...[
-          WeeklyChallengeCard(
-            challenge: challenges[i],
-            key: Key('weekly_challenge_${challenges[i].id}'),
+          const SizedBox(height: AppSpacing.md),
+
+          // 3 Circular Progress Rings side-by-side
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              for (int i = 0; i < visible.length; i++)
+                Expanded(
+                  child: _ChallengeRingTile(
+                    challenge: visible[i],
+                    color: _ringColor(sc, visible[i]),
+                    icon: _ringIcon(visible[i]),
+                    isSelected: i == safeIdx,
+                    onTap: () {
+                      AppHaptics.selectionClick();
+                      setState(() => _selectedIndex = i);
+                    },
+                  ),
+                ),
+            ],
           ),
-          if (i < challenges.length - 1) const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md),
+
+          // Tappable detail row directly below
+          SiqueBouncy(
+            onTap: () => _openDetailSheet(context, selected),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: 10,
+              ),
+              decoration: BoxDecoration(
+                color: sc.cardElevated,
+                borderRadius: AppRadii.mdBorderRadius,
+                border: Border.all(color: sc.cardBorder),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${selected.title} · ${selected.currentValue.round()} of ${selected.targetValue.round()} days · food hints',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: sc.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: sc.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
-      ],
+      ),
     );
   }
+}
+
+class _ChallengeRingTile extends StatelessWidget {
+  const _ChallengeRingTile({
+    required this.challenge,
+    required this.color,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final WeeklyChallengeModel challenge;
+  final Color color;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final sc = context.sc;
+    final progress = challenge.targetValue.round() > 0
+        ? (challenge.currentValue.round() / challenge.targetValue.round())
+            .clamp(0.0, 1.0)
+        : 0.0;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected
+                      ? color.withValues(alpha: 0.65)
+                      : Colors.transparent,
+                  width: 2,
+                ),
+              ),
+              child: SizedBox(
+                width: 64,
+                height: 64,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CustomPaint(
+                      size: const Size(64, 64),
+                      painter: _FitnessRingPainter(
+                        progress: progress,
+                        trackColor: sc.cardElevated,
+                        progressColor: color,
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icon, size: 16, color: color),
+                        const SizedBox(height: 1),
+                        Text(
+                          '${challenge.currentValue.round()}/${challenge.targetValue.round()}',
+                          style: AppTypography.numericCaption.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: sc.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              challenge.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: AppTypography.labelSmall.copyWith(
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                color: isSelected ? sc.textPrimary : sc.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FitnessRingPainter extends CustomPainter {
+  const _FitnessRingPainter({
+    required this.progress,
+    required this.trackColor,
+    required this.progressColor,
+  });
+
+  final double progress;
+  final Color trackColor;
+  final Color progressColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const strokeWidth = 6.5;
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.width - strokeWidth) / 2;
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    final progressPaint = Paint()
+      ..color = progressColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (progress > 0) {
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -1.5707963267948966, // -pi / 2
+        6.283185307179586 * progress, // 2 * pi * progress
+        false,
+        progressPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FitnessRingPainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.progressColor != progressColor;
 }
 
 /// Card representing a single active behavioral, food-gap, or wildcard challenge.

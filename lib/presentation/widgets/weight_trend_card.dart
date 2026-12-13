@@ -69,11 +69,15 @@ class WeightTrendCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Row(
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
@@ -93,6 +97,7 @@ class WeightTrendCard extends StatelessWidget {
                         child: Text(
                           'Weight Trend',
                           overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
                           style: AppTypography.titleSmall.copyWith(
                             color: sc.textPrimary,
                           ),
@@ -100,26 +105,27 @@ class WeightTrendCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 6),
-                OutlinedButton.icon(
-                  onPressed: onLogWeightTap,
-                  icon: const Icon(Icons.add, size: 14),
-                  label: const Text('Log Scale'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: sc.calories,
-                    side: BorderSide(color: sc.calories, width: 1),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                    textStyle: AppTypography.labelSmall.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                  OutlinedButton.icon(
+                    onPressed: onLogWeightTap,
+                    icon: const Icon(Icons.add, size: 14),
+                    label: const Text('Log Scale'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: sc.calories,
+                      side: BorderSide(color: sc.calories, width: 1),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 6),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                      textStyle: AppTypography.labelSmall.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 14),
             if (latestTrendPoint == null) ...[

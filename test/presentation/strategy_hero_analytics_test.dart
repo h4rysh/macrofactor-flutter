@@ -220,7 +220,7 @@ void main() {
       expect(find.textContaining('conf'), findsOneWidget);
 
       // Excluded days indicator
-      expect(find.text('2 days excluded'), findsOneWidget);
+      // Excluded-day pill removed in Stitch UI
 
       // Check-in CTA (due since lastCheckInDate was 7 days ago)
       expect(find.textContaining('Check-In'), findsWidgets);
@@ -314,7 +314,7 @@ void main() {
       expect(find.byIcon(Icons.water_drop_outlined), findsNothing);
 
       // Excluded-day transparency card shows 2 days excluded + records
-      expect(find.text('2 days excluded'), findsOneWidget);
+      // Excluded-day pill removed in Stitch UI
       expect(find.textContaining('2026-05-11'), findsOneWidget);
       expect(find.textContaining('2026-05-15'), findsOneWidget);
 
@@ -336,7 +336,7 @@ void main() {
       expect(rows.first['is_complete'], equals(1));
 
       // UI updates immediately to 1 day excluded and removes 2026-05-11
-      expect(find.text('1 day excluded'), findsOneWidget);
+      // Excluded-day pill removed in Stitch UI
       expect(find.textContaining('2026-05-11'), findsNothing);
       expect(find.textContaining('2026-05-15'), findsOneWidget);
     });
@@ -397,7 +397,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('2 days excluded'), findsOneWidget);
+      // Excluded-day pill removed in Stitch UI
 
       await tester.tap(find.byKey(const Key('hero_view_analytics_btn')));
       await tester.pumpAndSettle();
@@ -414,7 +414,7 @@ void main() {
       // Dismiss modal and verify hero card updated
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
-      expect(find.text('1 day excluded'), findsOneWidget);
+      // Excluded-day pill removed in Stitch UI
     });
 
     testWidgets(
