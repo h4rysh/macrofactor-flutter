@@ -88,24 +88,19 @@ class ProgramAndSplitCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 1. Mode / Style Badges + Edit Split Action
+          // 1. Calm Metadata Line + Edit Split Action
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    _ProgramBadge(
-                      label: program.mode.displayName.toUpperCase(),
-                      color: sc.caloriesSecondary,
-                    ),
-                    _ProgramBadge(
-                      label: program.style.displayName.toUpperCase(),
-                      color: sc.activeBlueText,
-                    ),
-                  ],
+                child: Text(
+                  '${program.mode == ProgramMode.coached ? 'Coached' : program.mode.displayName} · ${program.style.displayName} · $deficitText',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: sc.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -133,61 +128,29 @@ class ProgramAndSplitCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
 
-          // 2. Daily Average Calorie Target + Deficit/Surplus Chip
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      '${program.dailyAverageCalories.round()}',
-                      style: AppTypography.numericDisplay.copyWith(
-                        color: sc.calories,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    const Text(
-                      'kcal / day avg',
-                      style: AppTypography.bodyMedium,
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: isDeficit
-                      ? sc.calories.withValues(alpha: 0.14)
-                      : isSurplus
-                          ? sc.carbs.withValues(alpha: 0.14)
-                          : sc.cardElevated,
-                  borderRadius: AppRadii.smBorderRadius,
-                ),
-                child: Text(
-                  deficitText,
-                  style: AppTypography.labelMedium.copyWith(
-                    color: isDeficit
-                        ? sc.caloriesSecondary
-                        : isSurplus
-                            ? sc.carbs
-                            : sc.textSecondary,
+          // 2. Daily Average Calorie Target (Typographic Hero)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '${program.dailyAverageCalories.round()}',
+                  style: AppTypography.numericDisplay.copyWith(
+                    color: sc.calories,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.xs),
+                const Text(
+                  'kcal / day avg',
+                  style: AppTypography.bodyMedium,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
 

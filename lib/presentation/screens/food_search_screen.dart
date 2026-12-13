@@ -391,7 +391,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(110),
+          preferredSize: const Size.fromHeight(124),
           child: Column(
             children: [
               // Search Input Box
@@ -459,7 +459,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                 ),
               ),
 
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
 
               // Filter Pills Row
               SingleChildScrollView(
@@ -497,8 +497,8 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? context.sc.activeBlue
-                                      .withValues(alpha: 0.16)
-                                  : context.sc.cardSurface,
+                                      .withValues(alpha: 0.14)
+                                  : context.sc.cardElevated,
                               borderRadius: AppRadii.xlBorderRadius,
                               border: Border.all(
                                 color: isSelected

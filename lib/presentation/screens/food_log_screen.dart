@@ -390,52 +390,82 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                             ref.read(selectedDateProvider.notifier).state =
                                 DateFormat('yyyy-MM-dd').format(date);
                           },
-                          leading: IconButton(
-                            icon: const Icon(Icons.bolt_rounded, size: 22),
-                            color: context.sc.calories,
-                            tooltip: 'Quick Add Macros',
-                            onPressed: () => QuickAddMacrosSheet.show(
-                              context,
-                              date: selectedDate,
-                              mealType: MealType.forHour(now.hour),
-                              loggedAt: _selectedDateWithCurrentTime,
+                          trailing: PopupMenuButton<String>(
+                            icon: Icon(
+                              Icons.more_horiz_rounded,
+                              size: 22,
+                              color: _isMultiSelect
+                                  ? context.sc.activeBlue
+                                  : context.sc.textSecondary,
                             ),
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: Icon(
-                                  _isMultiSelect
-                                      ? Icons.checklist_rtl_rounded
-                                      : Icons.checklist_rounded,
-                                  size: 21,
+                            tooltip: 'Food Log Actions',
+                            color: context.sc.cardElevated,
+                            onSelected: (value) {
+                              if (value == 'quick_add') {
+                                QuickAddMacrosSheet.show(
+                                  context,
+                                  date: selectedDate,
+                                  mealType: MealType.forHour(now.hour),
+                                  loggedAt: _selectedDateWithCurrentTime,
+                                );
+                              } else if (value == 'batch_select') {
+                                setState(() {
+                                  _isMultiSelect = !_isMultiSelect;
+                                  _selectedIds.clear();
+                                });
+                              } else if (value == 'toggle_collapse') {
+                                setState(() => _isCollapsed = !_isCollapsed);
+                              }
+                            },
+                            itemBuilder: (ctx) => [
+                              PopupMenuItem<String>(
+                                value: 'quick_add',
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.bolt_rounded,
+                                        size: 20, color: context.sc.calories),
+                                    const SizedBox(width: 12),
+                                    const Text('Quick Add Macros'),
+                                  ],
                                 ),
-                                color: _isMultiSelect
-                                    ? context.sc.activeBlue
-                                    : context.sc.textSecondary,
-                                tooltip: 'Batch Select',
-                                onPressed: () {
-                                  setState(() {
-                                    _isMultiSelect = !_isMultiSelect;
-                                    _selectedIds.clear();
-                                  });
-                                },
                               ),
-                              IconButton(
-                                icon: Icon(
-                                  _isCollapsed
-                                      ? Icons.view_agenda_outlined
-                                      : Icons.format_list_bulleted_rounded,
-                                  size: 21,
+                              PopupMenuItem<String>(
+                                value: 'batch_select',
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      _isMultiSelect
+                                          ? Icons.checklist_rtl_rounded
+                                          : Icons.checklist_rounded,
+                                      size: 20,
+                                      color: _isMultiSelect
+                                          ? context.sc.activeBlue
+                                          : context.sc.textSecondary,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Text(_isMultiSelect
+                                        ? 'Exit Batch Select'
+                                        : 'Batch Select'),
+                                  ],
                                 ),
-                                color: context.sc.textSecondary,
-                                tooltip: _isCollapsed
-                                    ? 'Expand Timeline'
-                                    : 'Collapse Timeline',
-                                onPressed: () {
-                                  setState(() => _isCollapsed = !_isCollapsed);
-                                },
+                              ),
+                              PopupMenuItem<String>(
+                                value: 'toggle_collapse',
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      _isCollapsed
+                                          ? Icons.view_agenda_outlined
+                                          : Icons.format_list_bulleted_rounded,
+                                      size: 20,
+                                      color: context.sc.textSecondary,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Text(_isCollapsed
+                                        ? 'Expand Timeline'
+                                        : 'Collapse Timeline'),
+                                  ],
+                                ),
                               ),
                             ],
                           ),

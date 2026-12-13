@@ -429,7 +429,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                           budgetColor: budgetColor,
                         ),
 
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
 
                         // Macro Percentage Badges
                         Row(
@@ -459,7 +459,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
 
                         const SizedBox(height: 20),
                         Divider(color: context.sc.cardBorder),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
 
                         // Quantity & Portion Unit Selector
                         Text(
@@ -471,13 +471,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                             letterSpacing: 0.8,
                           ),
                         ),
-                        const SizedBox(height: 10),
-
-                        if (_isGrainOrLentil)
-                          PreparationStateSelector(
-                            isRaw: _isRaw,
-                            onChanged: (raw) => setState(() => _isRaw = raw),
-                          ),
+                        const SizedBox(height: 12),
 
                         IndianServingChips(
                           selectedUnit: _selectedUnit,
@@ -494,7 +488,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                           isGrams: isGrams,
                           onSelect: _setQuantity,
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
 
                         PlateQuantityAndUnitRow(
                           quantity: _quantity,
@@ -508,19 +502,45 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                           onUnitChanged: (u) =>
                               setState(() => _selectedUnit = u),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         SiqueMathKeyboardBar(
                           controller: _quantityController,
                           onEvaluated: (val) => setState(() => _quantity = val),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 20),
+                        Divider(color: context.sc.cardBorder),
+                        const SizedBox(height: 16),
 
-                        // 1-Tap Oil Modifier
-                        PlateOilModifierSelector(
-                          selectedOil: _selectedOil,
-                          isVegan: widget.isVegan,
-                          onSelected: (oil) =>
-                              setState(() => _selectedOil = oil),
+                        // Secondary Modifiers (Prep State & Oil Modifier)
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: context.sc.cardElevated,
+                            borderRadius: AppRadii.mdBorderRadius,
+                            border: Border.all(
+                              color: context.sc.cardBorder,
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (_isGrainOrLentil) ...[
+                                PreparationStateSelector(
+                                  isRaw: _isRaw,
+                                  onChanged: (raw) =>
+                                      setState(() => _isRaw = raw),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                              PlateOilModifierSelector(
+                                selectedOil: _selectedOil,
+                                isVegan: widget.isVegan,
+                                onSelected: (oil) =>
+                                    setState(() => _selectedOil = oil),
+                              ),
+                            ],
+                          ),
                         ),
 
                         const SizedBox(height: 20),

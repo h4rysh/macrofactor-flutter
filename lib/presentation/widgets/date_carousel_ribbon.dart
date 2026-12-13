@@ -66,7 +66,7 @@ class DateCarouselRibbon extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              leading ?? const SizedBox(width: 40),
+              leading ?? const SizedBox(width: 48),
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
