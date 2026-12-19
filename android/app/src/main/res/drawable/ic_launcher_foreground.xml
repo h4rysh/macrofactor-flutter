@@ -3,25 +3,24 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Sique Clean-Room Geometric 'S' Mark Placeholder: Foreground Layer -->
-    <!-- Ambient Depth Glow -->
+    <!-- Subtle equilibrium shadow under Deep Ink S-curve -->
     <path
-        android:pathData="M64,35 C64,30 59,28 54,28 C44,28 36,36 36,45 C36,53 42,58 54,61 C66,64 72,69 72,77 C72,86 64,94 54,94 C47,94 42,90 40,85"
-        android:strokeWidth="11"
-        android:strokeColor="#33FF5722"
+        android:pathData="M65,36 C61,28 45,27 40,37 C36,46 47,51 55,55 C64,59 71,65 68,75 C64,85 46,85 40,76"
+        android:strokeWidth="10"
+        android:strokeColor="#14111113"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-    <!-- Primary Flame Orange Geometric Spine (#FF5722) -->
+    <!-- Primary Deep Ink Geometric S-curve (#111113) -->
     <path
-        android:pathData="M64,35 C64,30 59,28 54,28 C44,28 36,36 36,45 C36,53 42,58 54,61 C66,64 72,69 72,77 C72,86 64,94 54,94 C47,94 42,90 40,85"
-        android:strokeWidth="7"
-        android:strokeColor="#FF5722"
+        android:pathData="M65,34 C61,26 45,25 40,35 C36,44 47,49 55,53 C64,57 71,63 68,73 C64,83 46,83 40,74"
+        android:strokeWidth="7.2"
+        android:strokeColor="#111113"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
-    <!-- Sique Metabolic Apex Terminal Accent (#F43F5E) -->
+    <!-- Forest Emerald Equilibrium Accent Dot (#0E5138) -->
     <path
-        android:pathData="M64,35 L64.01,35"
-        android:strokeWidth="7"
-        android:strokeColor="#F43F5E"
+        android:pathData="M66,34 L66.01,34"
+        android:strokeWidth="9.5"
+        android:strokeColor="#0E5138"
         android:strokeLineCap="round" />
 </vector>

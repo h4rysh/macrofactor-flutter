@@ -62,7 +62,13 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
           backgroundColor: context.sc.background,
           body: IndexedStack(
             index: _currentIndex,
-            children: _screens,
+            children: [
+              for (int i = 0; i < _screens.length; i++)
+                TickerMode(
+                  enabled: _currentIndex == i,
+                  child: _screens[i],
+                ),
+            ],
           ),
           bottomNavigationBar: SafeArea(
             top: false,
@@ -211,7 +217,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final animDuration =
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 200);
+        disableAnimations ? Duration.zero : const Duration(milliseconds: 220);
 
     return Expanded(
       child: Semantics(
@@ -223,7 +229,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
           onTap: () => _onTabSelected(index),
           child: AnimatedContainer(
             duration: animDuration,
-            curve: Curves.easeOutCubic,
+            curve: AppMotion.stitchEaseOut,
             margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             decoration: BoxDecoration(

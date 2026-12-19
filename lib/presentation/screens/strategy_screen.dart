@@ -181,7 +181,7 @@ class StrategyScreen extends ConsumerWidget {
               program.mode,
               profile,
             ),
-            icon: Icon(Icons.tune_rounded, color: sc.activeBlue),
+            icon: Icon(Icons.tune_rounded, color: sc.accent),
             tooltip: 'Program & Goal Settings',
           ),
           const SizedBox(width: 4),
@@ -203,7 +203,7 @@ class StrategyScreen extends ConsumerWidget {
                     index: 0,
                     child: SiqueTonalCard(
                       key: const Key('strategy_first_run_card'),
-                      borderColor: sc.activeBlue.withValues(alpha: 0.45),
+                      borderColor: sc.accent.withValues(alpha: 0.45),
                       borderRadius: AppRadii.xlBorderRadius,
                       padding: const EdgeInsets.all(18),
                       child: Column(
@@ -213,7 +213,7 @@ class StrategyScreen extends ConsumerWidget {
                             'Set up your strategy',
                             style: AppTypography.bodySmall.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: sc.activeBlueText,
+                              color: sc.accent,
                             ),
                           ),
                           const SizedBox(height: 6),

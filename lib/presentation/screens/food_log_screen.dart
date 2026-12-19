@@ -245,7 +245,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
         ),
         action: SnackBarAction(
           label: 'Undo',
-          textColor: context.sc.activeBlue,
+          textColor: context.sc.accent,
           onPressed: () {
             // Remove the just-added entries (last `count` entries of this hour)
             final current = ref.read(dailyFoodLogsProvider);
@@ -607,7 +607,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                           Text('Duplicated ${entry.foodName}'),
                                       action: SnackBarAction(
                                         label: 'Undo',
-                                        textColor: context.sc.activeBlue,
+                                        textColor: context.sc.accent,
                                         onPressed: () {
                                           ref
                                               .read(dailyFoodLogsProvider
@@ -633,7 +633,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                           Text('Removed ${entry.foodName}'),
                                       action: SnackBarAction(
                                         label: 'Undo',
-                                        textColor: context.sc.activeBlue,
+                                        textColor: context.sc.accent,
                                         onPressed: () {
                                           ref
                                               .read(dailyFoodLogsProvider

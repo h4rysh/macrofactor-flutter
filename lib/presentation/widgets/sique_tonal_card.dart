@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
-import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Flagship Matte Obsidian tonal card component for the Sique Design System.
@@ -58,7 +57,7 @@ class SiqueTonalCard extends StatelessWidget {
         (borderColor != null
             ? Border.all(color: borderColor!, width: 1.0)
             : (isLight ? null : Border.all(color: sc.cardBorder, width: 1.0)));
-    final effectiveRadius = borderRadius ?? AppRadii.card;
+    final effectiveRadius = borderRadius ?? BorderRadius.circular(24);
 
     final cardContent = Container(
       margin: margin,
@@ -72,8 +71,14 @@ class SiqueTonalCard extends StatelessWidget {
               BoxShadow(
                 color: sc.cardShadow,
                 blurRadius: isLight ? 20 : 16,
-                offset: isLight ? const Offset(0, 6) : const Offset(0, 4),
+                offset: isLight ? const Offset(0, 4) : const Offset(0, 4),
               ),
+              if (isLight)
+                const BoxShadow(
+                  color: Color(0x08111113),
+                  blurRadius: 3,
+                  offset: Offset(0, 1),
+                ),
             ],
       ),
       child: child,

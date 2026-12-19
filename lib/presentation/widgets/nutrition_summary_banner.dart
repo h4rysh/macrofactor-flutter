@@ -117,9 +117,8 @@ class NutritionSummaryBanner extends ConsumerWidget {
             // Full-width rounded calorie progress bar
             AnimatedMacroBar(
               ratio: calorieProgress,
-              color: isOverTarget
-                  ? context.sc.calmOverBudget
-                  : context.sc.expenditure,
+              color:
+                  isOverTarget ? context.sc.calmOverBudget : context.sc.accent,
               height: 6.0,
             ),
 
@@ -135,7 +134,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     consumed: consumed.totalProtein.round(),
                     target: targets.targetProteinGrams.round(),
                     progress: proteinProgress,
-                    color: context.sc.expenditure,
+                    color: context.sc.accent,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -146,7 +145,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     consumed: consumed.totalFat.round(),
                     target: targets.targetFatGrams.round(),
                     progress: fatProgress,
-                    color: context.sc.expenditure,
+                    color: context.sc.textPrimary,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -157,7 +156,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     consumed: consumed.totalCarbs.round(),
                     target: targets.targetCarbsGrams.round(),
                     progress: carbsProgress,
-                    color: context.sc.expenditure,
+                    color: context.sc.textSecondary,
                   ),
                 ),
               ],

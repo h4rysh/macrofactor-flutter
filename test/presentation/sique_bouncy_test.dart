@@ -212,7 +212,7 @@ void main() {
       decoration = box.decoration as BoxDecoration;
       expect(decoration.border, isNotNull);
       final border = decoration.border as Border;
-      expect(border.top.color, AppColors.activeBlue);
+      expect(border.top.color, SiqueColors.dark.accent);
       expect(border.top.width, 2.0);
     });
 

@@ -83,7 +83,7 @@ class DateCarouselRibbon extends StatelessWidget {
                         return Theme(
                           data: baseTheme.copyWith(
                             colorScheme: baseTheme.colorScheme.copyWith(
-                              primary: sc.activeBlue,
+                              primary: sc.accent,
                               surface: sc.cardSurface,
                             ),
                           ),
@@ -172,23 +172,25 @@ class DateCarouselRibbon extends StatelessWidget {
                     onDateSelected(day);
                   },
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 260),
+                    curve: AppMotion.stitchSpring,
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     width: 48,
                     height: 56,
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? context.sc.activeBlue.withValues(alpha: 0.16)
+                          ? context.sc.buttonBackground
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: isSelected
-                            ? context.sc.activeBlue
+                            ? context.sc.buttonBackground
                             : (isToday
                                 ? context.sc.cardBorder
                                 : Colors.transparent),
-                        width: isSelected ? 2.0 : 1.0,
+                        width: 1.0,
                       ),
                     ),
                     child: FittedBox(
@@ -200,9 +202,9 @@ class DateCarouselRibbon extends StatelessWidget {
                             dayInitial,
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: isSelected
-                                  ? context.sc.activeBlueText
+                                  ? context.sc.buttonText.withValues(alpha: 0.8)
                                   : context.sc.textSecondary,
                             ),
                           ),
@@ -213,7 +215,7 @@ class DateCarouselRibbon extends StatelessWidget {
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
                               color: isSelected
-                                  ? context.sc.textPrimary
+                                  ? context.sc.buttonText
                                   : (isToday
                                       ? context.sc.textPrimary
                                       : context.sc.textSecondary),
@@ -230,8 +232,8 @@ class DateCarouselRibbon extends StatelessWidget {
                               color: loggedDates.contains(
                                       DateFormat('yyyy-MM-dd').format(day))
                                   ? (isSelected
-                                      ? context.sc.activeBlue
-                                      : context.sc.calories)
+                                      ? context.sc.buttonText
+                                      : context.sc.accent)
                                   : Colors.transparent,
                               shape: BoxShape.circle,
                             ),

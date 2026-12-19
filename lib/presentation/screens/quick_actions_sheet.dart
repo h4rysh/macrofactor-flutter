@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/widgets/food/quick_add_macros_sheet.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_entrance.dart';
 import '../../domain/models/food_models.dart';
 import '../theme/app_theme.dart';
 import 'food_search_screen.dart';
@@ -76,7 +77,7 @@ class QuickActionsSheet extends StatelessWidget {
           action: count > 0
               ? SnackBarAction(
                   label: 'Undo',
-                  textColor: context.sc.activeBlue,
+                  textColor: context.sc.accent,
                   onPressed: () => logsNotifier.removeEntries(insertedIds),
                 )
               : null,
@@ -151,39 +152,49 @@ class QuickActionsSheet extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: _buildHeroBentoTile(
-                          context: context,
-                          icon: Icons.search_rounded,
-                          title: 'Search Food / Add to Plate',
-                          subtitle: 'Log meals & items',
-                          color: context.sc.calories,
-                          onTap: () {
-                            final (_, loggedAt, _) =
-                                _resolveSelectedDateAndTime(context);
-                            final nav = Navigator.of(context);
-                            nav.pop();
-                            nav.push(
-                              FoodSearchScreen.route(
-                                mealType: MealType.forHour(loggedAt.hour),
-                                initialLoggedAt: loggedAt,
-                              ),
-                            );
-                          },
+                        child: SiqueEntrance(
+                          index: 0,
+                          duration: const Duration(milliseconds: 340),
+                          curve: AppMotion.stitchBarSpring,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.search_rounded,
+                            title: 'Search Food / Add to Plate',
+                            subtitle: 'Log meals & items',
+                            color: context.sc.accent,
+                            onTap: () {
+                              final (_, loggedAt, _) =
+                                  _resolveSelectedDateAndTime(context);
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              nav.push(
+                                FoodSearchScreen.route(
+                                  mealType: MealType.forHour(loggedAt.hour),
+                                  initialLoggedAt: loggedAt,
+                                ),
+                              );
+                            },
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildHeroBentoTile(
-                          context: context,
-                          icon: Icons.monitor_weight_outlined,
-                          title: 'Log Scale Weight',
-                          subtitle: 'Daily morning weigh-in',
-                          color: context.sc.trendWeight,
-                          onTap: () {
-                            final nav = Navigator.of(context);
-                            nav.pop();
-                            WeightLogModal.show(nav.context);
-                          },
+                        child: SiqueEntrance(
+                          index: 1,
+                          duration: const Duration(milliseconds: 340),
+                          curve: AppMotion.stitchBarSpring,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.monitor_weight_outlined,
+                            title: 'Log Scale Weight',
+                            subtitle: 'Daily morning weigh-in',
+                            color: context.sc.accent,
+                            onTap: () {
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              WeightLogModal.show(nav.context);
+                            },
+                          ),
                         ),
                       ),
                     ],

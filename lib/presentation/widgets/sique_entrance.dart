@@ -14,9 +14,9 @@ class SiqueEntrance extends StatefulWidget {
     super.key,
     required this.child,
     this.index = 0,
-    this.interval = const Duration(milliseconds: 30),
-    this.duration = const Duration(milliseconds: 200),
-    this.curve = AppMotion.decelerated,
+    this.interval = const Duration(milliseconds: 60),
+    this.duration = AppMotion.cardReveal,
+    this.curve = AppMotion.stitchEaseOut,
     this.offsetY = 12.0,
   });
 

@@ -5,9 +5,14 @@
     android:viewportHeight="108">
     <!-- Sique Android 13+ Themed Icons Monochrome Silhouette -->
     <path
-        android:pathData="M64,35 C64,30 59,28 54,28 C44,28 36,36 36,45 C36,53 42,58 54,61 C66,64 72,69 72,77 C72,86 64,94 54,94 C47,94 42,90 40,85"
-        android:strokeWidth="7"
+        android:pathData="M65,34 C61,26 45,25 40,35 C36,44 47,49 55,53 C64,57 71,63 68,73 C64,83 46,83 40,74"
+        android:strokeWidth="7.2"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
+    <path
+        android:pathData="M66,34 L66.01,34"
+        android:strokeWidth="9.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
 </vector>

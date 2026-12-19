@@ -255,7 +255,7 @@ void main() {
       expect(find.text('Google Account'), findsOneWidget);
 
       final SiqueBadge googleBadge = tester.widget(googleBadgeFinder);
-      expect(googleBadge.color, equals(AppTheme.activeBlue));
+      expect(googleBadge.color, equals(SiqueColors.dark.accent));
     });
 
     testWidgets(

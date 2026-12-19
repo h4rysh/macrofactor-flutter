@@ -145,17 +145,17 @@ class _SevenDayDistributionChartState
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _LegendDot(
-                color: sc.calories.withValues(alpha: 0.35),
-                borderColor: sc.calories.withValues(alpha: 0.7),
+                color: sc.accent.withValues(alpha: 0.30),
+                borderColor: sc.accent.withValues(alpha: 0.65),
                 label: 'Planned',
               ),
               _LegendDot(
-                color: sc.calories,
+                color: sc.accent,
                 label: 'Logged',
               ),
               if (hasWildcardDay)
                 _LegendDot(
-                  color: sc.expenditure,
+                  color: sc.accentStrong,
                   label: 'Wildcard Bonus',
                 ),
             ],
@@ -204,10 +204,10 @@ class _SevenDayDistributionChartState
                       final isOverBudget =
                           stats.loggedKcal > day.calories * 1.05;
                       final loggedColor = stats.isCompletedWildcardBonusDay
-                          ? sc.expenditure
+                          ? sc.accentStrong
                           : isOverBudget
                               ? sc.calmOverBudget
-                              : sc.calories;
+                              : sc.accent;
 
                       return Expanded(
                         child: Semantics(
@@ -258,25 +258,24 @@ class _SevenDayDistributionChartState
                                             decoration: BoxDecoration(
                                               color: hasLoggedInWeek
                                                   ? (isWorkout
-                                                      ? sc.calories.withValues(
-                                                          alpha: 0.22)
+                                                      ? sc.accent.withValues(
+                                                          alpha: 0.18)
                                                       : sc.cardElevated)
                                                   : (isSelected
-                                                      ? sc.calories
+                                                      ? sc.accent
                                                       : isWorkout
-                                                          ? sc.calories
+                                                          ? sc.accent
                                                               .withValues(
-                                                                  alpha: 0.45)
+                                                                  alpha: 0.35)
                                                           : sc.cardElevated),
                                               borderRadius:
                                                   AppRadii.smBorderRadius,
                                               border: Border.all(
                                                 color: isSelected
-                                                    ? sc.textPrimary
+                                                    ? sc.accent
                                                     : hasLoggedInWeek
-                                                        ? sc.calories
-                                                            .withValues(
-                                                                alpha: 0.45)
+                                                        ? sc.accent.withValues(
+                                                            alpha: 0.35)
                                                         : Colors.transparent,
                                                 width: isSelected ? 1.5 : 1.0,
                                               ),

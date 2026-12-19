@@ -117,18 +117,17 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                             width: 72,
                             height: 72,
                             decoration: BoxDecoration(
-                              color:
-                                  context.sc.activeBlue.withValues(alpha: 0.15),
+                              color: context.sc.accent.withValues(alpha: 0.14),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: context.sc.activeBlue
-                                    .withValues(alpha: 0.35),
+                                color:
+                                    context.sc.accent.withValues(alpha: 0.35),
                                 width: 2,
                               ),
                             ),
                             child: Icon(
                               Icons.lock_person_rounded,
-                              color: context.sc.activeBlue,
+                              color: context.sc.accent,
                               size: 36,
                             ),
                           ),
@@ -203,9 +202,9 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                               : _handleGoogleSignIn,
                           backgroundColor:
                               ref.watch(authRepositoryProvider).isConfigured
-                                  ? Theme.of(context).colorScheme.onPrimary
+                                  ? context.sc.buttonBackground
                                   : context.sc.cardElevated,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -217,7 +216,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.5,
                                     valueColor: AlwaysStoppedAnimation<Color>(
-                                        Theme.of(context).colorScheme.primary),
+                                        context.sc.buttonText),
                                   ),
                                 )
                               else ...[
@@ -232,7 +231,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                                     color: ref
                                             .watch(authRepositoryProvider)
                                             .isConfigured
-                                        ? Theme.of(context).colorScheme.primary
+                                        ? context.sc.buttonText
                                         : context.sc.textSecondary,
                                   ),
                                 ),
@@ -255,14 +254,14 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                           icon: Icon(
                             Icons.restore_rounded,
                             size: 16,
-                            color: context.sc.activeBlue,
+                            color: context.sc.accent,
                           ),
                           label: Text(
                             'Restore from Encrypted Backup',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: context.sc.activeBlue,
+                              color: context.sc.accent,
                             ),
                           ),
                         ),

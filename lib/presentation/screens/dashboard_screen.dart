@@ -18,6 +18,7 @@ import 'weight_log_modal.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_entrance.dart';
 import 'package:sique/presentation/widgets/sique_celebration.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Authentic Sique Dashboard Screen (Insights & Analytics Hub).
@@ -66,7 +67,7 @@ class DashboardScreen extends ConsumerWidget {
       backgroundColor: sc.background,
       body: SafeArea(
         child: RefreshIndicator(
-          color: sc.activeBlue,
+          color: sc.accent,
           backgroundColor: sc.cardElevated,
           onRefresh: () async {
             AppHaptics.lightImpact();
@@ -122,25 +123,22 @@ class DashboardScreen extends ConsumerWidget {
                                         : (syncState.hasPermissions
                                             ? 'Health Connect synced'
                                             : 'Health Connect not connected'),
-                                    child: Semantics(
-                                      label: syncState.isSyncing
-                                          ? 'Health Connect syncing'
-                                          : (syncState.hasPermissions
-                                              ? 'Health Connect synced'
-                                              : 'Health Connect not connected'),
-                                      child: Container(
-                                        width: 7,
-                                        height: 7,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: syncState.isSyncing
-                                              ? sc.activeBlue
-                                              : (syncState.hasPermissions
-                                                  ? sc.expenditure
-                                                  : sc.cardBorder),
-                                        ),
-                                      ),
-                                    ),
+                                    child: syncState.hasPermissions ||
+                                            syncState.isSyncing
+                                        ? SiquePulseDot(
+                                            size: 7,
+                                            color: syncState.isSyncing
+                                                ? sc.accentStrong
+                                                : sc.accent,
+                                          )
+                                        : Container(
+                                            width: 7,
+                                            height: 7,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: sc.textMuted,
+                                            ),
+                                          ),
                                   ),
                                 ],
                               ),

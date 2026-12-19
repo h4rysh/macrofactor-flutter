@@ -22,6 +22,9 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
     required this.buttonForeground,
     required this.activeBlue,
     required this.activeBlueText,
+    required this.accent,
+    required this.accentStrong,
+    required this.accentSoft,
     required this.calories,
     required this.caloriesSecondary,
     required this.protein,
@@ -58,6 +61,9 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
   final Color buttonForeground;
   final Color activeBlue;
   final Color activeBlueText;
+  final Color accent;
+  final Color accentStrong;
+  final Color accentSoft;
   final Color calories;
   final Color caloriesSecondary;
   final Color protein;
@@ -78,40 +84,43 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
 
   /// Pure Paper light theme palette.
   static const SiqueColors light = SiqueColors(
-    background: Color(0xFFF5F5F7),
+    background: Color(0xFFF9F9FB),
     surface: Color(0xFFFFFFFF),
     cardSurface: Color(0xFFFFFFFF),
-    cardElevated: Color(0xFFEFEFF4),
-    cardBorder: Color(0xFFE5E5EA),
+    cardElevated: Color(0xFFF3F3F5),
+    cardBorder: Color(0xFFE8E8EA),
     specularHighlightTop: Color(0xFFFFFFFF),
-    specularHighlightBottom: Color(0x0A000000),
-    cardShadow: Color(0x0D000000),
+    specularHighlightBottom: Color(0x0A111113),
+    cardShadow: Color(0x0D111113),
     textPrimary: Color(0xFF111113),
-    textSecondary: Color(0xFF52525B),
-    textMuted: Color(0xFF66666B),
-    textTertiary: Color(0xFF66666B),
+    textSecondary: Color(0xFF5A5A60),
+    textMuted: Color(0xFF5A5A60),
+    textTertiary: Color(0xFF5A5A60),
     buttonBackground: Color(0xFF111113),
     buttonText: Color(0xFFFFFFFF),
     buttonForeground: Color(0xFFFFFFFF),
-    activeBlue: Color(0xFF0066FF),
-    activeBlueText: Color(0xFF0055D4),
+    activeBlue: Color(0xFF0E5138),
+    activeBlueText: Color(0xFF0E5138),
+    accent: Color(0xFF0E5138),
+    accentStrong: Color(0xFF002114),
+    accentSoft: Color(0x1A0E5138),
     calories: Color(0xFFC2410C),
     caloriesSecondary: Color(0xFFC2410C),
     protein: Color(0xFFE11D48),
     carbs: Color(0xFF0369A1),
     fat: Color(0xFF7C3AED),
     fats: Color(0xFF7C3AED),
-    expenditure: Color(0xFF047857),
+    expenditure: Color(0xFF0E5138),
     trendWeight: Color(0xFF9333EA),
     calmOverBudget: Color(0xFF4F46E5),
-    chipBackground: Color(0xFFEFEFF4),
-    chipBorder: Color(0xFFD1D1D6),
+    chipBackground: Color(0xFFF3F3F5),
+    chipBorder: Color(0xFFE2E2E4),
     neutralInfo: Color(0xFF0369A1),
-    success: Color(0xFF047857),
+    success: Color(0xFF0E5138),
     warning: Color(0xFF92400E),
     errorText: Color(0xFFB91C1C),
-    dockBackground: Color(0xEBFFFFFF),
-    dockBorder: Color(0x14000000),
+    dockBackground: Color(0xF2FFFFFF),
+    dockBorder: Color(0x14111113),
   );
 
   /// Obsidian dark theme palette.
@@ -120,19 +129,22 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
     surface: Color(0xFF1C1C1E),
     cardSurface: Color(0xFF1C1C1E),
     cardElevated: Color(0xFF2C2C2E),
-    cardBorder: Color(0xFF3A3A3C),
+    cardBorder: Color(0xFF2C2C2E),
     specularHighlightTop: Color(0x1FFFFFFF),
     specularHighlightBottom: Color(0x05FFFFFF),
     cardShadow: Color(0x44000000),
     textPrimary: Color(0xFFF5F5F7),
-    textSecondary: Color(0xFFA1A1AA),
-    textMuted: Color(0xFF9E9EAA),
-    textTertiary: Color(0xFF9E9EAA),
+    textSecondary: Color(0xFF9CA3AF),
+    textMuted: Color(0xFF9CA3AF),
+    textTertiary: Color(0xFF9CA3AF),
     buttonBackground: Color(0xFFFAFAFA),
     buttonText: Color(0xFF000000),
     buttonForeground: Color(0xFF0B0B0E),
-    activeBlue: Color(0xFF3B82F6),
-    activeBlueText: Color(0xFF60A5FA),
+    activeBlue: Color(0xFF34D399),
+    activeBlueText: Color(0xFF34D399),
+    accent: Color(0xFF34D399),
+    accentStrong: Color(0xFF10B981),
+    accentSoft: Color(0x2434D399),
     calories: Color(0xFFFF5722),
     caloriesSecondary: Color(0xFFFF8A65),
     protein: Color(0xFFF43F5E),
@@ -148,7 +160,7 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
     success: Color(0xFF10B981),
     warning: Color(0xFFF59E0B),
     errorText: Color(0xFFFB7185),
-    dockBackground: Color(0xD91C1C1E),
+    dockBackground: Color(0xE61C1C1E),
     dockBorder: Color(0x1FFFFFFF),
   );
 
@@ -171,6 +183,9 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
     Color? buttonForeground,
     Color? activeBlue,
     Color? activeBlueText,
+    Color? accent,
+    Color? accentStrong,
+    Color? accentSoft,
     Color? calories,
     Color? caloriesSecondary,
     Color? protein,
@@ -208,6 +223,9 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
       buttonForeground: buttonForeground ?? this.buttonForeground,
       activeBlue: activeBlue ?? this.activeBlue,
       activeBlueText: activeBlueText ?? this.activeBlueText,
+      accent: accent ?? this.accent,
+      accentStrong: accentStrong ?? this.accentStrong,
+      accentSoft: accentSoft ?? this.accentSoft,
       calories: calories ?? this.calories,
       caloriesSecondary: caloriesSecondary ?? this.caloriesSecondary,
       protein: protein ?? this.protein,
@@ -263,6 +281,10 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
       activeBlue: Color.lerp(activeBlue, other.activeBlue, t) ?? activeBlue,
       activeBlueText:
           Color.lerp(activeBlueText, other.activeBlueText, t) ?? activeBlueText,
+      accent: Color.lerp(accent, other.accent, t) ?? accent,
+      accentStrong:
+          Color.lerp(accentStrong, other.accentStrong, t) ?? accentStrong,
+      accentSoft: Color.lerp(accentSoft, other.accentSoft, t) ?? accentSoft,
       calories: Color.lerp(calories, other.calories, t) ?? calories,
       caloriesSecondary:
           Color.lerp(caloriesSecondary, other.caloriesSecondary, t) ??

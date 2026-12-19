@@ -15,6 +15,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/body_measurements_sheet.dart';
 import 'package:sique/presentation/widgets/charts/metabolic_series_chart.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/strategy/goal_and_metabolic_hero_card.dart';
 import 'package:sique/presentation/widgets/strategy/metabolic_analytics_sheet.dart';
 
@@ -464,10 +465,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final indicator = tester.widget<LinearProgressIndicator>(
-        find.byType(LinearProgressIndicator),
+      final bar = tester.widget<SiqueAnimatedBar>(
+        find.byType(SiqueAnimatedBar),
       );
-      expect(indicator.value, closeTo(0.04, 1e-6));
+      expect(bar.fraction, closeTo(0.04, 1e-6));
       expect(tester.takeException(), isNull);
     });
 

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:sique/presentation/screens/onboarding/auth_gate_screen.dart';
 import 'package:sique/presentation/screens/onboarding/onboarding_flow_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_entrance.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
-import 'package:sique/presentation/widgets/sique_illustrations.dart';
+import 'package:sique/presentation/widgets/sique_logo_mark.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// First-launch Welcome Screen introducing Sique's Adherence-Neutral philosophy.
@@ -106,60 +107,53 @@ class WelcomeScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 children: [
                   const SizedBox(height: 24),
-                  Center(
-                    child: Container(
-                      width: 72,
-                      height: 72,
-                      margin: const EdgeInsets.only(bottom: 18),
-                      decoration: BoxDecoration(
-                        color: context.sc.cardElevated,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: context.sc.cardBorder,
-                          width: 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: context.sc.cardShadow,
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: const Center(
-                        child: SiqueMetabolicOrbIllustration(size: 56),
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: 18),
+                      child: SiqueLogoMark(
+                        size: 76,
+                        animated: true,
                       ),
                     ),
                   ),
-                  heroTitle,
+                  SiqueEntrance(index: 0, child: heroTitle),
                   const SizedBox(height: 10),
-                  heroSubtitle,
+                  SiqueEntrance(index: 1, child: heroSubtitle),
                   const SizedBox(height: 24),
 
                   // Feature 1
-                  _FeatureTile(
-                    icon: Icons.favorite_border_rounded,
-                    iconColor: context.sc.calories,
-                    title: 'Adherence-Neutral Coaching',
-                    description: 'Objective feedback without alarmist alerts',
+                  SiqueEntrance(
+                    index: 2,
+                    child: _FeatureTile(
+                      icon: Icons.favorite_border_rounded,
+                      iconColor: context.sc.accent,
+                      title: 'Adherence-Neutral Coaching',
+                      description: 'Objective feedback without alarmist alerts',
+                    ),
                   ),
                   const SizedBox(height: 12),
 
                   // Feature 2
-                  _FeatureTile(
-                    icon: Icons.trending_up_rounded,
-                    iconColor: context.sc.expenditure,
-                    title: 'Adaptive Daily Targets',
-                    description: 'Calibrated weekly to your metabolic rate',
+                  SiqueEntrance(
+                    index: 3,
+                    child: _FeatureTile(
+                      icon: Icons.trending_up_rounded,
+                      iconColor: context.sc.accent,
+                      title: 'Adaptive Daily Targets',
+                      description: 'Calibrated weekly to your metabolic rate',
+                    ),
                   ),
                   const SizedBox(height: 12),
 
                   // Feature 3
-                  _FeatureTile(
-                    icon: Icons.tune_rounded,
-                    iconColor: context.sc.carbs,
-                    title: 'Strategic Calorie Shifting',
-                    description: 'Flexible intake across high and low days',
+                  SiqueEntrance(
+                    index: 4,
+                    child: _FeatureTile(
+                      icon: Icons.tune_rounded,
+                      iconColor: context.sc.accent,
+                      title: 'Strategic Calorie Shifting',
+                      description: 'Flexible intake across high and low days',
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],

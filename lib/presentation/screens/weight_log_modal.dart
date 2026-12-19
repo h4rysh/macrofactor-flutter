@@ -168,7 +168,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
           content: Text('Deleted weight log for $dateStr'),
           action: SnackBarAction(
             label: 'Undo',
-            textColor: context.sc.activeBlue,
+            textColor: context.sc.accent,
             onPressed: () {
               weightNotifier.logWeight(
                 dateStr,

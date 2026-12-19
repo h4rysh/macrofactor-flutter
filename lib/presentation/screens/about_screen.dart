@@ -201,7 +201,7 @@ class AboutScreen extends StatelessWidget {
               border: Border.all(color: context.sc.cardBorder),
             ),
             child: Text(
-              'v4.2.0 • Build 2026.12',
+              'v5.0.0 • Pure Paper & Obsidian',
               style: TextStyle(
                 fontSize: 11,
                 color: context.sc.textMuted,

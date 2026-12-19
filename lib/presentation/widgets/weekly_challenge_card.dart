@@ -8,6 +8,7 @@ import '../providers/app_providers.dart';
 import '../providers/ui_query_providers.dart';
 import '../theme/extensions/sique_colors.dart';
 import '../theme/tokens/app_haptics.dart';
+import '../theme/tokens/app_motion.dart';
 import '../theme/tokens/app_radii.dart';
 import '../theme/tokens/app_spacing.dart';
 import '../theme/tokens/app_typography.dart';
@@ -31,16 +32,16 @@ class _WeeklyChallengesSectionState
   int _selectedIndex = 0;
 
   Color _ringColor(SiqueColors sc, WeeklyChallengeModel c) {
-    if (c.isWildcard) return sc.carbs;
+    if (c.isWildcard) return sc.textPrimary;
     switch (c.type) {
       case ChallengeType.proteinAnchor:
       case ChallengeType.proteinVolume:
-        return sc.protein;
+        return sc.accent;
       case ChallengeType.fiberBuilder:
-        return sc.expenditure;
+        return sc.accentStrong;
 
       default:
-        return sc.fat;
+        return sc.textSecondary;
     }
   }
 
@@ -260,13 +261,27 @@ class _ChallengeRingTile extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    CustomPaint(
-                      size: const Size(64, 64),
-                      painter: _FitnessRingPainter(
-                        progress: progress,
-                        trackColor: sc.cardElevated,
-                        progressColor: color,
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(
+                        begin: MediaQuery.disableAnimationsOf(context)
+                            ? progress
+                            : 0.0,
+                        end: progress,
                       ),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : AppMotion.ringFill,
+                      curve: AppMotion.stitchEaseOut,
+                      builder: (context, animatedProgress, _) {
+                        return CustomPaint(
+                          size: const Size(64, 64),
+                          painter: _FitnessRingPainter(
+                            progress: animatedProgress,
+                            trackColor: sc.cardElevated,
+                            progressColor: color,
+                          ),
+                        );
+                      },
                     ),
                     Column(
                       mainAxisSize: MainAxisSize.min,

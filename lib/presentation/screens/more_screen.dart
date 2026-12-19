@@ -114,7 +114,7 @@ class MoreScreen extends ConsumerWidget {
                 context: context,
                 icon: Icons.info_outline_rounded,
                 title: 'About Sique',
-                subtitle: 'v4.2.0 • Clean-Room Adherence-Neutral',
+                subtitle: 'v5.0.0 • Pure Paper & Obsidian',
                 destination: const AboutScreen(),
               ),
               _buildAttributionAndLegalCard(context),
@@ -140,7 +140,7 @@ class MoreScreen extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.straighten_rounded, color: sc.activeBlue, size: 22),
+          Icon(Icons.straighten_rounded, color: sc.accent, size: 22),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -209,7 +209,7 @@ class MoreScreen extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.palette_outlined, color: sc.activeBlue, size: 22),
+          Icon(Icons.palette_outlined, color: sc.accent, size: 22),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

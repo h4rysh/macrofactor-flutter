@@ -37,8 +37,7 @@ class MacroGaugeRing extends StatelessWidget {
         'Fat: ${consumed.fat.round()}g of ${targets.fatGrams.round()}g.';
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final sweepDuration =
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 450);
+    final sweepDuration = disableAnimations ? Duration.zero : AppMotion.arcDraw;
 
     return Semantics(
       label: semanticsLabel,
@@ -58,9 +57,12 @@ class MacroGaugeRing extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 children: [
                   TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0.0, end: calorieRatio),
+                    tween: Tween<double>(
+                      begin: disableAnimations ? calorieRatio : 0.0,
+                      end: calorieRatio,
+                    ),
                     duration: sweepDuration,
-                    curve: Curves.easeOutCubic,
+                    curve: AppMotion.stitchEaseOut,
                     builder: (context, animatedRatio, child) {
                       return Semantics(
                         value:
@@ -70,7 +72,7 @@ class MacroGaugeRing extends StatelessWidget {
                           painter: _AnimatedRingPainter(
                             progress: animatedRatio,
                             trackColor: sc.cardBorder.withValues(alpha: 0.7),
-                            progressColor: sc.expenditure,
+                            progressColor: sc.accent,
                             overflowColor: sc.calmOverBudget,
                           ),
                         ),
@@ -131,7 +133,7 @@ class MacroGaugeRing extends StatelessWidget {
                     label: 'Protein',
                     consumedGrams: consumed.protein,
                     targetGrams: targets.proteinGrams,
-                    color: sc.expenditure,
+                    color: sc.accent,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -140,7 +142,7 @@ class MacroGaugeRing extends StatelessWidget {
                     label: 'Fat',
                     consumedGrams: consumed.fat,
                     targetGrams: targets.fatGrams,
-                    color: sc.expenditure,
+                    color: sc.textPrimary,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -149,7 +151,7 @@ class MacroGaugeRing extends StatelessWidget {
                     label: 'Carbs',
                     consumedGrams: consumed.carbs,
                     targetGrams: targets.carbsGrams,
-                    color: sc.expenditure,
+                    color: sc.textSecondary,
                   ),
                 ),
               ],

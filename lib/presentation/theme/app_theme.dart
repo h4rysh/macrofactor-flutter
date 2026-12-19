@@ -123,7 +123,7 @@ class AppTheme {
     final colorScheme = isDark
         ? ColorScheme.dark(
             surface: colors.surface,
-            primary: colors.calories,
+            primary: colors.accent,
             secondary: colors.expenditure,
             tertiary: colors.protein,
             onSurface: colors.textPrimary,
@@ -131,7 +131,7 @@ class AppTheme {
           )
         : ColorScheme.light(
             surface: colors.surface,
-            primary: colors.calories,
+            primary: colors.accent,
             secondary: colors.expenditure,
             tertiary: colors.protein,
             onSurface: colors.textPrimary,
@@ -142,7 +142,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       scaffoldBackgroundColor: colors.background,
-      primaryColor: colors.calories,
+      primaryColor: colors.accent,
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       fontFamily: AppTypography.fontFamily,
@@ -203,7 +203,7 @@ class AppTheme {
         contentTextStyle: AppTypography.bodyMedium.copyWith(
           color: colors.textPrimary,
         ),
-        actionTextColor: colors.activeBlue,
+        actionTextColor: colors.accent,
       ),
 
       // Dialog Component Theme
@@ -241,7 +241,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: BorderSide(color: colors.activeBlue, width: 1.5),
+          borderSide: BorderSide(color: colors.accent, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
@@ -340,13 +340,13 @@ class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return colors.buttonBackground;
+            return colors.buttonText;
           }
           return colors.textSecondary;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return colors.activeBlue;
+            return colors.accent;
           }
           return colors.cardElevated;
         }),

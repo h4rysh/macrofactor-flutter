@@ -4,10 +4,12 @@ import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
+import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 import 'package:sique/presentation/widgets/strategy/checkin_review_sheet.dart';
 import 'package:sique/presentation/widgets/strategy/metabolic_analytics_sheet.dart';
@@ -53,16 +55,16 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
         : ((trendKg - startKg) / deltaToTarget).clamp(0.0, 1.0);
 
     final goalColor = switch (profile.goalType) {
-      GoalType.fatLoss => sc.caloriesSecondary,
-      GoalType.muscleGain => sc.carbs,
-      GoalType.maintenance => sc.expenditure,
+      GoalType.fatLoss => sc.accent,
+      GoalType.muscleGain => sc.accentStrong,
+      GoalType.maintenance => sc.accent,
     };
 
     final rateLabel = profile.goalType == GoalType.maintenance
         ? 'Maintain'
         : '${profile.weeklyRateOfChangePct > 0 ? '+' : ''}${profile.weeklyRateOfChangePct.toStringAsFixed(1)}%/wk';
     final heroMetadataLine =
-        '• ${profile.goalType.displayName} · $rateLabel · ${program.mode.displayName}';
+        '${profile.goalType.displayName} · $rateLabel · ${program.mode.displayName}';
 
     final days = program.days;
     final avgKcal = days.isNotEmpty
@@ -114,6 +116,8 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
+                  SiquePulseDot(color: sc.accent, size: 6.5),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       heroMetadataLine,
@@ -313,16 +317,14 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: AppRadii.pillBorderRadius,
-                    child: SizedBox(
-                      height: 6,
-                      child: LinearProgressIndicator(
-                        value: progress.clamp(0.04, 1.0),
-                        backgroundColor: sc.cardElevated,
-                        valueColor: AlwaysStoppedAnimation<Color>(goalColor),
-                      ),
-                    ),
+                  SiqueAnimatedBar(
+                    fraction: progress.clamp(0.04, 1.0),
+                    color: goalColor,
+                    trackColor: sc.cardElevated,
+                    thickness: 6,
+                    duration: AppMotion.progressFill,
+                    curve: AppMotion.stitchEaseOut,
+                    semanticLabel: 'Goal progress',
                   ),
                 ],
               ),
