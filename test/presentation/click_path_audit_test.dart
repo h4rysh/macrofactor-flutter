@@ -123,8 +123,8 @@ void main() {
       await tester.tap(find.text('Open Quick Actions'));
       await tester.pumpAndSettle();
 
-      // Tap 'Copy Yesterday'
-      final copyYesterdayBtn = find.text('Copy Yesterday');
+      // Tap "Copy Yesterday's Meals"
+      final copyYesterdayBtn = find.text("Copy Yesterday's Meals");
       expect(copyYesterdayBtn, findsOneWidget);
 
       await tester.tap(copyYesterdayBtn);

@@ -84,7 +84,7 @@ void main() {
     });
 
     testWidgets(
-        '2. OnboardingFlowScreen: Resuming at Card 7 (index 23) synthesizes program without deadlock or indefinite spinner',
+        '2. OnboardingFlowScreen: Resuming at Card 7 (index 6) synthesizes program without deadlock or indefinite spinner',
         (tester) async {
       tester.view.physicalSize = const Size(450, 1000);
       tester.view.devicePixelRatio = 1.0;
@@ -92,7 +92,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       db.setSetting('onboarding_completed', 'false');
-      db.setSetting('onboarding_step', '23');
+      db.setSetting('onboarding_step', '6');
 
       await tester.pumpWidget(
         createHarness(

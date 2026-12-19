@@ -49,6 +49,7 @@ void main() {
         final surfaces = {
           'background': sc.background,
           'cardSurface': sc.cardSurface,
+          'cardElevated': sc.cardElevated,
         };
         for (final t in textTokens.entries) {
           for (final s in surfaces.entries) {

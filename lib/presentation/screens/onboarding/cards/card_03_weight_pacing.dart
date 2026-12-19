@@ -430,8 +430,10 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           _notifyUpdate();
                         },
                         child: Container(
+                          constraints: const BoxConstraints(minHeight: 44),
+                          alignment: Alignment.center,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
+                              horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color: context.sc.calories,
                             borderRadius: BorderRadius.circular(8),

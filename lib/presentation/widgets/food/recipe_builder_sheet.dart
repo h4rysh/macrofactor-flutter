@@ -173,12 +173,16 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                   const SizedBox(height: 10),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      validationError!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: context.sc.errorText,
+                    child: Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: Text(
+                        validationError!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: context.sc.errorText,
+                        ),
                       ),
                     ),
                   ),
@@ -206,6 +210,23 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                   );
                   return;
                 }
+                final macroFields = [
+                  ('Calories', kcalCtrl.text.trim()),
+                  ('Protein', pCtrl.text.trim()),
+                  ('Carbs', cCtrl.text.trim()),
+                  ('Fat', fCtrl.text.trim()),
+                ];
+                for (final (label, raw) in macroFields) {
+                  if (raw.isEmpty) continue;
+                  final parsed = double.tryParse(raw);
+                  if (parsed == null || parsed < 0) {
+                    setDialogState(
+                      () => validationError =
+                          '$label must be a non-negative number.',
+                    );
+                    return;
+                  }
+                }
                 Navigator.of(ctx).pop(true);
               },
               style: ElevatedButton.styleFrom(
@@ -224,10 +245,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
       final now = DateTime.now();
       final id = 'rec_${now.millisecondsSinceEpoch}';
       final servings = math.max(1, int.tryParse(servingsCtrl.text.trim()) ?? 1);
-      final kcal = double.tryParse(kcalCtrl.text.trim()) ?? 300.0;
-      final p = double.tryParse(pCtrl.text.trim()) ?? 20.0;
-      final c = double.tryParse(cCtrl.text.trim()) ?? 30.0;
-      final f = double.tryParse(fCtrl.text.trim()) ?? 8.0;
+      final kcal = double.tryParse(kcalCtrl.text.trim()) ?? 0.0;
+      final p = double.tryParse(pCtrl.text.trim()) ?? 0.0;
+      final c = double.tryParse(cCtrl.text.trim()) ?? 0.0;
+      final f = double.tryParse(fCtrl.text.trim()) ?? 0.0;
 
       final recipe = CustomRecipe(
         id: id,

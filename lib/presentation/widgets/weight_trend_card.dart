@@ -187,10 +187,9 @@ class WeightTrendCard extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: sc.accent,
                       side: BorderSide(color: sc.accent, width: 1),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: const Size(44, 44),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 6),
+                          horizontal: 10, vertical: 8),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8)),
                       textStyle: AppTypography.labelSmall.copyWith(

@@ -98,8 +98,8 @@ void main() {
     });
   });
 
-  group('Quick Actions Sheet Dead Tile Purge (AUD-04)', () {
-    testWidgets('QuickActionsSheet omits dead Scan Barcode action tile',
+  group('Quick Actions Sheet Bento (Stitch v2)', () {
+    testWidgets('QuickActionsSheet renders wired 2x2 bento action tiles',
         (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
@@ -111,8 +111,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Quick Actions'), findsOneWidget);
-      expect(find.text('Search Food / Add to Plate'), findsOneWidget);
-      expect(find.text('Scan Barcode'), findsNothing);
+      expect(find.text('Search Food'), findsOneWidget);
+      expect(find.text('Scan Barcode'), findsOneWidget);
+      expect(find.text('Quick Add Macros'), findsOneWidget);
       expect(find.text('Log Scale Weight'), findsOneWidget);
     });
   });

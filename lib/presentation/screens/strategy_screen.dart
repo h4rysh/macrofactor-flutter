@@ -555,7 +555,9 @@ class StrategyScreen extends ConsumerWidget {
               .updateProgram(updatedProgram);
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 240),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 240),
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(

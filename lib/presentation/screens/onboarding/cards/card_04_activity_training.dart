@@ -230,7 +230,10 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                                 _setWorkoutCount(i);
                               },
                               child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 160),
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                        ? Duration.zero
+                                        : const Duration(milliseconds: 160),
                                 height: 44,
                                 decoration: BoxDecoration(
                                   color: isSelected

@@ -241,6 +241,7 @@ class _ChallengeRingTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
+      excludeSemantics: true,
       label: '${challenge.title}: $done of $target days completed',
       child: GestureDetector(
         onTap: onTap,

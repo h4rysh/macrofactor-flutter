@@ -101,18 +101,21 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                         ],
                       ),
                     ),
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: sc.cardElevated,
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        tooltip: 'Close',
-                        padding: EdgeInsets.zero,
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: Icon(
+                    IconButton(
+                      tooltip: 'Close',
+                      padding: EdgeInsets.zero,
+                      constraints:
+                          const BoxConstraints(minWidth: 48, minHeight: 48),
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Container(
+                        width: 36,
+                        height: 36,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: sc.cardElevated,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
                           Icons.close_rounded,
                           size: 18,
                           color: sc.textSecondary,

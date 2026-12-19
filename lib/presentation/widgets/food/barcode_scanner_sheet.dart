@@ -92,6 +92,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
           _statusMessage =
               'Barcode "$code" not found offline or in OpenFoodFacts.';
         } else {
+          _statusIsError = false;
           AppHaptics.successFeedback();
         }
       });
@@ -263,8 +264,12 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                                   color: context.sc.textSecondary,
                                 ),
                                 onPressed: () {
-                                  _manualCodeCtrl.clear();
-                                  _lastScannedCode = null;
+                                  setState(() {
+                                    _manualCodeCtrl.clear();
+                                    _lastScannedCode = null;
+                                    _statusMessage = null;
+                                    _statusIsError = false;
+                                  });
                                 },
                               );
                             },
@@ -303,13 +308,34 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                 ],
                 if (_statusMessage != null) ...[
                   const SizedBox(height: 12),
-                  Text(
-                    _statusMessage!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: _statusIsError
-                          ? context.sc.errorText
-                          : context.sc.success,
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          _statusIsError
+                              ? Icons.error_outline_rounded
+                              : Icons.check_circle_outline_rounded,
+                          size: 16,
+                          color: _statusIsError
+                              ? context.sc.errorText
+                              : context.sc.success,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            _statusMessage!,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: _statusIsError
+                                  ? context.sc.errorText
+                                  : context.sc.success,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 
 /// Shared smooth cubic Bézier sparkline with Stitch v2 `sparklineDraw`
-/// (`900ms`, `stitchEaseOut`) and optional pulsing endpoint dot.
+/// (`900ms`, `stitchEaseOut`) and optional endpoint dot.
 ///
-/// Respects [MediaQuery.disableAnimationsOf] and guards continuous pulse
-/// loops under widget test bindings.
+/// Respects [MediaQuery.disableAnimationsOf].
 class SiqueSparkline extends StatelessWidget {
   const SiqueSparkline({
     super.key,
