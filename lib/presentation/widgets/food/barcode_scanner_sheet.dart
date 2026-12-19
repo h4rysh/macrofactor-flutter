@@ -7,6 +7,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/plate_staging_provider.dart';
 import 'package:sique/presentation/providers/recipes_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/food/barcode_reticle_overlay.dart';
 import 'package:sique/presentation/widgets/food/nutrition_label_ocr_sheet.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
@@ -210,59 +211,76 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                     child: SizedBox(
                       height: 185,
                       width: double.infinity,
-                      child: MobileScanner(
-                        controller: _scannerController,
-                        onDetect: (capture) {
-                          for (final barcode in capture.barcodes) {
-                            final raw = barcode.rawValue;
-                            if (raw != null && raw.trim().isNotEmpty) {
-                              _handleBarcode(raw);
-                              break;
-                            }
-                          }
-                        },
-                        errorBuilder: (context, error) {
-                          final msg = switch (error.errorCode) {
-                            MobileScannerErrorCode.permissionDenied =>
-                              'Camera permission is required to scan barcodes. Allow access in settings or enter the code below.',
-                            MobileScannerErrorCode.unsupported =>
-                              'Camera scanning is unavailable on this device. Enter the barcode manually below.',
-                            _ =>
-                              'Camera could not start. Retry or enter the barcode manually below.',
-                          };
-                          return Container(
-                            color: context.sc.cardElevated,
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.videocam_off_outlined,
-                                  size: 28,
-                                  color: context.sc.textSecondary,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          MobileScanner(
+                            controller: _scannerController,
+                            onDetect: (capture) {
+                              for (final barcode in capture.barcodes) {
+                                final raw = barcode.rawValue;
+                                if (raw != null && raw.trim().isNotEmpty) {
+                                  _handleBarcode(raw);
+                                  break;
+                                }
+                              }
+                            },
+                            errorBuilder: (context, error) {
+                              final msg = switch (error.errorCode) {
+                                MobileScannerErrorCode.permissionDenied =>
+                                  'Camera permission is required to scan barcodes. Allow access in settings or enter the code below.',
+                                MobileScannerErrorCode.unsupported =>
+                                  'Camera scanning is unavailable on this device. Enter the barcode manually below.',
+                                _ =>
+                                  'Camera could not start. Retry or enter the barcode manually below.',
+                              };
+                              return Container(
+                                color: context.sc.cardElevated,
+                                alignment: Alignment.center,
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.videocam_off_outlined,
+                                      size: 28,
+                                      color: context.sc.textSecondary,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      msg,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: context.sc.textSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    TextButton.icon(
+                                      onPressed: () =>
+                                          _scannerController.start(),
+                                      icon: const Icon(Icons.refresh_rounded,
+                                          size: 16),
+                                      label: const Text('Retry Camera'),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  msg,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: context.sc.textSecondary,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                TextButton.icon(
-                                  onPressed: () => _scannerController.start(),
-                                  icon: const Icon(Icons.refresh_rounded,
-                                      size: 16),
-                                  label: const Text('Retry Camera'),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
+                              );
+                            },
+                          ),
+                          ValueListenableBuilder<MobileScannerState>(
+                            valueListenable: _scannerController,
+                            builder: (context, scannerState, _) {
+                              if (scannerState.error != null) {
+                                return const SizedBox.shrink();
+                              }
+                              return BarcodeReticleOverlay(
+                                detected: _resolvedProduct != null,
+                              );
+                            },
+                          ),
+                        ],
                       ),
                     ),
                   ),

@@ -8,6 +8,7 @@ import 'package:sique/presentation/widgets/charts/metabolic_series_chart.dart';
 import 'package:sique/presentation/widgets/charts/sique_sparkline.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_illustrations.dart';
+import 'package:sique/presentation/widgets/sique_lottie.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Weight Trend Card displaying smoothed trend weight vs raw scale observation,
@@ -113,13 +114,28 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              widget.goalMilestoneCelebrated
-                  ? Icons.check_circle_outline_rounded
-                  : Icons.emoji_events_rounded,
-              size: compact ? 12 : 14,
-              color: sc.success,
-            ),
+            if (widget.goalMilestoneCelebrated)
+              Icon(
+                Icons.check_circle_outline_rounded,
+                size: compact ? 12 : 14,
+                color: sc.success,
+              )
+            else if (compact)
+              Icon(
+                Icons.emoji_events_rounded,
+                size: 12,
+                color: sc.success,
+              )
+            else
+              SiqueLottie(
+                assetPath: SiqueLottie.goalMilestoneTrophy,
+                size: 20,
+                fallback: Icon(
+                  Icons.emoji_events_rounded,
+                  size: 14,
+                  color: sc.success,
+                ),
+              ),
             const SizedBox(width: 4),
             Flexible(
               child: Text(

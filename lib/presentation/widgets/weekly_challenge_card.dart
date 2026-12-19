@@ -379,6 +379,8 @@ class _ChallengeRingTile extends StatelessWidget {
                               progressColor: isSelected
                                   ? color
                                   : color.withValues(alpha: 0.72),
+                              sheenColor:
+                                  sc.cardSurface.withValues(alpha: 0.45),
                             ),
                           ),
                         );
@@ -426,11 +428,13 @@ class _FitnessRingPainter extends CustomPainter {
     required this.progress,
     required this.trackColor,
     required this.progressColor,
+    required this.sheenColor,
   });
 
   final double progress;
   final Color trackColor;
   final Color progressColor;
+  final Color sheenColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -453,13 +457,32 @@ class _FitnessRingPainter extends CustomPainter {
     canvas.drawCircle(center, radius, trackPaint);
 
     if (progress > 0) {
+      final arcRect = Rect.fromCircle(center: center, radius: radius);
+      const startAngle = -1.5707963267948966; // -pi / 2
+      const fullSweep = 6.283185307179586; // 2 * pi
       canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -1.5707963267948966, // -pi / 2
-        6.283185307179586 * progress, // 2 * pi * progress
+        arcRect,
+        startAngle,
+        fullSweep * progress,
         false,
         progressPaint,
       );
+
+      // Flat stroke-sheen sweep when ring reaches completion (no glow / blur).
+      if (progress >= 0.999) {
+        final sheenPaint = Paint()
+          ..color = sheenColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0
+          ..strokeCap = StrokeCap.round;
+        canvas.drawArc(
+          arcRect,
+          startAngle + fullSweep * 0.08,
+          fullSweep * 0.24,
+          false,
+          sheenPaint,
+        );
+      }
     }
   }
 
@@ -467,7 +490,8 @@ class _FitnessRingPainter extends CustomPainter {
   bool shouldRepaint(_FitnessRingPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.trackColor != trackColor ||
-      oldDelegate.progressColor != progressColor;
+      oldDelegate.progressColor != progressColor ||
+      oldDelegate.sheenColor != sheenColor;
 }
 
 /// Card representing a single active behavioral, food-gap, or wildcard challenge.

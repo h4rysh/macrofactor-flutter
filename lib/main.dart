@@ -15,6 +15,7 @@ import 'package:sique/data/local/app_database.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/onboarding_coordinator.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_lottie.dart';
 
 void _configureGlobalErrorBoundaries({bool enableCrashlytics = false}) {
   FlutterError.onError = (FlutterErrorDetails details) {
@@ -326,6 +327,12 @@ class SiqueApp extends ConsumerStatefulWidget {
 
 class _SiqueAppState extends ConsumerState<SiqueApp> {
   bool _bannerDismissed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(SiqueLottie.preloadAll());
+  }
 
   @override
   Widget build(BuildContext context) {

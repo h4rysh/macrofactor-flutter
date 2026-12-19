@@ -6,6 +6,7 @@ import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
 import '../sique_bouncy.dart';
 import '../sique_celebration.dart';
+import '../sique_lottie.dart';
 import 'checkin_review_sections.dart';
 import 'what_if_eta_simulator.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
@@ -83,6 +84,18 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                     // Title Header
                     Row(
                       children: [
+                        if (!_isReadOnlyPreview) ...[
+                          SiqueLottie(
+                            assetPath: SiqueLottie.checkinCalibrated,
+                            size: 36,
+                            fallback: Icon(
+                              Icons.check_circle_rounded,
+                              color: sc.success,
+                              size: 28,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
