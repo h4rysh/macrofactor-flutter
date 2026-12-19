@@ -118,7 +118,9 @@ class DateCarouselRibbon extends StatelessWidget {
                           ),
                           child: Text(
                             _formatHeaderDate(selectedDate, currentNow),
-                            key: ValueKey(selectedDate),
+                            key: ValueKey(
+                              DateFormat('yyyy-MM-dd').format(selectedDate),
+                            ),
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
@@ -146,99 +148,98 @@ class DateCarouselRibbon extends StatelessWidget {
           ),
         ),
 
-        // Carousel of 7 Day Pills (e.g. M 12, T 13, W 14...)
-        SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          scrollDirection: Axis.horizontal,
+        // Carousel of 7 Day Pills (responsive 7-column grid)
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: days.map((day) {
               final isSelected = _isSameDay(day, selectedDate);
               final isToday = _isSameDay(day, currentNow);
-              final dayInitial =
-                  DateFormat('E').format(day)[0]; // 'M', 'T', 'W'...
+              final dayLabel = DateFormat('E').format(day); // 'Mon', 'Tue'...
               final dayNumber = day.day.toString();
 
-              return Semantics(
-                button: true,
-                selected: isSelected,
-                label:
-                    '${DateFormat('EEEE, MMMM d').format(day)}${isSelected ? ', selected' : ''}${isToday ? ', today' : ''}',
-                child: SiqueBouncy(
-                  scaleDown: 0.94,
-                  onTap: () {
-                    AppHaptics.lightImpact();
-                    onDateSelected(day);
-                  },
-                  child: AnimatedContainer(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 260),
-                    curve: AppMotion.stitchSpring,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: 48,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? context.sc.buttonBackground
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
+              return Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label:
+                      '${DateFormat('EEEE, MMMM d').format(day)}${isSelected ? ', selected' : ''}${isToday ? ', today' : ''}',
+                  child: SiqueBouncy(
+                    scaleDown: 0.94,
+                    onTap: () {
+                      AppHaptics.lightImpact();
+                      onDateSelected(day);
+                    },
+                    child: AnimatedContainer(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 220),
+                      curve: AppMotion.stitchEaseOut,
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      constraints: const BoxConstraints(minHeight: 54),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
                         color: isSelected
                             ? context.sc.buttonBackground
-                            : (isToday
-                                ? context.sc.cardBorder
-                                : Colors.transparent),
-                        width: 1.0,
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: isSelected
+                              ? context.sc.buttonBackground
+                              : (isToday
+                                  ? context.sc.cardBorder
+                                  : Colors.transparent),
+                          width: 1.0,
+                        ),
                       ),
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            dayInitial,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: isSelected
-                                  ? context.sc.buttonText.withValues(alpha: 0.8)
-                                  : context.sc.textSecondary,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              dayLabel,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: isSelected
+                                    ? context.sc.buttonText
+                                        .withValues(alpha: 0.8)
+                                    : context.sc.textSecondary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            dayNumber,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: isSelected
-                                  ? context.sc.buttonText
-                                  : (isToday
-                                      ? context.sc.textPrimary
-                                      : context.sc.textSecondary),
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
+                            const SizedBox(height: 2),
+                            Text(
+                              dayNumber,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: isSelected
+                                    ? context.sc.buttonText
+                                    : (isToday
+                                        ? context.sc.textPrimary
+                                        : context.sc.textSecondary),
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Container(
-                            width: 4,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: loggedDates.contains(
-                                      DateFormat('yyyy-MM-dd').format(day))
-                                  ? (isSelected
-                                      ? context.sc.buttonText
-                                      : context.sc.accent)
-                                  : Colors.transparent,
-                              shape: BoxShape.circle,
+                            const SizedBox(height: 2),
+                            Container(
+                              width: 4,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: loggedDates.contains(
+                                        DateFormat('yyyy-MM-dd').format(day))
+                                    ? (isSelected
+                                        ? context.sc.buttonText
+                                        : context.sc.accent)
+                                    : Colors.transparent,
+                                shape: BoxShape.circle,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

@@ -117,7 +117,7 @@ class TimelineHourSlot extends StatelessWidget {
                       ),
                       _HourStatChip(
                         label: '${totalProtein.round()}g P',
-                        textColor: context.sc.protein,
+                        textColor: context.sc.accent,
                       ),
                     ],
                   ],
@@ -131,7 +131,6 @@ class TimelineHourSlot extends StatelessWidget {
                 label: 'Add food at ${_formatHour(hour)}',
                 child: SiqueBouncy(
                   scaleDown: 0.92,
-                  semanticLabel: 'Add food at ${_formatHour(hour)}',
                   onTap: () {
                     AppHaptics.lightImpact();
                     onAddTap();

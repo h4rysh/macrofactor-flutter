@@ -26,7 +26,9 @@ class TimelineFoodCard extends StatelessWidget {
         '${entry.loggedAt.hour % 12 == 0 ? 12 : entry.loggedAt.hour % 12}:${entry.loggedAt.minute.toString().padLeft(2, '0')} $period';
 
     return Dismissible(
-      key: ValueKey(entry.id),
+      key: ValueKey(
+        entry.id ?? '${entry.foodId}_${entry.loggedAt.microsecondsSinceEpoch}',
+      ),
       direction: onDuplicate != null
           ? DismissDirection.horizontal
           : DismissDirection.endToStart,

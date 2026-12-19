@@ -96,13 +96,23 @@ class NutritionSummaryBanner extends ConsumerWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         child: Center(
-                          child: Text(
-                            'Micros ›',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: context.sc.textSecondary,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Micros',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: context.sc.textSecondary,
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right_rounded,
+                                size: 16,
+                                color: context.sc.textSecondary,
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -145,7 +155,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     consumed: consumed.totalFat.round(),
                     target: targets.targetFatGrams.round(),
                     progress: fatProgress,
-                    color: context.sc.textPrimary,
+                    color: context.sc.accent,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -156,7 +166,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     consumed: consumed.totalCarbs.round(),
                     target: targets.targetCarbsGrams.round(),
                     progress: carbsProgress,
-                    color: context.sc.textSecondary,
+                    color: context.sc.accent,
                   ),
                 ),
               ],

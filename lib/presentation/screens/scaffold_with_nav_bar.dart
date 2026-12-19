@@ -49,12 +49,12 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
   Widget build(BuildContext context) {
     return AppLifecycleSyncObserver(
       child: PopScope(
-        canPop: _currentIndex == 0,
+        canPop: _currentIndex == 1,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
-          if (_currentIndex != 0) {
+          if (_currentIndex != 1) {
             AppHaptics.lightImpact();
-            setState(() => _currentIndex = 0);
+            setState(() => _currentIndex = 1);
           }
         },
         child: Scaffold(
@@ -135,7 +135,6 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                                     label: 'Open quick actions menu',
                                     hint: 'Long press to search food directly',
                                     child: SiqueBouncy(
-                                      semanticLabel: 'Open quick actions menu',
                                       onTap: () {
                                         AppHaptics.mediumImpact();
                                         QuickActionsSheet.show(context);
@@ -211,7 +210,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
   }) {
     final sc = context.sc;
     final isSelected = _currentIndex == index;
-    final color = isSelected ? sc.buttonText : sc.textSecondary;
+    final color = isSelected ? sc.textPrimary : sc.textSecondary;
     final effectiveIcon =
         (isSelected && selectedIcon != null) ? selectedIcon : icon;
 
@@ -225,7 +224,6 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
         selected: isSelected,
         label: label,
         child: SiqueBouncy(
-          semanticLabel: label,
           onTap: () => _onTabSelected(index),
           child: AnimatedContainer(
             duration: animDuration,
@@ -233,7 +231,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
             margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             decoration: BoxDecoration(
-              color: isSelected ? sc.buttonBackground : Colors.transparent,
+              color: isSelected ? sc.cardElevated : Colors.transparent,
               borderRadius: BorderRadius.circular(AppRadii.pill),
             ),
             child: Column(

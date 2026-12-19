@@ -12,12 +12,10 @@ import '../providers/app_providers.dart';
 import '../providers/ui_query_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/date_carousel_ribbon.dart';
-import '../widgets/food/barcode_scanner_sheet.dart';
 import '../widgets/food/batch_diary_toolbar.dart';
 import '../widgets/food/day_note_banner.dart';
 import '../widgets/food/quick_add_macros_sheet.dart';
 import '../widgets/nutrition_summary_banner.dart';
-import '../widgets/persistent_search_bar.dart';
 import '../widgets/sique_illustrations.dart';
 import '../widgets/timeline_hour_slot.dart';
 import 'food_search_screen.dart';
@@ -652,48 +650,12 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                           ),
                         ),
 
-                      // Bottom padding to avoid persistent search bar and navigation dock overlap (ISS-7-01)
+                      // Bottom padding to avoid floating navigation dock overlap
                       const SliverToBoxAdapter(child: SizedBox(height: 110)),
                     ],
                   ),
                 ),
               ],
-            ),
-
-            // 5. Docked Persistent Quick Search Bar (above Bottom Nav)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 4,
-              child: PersistentSearchBar(
-                onSearchTap: () {
-                  final nowHour = ref.read(clockProvider)().hour;
-                  Navigator.push(
-                    context,
-                    FoodSearchScreen.route(
-                      mealType: MealType.forHour(nowHour),
-                      initialLoggedAt: _selectedDateWithCurrentTime,
-                    ),
-                  );
-                },
-                onCustomFoodTap: () {
-                  final nowHour = ref.read(clockProvider)().hour;
-                  QuickAddMacrosSheet.show(
-                    context,
-                    date: selectedDate,
-                    mealType: MealType.forHour(nowHour),
-                    loggedAt: _selectedDateWithCurrentTime,
-                  );
-                },
-                onBarcodeTap: () {
-                  final nowHour = ref.read(clockProvider)().hour;
-                  BarcodeScannerSheet.show(
-                    context,
-                    mealType: MealType.forHour(nowHour),
-                    loggedAt: _selectedDateWithCurrentTime,
-                  );
-                },
-              ),
             ),
           ],
         ),
