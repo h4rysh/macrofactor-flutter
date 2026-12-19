@@ -41,6 +41,7 @@ class TimelineFoodCard extends StatelessWidget {
       },
       onDismissed: (_) => onDelete(),
       background: Container(
+        margin: const EdgeInsets.only(bottom: 8),
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.only(left: 20),
         decoration: BoxDecoration(
@@ -65,6 +66,7 @@ class TimelineFoodCard extends StatelessWidget {
         ),
       ),
       secondaryBackground: Container(
+        margin: const EdgeInsets.only(bottom: 8),
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(

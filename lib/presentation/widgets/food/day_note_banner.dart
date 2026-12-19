@@ -6,6 +6,7 @@ import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Compact Diary Strip showing Day Notes & 1-tap Pending Repeat Items for [date].
 class DayNoteAndRepeatsBanner extends ConsumerWidget {
@@ -25,10 +26,9 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: 44,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
               children: [
                 ActionChip(
                   avatar: Icon(Icons.add_rounded,
@@ -49,7 +49,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                   const SizedBox(width: 8),
                   InputChip(
                     avatar: Icon(Icons.repeat_rounded,
-                        size: 14, color: context.sc.activeBlue),
+                        size: 14, color: context.sc.activeBlueText),
                     label: Text(
                       '${r.foodName} (${r.calories.round()})',
                       style: TextStyle(
@@ -77,6 +77,9 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                             ),
                             TextButton(
                               onPressed: () => Navigator.of(ctx).pop(true),
+                              style: TextButton.styleFrom(
+                                foregroundColor: context.sc.errorText,
+                              ),
                               child: const Text('Remove'),
                             ),
                           ],
@@ -134,9 +137,11 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 6),
-          InkWell(
+          SiqueBouncy(
+            semanticLabel: note != null && note.isNotEmpty
+                ? 'Edit day note: $note'
+                : 'Add day note',
             onTap: () => _editNote(context, ref, dateStr, note ?? ''),
-            borderRadius: BorderRadius.circular(12),
             child: Container(
               constraints: const BoxConstraints(minHeight: 44),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -204,52 +209,74 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) => ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        children: [
-          Text(
-            'Pin Daily Repeat Item',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: context.sc.textPrimary,
+      constraints: const BoxConstraints(maxWidth: 640),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          children: [
+            Text(
+              'Pin Daily Repeat Item',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: context.sc.textPrimary,
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          for (final food in recent.take(8))
-            ListTile(
-              title: Text(food.name,
-                  style: TextStyle(color: context.sc.textPrimary)),
-              subtitle: Text('${food.caloriesPer100g.round()} kcal / 100g',
-                  style: TextStyle(color: context.sc.textSecondary)),
-              trailing:
-                  Icon(Icons.repeat_rounded, color: context.sc.activeBlue),
-              onTap: () {
-                final now = DateTime.now();
-                final item = RepeatItemRecord(
-                  id: 'rep_${food.id}_${now.millisecondsSinceEpoch}',
-                  foodId: food.id,
-                  foodName: food.name,
-                  mealType: MealType.breakfast.name,
-                  hour: 8,
-                  servingQuantity: 1.0,
-                  unitName: '100g',
-                  gramWeight: 100.0,
-                  calories: food.caloriesPer100g,
-                  protein: food.proteinPer100g,
-                  carbs: food.carbsPer100g,
-                  fat: food.fatPer100g,
-                  fiber: food.fiberPer100g,
-                  createdAt: now.toIso8601String(),
-                );
-                ref.read(databaseProvider).diaryToolsDao.upsertRepeatItem(item);
-                ref.read(foodLogsRevisionProvider.notifier).state++;
-                ref.read(cloudSyncStateProvider.notifier).syncRepeatItem(item);
-                Navigator.pop(ctx);
-              },
-            ),
-        ],
+            const SizedBox(height: 10),
+            if (recent.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text(
+                  'Log a food once and it will appear here for 1-tap daily repeats.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: context.sc.textSecondary,
+                  ),
+                ),
+              )
+            else
+              for (final food in recent.take(8))
+                ListTile(
+                  title: Text(food.name,
+                      style: TextStyle(color: context.sc.textPrimary)),
+                  subtitle: Text('${food.caloriesPer100g.round()} kcal / 100g',
+                      style: TextStyle(color: context.sc.textSecondary)),
+                  trailing: Icon(Icons.repeat_rounded,
+                      color: context.sc.activeBlueText),
+                  onTap: () {
+                    final now = DateTime.now();
+                    final item = RepeatItemRecord(
+                      id: 'rep_${food.id}_${now.millisecondsSinceEpoch}',
+                      foodId: food.id,
+                      foodName: food.name,
+                      mealType: MealType.breakfast.name,
+                      hour: 8,
+                      servingQuantity: 1.0,
+                      unitName: '100g',
+                      gramWeight: 100.0,
+                      calories: food.caloriesPer100g,
+                      protein: food.proteinPer100g,
+                      carbs: food.carbsPer100g,
+                      fat: food.fatPer100g,
+                      fiber: food.fiberPer100g,
+                      createdAt: now.toIso8601String(),
+                    );
+                    ref
+                        .read(databaseProvider)
+                        .diaryToolsDao
+                        .upsertRepeatItem(item);
+                    ref.read(foodLogsRevisionProvider.notifier).state++;
+                    ref
+                        .read(cloudSyncStateProvider.notifier)
+                        .syncRepeatItem(item);
+                    Navigator.pop(ctx);
+                  },
+                ),
+          ],
+        ),
       ),
     );
   }
@@ -285,10 +312,13 @@ class _DayNoteDialogState extends State<_DayNoteDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final parsed = DateTime.tryParse(widget.dateStr);
+    final titleDate =
+        parsed != null ? DateFormat('MMM d').format(parsed) : widget.dateStr;
     return AlertDialog(
       backgroundColor: context.sc.cardSurface,
       title: Text(
-        'Note for ${widget.dateStr}',
+        'Note for $titleDate',
         style: TextStyle(color: context.sc.textPrimary, fontSize: 16),
       ),
       content: SingleChildScrollView(

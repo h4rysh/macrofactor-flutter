@@ -461,10 +461,9 @@ class DashboardScreen extends ConsumerWidget {
                 child: Text(
                   badgeText,
                   style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
                     color: badgeColor,
-                    letterSpacing: 0.6,
                   ),
                 ),
               ),
@@ -475,15 +474,22 @@ class DashboardScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              AnimatedCountText(
-                value: !hasLoggedFood ? 0.0 : absBalance.toDouble(),
-                prefix:
-                    !hasLoggedFood || isBalanced ? '' : (isDeficit ? '-' : '+'),
-                style: AppTypography.numericLarge.copyWith(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w800,
-                  color: sc.textPrimary,
-                  letterSpacing: -0.8,
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: AnimatedCountText(
+                    value: !hasLoggedFood ? 0.0 : absBalance.toDouble(),
+                    prefix: !hasLoggedFood || isBalanced
+                        ? ''
+                        : (isDeficit ? '-' : '+'),
+                    style: AppTypography.numericLarge.copyWith(
+                      fontSize: 34,
+                      fontWeight: FontWeight.w700,
+                      color: sc.textPrimary,
+                      letterSpacing: -0.8,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 6),

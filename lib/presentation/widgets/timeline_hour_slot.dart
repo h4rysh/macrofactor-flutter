@@ -178,7 +178,9 @@ class TimelineHourSlot extends StatelessWidget {
 
           // Body: Animated expansion/collapse for icons, cards, or copy yesterday
           AnimatedSize(
-            duration: const Duration(milliseconds: 250),
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 250),
             curve: Curves.easeInOutCubicEmphasized,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,26 +209,35 @@ class TimelineHourSlot extends StatelessWidget {
                               size: 26,
                             );
                             return Padding(
-                              padding: const EdgeInsets.only(right: 10),
+                              padding: const EdgeInsets.only(right: 4),
                               child: SiqueBouncy(
                                 scaleDown: 0.90,
+                                semanticLabel: entry.food.name,
                                 onTap: () => onEntryTap(entry),
-                                child: isMultiSelect
-                                    ? Container(
-                                        padding: const EdgeInsets.all(2),
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: isSelected
-                                                ? context.sc.accent
-                                                : context.sc.textMuted
-                                                    .withValues(alpha: 0.4),
-                                            width: isSelected ? 2 : 1,
-                                          ),
-                                        ),
-                                        child: iconWidget,
-                                      )
-                                    : iconWidget,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minWidth: 44,
+                                    minHeight: 44,
+                                  ),
+                                  child: Center(
+                                    child: isMultiSelect
+                                        ? Container(
+                                            padding: const EdgeInsets.all(2),
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: isSelected
+                                                    ? context.sc.accent
+                                                    : context.sc.textMuted
+                                                        .withValues(alpha: 0.4),
+                                                width: isSelected ? 2 : 1,
+                                              ),
+                                            ),
+                                            child: iconWidget,
+                                          )
+                                        : iconWidget,
+                                  ),
+                                ),
                               ),
                             );
                           }).toList(),
@@ -317,42 +328,39 @@ class _CopyYesterdayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Copy $count ${count == 1 ? 'item' : 'items'} from yesterday',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: context.sc.activeBlue.withAlpha(18),
-            borderRadius: AppRadii.mdBorderRadius,
-            border: Border.all(
-              color: context.sc.activeBlue.withAlpha(60),
-              width: 0.8,
+    return SiqueBouncy(
+      semanticLabel:
+          'Copy $count ${count == 1 ? 'item' : 'items'} from yesterday',
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: context.sc.activeBlue.withAlpha(18),
+          borderRadius: AppRadii.mdBorderRadius,
+          border: Border.all(
+            color: context.sc.activeBlue.withAlpha(60),
+            width: 0.8,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.content_copy_rounded,
+              size: 13,
+              color: context.sc.activeBlueText,
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.content_copy_rounded,
-                size: 13,
-                color: context.sc.activeBlue.withAlpha(200),
+            const SizedBox(width: 6),
+            Text(
+              'Copy Yesterday ($count ${count == 1 ? 'item' : 'items'})',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: context.sc.activeBlueText,
               ),
-              const SizedBox(width: 6),
-              Text(
-                'Copy Yesterday ($count ${count == 1 ? 'item' : 'items'})',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: context.sc.activeBlue.withAlpha(220),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

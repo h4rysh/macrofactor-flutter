@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/domain/models/workout_session.dart';
 import 'package:sique/presentation/providers/workout_providers.dart';
+import 'package:sique/presentation/screens/health_sync_settings_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_badge.dart';
-import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Section 4: Recent Hevy Workouts Feed container.
 class RecentWorkoutsFeed extends ConsumerWidget {
@@ -22,19 +22,25 @@ class RecentWorkoutsFeed extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Recent Workouts',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: sc.textPrimary,
+            Expanded(
+              child: Text(
+                'Recent Workouts',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: sc.textPrimary,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Text(
               '${workouts.length} total',
               style: TextStyle(
                 fontSize: 12,
                 color: sc.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],
@@ -96,6 +102,16 @@ class _EmptyWorkoutsCard extends StatelessWidget {
               color: sc.textSecondary,
             ),
           ),
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const HealthSyncSettingsScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.sync_rounded, size: 16),
+            label: const Text('Connect Health Connect'),
+          ),
         ],
       ),
     );
@@ -114,65 +130,65 @@ class RecentWorkoutCard extends StatelessWidget {
     final formattedDate =
         DateFormat('EEE, MMM d • h:mm a').format(session.startTime);
 
-    return SiqueBouncy(
-      child: Container(
-        key: Key('recent_workout_card_${session.id}'),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: sc.cardSurface,
-          borderRadius: AppRadii.lgBorderRadius,
-          border: Border.all(color: sc.cardBorder),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    session.title,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: sc.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    return Container(
+      key: Key('recent_workout_card_${session.id}'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: sc.cardSurface,
+        borderRadius: AppRadii.lgBorderRadius,
+        border: Border.all(color: sc.cardBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  session.title,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: sc.textPrimary,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(width: 8),
-                _buildSourceBadge(sc),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              formattedDate,
-              style: TextStyle(
-                fontSize: 11,
-                color: sc.textMuted,
               ),
+              const SizedBox(width: 8),
+              _buildSourceBadge(sc),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            formattedDate,
+            style: TextStyle(
+              fontSize: 11,
+              color: sc.textMuted,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                _buildMetricChip(
-                  sc: sc,
-                  icon: Icons.timer_outlined,
-                  text: session.formattedDuration,
-                  color: sc.expenditure,
-                ),
-                const SizedBox(width: 12),
-                _buildMetricChip(
-                  sc: sc,
-                  icon: Icons.local_fire_department_rounded,
-                  text: '${session.caloriesBurned.round()} kcal',
-                  color: sc.calories,
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: [
+              _buildMetricChip(
+                sc: sc,
+                icon: Icons.timer_outlined,
+                text: session.formattedDuration,
+                color: sc.expenditure,
+              ),
+              _buildMetricChip(
+                sc: sc,
+                icon: Icons.local_fire_department_rounded,
+                text: '${session.caloriesBurned.round()} kcal',
+                color: sc.calories,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

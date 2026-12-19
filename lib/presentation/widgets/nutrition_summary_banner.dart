@@ -6,6 +6,7 @@ import '../providers/logging_streak_provider.dart';
 import '../theme/app_theme.dart';
 import 'animated_primitives.dart';
 import 'food/micronutrient_breakdown_sheet.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Authentic Sique Nutrition Summary Banner right below the Date Carousel.
@@ -47,9 +48,12 @@ class NutritionSummaryBanner extends ConsumerWidget {
         ? '${_formatInt(remainingCalories.abs())} over'
         : '${_formatInt(remainingCalories)} left';
 
+    final remainingPhrase = isOverTarget
+        ? '${remainingCalories.abs()} calories over'
+        : '$remainingCalories calories remaining';
     final semanticsLabel =
         'Daily Nutrition: ${consumed.totalCalories.round()} of ${targets.targetCalories.round()} calories consumed, '
-        '${(targets.targetCalories - consumed.totalCalories).round()} calories remaining. '
+        '$remainingPhrase. '
         'Protein: ${consumed.totalProtein.round()}g of ${targets.targetProteinGrams.round()}g. '
         'Carbs: ${consumed.totalCarbs.round()}g of ${targets.targetCarbsGrams.round()}g. '
         'Fat: ${consumed.totalFat.round()}g of ${targets.targetFatGrams.round()}g. '
@@ -86,35 +90,31 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     ),
                   ),
                 ),
-                Semantics(
-                  button: true,
-                  label: 'View micronutrient breakdown',
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () => MicronutrientBreakdownSheet.show(context),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 44),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Center(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'Micros',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: context.sc.textSecondary,
-                                ),
-                              ),
-                              Icon(
-                                Icons.chevron_right_rounded,
-                                size: 16,
+                SiqueBouncy(
+                  semanticLabel: 'View micronutrient breakdown',
+                  onTap: () => MicronutrientBreakdownSheet.show(context),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Micros',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
                                 color: context.sc.textSecondary,
                               ),
-                            ],
-                          ),
+                            ),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 16,
+                              color: context.sc.textSecondary,
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -135,7 +135,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
 
             const SizedBox(height: 14),
 
-            // 3 concise tonal macro columns: Protein, Fat, Carbs
+            // 3 concise tonal macro columns: Protein, Carbs, Fat (canonical order)
             Row(
               children: [
                 Expanded(
@@ -152,22 +152,22 @@ class NutritionSummaryBanner extends ConsumerWidget {
                 Expanded(
                   child: _buildMacroColumn(
                     context,
-                    label: 'Fat',
-                    consumed: consumed.totalFat.round(),
-                    target: targets.targetFatGrams.round(),
-                    progress: fatProgress,
-                    color: context.sc.fat,
+                    label: 'Carbs',
+                    consumed: consumed.totalCarbs.round(),
+                    target: targets.targetCarbsGrams.round(),
+                    progress: carbsProgress,
+                    color: context.sc.carbs,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildMacroColumn(
                     context,
-                    label: 'Carbs',
-                    consumed: consumed.totalCarbs.round(),
-                    target: targets.targetCarbsGrams.round(),
-                    progress: carbsProgress,
-                    color: context.sc.carbs,
+                    label: 'Fat',
+                    consumed: consumed.totalFat.round(),
+                    target: targets.targetFatGrams.round(),
+                    progress: fatProgress,
+                    color: context.sc.fat,
                   ),
                 ),
               ],

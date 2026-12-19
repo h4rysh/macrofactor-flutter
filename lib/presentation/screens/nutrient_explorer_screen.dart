@@ -45,93 +45,98 @@ class _NutrientExplorerScreenState
         ),
         title: const Text('Nutrient Explorer'),
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: filtered.isEmpty ? 2 : filtered.length + 1,
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Window selector + Coverage Transparency
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    for (final d in [7, 14, 30])
-                      ChoiceChip(
-                        label: Text('${d}d'),
-                        selected: _windowDays == d,
-                        onSelected: (_) => setState(() => _windowDays = d),
-                      ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.sc.cardSurface,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: context.sc.cardBorder),
-                      ),
-                      child: Text(
-                        'Data coverage: ${data.coveragePct.round()}%',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: context.sc.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+      body: SafeArea(
+        top: false,
+        child: ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: filtered.isEmpty ? 2 : filtered.length + 1,
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Window selector + Coverage Transparency
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      for (final cat in [
-                        'all',
-                        'vitamin',
-                        'mineral',
-                        'lipid',
-                        'amino',
-                      ])
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(
-                              cat.toUpperCase(),
-                              style: const TextStyle(fontSize: 11),
-                            ),
-                            selected: _category == cat,
-                            onSelected: (_) => setState(() => _category = cat),
+                      for (final d in [7, 14, 30])
+                        ChoiceChip(
+                          label: Text('${d}d'),
+                          selected: _windowDays == d,
+                          onSelected: (_) => setState(() => _windowDays = d),
+                        ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.sc.cardSurface,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: context.sc.cardBorder),
+                        ),
+                        child: Text(
+                          'Data coverage: ${data.coveragePct.round()}%',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: context.sc.textSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
+                      ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 14),
-              ],
-            );
-          }
-          if (filtered.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 36),
-              child: Center(
-                child: Text(
-                  'No biomarkers match this category.',
-                  style: TextStyle(
-                    color: context.sc.textSecondary,
-                    fontSize: 13,
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final entry in const [
+                          ('all', 'All'),
+                          ('vitamin', 'Vitamins'),
+                          ('mineral', 'Minerals'),
+                          ('lipid', 'Lipids'),
+                          ('amino', 'Amino Acids'),
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(
+                                entry.$2,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              selected: _category == entry.$1,
+                              onSelected: (_) =>
+                                  setState(() => _category = entry.$1),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+              );
+            }
+            if (filtered.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 36),
+                child: Center(
+                  child: Text(
+                    'No biomarkers match this category.',
+                    style: TextStyle(
+                      color: context.sc.textSecondary,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
-              ),
-            );
-          }
-          return _buildNutrientTile(context, db, filtered[index - 1], now);
-        },
+              );
+            }
+            return _buildNutrientTile(context, db, filtered[index - 1], now);
+          },
+        ),
       ),
     );
   }
@@ -148,12 +153,13 @@ class _NutrientExplorerScreenState
         item.upperLimit != null && item.avgDailyIntake > item.upperLimit!;
     final barColor = isOverUl
         ? context.sc.warning
-        : (ratio >= 0.80 ? context.sc.calories : context.sc.activeBlue);
+        : (ratio >= 0.80 ? context.sc.success : context.sc.accent);
 
     return Card(
       color: context.sc.cardSurface,
       margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape:
+          const RoundedRectangleBorder(borderRadius: AppRadii.lgBorderRadius),
       child: ListTile(
         onTap: () => _showDetailSheet(context, db, item, now),
         title: Row(
@@ -168,11 +174,31 @@ class _NutrientExplorerScreenState
                 ),
               ),
             ),
+            if (isOverUl)
+              Container(
+                margin: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: context.sc.cardElevated,
+                  borderRadius: AppRadii.smBorderRadius,
+                  border: Border.all(
+                    color: context.sc.warning.withValues(alpha: 0.6),
+                  ),
+                ),
+                child: Text(
+                  'Over UL',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: context.sc.warning,
+                  ),
+                ),
+              ),
             if (item.isCustomGoal)
               Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: Icon(Icons.star_rounded,
-                    size: 14, color: context.sc.activeBlue),
+                    size: 14, color: context.sc.activeBlueText),
               ),
             Flexible(
               child: FittedBox(
@@ -231,111 +257,119 @@ class _NutrientExplorerScreenState
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      constraints: const BoxConstraints(maxWidth: 640),
       builder: (ctx) => StatefulBuilder(
-        builder: (sheetCtx, setSheetState) => SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            18,
-            20,
-            MediaQuery.of(ctx).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${item.displayName} (${_windowDays}d Avg)',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: context.sc.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'TOP FOOD CONTRIBUTORS',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: context.sc.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              if (contributors.isEmpty)
+        builder: (sheetCtx, setSheetState) => SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              18,
+              20,
+              MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  'No logged foods with tracked data for this nutrient in this window.',
-                  style: TextStyle(color: context.sc.textMuted, fontSize: 12),
-                )
-              else
-                for (final c in contributors)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            c.foodName,
-                            style: TextStyle(
-                                color: context.sc.textPrimary, fontSize: 13),
+                  '${item.displayName} (${_windowDays}d Avg)',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: context.sc.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Top food contributors',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: context.sc.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                if (contributors.isEmpty)
+                  Text(
+                    'No logged foods with tracked data for this nutrient in this window.',
+                    style: TextStyle(color: context.sc.textMuted, fontSize: 12),
+                  )
+                else
+                  for (final c in contributors)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              c.foodName,
+                              style: TextStyle(
+                                  color: context.sc.textPrimary, fontSize: 13),
+                            ),
                           ),
-                        ),
-                        Text(
-                          '${c.totalAmount.toStringAsFixed(1)} ${item.unit}',
-                          style: TextStyle(
+                          Text(
+                            '${c.totalAmount.toStringAsFixed(1)} ${item.unit}',
+                            style: TextStyle(
                               color: context.sc.activeBlueText,
                               fontWeight: FontWeight.w700,
-                              fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-              const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: targetCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(
-                        labelText: 'Custom Daily Target (${item.unit})',
-                        errorText: targetError,
+                              fontSize: 12,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: targetCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: 'Custom Daily Target (${item.unit})',
+                    errorText: targetError,
                   ),
-                  const SizedBox(width: 10),
-                  if (item.isCustomGoal) ...[
-                    TextButton(
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (item.isCustomGoal) ...[
+                      TextButton(
+                        onPressed: () {
+                          db.diaryToolsDao
+                              .deleteCustomMicroGoal(item.nutrientId);
+                          ref.read(foodLogsRevisionProvider.notifier).state++;
+                          Navigator.pop(ctx);
+                        },
+                        child: const Text('Reset'),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    ElevatedButton(
                       onPressed: () {
-                        db.diaryToolsDao.deleteCustomMicroGoal(item.nutrientId);
-                        ref.read(foodLogsRevisionProvider.notifier).state++;
-                        Navigator.pop(ctx);
+                        final v = double.tryParse(
+                            targetCtrl.text.replaceAll(',', '.'));
+                        if (v != null && v.isFinite && v > 0 && v <= 100000) {
+                          db.diaryToolsDao
+                              .setCustomMicroGoal(item.nutrientId, v);
+                          ref.read(foodLogsRevisionProvider.notifier).state++;
+                          Navigator.pop(ctx);
+                        } else {
+                          setSheetState(() {
+                            targetError = 'Enter a valid value (1–100,000)';
+                          });
+                        }
                       },
-                      child: const Text('Reset'),
+                      child: const Text('Save Goal'),
                     ),
-                    const SizedBox(width: 6),
                   ],
-                  ElevatedButton(
-                    onPressed: () {
-                      final v =
-                          double.tryParse(targetCtrl.text.replaceAll(',', '.'));
-                      if (v != null && v.isFinite && v > 0 && v <= 100000) {
-                        db.diaryToolsDao.setCustomMicroGoal(item.nutrientId, v);
-                        ref.read(foodLogsRevisionProvider.notifier).state++;
-                        Navigator.pop(ctx);
-                      } else {
-                        setSheetState(() {
-                          targetError = 'Enter a valid value (1–100,000)';
-                        });
-                      }
-                    },
-                    child: const Text('Save Goal'),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

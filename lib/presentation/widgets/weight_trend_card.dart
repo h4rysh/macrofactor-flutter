@@ -78,15 +78,26 @@ class WeightTrendCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Weight Trend',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySmall.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: sc.textSecondary,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Weight Trend',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: sc.textSecondary,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 16,
+                    color: sc.textMuted,
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
               FittedBox(
@@ -119,14 +130,27 @@ class WeightTrendCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              SiqueSparkline(
-                values: trendSeries
-                    .map((p) => _toDisplay(p.trendWeightKg))
-                    .toList(growable: false),
-                color: sc.trendWeight,
-                height: 28,
-                showAreaFill: true,
-              ),
+              if (trendSeries.isNotEmpty)
+                SiqueSparkline(
+                  values: trendSeries
+                      .map((p) => _toDisplay(p.trendWeightKg))
+                      .toList(growable: false),
+                  color: sc.trendWeight,
+                  height: 28,
+                  showAreaFill: true,
+                )
+              else
+                Container(
+                  height: 28,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'No entries yet',
+                    style: AppTypography.bodySmall.copyWith(
+                      fontSize: 11,
+                      color: sc.textMuted,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -138,7 +162,7 @@ class WeightTrendCard extends StatelessWidget {
       container: true,
       child: SiqueTonalCard(
         padding: const EdgeInsets.all(20.0),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadii.cardLarge,
         backgroundColor: sc.cardSurface,
         borderColor: sc.trendWeight.withValues(alpha: 0.18),
         child: Column(
@@ -319,7 +343,7 @@ class WeightTrendCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Water noise range: ${_toDisplay(latestTrendPoint!.noiseMinKg).toStringAsFixed(1)} – ${_toDisplay(latestTrendPoint!.noiseMaxKg).toStringAsFixed(1)} $unit (±1.5%)',
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.numericCaption.copyWith(
                         fontSize: 11,
@@ -342,7 +366,7 @@ class WeightTrendCard extends StatelessWidget {
                     child: Text(
                       goalEtaText ??
                           'Steady progress (pacing adapts to actual trend)',
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.numericCaption.copyWith(
                         fontSize: 11,
