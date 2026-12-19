@@ -272,16 +272,6 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    if (existingEntryForDate != null) ...[
-                      IconButton(
-                        key: const Key('weight_log_delete_btn'),
-                        icon: Icon(Icons.delete_outline_rounded,
-                            size: 20, color: sc.calories),
-                        tooltip: 'Delete weight log',
-                        onPressed: () => _handleDelete(existingEntryForDate),
-                      ),
-                      const SizedBox(width: 4),
-                    ],
                     TextButton.icon(
                       onPressed: () async {
                         final now = ref.read(clockProvider)();
@@ -300,12 +290,12 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         }
                       },
                       icon: Icon(Icons.calendar_today,
-                          size: 14, color: sc.calories),
+                          size: 14, color: sc.textPrimary),
                       label: Text(
                         _selectedDate,
                         style: TextStyle(
                           fontSize: 13,
-                          color: sc.calories,
+                          color: sc.textPrimary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -385,7 +375,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                                       RegExp(r'^\d*[\.,]?\d*'),
                                     ),
                                   ],
-                                  autofocus: true,
+                                  autofocus: false,
                                   onChanged: (_) => setState(() {}),
                                   style: TextStyle(
                                     fontSize: 32,
@@ -618,8 +608,9 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                       disabledBackgroundColor: sc.cardBorder,
                       disabledForegroundColor: sc.textMuted,
                       elevation: 0,
-                      shape: const RoundedRectangleBorder(
-                          borderRadius: AppRadii.lgBorderRadius),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                      ),
                       textStyle: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,

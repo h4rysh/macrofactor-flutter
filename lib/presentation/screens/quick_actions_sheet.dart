@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
+import 'package:sique/presentation/widgets/food/barcode_scanner_sheet.dart';
 import 'package:sique/presentation/widgets/food/quick_add_macros_sheet.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_entrance.dart';
@@ -148,7 +149,7 @@ class QuickActionsSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  // Top Row: 2 Large Hero Bento Tiles
+                  // Stitch v2 2x2 Bento Grid
                   Row(
                     children: [
                       Expanded(
@@ -159,8 +160,8 @@ class QuickActionsSheet extends StatelessWidget {
                           child: _buildHeroBentoTile(
                             context: context,
                             icon: Icons.search_rounded,
-                            title: 'Search Food / Add to Plate',
-                            subtitle: 'Log meals & items',
+                            title: 'Search Food',
+                            subtitle: 'Meals & staples',
                             color: context.sc.accent,
                             onTap: () {
                               final (_, loggedAt, _) =
@@ -185,10 +186,67 @@ class QuickActionsSheet extends StatelessWidget {
                           curve: AppMotion.stitchBarSpring,
                           child: _buildHeroBentoTile(
                             context: context,
+                            icon: Icons.qr_code_scanner_rounded,
+                            title: 'Scan Barcode',
+                            subtitle: 'Packaged & OCR',
+                            color: context.sc.textPrimary,
+                            onTap: () {
+                              final (_, loggedAt, _) =
+                                  _resolveSelectedDateAndTime(context);
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              BarcodeScannerSheet.show(
+                                nav.context,
+                                mealType: MealType.forHour(loggedAt.hour),
+                                loggedAt: loggedAt,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SiqueEntrance(
+                          index: 2,
+                          duration: const Duration(milliseconds: 340),
+                          curve: AppMotion.stitchBarSpring,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.bolt_rounded,
+                            title: 'Quick Add Macros',
+                            subtitle: 'Calories & P/C/F',
+                            color: context.sc.textPrimary,
+                            onTap: () {
+                              final (selectedDate, loggedAt, _) =
+                                  _resolveSelectedDateAndTime(context);
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              QuickAddMacrosSheet.show(
+                                nav.context,
+                                date: selectedDate,
+                                mealType: MealType.forHour(loggedAt.hour),
+                                loggedAt: loggedAt,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SiqueEntrance(
+                          index: 3,
+                          duration: const Duration(milliseconds: 340),
+                          curve: AppMotion.stitchBarSpring,
+                          child: _buildHeroBentoTile(
+                            context: context,
                             icon: Icons.monitor_weight_outlined,
                             title: 'Log Scale Weight',
-                            subtitle: 'Daily morning weigh-in',
-                            color: context.sc.accent,
+                            subtitle: 'Morning weigh-in',
+                            color: context.sc.textPrimary,
                             onTap: () {
                               final nav = Navigator.of(context);
                               nav.pop();
@@ -201,50 +259,29 @@ class QuickActionsSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // Bottom Row: 3 Compact Bento Tiles
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildCompactBentoTile(
-                          context: context,
-                          icon: Icons.flash_on_rounded,
-                          title: 'Quick Add Calories',
-                          color: context.sc.fat,
-                          onTap: () {
-                            final (selectedDate, loggedAt, _) =
-                                _resolveSelectedDateAndTime(context);
-                            final nav = Navigator.of(context);
-                            nav.pop();
-                            QuickAddMacrosSheet.show(
-                              nav.context,
-                              date: selectedDate,
-                              mealType: MealType.forHour(loggedAt.hour),
-                              loggedAt: loggedAt,
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildCompactBentoTile(
-                          context: context,
-                          icon: Icons.content_copy_rounded,
-                          title: 'Copy Yesterday',
-                          color: context.sc.carbs,
-                          onTap: () => _handleCopyYesterday(context),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildCompactBentoTile(
-                          context: context,
-                          icon: Icons.note_alt_outlined,
-                          title: 'Day Note',
-                          color: context.sc.protein,
-                          onTap: () => _handleDayNote(context),
-                        ),
-                      ),
-                    ],
+                  // 2 Full-Width Utility Rows
+                  SiqueEntrance(
+                    index: 4,
+                    duration: const Duration(milliseconds: 340),
+                    curve: AppMotion.stitchEaseOut,
+                    child: _buildActionListRow(
+                      context: context,
+                      icon: Icons.content_copy_rounded,
+                      title: "Copy Yesterday's Meals",
+                      onTap: () => _handleCopyYesterday(context),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SiqueEntrance(
+                    index: 5,
+                    duration: const Duration(milliseconds: 340),
+                    curve: AppMotion.stitchEaseOut,
+                    child: _buildActionListRow(
+                      context: context,
+                      icon: Icons.edit_note_rounded,
+                      title: 'Add Day Note',
+                      onTap: () => _handleDayNote(context),
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -316,13 +353,13 @@ class QuickActionsSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildCompactBentoTile({
+  Widget _buildActionListRow({
     required BuildContext context,
     required IconData icon,
     required String title,
-    required Color color,
     required VoidCallback onTap,
   }) {
+    final sc = context.sc;
     return Semantics(
       button: true,
       label: title,
@@ -332,35 +369,31 @@ class QuickActionsSheet extends StatelessWidget {
           onTap();
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: context.sc.cardElevated,
+            color: sc.cardElevated,
             borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: context.sc.cardBorder, width: 0.8),
+            border: Border.all(color: sc.cardBorder, width: 0.8),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Row(
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  borderRadius: AppRadii.mdBorderRadius,
-                ),
-                child: Icon(icon, color: color, size: 18),
-              ),
-              const SizedBox(height: 8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
+              Icon(icon, color: sc.textPrimary, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: context.sc.textPrimary,
+                    color: sc.textPrimary,
                   ),
                 ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: sc.textSecondary,
+                size: 18,
               ),
             ],
           ),
