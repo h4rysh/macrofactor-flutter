@@ -1,6 +1,5 @@
-import 'dart:async';
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
@@ -9,9 +8,14 @@ import 'package:sique/presentation/theme/tokens/app_radii.dart';
 /// Tactile spring-physics press wrapper for interactive Sique components.
 ///
 /// Features:
-/// - Immediate [onTap] invocation on TapUp (zero tap latency).
-/// - Haptic feedback via [AppHaptics.lightImpact] on TapUp (never on cancelled taps).
-/// - Clamped visual dwell using [clock.now] so quick taps produce visible scale feedback.
+/// - Visual press scale driven by [Listener] pointer-down/up/cancel so
+///   `TapGestureRecognizer`'s `onTapCancel` (dispatched before `onLongPressStart`)
+///   never pops the button back up mid-hold.
+/// - Interruptible [SpringSimulation] (`AppMotion.tactilePress`) with bounded
+///   [AnimationController] (`0.85..1.05`) and tight tolerance for `pumpAndSettle()`.
+/// - Subtle `0.982` default scale for cards/tiles; pass `0.97` explicitly on
+///   buttons, chips, and compact controls.
+/// - Single-owner haptic intent via [haptic] (or legacy [enableHaptics]).
 /// - Keyboard accessibility via [FocusableActionDetector] with focus highlight ring.
 /// - Instant animation bypass when [MediaQuery.disableAnimationsOf] is true.
 class SiqueBouncy extends StatefulWidget {
@@ -20,6 +24,8 @@ class SiqueBouncy extends StatefulWidget {
     required this.child,
     this.onTap,
     this.onLongPress,
+    this.onLongPressStart,
+    this.onLongPressEnd,
     this.scaleDown = 0.982,
     this.duration,
     this.pressDownDuration = const Duration(milliseconds: 90),
@@ -27,17 +33,21 @@ class SiqueBouncy extends StatefulWidget {
     this.curve = Curves.easeOutCubic,
     this.behavior = HitTestBehavior.opaque,
     this.enableHaptics = true,
+    this.haptic,
     this.enabled = true,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
     this.focusBorderRadius,
+    this.focusBorderColor,
     this.minDwell = AppMotion.tactileDwell,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+  final GestureLongPressStartCallback? onLongPressStart;
+  final GestureLongPressEndCallback? onLongPressEnd;
   final double scaleDown;
   final Duration? duration;
   final Duration pressDownDuration;
@@ -45,93 +55,96 @@ class SiqueBouncy extends StatefulWidget {
   final Curve curve;
   final HitTestBehavior behavior;
   final bool enableHaptics;
+  final SiqueHaptic? haptic;
   final bool enabled;
   final String? semanticLabel;
   final FocusNode? focusNode;
   final bool autofocus;
   final BorderRadius? focusBorderRadius;
+  final Color? focusBorderColor;
   final Duration minDwell;
 
   @override
   State<SiqueBouncy> createState() => _SiqueBouncyState();
 }
 
-class _SiqueBouncyState extends State<SiqueBouncy> {
-  bool _isPressed = false;
+class _SiqueBouncyState extends State<SiqueBouncy>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
   bool _isFocused = false;
-  DateTime? _pressStartTime;
-  Timer? _dwellTimer;
+  bool _disableAnimations = false;
 
   bool get _isInteractive =>
-      widget.enabled && (widget.onTap != null || widget.onLongPress != null);
+      widget.enabled &&
+      (widget.onTap != null ||
+          widget.onLongPress != null ||
+          widget.onLongPressStart != null);
+
+  SiqueHaptic get _resolvedHaptic =>
+      widget.haptic ??
+      (widget.enableHaptics ? SiqueHaptic.light : SiqueHaptic.none);
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      value: 1.0,
+      lowerBound: 0.85,
+      upperBound: 1.05,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _disableAnimations = MediaQuery.disableAnimationsOf(context);
+  }
 
   @override
   void dispose() {
-    _dwellTimer?.cancel();
+    _controller.dispose();
     super.dispose();
   }
 
-  void _handleTapDown(TapDownDetails _) {
-    if (!_isInteractive) return;
-    _dwellTimer?.cancel();
-    _pressStartTime = clock.now();
-    setState(() => _isPressed = true);
-  }
-
-  void _handleTapUp(TapUpDetails _) {
-    if (!_isInteractive) return;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final startTime = _pressStartTime;
-
-    _invokeTap();
-
-    if (disableAnimations ||
-        startTime == null ||
-        widget.minDwell == Duration.zero) {
-      if (_isPressed) {
-        setState(() => _isPressed = false);
-      }
+  void _animateTo(double target) {
+    if (!mounted) return;
+    final clamped =
+        target.clamp(_controller.lowerBound, _controller.upperBound);
+    if (_disableAnimations) {
+      _controller.value = 1.0;
       return;
     }
-
-    final elapsed = clock.now().difference(startTime);
-    final remaining = widget.minDwell - elapsed;
-
-    if (remaining > Duration.zero) {
-      _dwellTimer = Timer(remaining, () {
-        if (mounted) {
-          setState(() => _isPressed = false);
-        }
-      });
-    } else {
-      if (_isPressed) {
-        setState(() => _isPressed = false);
-      }
-    }
+    final simulation = SpringSimulation(
+      AppMotion.tactilePress,
+      _controller.value,
+      clamped,
+      _controller.velocity,
+      tolerance: AppMotion.springTolerance,
+    );
+    _controller.animateWith(simulation);
   }
 
-  void _handleTapCancel() {
-    _dwellTimer?.cancel();
-    if (_isPressed) {
-      setState(() => _isPressed = false);
-    }
+  void _handlePointerDown(PointerDownEvent _) {
+    if (!_isInteractive) return;
+    _animateTo(widget.scaleDown);
+  }
+
+  void _handlePointerUpOrCancel(PointerEvent _) {
+    if (!_isInteractive) return;
+    _animateTo(1.0);
   }
 
   void _invokeTap() {
-    if (widget.enableHaptics) {
-      AppHaptics.lightImpact();
+    if (_resolvedHaptic != SiqueHaptic.none) {
+      AppHaptics.trigger(_resolvedHaptic);
     }
     widget.onTap?.call();
   }
 
   @override
   Widget build(BuildContext context) {
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final isInteractive = _isInteractive;
-    final activeDuration = widget.duration ??
-        (_isPressed ? widget.pressDownDuration : widget.releaseDuration);
-    final effectiveDuration =
-        disableAnimations ? Duration.zero : activeDuration;
 
     return Semantics(
       button: true,
@@ -175,27 +188,40 @@ class _SiqueBouncyState extends State<SiqueBouncy> {
           decoration: BoxDecoration(
             borderRadius: widget.focusBorderRadius ?? AppRadii.lgBorderRadius,
             border: _isFocused
-                ? Border.all(color: context.sc.activeBlue, width: 2.0)
+                ? Border.all(
+                    color: widget.focusBorderColor ?? context.sc.activeBlue,
+                    width: 2.0,
+                  )
                 : null,
           ),
-          child: GestureDetector(
+          child: Listener(
             behavior: widget.behavior,
-            onTapDown: isInteractive ? _handleTapDown : null,
-            onTapUp: isInteractive ? _handleTapUp : null,
-            onTapCancel: isInteractive ? _handleTapCancel : null,
-            onLongPress: isInteractive && widget.onLongPress != null
-                ? () {
-                    if (widget.enableHaptics) {
-                      AppHaptics.mediumImpact();
+            onPointerDown: isInteractive ? _handlePointerDown : null,
+            onPointerUp: isInteractive ? _handlePointerUpOrCancel : null,
+            onPointerCancel: isInteractive ? _handlePointerUpOrCancel : null,
+            child: GestureDetector(
+              behavior: widget.behavior,
+              onTap: isInteractive && widget.onTap != null ? _invokeTap : null,
+              onLongPress: isInteractive && widget.onLongPress != null
+                  ? () {
+                      if (_resolvedHaptic != SiqueHaptic.none) {
+                        AppHaptics.mediumImpact();
+                      }
+                      widget.onLongPress!();
                     }
-                    widget.onLongPress!();
-                  }
-                : null,
-            child: AnimatedScale(
-              scale: _isPressed ? widget.scaleDown : 1.0,
-              duration: effectiveDuration,
-              curve: widget.curve,
-              child: widget.child,
+                  : null,
+              onLongPressStart: isInteractive ? widget.onLongPressStart : null,
+              onLongPressEnd: isInteractive ? widget.onLongPressEnd : null,
+              child: AnimatedBuilder(
+                animation: _controller,
+                child: widget.child,
+                builder: (context, child) {
+                  return Transform.scale(
+                    scale: _controller.value,
+                    child: child,
+                  );
+                },
+              ),
             ),
           ),
         ),

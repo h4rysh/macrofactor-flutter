@@ -45,6 +45,8 @@ class SiqueFrostedChrome extends StatelessWidget {
         ((resolvedBg.a) + (elevation * 0.05)).clamp(0.0, 1.0);
     final effectiveBg = resolvedBg.withValues(alpha: effectiveAlpha);
 
+    final hasUniformBorder = !showTopBorder && !showBottomBorder;
+
     return ClipRRect(
       borderRadius: effectiveRadius,
       child: BackdropFilter(
@@ -53,7 +55,7 @@ class SiqueFrostedChrome extends StatelessWidget {
           padding: padding,
           decoration: BoxDecoration(
             color: effectiveBg,
-            borderRadius: effectiveRadius,
+            borderRadius: hasUniformBorder ? effectiveRadius : null,
             border: Border(
               top: showTopBorder
                   ? BorderSide(color: resolvedBorder, width: 1.0)

@@ -43,7 +43,6 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
     final db = ref.read(databaseProvider);
     db.setSetting('onboarding_completed', 'true');
     db.setSetting('onboarding_step', '0');
-    AppHaptics.mediumImpact();
     widget.onFinish();
   }
 
@@ -441,6 +440,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                   ? Icons.arrow_forward_rounded
                   : Icons.lock_outline_rounded,
               onPressed: isAuthenticated ? _finishAndLaunch : null,
+              haptic: SiqueHaptic.medium,
             ),
           ),
         ),
@@ -474,22 +474,23 @@ class _MacroDonutChart extends StatelessWidget {
         label:
             'Calorie distribution: $proteinCal kcal protein, $carbsCal kcal carbs, $fatCal kcal fat',
         container: true,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween<double>(begin: 0.0, end: 1.0),
-          duration: disableAnimations
-              ? Duration.zero
-              : const Duration(milliseconds: 900),
-          curve: Curves.easeOutCubic,
-          builder: (context, progress, child) {
-            return CustomPaint(
-              painter: _DonutChartPainter(
-                sc: context.sc,
-                protein: (proteinGrams * 4.0) * progress,
-                carbs: (carbsGrams * 4.0) * progress,
-                fat: (fatGrams * 9.0) * progress,
-              ),
-            );
-          },
+        child: RepaintBoundary(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.0, end: 1.0),
+            duration: disableAnimations ? Duration.zero : AppMotion.arcDraw,
+            curve: Curves.easeOutCubic,
+            builder: (context, progress, child) {
+              return CustomPaint(
+                painter: _DonutChartPainter(
+                  sc: context.sc,
+                  protein: proteinGrams * 4.0,
+                  carbs: carbsGrams * 4.0,
+                  fat: fatGrams * 9.0,
+                  progress: progress,
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -502,18 +503,21 @@ class _DonutChartPainter extends CustomPainter {
     required this.protein,
     required this.carbs,
     required this.fat,
+    required this.progress,
   });
 
   final SiqueColors sc;
   final double protein;
   final double carbs;
   final double fat;
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
     final total = protein + carbs + fat;
+    final clampedProgress = progress.clamp(0.0, 1.0);
     const strokeWidth = 10.0;
-    final radius = (size.width - strokeWidth) / 2;
+    final radius = (size.shortestSide - strokeWidth) / 2;
     final center = Offset(size.width / 2, size.height / 2);
     final rect = Rect.fromCircle(center: center, radius: radius);
 
@@ -523,21 +527,21 @@ class _DonutChartPainter extends CustomPainter {
       ..strokeWidth = strokeWidth;
     canvas.drawCircle(center, radius, bgPaint);
 
-    if (total <= 0) return;
+    if (total <= 0 || clampedProgress <= 0) return;
 
-    final pRatio = protein / total;
-    final cRatio = carbs / total;
-    final fRatio = fat / total;
+    final pRatio = (protein / total).clamp(0.0, 1.0);
+    final cRatio = (carbs / total).clamp(0.0, 1.0);
+    final fRatio = (fat / total).clamp(0.0, 1.0);
 
     var startAngle = -math.pi / 2;
 
     void drawSegment(double ratio, Color color) {
       if (ratio <= 0) return;
-      final sweepAngle = 2 * math.pi * ratio;
+      final sweepAngle = 2 * math.pi * ratio * clampedProgress;
       final paint = Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
+        ..strokeCap = StrokeCap.butt
         ..strokeWidth = strokeWidth;
       canvas.drawArc(rect, startAngle, sweepAngle, false, paint);
       startAngle += sweepAngle;
@@ -550,9 +554,11 @@ class _DonutChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DonutChartPainter oldDelegate) =>
+      oldDelegate.sc != sc ||
       oldDelegate.protein != protein ||
       oldDelegate.carbs != carbs ||
-      oldDelegate.fat != fat;
+      oldDelegate.fat != fat ||
+      oldDelegate.progress != progress;
 }
 
 class _MacroPill extends StatelessWidget {

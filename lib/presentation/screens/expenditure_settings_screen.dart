@@ -358,11 +358,13 @@ class _ExpenditureSettingsScreenState
                     : const Duration(milliseconds: 300),
                 curve: Curves.easeOutCubic,
                 builder: (context, progress, child) {
-                  return CustomPaint(
-                    painter: _SensitivityCurvePainter(
-                      progress: progress,
-                      curveColor: sc.expenditure,
-                      gridColor: sc.cardBorder,
+                  return RepaintBoundary(
+                    child: CustomPaint(
+                      painter: _SensitivityCurvePainter(
+                        progress: progress,
+                        curveColor: sc.expenditure,
+                        gridColor: sc.cardBorder,
+                      ),
                     ),
                   );
                 },

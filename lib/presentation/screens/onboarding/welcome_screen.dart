@@ -39,7 +39,6 @@ class WelcomeScreen extends StatelessWidget {
       key: const Key('welcome_configure_strategy_btn'),
       semanticLabel: 'Build my strategy — 2 minutes',
       onTap: () {
-        AppHaptics.lightImpact();
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => const OnboardingFlowScreen(),

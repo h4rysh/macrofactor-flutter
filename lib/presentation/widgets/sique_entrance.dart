@@ -1,20 +1,17 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 
 /// Snappy entrance animation for cards, list items, and modal reveals.
 ///
-/// Features:
-/// - Smooth fade and slide up with [Curves.easeOutCubic], capped at <= 200ms by default.
-/// - Index-based delay stagger (default 30ms interval).
-/// - Single-play guard and keep-alive so scrolling does not re-trigger jarring replays.
-/// - Respects [MediaQuery.disableAnimationsOf] for accessibility.
+/// Uses a single [AnimationController] + [Interval] (zero Dart [Timer]s),
+/// clamps [index] to `0..6`, and gates playback on [TickerMode.of(context)]
+/// so hidden tabs never expire invisibly or stall at `opacity: 0.0`.
 class SiqueEntrance extends StatefulWidget {
   const SiqueEntrance({
     super.key,
     required this.child,
     this.index = 0,
-    this.interval = const Duration(milliseconds: 60),
+    this.interval = AppMotion.cardStagger,
     this.duration = AppMotion.cardReveal,
     this.curve = AppMotion.stitchEaseOut,
     this.offsetY = 12.0,
@@ -34,43 +31,49 @@ class SiqueEntrance extends StatefulWidget {
 class _SiqueEntranceState extends State<SiqueEntrance>
     with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
+  CurvedAnimation? _fadeAnimation;
   late Animation<Offset> _slideAnimation;
-  Timer? _delayTimer;
   bool _hasPlayed = false;
 
   @override
   bool get wantKeepAlive => true;
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+  void _configureAnimations() {
+    final clampedIndex = widget.index.clamp(0, 6);
+    final delayMs = widget.interval.inMilliseconds * clampedIndex;
+    final durMs = widget.duration.inMilliseconds.clamp(1, 5000);
+    final totalMs = delayMs + durMs;
+    final begin = (delayMs / totalMs).clamp(0.0, 0.99);
 
-    _fadeAnimation = CurvedAnimation(
+    _fadeAnimation?.dispose();
+    _controller.duration = Duration(milliseconds: totalMs);
+    final curved = CurvedAnimation(
       parent: _controller,
-      curve: widget.curve,
+      curve: Interval(begin, 1.0, curve: widget.curve),
     );
-
+    _fadeAnimation = curved;
     _slideAnimation = Tween<Offset>(
       begin: Offset(0, widget.offsetY),
       end: Offset.zero,
-    ).animate(_fadeAnimation);
+    ).animate(curved);
+  }
 
-    final delay = widget.interval * widget.index;
-    if (delay == Duration.zero) {
-      _hasPlayed = true;
-      _controller.forward();
-    } else {
-      _delayTimer = Timer(delay, () {
-        if (mounted && !_hasPlayed && !_controller.isCompleted) {
-          _hasPlayed = true;
-          _controller.forward();
-        }
-      });
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this);
+    _configureAnimations();
+  }
+
+  @override
+  void didUpdateWidget(covariant SiqueEntrance oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index ||
+        oldWidget.interval != widget.interval ||
+        oldWidget.duration != widget.duration ||
+        oldWidget.curve != widget.curve ||
+        oldWidget.offsetY != widget.offsetY) {
+      _configureAnimations();
     }
   }
 
@@ -78,15 +81,25 @@ class _SiqueEntranceState extends State<SiqueEntrance>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _delayTimer?.cancel();
       _hasPlayed = true;
       _controller.value = 1.0;
+      return;
+    }
+
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    if (tickerEnabled && !_hasPlayed) {
+      _hasPlayed = true;
+      _controller.forward();
+    } else if (!tickerEnabled && !_controller.isCompleted) {
+      _controller.stop();
+      _controller.value = 0.0;
+      _hasPlayed = false;
     }
   }
 
   @override
   void dispose() {
-    _delayTimer?.cancel();
+    _fadeAnimation?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -94,23 +107,27 @@ class _SiqueEntranceState extends State<SiqueEntrance>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    if (disableAnimations) {
+    if (MediaQuery.disableAnimationsOf(context)) {
       return widget.child;
     }
 
-    return AnimatedBuilder(
-      animation: _controller,
-      child: widget.child,
-      builder: (context, child) {
-        return Opacity(
-          opacity: _fadeAnimation.value.clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: _slideAnimation.value,
-            child: child,
-          ),
-        );
-      },
+    final fade = _fadeAnimation;
+    if (fade == null) return widget.child;
+
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        child: widget.child,
+        builder: (context, child) {
+          return Opacity(
+            opacity: fade.value.clamp(0.0, 1.0),
+            child: Transform.translate(
+              offset: _slideAnimation.value,
+              child: child,
+            ),
+          );
+        },
+      ),
     );
   }
 }

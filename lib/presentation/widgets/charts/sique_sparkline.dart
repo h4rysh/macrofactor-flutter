@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 
@@ -172,7 +173,7 @@ class _SiqueSparklinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SiqueSparklinePainter oldDelegate) {
-    return oldDelegate.values != values ||
+    return !listEquals(oldDelegate.values, values) ||
         oldDelegate.color != color ||
         oldDelegate.strokeWidth != strokeWidth ||
         oldDelegate.progress != progress ||

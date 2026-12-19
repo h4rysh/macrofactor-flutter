@@ -86,13 +86,15 @@ class MacroGaugeRing extends StatelessWidget {
                       curve: AppMotion.stitchEaseOut,
                       builder: (context, animatedRatio, child) {
                         return ExcludeSemantics(
-                          child: CustomPaint(
-                            size: const Size(240, 124),
-                            painter: _AnimatedRingPainter(
-                              progress: animatedRatio,
-                              trackColor: sc.cardElevated,
-                              progressColor: sc.accent,
-                              overflowColor: sc.calmOverBudget,
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              size: const Size(240, 124),
+                              painter: _AnimatedRingPainter(
+                                progress: animatedRatio,
+                                trackColor: sc.cardElevated,
+                                progressColor: sc.accent,
+                                overflowColor: sc.calmOverBudget,
+                              ),
                             ),
                           ),
                         );

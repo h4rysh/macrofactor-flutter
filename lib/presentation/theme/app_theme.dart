@@ -144,8 +144,9 @@ class AppTheme {
       brightness: brightness,
       scaffoldBackgroundColor: colors.background,
       primaryColor: colors.accent,
-      splashFactory: NoSplash.splashFactory,
-      highlightColor: Colors.transparent,
+      splashFactory: InkRipple.splashFactory,
+      splashColor: colors.textPrimary.withValues(alpha: 0.05),
+      highlightColor: colors.textPrimary.withValues(alpha: 0.06),
       fontFamily: AppTypography.fontFamily,
       colorScheme: colorScheme,
 

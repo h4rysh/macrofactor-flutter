@@ -37,21 +37,27 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
   void initState() {
     super.initState();
     if (widget.animated) {
-      _orbitController = AnimationController(
-        vsync: this,
-        duration: AppMotion.orbitCycle,
-      );
-      _pulseController = AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 2800),
-      );
+      _initControllers();
     }
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!widget.animated) return;
+  void _initControllers() {
+    _orbitController ??= AnimationController(
+      vsync: this,
+      duration: AppMotion.orbitCycle,
+    );
+    _pulseController ??= AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2800),
+    );
+  }
+
+  void _syncAnimationState() {
+    if (!widget.animated) {
+      _orbitController?.stop();
+      _pulseController?.stop();
+      return;
+    }
     final inWidgetTest =
         WidgetsBinding.instance.runtimeType.toString().contains('Test');
     final disable = MediaQuery.disableAnimationsOf(context) || inWidgetTest;
@@ -61,13 +67,31 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
       _orbitController?.value = 0.0;
       _pulseController?.value = 0.0;
     } else {
-      if (_orbitController != null && !_orbitController!.isAnimating) {
+      _initControllers();
+      if (!_orbitController!.isAnimating) {
         _orbitController!.repeat();
       }
-      if (_pulseController != null && !_pulseController!.isAnimating) {
+      if (!_pulseController!.isAnimating) {
         _pulseController!.repeat(reverse: true);
       }
     }
+  }
+
+  @override
+  void didUpdateWidget(covariant SiqueLogoMark oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animated != widget.animated) {
+      if (widget.animated) {
+        _initControllers();
+      }
+      _syncAnimationState();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimationState();
   }
 
   @override
@@ -81,13 +105,10 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sc = context.sc;
-    final strokeColor =
-        isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
-    final dotColor = isDark ? const Color(0xFFFF375F) : const Color(0xFFFF2D55);
-    final containerBg =
-        isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
-    final ringColor =
-        isDark ? const Color(0x26FFFFFF) : const Color(0x1A000000);
+    final strokeColor = sc.textPrimary;
+    final dotColor = sc.accent;
+    final containerBg = sc.cardSurface;
+    final ringColor = sc.textPrimary.withValues(alpha: isDark ? 0.15 : 0.10);
 
     Widget buildPainter(double orbitAngle, double dotScale) {
       return CustomPaint(
@@ -144,7 +165,7 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
           color: containerBg,
           borderRadius: BorderRadius.circular(widget.size * 0.28),
           border: Border.all(
-            color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE8E8EA),
+            color: sc.cardBorder,
             width: 1.0,
           ),
           boxShadow: [

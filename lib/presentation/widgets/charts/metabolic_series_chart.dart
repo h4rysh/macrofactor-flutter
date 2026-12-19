@@ -191,9 +191,9 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                     selected: _windowDays == w.$1,
                     label: '${w.$2} time window',
                     child: SiqueBouncy(
+                      haptic: SiqueHaptic.selection,
                       scaleDown: 0.94,
                       onTap: () {
-                        AppHaptics.selectionClick();
                         setState(() {
                           _windowDays = w.$1;
                           _scrubIndex = null;

@@ -141,12 +141,12 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                                   },
                                   child: ExcludeSemantics(
                                     child: SiqueBouncy(
+                                      haptic: SiqueHaptic.medium,
+                                      scaleDown: 0.97,
                                       onTap: () {
-                                        AppHaptics.mediumImpact();
                                         QuickActionsSheet.show(context);
                                       },
                                       onLongPress: () {
-                                        AppHaptics.heavyImpact();
                                         Navigator.push(
                                           context,
                                           FoodSearchScreen.route(),
@@ -261,6 +261,8 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
         onTap: () => _onTabSelected(index),
         child: ExcludeSemantics(
           child: SiqueBouncy(
+            enableHaptics: false,
+            scaleDown: 0.97,
             onTap: () => _onTabSelected(index),
             child: AnimatedContainer(
               duration: animDuration,

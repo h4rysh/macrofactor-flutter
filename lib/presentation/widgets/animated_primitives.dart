@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Silky-smooth numeric count-up / count-down odometer text.
-/// Interpolates numbers with [Curves.easeOutCubic] so changes feel organic.
-class AnimatedCountText extends StatelessWidget {
+/// Interpolates smoothly from the previous value to [value] on updates.
+class AnimatedCountText extends StatefulWidget {
   const AnimatedCountText({
     super.key,
     required this.value,
@@ -26,31 +26,53 @@ class AnimatedCountText extends StatelessWidget {
   final Curve curve;
 
   @override
+  State<AnimatedCountText> createState() => _AnimatedCountTextState();
+}
+
+class _AnimatedCountTextState extends State<AnimatedCountText> {
+  late double _fromValue;
+
+  @override
+  void initState() {
+    super.initState();
+    _fromValue = widget.initialValue;
+  }
+
+  @override
+  void didUpdateWidget(covariant AnimatedCountText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value) {
+      _fromValue = oldWidget.value;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final effectiveStyle = AppTypography.withTabularFigures(
-      style ?? DefaultTextStyle.of(context).style,
+      widget.style ?? DefaultTextStyle.of(context).style,
     );
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     if (disableAnimations) {
-      final formatted =
-          formatter != null ? formatter!(value) : value.round().toString();
+      final formatted = widget.formatter != null
+          ? widget.formatter!(widget.value)
+          : widget.value.round().toString();
       return Text(
-        '$prefix$formatted$suffix',
+        '${widget.prefix}$formatted${widget.suffix}',
         style: effectiveStyle,
       );
     }
 
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: initialValue, end: value),
-      duration: duration,
-      curve: curve,
+      tween: Tween<double>(begin: _fromValue, end: widget.value),
+      duration: widget.duration,
+      curve: widget.curve,
       builder: (context, animatedValue, child) {
-        final formatted = formatter != null
-            ? formatter!(animatedValue)
+        final formatted = widget.formatter != null
+            ? widget.formatter!(animatedValue)
             : animatedValue.round().toString();
         return Text(
-          '$prefix$formatted$suffix',
+          '${widget.prefix}$formatted${widget.suffix}',
           style: effectiveStyle,
         );
       },
@@ -58,7 +80,7 @@ class AnimatedCountText extends StatelessWidget {
   }
 }
 
-/// Animated linear macro progress bar with glowing gradient fill and smooth tweens.
+/// GPU-composited linear macro progress bar with zero layout thrash and no glow.
 class AnimatedMacroBar extends StatelessWidget {
   const AnimatedMacroBar({
     super.key,
@@ -66,7 +88,7 @@ class AnimatedMacroBar extends StatelessWidget {
     required this.color,
     this.height = 6.0,
     this.backgroundColor,
-    this.duration = AppMotion.macroBar,
+    this.duration = AppMotion.barFill,
     this.curve = AppMotion.decelerated,
   });
 
@@ -79,59 +101,44 @@ class AnimatedMacroBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBg = backgroundColor ?? context.sc.cardBorder;
+    final effectiveBg = backgroundColor ?? context.sc.cardElevated;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final targetRatio = ratio.clamp(0.0, 1.0);
+    final radius = BorderRadius.circular(height / 2);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final maxWidth = constraints.maxWidth;
-        final targetWidth = (maxWidth * ratio.clamp(0.0, 1.0));
-
-        Widget buildBar(double width) {
-          return Container(
-            height: height,
-            width: width,
+    Widget buildBar(double fillRatio) {
+      return Container(
+        height: height,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: effectiveBg,
+          borderRadius: radius,
+        ),
+        alignment: Alignment.centerLeft,
+        child: FractionallySizedBox(
+          widthFactor: fillRatio.clamp(0.0, 1.0),
+          heightFactor: 1.0,
+          child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(height / 2),
-              gradient: LinearGradient(
-                colors: [
-                  color.withValues(alpha: 0.8),
-                  color,
-                ],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.35),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
+              color: color,
+              borderRadius: radius,
             ),
-          );
-        }
-
-        return Container(
-          height: height,
-          width: maxWidth,
-          decoration: BoxDecoration(
-            color: effectiveBg,
-            borderRadius: BorderRadius.circular(height / 2),
           ),
-          alignment: Alignment.centerLeft,
-          child: disableAnimations
-              ? buildBar(targetWidth)
-              : TweenAnimationBuilder<double>(
-                  tween: Tween<double>(end: targetWidth),
-                  duration: duration,
-                  curve: curve,
-                  builder: (context, animatedWidth, child) {
-                    return buildBar(animatedWidth);
-                  },
-                ),
-        );
-      },
+        ),
+      );
+    }
+
+    if (disableAnimations) {
+      return buildBar(targetRatio);
+    }
+
+    return RepaintBoundary(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: targetRatio),
+        duration: duration,
+        curve: curve,
+        builder: (context, animatedRatio, _) => buildBar(animatedRatio),
+      ),
     );
   }
 }

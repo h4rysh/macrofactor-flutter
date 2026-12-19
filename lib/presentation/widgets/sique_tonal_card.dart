@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
+import 'package:sique/presentation/theme/tokens/app_haptics.dart';
+import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Flagship Matte Obsidian tonal card component for the Sique Design System.
@@ -7,7 +9,7 @@ import 'package:sique/presentation/widgets/sique_bouncy.dart';
 /// Features:
 /// - Deep obsidian surface tones ([AppColors.cardSurface] / [AppColors.cardElevated]).
 /// - Hairline border (1px solid [AppColors.cardBorder] or custom [borderColor]/[border]).
-/// - Continuous curvature corner radius (default 16dp).
+/// - Continuous curvature corner radius (default 22dp).
 /// - Optional integrated tactile press bounce via [onTap] / [onLongPress].
 class SiqueTonalCard extends StatelessWidget {
   const SiqueTonalCard({
@@ -24,6 +26,8 @@ class SiqueTonalCard extends StatelessWidget {
     this.onLongPress,
     this.isElevated = false,
     this.enabled = true,
+    this.enableHaptics = true,
+    this.haptic,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -42,6 +46,8 @@ class SiqueTonalCard extends StatelessWidget {
   final VoidCallback? onLongPress;
   final bool isElevated;
   final bool enabled;
+  final bool enableHaptics;
+  final SiqueHaptic? haptic;
   final String? semanticLabel;
   final FocusNode? focusNode;
   final bool autofocus;
@@ -51,6 +57,7 @@ class SiqueTonalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final sc = context.sc;
     final isLight = Theme.of(context).brightness == Brightness.light;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final effectiveBg =
         backgroundColor ?? (isElevated ? sc.cardElevated : sc.cardSurface);
     final effectiveBorder = border ??
@@ -59,7 +66,9 @@ class SiqueTonalCard extends StatelessWidget {
             : (isLight ? null : Border.all(color: sc.cardBorder, width: 0.6)));
     final effectiveRadius = borderRadius ?? BorderRadius.circular(22);
 
-    final cardContent = Container(
+    final cardContent = AnimatedContainer(
+      duration: disableAnimations ? Duration.zero : AppMotion.micro,
+      curve: AppMotion.stitchEaseOut,
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
@@ -74,10 +83,10 @@ class SiqueTonalCard extends StatelessWidget {
                 offset: const Offset(0, 4),
               ),
               if (isLight)
-                const BoxShadow(
-                  color: Color(0x05000000),
+                BoxShadow(
+                  color: sc.cardShadow,
                   blurRadius: 2,
-                  offset: Offset(0, 1),
+                  offset: const Offset(0, 1),
                 ),
             ],
       ),
@@ -89,6 +98,8 @@ class SiqueTonalCard extends StatelessWidget {
         onTap: onTap,
         onLongPress: onLongPress,
         enabled: enabled,
+        enableHaptics: enableHaptics,
+        haptic: haptic,
         scaleDown: scaleDown,
         semanticLabel: semanticLabel,
         focusNode: focusNode,

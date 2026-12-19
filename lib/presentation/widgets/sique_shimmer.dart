@@ -3,10 +3,10 @@ import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 
-/// Clean obsidian bone shimmer skeleton loader for asynchronous states.
+/// Clean bone shimmer skeleton loader for asynchronous states.
 ///
-/// Sweeps a subtle highlight across obsidian surfaces ([AppColors.cardElevated]
-/// to [AppColors.cardBorder]), respecting [MediaQuery.disableAnimationsOf(context)].
+/// Sweeps an opaque surface-step highlight across elevated surfaces, stopping
+/// its ticker completely when [MediaQuery.disableAnimationsOf(context)] is true.
 class SiqueShimmer extends StatefulWidget {
   const SiqueShimmer({
     super.key,
@@ -29,7 +29,7 @@ class SiqueShimmer extends StatefulWidget {
 
 class _SiqueShimmerState extends State<SiqueShimmer>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+  late final AnimationController _controller;
 
   @override
   void initState() {
@@ -37,7 +37,20 @@ class _SiqueShimmerState extends State<SiqueShimmer>
     _controller = AnimationController(
       vsync: this,
       duration: AppMotion.shimmer,
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      if (_controller.isAnimating) {
+        _controller.stop();
+      }
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
@@ -51,7 +64,8 @@ class _SiqueShimmerState extends State<SiqueShimmer>
     final sc = context.sc;
     final effectiveRadius = widget.borderRadius ?? AppRadii.pillShape;
     final base = widget.baseColor ?? sc.cardElevated;
-    final highlight = widget.highlightColor ?? sc.cardBorder;
+    final highlight = widget.highlightColor ??
+        (Color.lerp(base, sc.cardSurface, 0.55) ?? sc.cardSurface);
 
     if (MediaQuery.disableAnimationsOf(context)) {
       return Container(
@@ -64,24 +78,26 @@ class _SiqueShimmerState extends State<SiqueShimmer>
       );
     }
 
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            borderRadius: effectiveRadius,
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [base, highlight, base],
-              stops: const [0.0, 0.5, 1.0],
-              transform: _SlidingGradientTransform(_controller.value),
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          return Container(
+            width: widget.width,
+            height: widget.height,
+            decoration: BoxDecoration(
+              borderRadius: effectiveRadius,
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [base, highlight, base],
+                stops: const [0.0, 0.5, 1.0],
+                transform: _SlidingGradientTransform(_controller.value),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

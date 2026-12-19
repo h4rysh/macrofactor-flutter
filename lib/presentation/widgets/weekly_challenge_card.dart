@@ -265,14 +265,16 @@ class _ChallengeRingTile extends StatelessWidget {
                           : AppMotion.ringFill,
                       curve: AppMotion.stitchBarSpring,
                       builder: (context, animatedProgress, _) {
-                        return CustomPaint(
-                          size: const Size(68, 68),
-                          painter: _FitnessRingPainter(
-                            progress: animatedProgress.clamp(0.0, 1.0),
-                            trackColor: sc.cardElevated,
-                            progressColor: isSelected
-                                ? color
-                                : color.withValues(alpha: 0.72),
+                        return RepaintBoundary(
+                          child: CustomPaint(
+                            size: const Size(68, 68),
+                            painter: _FitnessRingPainter(
+                              progress: animatedProgress.clamp(0.0, 1.0),
+                              trackColor: sc.cardElevated,
+                              progressColor: isSelected
+                                  ? color
+                                  : color.withValues(alpha: 0.72),
+                            ),
                           ),
                         );
                       },

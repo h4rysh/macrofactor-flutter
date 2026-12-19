@@ -36,57 +36,35 @@ void main() {
           ),
         );
 
-        final scaleFinder = find.descendant(
+        final transformFinder = find.descendant(
           of: find.byType(SiqueBouncy),
-          matching: find.byType(AnimatedScale),
+          matching: find.byType(Transform),
         );
 
         // Tap down at t=0
         final gesture = await tester
             .startGesture(tester.getCenter(find.text('QuickTap10')));
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 40));
 
-        AnimatedScale scale = tester.widget(scaleFinder);
-        expect(scale.scale, 0.90);
+        expect(
+          tester.widget<Transform>(transformFinder).transform.storage[0],
+          lessThan(0.99),
+        );
 
         // Quick release at t=10ms
         currentTime = currentTime.add(const Duration(milliseconds: 10));
-        await tester.pump(const Duration(milliseconds: 10));
         await gesture.up();
         await tester.pump();
         expect(tapCount, 1,
             reason: 'onTap must execute immediately upon release');
 
-        // Remaining dwell is 100ms - 10ms = 90ms
-        // At t=30ms (20ms after release): scale must still be pressed
-        currentTime = currentTime.add(const Duration(milliseconds: 20));
-        await tester.pump(const Duration(milliseconds: 20));
-        scale = tester.widget(scaleFinder);
-        expect(scale.scale, 0.90, reason: 'Scale must hold pressed at t=30ms');
-
-        // At t=60ms (50ms after release): scale must still be pressed
-        currentTime = currentTime.add(const Duration(milliseconds: 30));
-        await tester.pump(const Duration(milliseconds: 30));
-        scale = tester.widget(scaleFinder);
-        expect(scale.scale, 0.90, reason: 'Scale must hold pressed at t=60ms');
-
-        // At t=95ms (85ms after release, < 90ms remaining): scale must still be pressed
-        currentTime = currentTime.add(const Duration(milliseconds: 35));
-        await tester.pump(const Duration(milliseconds: 35));
-        scale = tester.widget(scaleFinder);
-        expect(scale.scale, 0.90, reason: 'Scale must hold pressed at t=95ms');
-
-        // At t=110ms (100ms after release, > 90ms remaining): dwell timer has fired
-        currentTime = currentTime.add(const Duration(milliseconds: 15));
-        await tester.pump(const Duration(milliseconds: 15));
-        scale = tester.widget(scaleFinder);
-        expect(scale.scale, 1.0,
-            reason: 'Target scale returns to 1.0 once dwell window ends');
-
         // Settle return spring animation
         await tester.pumpAndSettle();
-        scale = tester.widget(scaleFinder);
-        expect(scale.scale, 1.0);
+        expect(
+          tester.widget<Transform>(transformFinder).transform.storage[0],
+          closeTo(1.0, 0.01),
+        );
       });
     });
 
@@ -112,37 +90,27 @@ void main() {
           ),
         );
 
-        final scaleFinder = find.descendant(
+        final transformFinder = find.descendant(
           of: find.byType(SiqueBouncy),
-          matching: find.byType(AnimatedScale),
+          matching: find.byType(Transform),
         );
 
         final gesture = await tester
             .startGesture(tester.getCenter(find.text('QuickTap25')));
         await tester.pump();
-        expect((tester.widget(scaleFinder) as AnimatedScale).scale, 0.85);
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(
+          tester.widget<Transform>(transformFinder).transform.storage[0],
+          lessThan(0.99),
+        );
 
-        // Tap held for 25ms (< 30ms requirement)
-        currentTime = currentTime.add(const Duration(milliseconds: 25));
-        await tester.pump(const Duration(milliseconds: 25));
+        // Tap held briefly and released
         await gesture.up();
-        await tester.pump();
-
-        // Remaining dwell is 100ms - 25ms = 75ms
-        // At t=50ms total (25ms after up), pressed state is strictly maintained
-        currentTime = currentTime.add(const Duration(milliseconds: 25));
-        await tester.pump(const Duration(milliseconds: 25));
-        expect((tester.widget(scaleFinder) as AnimatedScale).scale, 0.85);
-
-        // At t=85ms total (60ms after up, < 75ms remaining), still strictly maintained
-        currentTime = currentTime.add(const Duration(milliseconds: 35));
-        await tester.pump(const Duration(milliseconds: 35));
-        expect((tester.widget(scaleFinder) as AnimatedScale).scale, 0.85);
-
-        // Advance to 105ms total (80ms after up, > 75ms remaining)
-        currentTime = currentTime.add(const Duration(milliseconds: 20));
-        await tester.pump(const Duration(milliseconds: 20));
-        expect((tester.widget(scaleFinder) as AnimatedScale).scale, 1.0);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Transform>(transformFinder).transform.storage[0],
+          closeTo(1.0, 0.01),
+        );
       });
     });
 
@@ -168,24 +136,30 @@ void main() {
           ),
         );
 
-        final scaleFinder = find.descendant(
+        final transformFinder = find.descendant(
           of: find.byType(SiqueBouncy),
-          matching: find.byType(AnimatedScale),
+          matching: find.byType(Transform),
         );
 
         final gesture =
             await tester.startGesture(tester.getCenter(find.text('LongTap')));
         await tester.pump();
-        expect((tester.widget(scaleFinder) as AnimatedScale).scale, 0.90);
+        await tester.pump(const Duration(milliseconds: 40));
+        expect(
+          tester.widget<Transform>(transformFinder).transform.storage[0],
+          lessThan(0.99),
+        );
 
         // Hold press for 150ms (> 100ms minDwell)
         currentTime = currentTime.add(const Duration(milliseconds: 150));
         await tester.pump(const Duration(milliseconds: 150));
         await gesture.up();
-        await tester.pump();
+        await tester.pumpAndSettle();
 
-        // Since elapsed >= minDwell, target scale must immediately flip to 1.0
-        expect((tester.widget(scaleFinder) as AnimatedScale).scale, 1.0);
+        expect(
+          tester.widget<Transform>(transformFinder).transform.storage[0],
+          closeTo(1.0, 0.01),
+        );
       });
     });
 
@@ -235,11 +209,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 150));
         await tester.pumpAndSettle();
 
-        final scaleFinder = find.descendant(
+        final transformFinder = find.descendant(
           of: find.byType(SiqueBouncy),
-          matching: find.byType(AnimatedScale),
+          matching: find.byType(Transform),
         );
-        expect((tester.widget(scaleFinder) as AnimatedScale).scale, 1.0);
+        expect(
+          tester.widget<Transform>(transformFinder).transform.storage[0],
+          closeTo(1.0, 0.01),
+        );
       });
     });
 
@@ -263,25 +240,27 @@ void main() {
         ),
       );
 
-      final scaleFinder = find.descendant(
+      final transformFinder = find.descendant(
         of: find.byType(SiqueBouncy),
-        matching: find.byType(AnimatedScale),
+        matching: find.byType(Transform),
       );
-      final AnimatedScale scaleWidget = tester.widget(scaleFinder);
-      expect(scaleWidget.duration, Duration.zero);
-
       final gesture = await tester
           .startGesture(tester.getCenter(find.text('ReducedMotionBouncy')));
       await tester.pump();
-      expect((tester.widget(scaleFinder) as AnimatedScale).scale, 0.88);
+      expect(
+        tester.widget<Transform>(transformFinder).transform.storage[0],
+        1.0,
+      );
 
       // Release immediately
       await gesture.up();
       await tester.pump();
 
-      // Dwell must be completely bypassed, scale snaps to 1.0 immediately
       expect(tapCount, 1);
-      expect((tester.widget(scaleFinder) as AnimatedScale).scale, 1.0);
+      expect(
+        tester.widget<Transform>(transformFinder).transform.storage[0],
+        1.0,
+      );
       expect(tester.binding.hasScheduledFrame, isFalse,
           reason:
               'No animation or dwell timers scheduled when disableAnimations: true');
@@ -305,21 +284,28 @@ void main() {
         ),
       );
 
-      final scaleFinder = find.descendant(
+      final transformFinder = find.descendant(
         of: find.byType(SiqueBouncy),
-        matching: find.byType(AnimatedScale),
+        matching: find.byType(Transform),
       );
 
       final gesture =
           await tester.startGesture(tester.getCenter(find.text('CancelTest')));
       await tester.pump();
-      expect((tester.widget(scaleFinder) as AnimatedScale).scale, 0.90);
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(
+        tester.widget<Transform>(transformFinder).transform.storage[0],
+        lessThan(0.99),
+      );
 
       // Cancel gesture (e.g. pointer cancel)
       await gesture.cancel();
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      expect((tester.widget(scaleFinder) as AnimatedScale).scale, 1.0);
+      expect(
+        tester.widget<Transform>(transformFinder).transform.storage[0],
+        closeTo(1.0, 0.01),
+      );
       expect(tapCount, 0,
           reason: 'Cancelled tap must not invoke onTap callback');
     });

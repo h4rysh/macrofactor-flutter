@@ -59,6 +59,9 @@ class _SiqueSparkleBurstState extends State<SiqueSparkleBurst>
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return const SizedBox.shrink();
+    }
     final sc = context.sc;
     final primary = widget.primaryColor ?? sc.success;
     final secondary = widget.secondaryColor ?? sc.activeBlue;
@@ -66,18 +69,20 @@ class _SiqueSparkleBurstState extends State<SiqueSparkleBurst>
     return SizedBox(
       width: widget.size,
       height: widget.size,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          return CustomPaint(
-            painter: _SiqueSparkleBurstPainter(
-              progress: Curves.easeOutCubic.transform(_controller.value),
-              particleCount: widget.particleCount,
-              primaryColor: primary,
-              secondaryColor: secondary,
-            ),
-          );
-        },
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            return CustomPaint(
+              painter: _SiqueSparkleBurstPainter(
+                progress: Curves.easeOutCubic.transform(_controller.value),
+                particleCount: widget.particleCount,
+                primaryColor: primary,
+                secondaryColor: secondary,
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -158,13 +163,6 @@ class SiqueEndOfDayWrapCard extends StatelessWidget {
 
     return SiqueTonalCard(
       borderColor: sc.success.withValues(alpha: 0.28),
-      boxShadow: [
-        BoxShadow(
-          color: sc.success.withValues(alpha: 0.08),
-          blurRadius: 20,
-          offset: const Offset(0, 6),
-        ),
-      ],
       child: Row(
         children: [
           Container(

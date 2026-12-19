@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
+import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 enum SiqueButtonVariant { primary, secondary, destructive, ghost }
+
+/// Parent-controlled async state for [SiqueButton] (stateless — no internal timers).
+enum SiqueAsyncState { idle, loading, success, error }
 
 /// Sovereign tactile button for the Sique Design System.
 class SiqueButton extends StatelessWidget {
@@ -16,6 +20,9 @@ class SiqueButton extends StatelessWidget {
     this.icon,
     this.variant = SiqueButtonVariant.primary,
     this.isLoading = false,
+    this.asyncState,
+    this.successLabel,
+    this.haptic = SiqueHaptic.light,
     this.height = 52.0,
     this.width,
     this.borderRadius,
@@ -26,6 +33,9 @@ class SiqueButton extends StatelessWidget {
   final IconData? icon;
   final SiqueButtonVariant variant;
   final bool isLoading;
+  final SiqueAsyncState? asyncState;
+  final String? successLabel;
+  final SiqueHaptic haptic;
   final double height;
   final double? width;
   final BorderRadius? borderRadius;
@@ -33,47 +43,79 @@ class SiqueButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sc = context.sc;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final effectiveRadius = borderRadius ?? AppRadii.button;
-    final isEnabled = onPressed != null && !isLoading;
+    final effectiveState = asyncState ??
+        (isLoading ? SiqueAsyncState.loading : SiqueAsyncState.idle);
+    final isInteractive =
+        onPressed != null && effectiveState != SiqueAsyncState.loading;
 
     Color bg;
     Color fg;
     Border? border;
 
-    switch (variant) {
-      case SiqueButtonVariant.primary:
-        bg = isEnabled ? sc.calories : sc.cardElevated;
-        fg = isEnabled ? sc.buttonText : sc.textMuted;
-        break;
-      case SiqueButtonVariant.secondary:
-        bg = sc.cardElevated;
-        fg = isEnabled ? sc.textPrimary : sc.textMuted;
-        border = Border.all(color: sc.cardBorder);
-        break;
-      case SiqueButtonVariant.destructive:
-        bg = isEnabled ? sc.protein : sc.cardElevated;
-        fg = isEnabled ? sc.buttonText : sc.textMuted;
-        break;
-      case SiqueButtonVariant.ghost:
-        bg = Colors.transparent;
-        fg = isEnabled ? sc.textPrimary : sc.textMuted;
-        break;
+    if (effectiveState == SiqueAsyncState.success) {
+      bg = sc.success;
+      fg = sc.buttonText;
+    } else if (effectiveState == SiqueAsyncState.error) {
+      bg = sc.errorText;
+      fg = sc.buttonText;
+    } else {
+      switch (variant) {
+        case SiqueButtonVariant.primary:
+          bg = isInteractive ? sc.calories : sc.cardElevated;
+          fg = isInteractive ? sc.buttonText : sc.textMuted;
+          break;
+        case SiqueButtonVariant.secondary:
+          bg = sc.cardElevated;
+          fg = isInteractive ? sc.textPrimary : sc.textMuted;
+          border = Border.all(color: sc.cardBorder);
+          break;
+        case SiqueButtonVariant.destructive:
+          bg = isInteractive ? sc.errorText : sc.cardElevated;
+          fg = isInteractive ? sc.buttonText : sc.textMuted;
+          break;
+        case SiqueButtonVariant.ghost:
+          bg = Colors.transparent;
+          fg = isInteractive ? sc.textPrimary : sc.textMuted;
+          break;
+      }
     }
 
-    Widget content = Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (isLoading)
-          SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.2,
+    final Widget innerContent;
+    if (effectiveState == SiqueAsyncState.loading) {
+      innerContent = SizedBox(
+        key: const ValueKey('sique_btn_loading'),
+        width: 18,
+        height: 18,
+        child: CircularProgressIndicator(
+          strokeWidth: 2.2,
+          color: fg,
+        ),
+      );
+    } else if (effectiveState == SiqueAsyncState.success) {
+      innerContent = Row(
+        key: const ValueKey('sique_btn_success'),
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.check_rounded, size: 18, color: fg),
+          const SizedBox(width: 8),
+          Text(
+            successLabel ?? label,
+            style: AppTypography.labelLarge.copyWith(
               color: fg,
+              fontWeight: FontWeight.w700,
             ),
-          )
-        else ...[
+          ),
+        ],
+      );
+    } else {
+      innerContent = Row(
+        key: ValueKey('sique_btn_${effectiveState.name}_$label'),
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
           if (icon != null) ...[
             Icon(icon, size: 18, color: fg),
             const SizedBox(width: 8),
@@ -86,16 +128,29 @@ class SiqueButton extends StatelessWidget {
             ),
           ),
         ],
-      ],
-    );
+      );
+    }
+
+    final animDuration = disableAnimations ? Duration.zero : AppMotion.micro;
+
+    final semanticText = effectiveState == SiqueAsyncState.loading
+        ? '$label, loading'
+        : effectiveState == SiqueAsyncState.success
+            ? (successLabel ?? label)
+            : label;
 
     return SiqueBouncy(
-      enabled: isEnabled,
-      onTap: () {
-        AppHaptics.lightImpact();
-        onPressed?.call();
-      },
-      child: Container(
+      enabled: isInteractive,
+      scaleDown: 0.97,
+      haptic: haptic,
+      semanticLabel: semanticText,
+      focusBorderRadius: effectiveRadius,
+      focusBorderColor:
+          variant == SiqueButtonVariant.primary ? sc.textPrimary : null,
+      onTap: onPressed,
+      child: AnimatedContainer(
+        duration: animDuration,
+        curve: AppMotion.stitchEaseOut,
         height: height,
         width: width,
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -105,7 +160,12 @@ class SiqueButton extends StatelessWidget {
           border: border,
         ),
         alignment: Alignment.center,
-        child: content,
+        child: AnimatedSwitcher(
+          duration: animDuration,
+          switchInCurve: AppMotion.stitchEaseOut,
+          switchOutCurve: Curves.easeInCubic,
+          child: innerContent,
+        ),
       ),
     );
   }
