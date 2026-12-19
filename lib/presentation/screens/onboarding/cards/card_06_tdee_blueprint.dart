@@ -120,7 +120,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      context.sc.calories.withValues(alpha: 0.15),
+                      context.sc.accentSoft,
                       context.sc.cardSurface,
                     ],
                     begin: Alignment.topCenter,
@@ -128,7 +128,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                   ),
                   borderRadius: AppRadii.xlBorderRadius,
                   border: Border.all(
-                    color: context.sc.calories.withValues(alpha: 0.35),
+                    color: context.sc.accent.withValues(alpha: 0.35),
                   ),
                 ),
                 child: Column(
@@ -139,7 +139,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.2,
-                        color: context.sc.calories,
+                        color: context.sc.accent,
                       ),
                     ),
                     const SizedBox(height: 6),

@@ -231,7 +231,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                               },
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 160),
-                                height: 36,
+                                height: 44,
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? context.sc.activeBlue

@@ -162,19 +162,14 @@ class WelcomeScreen extends StatelessWidget {
 
             // Pinned Frosted Bottom Bar (CTA never scrolls away)
             SiqueFrostedChrome(
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(width: double.infinity, child: primaryCta),
-                      const SizedBox(height: 6),
-                      secondaryCta,
-                    ],
-                  ),
-                ),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(width: double.infinity, child: primaryCta),
+                  const SizedBox(height: 6),
+                  secondaryCta,
+                ],
               ),
             ),
           ],
@@ -241,7 +236,7 @@ class _FeatureTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   description,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12.5,
