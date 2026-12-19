@@ -17,6 +17,8 @@ class ExportCardTile extends StatelessWidget {
   final VoidCallback? onSecondaryPressed;
   final Key? secondaryButtonKey;
   final bool isLoading;
+  final bool isSecondaryLoading;
+  final bool enabled;
 
   const ExportCardTile({
     super.key,
@@ -34,6 +36,8 @@ class ExportCardTile extends StatelessWidget {
     this.onSecondaryPressed,
     this.secondaryButtonKey,
     this.isLoading = false,
+    this.isSecondaryLoading = false,
+    this.enabled = true,
   });
 
   @override
@@ -99,8 +103,14 @@ class ExportCardTile extends StatelessWidget {
                     label: '$secondaryButtonLabel for $title',
                     child: OutlinedButton.icon(
                       key: secondaryButtonKey,
-                      icon: Icon(secondaryButtonIcon ?? Icons.preview_rounded,
-                          size: 16),
+                      icon: isSecondaryLoading
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Icon(secondaryButtonIcon ?? Icons.preview_rounded,
+                              size: 16),
                       label: Text(secondaryButtonLabel!),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: sc.textPrimary,
@@ -108,7 +118,9 @@ class ExportCardTile extends StatelessWidget {
                         shape: const RoundedRectangleBorder(
                             borderRadius: AppRadii.mdBorderRadius),
                       ),
-                      onPressed: isLoading ? null : onSecondaryPressed,
+                      onPressed: (isLoading || isSecondaryLoading || !enabled)
+                          ? null
+                          : onSecondaryPressed,
                     ),
                   ),
                 ),
@@ -135,7 +147,9 @@ class ExportCardTile extends StatelessWidget {
                       shape: const RoundedRectangleBorder(
                           borderRadius: AppRadii.mdBorderRadius),
                     ),
-                    onPressed: isLoading ? null : onPrimaryPressed,
+                    onPressed: (isLoading || isSecondaryLoading || !enabled)
+                        ? null
+                        : onPrimaryPressed,
                   ),
                 ),
               ),

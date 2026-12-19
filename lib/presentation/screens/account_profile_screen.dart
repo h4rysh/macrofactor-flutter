@@ -7,6 +7,7 @@ import 'package:sique/presentation/widgets/google_account_card.dart';
 import 'package:sique/presentation/widgets/health_connect_sync_card.dart';
 import 'package:sique/presentation/widgets/physical_stats_summary_card.dart';
 import 'package:sique/presentation/widgets/recent_workout_card.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:sique/presentation/widgets/workout_consistency_tracker.dart';
 import 'package:sique/presentation/widgets/workout_stats_hero_grid.dart';
 
@@ -20,26 +21,28 @@ class AccountProfileScreen extends ConsumerWidget {
     final sc = context.sc;
     // Listen for transient auth errors to show feedback
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
-      if (next is AuthError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.message),
-            backgroundColor: sc.cardElevated,
-            behavior: SnackBarBehavior.floating,
-          ),
+      if (next is AuthError &&
+          (previous is! AuthError || previous.message != next.message)) {
+        AppHaptics.warningFeedback();
+        showSiqueSnackBar(
+          context,
+          next.message,
+          backgroundColor: sc.cardElevated,
         );
       }
     });
 
     // Listen for health sync error feedback
     ref.listen<HealthSyncState>(healthConnectSyncProvider, (previous, next) {
-      if (next.isError && next.errorMessage != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.errorMessage!),
-            backgroundColor: sc.cardElevated,
-            behavior: SnackBarBehavior.floating,
-          ),
+      final msg = next.errorMessage;
+      if (next.isError &&
+          msg != null &&
+          (previous?.isError != true || previous?.errorMessage != msg)) {
+        AppHaptics.warningFeedback();
+        showSiqueSnackBar(
+          context,
+          msg,
+          backgroundColor: sc.cardElevated,
         );
       }
     });

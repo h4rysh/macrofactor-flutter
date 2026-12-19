@@ -88,6 +88,7 @@ class SiqueMathKeyboardBar extends StatelessWidget {
   final ValueChanged<String>? onUnitSelected;
 
   void _append(String token) {
+    AppHaptics.selectionClick();
     final next = '${controller.text}$token';
     controller.value = TextEditingValue(
       text: next,
@@ -99,9 +100,18 @@ class SiqueMathKeyboardBar extends StatelessWidget {
     }
   }
 
+  static String _semanticUnit(String unit) => switch (unit) {
+        'g' => 'grams',
+        'ml' => 'milliliters',
+        _ => unit,
+      };
+
   void _solve() {
-    final val = SiqueMathEvaluator.evaluate(controller.text);
+    final trimmed = controller.text.trim();
+    if (trimmed.isEmpty) return;
+    final val = SiqueMathEvaluator.evaluate(trimmed);
     if (val != null && val > 0) {
+      AppHaptics.selectionClick();
       final formatted =
           val % 1 == 0 ? val.toInt().toString() : val.toStringAsFixed(1);
       controller.value = TextEditingValue(
@@ -109,6 +119,8 @@ class SiqueMathKeyboardBar extends StatelessWidget {
         selection: TextSelection.collapsed(offset: formatted.length),
       );
       onEvaluated(val);
+    } else {
+      AppHaptics.warningFeedback();
     }
   }
 
@@ -161,10 +173,29 @@ class SiqueMathKeyboardBar extends StatelessWidget {
             for (final u in units)
               Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: ChoiceChip(
-                  label: Text(u, style: const TextStyle(fontSize: 11)),
+                child: Semantics(
+                  button: true,
                   selected: selectedUnit == u,
-                  onSelected: (_) => onUnitSelected!(u),
+                  label: _semanticUnit(u),
+                  excludeSemantics: true,
+                  onTap: () {
+                    final callback = onUnitSelected;
+                    if (callback != null && u != selectedUnit) {
+                      AppHaptics.selectionClick();
+                      callback(u);
+                    }
+                  },
+                  child: ChoiceChip(
+                    label: Text(u, style: const TextStyle(fontSize: 11)),
+                    selected: selectedUnit == u,
+                    onSelected: (selected) {
+                      final callback = onUnitSelected;
+                      if (selected && callback != null && u != selectedUnit) {
+                        AppHaptics.selectionClick();
+                        callback(u);
+                      }
+                    },
+                  ),
                 ),
               ),
         ],

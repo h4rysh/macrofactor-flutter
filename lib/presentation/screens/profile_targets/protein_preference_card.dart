@@ -60,7 +60,7 @@ class ProteinPreferenceCard extends StatelessWidget {
                       fontWeight:
                           isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: isSelected
-                          ? Theme.of(context).colorScheme.onPrimary
+                          ? context.sc.buttonText
                           : context.sc.textSecondary,
                     ),
                   ),
@@ -73,6 +73,7 @@ class ProteinPreferenceCard extends StatelessWidget {
                   ),
                   onSelected: (selected) {
                     if (selected) {
+                      AppHaptics.selectionClick();
                       ref.read(userProfileProvider.notifier).updateProfile(
                             profile.copyWith(proteinPreference: pref),
                           );

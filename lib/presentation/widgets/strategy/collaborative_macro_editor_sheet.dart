@@ -212,6 +212,7 @@ class _CollaborativeMacroEditorSheetState
                     button: true,
                     child: SiqueBouncy(
                       scaleDown: 0.96,
+                      haptic: SiqueHaptic.none,
                       onTap: () {
                         if (isManual) {
                           final calRaw = double.tryParse(_calCtrl.text.trim());
@@ -228,6 +229,7 @@ class _CollaborativeMacroEditorSheetState
                               pRaw < 30 ||
                               fRaw < 15 ||
                               cRaw < 0) {
+                            AppHaptics.warningFeedback();
                             setState(() {
                               _errorText =
                                   'Enter valid targets: 800–6500 kcal, >=30g P, >=15g F, >=0g C.';
@@ -476,8 +478,6 @@ class _CollaborativeMacroEditorSheetState
 
   Widget _buildManualFields(double calorieFloor) {
     final sc = context.sc;
-    final cal = double.tryParse(_calCtrl.text) ?? 0;
-    final belowFloor = cal > 0 && cal < calorieFloor;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -486,14 +486,25 @@ class _CollaborativeMacroEditorSheetState
           label: 'Daily Calories (kcal)',
           color: sc.calories,
         ),
-        if (belowFloor)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              'Note: Below your configured safety floor (${calorieFloor.round()} kcal).',
-              style: TextStyle(fontSize: 11, color: sc.warning),
-            ),
-          ),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _calCtrl,
+          builder: (context, value, _) {
+            final cal = double.tryParse(value.text.trim()) ?? 0;
+            final belowFloor = cal > 0 && cal < calorieFloor;
+            if (!belowFloor) return const SizedBox.shrink();
+            return Semantics(
+              container: true,
+              liveRegion: true,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Note: Below your configured safety floor (${calorieFloor.round()} kcal).',
+                  style: TextStyle(fontSize: 11, color: sc.warning),
+                ),
+              ),
+            );
+          },
+        ),
         const SizedBox(height: 10),
         Row(
           children: [

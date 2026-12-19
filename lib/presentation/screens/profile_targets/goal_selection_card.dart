@@ -73,7 +73,7 @@ class _GoalSelectionCardState extends State<GoalSelectionCard> {
                             fontWeight:
                                 isSelected ? FontWeight.w700 : FontWeight.w500,
                             color: isSelected
-                                ? Theme.of(context).colorScheme.onPrimary
+                                ? context.sc.buttonText
                                 : context.sc.textSecondary,
                           ),
                         ),
@@ -88,6 +88,7 @@ class _GoalSelectionCardState extends State<GoalSelectionCard> {
                       ),
                       onSelected: (selected) {
                         if (selected) {
+                          AppHaptics.selectionClick();
                           final defaultRate = switch (goal) {
                             GoalType.fatLoss =>
                               profile.weeklyRateOfChangePct < 0

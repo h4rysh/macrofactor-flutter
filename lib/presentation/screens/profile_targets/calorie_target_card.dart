@@ -86,6 +86,7 @@ class _CalorieTargetCardState extends State<CalorieTargetCard> {
                 const SizedBox(width: 8),
                 TextButton(
                   onPressed: () {
+                    AppHaptics.selectionClick();
                     ref.read(userProfileProvider.notifier).updateProfile(
                           profile.copyWith(
                             programMode: ProgramMode.coached,
@@ -175,7 +176,7 @@ class _CalorieTargetCardState extends State<CalorieTargetCard> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text('1,200 kcal',
+                  child: Text('1,000 kcal',
                       style:
                           TextStyle(fontSize: 11, color: context.sc.textMuted)),
                 ),

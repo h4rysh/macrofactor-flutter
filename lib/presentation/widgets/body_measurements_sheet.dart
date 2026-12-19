@@ -361,20 +361,45 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
   }
 
   void _save() {
-    double? parseToCm(String text, double minCm, double maxCm) {
-      final raw = double.tryParse(text.trim());
-      if (raw == null) return null;
+    final unit = _useImperial ? 'in' : 'cm';
+    final outOfRange = <String>[];
+
+    double? parseToCm(String label, String text, double minCm, double maxCm) {
+      final trimmed = text.trim();
+      if (trimmed.isEmpty) return null;
+      final minDisp = _useImperial
+          ? (minCm / UnitFormatter.cmPerInch).round()
+          : minCm.round();
+      final maxDisp = _useImperial
+          ? (maxCm / UnitFormatter.cmPerInch).round()
+          : maxCm.round();
+      final raw = double.tryParse(trimmed);
+      if (raw == null) {
+        outOfRange.add('$label ($minDisp–$maxDisp $unit)');
+        return null;
+      }
       final cm = _useImperial ? raw * UnitFormatter.cmPerInch : raw;
-      if (cm < minCm || cm > maxCm) return null;
+      if (cm < minCm || cm > maxCm) {
+        outOfRange.add('$label ($minDisp–$maxDisp $unit)');
+        return null;
+      }
       return cm;
     }
 
-    final waist = parseToCm(_waistCtrl.text, 30.0, 250.0);
-    final neck = parseToCm(_neckCtrl.text, 15.0, 90.0);
-    final hips = parseToCm(_hipsCtrl.text, 30.0, 250.0);
-    final chest = parseToCm(_chestCtrl.text, 30.0, 250.0);
-    final thigh = parseToCm(_thighCtrl.text, 20.0, 150.0);
-    final biceps = parseToCm(_bicepsCtrl.text, 15.0, 100.0);
+    final waist = parseToCm('Waist', _waistCtrl.text, 30.0, 250.0);
+    final neck = parseToCm('Neck', _neckCtrl.text, 15.0, 90.0);
+    final hips = parseToCm('Hips', _hipsCtrl.text, 30.0, 250.0);
+    final chest = parseToCm('Chest', _chestCtrl.text, 30.0, 250.0);
+    final thigh = parseToCm('Thigh', _thighCtrl.text, 20.0, 150.0);
+    final biceps = parseToCm('Bicep', _bicepsCtrl.text, 15.0, 100.0);
+
+    if (outOfRange.isNotEmpty) {
+      AppHaptics.warningFeedback();
+      setState(() {
+        _errorText = 'Check valid range for: ${outOfRange.join(', ')}.';
+      });
+      return;
+    }
 
     // Guard: Require at least one valid measurement with clear inline feedback
     if (waist == null &&
@@ -383,6 +408,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
         chest == null &&
         thigh == null &&
         biceps == null) {
+      AppHaptics.warningFeedback();
       setState(() {
         _errorText =
             'Enter at least one valid measurement in ${_useImperial ? 'inches' : 'cm'}.';
@@ -434,7 +460,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
   @override
   Widget build(BuildContext context) {
     final sc = context.sc;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final unit = _useImperial ? 'in' : 'cm';
 
     return Container(
@@ -544,6 +570,8 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                 if (_errorText != null) ...[
                   const SizedBox(height: 10),
                   Semantics(
+                    key: ValueKey(_errorText),
+                    container: true,
                     liveRegion: true,
                     child: Text(
                       _errorText!,
@@ -558,6 +586,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                 const SizedBox(height: 20),
                 SiqueBouncy(
                   scaleDown: 0.96,
+                  haptic: SiqueHaptic.none,
                   semanticLabel: 'Save Measurements',
                   onTap: _save,
                   child: Container(
@@ -610,6 +639,9 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
           ],
+          onChanged: (_) {
+            if (_errorText != null) setState(() => _errorText = null);
+          },
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: TextStyle(

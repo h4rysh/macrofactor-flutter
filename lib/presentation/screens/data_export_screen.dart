@@ -257,7 +257,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
 
   Future<void> _restoreFromBackupContent(String rawContent) async {
     if (_isProcessing) return;
-    setState(() => _activeExportAction = 'backup');
+    setState(() => _activeExportAction = 'restore');
     const maxBackupBytes = 25 * 1024 * 1024;
     try {
       if (rawContent.length > maxBackupBytes) {
@@ -389,6 +389,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                 primaryButtonLabel: 'Share File',
                 primaryButtonIcon: Icons.share_rounded,
                 isLoading: _activeExportAction == 'food',
+                enabled: !_isProcessing,
                 onPrimaryPressed: _exportFoodLogs,
                 secondaryButtonLabel: 'Preview',
                 secondaryButtonIcon: Icons.preview_rounded,
@@ -411,6 +412,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                 primaryButtonLabel: 'Share File',
                 primaryButtonIcon: Icons.share_rounded,
                 isLoading: _activeExportAction == 'weight',
+                enabled: !_isProcessing,
                 onPrimaryPressed: _exportWeightLogs,
                 secondaryButtonLabel: 'Preview',
                 secondaryButtonIcon: Icons.preview_rounded,
@@ -433,15 +435,20 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                 primaryButtonLabel: 'Export Backup',
                 primaryButtonIcon: Icons.download_rounded,
                 isLoading: _activeExportAction == 'backup',
+                isSecondaryLoading: _activeExportAction == 'restore',
+                enabled: !_isProcessing,
                 onPrimaryPressed: _exportFullBackup,
                 secondaryButtonLabel: 'Restore Backup',
                 secondaryButtonIcon: Icons.restore_rounded,
                 secondaryButtonKey: const Key('restore_from_backup_btn'),
-                onSecondaryPressed: () => showBackupRestoreDialog(
-                  context,
-                  onPickFile: _pickAndRestoreFile,
-                  onRestoreText: _restoreFromBackupContent,
-                ),
+                onSecondaryPressed: () {
+                  if (_isProcessing) return;
+                  showBackupRestoreDialog(
+                    context,
+                    onPickFile: _pickAndRestoreFile,
+                    onRestoreText: _restoreFromBackupContent,
+                  );
+                },
               ),
               const SizedBox(height: 16),
               _buildPrivacyCard(),
