@@ -206,7 +206,11 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                         ),
                         child: Center(
                           widthFactor: 1.0,
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : AppMotion.micro,
+                            curve: AppMotion.stitchEaseOut,
                             margin: const EdgeInsets.only(left: 4),
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 8, vertical: 4),

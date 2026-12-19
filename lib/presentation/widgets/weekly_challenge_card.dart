@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/local/app_database.dart';
@@ -579,16 +580,13 @@ class WeeklyChallengeCard extends ConsumerWidget {
           const SizedBox(height: 14),
 
           // Progress Bar
-          ClipRRect(
+          SiqueAnimatedBar(
+            fraction: progress,
+            color: themeColor,
+            trackColor: sc.cardElevated,
+            thickness: 7,
             borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              height: 7,
-              child: LinearProgressIndicator(
-                value: progress,
-                backgroundColor: sc.cardElevated,
-                valueColor: AlwaysStoppedAnimation<Color>(themeColor),
-              ),
-            ),
+            semanticLabel: '${challenge.title} progress',
           ),
           const SizedBox(height: 10),
 

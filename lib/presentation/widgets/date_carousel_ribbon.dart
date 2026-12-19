@@ -165,6 +165,7 @@ class DateCarouselRibbon extends StatelessWidget {
               final dayNumber = day.day.toString();
 
               return Expanded(
+                key: ValueKey('day_${day.year}_${day.month}_${day.day}'),
                 child: Semantics(
                   button: true,
                   selected: isSelected,
@@ -172,14 +173,12 @@ class DateCarouselRibbon extends StatelessWidget {
                       '${DateFormat('EEEE, MMMM d').format(day)}${isSelected ? ', selected' : ''}${isToday ? ', today' : ''}',
                   child: SiqueBouncy(
                     scaleDown: 0.94,
-                    onTap: () {
-                      AppHaptics.lightImpact();
-                      onDateSelected(day);
-                    },
+                    haptic: SiqueHaptic.light,
+                    onTap: () => onDateSelected(day),
                     child: AnimatedContainer(
                       duration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero
-                          : const Duration(milliseconds: 220),
+                          : AppMotion.micro,
                       curve: AppMotion.stitchEaseOut,
                       margin: const EdgeInsets.symmetric(horizontal: 2),
                       constraints: const BoxConstraints(minHeight: 54),

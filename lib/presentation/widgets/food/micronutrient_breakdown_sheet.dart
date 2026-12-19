@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/recipe_models.dart';
 import 'package:sique/presentation/providers/recipes_providers.dart';
@@ -158,14 +159,13 @@ class _NutrientProgressRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          ClipRRect(
+          SiqueAnimatedBar(
+            fraction: progress,
+            color: barColor,
+            trackColor: context.sc.background,
+            thickness: 6,
             borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              backgroundColor: context.sc.background,
-              valueColor: AlwaysStoppedAnimation<Color>(barColor),
-            ),
+            semanticLabel: '${def.displayName} daily target',
           ),
         ],
       ),

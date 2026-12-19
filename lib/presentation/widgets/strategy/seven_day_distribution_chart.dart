@@ -43,10 +43,9 @@ class _SevenDayDistributionChartState
 
   void _selectDay(BuildContext context, int idx, List<DayMacroTarget> days) {
     if (idx < 0 || idx >= days.length) return;
-    if (idx != _selectedDayIndex) {
-      AppHaptics.selectionClick();
-      setState(() => _selectedDayIndex = idx);
-    }
+    if (idx == _selectedDayIndex) return;
+    AppHaptics.selectionClick();
+    setState(() => _selectedDayIndex = idx);
     final day = days[idx];
     SemanticsService.sendAnnouncement(
       View.of(context),
@@ -265,7 +264,8 @@ class _SevenDayDistributionChartState
                                       duration: MediaQuery.disableAnimationsOf(
                                               context)
                                           ? Duration.zero
-                                          : AppMotion.barGrow,
+                                          : AppMotion.barGrow +
+                                              Duration(milliseconds: idx * 25),
                                       curve: AppMotion.stitchEaseOut,
                                       builder: (context, animPlanned, _) {
                                         final animLogged = plannedFactor > 0
@@ -506,6 +506,8 @@ class _SevenDayDistributionChartState
             const SizedBox(height: AppSpacing.md),
             SiqueBouncy(
               key: const Key('rebalance_week_pill'),
+              haptic: SiqueHaptic.medium,
+              scaleDown: 0.97,
               semanticLabel: 'Rebalance Week',
               onTap: () {
                 ref

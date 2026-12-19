@@ -212,7 +212,6 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
 
   void _setQuantity(double newQ) {
     if (newQ > 0) {
-      AppHaptics.lightImpact();
       setState(() {
         _quantity = (newQ * 100).roundToDouble() / 100.0;
         _quantityController.text = _formatQuantity(_quantity);

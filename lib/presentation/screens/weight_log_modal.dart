@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -467,13 +468,9 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     ),
                     child: Row(
                       children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: sc.accent,
-                            shape: BoxShape.circle,
-                          ),
+                        SiquePulseDot(
+                          color: sc.accent,
+                          size: 8,
                         ),
                         const SizedBox(width: 8),
                         Expanded(

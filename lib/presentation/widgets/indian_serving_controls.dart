@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import '../../domain/models/food_models.dart';
 import '../theme/app_theme.dart';
 import 'food_svg_icon.dart';
@@ -49,10 +50,8 @@ class IndianServingChips extends StatelessWidget {
                 label: 'Unit: $label',
                 child: SiqueBouncy(
                   scaleDown: 0.94,
-                  onTap: () {
-                    AppHaptics.selectionClick();
-                    onUnitSelected(unit);
-                  },
+                  haptic: SiqueHaptic.selection,
+                  onTap: () => onUnitSelected(unit),
                   child: AnimatedContainer(
                     duration: MediaQuery.disableAnimationsOf(context)
                         ? Duration.zero
@@ -159,11 +158,13 @@ class PreparationStateSelector extends StatelessWidget {
                   'Preparation state: ${isRaw ? 'Raw Uncooked' : 'Cooked / Boiled'}',
               child: SiqueBouncy(
                 scaleDown: 0.94,
-                onTap: () {
-                  AppHaptics.selectionClick();
-                  onChanged(!isRaw);
-                },
-                child: Container(
+                haptic: SiqueHaptic.selection,
+                onTap: () => onChanged(!isRaw),
+                child: AnimatedContainer(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : AppMotion.micro,
+                  curve: AppMotion.stitchEaseOut,
                   constraints: const BoxConstraints(minHeight: 44),
                   alignment: Alignment.center,
                   padding:
@@ -269,13 +270,17 @@ class PlateHeaderSummary extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                '${effectiveCalories.round()}',
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.w900,
-                  color: context.sc.textPrimary,
-                  height: 1.0,
+              SiqueNumberTick(
+                valueKey: effectiveCalories.round(),
+                child: Text(
+                  '${effectiveCalories.round()}',
+                  style: TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.w900,
+                    color: context.sc.textPrimary,
+                    height: 1.0,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
               const SizedBox(width: 8),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import '../theme/app_theme.dart';
 import 'sique_entrance.dart';
 import 'sique_frosted_chrome.dart';
@@ -363,21 +364,32 @@ class PlateReviewBar extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          '$itemCount ${itemCount == 1 ? 'item' : 'items'} staged · Tap to edit',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: context.sc.textPrimary,
+                        SiqueNumberTick(
+                          valueKey: itemCount,
+                          child: Text(
+                            '$itemCount ${itemCount == 1 ? 'item' : 'items'} staged · Tap to edit',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: context.sc.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
+                            ),
                           ),
                         ),
-                        Text(
-                          '$totalCalories kcal total',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: context.sc.textSecondary,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                        SiqueNumberTick(
+                          valueKey: totalCalories,
+                          child: Text(
+                            '$totalCalories kcal total',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: context.sc.textSecondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -385,6 +397,7 @@ class PlateReviewBar extends StatelessWidget {
                   ),
                   SiqueBouncy(
                     scaleDown: 0.94,
+                    haptic: SiqueHaptic.none,
                     onTap: onDone,
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 44),

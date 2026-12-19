@@ -81,45 +81,66 @@ class PlateTargetDial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            SizedBox(
-              width: 44,
-              height: 44,
-              child: CircularProgressIndicator(
-                value: (percentage / 100).clamp(0.0, 1.0),
-                strokeWidth: 4,
-                backgroundColor: context.sc.cardBorder,
-                valueColor: AlwaysStoppedAnimation<Color>(color),
-              ),
-            ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '$percentage%',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: context.sc.textPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+    return MergeSemantics(
+      child: Column(
+        children: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              ExcludeSemantics(
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: RepaintBoundary(
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(
+                        begin: MediaQuery.disableAnimationsOf(context)
+                            ? (percentage / 100).clamp(0.0, 1.0)
+                            : 0.0,
+                        end: (percentage / 100).clamp(0.0, 1.0),
+                      ),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : AppMotion.barFill,
+                      curve: AppMotion.stitchEaseOut,
+                      builder: (context, value, _) {
+                        return CircularProgressIndicator(
+                          value: value,
+                          strokeWidth: 4,
+                          strokeCap: StrokeCap.round,
+                          backgroundColor: context.sc.cardBorder,
+                          valueColor: AlwaysStoppedAnimation<Color>(color),
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: context.sc.textSecondary,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$percentage%',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: context.sc.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: context.sc.textSecondary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -155,8 +176,13 @@ class PlatePresetRow extends StatelessWidget {
             padding: const EdgeInsets.only(right: 8),
             child: SiqueBouncy(
               scaleDown: 0.92,
+              haptic: SiqueHaptic.selection,
               onTap: () => onSelect(preset),
-              child: Container(
+              child: AnimatedContainer(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppMotion.micro,
+                curve: AppMotion.stitchEaseOut,
                 constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
                 alignment: Alignment.center,
                 padding:
@@ -246,10 +272,8 @@ class PlateOilModifierSelector extends StatelessWidget {
                       '${OilModifierDisplay.getTierLabel(oil, isVegan: isVegan)} $fatLabel',
                   child: SiqueBouncy(
                     scaleDown: 0.94,
-                    onTap: () {
-                      AppHaptics.selectionClick();
-                      onSelected(oil);
-                    },
+                    haptic: SiqueHaptic.selection,
+                    onTap: () => onSelected(oil),
                     child: AnimatedContainer(
                       duration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero

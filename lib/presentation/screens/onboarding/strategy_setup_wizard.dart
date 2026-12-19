@@ -86,10 +86,14 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
   void _nextPage() {
     AppHaptics.lightImpact();
     if (_currentStep < _totalSteps - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-      );
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _pageController.jumpToPage(_currentStep + 1);
+      } else {
+        _pageController.nextPage(
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+        );
+      }
     } else {
       _finalizeStrategy();
     }
@@ -98,10 +102,14 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
   void _previousPage() {
     AppHaptics.lightImpact();
     if (_currentStep > 0) {
-      _pageController.previousPage(
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-      );
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _pageController.jumpToPage(_currentStep - 1);
+      } else {
+        _pageController.previousPage(
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+        );
+      }
     } else {
       Navigator.of(context).pop();
     }
@@ -246,11 +254,23 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           child: Column(
             children: [
               // Progress Bar
-              LinearProgressIndicator(
-                value: (_currentStep + 1) / _totalSteps,
-                backgroundColor: context.sc.cardBorder,
-                valueColor: AlwaysStoppedAnimation<Color>(context.sc.calories),
-                minHeight: 3,
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: (_currentStep + 1) / _totalSteps),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppMotion.inlineSize,
+                curve: AppMotion.stitchEaseOut,
+                builder: (context, value, _) {
+                  return LinearProgressIndicator(
+                    value: value,
+                    backgroundColor: context.sc.cardBorder,
+                    valueColor:
+                        AlwaysStoppedAnimation<Color>(context.sc.calories),
+                    minHeight: 3,
+                    semanticsLabel:
+                        'Setup progress, step ${_currentStep + 1} of $_totalSteps',
+                  );
+                },
               ),
               const SizedBox(height: 8),
 

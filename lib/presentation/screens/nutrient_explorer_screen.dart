@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/local/dao/nutrient_explorer_dao.dart';
@@ -219,14 +220,13 @@ class _NutrientExplorerScreenState
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: ClipRRect(
+          child: SiqueAnimatedBar(
+            fraction: ratio,
+            color: barColor,
+            trackColor: context.sc.cardElevated,
+            thickness: 6,
             borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: ratio,
-              minHeight: 6,
-              backgroundColor: context.sc.cardElevated,
-              valueColor: AlwaysStoppedAnimation<Color>(barColor),
-            ),
+            semanticLabel: '${item.displayName} progress',
           ),
         ),
       ),
