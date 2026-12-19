@@ -116,6 +116,7 @@ class CheckInAdaptationsSection extends StatelessWidget {
                 ),
                 selected: opt.isEnabled,
                 selectedColor: sc.activeBlue.withValues(alpha: 0.2),
+                checkmarkColor: sc.activeBlueText,
                 backgroundColor: sc.cardElevated,
                 side: BorderSide(
                   color: opt.isEnabled ? sc.activeBlue : sc.cardBorder,

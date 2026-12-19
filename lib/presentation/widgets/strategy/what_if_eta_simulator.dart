@@ -110,7 +110,7 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
     return SiqueTonalCard(
       isElevated: true,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Wrap(
             spacing: AppSpacing.sm,
@@ -149,6 +149,8 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
             max: 1.50,
             divisions: 5,
             activeColor: sc.accent,
+            semanticFormatterCallback: (v) =>
+                '${v.toStringAsFixed(2)} percent body weight per week',
             onChanged: (v) {
               AppHaptics.selectionClick();
               setState(() => _pacePct = v);

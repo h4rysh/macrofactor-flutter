@@ -138,7 +138,7 @@ class _CollaborativeMacroEditorSheetState
               20,
               12,
               20,
-              bottomInset > 0 ? bottomInset : 18,
+              bottomInset + 18,
             ),
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
@@ -322,16 +322,18 @@ class _CollaborativeMacroEditorSheetState
           ),
         ),
         const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              'ENERGY FUEL SPLIT (CARB vs FAT)',
+              'Energy Fuel Split (Carb vs Fat)',
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
                 color: sc.textSecondary,
-                letterSpacing: 0.7,
               ),
             ),
             Text(
@@ -340,6 +342,7 @@ class _CollaborativeMacroEditorSheetState
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: sc.carbs,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],
@@ -351,6 +354,10 @@ class _CollaborativeMacroEditorSheetState
           divisions: 12,
           activeColor: sc.carbs,
           inactiveColor: sc.fat.withValues(alpha: 0.35),
+          semanticFormatterCallback: (v) {
+            final c = (v * 100).round();
+            return '$c percent carbs, ${100 - c} percent fat';
+          },
           onChanged: (v) {
             AppHaptics.selectionClick();
             setState(() => _carbSharePct = v);
@@ -369,6 +376,7 @@ class _CollaborativeMacroEditorSheetState
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
+          runSpacing: 8,
           children: [
             for (final type in [
               DayAllocationType.even,
@@ -379,8 +387,11 @@ class _CollaborativeMacroEditorSheetState
                 label: Text(type.displayName),
                 selected: _allocationType == type,
                 selectedColor: sc.accentSoft,
+                checkmarkColor: sc.activeBlueText,
                 labelStyle: TextStyle(
-                  color: _allocationType == type ? sc.accent : sc.textSecondary,
+                  color: _allocationType == type
+                      ? sc.activeBlueText
+                      : sc.textSecondary,
                   fontWeight: FontWeight.w700,
                 ),
                 side: BorderSide(
@@ -406,7 +417,6 @@ class _CollaborativeMacroEditorSheetState
           ),
           const SizedBox(height: 8),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(7, (idx) {
               final day = idx + 1;
               final active = _workoutDays.contains(day);
@@ -419,36 +429,36 @@ class _CollaborativeMacroEditorSheetState
                 'Saturday',
                 'Sunday',
               ];
-              return Semantics(
-                button: true,
-                selected: active,
-                label: fullDayNames[idx],
-                excludeSemantics: true,
-                child: GestureDetector(
-                  onTap: () {
-                    AppHaptics.selectionClick();
-                    setState(() {
-                      if (active && _workoutDays.length > 1) {
-                        _workoutDays.remove(day);
-                      } else {
-                        _workoutDays.add(day);
-                      }
-                    });
-                  },
-                  child: SizedBox(
-                    width: 44,
-                    height: 44,
-                    child: Center(
-                      child: CircleAvatar(
-                        radius: 18,
-                        backgroundColor: active ? sc.calories : sc.cardElevated,
-                        child: Text(
-                          dayLabels[idx],
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color:
-                                active ? sc.buttonForeground : sc.textSecondary,
+              return Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: active,
+                  label: fullDayNames[idx],
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: () {
+                      AppHaptics.selectionClick();
+                      setState(() {
+                        if (active && _workoutDays.length > 1) {
+                          _workoutDays.remove(day);
+                        } else {
+                          _workoutDays.add(day);
+                        }
+                      });
+                    },
+                    child: SizedBox(
+                      height: 44,
+                      child: Center(
+                        child: CircleAvatar(
+                          radius: 18,
+                          backgroundColor: active ? sc.accent : sc.cardElevated,
+                          child: Text(
+                            dayLabels[idx],
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: active ? sc.buttonText : sc.textSecondary,
+                            ),
                           ),
                         ),
                       ),

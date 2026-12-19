@@ -432,7 +432,12 @@ class _TelemetryRow extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.xxs),
-              Text(subtitle, style: AppTypography.bodySmall),
+              Text(
+                subtitle,
+                style: AppTypography.bodySmall.copyWith(
+                  color: context.sc.textSecondary,
+                ),
+              ),
             ],
           ),
         ),

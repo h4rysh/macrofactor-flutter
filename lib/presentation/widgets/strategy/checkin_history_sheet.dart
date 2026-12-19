@@ -235,7 +235,7 @@ class CheckinHistorySheet extends ConsumerWidget {
                                         horizontal: 8, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: item.isAccepted
-                                          ? sc.accentSoft
+                                          ? sc.success.withValues(alpha: 0.14)
                                           : sc.cardElevated,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
@@ -255,20 +255,22 @@ class CheckinHistorySheet extends ConsumerWidget {
                                 ],
                               ),
                               const SizedBox(height: 10),
-                              Row(
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 2,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text(
                                     '${item.previousCalories.round()} → ${item.recommendedCalories.round()} kcal',
                                     style: TextStyle(
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: sc.textPrimary,
                                       fontFeatures: const [
                                         FontFeature.tabularFigures()
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
                                   Text(
                                     delta == 0
                                         ? '(0)'
@@ -276,7 +278,9 @@ class CheckinHistorySheet extends ConsumerWidget {
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: isSurplus ? sc.carbs : sc.calories,
+                                      color: isSurplus
+                                          ? sc.carbs
+                                          : sc.activeBlueText,
                                       fontFeatures: const [
                                         FontFeature.tabularFigures()
                                       ],

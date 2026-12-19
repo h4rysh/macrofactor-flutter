@@ -64,6 +64,7 @@ class _WeeklyChallengesSectionState
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 640),
       builder: (sheetCtx) {
         final sc = sheetCtx.sc;
         return SafeArea(
@@ -165,6 +166,8 @@ class _WeeklyChallengesSectionState
 
           // Tappable detail row directly below
           SiqueBouncy(
+            semanticLabel:
+                '${selected.title}, ${selected.currentValue.round()} of ${selected.targetValue.round()} days, view food hints',
             onTap: () => _openDetailSheet(context, selected),
             child: Container(
               constraints: const BoxConstraints(minHeight: 44),
@@ -489,10 +492,9 @@ class WeeklyChallengeCard extends ConsumerWidget {
                             child: Text(
                               'WILDCARD',
                               style: AppTypography.labelSmall.copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
                                 color: sc.warning,
-                                letterSpacing: 0.6,
                               ),
                             ),
                           ),
@@ -512,16 +514,15 @@ class WeeklyChallengeCard extends ConsumerWidget {
                                 Icon(
                                   Icons.check_circle_rounded,
                                   size: 13,
-                                  color: themeColor,
+                                  color: sc.textPrimary,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   'COMPLETED',
                                   style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w800,
-                                    color: themeColor,
-                                    letterSpacing: 0.6,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: sc.textPrimary,
                                   ),
                                 ),
                               ],
@@ -694,7 +695,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.restaurant_rounded,
-                          size: 14, color: themeColor),
+                          size: 14, color: sc.textPrimary),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
@@ -703,7 +704,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelSmall.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: themeColor,
+                            color: sc.textPrimary,
                             letterSpacing: 0.1,
                           ),
                         ),
@@ -906,82 +907,89 @@ class WeeklyChallengeCard extends ConsumerWidget {
 
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: context.sc.cardSurface,
+      constraints: const BoxConstraints(maxWidth: 640),
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadii.topXlBorderRadius,
       ),
       builder: (ctx) {
         final sheetSc = ctx.sc;
-        return SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
-                Text(
-                  'Top Foods for ${challenge.title}',
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                if (foods.isEmpty)
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
+          ),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
                   Text(
-                    'Log matching whole foods to fill your rings.',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: sheetSc.textSecondary,
+                    'Top Foods for ${challenge.title}',
+                    style: AppTypography.titleMedium.copyWith(
+                      fontWeight: FontWeight.w800,
                     ),
-                  )
-                else
-                  for (final f in foods)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: CircleAvatar(
-                        backgroundColor: themeColor.withValues(alpha: 0.16),
-                        child: Icon(Icons.bolt_rounded,
-                            color: themeColor, size: 18),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (foods.isEmpty)
+                    Text(
+                      'Log matching whole foods to fill your rings.',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: sheetSc.textSecondary,
                       ),
-                      title: Text(
-                        f.name,
-                        style: AppTypography.titleSmall,
-                      ),
-                      trailing: Text(
-                        f.badge,
-                        style: AppTypography.labelMedium.copyWith(
-                          color: themeColor,
-                          fontWeight: FontWeight.w700,
+                    )
+                  else
+                    for (final f in foods)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          backgroundColor: themeColor.withValues(alpha: 0.16),
+                          child: Icon(Icons.bolt_rounded,
+                              color: themeColor, size: 18),
+                        ),
+                        title: Text(
+                          f.name,
+                          style: AppTypography.titleSmall,
+                        ),
+                        trailing: Text(
+                          f.badge,
+                          style: AppTypography.labelMedium.copyWith(
+                            color: themeColor,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                    ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Icon(
-                        Icons.info_outline_rounded,
-                        size: 14,
-                        color: sheetSc.textMuted,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        kDietAllergenDisclaimerText,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: sheetSc.textSecondary,
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Icon(
+                          Icons.info_outline_rounded,
+                          size: 14,
+                          color: sheetSc.textMuted,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          kDietAllergenDisclaimerText,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: sheetSc.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );

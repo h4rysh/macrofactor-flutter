@@ -430,10 +430,10 @@ class _SevenDayDistributionChartState
                             child: Text(
                               selectedDay.isWorkoutDay ? 'WORKOUT' : 'REST',
                               style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
                                 color: selectedDay.isWorkoutDay
-                                    ? sc.accent
+                                    ? sc.activeBlueText
                                     : sc.textSecondary,
                               ),
                             ),
@@ -449,9 +449,9 @@ class _SevenDayDistributionChartState
                               child: Text(
                                 'WILDCARD',
                                 style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w800,
-                                  color: sc.accent,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: sc.activeBlueText,
                                 ),
                               ),
                             ),
@@ -459,7 +459,7 @@ class _SevenDayDistributionChartState
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${selectedDay.proteinGrams.round()}g P · ${selectedDay.fatGrams.round()}g F · ${selectedDay.carbsGrams.round()}g C',
+                        '${selectedDay.proteinGrams.round()}g P · ${selectedDay.carbsGrams.round()}g C · ${selectedDay.fatGrams.round()}g F',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.bodySmall.copyWith(

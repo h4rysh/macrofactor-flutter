@@ -4,6 +4,7 @@ import '../../domain/models/user_profile.dart';
 import '../providers/app_providers.dart';
 import '../providers/ui_query_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/sique_sheet_grabber.dart';
 import '../widgets/sique_tonal_card.dart';
 import '../widgets/strategy/checkin_history_sheet.dart';
 import '../widgets/strategy/collaborative_macro_editor_sheet.dart';
@@ -49,6 +50,7 @@ class StrategyScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: sc.background,
+      constraints: const BoxConstraints(maxWidth: 640),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -62,70 +64,77 @@ class StrategyScreen extends ConsumerWidget {
             initialChildSize: 0.78,
             maxChildSize: 0.92,
             minChildSize: 0.45,
-            builder: (_, scrollController) => ListView(
-              controller: scrollController,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: sheetSc.cardBorder,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                Text(
-                  'Program & Goal Settings',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: sheetSc.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _buildProgramModeCard(
-                  consumerCtx,
-                  sheetRef,
-                  liveProgram.mode,
-                  liveProfile,
-                ),
-                const SizedBox(height: 16),
-                const StrategyPreferencesSection(),
-                const SizedBox(height: 16),
-                const AnthropometricsCard(),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    key: const Key('strategy_personalize_goal_btn'),
-                    onPressed: () {
-                      final nav = Navigator.of(context);
-                      Navigator.pop(sheetCtx);
-                      nav.push(
-                        MaterialPageRoute(
-                          builder: (_) => const StrategySetupWizard(),
+            builder: (_, scrollController) => SafeArea(
+              top: false,
+              child: ListView(
+                controller: scrollController,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                children: [
+                  const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Program & Goal Settings',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: sheetSc.textPrimary,
+                          ),
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.edit_note_rounded, size: 18),
-                    label: const Text('Edit Goal & Diet'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: sheetSc.accent,
-                      side: BorderSide(
-                        color: sheetSc.accent.withValues(alpha: 0.4),
                       ),
-                      minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: AppRadii.mdBorderRadius,
+                      IconButton(
+                        tooltip: 'Close',
+                        onPressed: () => Navigator.pop(sheetCtx),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: sheetSc.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _buildProgramModeCard(
+                    consumerCtx,
+                    sheetRef,
+                    liveProgram.mode,
+                    liveProfile,
+                  ),
+                  const SizedBox(height: 16),
+                  const StrategyPreferencesSection(),
+                  const SizedBox(height: 16),
+                  const AnthropometricsCard(),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      key: const Key('strategy_personalize_goal_btn'),
+                      onPressed: () {
+                        final nav = Navigator.of(context);
+                        Navigator.pop(sheetCtx);
+                        nav.push(
+                          MaterialPageRoute(
+                            builder: (_) => const StrategySetupWizard(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.edit_note_rounded, size: 18),
+                      label: const Text('Edit Goal & Diet'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: sheetSc.accent,
+                        side: BorderSide(
+                          color: sheetSc.accent.withValues(alpha: 0.4),
+                        ),
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: AppRadii.mdBorderRadius,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -459,6 +468,7 @@ class StrategyScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
+            runSpacing: 8,
             children: [
               for (final opt in const [
                 ('none', 'Off'),
@@ -478,6 +488,7 @@ class StrategyScreen extends ConsumerWidget {
                   ),
                   selected: profile.reverseDietPacing == opt.$1,
                   selectedColor: sc.expenditure.withValues(alpha: 0.22),
+                  checkmarkColor: sc.activeBlueText,
                   onSelected: (_) {
                     AppHaptics.selectionClick();
                     ref.read(userProfileProvider.notifier).updateProfile(
@@ -512,50 +523,56 @@ class StrategyScreen extends ConsumerWidget {
   }) {
     final sc = context.sc;
     return Expanded(
-      child: SiqueBouncy(
-        scaleDown: 0.94,
-        onTap: () {
-          AppHaptics.selectionClick();
-          final profile = ref.read(userProfileProvider);
-          ref.read(userProfileProvider.notifier).updateProfile(
-                profile.copyWith(
-                  programMode: mode,
-                  clearCustom: mode != ProgramMode.manual,
-                ),
-              );
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: '$label coaching mode',
+        child: SiqueBouncy(
+          scaleDown: 0.94,
+          onTap: () {
+            AppHaptics.selectionClick();
+            final profile = ref.read(userProfileProvider);
+            ref.read(userProfileProvider.notifier).updateProfile(
+                  profile.copyWith(
+                    programMode: mode,
+                    clearCustom: mode != ProgramMode.manual,
+                  ),
+                );
 
-          final program = ref.read(weeklyMacroProgramProvider);
-          final updatedProgram = program.copyWith(
-            mode: mode,
-            clearCarbShareOverride: mode != ProgramMode.collaborative,
-          );
-          ref
-              .read(weeklyMacroProgramProvider.notifier)
-              .updateProgram(updatedProgram);
-        },
-        child: AnimatedContainer(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 240),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelected ? sc.accentSoft : sc.cardElevated,
-            borderRadius: AppRadii.mdBorderRadius,
-            border: Border.all(
-              color: isSelected ? sc.accent : Colors.transparent,
-              width: 1.5,
+            final program = ref.read(weeklyMacroProgramProvider);
+            final updatedProgram = program.copyWith(
+              mode: mode,
+              clearCarbShareOverride: mode != ProgramMode.collaborative,
+            );
+            ref
+                .read(weeklyMacroProgramProvider.notifier)
+                .updateProgram(updatedProgram);
+          },
+          child: AnimatedContainer(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              color: isSelected ? sc.accentSoft : sc.cardElevated,
+              borderRadius: AppRadii.mdBorderRadius,
+              border: Border.all(
+                color: isSelected ? sc.accent : Colors.transparent,
+                width: 1.5,
+              ),
             ),
-          ),
-          alignment: Alignment.center,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? sc.accent : sc.textSecondary,
+            alignment: Alignment.center,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: isSelected ? sc.activeBlueText : sc.textSecondary,
+                ),
               ),
             ),
           ),
