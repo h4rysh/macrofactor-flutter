@@ -362,37 +362,31 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
         ),
         // Pinned sticky bottom CTA bar: guaranteed visible without scrolling
         SiqueFrostedChrome(
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-              child: SizedBox(
-                width: double.infinity,
-                child: SiqueTonalCard(
-                  key: const Key('onboarding_card_2_continue_btn'),
-                  onTap: _isAdult
-                      ? () {
-                          AppHaptics.lightImpact();
-                          _notifyUpdate();
-                          widget.onNext();
-                        }
-                      : null,
-                  backgroundColor: _isAdult
-                      ? context.sc.buttonBackground
-                      : context.sc.cardElevated,
-                  borderRadius: BorderRadius.circular(AppRadii.lg),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Center(
-                    child: Text(
-                      _isAdult ? 'Continue to pacing' : 'Age 18+ Required',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: _isAdult
-                            ? context.sc.buttonText
-                            : context.sc.textMuted,
-                      ),
-                    ),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+          child: SizedBox(
+            width: double.infinity,
+            child: SiqueTonalCard(
+              key: const Key('onboarding_card_2_continue_btn'),
+              onTap: _isAdult
+                  ? () {
+                      AppHaptics.lightImpact();
+                      _notifyUpdate();
+                      widget.onNext();
+                    }
+                  : null,
+              backgroundColor: _isAdult
+                  ? context.sc.buttonBackground
+                  : context.sc.cardElevated,
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: Text(
+                  _isAdult ? 'Continue to pacing' : 'Age 18+ Required',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color:
+                        _isAdult ? context.sc.buttonText : context.sc.textMuted,
                   ),
                 ),
               ),
@@ -409,46 +403,55 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
     required Key key,
   }) {
     final isSelected = _isMale == isMaleOption;
-    return GestureDetector(
-      key: key,
-      onTap: () {
-        AppHaptics.selectionClick();
-        setState(() => _isMale = isMaleOption);
-        _notifyUpdate();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? context.sc.activeBlue.withValues(alpha: 0.15)
-              : context.sc.cardSurface,
-          borderRadius: AppRadii.lgBorderRadius,
-          border: Border.all(
-            color: isSelected ? context.sc.activeBlue : context.sc.cardBorder,
-            width: isSelected ? 1.5 : 1.0,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: GestureDetector(
+        key: key,
+        onTap: () {
+          AppHaptics.selectionClick();
+          setState(() => _isMale = isMaleOption);
+          _notifyUpdate();
+        },
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? context.sc.activeBlue.withValues(alpha: 0.15)
+                : context.sc.cardSurface,
+            borderRadius: AppRadii.lgBorderRadius,
+            border: Border.all(
+              color: isSelected ? context.sc.activeBlue : context.sc.cardBorder,
+              width: isSelected ? 1.5 : 1.0,
+            ),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isMaleOption ? Icons.male_rounded : Icons.female_rounded,
-              size: 20,
-              color:
-                  isSelected ? context.sc.activeBlue : context.sc.textSecondary,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color:
-                    isSelected ? context.sc.activeBlue : context.sc.textPrimary,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isMaleOption ? Icons.male_rounded : Icons.female_rounded,
+                size: 20,
+                color: isSelected
+                    ? context.sc.activeBlue
+                    : context.sc.textSecondary,
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: isSelected
+                      ? context.sc.activeBlue
+                      : context.sc.textPrimary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

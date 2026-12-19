@@ -641,39 +641,33 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
 
         // Pinned sticky bottom CTA bar: guaranteed visible without scrolling
         SiqueFrostedChrome(
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-              child: SizedBox(
-                width: double.infinity,
-                child: SiqueTonalCard(
-                  key: const Key('step_15_continue_btn'),
-                  onTap: _isValid
-                      ? () {
-                          AppHaptics.lightImpact();
-                          _notifyUpdate();
-                          widget.onNext();
-                        }
-                      : null,
-                  backgroundColor: _isValid
-                      ? context.sc.buttonBackground
-                      : context.sc.cardElevated,
-                  borderRadius: BorderRadius.circular(AppRadii.lg),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Center(
-                    child: Text(
-                      _isValid
-                          ? 'Continue to activity & training'
-                          : 'Resolve guardrail',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: _isValid
-                            ? context.sc.buttonText
-                            : context.sc.textMuted,
-                      ),
-                    ),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+          child: SizedBox(
+            width: double.infinity,
+            child: SiqueTonalCard(
+              key: const Key('step_15_continue_btn'),
+              onTap: _isValid
+                  ? () {
+                      AppHaptics.lightImpact();
+                      _notifyUpdate();
+                      widget.onNext();
+                    }
+                  : null,
+              backgroundColor: _isValid
+                  ? context.sc.buttonBackground
+                  : context.sc.cardElevated,
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: Text(
+                  _isValid
+                      ? 'Continue to activity & training'
+                      : 'Resolve guardrail',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color:
+                        _isValid ? context.sc.buttonText : context.sc.textMuted,
                   ),
                 ),
               ),
@@ -699,6 +693,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
           _notifyUpdate();
         },
         child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           decoration: BoxDecoration(
             color: isSelected

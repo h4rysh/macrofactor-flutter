@@ -297,7 +297,12 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                                   _toggleDay(dayNum);
                                 },
                                 child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 160),
+                                  duration:
+                                      MediaQuery.disableAnimationsOf(context)
+                                          ? Duration.zero
+                                          : const Duration(milliseconds: 160),
+                                  constraints:
+                                      const BoxConstraints(minHeight: 44),
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 8),
                                   decoration: BoxDecoration(
@@ -345,31 +350,26 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
         ),
         // Pinned sticky bottom CTA bar: guaranteed visible without scrolling
         SiqueFrostedChrome(
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-              child: SizedBox(
-                width: double.infinity,
-                child: SiqueTonalCard(
-                  key: const Key('onboarding_card_4_continue_btn'),
-                  onTap: () {
-                    AppHaptics.lightImpact();
-                    _notifyUpdate();
-                    widget.onNext();
-                  },
-                  backgroundColor: context.sc.buttonBackground,
-                  borderRadius: BorderRadius.circular(AppRadii.lg),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Center(
-                    child: Text(
-                      'Continue to nutrition preferences',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: context.sc.buttonText,
-                      ),
-                    ),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+          child: SizedBox(
+            width: double.infinity,
+            child: SiqueTonalCard(
+              key: const Key('onboarding_card_4_continue_btn'),
+              onTap: () {
+                AppHaptics.lightImpact();
+                _notifyUpdate();
+                widget.onNext();
+              },
+              backgroundColor: context.sc.buttonBackground,
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: Text(
+                  'Continue to nutrition preferences',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: context.sc.buttonText,
                   ),
                 ),
               ),
@@ -395,7 +395,9 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
         _notifyUpdate();
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isSelected

@@ -201,11 +201,15 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     if (step >= 0 && step < _totalSteps) {
       setState(() => _currentStep = step);
       _persistStepProgress(step);
-      _pageController.animateToPage(
-        step,
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-      );
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _pageController.jumpToPage(step);
+      } else {
+        _pageController.animateToPage(
+          step,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+        );
+      }
     }
   }
 
@@ -383,198 +387,209 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     final fatGrams = previewMacros.fatGrams;
     final carbsGrams = previewMacros.carbsGrams;
 
-    return Scaffold(
-      backgroundColor: context.sc.background,
-      appBar: AppBar(
+    return PopScope(
+      canPop: _currentStep == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _currentStep > 0) {
+          _previousStep();
+        }
+      },
+      child: Scaffold(
         backgroundColor: context.sc.background,
-        elevation: 0,
-        leading: IconButton(
-          key: const Key('onboarding_back_btn'),
-          tooltip: 'Back',
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
-              size: 20, color: context.sc.textPrimary),
-          onPressed: _previousStep,
-        ),
-        title: Text(
-          'Step ${_currentStep + 1} of $_totalSteps',
-          key: const Key('onboarding_step_title'),
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: context.sc.textSecondary,
+        appBar: AppBar(
+          backgroundColor: context.sc.background,
+          elevation: 0,
+          leading: IconButton(
+            key: const Key('onboarding_back_btn'),
+            tooltip: 'Back',
+            icon: Icon(Icons.arrow_back_ios_new_rounded,
+                size: 20, color: context.sc.textPrimary),
+            onPressed: _previousStep,
           ),
-        ),
-        centerTitle: true,
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(4),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 2 / (_totalSteps + 1), end: progress),
-            duration: const Duration(milliseconds: 320),
-            curve: Curves.easeOutCubic,
-            builder: (context, val, _) => LinearProgressIndicator(
-              value: val,
-              backgroundColor: context.sc.cardBorder,
-              valueColor: AlwaysStoppedAnimation<Color>(context.sc.activeBlue),
-              minHeight: 3,
+          title: Text(
+            'Step ${_currentStep + 1} of $_totalSteps',
+            key: const Key('onboarding_step_title'),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: context.sc.textSecondary,
+            ),
+          ),
+          centerTitle: true,
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(4),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 2 / (_totalSteps + 1), end: progress),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 320),
+              curve: Curves.easeOutCubic,
+              builder: (context, val, _) => LinearProgressIndicator(
+                value: val,
+                backgroundColor: context.sc.cardBorder,
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(context.sc.activeBlue),
+                minHeight: 3,
+              ),
             ),
           ),
         ),
-      ),
-      body: PageView(
-        key: const PageStorageKey('onboarding_pageview'),
-        controller: _pageController,
-        physics: const NeverScrollableScrollPhysics(),
-        onPageChanged: (idx) {
-          setState(() => _currentStep = idx);
-          _persistStepProgress(idx);
-        },
-        children: [
-          // Card 1: Goal Selection
-          Card01Goal(
-            selectedGoal: _goalType,
-            onGoalSelected: (goal) {
-              setState(() {
-                _goalType = goal;
-                if (goal == GoalType.maintenance) {
-                  _targetWeightKg = _currentWeightKg;
-                  _ratePct = 0.0;
-                } else if (goal == GoalType.fatLoss) {
-                  _ratePct = -0.50;
-                  if (_targetWeightKg >= _currentWeightKg) {
-                    _targetWeightKg =
-                        (_currentWeightKg - 5.0).clamp(40.0, 300.0);
+        body: PageView(
+          key: const PageStorageKey('onboarding_pageview'),
+          controller: _pageController,
+          physics: const NeverScrollableScrollPhysics(),
+          onPageChanged: (idx) {
+            setState(() => _currentStep = idx);
+            _persistStepProgress(idx);
+          },
+          children: [
+            // Card 1: Goal Selection
+            Card01Goal(
+              selectedGoal: _goalType,
+              onGoalSelected: (goal) {
+                setState(() {
+                  _goalType = goal;
+                  if (goal == GoalType.maintenance) {
+                    _targetWeightKg = _currentWeightKg;
+                    _ratePct = 0.0;
+                  } else if (goal == GoalType.fatLoss) {
+                    _ratePct = -0.50;
+                    if (_targetWeightKg >= _currentWeightKg) {
+                      _targetWeightKg =
+                          (_currentWeightKg - 5.0).clamp(40.0, 300.0);
+                    }
+                  } else if (goal == GoalType.muscleGain) {
+                    _ratePct = 0.25;
+                    if (_targetWeightKg <= _currentWeightKg) {
+                      _targetWeightKg =
+                          (_currentWeightKg + 3.0).clamp(40.0, 300.0);
+                    }
                   }
-                } else if (goal == GoalType.muscleGain) {
-                  _ratePct = 0.25;
-                  if (_targetWeightKg <= _currentWeightKg) {
-                    _targetWeightKg =
-                        (_currentWeightKg + 3.0).clamp(40.0, 300.0);
-                  }
-                }
-              });
-            },
-            onNext: _nextStep,
-          ),
+                });
+              },
+              onNext: _nextStep,
+            ),
 
-          // Card 2: Biometrics
-          Card02Biometrics(
-            initialIsMale: _isMale,
-            initialAge: _age,
-            initialHeightCm: _heightCm,
-            initialWeightKg: _currentWeightKg,
-            onBiometricsChanged: ({
-              required isMale,
-              required age,
-              required heightCm,
-              required weightKg,
-            }) {
-              setState(() {
-                _isMale = isMale;
-                _age = age;
-                _heightCm = heightCm;
-                _currentWeightKg = weightKg;
-              });
-            },
-            onUseImperialChanged: (useImperial) {
-              ref
-                  .read(useImperialUnitsProvider.notifier)
-                  .setImperial(useImperial);
-            },
-            onNext: _nextStep,
-          ),
+            // Card 2: Biometrics
+            Card02Biometrics(
+              initialIsMale: _isMale,
+              initialAge: _age,
+              initialHeightCm: _heightCm,
+              initialWeightKg: _currentWeightKg,
+              onBiometricsChanged: ({
+                required isMale,
+                required age,
+                required heightCm,
+                required weightKg,
+              }) {
+                setState(() {
+                  _isMale = isMale;
+                  _age = age;
+                  _heightCm = heightCm;
+                  _currentWeightKg = weightKg;
+                });
+              },
+              onUseImperialChanged: (useImperial) {
+                ref
+                    .read(useImperialUnitsProvider.notifier)
+                    .setImperial(useImperial);
+              },
+              onNext: _nextStep,
+            ),
 
-          // Card 3: Weight Goal & Dynamic Rate Pacing
-          Card03WeightPacing(
-            goalType: _goalType,
-            currentWeightKg: _currentWeightKg,
-            heightCm: _heightCm,
-            initialTargetWeightKg: _targetWeightKg,
-            initialRatePct: _ratePct,
-            useImperialUnits: ref.watch(useImperialUnitsProvider),
-            onPacingChanged: ({
-              required targetWeightKg,
-              required ratePct,
-            }) {
-              setState(() {
-                _targetWeightKg = targetWeightKg;
-                _ratePct = ratePct;
-              });
-            },
-            onNext: _nextStep,
-          ),
+            // Card 3: Weight Goal & Dynamic Rate Pacing
+            Card03WeightPacing(
+              goalType: _goalType,
+              currentWeightKg: _currentWeightKg,
+              heightCm: _heightCm,
+              initialTargetWeightKg: _targetWeightKg,
+              initialRatePct: _ratePct,
+              useImperialUnits: ref.watch(useImperialUnitsProvider),
+              onPacingChanged: ({
+                required targetWeightKg,
+                required ratePct,
+              }) {
+                setState(() {
+                  _targetWeightKg = targetWeightKg;
+                  _ratePct = ratePct;
+                });
+              },
+              onNext: _nextStep,
+            ),
 
-          // Card 4: Activity & Training
-          Card04ActivityTraining(
-            initialActivity: _dailyActivity,
-            initialWorkoutDays: _workoutDays,
-            onActivityTrainingChanged: ({
-              required dailyActivity,
-              required workoutDays,
-            }) {
-              setState(() {
-                _dailyActivity = dailyActivity;
-                _workoutDays = workoutDays;
-              });
-            },
-            onNext: _nextStep,
-          ),
+            // Card 4: Activity & Training
+            Card04ActivityTraining(
+              initialActivity: _dailyActivity,
+              initialWorkoutDays: _workoutDays,
+              onActivityTrainingChanged: ({
+                required dailyActivity,
+                required workoutDays,
+              }) {
+                setState(() {
+                  _dailyActivity = dailyActivity;
+                  _workoutDays = workoutDays;
+                });
+              },
+              onNext: _nextStep,
+            ),
 
-          // Card 5: Diet & Nutrition Preferences
-          Card05DietPreferences(
-            initialDietType: _dietType,
-            initialStaple: _staplePreference,
-            initialProteinPref: _proteinPref,
-            initialOilDefault: _oilDefault,
-            initialAllergies: _allergies,
-            currentWeightKg: _currentWeightKg,
-            onPreferencesChanged: ({
-              required dietType,
-              required staplePreference,
-              required proteinPreference,
-              required oilDefault,
-            }) {
-              setState(() {
-                _dietType = dietType;
-                _staplePreference = staplePreference;
-                _proteinPref = proteinPreference;
-                _oilDefault = oilDefault;
-              });
-            },
-            onAllergiesChanged: (allergies) {
-              setState(() => _allergies = allergies);
-            },
-            onNext: _nextStep,
-          ),
+            // Card 5: Diet & Nutrition Preferences
+            Card05DietPreferences(
+              initialDietType: _dietType,
+              initialStaple: _staplePreference,
+              initialProteinPref: _proteinPref,
+              initialOilDefault: _oilDefault,
+              initialAllergies: _allergies,
+              currentWeightKg: _currentWeightKg,
+              onPreferencesChanged: ({
+                required dietType,
+                required staplePreference,
+                required proteinPreference,
+                required oilDefault,
+              }) {
+                setState(() {
+                  _dietType = dietType;
+                  _staplePreference = staplePreference;
+                  _proteinPref = proteinPreference;
+                  _oilDefault = oilDefault;
+                });
+              },
+              onAllergiesChanged: (allergies) {
+                setState(() => _allergies = allergies);
+              },
+              onNext: _nextStep,
+            ),
 
-          // Card 6: Personalized TDEE & Macro Blueprint Reveal
-          Card06TdeeBlueprint(
-            tdeeKcal: tdee,
-            bmrKcal: bmr,
-            targetCalories: targetCals,
-            proteinGrams: proteinGrams,
-            carbsGrams: carbsGrams,
-            fatGrams: fatGrams,
-            initialOverrideKcal: _customTdeeOverride,
-            initialDistributionMode: _distributionMode,
-            workoutDays: _workoutDays,
-            onBlueprintChanged: ({
-              required customTdeeOverride,
-              required distributionMode,
-            }) {
-              setState(() {
-                _customTdeeOverride = customTdeeOverride;
-                _distributionMode = distributionMode;
-              });
-            },
-            onNext: _buildAndActivateProgram,
-          ),
+            // Card 6: Personalized TDEE & Macro Blueprint Reveal
+            Card06TdeeBlueprint(
+              tdeeKcal: tdee,
+              bmrKcal: bmr,
+              targetCalories: targetCals,
+              proteinGrams: proteinGrams,
+              carbsGrams: carbsGrams,
+              fatGrams: fatGrams,
+              initialOverrideKcal: _customTdeeOverride,
+              initialDistributionMode: _distributionMode,
+              workoutDays: _workoutDays,
+              onBlueprintChanged: ({
+                required customTdeeOverride,
+                required distributionMode,
+              }) {
+                setState(() {
+                  _customTdeeOverride = customTdeeOverride;
+                  _distributionMode = distributionMode;
+                });
+              },
+              onNext: _buildAndActivateProgram,
+            ),
 
-          // Card 7: Save Your Strategy (Optional Google/Email Auth + Health Connect sync)
-          Card07SaveStrategy(
-            program: _ensureProgram(),
-            onFinish: _finishOnboarding,
-          ),
-        ],
+            // Card 7: Save Your Strategy (Optional Google/Email Auth + Health Connect sync)
+            Card07SaveStrategy(
+              program: _ensureProgram(),
+              onFinish: _finishOnboarding,
+            ),
+          ],
+        ),
       ),
     );
   }

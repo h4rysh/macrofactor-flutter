@@ -60,367 +60,386 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
         ? 0.0
         : days.fold<double>(0.0, (s, d) => s + d.fatGrams) / days.length;
     final authState = ref.watch(authNotifierProvider);
+    final isAuthConfigured = ref.watch(authRepositoryProvider).isConfigured;
     final user = authState.user;
     final isAuthenticated = authState.isAuthenticated;
 
-    return Stack(
+    return Column(
       children: [
-        ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
-          children: [
-            Text(
-              'Program Ready',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: context.sc.activeBlueText,
-                letterSpacing: 0.8,
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            children: [
+              Text(
+                'Program Ready',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.activeBlueText,
+                  letterSpacing: 0.8,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Your Blueprint is Live.',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: context.sc.textPrimary,
-                letterSpacing: -0.4,
+              const SizedBox(height: 6),
+              Text(
+                'Your Blueprint is Live.',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: context.sc.textPrimary,
+                  letterSpacing: -0.4,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Your initial adaptive coaching targets have been calibrated to your metabolic rate and body goal.',
-              style: TextStyle(
-                fontSize: 14,
-                color: context.sc.textSecondary,
-                height: 1.35,
+              const SizedBox(height: 6),
+              Text(
+                'Your initial adaptive coaching targets have been calibrated to your metabolic rate and body goal.',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: context.sc.textSecondary,
+                  height: 1.35,
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-            // Hero Target Card
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    context.sc.activeBlue.withValues(alpha: 0.12),
-                    context.sc.cardSurface,
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-                borderRadius: AppRadii.xlBorderRadius,
-                border: Border.all(
-                  color: context.sc.activeBlue.withValues(alpha: 0.35),
-                  width: 1,
-                ),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    'DAILY BASELINE TARGET',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                      color: context.sc.activeBlue,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${widget.program.dailyAverageCalories.round()}',
-                    style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.w900,
-                      color: context.sc.textPrimary,
-                      height: 1.0,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Calories / day',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: context.sc.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Center(
-                    child: _MacroDonutChart(
-                      proteinGrams: avgProtein,
-                      carbsGrams: avgCarbs,
-                      fatGrams: avgFat,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _MacroPill(
-                        label: 'Protein',
-                        grams: avgProtein,
-                        color: context.sc.protein,
-                      ),
-                      _MacroPill(
-                        label: 'Carbs',
-                        grams: avgCarbs,
-                        color: context.sc.carbs,
-                      ),
-                      _MacroPill(
-                        label: 'Fat',
-                        grams: avgFat,
-                        color: context.sc.fat,
-                      ),
+              // Hero Target Card
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      context.sc.activeBlue.withValues(alpha: 0.12),
+                      context.sc.cardSurface,
                     ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Adherence Neutral Card
-            SiqueTonalCard(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Icon(Icons.auto_awesome_rounded,
-                      color: context.sc.activeBlue, size: 20),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Adherence-Neutral: Sique never judges food choices. Log what you actually eat, and your targets will continuously adapt to your true burn.',
+                  borderRadius: AppRadii.xlBorderRadius,
+                  border: Border.all(
+                    color: context.sc.activeBlue.withValues(alpha: 0.35),
+                    width: 1,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      'DAILY BASELINE TARGET',
                       style: TextStyle(
                         fontSize: 12,
-                        color: context.sc.textSecondary,
-                        height: 1.35,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                        color: context.sc.activeBlue,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // 1. Health Connect Integration Card (Local First)
-            SiqueTonalCard(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.favorite_rounded,
-                          color: context.sc.calories, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Google Health Connect',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: context.sc.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '100% on-device sync. Automatically ingest scale weights and workouts from Health Connect, smart scales, and third-party apps.',
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: context.sc.textSecondary,
-                        height: 1.3),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Enable Automatic Ingestion',
-                          softWrap: true,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: context.sc.textPrimary,
-                          ),
-                        ),
-                      ),
-                      Switch(
-                        key: const Key('onboarding_health_connect_toggle'),
-                        value: _healthConnectEnabled,
-                        activeTrackColor: context.sc.activeBlue,
-                        onChanged: (val) async {
-                          setState(() => _healthConnectEnabled = val);
-                          ref
-                              .read(authNotifierProvider.notifier)
-                              .setHealthConnectEnabled(val);
-                          if (val) {
-                            final granted = await ref
-                                .read(healthConnectSyncProvider.notifier)
-                                .requestPermissions();
-                            if (!granted && mounted) {
-                              setState(() => _healthConnectEnabled = false);
-                              ref
-                                  .read(authNotifierProvider.notifier)
-                                  .setHealthConnectEnabled(false);
-                            }
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // 2. Optional Sique Account Card
-            SiqueTonalCard(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.account_circle_outlined,
-                          color: context.sc.activeBlue, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Sique Account (Required)',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: context.sc.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Sign in with Google to activate your account and save your strategy.',
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: context.sc.textSecondary,
-                        height: 1.3),
-                  ),
-                  const SizedBox(height: 14),
-                  if (isAuthenticated) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: context.sc.activeBlue.withValues(alpha: 0.12),
-                        borderRadius: AppRadii.mdBorderRadius,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.account_circle_rounded,
-                              color: context.sc.activeBlue, size: 18),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Signed in as ${user.displayName.isNotEmpty ? user.displayName : (user.email.isNotEmpty ? user.email : "Athlete")}',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: context.sc.textPrimary,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
+                    const SizedBox(height: 6),
+                    Text(
+                      '${widget.program.dailyAverageCalories.round()}',
+                      style: TextStyle(
+                        fontSize: 48,
+                        fontWeight: FontWeight.w900,
+                        color: context.sc.textPrimary,
+                        height: 1.0,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                  ] else ...[
-                    if (authState is AuthError) ...[
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: context.sc.calories.withValues(alpha: 0.12),
-                          borderRadius: AppRadii.mdBorderRadius,
-                          border: Border.all(
-                            color: context.sc.calories.withValues(alpha: 0.35),
-                          ),
-                        ),
-                        child: Text(
-                          authState.message,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: context.sc.caloriesSecondary,
-                          ),
-                        ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Calories / day',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: context.sc.textSecondary,
                       ),
-                    ],
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        key: const Key('onboarding_google_sign_in_btn'),
-                        onPressed: authState is AuthLoading
-                            ? null
-                            : () {
-                                AppHaptics.lightImpact();
-                                ref
-                                    .read(authNotifierProvider.notifier)
-                                    .signInWithGoogle();
-                              },
-                        icon: authState is AuthLoading
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.g_mobiledata_rounded, size: 22),
-                        label: Text(
-                          authState is AuthLoading
-                              ? 'Signing in...'
-                              : (authState is AuthError
-                                  ? 'Retry Google Sign-In'
-                                  : 'Sign in with Google'),
+                    ),
+                    const SizedBox(height: 18),
+                    Center(
+                      child: _MacroDonutChart(
+                        proteinGrams: avgProtein,
+                        carbsGrams: avgCarbs,
+                        fatGrams: avgFat,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _MacroPill(
+                          label: 'Protein',
+                          grams: avgProtein,
+                          color: context.sc.protein,
                         ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: context.sc.textPrimary,
-                          side: BorderSide(color: context.sc.cardBorder),
-                          minimumSize: const Size(0, 46),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: AppRadii.mdBorderRadius,
-                          ),
+                        _MacroPill(
+                          label: 'Carbs',
+                          grams: avgCarbs,
+                          color: context.sc.carbs,
+                        ),
+                        _MacroPill(
+                          label: 'Fat',
+                          grams: avgFat,
+                          color: context.sc.fat,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Adherence Neutral Card
+              SiqueTonalCard(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(Icons.auto_awesome_rounded,
+                        color: context.sc.activeBlue, size: 20),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Adherence-Neutral: Sique never judges food choices. Log what you actually eat, and your targets will continuously adapt to your true burn.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.sc.textSecondary,
+                          height: 1.35,
                         ),
                       ),
                     ),
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+
+              // 1. Health Connect Integration Card (Local First)
+              SiqueTonalCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.favorite_rounded,
+                            color: context.sc.calories, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Google Health Connect',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: context.sc.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '100% on-device sync. Automatically ingest scale weights and workouts from Health Connect, smart scales, and third-party apps.',
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: context.sc.textSecondary,
+                          height: 1.3),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Enable Automatic Ingestion',
+                            softWrap: true,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: context.sc.textPrimary,
+                            ),
+                          ),
+                        ),
+                        Switch(
+                          key: const Key('onboarding_health_connect_toggle'),
+                          value: _healthConnectEnabled,
+                          activeTrackColor: context.sc.activeBlue,
+                          onChanged: (val) async {
+                            setState(() => _healthConnectEnabled = val);
+                            ref
+                                .read(authNotifierProvider.notifier)
+                                .setHealthConnectEnabled(val);
+                            if (val) {
+                              final granted = await ref
+                                  .read(healthConnectSyncProvider.notifier)
+                                  .requestPermissions();
+                              if (!granted && mounted) {
+                                setState(() => _healthConnectEnabled = false);
+                                ref
+                                    .read(authNotifierProvider.notifier)
+                                    .setHealthConnectEnabled(false);
+                              }
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // 2. Optional Sique Account Card
+              SiqueTonalCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.account_circle_outlined,
+                            color: context.sc.activeBlue, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Sique Account (Required)',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: context.sc.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Sign in with Google to activate your account and save your strategy.',
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: context.sc.textSecondary,
+                          height: 1.3),
+                    ),
+                    const SizedBox(height: 14),
+                    if (isAuthenticated) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: context.sc.activeBlue.withValues(alpha: 0.12),
+                          borderRadius: AppRadii.mdBorderRadius,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.account_circle_rounded,
+                                color: context.sc.activeBlue, size: 18),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Signed in as ${user.displayName.isNotEmpty ? user.displayName : (user.email.isNotEmpty ? user.email : "Athlete")}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: context.sc.textPrimary,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ] else ...[
+                      if (!isAuthConfigured) ...[
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: context.sc.cardElevated,
+                            borderRadius: AppRadii.mdBorderRadius,
+                            border: Border.all(color: context.sc.cardBorder),
+                          ),
+                          child: Text(
+                            'Google Sign-In is unavailable in this build because Firebase Auth is not configured.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.sc.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (authState is AuthError) ...[
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: context.sc.calories.withValues(alpha: 0.12),
+                            borderRadius: AppRadii.mdBorderRadius,
+                            border: Border.all(
+                              color:
+                                  context.sc.calories.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Text(
+                            authState.message,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.sc.caloriesSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const Key('onboarding_google_sign_in_btn'),
+                          onPressed: authState is AuthLoading
+                              ? null
+                              : () {
+                                  AppHaptics.lightImpact();
+                                  ref
+                                      .read(authNotifierProvider.notifier)
+                                      .signInWithGoogle();
+                                },
+                          icon: authState is AuthLoading
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.g_mobiledata_rounded,
+                                  size: 22),
+                          label: Text(
+                            authState is AuthLoading
+                                ? 'Signing in...'
+                                : (authState is AuthError
+                                    ? 'Retry Google Sign-In'
+                                    : 'Sign in with Google'),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: context.sc.textPrimary,
+                            side: BorderSide(color: context.sc.cardBorder),
+                            minimumSize: const Size(0, 46),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: AppRadii.mdBorderRadius,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
 
         // Pinned Frosted Sticky Bottom CTA Bar
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: SiqueFrostedChrome(
-            child: SizedBox(
-              width: double.infinity,
-              child: SiqueButton(
-                key: const Key('step_24_continue_btn'),
-                label: isAuthenticated
-                    ? 'Enter Sique Dashboard'
-                    : 'Sign in to Continue',
-                icon: isAuthenticated
-                    ? Icons.arrow_forward_rounded
-                    : Icons.lock_outline_rounded,
-                onPressed: isAuthenticated ? _finishAndLaunch : null,
-              ),
+        SiqueFrostedChrome(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+          child: SizedBox(
+            width: double.infinity,
+            child: SiqueButton(
+              key: const Key('step_24_continue_btn'),
+              label: isAuthenticated
+                  ? 'Enter Sique Dashboard'
+                  : 'Sign in to Continue',
+              icon: isAuthenticated
+                  ? Icons.arrow_forward_rounded
+                  : Icons.lock_outline_rounded,
+              onPressed: isAuthenticated ? _finishAndLaunch : null,
             ),
           ),
         ),

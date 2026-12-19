@@ -90,33 +90,28 @@ class Card01Goal extends StatelessWidget {
         ),
         // Pinned sticky bottom CTA bar: guaranteed visible without scrolling
         SiqueFrostedChrome(
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-              child: SizedBox(
-                width: double.infinity,
-                child: SiqueTonalCard(
-                  key: const Key('onboarding_card_1_continue_btn'),
-                  semanticLabel: 'Continue to biometrics',
-                  onTap: () {
-                    AppHaptics.lightImpact();
-                    onNext();
-                  },
-                  backgroundColor: context.sc.buttonBackground,
-                  borderRadius: BorderRadius.circular(AppRadii.lg),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        'Continue to biometrics',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: context.sc.buttonText,
-                        ),
-                      ),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+          child: SizedBox(
+            width: double.infinity,
+            child: SiqueTonalCard(
+              key: const Key('onboarding_card_1_continue_btn'),
+              semanticLabel: 'Continue to biometrics',
+              onTap: () {
+                AppHaptics.lightImpact();
+                onNext();
+              },
+              backgroundColor: context.sc.buttonBackground,
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'Continue to biometrics',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: context.sc.buttonText,
                     ),
                   ),
                 ),
@@ -148,7 +143,9 @@ class Card01Goal extends StatelessWidget {
           onGoalSelected(goal);
         },
         child: AnimatedContainer(
-          duration: AppMotion.normal,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppMotion.normal,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: isSelected

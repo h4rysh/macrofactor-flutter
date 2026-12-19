@@ -400,84 +400,77 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
 
         // Pinned sticky bottom CTA bar: disclaimer checkbox + continue button guaranteed visible without scrolling
         SiqueFrostedChrome(
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    key: const Key('step_23_checkbox'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      AppHaptics.selectionClick();
-                      setState(
-                          () => _disclaimerAccepted = !_disclaimerAccepted);
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Checkbox(
-                            value: _disclaimerAccepted,
-                            activeColor: context.sc.activeBlue,
-                            onChanged: (val) {
-                              AppHaptics.selectionClick();
-                              setState(
-                                  () => _disclaimerAccepted = val ?? false);
-                            },
-                          ),
-                          Expanded(
-                            child: Text(
-                              LegalCopy.onboardingDisclaimerAgreement,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: context.sc.textPrimary,
-                              ),
-                            ),
-                          ),
-                        ],
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GestureDetector(
+                key: const Key('step_23_checkbox'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  AppHaptics.selectionClick();
+                  setState(() => _disclaimerAccepted = !_disclaimerAccepted);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: _disclaimerAccepted,
+                        activeColor: context.sc.activeBlue,
+                        onChanged: (val) {
+                          AppHaptics.selectionClick();
+                          setState(() => _disclaimerAccepted = val ?? false);
+                        },
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SiqueTonalCard(
-                      key: const Key('onboarding_card_6_continue_btn'),
-                      onTap: _disclaimerAccepted
-                          ? () {
-                              AppHaptics.lightImpact();
-                              _notifyUpdate();
-                              widget.onNext();
-                            }
-                          : null,
-                      backgroundColor: _disclaimerAccepted
-                          ? context.sc.buttonBackground
-                          : context.sc.cardElevated,
-                      borderRadius: BorderRadius.circular(AppRadii.lg),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Center(
+                      Expanded(
                         child: Text(
-                          _disclaimerAccepted
-                              ? 'Continue to save strategy'
-                              : 'Acknowledge disclaimer to proceed',
+                          LegalCopy.onboardingDisclaimerAgreement,
                           style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: _disclaimerAccepted
-                                ? context.sc.buttonText
-                                : context.sc.textMuted,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: context.sc.textPrimary,
                           ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                width: double.infinity,
+                child: SiqueTonalCard(
+                  key: const Key('onboarding_card_6_continue_btn'),
+                  onTap: _disclaimerAccepted
+                      ? () {
+                          AppHaptics.lightImpact();
+                          _notifyUpdate();
+                          widget.onNext();
+                        }
+                      : null,
+                  backgroundColor: _disclaimerAccepted
+                      ? context.sc.buttonBackground
+                      : context.sc.cardElevated,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Center(
+                    child: Text(
+                      _disclaimerAccepted
+                          ? 'Continue to save strategy'
+                          : 'Acknowledge disclaimer to proceed',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: _disclaimerAccepted
+                            ? context.sc.buttonText
+                            : context.sc.textMuted,
+                      ),
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ],
@@ -554,60 +547,68 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
     required String mode,
   }) {
     final isSelected = _distributionMode == mode;
-    return GestureDetector(
-      key: key,
-      onTap: () {
-        AppHaptics.selectionClick();
-        setState(() => _distributionMode = mode);
-        _notifyUpdate();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? context.sc.activeBlue.withValues(alpha: 0.15)
-              : context.sc.cardSurface,
-          borderRadius: AppRadii.mdBorderRadius,
-          border: Border.all(
-            color: isSelected ? context.sc.activeBlue : context.sc.cardBorder,
-            width: isSelected ? 1.5 : 1.0,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: '$title. $subtitle',
+      child: GestureDetector(
+        key: key,
+        onTap: () {
+          AppHaptics.selectionClick();
+          setState(() => _distributionMode = mode);
+          _notifyUpdate();
+        },
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? context.sc.activeBlue.withValues(alpha: 0.15)
+                : context.sc.cardSurface,
+            borderRadius: AppRadii.mdBorderRadius,
+            border: Border.all(
+              color: isSelected ? context.sc.activeBlue : context.sc.cardBorder,
+              width: isSelected ? 1.5 : 1.0,
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  isSelected
-                      ? Icons.radio_button_checked_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  size: 16,
-                  color:
-                      isSelected ? context.sc.activeBlue : context.sc.textMuted,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: isSelected
-                          ? context.sc.activeBlue
-                          : context.sc.textPrimary,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    isSelected
+                        ? Icons.radio_button_checked_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    size: 16,
+                    color: isSelected
+                        ? context.sc.activeBlue
+                        : context.sc.textMuted,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: isSelected
+                            ? context.sc.activeBlue
+                            : context.sc.textPrimary,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: TextStyle(fontSize: 11, color: context.sc.textSecondary),
-            ),
-          ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: TextStyle(fontSize: 11, color: context.sc.textSecondary),
+              ),
+            ],
+          ),
         ),
       ),
     );

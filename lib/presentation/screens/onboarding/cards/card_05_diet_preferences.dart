@@ -334,91 +334,83 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
 
         // Pinned sticky bottom CTA bar: guaranteed visible without scrolling
         SiqueFrostedChrome(
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // 1-line macro preview strip
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                    margin: const EdgeInsets.only(bottom: 8),
-                    decoration: BoxDecoration(
-                      color: context.sc.cardElevated,
-                      borderRadius: AppRadii.mdBorderRadius,
-                      border:
-                          Border.all(color: context.sc.cardBorder, width: 0.5),
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          Text(
-                            'Protein: ${(widget.currentWeightKg * _proteinPref.gramsPerKg).round()}g/d',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: context.sc.protein,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
-                            ),
-                          ),
-                          Text(' • ',
-                              style: TextStyle(color: context.sc.textMuted)),
-                          Text(
-                            'Staple: ${_staple.toUpperCase()}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: context.sc.carbs,
-                            ),
-                          ),
-                          Text(' • ',
-                              style: TextStyle(color: context.sc.textMuted)),
-                          Text(
-                            'Oil: ${_oilDefault.toUpperCase()}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: context.sc.fat,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SiqueTonalCard(
-                      key: const Key('onboarding_card_5_continue_btn'),
-                      onTap: () {
-                        AppHaptics.lightImpact();
-                        _notifyUpdate();
-                        widget.onNext();
-                      },
-                      backgroundColor: context.sc.buttonBackground,
-                      borderRadius: BorderRadius.circular(AppRadii.lg),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Center(
-                        child: Text(
-                          'Reveal your blueprint',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: context.sc.buttonText,
-                          ),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 1-line macro preview strip
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                margin: const EdgeInsets.only(bottom: 8),
+                decoration: BoxDecoration(
+                  color: context.sc.cardElevated,
+                  borderRadius: AppRadii.mdBorderRadius,
+                  border: Border.all(color: context.sc.cardBorder, width: 0.5),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Text(
+                        'Protein: ${(widget.currentWeightKg * _proteinPref.gramsPerKg).round()}g/d',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: context.sc.protein,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
+                      Text(' • ',
+                          style: TextStyle(color: context.sc.textMuted)),
+                      Text(
+                        'Staple: ${_staple.toUpperCase()}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: context.sc.carbs,
+                        ),
+                      ),
+                      Text(' • ',
+                          style: TextStyle(color: context.sc.textMuted)),
+                      Text(
+                        'Oil: ${_oilDefault.toUpperCase()}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: context.sc.fat,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: double.infinity,
+                child: SiqueTonalCard(
+                  key: const Key('onboarding_card_5_continue_btn'),
+                  onTap: () {
+                    AppHaptics.lightImpact();
+                    _notifyUpdate();
+                    widget.onNext();
+                  },
+                  backgroundColor: context.sc.buttonBackground,
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Center(
+                    child: Text(
+                      'Reveal your blueprint',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: context.sc.buttonText,
+                      ),
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ],
@@ -430,31 +422,40 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: () {
-        AppHaptics.selectionClick();
-        onTap();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? context.sc.activeBlue.withValues(alpha: 0.15)
-              : context.sc.cardSurface,
-          borderRadius: AppRadii.mdBorderRadius,
-          border: Border.all(
-            color: isSelected ? context.sc.activeBlue : context.sc.cardBorder,
-            width: isSelected ? 1.5 : 1.0,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: GestureDetector(
+        onTap: () {
+          AppHaptics.selectionClick();
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? context.sc.activeBlue.withValues(alpha: 0.15)
+                : context.sc.cardSurface,
+            borderRadius: AppRadii.mdBorderRadius,
+            border: Border.all(
+              color: isSelected ? context.sc.activeBlue : context.sc.cardBorder,
+              width: isSelected ? 1.5 : 1.0,
+            ),
           ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: isSelected ? context.sc.activeBlue : context.sc.textPrimary,
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color:
+                  isSelected ? context.sc.activeBlue : context.sc.textPrimary,
+            ),
           ),
         ),
       ),
@@ -475,7 +476,9 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
         _notifyUpdate();
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 160),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isSelected
@@ -549,6 +552,8 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
           _notifyUpdate();
         },
         child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          alignment: Alignment.center,
           color: Colors.transparent,
           child: Row(
             children: [
