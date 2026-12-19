@@ -249,7 +249,7 @@ class _ExpenditureSettingsScreenState
           ),
           const SizedBox(height: 6),
           Text(
-            'Initial mathematical prior used before sufficient longitudinal weight and intake observations are collected.',
+            'Starting burn estimate before your logs calibrate.',
             style: TextStyle(
               fontSize: 12,
               color: sc.textSecondary,
@@ -326,7 +326,7 @@ class _ExpenditureSettingsScreenState
           ),
           const SizedBox(height: 6),
           Text(
-            'Controls how quickly your estimated daily burn responds to changes in intake and scale trends.',
+            'How quickly your burn estimate responds to new logs.',
             style: TextStyle(
               fontSize: 12,
               color: sc.textSecondary,
@@ -362,7 +362,7 @@ class _ExpenditureSettingsScreenState
                     painter: _SensitivityCurvePainter(
                       progress: progress,
                       curveColor: sc.expenditure,
-                      gridColor: sc.cardBorder.withValues(alpha: 0.7),
+                      gridColor: sc.cardBorder,
                     ),
                   );
                 },
@@ -469,7 +469,7 @@ class _ExpenditureSettingsScreenState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Uses 7d vs 21d step shifts as a soft Bayesian prior when Health Connect steps are synced (resets on source change).',
+                  'Uses 7d vs 21d step shifts from Health Connect as a soft burn prior.',
                   style: TextStyle(
                     fontSize: 12,
                     color: sc.textSecondary,
@@ -519,10 +519,9 @@ class _ExpenditureSettingsScreenState
           ),
           const SizedBox(height: 10),
           Text(
-            'Unlike legacy trackers that punish you with red alerts or arbitrary calorie drops when you overshoot targets, Sique treats your body as a thermodynamic system:\n\n'
-            '• Overeating does not decrease your expenditure.\n'
-            '• Sparse days (<500 kcal logged) are excluded from trend updates to prevent false dips.\n'
-            '• A smooth ±150 kcal daily bound prevents erratic swings from temporary water weight or sodium shifts.',
+            '• Overeating never lowers your burn estimate.\n'
+            '• Days under 500 kcal are excluded from updates.\n'
+            '• Daily shifts are capped at ±150 kcal to filter water noise.',
             style: TextStyle(
               fontSize: 12,
               color: sc.textSecondary,
@@ -551,11 +550,11 @@ class _ExpenditureSettingsScreenState
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Scale weight fluctuates up to ±${UnitFormatter.formatWeight(2.5, useLbs: useLbs)} daily due to glycogen hydration, fiber transit, and sodium. Sique’s weight trend filters out this day-to-day noise so you see your real trajectory.',
+              'Daily weight swings up to ±${UnitFormatter.formatWeight(2.5, useLbs: useLbs)} from water and sodium. Trend weight smooths that noise.',
               style: TextStyle(
                 fontSize: 12,
                 color: sc.textSecondary,
-                height: 1.4,
+                height: 1.35,
               ),
             ),
           ),

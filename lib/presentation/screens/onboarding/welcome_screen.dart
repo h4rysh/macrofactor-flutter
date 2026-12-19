@@ -26,12 +26,12 @@ class WelcomeScreen extends StatelessWidget {
     );
 
     final heroSubtitle = Text(
-      'Sique adapts your daily targets from your weight trends and food logs — no streaks, no judgment.',
+      'Adaptive daily targets from your real weight trends and food logs.',
       textAlign: TextAlign.center,
       style: TextStyle(
-        fontSize: 14,
+        fontSize: 15,
         color: context.sc.textSecondary,
-        height: 1.4,
+        height: 1.35,
       ),
     );
 
@@ -106,20 +106,20 @@ class WelcomeScreen extends StatelessWidget {
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 children: [
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 36),
                   const Center(
                     child: Padding(
-                      padding: EdgeInsets.only(bottom: 18),
+                      padding: EdgeInsets.only(bottom: 24),
                       child: SiqueLogoMark(
-                        size: 76,
+                        size: 80,
                         animated: true,
                       ),
                     ),
                   ),
                   SiqueEntrance(index: 0, child: heroTitle),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   SiqueEntrance(index: 1, child: heroSubtitle),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 32),
 
                   // Feature 1
                   SiqueEntrance(
@@ -127,11 +127,11 @@ class WelcomeScreen extends StatelessWidget {
                     child: _FeatureTile(
                       icon: Icons.favorite_border_rounded,
                       iconColor: context.sc.accent,
-                      title: 'Adherence-Neutral Coaching',
-                      description: 'Objective feedback without alarmist alerts',
+                      title: 'Adherence-Neutral',
+                      description: 'No streaks, red alerts, or guilt.',
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
 
                   // Feature 2
                   SiqueEntrance(
@@ -139,11 +139,11 @@ class WelcomeScreen extends StatelessWidget {
                     child: _FeatureTile(
                       icon: Icons.trending_up_rounded,
                       iconColor: context.sc.accent,
-                      title: 'Adaptive Daily Targets',
-                      description: 'Calibrated weekly to your metabolic rate',
+                      title: 'Adaptive Targets',
+                      description: 'Weekly updates from your real burn.',
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
 
                   // Feature 3
                   SiqueEntrance(
@@ -151,11 +151,11 @@ class WelcomeScreen extends StatelessWidget {
                     child: _FeatureTile(
                       icon: Icons.tune_rounded,
                       iconColor: context.sc.accent,
-                      title: 'Strategic Calorie Shifting',
-                      description: 'Flexible intake across high and low days',
+                      title: 'Calorie Shifting',
+                      description: 'Higher fuel on training days.',
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                 ],
               ),
             ),
@@ -236,12 +236,12 @@ class _FeatureTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   description,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13,
                     color: context.sc.textSecondary,
-                    height: 1.3,
+                    height: 1.25,
                   ),
                 ),
               ],

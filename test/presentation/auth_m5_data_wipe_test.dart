@@ -219,7 +219,7 @@ void main() {
       expect(find.text('Guest Mode'), findsOneWidget);
 
       final SiqueBadge guestBadge = tester.widget(guestBadgeFinder);
-      expect(guestBadge.color, equals(AppTheme.warning));
+      expect(guestBadge.color, equals(SiqueColors.dark.warning));
 
       // 2. Google Account Mode
       final googleUser = UserAccount.fromGoogle(

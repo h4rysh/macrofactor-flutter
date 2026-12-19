@@ -273,8 +273,8 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
         : (widget.macroTargets.targetCalories - _effectiveCalories);
     final isOverBudget = remainingKcal < 0;
     final budgetText = isOverBudget
-        ? 'Remaining today: +${(-remainingKcal).round()} kcal over · Adapts automatically'
-        : 'Remaining today: ${remainingKcal.round()} kcal left';
+        ? '+${(-remainingKcal).round()} kcal over today'
+        : '${remainingKcal.round()} kcal left today';
     final budgetColor =
         isOverBudget ? context.sc.calmOverBudget : context.sc.textSecondary;
 
@@ -573,7 +573,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: context.sc.buttonBackground,
-                            borderRadius: AppRadii.lgBorderRadius,
+                            borderRadius: BorderRadius.circular(AppRadii.pill),
                           ),
                           child: FittedBox(
                             fit: BoxFit.scaleDown,

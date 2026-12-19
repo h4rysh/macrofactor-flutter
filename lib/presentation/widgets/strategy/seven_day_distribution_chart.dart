@@ -8,10 +8,12 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
+import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Interactive 7-day distribution bar chart showing Planned-vs-Logged daily
 /// calorie allocation, weekly energy conservation, and wildcard-safe `Rebalance Week`.
@@ -251,55 +253,90 @@ class _SevenDayDistributionChartState
                                   ),
                                   const SizedBox(height: 6),
                                   Expanded(
-                                    child: Stack(
-                                      alignment: Alignment.bottomCenter,
-                                      children: [
-                                        // Planned target bar (reference shell)
-                                        FractionallySizedBox(
-                                          heightFactor: plannedFactor,
-                                          widthFactor: 1.0,
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              color: hasLoggedInWeek
-                                                  ? (isWorkout
-                                                      ? sc.accent.withValues(
-                                                          alpha: 0.18)
-                                                      : sc.cardElevated)
-                                                  : (isSelected
-                                                      ? sc.accent
-                                                      : isWorkout
+                                    child: TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(
+                                        begin: MediaQuery.disableAnimationsOf(
+                                                context)
+                                            ? plannedFactor
+                                            : 0.08,
+                                        end: plannedFactor,
+                                      ),
+                                      duration: MediaQuery.disableAnimationsOf(
+                                              context)
+                                          ? Duration.zero
+                                          : AppMotion.barGrow,
+                                      curve: AppMotion.stitchEaseOut,
+                                      builder: (context, animPlanned, _) {
+                                        final animLogged = plannedFactor > 0
+                                            ? (loggedFactor *
+                                                    (animPlanned /
+                                                        plannedFactor))
+                                                .clamp(0.0, 1.0)
+                                            : 0.0;
+                                        return Stack(
+                                          alignment: Alignment.bottomCenter,
+                                          children: [
+                                            // Planned target bar (reference shell)
+                                            FractionallySizedBox(
+                                              heightFactor:
+                                                  animPlanned.clamp(0.04, 1.0),
+                                              widthFactor: 1.0,
+                                              child: AnimatedContainer(
+                                                duration: MediaQuery
+                                                        .disableAnimationsOf(
+                                                            context)
+                                                    ? Duration.zero
+                                                    : AppMotion.fast,
+                                                decoration: BoxDecoration(
+                                                  color: hasLoggedInWeek
+                                                      ? (isWorkout
                                                           ? sc.accent
                                                               .withValues(
-                                                                  alpha: 0.35)
-                                                          : sc.cardElevated),
-                                              borderRadius:
-                                                  AppRadii.smBorderRadius,
-                                              border: Border.all(
-                                                color: isSelected
-                                                    ? sc.accent
-                                                    : hasLoggedInWeek
-                                                        ? sc.accent.withValues(
-                                                            alpha: 0.35)
-                                                        : Colors.transparent,
-                                                width: isSelected ? 1.5 : 1.0,
+                                                                  alpha: 0.16)
+                                                          : sc.cardElevated)
+                                                      : (isSelected
+                                                          ? sc.accent
+                                                          : isWorkout
+                                                              ? sc.accent
+                                                                  .withValues(
+                                                                      alpha:
+                                                                          0.28)
+                                                              : sc.cardElevated),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  border: Border.all(
+                                                    color: isSelected
+                                                        ? sc.accent
+                                                        : hasLoggedInWeek
+                                                            ? sc.accent
+                                                                .withValues(
+                                                                    alpha: 0.28)
+                                                            : Colors
+                                                                .transparent,
+                                                    width:
+                                                        isSelected ? 1.5 : 1.0,
+                                                  ),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ),
-                                        // Logged overlay bar
-                                        if (loggedFactor > 0)
-                                          FractionallySizedBox(
-                                            heightFactor: loggedFactor,
-                                            widthFactor: 0.64,
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                color: loggedColor,
-                                                borderRadius:
-                                                    BorderRadius.circular(5),
+                                            // Logged overlay bar
+                                            if (loggedFactor > 0)
+                                              FractionallySizedBox(
+                                                heightFactor:
+                                                    animLogged.clamp(0.04, 1.0),
+                                                widthFactor: 0.62,
+                                                child: Container(
+                                                  decoration: BoxDecoration(
+                                                    color: loggedColor,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            6),
+                                                  ),
+                                                ),
                                               ),
-                                            ),
-                                          ),
-                                      ],
+                                          ],
+                                        );
+                                      },
                                     ),
                                   ),
                                   const SizedBox(height: 8),
@@ -356,13 +393,12 @@ class _SevenDayDistributionChartState
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Detail Card for Selected Day
+          // Compact Single-Line Readout for Selected Day
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: sc.background,
-              borderRadius: AppRadii.lgBorderRadius,
-              border: Border.all(color: sc.cardBorder, width: 1),
+              color: sc.cardElevated,
+              borderRadius: AppRadii.mdBorderRadius,
             ),
             child: Row(
               children: [
@@ -377,8 +413,9 @@ class _SevenDayDistributionChartState
                         children: [
                           Text(
                             selectedDay.dayName,
-                            style: AppTypography.titleMedium.copyWith(
-                              fontWeight: FontWeight.w800,
+                            style: AppTypography.titleSmall.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: sc.textPrimary,
                             ),
                           ),
                           Container(
@@ -386,8 +423,8 @@ class _SevenDayDistributionChartState
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: selectedDay.isWorkoutDay
-                                  ? sc.calories.withValues(alpha: 0.15)
-                                  : sc.cardElevated,
+                                  ? sc.accentSoft
+                                  : sc.cardSurface,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -396,7 +433,7 @@ class _SevenDayDistributionChartState
                                 fontSize: 9,
                                 fontWeight: FontWeight.w800,
                                 color: selectedDay.isWorkoutDay
-                                    ? sc.calories
+                                    ? sc.accent
                                     : sc.textSecondary,
                               ),
                             ),
@@ -406,39 +443,39 @@ class _SevenDayDistributionChartState
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: sc.expenditure.withValues(alpha: 0.16),
+                                color: sc.accentSoft,
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                'WILDCARD BONUS',
+                                'WILDCARD',
                                 style: TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w800,
-                                  color: sc.expenditure,
+                                  color: sc.accent,
                                 ),
                               ),
                             ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'P: ${selectedDay.proteinGrams.round()}g • F: ${selectedDay.fatGrams.round()}g • C: ${selectedDay.carbsGrams.round()}g',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: sc.textSecondary,
-                          ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${selectedDay.proteinGrams.round()}g P · ${selectedDay.fatGrams.round()}g F · ${selectedDay.carbsGrams.round()}g C',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: sc.textSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       if (selectedDayStats.loggedKcal > 0) ...[
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 2),
                         Text(
-                          'Logged: ${selectedDayStats.loggedKcal.round()} kcal',
-                          style: AppTypography.numericCaption.copyWith(
-                            color: selectedDayStats.isCompletedWildcardBonusDay
-                                ? sc.expenditure
-                                : sc.textPrimary,
+                          'Logged ${selectedDayStats.loggedKcal.round()} kcal',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelSmall.copyWith(
+                            color: sc.textMuted,
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
@@ -449,11 +486,12 @@ class _SevenDayDistributionChartState
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
                     child: Text(
-                      '${selectedDay.calories.round()} kcal',
-                      style: AppTypography.titleLarge.copyWith(
-                        fontWeight: FontWeight.w900,
-                        color: sc.calories,
+                      '${_formatWithCommas(selectedDay.calories.round())} kcal',
+                      style: AppTypography.titleMedium.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: sc.accent,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -538,16 +576,18 @@ class _SevenDayDistributionChartState
               Icon(
                 Icons.check_circle_outline_rounded,
                 size: 14,
-                color: sc.carbs,
+                color: sc.textSecondary,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   summary.excludedWildcardSavingsKcal > 0
-                      ? 'Wildcard bonus savings (${summary.excludedWildcardSavingsKcal.round()} kcal) are protected from rebalance.'
-                      : 'Your 7-day total matches your weekly calorie goal.',
+                      ? 'Wildcard savings (${summary.excludedWildcardSavingsKcal.round()} kcal) protected.'
+                      : '7-day total matches your weekly goal.',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodySmall.copyWith(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: sc.textSecondary,
                   ),
                 ),
@@ -562,13 +602,9 @@ class _SevenDayDistributionChartState
       return content;
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: sc.cardSurface,
-        borderRadius: AppRadii.cardLarge,
-        border: Border.all(color: sc.cardBorder, width: 1),
-      ),
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    return SiqueTonalCard(
+      borderRadius: AppRadii.cardLarge,
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: content,
     );
   }

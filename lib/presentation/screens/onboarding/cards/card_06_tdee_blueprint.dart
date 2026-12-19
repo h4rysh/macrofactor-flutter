@@ -106,7 +106,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Calculated from your resting metabolic rate and activity priors.',
+                'Built from your resting burn and activity.',
                 style: TextStyle(
                   fontSize: 14,
                   color: context.sc.textSecondary,
@@ -209,7 +209,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Enable if you already know your accurate daily maintenance burn.',
+                                'Use your own known daily burn.',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: context.sc.textSecondary,
@@ -341,7 +341,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                     child: _buildDistributionOption(
                       key: const Key('step_21_mode_even'),
                       title: 'Even Daily',
-                      subtitle: 'Identical calories & macros every day',
+                      subtitle: 'Same targets every day',
                       mode: 'even',
                     ),
                   ),
@@ -350,7 +350,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                     child: _buildDistributionOption(
                       key: const Key('step_21_mode_shifted'),
                       title: 'Workout Shifted',
-                      subtitle: 'More carbs & cals on training days',
+                      subtitle: 'More carbs on training days',
                       mode: 'shifted',
                     ),
                   ),

@@ -111,7 +111,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'The initial serving measurement selected when opening any food item.',
+            'Default serving unit when logging any food.',
             style: TextStyle(
               fontSize: 12,
               color: context.sc.textSecondary,
@@ -222,7 +222,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'In Indian cooking, hidden preparation fat (tadka, $fatMedium) is the #1 source of calorie estimation error. This sets your default presumption.',
+            'Default $fatMedium amount assumed for home-cooked dishes.',
             style: TextStyle(
               fontSize: 12,
               color: context.sc.textSecondary,
@@ -328,7 +328,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                 ),
               ),
               subtitle: Text(
-                'Displays unoccupied hour slots on the Food Log timeline for fast chronological logging.',
+                'Show unused hours on the food timeline.',
                 style: TextStyle(
                   fontSize: 12,
                   color: context.sc.textSecondary,
@@ -358,7 +358,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                 ),
               ),
               subtitle: Text(
-                'Keep Breakfast, Lunch, Snack, and Dinner accordion lists open by default.',
+                'Keep meal sections open by default.',
                 style: TextStyle(
                   fontSize: 12,
                   color: context.sc.textSecondary,
@@ -432,7 +432,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Synchronize workout sessions and smart scale weigh-ins automatically or on demand.',
+            'Sync workouts and scale weights on device.',
             style: TextStyle(
               fontSize: 12,
               color: context.sc.textSecondary,
@@ -486,11 +486,11 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'All settings are instantly auto-saved on device. Changes immediately adjust portion selectors across plate sheets and food search.',
+              'Settings auto-save on device and update portion selectors right away.',
               style: TextStyle(
                 fontSize: 12,
                 color: context.sc.textSecondary,
-                height: 1.4,
+                height: 1.35,
               ),
             ),
           ),

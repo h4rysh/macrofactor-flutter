@@ -181,8 +181,8 @@ class _WeeklyChallengesSectionState
                 children: [
                   Expanded(
                     child: Text(
-                      '${selected.title} · ${selected.currentValue.round()} of ${selected.targetValue.round()} days · food hints',
-                      maxLines: 2,
+                      '${selected.title} · ${selected.currentValue.round()} of ${selected.targetValue.round()} days · Food hints',
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodySmall.copyWith(
                         color: sc.textPrimary,
@@ -260,12 +260,12 @@ class _ChallengeRingTile extends StatelessWidget {
                       duration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero
                           : AppMotion.ringFill,
-                      curve: AppMotion.stitchEaseOut,
+                      curve: AppMotion.stitchBarSpring,
                       builder: (context, animatedProgress, _) {
                         return CustomPaint(
                           size: const Size(68, 68),
                           painter: _FitnessRingPainter(
-                            progress: animatedProgress,
+                            progress: animatedProgress.clamp(0.0, 1.0),
                             trackColor: sc.cardElevated,
                             progressColor: isSelected
                                 ? color
@@ -930,7 +930,9 @@ class WeeklyChallengeCard extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
                 if (foods.isEmpty)
                   Text(
-                    'Log whole foods matching this target to auto-sync your 7-day dots.',
+                    'Log matching whole foods to fill your rings.',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodyMedium.copyWith(
                       color: sheetSc.textSecondary,
                     ),

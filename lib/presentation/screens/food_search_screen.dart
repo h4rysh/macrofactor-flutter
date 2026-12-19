@@ -378,7 +378,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
             icon: Icon(
               Icons.qr_code_scanner_rounded,
               size: 22,
-              color: context.sc.activeBlue,
+              color: context.sc.accent,
             ),
             onPressed: () {
               BarcodeScannerSheet.show(
@@ -414,13 +414,13 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                     fontSize: 16,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Search 2,500+ Indian & Global foods...',
+                    hintText: 'Search foods...',
                     hintStyle: TextStyle(
                       color: context.sc.textSecondary,
                     ),
                     prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: context.sc.activeBlue,
+                      color: context.sc.accent,
                     ),
                     suffixIcon: ValueListenableBuilder<TextEditingValue>(
                       valueListenable: _searchController,
@@ -445,19 +445,19 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                       },
                     ),
                     filled: true,
-                    fillColor: context.sc.cardSurface,
+                    fillColor: context.sc.cardElevated,
                     contentPadding: const EdgeInsets.symmetric(
                         vertical: 12, horizontal: 16),
-                    border: OutlineInputBorder(
+                    border: const OutlineInputBorder(
                         borderRadius: AppRadii.lgBorderRadius,
-                        borderSide: BorderSide(color: context.sc.cardBorder)),
-                    enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide.none),
+                    enabledBorder: const OutlineInputBorder(
                         borderRadius: AppRadii.lgBorderRadius,
-                        borderSide: BorderSide(color: context.sc.cardBorder)),
+                        borderSide: BorderSide.none),
                     focusedBorder: OutlineInputBorder(
                         borderRadius: AppRadii.lgBorderRadius,
-                        borderSide: BorderSide(
-                            color: context.sc.activeBlue, width: 1.5)),
+                        borderSide:
+                            BorderSide(color: context.sc.accent, width: 1.5)),
                   ),
                   onChanged: _onSearchChanged,
                 ),
@@ -500,13 +500,12 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? context.sc.activeBlue
-                                      .withValues(alpha: 0.14)
+                                  ? context.sc.buttonBackground
                                   : context.sc.cardElevated,
                               borderRadius: AppRadii.xlBorderRadius,
                               border: Border.all(
                                 color: isSelected
-                                    ? context.sc.activeBlue
+                                    ? context.sc.buttonBackground
                                     : context.sc.cardBorder,
                                 width: isSelected ? 1.2 : 0.8,
                               ),
@@ -519,7 +518,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                     ? FontWeight.w700
                                     : FontWeight.w500,
                                 color: isSelected
-                                    ? context.sc.activeBlue
+                                    ? context.sc.buttonText
                                     : context.sc.textSecondary,
                               ),
                             ),
@@ -549,7 +548,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                       Icon(
                         Icons.history_rounded,
                         size: 16,
-                        color: context.sc.activeBlue,
+                        color: context.sc.accent,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -625,14 +624,13 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                       child: Container(
                                         padding: const EdgeInsets.all(4),
                                         decoration: BoxDecoration(
-                                          color: context.sc.activeBlue
-                                              .withValues(alpha: 0.14),
+                                          color: context.sc.accentSoft,
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(
                                           Icons.add_rounded,
                                           size: 16,
-                                          color: context.sc.activeBlue,
+                                          color: context.sc.accent,
                                         ),
                                       ),
                                     ),
@@ -686,7 +684,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                     icon: Icons.search_off_rounded,
                                     title: 'No foods found',
                                     message:
-                                        'Couldn\'t find "${_searchController.text}". You can quick-add it in 5 seconds.',
+                                        'No results for "${_searchController.text}".',
                                     actionLabel: _searchController.text
                                             .trim()
                                             .isNotEmpty

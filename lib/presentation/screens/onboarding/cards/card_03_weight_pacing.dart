@@ -191,7 +191,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Calibrated rate of change ensures sustainable adherence and metabolic stability.',
+                'Pick your target weight and weekly pace.',
                 style: TextStyle(
                   fontSize: 14,
                   color: context.sc.textSecondary,
@@ -551,7 +551,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          'Energy intake dynamically balances expenditure with 0.0% weekly deviation.',
+                          'Balances intake with your daily burn (0.0%/wk).',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 12, color: context.sc.textSecondary),

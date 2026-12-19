@@ -70,8 +70,10 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
             const SizedBox(height: AppSpacing.xs),
             Text(
               eta.atGoal
-                  ? 'You are currently at your goal weight. Adjust your target weight to simulate a new pace.'
-                  : 'Maintenance goal active — switch to Fat Loss or Muscle Gain to preview pace projections.',
+                  ? 'At goal weight. Adjust target to preview pace.'
+                  : 'Switch to Fat Loss or Muscle Gain to preview.',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTypography.bodySmall.copyWith(color: sc.textSecondary),
             ),
           ],
@@ -134,7 +136,7 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
               Text(
                 '${pace.toStringAsFixed(2)}%/wk · ~$simWeeks wks',
                 style: AppTypography.labelMedium.copyWith(
-                  color: sc.activeBlueText,
+                  color: sc.accent,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -146,7 +148,7 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
             min: 0.25,
             max: 1.50,
             divisions: 5,
-            activeColor: sc.activeBlue,
+            activeColor: sc.accent,
             onChanged: (v) {
               AppHaptics.selectionClick();
               setState(() => _pacePct = v);

@@ -113,9 +113,9 @@ class StrategyScreen extends ConsumerWidget {
                     icon: const Icon(Icons.edit_note_rounded, size: 18),
                     label: const Text('Edit Goal & Diet'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: sheetSc.activeBlueText,
+                      foregroundColor: sheetSc.accent,
                       side: BorderSide(
-                        color: sheetSc.activeBlue.withValues(alpha: 0.4),
+                        color: sheetSc.accent.withValues(alpha: 0.4),
                       ),
                       minimumSize: const Size(0, 48),
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -171,7 +171,7 @@ class StrategyScreen extends ConsumerWidget {
             key: const PageStorageKey('strategy_scroll_view'),
             physics: const BouncingScrollPhysics(),
             padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -180,9 +180,9 @@ class StrategyScreen extends ConsumerWidget {
                     index: 0,
                     child: SiqueTonalCard(
                       key: const Key('strategy_first_run_card'),
-                      borderColor: sc.accent.withValues(alpha: 0.45),
+                      borderColor: sc.accent.withValues(alpha: 0.3),
                       borderRadius: AppRadii.xlBorderRadius,
-                      padding: const EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -193,25 +193,27 @@ class StrategyScreen extends ConsumerWidget {
                               color: sc.accent,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Text(
-                            'Build your personalized calorie & macro plan',
+                            'Build your daily target plan',
                             style: TextStyle(
-                              fontSize: 17,
+                              fontSize: 19,
                               fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
                               color: sc.textPrimary,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Text(
-                            'Answer 6 quick questions to tailor your daily targets, protein level, and workout-day split.',
+                            '6 quick questions for calories, protein, and split.',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 13,
                               color: sc.textSecondary,
-                              height: 1.4,
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 16),
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton.icon(
@@ -225,12 +227,14 @@ class StrategyScreen extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: sc.buttonBackground,
+                                backgroundColor: sc.accent,
                                 foregroundColor: sc.buttonText,
+                                elevation: 0,
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 13),
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: AppRadii.mdBorderRadius,
+                                    horizontal: 16, vertical: 14),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadii.pill),
                                 ),
                               ),
                             ),
@@ -239,7 +243,7 @@ class StrategyScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                 ],
 
                 // 1. Goal & Metabolic Hero Card
@@ -247,21 +251,21 @@ class StrategyScreen extends ConsumerWidget {
                   index: isFinalized ? 0 : 1,
                   child: const GoalAndMetabolicHeroCard(),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // 2. 7-Day Calorie Split
                 SiqueEntrance(
                   index: isFinalized ? 1 : 2,
                   child: const SevenDayDistributionChart(),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // 3. Weekly Focus Challenges (2+1)
                 SiqueEntrance(
                   index: isFinalized ? 2 : 3,
                   child: const WeeklyChallengesSection(),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // Compact secondary settings trigger
                 OutlinedButton.icon(
@@ -274,11 +278,12 @@ class StrategyScreen extends ConsumerWidget {
                   icon: const Icon(Icons.tune_rounded, size: 18),
                   label: const Text('Program & Goal Settings'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: sc.textSecondary,
+                    foregroundColor: sc.textPrimary,
+                    backgroundColor: sc.cardSurface,
                     side: BorderSide(color: sc.cardBorder),
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: AppRadii.mdBorderRadius,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
                   ),
                 ),
@@ -298,13 +303,9 @@ class StrategyScreen extends ConsumerWidget {
     UserProfile profile,
   ) {
     final sc = context.sc;
-    return Container(
+    return SiqueTonalCard(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: sc.cardSurface,
-        borderRadius: AppRadii.xlBorderRadius,
-        border: Border.all(color: sc.cardBorder, width: 1),
-      ),
+      borderRadius: AppRadii.xlBorderRadius,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -404,7 +405,7 @@ class StrategyScreen extends ConsumerWidget {
             ),
           ],
           const SizedBox(height: 16),
-          Divider(color: sc.cardBorder.withValues(alpha: 0.6), height: 1),
+          Divider(color: sc.cardBorder, height: 1),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -423,9 +424,11 @@ class StrategyScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Pause deficit temporarily at 1.0x estimated expenditure.',
+                      'Pause deficit at maintenance burn',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: sc.textMuted,
                       ),
                     ),
@@ -492,11 +495,11 @@ class StrategyScreen extends ConsumerWidget {
   String _modeDescription(ProgramMode mode) {
     switch (mode) {
       case ProgramMode.coached:
-        return 'Fully automated check-ins. Sique optimizes your calories and macros based on your daily burn.';
+        return 'Automatic weekly calorie and macro updates.';
       case ProgramMode.collaborative:
-        return 'Guided partnership. Sique sets the weekly energy budget, and you customize day distribution and macro ratios.';
+        return 'Auto energy budget with custom macro splits.';
       case ProgramMode.manual:
-        return 'Total freedom. You set your exact targets while the expenditure engine quietly computes your true metabolic burn.';
+        return 'Set your own targets while burn updates quietly.';
     }
   }
 

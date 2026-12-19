@@ -47,7 +47,7 @@ class Card01Goal extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Sique calibrates your nutritional targets, metabolic pacing, and protein distributions to your goal.',
+                'Sets your daily calorie, macro, and pacing targets.',
                 style: TextStyle(
                   fontSize: 14,
                   color: context.sc.textSecondary,
@@ -60,7 +60,7 @@ class Card01Goal extends StatelessWidget {
                 goal: GoalType.fatLoss,
                 title: 'Fat Loss',
                 subtitle:
-                    'Burn body fat while preserving lean tissue via calibrated, adherence-neutral caloric deficit.',
+                    'Burn fat and keep lean muscle with a steady deficit.',
                 icon: Icons.local_fire_department_rounded,
                 color: context.sc.calories,
               ),
@@ -69,8 +69,7 @@ class Card01Goal extends StatelessWidget {
                 context: context,
                 goal: GoalType.maintenance,
                 title: 'Maintenance',
-                subtitle:
-                    'Maintain body weight, track baseline expenditure, and fuel optimal performance.',
+                subtitle: 'Hold your weight and fuel daily performance.',
                 icon: Icons.balance_rounded,
                 color: context.sc.expenditure,
               ),
@@ -79,8 +78,7 @@ class Card01Goal extends StatelessWidget {
                 context: context,
                 goal: GoalType.muscleGain,
                 title: 'Muscle Gain',
-                subtitle:
-                    'Build lean muscle mass with progressive caloric surplus and elevated protein synthesis.',
+                subtitle: 'Build lean mass with a controlled surplus.',
                 icon: Icons.fitness_center_rounded,
                 color: context.sc.trendWeight,
               ),

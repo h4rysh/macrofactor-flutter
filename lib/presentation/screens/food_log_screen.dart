@@ -399,7 +399,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                   Icons.more_horiz_rounded,
                                   size: 22,
                                   color: _isMultiSelect
-                                      ? context.sc.activeBlue
+                                      ? context.sc.accent
                                       : context.sc.textSecondary,
                                 ),
                                 tooltip: 'Food Log Actions',
@@ -445,7 +445,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                               : Icons.checklist_rounded,
                                           size: 20,
                                           color: _isMultiSelect
-                                              ? context.sc.activeBlue
+                                              ? context.sc.accent
                                               : context.sc.textSecondary,
                                         ),
                                         const SizedBox(width: 12),
@@ -505,26 +505,18 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                     const EdgeInsets.fromLTRB(24, 48, 24, 48),
                                 child: Column(
                                   children: [
-                                    const SiquePlateIllustration(size: 80),
+                                    const SiquePlateIllustration(size: 72),
                                     const SizedBox(height: 16),
                                     Text(
                                       'No meals logged yet',
                                       style: TextStyle(
                                         fontSize: 16,
-                                        fontWeight: FontWeight.w600,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: -0.2,
                                         color: context.sc.textPrimary,
                                       ),
                                     ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      'Search or scan a food below to start your day.',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: context.sc.textSecondary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 20),
+                                    const SizedBox(height: 18),
                                     ElevatedButton.icon(
                                       onPressed: () {
                                         Navigator.push(
@@ -544,10 +536,12 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                         backgroundColor:
                                             context.sc.buttonBackground,
                                         foregroundColor: context.sc.buttonText,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(12),
+                                        elevation: 0,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 22,
+                                          vertical: 12,
                                         ),
+                                        shape: const StadiumBorder(),
                                       ),
                                     ),
                                   ],

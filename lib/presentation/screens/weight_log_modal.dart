@@ -450,40 +450,20 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 13,
-                      color: sc.textSecondary,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'Scale weight fluctuates with hydration and salt. Trend weight smooths the noise.',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: sc.textSecondary,
-                          height: 1.3,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 12),
 
-                // Trend Weight Preview Pill with Dot
+                // Trend Weight Preview Pill
                 if (previewTrendWeight != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: sc.trendWeight.withValues(alpha: 0.12),
+                      color: sc.cardElevated,
                       borderRadius: AppRadii.mdBorderRadius,
                       border: Border.all(
-                          color: sc.trendWeight.withValues(alpha: 0.4),
-                          width: 1),
+                        color: sc.cardBorder,
+                        width: 0.8,
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -491,19 +471,17 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                           width: 8,
                           height: 8,
                           decoration: BoxDecoration(
-                            color: sc.trendWeight,
+                            color: sc.accent,
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Icon(Icons.auto_graph, size: 16, color: sc.trendWeight),
-                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Preview: Resulting Trend Weight will be ${previewTrendWeight.toStringAsFixed(1)} ${useLbs ? 'lbs' : 'kg'}',
+                            'Trend weight: ${previewTrendWeight.toStringAsFixed(1)} ${useLbs ? 'lbs' : 'kg'}',
                             style: TextStyle(
                               fontSize: 13,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                               color: sc.textPrimary,
                               fontFeatures: const [
                                 FontFeature.tabularFigures()
@@ -571,8 +549,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                   textInputAction: TextInputAction.done,
                   style: TextStyle(fontSize: 14, color: sc.textPrimary),
                   decoration: InputDecoration(
-                    hintText:
-                        'Note (optional, e.g. morning fasted, post walk)...',
+                    hintText: 'Note (optional)',
                     hintStyle: TextStyle(fontSize: 13, color: sc.textMuted),
                     filled: true,
                     fillColor: sc.cardElevated,

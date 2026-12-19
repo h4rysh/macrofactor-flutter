@@ -59,86 +59,92 @@ class DateCarouselRibbon extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Clean Stitch Top Navigation Bar:
-        // Today ▾                                    [ ☰ ]
+        // Apple Health Top Navigation Bar:
+        // Today ▾                                    [ ••• ]
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Semantics(
-                button: true,
-                label: 'Pick date',
-                child: GestureDetector(
-                  onTap: () async {
-                    AppHaptics.selectionClick();
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: selectedDate,
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime(2030),
-                      builder: (context, child) {
-                        final sc = context.sc;
-                        final baseTheme = Theme.of(context);
-                        return Theme(
-                          data: baseTheme.copyWith(
-                            colorScheme: baseTheme.colorScheme.copyWith(
-                              primary: sc.accent,
-                              surface: sc.cardSurface,
-                            ),
-                          ),
-                          child: child!,
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Semantics(
+                    button: true,
+                    label: 'Pick date',
+                    child: GestureDetector(
+                      onTap: () async {
+                        AppHaptics.selectionClick();
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: selectedDate,
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2030),
+                          builder: (context, child) {
+                            final sc = context.sc;
+                            final baseTheme = Theme.of(context);
+                            return Theme(
+                              data: baseTheme.copyWith(
+                                colorScheme: baseTheme.colorScheme.copyWith(
+                                  primary: sc.accent,
+                                  surface: sc.cardSurface,
+                                ),
+                              ),
+                              child: child!,
+                            );
+                          },
                         );
+                        if (picked != null && context.mounted) {
+                          onDateSelected(picked);
+                        }
                       },
-                    );
-                    if (picked != null && context.mounted) {
-                      onDateSelected(picked);
-                    }
-                  },
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AnimatedSwitcher(
-                          duration: MediaQuery.disableAnimationsOf(context)
-                              ? Duration.zero
-                              : const Duration(milliseconds: 220),
-                          transitionBuilder: (child, animation) =>
-                              FadeTransition(
-                            opacity: animation,
-                            child: SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(0.0, 0.15),
-                                end: Offset.zero,
-                              ).animate(animation),
-                              child: child,
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AnimatedSwitcher(
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 220),
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0.0, 0.15),
+                                    end: Offset.zero,
+                                  ).animate(animation),
+                                  child: child,
+                                ),
+                              ),
+                              child: Text(
+                                _formatHeaderDate(selectedDate, currentNow),
+                                key: ValueKey(
+                                  DateFormat('yyyy-MM-dd').format(selectedDate),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w800,
+                                  color: context.sc.textPrimary,
+                                  letterSpacing: -0.6,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                          child: Text(
-                            _formatHeaderDate(selectedDate, currentNow),
-                            key: ValueKey(
-                              DateFormat('yyyy-MM-dd').format(selectedDate),
+                            const SizedBox(width: 2),
+                            Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: context.sc.accent,
+                              size: 22,
                             ),
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: context.sc.textPrimary,
-                              letterSpacing: -0.3,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
-                            ),
-                          ),
+                          ],
                         ),
-                        const SizedBox(width: 2),
-                        Icon(
-                          Icons.arrow_drop_down_rounded,
-                          color: context.sc.textSecondary,
-                          size: 22,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -181,14 +187,14 @@ class DateCarouselRibbon extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isSelected
                             ? context.sc.buttonBackground
-                            : Colors.transparent,
+                            : (isToday
+                                ? context.sc.accentSoft
+                                : Colors.transparent),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: isSelected
                               ? context.sc.buttonBackground
-                              : (isToday
-                                  ? context.sc.cardBorder
-                                  : Colors.transparent),
+                              : Colors.transparent,
                           width: 1.0,
                         ),
                       ),
@@ -201,11 +207,15 @@ class DateCarouselRibbon extends StatelessWidget {
                               dayLabel,
                               style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: isToday && !isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
                                 color: isSelected
                                     ? context.sc.buttonText
-                                        .withValues(alpha: 0.8)
-                                    : context.sc.textSecondary,
+                                        .withValues(alpha: 0.78)
+                                    : (isToday
+                                        ? context.sc.accent
+                                        : context.sc.textSecondary),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -217,23 +227,21 @@ class DateCarouselRibbon extends StatelessWidget {
                                 color: isSelected
                                     ? context.sc.buttonText
                                     : (isToday
-                                        ? context.sc.textPrimary
-                                        : context.sc.textSecondary),
+                                        ? context.sc.accent
+                                        : context.sc.textPrimary),
                                 fontFeatures: const [
                                   FontFeature.tabularFigures()
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 3),
                             Container(
-                              width: 4,
-                              height: 4,
+                              width: 4.5,
+                              height: 4.5,
                               decoration: BoxDecoration(
                                 color: loggedDates.contains(
                                         DateFormat('yyyy-MM-dd').format(day))
-                                    ? (isSelected
-                                        ? context.sc.buttonText
-                                        : context.sc.accent)
+                                    ? context.sc.accent
                                     : Colors.transparent,
                                 shape: BoxShape.circle,
                               ),

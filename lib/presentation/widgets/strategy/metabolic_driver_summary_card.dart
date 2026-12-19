@@ -124,7 +124,9 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
           if (hasExcluded) ...[
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Excluded partial-log days are shielded from TDEE updates. Tap to count a day as complete if you logged everything.',
+              'Partial days excluded · Tap to include',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTypography.bodySmall.copyWith(color: sc.textSecondary),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -138,7 +140,9 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
           ] else ...[
             const SizedBox(height: AppSpacing.md),
             Text(
-              'All logged days are calibrated into your adaptive burn estimate.',
+              'Calibrated from recent logs',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTypography.bodySmall.copyWith(color: sc.textSecondary),
             ),
           ],

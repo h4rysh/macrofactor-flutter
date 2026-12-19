@@ -124,7 +124,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Your daily movement and resistance workouts set your starting calorie budget.',
+                'Sets your starting daily burn.',
                 style: TextStyle(
                   fontSize: 14,
                   color: context.sc.textSecondary,
@@ -142,32 +142,28 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
               _buildActivityOption(
                 slug: 'sedentary',
                 title: 'Sedentary',
-                subtitle:
-                    'Desk work, seated commute, minimal daily step count (~1.20x BMR)',
+                subtitle: 'Desk work, minimal steps (~1.20× BMR)',
                 icon: Icons.chair_rounded,
               ),
               const SizedBox(height: 8),
               _buildActivityOption(
                 slug: 'light',
                 title: 'Lightly Active',
-                subtitle:
-                    'Light walking, casual movement, 5,000–7,000 steps (~1.35x BMR)',
+                subtitle: '5,000–7,000 steps/day (~1.35× BMR)',
                 icon: Icons.directions_walk_rounded,
               ),
               const SizedBox(height: 8),
               _buildActivityOption(
                 slug: 'moderate',
                 title: 'Moderately Active',
-                subtitle:
-                    'On your feet regularly, active job, 8,000–12,000 steps (~1.50x BMR)',
+                subtitle: '8,000–12,000 steps/day (~1.50× BMR)',
                 icon: Icons.directions_run_rounded,
               ),
               const SizedBox(height: 8),
               _buildActivityOption(
                 slug: 'very_active',
                 title: 'Very Active',
-                subtitle:
-                    'Physically demanding labor, high daily volume (>12,000 steps, ~1.70x BMR)',
+                subtitle: 'Physical job, >12,000 steps (~1.70× BMR)',
                 icon: Icons.bolt_rounded,
               ),
               const SizedBox(height: 22),

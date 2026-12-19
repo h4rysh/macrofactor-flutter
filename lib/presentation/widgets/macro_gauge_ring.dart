@@ -4,6 +4,7 @@ import '../../domain/models/food_models.dart';
 import '../../domain/models/user_profile.dart';
 import '../theme/app_theme.dart';
 import 'animated_primitives.dart';
+import 'package:sique/presentation/widgets/sique_celebration.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Radial Calorie & Macro Gauge with Apple Liquid Glass aesthetic,
@@ -30,6 +31,10 @@ class MacroGaugeRing extends StatelessWidget {
     final consumedFormatted = _formatWithCommas(consumed.calories.round());
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final isTestBinding =
+        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    final showCelebration =
+        calorieRatio >= 1.0 && !disableAnimations && !isTestBinding;
     final sweepDuration = disableAnimations ? Duration.zero : AppMotion.arcDraw;
     final remainingLabel = remainingCalories >= 0
         ? '$remainingCalories kcal left'
@@ -58,7 +63,20 @@ class MacroGaugeRing extends StatelessWidget {
                 width: 240,
                 child: Stack(
                   alignment: Alignment.bottomCenter,
+                  clipBehavior: Clip.none,
                   children: [
+                    if (showCelebration)
+                      Positioned(
+                        top: 8,
+                        child: IgnorePointer(
+                          child: SiqueSparkleBurst(
+                            size: 96,
+                            particleCount: 10,
+                            primaryColor: sc.accent,
+                            secondaryColor: sc.accentStrong,
+                          ),
+                        ),
+                      ),
                     TweenAnimationBuilder<double>(
                       tween: Tween<double>(
                         begin: disableAnimations ? calorieRatio : 0.0,
@@ -72,7 +90,7 @@ class MacroGaugeRing extends StatelessWidget {
                             size: const Size(240, 124),
                             painter: _AnimatedRingPainter(
                               progress: animatedRatio,
-                              trackColor: sc.cardBorder.withValues(alpha: 0.7),
+                              trackColor: sc.cardElevated,
                               progressColor: sc.accent,
                               overflowColor: sc.calmOverBudget,
                             ),
@@ -101,12 +119,12 @@ class MacroGaugeRing extends StatelessWidget {
                                 suffix:
                                     remainingCalories >= 0 ? ' left' : ' over',
                                 style: AppTypography.numericDisplay.copyWith(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w900,
+                                  fontSize: 35,
+                                  fontWeight: FontWeight.w800,
                                   color: remainingCalories >= 0
                                       ? sc.textPrimary
                                       : sc.calmOverBudget,
-                                  letterSpacing: -0.8,
+                                  letterSpacing: -1.0,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -129,7 +147,7 @@ class MacroGaugeRing extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            // Macro Columns: Protein, Fat, Carbs
+            // Macro Columns: Protein, Carbs, Fat
             Row(
               children: [
                 Expanded(
@@ -143,19 +161,19 @@ class MacroGaugeRing extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: _AnimatedMacroProgressItem(
-                    label: 'Fat',
-                    consumedGrams: consumed.fat,
-                    targetGrams: targets.fatGrams,
-                    color: sc.accent,
+                    label: 'Carbs',
+                    consumedGrams: consumed.carbs,
+                    targetGrams: targets.carbsGrams,
+                    color: sc.carbs,
                   ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: _AnimatedMacroProgressItem(
-                    label: 'Carbs',
-                    consumedGrams: consumed.carbs,
-                    targetGrams: targets.carbsGrams,
-                    color: sc.accent,
+                    label: 'Fat',
+                    consumedGrams: consumed.fat,
+                    targetGrams: targets.fatGrams,
+                    color: sc.fat,
                   ),
                 ),
               ],

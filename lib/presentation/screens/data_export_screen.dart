@@ -384,8 +384,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                 icon: Icons.data_object_rounded,
                 color: context.sc.activeBlue,
                 title: 'Export Food Logs (JSON)',
-                subtitle:
-                    'Complete nutritional history formatted with ISO timestamps, portion weights, and oil modifiers.',
+                subtitle: 'Full meal history with timestamps and portions.',
                 badgeText: '$_totalFoodLogs meals logged',
                 primaryButtonLabel: 'Share File',
                 primaryButtonIcon: Icons.share_rounded,
@@ -407,8 +406,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                 icon: Icons.table_chart_rounded,
                 color: context.sc.trendWeight,
                 title: 'Export Scale Weights (CSV)',
-                subtitle:
-                    'Chronological weigh-ins compatible with Excel, Google Sheets, or custom statistical models.',
+                subtitle: 'Chronological weigh-ins for spreadsheets.',
                 badgeText: '$_totalWeightLogs weigh-ins logged',
                 primaryButtonLabel: 'Share File',
                 primaryButtonIcon: Icons.share_rounded,
@@ -430,8 +428,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                 icon: Icons.backup_rounded,
                 color: context.sc.calories,
                 title: 'Full Backup & Recovery (.sique.enc / .json)',
-                subtitle:
-                    'Export or restore an encrypted AES-256-GCM or plaintext snapshot of all nutrition, metabolic, lifestyle, and recipe data.',
+                subtitle: 'Encrypted or plaintext snapshot of all app data.',
                 badgeText: 'Complete schema snapshot (v8)',
                 primaryButtonLabel: 'Export Backup',
                 primaryButtonIcon: Icons.download_rounded,
@@ -564,7 +561,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Zero Ads • Private by Default\nAll logs and calculations run locally on your device. When signed in with Google, your data also syncs privately to your account.',
+              'Private by default. Logs stay on device and sync privately when signed in.',
               style: TextStyle(
                 fontSize: 12,
                 color: context.sc.textSecondary,

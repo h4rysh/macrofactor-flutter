@@ -59,7 +59,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final goalColor = switch (profile.goalType) {
       GoalType.fatLoss => sc.accent,
       GoalType.muscleGain => sc.accentStrong,
-      GoalType.maintenance => sc.accent,
+      GoalType.maintenance => sc.textPrimary,
     };
 
     final rateLabel = profile.goalType == GoalType.maintenance
@@ -104,9 +104,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
       children: [
         // 1. Hero Card ("Your Week")
         SiqueTonalCard(
-          borderColor: checkIn.isDue
-              ? sc.buttonBackground.withValues(alpha: 0.35)
-              : sc.cardBorder,
+          borderColor: checkIn.isDue ? sc.accent.withValues(alpha: 0.35) : null,
           borderRadius: AppRadii.cardLarge,
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
@@ -141,14 +139,29 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  '${_formatWithCommas(avgKcal)} kcal / day',
-                  style: AppTypography.numericLarge.copyWith(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    color: sc.textPrimary,
-                    letterSpacing: -0.6,
-                  ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      _formatWithCommas(avgKcal),
+                      style: AppTypography.numericLarge.copyWith(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        color: sc.textPrimary,
+                        letterSpacing: -0.9,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'kcal / day',
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: sc.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 4),
@@ -178,7 +191,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                     vertical: 13,
                   ),
                   decoration: BoxDecoration(
-                    color: sc.buttonBackground,
+                    color: checkIn.isDue ? sc.accent : sc.buttonBackground,
                     borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
                   child: Row(
@@ -305,7 +318,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                       Text(
                         '${(progress * 100).round()}%',
                         style: AppTypography.numericCaption.copyWith(
-                          color: sc.expenditure,
+                          color: goalColor,
                           fontWeight: FontWeight.w800,
                         ),
                       ),

@@ -103,7 +103,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Personalized for Indian culinary staples and macronutrient satiety preferences.',
+                'Tailors Indian staples, protein, and oil defaults.',
                 style: TextStyle(
                   fontSize: 14,
                   color: context.sc.textSecondary,
@@ -253,24 +253,21 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                 pref: ProteinPreference.moderate,
                 title:
                     'Moderate Protein · ${(widget.currentWeightKg * ProteinPreference.moderate.gramsPerKg).round()}g/day',
-                subtitle:
-                    '1.6 g/kg • Optimal for general health and balanced satiety',
+                subtitle: '1.6 g/kg • Balanced daily health',
               ),
               const SizedBox(height: 8),
               _buildProteinOption(
                 pref: ProteinPreference.high,
                 title:
                     'High Protein · ${(widget.currentWeightKg * ProteinPreference.high.gramsPerKg).round()}g/day (Recommended)',
-                subtitle:
-                    '2.0 g/kg • Maximum muscle preservation during fat loss & recovery',
+                subtitle: '2.0 g/kg • Muscle retention & recovery',
               ),
               const SizedBox(height: 8),
               _buildProteinOption(
                 pref: ProteinPreference.extraHigh,
                 title:
                     'Extra High Protein · ${(widget.currentWeightKg * ProteinPreference.extraHigh.gramsPerKg).round()}g/day',
-                subtitle:
-                    '2.4 g/kg • Competitive strength athletes & high satiety cut',
+                subtitle: '2.4 g/kg • High-satiety strength cut',
               ),
               const SizedBox(height: 18),
 
@@ -293,20 +290,19 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                     _buildOilRadio(
                       slug: 'standard',
                       title: oilCopy,
-                      subtitle: 'Standard Indian home meal preparation',
+                      subtitle: 'Home-cooked meals',
                     ),
                     Divider(color: context.sc.cardBorder, height: 16),
                     _buildOilRadio(
                       slug: 'low',
                       title: 'Light (1 tsp, ~40 kcal)',
-                      subtitle: 'Minimal oil, air-fried, or measured spray',
+                      subtitle: 'Air-fried or spray',
                     ),
                     Divider(color: context.sc.cardBorder, height: 16),
                     _buildOilRadio(
                       slug: 'extra',
                       title: 'Heavy (2 tbsp, ~240 kcal)',
-                      subtitle:
-                          'Rich curries, restaurant dishes, or festive prep',
+                      subtitle: 'Rich curries & restaurants',
                     ),
                   ],
                 ),

@@ -131,7 +131,9 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                               ),
                               const SizedBox(height: AppSpacing.xxs),
                               Text(
-                                'Physics-anchored burn, trend trajectory & signal drivers',
+                                'Based on weight & intake trend',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: AppTypography.bodySmall
                                     .copyWith(color: sc.textSecondary),
                               ),
@@ -170,7 +172,6 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                     children: [
                       // 1. Expenditure Trend Series Chart
                       SiqueTonalCard(
-                        borderColor: sc.expenditure.withValues(alpha: 0.28),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -224,7 +225,9 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                               )
                             else
                               Text(
-                                'Log at least 2 complete days to plot expenditure history.',
+                                'Log 2+ days to plot history.',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: AppTypography.bodySmall
                                     .copyWith(color: sc.textSecondary),
                               ),
@@ -235,7 +238,6 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
 
                       // 2. Weight Trend Series Chart
                       SiqueTonalCard(
-                        borderColor: sc.trendWeight.withValues(alpha: 0.28),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -288,7 +290,9 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                               )
                             else
                               Text(
-                                'Log at least 2 scale entries to view your smoothed trend.',
+                                'Log 2+ weigh-ins to see trend.',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: AppTypography.bodySmall
                                     .copyWith(color: sc.textSecondary),
                               ),
@@ -332,14 +336,14 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                             const SizedBox(height: AppSpacing.md),
                             _TelemetryRow(
                               icon: Icons.fitness_center_rounded,
-                              color: sc.calories,
+                              color: sc.accent,
                               title: 'Workouts (7d)',
                               value: weekWorkouts.isEmpty
                                   ? '0 sessions'
                                   : '${weekWorkouts.length} sessions · ${weekWorkoutKcal.round()} kcal',
                               subtitle: weekWorkoutMins > 0
-                                  ? '$weekWorkoutMins active min factored into burn'
-                                  : 'Workout energy computed on read',
+                                  ? '$weekWorkoutMins active min logged'
+                                  : 'Factored into daily burn',
                             ),
                             Divider(height: 20, color: sc.cardBorder),
                             _TelemetryRow(
@@ -350,20 +354,20 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                                   ? 'Active (${fast.protocol.displayName})'
                                   : '$completedFasts7d completed (7d)',
                               subtitle: driverSummary.intentionalFastDays > 0
-                                  ? '${driverSummary.intentionalFastDays}d >=18h fasted windows calibrated'
-                                  : 'Zero-intake >=18h fasts preserved in Kalman',
+                                  ? '${driverSummary.intentionalFastDays}d fasted windows included'
+                                  : 'Long fasts (≥18h) preserved',
                             ),
                             Divider(height: 20, color: sc.cardBorder),
                             _TelemetryRow(
                               icon: Icons.directions_walk_rounded,
-                              color: sc.activeBlueText,
+                              color: sc.accent,
                               title: 'Steps',
                               value: avgSteps7 != null
                                   ? '${NumberFormat('#,###').format(avgSteps7.round())} / day (7d)'
                                   : 'No step data synced',
                               subtitle: avgSteps21 != null
-                                  ? '21d baseline: ${NumberFormat('#,###').format(avgSteps21.round())} steps/day'
-                                  : 'Sync Health Connect to enable NEAT step prior',
+                                  ? '21d avg: ${NumberFormat('#,###').format(avgSteps21.round())} steps/day'
+                                  : 'Sync steps for activity baseline',
                             ),
                           ],
                         ),

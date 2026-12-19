@@ -17,11 +17,11 @@ import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Hub screen for the "More" bottom navigation destination.
-/// Grouped into 4 obsidian cards:
-/// 1. ACCOUNT & PROFILE
-/// 2. COACHING & LOGGING
-/// 3. DATA & INTEGRATIONS
-/// 4. LEGAL & DANGER ZONE
+/// Grouped into Apple Health inset cards:
+/// 1. Account & Profile
+/// 2. Coaching & Logging
+/// 3. Data & Integrations
+/// 4. Data Management & Legal
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
@@ -54,71 +54,118 @@ class MoreScreen extends ConsumerWidget {
             children: [
               // 1. ACCOUNT & PROFILE
               _buildSectionHeader(context, 'Account & Profile'),
-              _buildAccountCard(context, user),
-              const SizedBox(height: 8),
-              _buildSettingsTile(
+              _buildInsetGroup(
                 context: context,
-                icon: Icons.account_circle_outlined,
-                title: 'Profile & Targets',
-                subtitle: profileSummary,
-                destination: const ProfileTargetsScreen(),
+                children: [
+                  _buildAccountRow(context, user),
+                  Divider(
+                    height: 1,
+                    indent: 52,
+                    color: sc.cardBorder,
+                  ),
+                  _buildSettingsRow(
+                    context: context,
+                    icon: Icons.account_circle_outlined,
+                    title: 'Profile & Targets',
+                    subtitle: profileSummary,
+                    destination: const ProfileTargetsScreen(),
+                  ),
+                ],
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
               // 2. COACHING & LOGGING
               _buildSectionHeader(context, 'Coaching & Logging'),
-              _buildSettingsTile(
+              _buildInsetGroup(
                 context: context,
-                icon: Icons.restaurant_outlined,
-                title: 'Food Log Settings',
-                subtitle:
-                    'Timeline display, portion units, cooking oil modifiers',
-                destination: const FoodLogSettingsScreen(),
+                children: [
+                  _buildSettingsRow(
+                    context: context,
+                    icon: Icons.restaurant_outlined,
+                    title: 'Food Log Settings',
+                    subtitle: 'Units, oil defaults & timeline',
+                    destination: const FoodLogSettingsScreen(),
+                  ),
+                  Divider(
+                    height: 1,
+                    indent: 52,
+                    color: sc.cardBorder,
+                  ),
+                  _buildSettingsRow(
+                    context: context,
+                    icon: Icons.monitor_weight_outlined,
+                    title: 'Expenditure & Weight Settings',
+                    subtitle: 'Adaptation speed & trend smoothing',
+                    destination: const ExpenditureSettingsScreen(),
+                  ),
+                  Divider(
+                    height: 1,
+                    indent: 52,
+                    color: sc.cardBorder,
+                  ),
+                  _buildUnitsRow(context, ref, useLbs),
+                  Divider(
+                    height: 1,
+                    indent: 52,
+                    color: sc.cardBorder,
+                  ),
+                  _buildAppearanceRow(context, ref, themeMode),
+                ],
               ),
-              _buildSettingsTile(
-                context: context,
-                icon: Icons.monitor_weight_outlined,
-                title: 'Expenditure & Weight Settings',
-                subtitle: 'Adaptation speed & weight trend smoothing',
-                destination: const ExpenditureSettingsScreen(),
-              ),
-              _buildUnitsTile(context, ref, useLbs),
-              _buildAppearanceTile(context, ref, themeMode),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
               // 3. DATA & INTEGRATIONS
               _buildSectionHeader(context, 'Data & Integrations'),
-              _buildSettingsTile(
+              _buildInsetGroup(
                 context: context,
-                icon: Icons.sync_rounded,
-                title: 'Health Connect Sync',
-                subtitle:
-                    'Scale weight, workout sessions, permission diagnostics',
-                destination: const HealthSyncSettingsScreen(),
-              ),
-              _buildSettingsTile(
-                context: context,
-                icon: Icons.download_rounded,
-                title: 'Data Export & Diagnostics',
-                subtitle: 'Export logs to JSON or CSV, inspect database health',
-                destination: const DataExportScreen(),
+                children: [
+                  _buildSettingsRow(
+                    context: context,
+                    icon: Icons.sync_rounded,
+                    title: 'Health Connect Sync',
+                    subtitle: 'Weights, workouts & steps',
+                    destination: const HealthSyncSettingsScreen(),
+                  ),
+                  Divider(
+                    height: 1,
+                    indent: 52,
+                    color: sc.cardBorder,
+                  ),
+                  _buildSettingsRow(
+                    context: context,
+                    icon: Icons.download_rounded,
+                    title: 'Data Export & Diagnostics',
+                    subtitle: 'JSON, CSV & encrypted backups',
+                    destination: const DataExportScreen(),
+                  ),
+                ],
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
               // 4. DATA MANAGEMENT & LEGAL
               _buildSectionHeader(context, 'Data Management & Legal'),
-              _buildSettingsTile(
+              _buildInsetGroup(
                 context: context,
-                icon: Icons.info_outline_rounded,
-                title: 'About Sique',
-                subtitle: 'v5.0.0 • Pure Paper & Obsidian',
-                destination: const AboutScreen(),
+                children: [
+                  _buildSettingsRow(
+                    context: context,
+                    icon: Icons.info_outline_rounded,
+                    title: 'About Sique',
+                    subtitle: 'v5.1 • Adaptive Nutrition',
+                    destination: const AboutScreen(),
+                  ),
+                  Divider(
+                    height: 1,
+                    indent: 52,
+                    color: sc.cardBorder,
+                  ),
+                  _buildAttributionAndLegalRow(context),
+                ],
               ),
-              _buildAttributionAndLegalCard(context),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
               _buildDeleteDataTile(context, user),
               const SizedBox(height: 110),
             ],
@@ -128,16 +175,32 @@ class MoreScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildUnitsTile(BuildContext context, WidgetRef ref, bool useLbs) {
+  Widget _buildInsetGroup({
+    required BuildContext context,
+    required List<Widget> children,
+  }) {
     final sc = context.sc;
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: sc.cardSurface,
         borderRadius: AppRadii.lgBorderRadius,
         border: Border.all(color: sc.cardBorder, width: 0.8),
       ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: children,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUnitsRow(BuildContext context, WidgetRef ref, bool useLbs) {
+    final sc = context.sc;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
           Icon(Icons.straighten_rounded, color: sc.accent, size: 22),
@@ -149,14 +212,16 @@ class MoreScreen extends ConsumerWidget {
                 Text(
                   'Display Units',
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                     color: sc.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   useLbs ? 'Imperial (lbs, ft/in)' : 'Metric (kg, cm)',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12, color: sc.textSecondary),
                 ),
               ],
@@ -187,7 +252,7 @@ class MoreScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildAppearanceTile(
+  Widget _buildAppearanceRow(
     BuildContext context,
     WidgetRef ref,
     ThemeMode themeMode,
@@ -195,25 +260,19 @@ class MoreScreen extends ConsumerWidget {
     final sc = context.sc;
     final modeLabel = switch (themeMode) {
       ThemeMode.system => 'System (Auto)',
-      ThemeMode.light => 'Pure Paper Light',
-      ThemeMode.dark => 'Obsidian Dark',
+      ThemeMode.light => 'Light',
+      ThemeMode.dark => 'Dark',
     };
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: sc.cardSurface,
-        borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: sc.cardBorder, width: 0.8),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Icon(Icons.palette_outlined, color: sc.accent, size: 22),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,14 +280,16 @@ class MoreScreen extends ConsumerWidget {
                     Text(
                       'Appearance',
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                         color: sc.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       modeLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 12, color: sc.textSecondary),
                     ),
                   ],
@@ -266,51 +327,44 @@ class MoreScreen extends ConsumerWidget {
 
   Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8, top: 4),
+      padding: const EdgeInsets.only(left: 16, bottom: 8, top: 2),
       child: Text(
-        title,
+        title.toUpperCase(),
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 11.5,
           fontWeight: FontWeight.w600,
           color: context.sc.textSecondary,
-          letterSpacing: 0.2,
+          letterSpacing: 0.5,
         ),
       ),
     );
   }
 
-  Widget _buildAttributionAndLegalCard(BuildContext context) {
+  Widget _buildAttributionAndLegalRow(BuildContext context) {
     final sc = context.sc;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: sc.cardSurface,
-        borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: sc.cardBorder),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.restaurant_menu_rounded,
-                  size: 16, color: sc.textSecondary),
-              const SizedBox(width: 8),
+              Icon(Icons.restaurant_menu_rounded, size: 20, color: sc.accent),
+              const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  'Nutritional data sourced from ICMR-NIN IFCT 2017 (Indian Food Composition Tables).',
+                  'Nutrition data: ICMR-NIN IFCT 2017.',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
                     color: sc.textSecondary,
-                    height: 1.35,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Divider(height: 1, color: sc.cardBorder),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -322,8 +376,7 @@ class MoreScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: sc.activeBlue,
-                    decoration: TextDecoration.underline,
+                    color: sc.accent,
                   ),
                 ),
               ),
@@ -336,8 +389,7 @@ class MoreScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: sc.activeBlue,
-                    decoration: TextDecoration.underline,
+                    color: sc.accent,
                   ),
                 ),
               ),
@@ -386,7 +438,9 @@ class MoreScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Permanently wipe local databases and reset account',
+                    'Wipe local data and reset account',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12,
                       color: sc.textSecondary,
@@ -406,7 +460,7 @@ class MoreScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildAccountCard(BuildContext context, UserAccount? user) {
+  Widget _buildAccountRow(BuildContext context, UserAccount? user) {
     final sc = context.sc;
     final isSignedIn = user != null && user.isAuthenticated;
     final displayName = isSignedIn && user.displayName.trim().isNotEmpty
@@ -414,96 +468,96 @@ class MoreScreen extends ConsumerWidget {
         : 'Sique Athlete';
     final subtitle = isSignedIn && user.email.trim().isNotEmpty
         ? user.email.trim()
-        : 'Sign in with Google to sync workouts & scale data';
+        : 'Sign in with Google to sync data';
 
-    return SiqueBouncy(
-      key: const Key('more_account_card'),
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const AccountProfileScreen(),
-          ),
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: sc.cardSurface,
-          borderRadius: AppRadii.lgBorderRadius,
-          border: Border.all(color: sc.cardBorder),
-        ),
-        child: Row(
-          children: [
-            ProfileAvatarButton(
-              user: user,
-              size: 46,
+    return Semantics(
+      button: true,
+      hint: 'Opens account profile',
+      child: InkWell(
+        key: const Key('more_account_card'),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const AccountProfileScreen(),
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          displayName,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: sc.textPrimary,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (isSignedIn && user.healthConnectEnabled) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: sc.activeBlue.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              ProfileAvatarButton(
+                user: user,
+                size: 44,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
                           child: Text(
-                            'SYNC ACTIVE',
+                            displayName,
                             style: TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                              color: sc.activeBlue,
-                              letterSpacing: 0.5,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: sc.textPrimary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (isSignedIn && user.healthConnectEnabled) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: sc.accentSoft,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              'SYNC ACTIVE',
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                color: sc.accent,
+                                letterSpacing: 0.5,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: sc.textSecondary,
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: sc.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 14,
-              color: sc.textMuted,
-            ),
-          ],
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 14,
+                color: sc.textMuted,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildSettingsTile({
+  Widget _buildSettingsRow({
     required BuildContext context,
     required IconData icon,
     required String title,
@@ -514,7 +568,7 @@ class MoreScreen extends ConsumerWidget {
     return Semantics(
       button: true,
       hint: 'Navigates to $title screen',
-      child: SiqueBouncy(
+      child: InkWell(
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -522,27 +576,14 @@ class MoreScreen extends ConsumerWidget {
             ),
           );
         },
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          decoration: BoxDecoration(
-            color: sc.cardSurface,
-            borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: sc.cardBorder),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: sc.cardElevated,
-                  borderRadius: AppRadii.mdBorderRadius,
-                ),
-                child: Icon(
-                  icon,
-                  color: sc.textSecondary,
-                  size: 20,
-                ),
+              Icon(
+                icon,
+                color: sc.accent,
+                size: 22,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -553,13 +594,15 @@ class MoreScreen extends ConsumerWidget {
                       title,
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: sc.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
                         color: sc.textSecondary,

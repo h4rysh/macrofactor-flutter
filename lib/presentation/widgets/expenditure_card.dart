@@ -88,17 +88,19 @@ class DynamicExpenditureCard extends StatelessWidget {
                     Text(
                       kcalFormatted,
                       style: AppTypography.numericMedium.copyWith(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
                         color: sc.textPrimary,
+                        letterSpacing: -0.7,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'kcal/day',
+                      'kcal',
                       style: AppTypography.bodySmall.copyWith(
                         fontSize: 12,
+                        fontWeight: FontWeight.w500,
                         color: sc.textSecondary,
                       ),
                     ),
@@ -249,17 +251,16 @@ class DynamicExpenditureCard extends StatelessWidget {
                 decimals: 0,
               ),
             ],
-            const SizedBox(height: 10),
-            Text(
-              isPaused
-                  ? 'Expenditure updates paused due to ${expenditureState.consecutiveMissingDays} days of missing logs. Resume logging to reactivate.'
-                  : 'Smart expenditure tracking adapts to your true metabolism over time.',
-              style: AppTypography.bodySmall.copyWith(
-                fontSize: 12,
-                color: sc.textSecondary,
-                height: 1.3,
+            if (isPaused) ...[
+              const SizedBox(height: 10),
+              Text(
+                'Paused · ${expenditureState.consecutiveMissingDays}d missing logs',
+                style: AppTypography.bodySmall.copyWith(
+                  fontSize: 12,
+                  color: sc.textSecondary,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

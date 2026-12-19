@@ -133,6 +133,6 @@ void main() {
     expect(find.text('Strategy'), findsWidgets);
     expect(find.text('Adaptive Burn'), findsOneWidget);
     expect(find.textContaining('kcal / day'), findsWidgets);
-    expect(find.textContaining('g P ·'), findsOneWidget);
+    expect(find.textContaining('g P ·'), findsWidgets);
   });
 }

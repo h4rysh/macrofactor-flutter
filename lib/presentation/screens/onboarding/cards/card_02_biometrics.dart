@@ -161,7 +161,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Used to estimate your daily resting metabolic baseline.',
+                'Used to estimate your resting burn.',
                 style: TextStyle(
                   fontSize: 14,
                   color: context.sc.textSecondary,
@@ -276,7 +276,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Sique is designed for adults 18 and older. Metabolic algorithms require adult physiological baseline.',
+                          'Sique is designed for adults 18 and older.',
                           style: TextStyle(
                             fontSize: 12,
                             color: context.sc.calories,

@@ -91,7 +91,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Your initial adaptive coaching targets have been calibrated to your metabolic rate and body goal.',
+                'Your starting targets are calibrated to your goal.',
                 style: TextStyle(
                   fontSize: 14,
                   color: context.sc.textSecondary,
@@ -192,7 +192,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Adherence-Neutral: Sique never judges food choices. Log what you actually eat, and your targets will continuously adapt to your true burn.',
+                        'No food guilt. Log honestly and targets adapt to your real burn.',
                         style: TextStyle(
                           fontSize: 12,
                           color: context.sc.textSecondary,
@@ -230,7 +230,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '100% on-device sync. Automatically ingest scale weights and workouts from Health Connect, smart scales, and third-party apps.',
+                      'On-device sync for scale weights and workouts.',
                       style: TextStyle(
                           fontSize: 12,
                           color: context.sc.textSecondary,

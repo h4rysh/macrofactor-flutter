@@ -115,7 +115,7 @@ void main() {
       expect(find.byKey(const Key('health_sync_manual_card')), findsOneWidget);
       expect(find.text('Synchronization'), findsOneWidget);
       expect(find.byKey(const Key('health_sync_auto_status')), findsOneWidget);
-      expect(find.textContaining('Auto-syncs past 30 days'), findsOneWidget);
+      expect(find.textContaining('last 30 days'), findsOneWidget);
       expect(find.text('30 Days'), findsOneWidget);
       expect(find.text('90 Days'), findsOneWidget);
 
@@ -132,7 +132,10 @@ void main() {
       expect(find.textContaining('sleep recovery'), findsNothing);
 
       // Privacy card
-      expect(find.textContaining('100% On-Device Privacy'), findsOneWidget);
+      expect(
+        find.textContaining('Health data stays privately on this device'),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
@@ -146,7 +149,7 @@ void main() {
       await tester.tap(find.text('90 Days'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Auto-syncs past 90 days'), findsOneWidget);
+      expect(find.textContaining('last 90 days'), findsOneWidget);
     });
 
     testWidgets('renders permission prompt when permission is missing',

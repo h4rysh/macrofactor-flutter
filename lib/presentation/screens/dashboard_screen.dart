@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../domain/models/food_models.dart';
-import '../../domain/models/user_profile.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/animated_primitives.dart';
@@ -88,99 +87,103 @@ class DashboardScreen extends ConsumerWidget {
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              // 1. Sleek Dashboard Header
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 12.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    DateFormat('EEEE, MMM d')
-                                        .format(selectedDate),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: sc.textSecondary,
-                                      letterSpacing: 0.1,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Tooltip(
-                                    message: syncState.isSyncing
-                                        ? 'Health Connect syncing'
-                                        : (syncState.hasPermissions
-                                            ? 'Health Connect synced'
-                                            : 'Health Connect not connected'),
-                                    child: syncState.hasPermissions ||
-                                            syncState.isSyncing
-                                        ? SiquePulseDot(
-                                            size: 7,
-                                            color: syncState.isSyncing
-                                                ? sc.accentStrong
-                                                : sc.accent,
-                                          )
-                                        : Container(
-                                            width: 7,
-                                            height: 7,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: sc.textMuted,
-                                            ),
-                                          ),
-                                  ),
-                                ],
-                              ),
+              // 1. Crisp Apple Health SliverAppBar
+              SliverAppBar(
+                backgroundColor: sc.background,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                automaticallyImplyLeading: false,
+                titleSpacing: 16.0,
+                toolbarHeight:
+                    (74.0 * MediaQuery.textScalerOf(context).scale(1.0))
+                        .clamp(74.0, 118.0),
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            DateFormat('EEE, MMM d').format(selectedDate),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: sc.textSecondary,
+                              letterSpacing: 0.2,
                             ),
-                            const SizedBox(height: 2),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'Dashboard',
-                                style: TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w900,
-                                  color: sc.textPrimary,
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Center(
-                          child: ProfileAvatarButton(
-                            key: const Key('dashboard_profile_avatar_btn'),
-                            user: currentUser,
-                            size: 36,
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const AccountProfileScreen(),
-                                ),
-                              );
-                            },
                           ),
+                          const SizedBox(width: 6),
+                          Tooltip(
+                            message: syncState.isSyncing
+                                ? 'Health Connect syncing'
+                                : (syncState.hasPermissions
+                                    ? 'Health Connect synced'
+                                    : 'Health Connect not connected'),
+                            child:
+                                syncState.hasPermissions || syncState.isSyncing
+                                    ? SiquePulseDot(
+                                        size: 6,
+                                        color: syncState.isSyncing
+                                            ? sc.accentStrong
+                                            : sc.accent,
+                                      )
+                                    : Container(
+                                        width: 6,
+                                        height: 6,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: sc.textMuted,
+                                        ),
+                                      ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Dashboard',
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                          color: sc.textPrimary,
+                          letterSpacing: -0.7,
+                          height: 1.05,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+                actions: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12.0),
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(
+                        child: ProfileAvatarButton(
+                          key: const Key('dashboard_profile_avatar_btn'),
+                          user: currentUser,
+                          size: 36,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const AccountProfileScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
 
               // 2. Dashboard Body Cards
@@ -327,7 +330,6 @@ class DashboardScreen extends ConsumerWidget {
                           sc,
                           energyBalanceKcal,
                           hasLoggedFood: dailyNutrition.calories > 0,
-                          goalType: profile.goalType,
                         ),
                       ),
                       const SizedBox(height: 110),
@@ -405,38 +407,22 @@ class DashboardScreen extends ConsumerWidget {
     SiqueColors sc,
     int energyBalanceKcal, {
     required bool hasLoggedFood,
-    required GoalType goalType,
   }) {
     final bool isBalanced = energyBalanceKcal == 0;
     final bool isDeficit = energyBalanceKcal < 0;
     final absBalance = energyBalanceKcal.abs();
-    final Color badgeColor = sc.textSecondary;
+    final Color badgeColor = !hasLoggedFood
+        ? sc.textSecondary
+        : (isBalanced ? sc.textSecondary : sc.accent);
     final String badgeText;
-    final String helperText;
     if (!hasLoggedFood) {
       badgeText = 'UNLOGGED';
-      helperText =
-          'No meals logged yet for this day. Log food to track your net energy balance.';
     } else if (isBalanced) {
       badgeText = 'BALANCED';
-      helperText = 'Daily intake matches your estimated daily expenditure.';
     } else if (isDeficit) {
       badgeText = 'DEFICIT';
-      helperText =
-          'Your daily net caloric deficit is supporting steady weight reduction.';
     } else {
       badgeText = 'SURPLUS';
-      switch (goalType) {
-        case GoalType.fatLoss:
-          helperText =
-              'Daily intake is above estimated expenditure today. Your weekly targets adapt automatically.';
-        case GoalType.muscleGain:
-          helperText =
-              'Your daily intake exceeds expenditure to support lean tissue accrual.';
-        case GoalType.maintenance:
-          helperText =
-              'Daily intake is slightly above estimated expenditure today.';
-      }
     }
 
     return SiqueTonalCard(
@@ -456,22 +442,20 @@ class DashboardScreen extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: sc.textPrimary,
+                    color: sc.textSecondary,
                   ),
                 ),
               ),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
                 decoration: BoxDecoration(
-                  color: sc.cardElevated,
+                  color: !hasLoggedFood || isBalanced
+                      ? sc.cardElevated
+                      : sc.accentSoft,
                   borderRadius: BorderRadius.circular(AppRadii.pill),
-                  border: Border.all(
-                    color: sc.cardBorder,
-                    width: 0.8,
-                  ),
                 ),
                 child: Text(
                   badgeText,
@@ -479,13 +463,13 @@ class DashboardScreen extends ConsumerWidget {
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: badgeColor,
-                    letterSpacing: 0.5,
+                    letterSpacing: 0.6,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -494,17 +478,17 @@ class DashboardScreen extends ConsumerWidget {
                 value: !hasLoggedFood ? 0.0 : absBalance.toDouble(),
                 prefix:
                     !hasLoggedFood || isBalanced ? '' : (isDeficit ? '-' : '+'),
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w900,
+                style: AppTypography.numericLarge.copyWith(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w800,
                   color: sc.textPrimary,
-                  letterSpacing: -0.5,
+                  letterSpacing: -0.8,
                 ),
               ),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  'kcal / day',
+                  'kcal',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -516,14 +500,17 @@ class DashboardScreen extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 5),
-          Text(
-            helperText,
-            style: TextStyle(
-              fontSize: 12,
-              color: sc.textMuted,
+          if (!hasLoggedFood) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Tap to log food',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: sc.textMuted,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

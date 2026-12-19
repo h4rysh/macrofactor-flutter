@@ -164,7 +164,7 @@ class _NutrientProgressRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
-              backgroundColor: context.sc.cardBorder.withValues(alpha: 0.35),
+              backgroundColor: context.sc.cardElevated,
               valueColor: AlwaysStoppedAnimation<Color>(barColor),
             ),
           ),

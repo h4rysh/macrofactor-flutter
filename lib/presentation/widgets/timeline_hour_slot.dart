@@ -153,7 +153,7 @@ class TimelineHourSlot extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isEmptySlot
-                                ? context.sc.cardBorder.withAlpha(90)
+                                ? context.sc.cardBorder
                                 : context.sc.cardBorder,
                             width: 0.8,
                           ),
@@ -193,8 +193,7 @@ class TimelineHourSlot extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: context.sc.cardSurface.withAlpha(150),
                         borderRadius: AppRadii.mdBorderRadius,
-                        border: Border.all(
-                            color: context.sc.cardBorder.withAlpha(80)),
+                        border: Border.all(color: context.sc.cardBorder),
                       ),
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
@@ -294,7 +293,7 @@ class TimelineHourSlot extends StatelessWidget {
                     Container(
                       margin: const EdgeInsets.only(top: 4),
                       height: 0.6,
-                      color: context.sc.cardBorder.withAlpha(25),
+                      color: context.sc.cardBorder,
                     ),
                 ],
               ],

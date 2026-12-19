@@ -202,9 +202,8 @@ void main() {
       expect(find.text('Sique'), findsOneWidget);
       expect(find.text('Indian Edition • Adherence-Neutral'), findsOneWidget);
       expect(find.text('Adaptive Nutrition Science'), findsOneWidget);
-      expect(find.text('Verified Regional & Global Food Database'),
-          findsOneWidget);
-      expect(find.text('Local Data Sovereignty'), findsOneWidget);
+      expect(find.text('Verified Food Database'), findsOneWidget);
+      expect(find.text('Local-First Privacy'), findsOneWidget);
 
       // Tap back
       await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
@@ -224,7 +223,7 @@ void main() {
       expect(find.byKey(const Key('more_account_card')), findsOneWidget);
       expect(find.text('Sique Athlete'), findsOneWidget);
       expect(
-        find.text('Sign in with Google to sync workouts & scale data'),
+        find.text('Sign in with Google to sync data'),
         findsOneWidget,
       );
 
@@ -270,7 +269,7 @@ void main() {
       expect(find.text('Sique Athlete'), findsOneWidget);
       expect(find.text('Local Runner'), findsNothing);
       expect(
-        find.text('Sign in with Google to sync workouts & scale data'),
+        find.text('Sign in with Google to sync data'),
         findsOneWidget,
       );
     });
@@ -303,7 +302,7 @@ void main() {
       expect(find.text('sarah@example.com'), findsOneWidget);
       expect(find.text('SYNC ACTIVE'), findsOneWidget);
       expect(
-        find.text('Sign in with Google to sync workouts & scale data'),
+        find.text('Sign in with Google to sync data'),
         findsNothing,
       );
     });

@@ -77,8 +77,9 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     child: Text(
                       calorieHeadline,
                       style: AppTypography.numericMedium.copyWith(
-                        fontSize: 20,
+                        fontSize: 26,
                         fontWeight: FontWeight.w800,
+                        letterSpacing: -0.6,
                         color: calorieTextColor,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -129,12 +130,12 @@ class NutritionSummaryBanner extends ConsumerWidget {
               ratio: calorieProgress,
               color:
                   isOverTarget ? context.sc.calmOverBudget : context.sc.accent,
-              height: 6.0,
+              height: 7.0,
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
 
-            // 3 clean macro columns: Protein, Fat, Carbs
+            // 3 concise tonal macro columns: Protein, Fat, Carbs
             Row(
               children: [
                 Expanded(
@@ -155,7 +156,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     consumed: consumed.totalFat.round(),
                     target: targets.targetFatGrams.round(),
                     progress: fatProgress,
-                    color: context.sc.accent,
+                    color: context.sc.fat,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -166,7 +167,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                     consumed: consumed.totalCarbs.round(),
                     target: targets.targetCarbsGrams.round(),
                     progress: carbsProgress,
-                    color: context.sc.accent,
+                    color: context.sc.carbs,
                   ),
                 ),
               ],

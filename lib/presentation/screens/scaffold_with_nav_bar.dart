@@ -64,10 +64,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
             index: _currentIndex,
             children: [
               for (int i = 0; i < _screens.length; i++)
-                TickerMode(
-                  enabled: _currentIndex == i,
-                  child: _screens[i],
-                ),
+                _buildTabPage(context, index: i, child: _screens[i]),
             ],
           ),
           bottomNavigationBar: SafeArea(
@@ -199,6 +196,35 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
     );
   }
 
+  Widget _buildTabPage(
+    BuildContext context, {
+    required int index,
+    required Widget child,
+  }) {
+    final isActive = _currentIndex == index;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final duration =
+        disableAnimations ? Duration.zero : const Duration(milliseconds: 180);
+
+    return IgnorePointer(
+      ignoring: !isActive,
+      child: AnimatedOpacity(
+        opacity: isActive ? 1.0 : 0.0,
+        duration: duration,
+        curve: AppMotion.stitchEaseOut,
+        child: AnimatedScale(
+          scale: isActive ? 1.0 : 0.985,
+          duration: duration,
+          curve: AppMotion.stitchEaseOut,
+          child: TickerMode(
+            enabled: isActive,
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildNavItem({
     required int index,
     required IconData icon,
@@ -207,7 +233,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
   }) {
     final sc = context.sc;
     final isSelected = _currentIndex == index;
-    final color = isSelected ? sc.textPrimary : sc.textSecondary;
+    final color = isSelected ? sc.accent : sc.textSecondary;
     final effectiveIcon =
         (isSelected && selectedIcon != null) ? selectedIcon : icon;
 

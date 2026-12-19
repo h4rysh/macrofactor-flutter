@@ -99,17 +99,19 @@ class WeightTrendCard extends StatelessWidget {
                     Text(
                       weightText,
                       style: AppTypography.numericMedium.copyWith(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
                         color: sc.textPrimary,
+                        letterSpacing: -0.7,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      hasWeight ? unit : '$unit · Tap to log',
+                      hasWeight ? unit : '$unit · Log',
                       style: AppTypography.bodySmall.copyWith(
                         fontSize: 12,
+                        fontWeight: FontWeight.w500,
                         color: sc.textSecondary,
                       ),
                     ),
@@ -217,7 +219,7 @@ class WeightTrendCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Log your morning weight to activate zero-phase trend smoothing.',
+                'Log weight to start trend.',
                 style: AppTypography.bodySmall.copyWith(
                   fontSize: 12,
                   color: sc.textSecondary,

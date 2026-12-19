@@ -179,7 +179,7 @@ class _HealthSyncSettingsScreenState
           ),
           const SizedBox(height: 6),
           Text(
-            'Syncs the past $_selectedDays days of workouts, scale weights, and daily steps privately on your device. Works 100% offline.',
+            'Syncs the past $_selectedDays days of workouts, weights, and steps on device.',
             style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
           ),
           const SizedBox(height: 12),
@@ -349,8 +349,8 @@ class _HealthSyncSettingsScreenState
                 Expanded(
                   child: Text(
                     st.isSyncing
-                        ? 'Syncing past $_selectedDays days automatically...'
-                        : 'Auto-syncs past $_selectedDays days whenever you open Sique. Using Google Fit? Enable "Sync Fit with Health Connect" in Google Fit Settings.',
+                        ? 'Syncing past $_selectedDays days...'
+                        : 'Auto-syncs on app open (last $_selectedDays days).',
                     style: TextStyle(
                       fontSize: 12,
                       color: context.sc.textSecondary,
@@ -428,7 +428,7 @@ class _HealthSyncSettingsScreenState
                       ),
                     ),
                     Text(
-                      'Write daily logged macros back to Health Connect Nutrition',
+                      'Log daily macros back to Health Connect.',
                       style: TextStyle(
                           fontSize: 11, color: context.sc.textSecondary),
                     ),
@@ -465,7 +465,7 @@ class _HealthSyncSettingsScreenState
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              '100% On-Device Privacy: Your health data stays privately on this device—no account required.',
+              'Health data stays privately on this device—no account required.',
               style: TextStyle(
                   fontSize: 11, color: context.sc.textSecondary, height: 1.4),
             ),

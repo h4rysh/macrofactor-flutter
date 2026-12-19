@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sique/domain/legal/legal_copy.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
+import 'package:sique/presentation/widgets/sique_logo_mark.dart';
 
 /// Screen displaying app provenance, metabolic science, dataset citations, and architecture notes.
 class AboutScreen extends StatelessWidget {
@@ -27,44 +28,55 @@ class AboutScreen extends StatelessWidget {
             children: [
               _buildHeaderCard(context),
               const SizedBox(height: 16),
-              _buildPillarTile(
-                context: context,
-                icon: Icons.biotech_rounded,
-                color: context.sc.activeBlue,
-                title: 'Adaptive Nutrition Science',
-                description:
-                    'Daily calorie and macro targets adapt automatically from your real weight trends and food logs—no static formulas or guesswork.',
-              ),
-              const SizedBox(height: 12),
-              _buildPillarTile(
-                context: context,
-                icon: Icons.shield_rounded,
-                color: context.sc.expenditure,
-                title: 'Adherence-Neutral Philosophy',
-                description:
-                    'Targets adjust smoothly to your real progress. Sique never punishes off-plan days—every log simply helps refine your daily burn.',
-              ),
-              const SizedBox(height: 12),
-              _buildPillarTile(
-                context: context,
-                icon: Icons.restaurant_rounded,
-                color: context.sc.fat,
-                title: 'Verified Regional & Global Food Database',
-                description:
-                    'Over 2,500 curated foods grounded in the Indian Food Composition Tables (NIN Hyderabad) alongside global staples, with verified macro and micronutrient profiles.',
-              ),
-              const SizedBox(height: 12),
-              _buildPillarTile(
-                context: context,
-                icon: Icons.lock_outline_rounded,
-                color: context.sc.trendWeight,
-                title: 'Local Data Sovereignty',
-                description:
-                    'All nutrition entries, body weights, and profile settings stay privately on your device with zero cloud tracking.',
+              Container(
+                decoration: BoxDecoration(
+                  color: context.sc.cardSurface,
+                  borderRadius: AppRadii.lgBorderRadius,
+                  border: Border.all(color: context.sc.cardBorder),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    _buildPillarRow(
+                      context: context,
+                      icon: Icons.biotech_rounded,
+                      title: 'Adaptive Nutrition Science',
+                      description:
+                          'Targets adapt from your real weight trends and food logs.',
+                    ),
+                    Divider(
+                        height: 1, indent: 52, color: context.sc.cardBorder),
+                    _buildPillarRow(
+                      context: context,
+                      icon: Icons.shield_rounded,
+                      title: 'Adherence-Neutral',
+                      description:
+                          'No food guilt. Off-plan days simply refine your burn.',
+                    ),
+                    Divider(
+                        height: 1, indent: 52, color: context.sc.cardBorder),
+                    _buildPillarRow(
+                      context: context,
+                      icon: Icons.restaurant_rounded,
+                      title: 'Verified Food Database',
+                      description:
+                          '2,500+ Indian & global foods (NIN IFCT 2017).',
+                    ),
+                    Divider(
+                        height: 1, indent: 52, color: context.sc.cardBorder),
+                    _buildPillarRow(
+                      context: context,
+                      icon: Icons.lock_outline_rounded,
+                      title: 'Local-First Privacy',
+                      description:
+                          'Logs stay on your device with zero tracking.',
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               _buildLegalSection(context),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               _buildFooterCard(context),
               const SizedBox(height: 32),
             ],
@@ -90,7 +102,7 @@ class AboutScreen extends StatelessWidget {
             child: ListTile(
               key: const Key('about_medical_disclaimer_btn'),
               leading: Icon(Icons.health_and_safety_outlined,
-                  color: context.sc.activeBlue),
+                  color: context.sc.accent),
               title: Text(
                 LegalCopy.medicalDisclaimerTitle,
                 style: TextStyle(
@@ -117,8 +129,8 @@ class AboutScreen extends StatelessWidget {
             label: 'Open Privacy Policy',
             child: ListTile(
               key: const Key('about_privacy_policy_btn'),
-              leading: Icon(Icons.privacy_tip_outlined,
-                  color: context.sc.activeBlue),
+              leading:
+                  Icon(Icons.privacy_tip_outlined, color: context.sc.accent),
               title: Text(
                 LegalCopy.privacyPolicyTitle,
                 style: TextStyle(
@@ -154,30 +166,7 @@ class AboutScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [context.sc.activeBlue, context.sc.calories],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: context.sc.activeBlue.withAlpha(60),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Icon(
-              Icons.bolt_rounded,
-              size: 38,
-              color: Theme.of(context).colorScheme.onPrimary,
-            ),
-          ),
+          const SiqueLogoMark(size: 64),
           const SizedBox(height: 14),
           Text(
             'Sique',
@@ -194,7 +183,7 @@ class AboutScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: context.sc.activeBlue,
+              color: context.sc.accent,
             ),
           ),
           const SizedBox(height: 8),
@@ -206,7 +195,7 @@ class AboutScreen extends StatelessWidget {
               border: Border.all(color: context.sc.cardBorder),
             ),
             child: Text(
-              'v5.0.0 • Pure Paper & Obsidian',
+              'v5.1.0 • Adaptive Nutrition',
               style: TextStyle(
                 fontSize: 11,
                 color: context.sc.textMuted,
@@ -218,31 +207,17 @@ class AboutScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPillarTile({
+  Widget _buildPillarRow({
     required BuildContext context,
     required IconData icon,
-    required Color color,
     required String title,
     required String description,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.sc.cardSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.sc.cardBorder),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withAlpha(30),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 20, color: color),
-          ),
+          Icon(icon, size: 22, color: context.sc.accent),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -252,17 +227,19 @@ class AboutScreen extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: context.sc.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
                   description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
                     color: context.sc.textSecondary,
-                    height: 1.4,
+                    height: 1.3,
                   ),
                 ),
               ],
@@ -293,11 +270,11 @@ class AboutScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Crafted with Flutter & Riverpod. Designed for high-performance athletic macro tracking and evidence-based nutrition.',
+            'Built with Flutter & Riverpod for evidence-based nutrition.',
             style: TextStyle(
               fontSize: 11,
               color: context.sc.textMuted,
-              height: 1.4,
+              height: 1.35,
             ),
             textAlign: TextAlign.center,
           ),

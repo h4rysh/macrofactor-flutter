@@ -149,13 +149,13 @@ class QuickActionsSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  // Stitch v2 2x2 Bento Grid
+                  // 2x2 Bento Grid — Vitality Coral-Red primary hero tile + monochrome elevated tiles
                   Row(
                     children: [
                       Expanded(
                         child: SiqueEntrance(
                           index: 0,
-                          duration: const Duration(milliseconds: 340),
+                          duration: const Duration(milliseconds: 280),
                           curve: AppMotion.stitchBarSpring,
                           child: _buildHeroBentoTile(
                             context: context,
@@ -163,6 +163,7 @@ class QuickActionsSheet extends StatelessWidget {
                             title: 'Search Food',
                             subtitle: 'Meals & staples',
                             color: context.sc.accent,
+                            isPrimaryHero: true,
                             onTap: () {
                               final (_, loggedAt, _) =
                                   _resolveSelectedDateAndTime(context);
@@ -182,7 +183,7 @@ class QuickActionsSheet extends StatelessWidget {
                       Expanded(
                         child: SiqueEntrance(
                           index: 1,
-                          duration: const Duration(milliseconds: 340),
+                          duration: const Duration(milliseconds: 280),
                           curve: AppMotion.stitchBarSpring,
                           child: _buildHeroBentoTile(
                             context: context,
@@ -212,7 +213,7 @@ class QuickActionsSheet extends StatelessWidget {
                       Expanded(
                         child: SiqueEntrance(
                           index: 2,
-                          duration: const Duration(milliseconds: 340),
+                          duration: const Duration(milliseconds: 280),
                           curve: AppMotion.stitchBarSpring,
                           child: _buildHeroBentoTile(
                             context: context,
@@ -239,7 +240,7 @@ class QuickActionsSheet extends StatelessWidget {
                       Expanded(
                         child: SiqueEntrance(
                           index: 3,
-                          duration: const Duration(milliseconds: 340),
+                          duration: const Duration(milliseconds: 280),
                           curve: AppMotion.stitchBarSpring,
                           child: _buildHeroBentoTile(
                             context: context,
@@ -262,7 +263,7 @@ class QuickActionsSheet extends StatelessWidget {
                   // 2 Full-Width Utility Rows
                   SiqueEntrance(
                     index: 4,
-                    duration: const Duration(milliseconds: 340),
+                    duration: const Duration(milliseconds: 280),
                     curve: AppMotion.stitchEaseOut,
                     child: _buildActionListRow(
                       context: context,
@@ -274,7 +275,7 @@ class QuickActionsSheet extends StatelessWidget {
                   const SizedBox(height: 8),
                   SiqueEntrance(
                     index: 5,
-                    duration: const Duration(milliseconds: 340),
+                    duration: const Duration(milliseconds: 280),
                     curve: AppMotion.stitchEaseOut,
                     child: _buildActionListRow(
                       context: context,
@@ -300,7 +301,15 @@ class QuickActionsSheet extends StatelessWidget {
     required String subtitle,
     required Color color,
     required VoidCallback onTap,
+    bool isPrimaryHero = false,
   }) {
+    final sc = context.sc;
+    final fgPrimary = isPrimaryHero ? sc.buttonText : sc.textPrimary;
+    final fgSecondary = isPrimaryHero ? sc.buttonText : sc.textSecondary;
+    final iconBg =
+        isPrimaryHero ? sc.buttonText.withValues(alpha: 0.18) : sc.cardSurface;
+    final iconFg = isPrimaryHero ? sc.buttonText : color;
+
     return Semantics(
       button: true,
       label: '$title. $subtitle',
@@ -312,9 +321,11 @@ class QuickActionsSheet extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: context.sc.cardElevated,
+            color: isPrimaryHero ? sc.accent : sc.cardElevated,
             borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: context.sc.cardBorder, width: 0.8),
+            border: isPrimaryHero
+                ? null
+                : Border.all(color: sc.cardBorder, width: 0.8),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,10 +334,10 @@ class QuickActionsSheet extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
+                  color: iconBg,
                   borderRadius: AppRadii.mdBorderRadius,
                 ),
-                child: Icon(icon, color: color, size: 22),
+                child: Icon(icon, color: iconFg, size: 22),
               ),
               const SizedBox(height: 14),
               Text(
@@ -334,7 +345,7 @@ class QuickActionsSheet extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: context.sc.textPrimary,
+                  color: fgPrimary,
                   height: 1.25,
                 ),
               ),
@@ -343,7 +354,7 @@ class QuickActionsSheet extends StatelessWidget {
                 subtitle,
                 style: TextStyle(
                   fontSize: 11,
-                  color: context.sc.textSecondary,
+                  color: fgSecondary,
                 ),
               ),
             ],
@@ -551,7 +562,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
                         borderSide: BorderSide(
-                          color: context.sc.activeBlue,
+                          color: context.sc.accent,
                           width: 1.2,
                         ),
                       ),
