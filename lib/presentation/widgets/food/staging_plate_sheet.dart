@@ -32,6 +32,7 @@ class StagingPlateSheet extends ConsumerStatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 640),
       backgroundColor: Colors.transparent,
       builder: (_) => StagingPlateSheet(
         mealType: mealType,
@@ -278,32 +279,32 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                         Icons.delete_sweep_outlined,
                         color: context.sc.textSecondary,
                       ),
-                      onPressed: () async {
+                      onPressed: () {
                         AppHaptics.lightImpact();
-                        final confirmed = await showDialog<bool>(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            backgroundColor: context.sc.cardSurface,
-                            title: const Text('Clear staging plate?'),
+                        final snapshot = List<StagedPlateItem>.of(items);
+                        final messenger = ScaffoldMessenger.of(context);
+                        final accentColor = context.sc.accent;
+                        notifier.clear();
+                        Navigator.of(context).pop();
+                        messenger.hideCurrentSnackBar();
+                        messenger.showSnackBar(
+                          SnackBar(
                             content: Text(
-                              'Remove all ${items.length} staged item${items.length == 1 ? '' : 's'} without logging?',
+                              'Cleared ${snapshot.length} staged item${snapshot.length == 1 ? '' : 's'}',
                             ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(false),
-                                child: const Text('Keep'),
-                              ),
-                              TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(true),
-                                child: const Text('Clear'),
-                              ),
-                            ],
+                            action: SnackBarAction(
+                              label: 'Undo',
+                              textColor: accentColor,
+                              onPressed: () {
+                                for (var i = 0; i < snapshot.length; i++) {
+                                  notifier.restoreItem(snapshot[i], index: i);
+                                }
+                              },
+                            ),
+                            duration: const Duration(seconds: 5),
+                            behavior: SnackBarBehavior.floating,
                           ),
                         );
-                        if (confirmed == true && context.mounted) {
-                          notifier.clear();
-                          Navigator.of(context).pop();
-                        }
                       },
                     ),
                 ],

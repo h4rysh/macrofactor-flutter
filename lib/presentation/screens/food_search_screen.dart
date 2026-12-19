@@ -565,7 +565,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                   ),
                 ),
                 SizedBox(
-                  height: 46,
+                  height: 58,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -626,7 +626,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                         padding: const EdgeInsets.all(4),
                                         decoration: BoxDecoration(
                                           color: context.sc.activeBlue
-                                              .withAlpha(35),
+                                              .withValues(alpha: 0.14),
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(
@@ -698,6 +698,8 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                             : null,
                                   ))
                             : ListView.separated(
+                                keyboardDismissBehavior:
+                                    ScrollViewKeyboardDismissBehavior.onDrag,
                                 padding: EdgeInsets.fromLTRB(
                                   16,
                                   16,

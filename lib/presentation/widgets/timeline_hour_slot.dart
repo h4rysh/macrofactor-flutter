@@ -19,6 +19,8 @@ class TimelineHourSlot extends StatelessWidget {
     this.yesterdayEntries = const [],
     this.onCopyYesterday,
     this.isFastingWindow = false,
+    this.isMultiSelect = false,
+    this.selectedIds = const {},
   });
 
   final int hour;
@@ -29,6 +31,8 @@ class TimelineHourSlot extends StatelessWidget {
   final ValueChanged<DailyFoodLogEntry> onEntryDelete;
   final ValueChanged<DailyFoodLogEntry>? onEntryDuplicate;
   final bool isFastingWindow;
+  final bool isMultiSelect;
+  final Set<int> selectedIds;
 
   /// Entries from the same hour slot on the previous day, used for Copy Yesterday.
   final List<DailyFoodLogEntry> yesterdayEntries;
@@ -213,16 +217,49 @@ class TimelineHourSlot extends StatelessWidget {
                     )
                   else
                     // Detailed mode: full food cards
-                    ...entries.map(
-                      (entry) => TimelineFoodCard(
+                    ...entries.map((entry) {
+                      final isSelected = isMultiSelect &&
+                          entry.id != null &&
+                          selectedIds.contains(entry.id);
+                      final card = TimelineFoodCard(
                         entry: entry,
                         onTap: () => onEntryTap(entry),
                         onDelete: () => onEntryDelete(entry),
                         onDuplicate: onEntryDuplicate != null
                             ? () => onEntryDuplicate!(entry)
                             : null,
-                      ),
-                    ),
+                      );
+                      if (!isMultiSelect) return card;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 4),
+                        decoration: BoxDecoration(
+                          borderRadius: AppRadii.lgBorderRadius,
+                          border: Border.all(
+                            color: isSelected
+                                ? context.sc.accent
+                                : Colors.transparent,
+                            width: isSelected ? 1.5 : 0,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4, right: 6),
+                              child: Icon(
+                                isSelected
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                size: 20,
+                                color: isSelected
+                                    ? context.sc.accent
+                                    : context.sc.textMuted,
+                              ),
+                            ),
+                            Expanded(child: card),
+                          ],
+                        ),
+                      );
+                    }),
                 ] else ...[
                   if (showCopyYesterday)
                     // "Copy Yesterday" subtle action button

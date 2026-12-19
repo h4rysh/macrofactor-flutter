@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../data/services/home_widget_sync_service.dart';
@@ -102,6 +101,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     if (_isMultiSelect) {
       final eid = entry.id;
       if (eid != null) {
+        AppHaptics.selectionClick();
         setState(() {
           if (!_selectedIds.remove(eid)) {
             _selectedIds.add(eid);
@@ -308,6 +308,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     final selectedDate = DateTime.tryParse(selectedDateStr) ?? now;
     final allLogs = ref.watch(dailyFoodLogsProvider);
     final macroTargets = ref.watch(macroTargetProvider);
+    final activeFastSession = ref.watch(fastingSessionProvider);
 
     // Filter logs for selected date
     final dayLogs =
@@ -359,305 +360,326 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     return Scaffold(
       backgroundColor: context.sc.background,
       body: SafeArea(
-        child: Stack(
-          children: [
-            Column(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Stack(
               children: [
-                if (_isMultiSelect)
-                  BatchDiaryToolbar(
-                    selectedIds: _selectedIds,
-                    dayLogs: dayLogs,
-                    onClear: () => setState(() {
-                      _isMultiSelect = false;
-                      _selectedIds.clear();
-                    }),
-                  ),
-                Expanded(
-                  child: CustomScrollView(
-                    key: const PageStorageKey('timeline_scroll_view'),
-                    slivers: [
-                      // 1. Signature Date Carousel Ribbon with Authentic Header:
-                      // [ ≡ ]           < Today ▾ >           [ ☰ ]
-                      // and 7-day circular ribbon (M 12, T 13, W 14...)
-                      SliverToBoxAdapter(
-                        child: DateCarouselRibbon(
-                          selectedDate: selectedDate,
-                          now: now,
-                          loggedDates: loggedDateSet,
-                          onDateSelected: (date) {
-                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                            ref.read(selectedDateProvider.notifier).state =
-                                DateFormat('yyyy-MM-dd').format(date);
-                          },
-                          trailing: PopupMenuButton<String>(
-                            icon: Icon(
-                              Icons.more_horiz_rounded,
-                              size: 22,
-                              color: _isMultiSelect
-                                  ? context.sc.activeBlue
-                                  : context.sc.textSecondary,
-                            ),
-                            tooltip: 'Food Log Actions',
-                            color: context.sc.cardElevated,
-                            onSelected: (value) {
-                              if (value == 'quick_add') {
-                                QuickAddMacrosSheet.show(
-                                  context,
-                                  date: selectedDate,
-                                  mealType: MealType.forHour(now.hour),
-                                  loggedAt: _selectedDateWithCurrentTime,
-                                );
-                              } else if (value == 'batch_select') {
-                                setState(() {
-                                  _isMultiSelect = !_isMultiSelect;
-                                  _selectedIds.clear();
-                                });
-                              } else if (value == 'toggle_collapse') {
-                                setState(() => _isCollapsed = !_isCollapsed);
-                              }
-                            },
-                            itemBuilder: (ctx) => [
-                              PopupMenuItem<String>(
-                                value: 'quick_add',
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.bolt_rounded,
-                                        size: 20, color: context.sc.calories),
-                                    const SizedBox(width: 12),
-                                    const Text('Quick Add Macros'),
-                                  ],
-                                ),
-                              ),
-                              PopupMenuItem<String>(
-                                value: 'batch_select',
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      _isMultiSelect
-                                          ? Icons.checklist_rtl_rounded
-                                          : Icons.checklist_rounded,
-                                      size: 20,
-                                      color: _isMultiSelect
-                                          ? context.sc.activeBlue
-                                          : context.sc.textSecondary,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Text(_isMultiSelect
-                                        ? 'Exit Batch Select'
-                                        : 'Batch Select'),
-                                  ],
-                                ),
-                              ),
-                              PopupMenuItem<String>(
-                                value: 'toggle_collapse',
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      _isCollapsed
-                                          ? Icons.view_agenda_outlined
-                                          : Icons.format_list_bulleted_rounded,
-                                      size: 20,
-                                      color: context.sc.textSecondary,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Text(_isCollapsed
-                                        ? 'Expand Timeline'
-                                        : 'Collapse Timeline'),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                Column(
+                  children: [
+                    if (_isMultiSelect)
+                      BatchDiaryToolbar(
+                        selectedIds: _selectedIds,
+                        dayLogs: dayLogs,
+                        onClear: () => setState(() {
+                          _isMultiSelect = false;
+                          _selectedIds.clear();
+                        }),
                       ),
-
-                      const SliverToBoxAdapter(child: SizedBox(height: 8)),
-
-                      // 2. Nutrition Summary Progress Banner
-                      SliverToBoxAdapter(
-                        child: NutritionSummaryBanner(
-                          consumed: dailyAggregate,
-                          targets: macroTargets,
-                        ),
-                      ),
-
-                      const SliverToBoxAdapter(child: SizedBox(height: 8)),
-
-                      if (visibleHours.isNotEmpty)
-                        SliverToBoxAdapter(
-                          child: DayNoteAndRepeatsBanner(date: selectedDate),
-                        ),
-
-                      // 4. Hourly Timeline Slots (or clean empty state when empty slots are hidden)
-                      if (visibleHours.isEmpty)
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 48, 24, 48),
-                            child: Column(
-                              children: [
-                                const SiquePlateIllustration(size: 80),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'No meals logged yet',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: context.sc.textPrimary,
-                                  ),
+                    Expanded(
+                      child: CustomScrollView(
+                        key: const PageStorageKey('timeline_scroll_view'),
+                        slivers: [
+                          // 1. Signature Date Carousel Ribbon with Authentic Header:
+                          // [ ≡ ]           < Today ▾ >           [ ☰ ]
+                          // and 7-day circular ribbon (M 12, T 13, W 14...)
+                          SliverToBoxAdapter(
+                            child: DateCarouselRibbon(
+                              selectedDate: selectedDate,
+                              now: now,
+                              loggedDates: loggedDateSet,
+                              onDateSelected: (date) {
+                                ScaffoldMessenger.of(context)
+                                    .hideCurrentSnackBar();
+                                ref.read(selectedDateProvider.notifier).state =
+                                    DateFormat('yyyy-MM-dd').format(date);
+                              },
+                              trailing: PopupMenuButton<String>(
+                                icon: Icon(
+                                  Icons.more_horiz_rounded,
+                                  size: 22,
+                                  color: _isMultiSelect
+                                      ? context.sc.activeBlue
+                                      : context.sc.textSecondary,
                                 ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Search or scan a food below to start your day.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: context.sc.textSecondary,
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                ElevatedButton.icon(
-                                  onPressed: () {
-                                    Navigator.push(
+                                tooltip: 'Food Log Actions',
+                                color: context.sc.cardElevated,
+                                onSelected: (value) {
+                                  if (value == 'quick_add') {
+                                    QuickAddMacrosSheet.show(
                                       context,
-                                      FoodSearchScreen.route(
-                                        mealType: MealType.forHour(now.hour),
-                                        initialLoggedAt:
-                                            _selectedDateWithCurrentTime,
-                                      ),
+                                      date: selectedDate,
+                                      mealType: MealType.forHour(now.hour),
+                                      loggedAt: _selectedDateWithCurrentTime,
                                     );
-                                  },
-                                  icon: const Icon(Icons.add_rounded, size: 18),
-                                  label: const Text('Log Food'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        context.sc.buttonBackground,
-                                    foregroundColor: context.sc.buttonText,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                  } else if (value == 'batch_select') {
+                                    setState(() {
+                                      _isMultiSelect = !_isMultiSelect;
+                                      _selectedIds.clear();
+                                    });
+                                  } else if (value == 'toggle_collapse') {
+                                    setState(
+                                        () => _isCollapsed = !_isCollapsed);
+                                  }
+                                },
+                                itemBuilder: (ctx) => [
+                                  PopupMenuItem<String>(
+                                    value: 'quick_add',
+                                    child: Row(
+                                      children: [
+                                        Icon(Icons.bolt_rounded,
+                                            size: 20,
+                                            color: context.sc.calories),
+                                        const SizedBox(width: 12),
+                                        const Text('Quick Add Macros'),
+                                      ],
                                     ),
                                   ),
-                                ),
-                              ],
+                                  PopupMenuItem<String>(
+                                    value: 'batch_select',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          _isMultiSelect
+                                              ? Icons.checklist_rtl_rounded
+                                              : Icons.checklist_rounded,
+                                          size: 20,
+                                          color: _isMultiSelect
+                                              ? context.sc.activeBlue
+                                              : context.sc.textSecondary,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Text(_isMultiSelect
+                                            ? 'Exit Batch Select'
+                                            : 'Batch Select'),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuItem<String>(
+                                    value: 'toggle_collapse',
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          _isCollapsed
+                                              ? Icons.view_agenda_outlined
+                                              : Icons
+                                                  .format_list_bulleted_rounded,
+                                          size: 20,
+                                          color: context.sc.textSecondary,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Text(_isCollapsed
+                                            ? 'Expand Timeline'
+                                            : 'Collapse Timeline'),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        )
-                      else
-                        SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              final hour = visibleHours[index];
-                              final hourEntries = dayLogs
-                                  .where((e) => e.loggedAt.hour == hour)
-                                  .toList();
-                              final hourYesterday = yesterdayLogs
-                                  .where((e) => e.loggedAt.hour == hour)
-                                  .toList();
-                              final activeFast =
-                                  ref.watch(fastingSessionProvider);
-                              final slotDt = DateTime(selectedDate.year,
-                                  selectedDate.month, selectedDate.day, hour);
-                              final isFastingHour = activeFast != null &&
-                                  !slotDt.isBefore(activeFast.startTime) &&
-                                  slotDt.isBefore(activeFast.targetEndTime);
 
-                              return TimelineHourSlot(
-                                key: ValueKey(hour),
-                                hour: hour,
-                                entries: hourEntries,
-                                isCollapsed: _isCollapsed,
-                                isFastingWindow: isFastingHour,
-                                onAddTap: () => _onAddForHour(hour),
-                                onEntryTap: _onEntryTap,
-                                yesterdayEntries: hourYesterday,
-                                onCopyYesterday: (entriesToCopy) =>
-                                    _copyYesterdayEntries(
-                                  entriesToCopy,
-                                  selectedDate,
-                                  hour,
-                                ),
-                                onEntryDuplicate: (entry) {
-                                  HapticFeedback.lightImpact();
-                                  final newLoggedAt =
-                                      _isSameDay(selectedDate, now)
-                                          ? _selectedDateWithCurrentTime
-                                          : DateTime(
-                                              selectedDate.year,
-                                              selectedDate.month,
-                                              selectedDate.day,
-                                              entry.loggedAt.hour,
-                                              entry.loggedAt.minute,
-                                            );
-                                  final insertedId = ref
-                                      .read(dailyFoodLogsProvider.notifier)
-                                      .addEntry(
-                                        food: entry.food,
-                                        portionUnit: entry.portionUnit,
-                                        quantity: entry.quantity,
-                                        mealType: entry.mealType,
-                                        oilModifier: entry.oilModifier,
-                                        loggedAt: newLoggedAt,
-                                      );
-                                  ScaffoldMessenger.of(context)
-                                      .hideCurrentSnackBar();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content:
-                                          Text('Duplicated ${entry.foodName}'),
-                                      action: SnackBarAction(
-                                        label: 'Undo',
-                                        textColor: context.sc.accent,
-                                        onPressed: () {
-                                          ref
-                                              .read(dailyFoodLogsProvider
-                                                  .notifier)
-                                              .removeEntry(insertedId);
-                                        },
-                                      ),
-                                      behavior: SnackBarBehavior.floating,
-                                      duration: const Duration(seconds: 5),
-                                    ),
-                                  );
-                                },
-                                onEntryDelete: (entry) {
-                                  HapticFeedback.heavyImpact();
-                                  ref
-                                      .read(dailyFoodLogsProvider.notifier)
-                                      .removeEntry(entry.id);
-                                  ScaffoldMessenger.of(context)
-                                      .hideCurrentSnackBar();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content:
-                                          Text('Removed ${entry.foodName}'),
-                                      action: SnackBarAction(
-                                        label: 'Undo',
-                                        textColor: context.sc.accent,
-                                        onPressed: () {
-                                          ref
-                                              .read(dailyFoodLogsProvider
-                                                  .notifier)
-                                              .restoreEntry(entry);
-                                        },
-                                      ),
-                                      behavior: SnackBarBehavior.floating,
-                                      duration: const Duration(seconds: 5),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
-                            childCount: visibleHours.length,
+                          const SliverToBoxAdapter(child: SizedBox(height: 8)),
+
+                          // 2. Nutrition Summary Progress Banner
+                          SliverToBoxAdapter(
+                            child: NutritionSummaryBanner(
+                              consumed: dailyAggregate,
+                              targets: macroTargets,
+                            ),
                           ),
-                        ),
 
-                      // Bottom padding to avoid floating navigation dock overlap
-                      const SliverToBoxAdapter(child: SizedBox(height: 110)),
-                    ],
-                  ),
+                          const SliverToBoxAdapter(child: SizedBox(height: 8)),
+
+                          if (visibleHours.isNotEmpty)
+                            SliverToBoxAdapter(
+                              child:
+                                  DayNoteAndRepeatsBanner(date: selectedDate),
+                            ),
+
+                          // 4. Hourly Timeline Slots (or clean empty state when empty slots are hidden)
+                          if (visibleHours.isEmpty)
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(24, 48, 24, 48),
+                                child: Column(
+                                  children: [
+                                    const SiquePlateIllustration(size: 80),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      'No meals logged yet',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: context.sc.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Search or scan a food below to start your day.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: context.sc.textSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                    ElevatedButton.icon(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          FoodSearchScreen.route(
+                                            mealType:
+                                                MealType.forHour(now.hour),
+                                            initialLoggedAt:
+                                                _selectedDateWithCurrentTime,
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(Icons.add_rounded,
+                                          size: 18),
+                                      label: const Text('Log Food'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            context.sc.buttonBackground,
+                                        foregroundColor: context.sc.buttonText,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else
+                            SliverList(
+                              delegate: SliverChildBuilderDelegate(
+                                (context, index) {
+                                  final hour = visibleHours[index];
+                                  final hourEntries = dayLogs
+                                      .where((e) => e.loggedAt.hour == hour)
+                                      .toList();
+                                  final hourYesterday = yesterdayLogs
+                                      .where((e) => e.loggedAt.hour == hour)
+                                      .toList();
+                                  final activeFast = activeFastSession;
+                                  final slotDt = DateTime(
+                                      selectedDate.year,
+                                      selectedDate.month,
+                                      selectedDate.day,
+                                      hour);
+                                  final isFastingHour = activeFast != null &&
+                                      !slotDt.isBefore(activeFast.startTime) &&
+                                      slotDt.isBefore(activeFast.targetEndTime);
+
+                                  return TimelineHourSlot(
+                                    key: ValueKey(hour),
+                                    hour: hour,
+                                    entries: hourEntries,
+                                    isCollapsed: _isCollapsed,
+                                    isFastingWindow: isFastingHour,
+                                    isMultiSelect: _isMultiSelect,
+                                    selectedIds: _selectedIds,
+                                    onAddTap: () => _onAddForHour(hour),
+                                    onEntryTap: _onEntryTap,
+                                    yesterdayEntries: hourYesterday,
+                                    onCopyYesterday: (entriesToCopy) =>
+                                        _copyYesterdayEntries(
+                                      entriesToCopy,
+                                      selectedDate,
+                                      hour,
+                                    ),
+                                    onEntryDuplicate: (entry) {
+                                      AppHaptics.lightImpact();
+                                      final newLoggedAt =
+                                          _isSameDay(selectedDate, now)
+                                              ? _selectedDateWithCurrentTime
+                                              : DateTime(
+                                                  selectedDate.year,
+                                                  selectedDate.month,
+                                                  selectedDate.day,
+                                                  entry.loggedAt.hour,
+                                                  entry.loggedAt.minute,
+                                                );
+                                      final insertedId = ref
+                                          .read(dailyFoodLogsProvider.notifier)
+                                          .addEntry(
+                                            food: entry.food,
+                                            portionUnit: entry.portionUnit,
+                                            quantity: entry.quantity,
+                                            mealType: entry.mealType,
+                                            oilModifier: entry.oilModifier,
+                                            loggedAt: newLoggedAt,
+                                          );
+                                      ScaffoldMessenger.of(context)
+                                          .hideCurrentSnackBar();
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                              'Duplicated ${entry.foodName}'),
+                                          action: SnackBarAction(
+                                            label: 'Undo',
+                                            textColor: context.sc.accent,
+                                            onPressed: () {
+                                              ref
+                                                  .read(dailyFoodLogsProvider
+                                                      .notifier)
+                                                  .removeEntry(insertedId);
+                                            },
+                                          ),
+                                          behavior: SnackBarBehavior.floating,
+                                          duration: const Duration(seconds: 5),
+                                        ),
+                                      );
+                                    },
+                                    onEntryDelete: (entry) {
+                                      AppHaptics.heavyImpact();
+                                      ref
+                                          .read(dailyFoodLogsProvider.notifier)
+                                          .removeEntry(entry.id);
+                                      ScaffoldMessenger.of(context)
+                                          .hideCurrentSnackBar();
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content:
+                                              Text('Removed ${entry.foodName}'),
+                                          action: SnackBarAction(
+                                            label: 'Undo',
+                                            textColor: context.sc.accent,
+                                            onPressed: () {
+                                              ref
+                                                  .read(dailyFoodLogsProvider
+                                                      .notifier)
+                                                  .restoreEntry(entry);
+                                            },
+                                          ),
+                                          behavior: SnackBarBehavior.floating,
+                                          duration: const Duration(seconds: 5),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                                childCount: visibleHours.length,
+                              ),
+                            ),
+
+                          // Bottom padding to avoid floating navigation dock overlap
+                          const SliverToBoxAdapter(
+                              child: SizedBox(height: 110)),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

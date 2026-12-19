@@ -85,6 +85,7 @@ class PlateServingSheet extends StatefulWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 640),
       backgroundColor: Colors.transparent,
       builder: (ctx) => PlateServingSheet(
         food: food,
@@ -327,20 +328,12 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                             Flexible(
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: context.sc.cardElevated,
-                                    borderRadius: AppRadii.mdBorderRadius,
-                                  ),
-                                  child: Text(
-                                    timeStr,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: context.sc.textPrimary,
-                                    ),
+                                child: Text(
+                                  timeStr,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: context.sc.textSecondary,
                                   ),
                                 ),
                               ),
@@ -383,8 +376,10 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                     hint:
                                         'Double tap to change meal slot, currently set to ${_selectedMeal.displayName}',
                                     child: Container(
+                                      constraints:
+                                          const BoxConstraints(minHeight: 44),
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 4),
+                                          horizontal: 12, vertical: 8),
                                       decoration: BoxDecoration(
                                         color: context.sc.cardElevated,
                                         borderRadius: AppRadii.mdBorderRadius,
