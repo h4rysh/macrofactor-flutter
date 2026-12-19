@@ -54,7 +54,7 @@ class _SevenDayDistributionChartState
       SemanticsService.sendAnnouncement(
         View.of(context),
         '${day.dayName}: ${day.calories.round()} calories',
-        TextDirection.ltr,
+        Directionality.of(context),
       );
     }
   }
@@ -237,7 +237,7 @@ class _SevenDayDistributionChartState
                                             ? FontWeight.w700
                                             : FontWeight.w600,
                                         color: isSelected
-                                            ? sc.caloriesSecondary
+                                            ? sc.accent
                                             : sc.textSecondary,
                                         fontFeatures: const [
                                           FontFeature.tabularFigures()
@@ -317,7 +317,7 @@ class _SevenDayDistributionChartState
                                             width: 4,
                                             height: 4,
                                             decoration: BoxDecoration(
-                                              color: sc.calories,
+                                              color: sc.accent,
                                               shape: BoxShape.circle,
                                             ),
                                           ),

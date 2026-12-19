@@ -181,7 +181,7 @@ class StrategyScreen extends ConsumerWidget {
               program.mode,
               profile,
             ),
-            icon: Icon(Icons.tune_rounded, color: sc.accent),
+            icon: Icon(Icons.tune_rounded, color: sc.textPrimary),
             tooltip: 'Program & Goal Settings',
           ),
           const SizedBox(width: 4),
@@ -266,23 +266,23 @@ class StrategyScreen extends ConsumerWidget {
                 ],
 
                 // 1. Goal & Metabolic Hero Card
-                const SiqueEntrance(
-                  index: 0,
-                  child: GoalAndMetabolicHeroCard(),
+                SiqueEntrance(
+                  index: isFinalized ? 0 : 1,
+                  child: const GoalAndMetabolicHeroCard(),
                 ),
                 const SizedBox(height: 20),
 
                 // 2. 7-Day Calorie Split
-                const SiqueEntrance(
-                  index: 1,
-                  child: SevenDayDistributionChart(),
+                SiqueEntrance(
+                  index: isFinalized ? 1 : 2,
+                  child: const SevenDayDistributionChart(),
                 ),
                 const SizedBox(height: 20),
 
                 // 3. Weekly Focus Challenges (2+1)
-                const SiqueEntrance(
-                  index: 2,
-                  child: WeeklyChallengesSection(),
+                SiqueEntrance(
+                  index: isFinalized ? 2 : 3,
+                  child: const WeeklyChallengesSection(),
                 ),
                 const SizedBox(height: 20),
 
@@ -559,23 +559,12 @@ class StrategyScreen extends ConsumerWidget {
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected
-                ? sc.calories.withValues(alpha: 0.16)
-                : sc.cardElevated,
+            color: isSelected ? sc.accentSoft : sc.cardElevated,
             borderRadius: AppRadii.mdBorderRadius,
             border: Border.all(
-              color: isSelected ? sc.calories : Colors.transparent,
+              color: isSelected ? sc.accent : Colors.transparent,
               width: 1.5,
             ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: sc.calories.withValues(alpha: 0.25),
-                      blurRadius: 10,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
           ),
           alignment: Alignment.center,
           child: FittedBox(
@@ -585,7 +574,7 @@ class StrategyScreen extends ConsumerWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? sc.calories : sc.textSecondary,
+                color: isSelected ? sc.accent : sc.textSecondary,
               ),
             ),
           ),

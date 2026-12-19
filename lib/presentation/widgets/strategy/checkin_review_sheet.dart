@@ -75,60 +75,48 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                 // Title Header
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: sc.calories.withValues(alpha: 0.15),
-                        borderRadius: AppRadii.mdBorderRadius,
-                      ),
-                      child: Icon(
-                        Icons.auto_awesome_rounded,
-                        color: sc.calories,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'WEEKLY COACHING CHECK-IN',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: sc.calories,
-                                letterSpacing: 0.8,
-                              ),
+                          Text(
+                            'Weekly Check-In',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: sc.textPrimary,
+                              letterSpacing: -0.4,
                             ),
                           ),
                           const SizedBox(height: 2),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              rec.isManualMode
-                                  ? 'Manual Mode Check-In'
-                                  : 'Metabolic Recommendation',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                color: sc.textPrimary,
-                              ),
+                          Text(
+                            rec.isManualMode
+                                ? 'Manual Mode Review'
+                                : 'Calibrated from your latest trends',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: sc.textSecondary,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Close',
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(
-                        Icons.close_rounded,
-                        color: sc.textSecondary,
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: sc.cardElevated,
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        tooltip: 'Close',
+                        padding: EdgeInsets.zero,
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: sc.textSecondary,
+                        ),
                       ),
                     ),
                   ],

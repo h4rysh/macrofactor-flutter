@@ -236,28 +236,23 @@ class _ChallengeRingTile extends StatelessWidget {
             .clamp(0.0, 1.0)
         : 0.0;
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected
-                      ? color.withValues(alpha: 0.65)
-                      : Colors.transparent,
-                  width: 2,
-                ),
-              ),
-              child: SizedBox(
-                width: 64,
-                height: 64,
+    final done = challenge.currentValue.round();
+    final target = challenge.targetValue.round();
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: '${challenge.title}: $done of $target days completed',
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 68,
+                height: 68,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -274,11 +269,13 @@ class _ChallengeRingTile extends StatelessWidget {
                       curve: AppMotion.stitchEaseOut,
                       builder: (context, animatedProgress, _) {
                         return CustomPaint(
-                          size: const Size(64, 64),
+                          size: const Size(68, 68),
                           painter: _FitnessRingPainter(
                             progress: animatedProgress,
                             trackColor: sc.cardElevated,
-                            progressColor: color,
+                            progressColor: isSelected
+                                ? color
+                                : color.withValues(alpha: 0.72),
                           ),
                         );
                       },
@@ -289,7 +286,7 @@ class _ChallengeRingTile extends StatelessWidget {
                         Icon(icon, size: 16, color: color),
                         const SizedBox(height: 1),
                         Text(
-                          '${challenge.currentValue.round()}/${challenge.targetValue.round()}',
+                          '$done/$target',
                           style: AppTypography.numericCaption.copyWith(
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
@@ -301,19 +298,19 @@ class _ChallengeRingTile extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              challenge.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: AppTypography.labelSmall.copyWith(
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? sc.textPrimary : sc.textSecondary,
+              const SizedBox(height: 6),
+              Text(
+                challenge.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppTypography.labelSmall.copyWith(
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  color: isSelected ? sc.textPrimary : sc.textSecondary,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

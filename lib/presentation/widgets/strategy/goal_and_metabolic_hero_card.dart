@@ -8,6 +8,7 @@ import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
+import 'package:sique/presentation/widgets/charts/sique_sparkline.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
@@ -35,6 +36,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final sc = context.sc;
     final profile = ref.watch(userProfileProvider);
     final exp = ref.watch(expenditureStateProvider);
+    final expSeries = ref.watch(expenditureHistorySeriesProvider);
     final eta = ref.watch(goalEtaProjectionProvider);
     final checkIn = ref.watch(checkInRecommendationV2Provider);
     final program = ref.watch(weeklyMacroProgramProvider);
@@ -63,8 +65,13 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final rateLabel = profile.goalType == GoalType.maintenance
         ? 'Maintain'
         : '${profile.weeklyRateOfChangePct > 0 ? '+' : ''}${profile.weeklyRateOfChangePct.toStringAsFixed(1)}%/wk';
+    final modeShortLabel = switch (program.mode) {
+      ProgramMode.coached => 'Coached',
+      ProgramMode.collaborative => 'Collab',
+      ProgramMode.manual => 'Manual',
+    };
     final heroMetadataLine =
-        '${profile.goalType.displayName} · $rateLabel · ${program.mode.displayName}';
+        '${profile.goalType.displayName} · $rateLabel · $modeShortLabel';
 
     final days = program.days;
     final avgKcal = days.isNotEmpty
@@ -172,7 +179,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                   ),
                   decoration: BoxDecoration(
                     color: sc.buttonBackground,
-                    borderRadius: AppRadii.mdBorderRadius,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -251,11 +258,21 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    SiqueSparkline(
+                      values: expSeries
+                          .map((r) => r.expenditureKcal)
+                          .toList(growable: false),
+                      color: sc.accent,
+                      height: 22,
+                      strokeWidth: 1.8,
+                      showAreaFill: true,
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       '$confPct% conf',
                       style: AppTypography.labelSmall.copyWith(
-                        color: sc.expenditure,
+                        color: sc.accent,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
