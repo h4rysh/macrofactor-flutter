@@ -108,11 +108,13 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
       firstDate: DateTime(1920),
       lastDate: now,
       builder: (context, child) {
+        final baseTheme = Theme.of(context);
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: ColorScheme.dark(
-              primary: context.sc.activeBlue,
+          data: baseTheme.copyWith(
+            colorScheme: baseTheme.colorScheme.copyWith(
+              primary: context.sc.accent,
               surface: context.sc.cardSurface,
+              onSurface: context.sc.textPrimary,
             ),
           ),
           child: child!,
@@ -563,7 +565,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                       hintText: '175',
                     ),
                     onChanged: (val) {
-                      final parsed = double.tryParse(val);
+                      final parsed = double.tryParse(val.replaceAll(',', '.'));
                       if (parsed != null && parsed >= 100 && parsed <= 250) {
                         _heightCm = parsed;
                         _notifyUpdate();

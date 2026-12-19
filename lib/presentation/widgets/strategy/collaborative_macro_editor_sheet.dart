@@ -164,6 +164,7 @@ class _CollaborativeMacroEditorSheetState
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       onPressed: () => Navigator.of(context).pop(),
                       icon: Icon(Icons.close_rounded, color: sc.textSecondary),
                     ),
@@ -192,7 +193,7 @@ class _CollaborativeMacroEditorSheetState
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: sc.calories,
+                      color: sc.errorText,
                     ),
                   ),
                 ],
@@ -248,7 +249,7 @@ class _CollaborativeMacroEditorSheetState
                     constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
-                      color: sc.calories,
+                      color: sc.accent,
                       borderRadius: AppRadii.lgBorderRadius,
                     ),
                     alignment: Alignment.center,
@@ -363,7 +364,14 @@ class _CollaborativeMacroEditorSheetState
               ChoiceChip(
                 label: Text(type.displayName),
                 selected: _allocationType == type,
-                selectedColor: sc.calories.withValues(alpha: 0.22),
+                selectedColor: sc.accentSoft,
+                labelStyle: TextStyle(
+                  color: _allocationType == type ? sc.accent : sc.textSecondary,
+                  fontWeight: FontWeight.w700,
+                ),
+                side: BorderSide(
+                  color: _allocationType == type ? sc.accent : sc.cardBorder,
+                ),
                 onSelected: (_) {
                   AppHaptics.selectionClick();
                   setState(() => _allocationType = type);

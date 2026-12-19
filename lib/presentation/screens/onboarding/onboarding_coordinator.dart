@@ -24,7 +24,7 @@ class OnboardingCoordinator extends ConsumerWidget {
     }
 
     final savedStep = onboardingState.savedStep;
-    if (savedStep >= 24) {
+    if (savedStep >= 7) {
       return authState.isAuthenticated
           ? const ScaffoldWithNavBar()
           : const AuthGateScreen();

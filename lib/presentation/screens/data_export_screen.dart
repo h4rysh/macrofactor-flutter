@@ -77,10 +77,24 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
     Duration duration = const Duration(seconds: 4),
   }) {
     if (!mounted) return;
+    final sc = context.sc;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
-        backgroundColor: color ?? context.sc.cardElevated,
+        content: Row(
+          children: [
+            if (color != null) ...[
+              Icon(Icons.info_outline_rounded, size: 18, color: color),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(color: sc.textPrimary),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: sc.cardElevated,
         behavior: SnackBarBehavior.floating,
         duration: duration,
       ),

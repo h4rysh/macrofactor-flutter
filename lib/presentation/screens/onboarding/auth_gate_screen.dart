@@ -56,9 +56,8 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
         _proceed();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Google Sign-In was cancelled or incomplete.'),
-            backgroundColor: context.sc.surface,
+          const SnackBar(
+            content: Text('Google Sign-In was cancelled or incomplete.'),
           ),
         );
       }

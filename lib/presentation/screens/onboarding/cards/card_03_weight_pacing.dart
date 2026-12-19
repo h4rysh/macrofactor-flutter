@@ -433,17 +433,15 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: context.sc.calories.withValues(alpha: 0.2),
+                            color: context.sc.calories,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                                color: context.sc.calories, width: 0.8),
                           ),
                           child: Text(
                             'Set to safe minimum (${UnitFormatter.formatWeight(DomainValidator.minSafeWeightKg(widget.heightCm), useLbs: widget.useImperialUnits)})',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: Theme.of(context).colorScheme.onPrimary,
+                              color: context.sc.buttonForeground,
                             ),
                           ),
                         ),
@@ -689,7 +687,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
     required double rate,
     required String subtitle,
   }) {
-    final isSelected = (_ratePct - rate).abs() < 0.05;
+    final isSelected = (_ratePct - rate).abs() < 0.025;
 
     return Expanded(
       child: SiqueBouncy(
