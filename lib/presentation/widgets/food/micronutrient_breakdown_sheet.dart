@@ -112,13 +112,13 @@ class _NutrientProgressRow extends StatelessWidget {
     final progress = (pct / 100.0).clamp(0.0, 1.0);
     final Color barColor;
     if (item.exceedsUpperLimit) {
-      barColor = context.sc.calories;
+      barColor = context.sc.warning;
     } else if (pct >= 90) {
-      barColor = context.sc.protein;
+      barColor = context.sc.accent;
     } else if (pct >= 40) {
-      barColor = context.sc.activeBlue;
+      barColor = context.sc.accentStrong;
     } else {
-      barColor = context.sc.carbs;
+      barColor = context.sc.textSecondary;
     }
 
     final targetText = item.targetAmount != null
@@ -128,7 +128,7 @@ class _NutrientProgressRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: context.sc.surface,
+        color: context.sc.cardElevated,
         borderRadius: AppRadii.mdBorderRadius,
         border: Border.all(color: context.sc.cardBorder, width: 0.7),
       ),
@@ -153,6 +153,7 @@ class _NutrientProgressRow extends StatelessWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: barColor,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],

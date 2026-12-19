@@ -313,7 +313,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: context.sc.surface,
+                  color: context.sc.cardElevated,
                   borderRadius: AppRadii.mdBorderRadius,
                   border: Border.all(color: context.sc.cardBorder, width: 0.8),
                 ),
@@ -369,7 +369,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: context.sc.surface,
+                          color: context.sc.cardElevated,
                           borderRadius: AppRadii.mdBorderRadius,
                           border: Border.all(
                             color: context.sc.cardBorder,

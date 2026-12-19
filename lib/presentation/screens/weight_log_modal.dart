@@ -361,7 +361,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: sc.surface,
+                          color: sc.cardElevated,
                           borderRadius: AppRadii.lgBorderRadius,
                           border: Border.all(color: sc.cardBorder, width: 1),
                         ),
@@ -585,7 +585,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         'Note (optional, e.g. morning fasted, post walk)...',
                     hintStyle: TextStyle(fontSize: 13, color: sc.textMuted),
                     filled: true,
-                    fillColor: sc.surface,
+                    fillColor: sc.cardElevated,
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(

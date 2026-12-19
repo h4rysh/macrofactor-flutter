@@ -49,116 +49,173 @@ class RecipeBuilderSheet extends ConsumerStatefulWidget {
 class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
   Future<void> _openCreateRecipeDialog() async {
     final nameCtrl = TextEditingController();
-    final servingsCtrl = TextEditingController(text: '2');
-    final kcalCtrl = TextEditingController(text: '450');
-    final pCtrl = TextEditingController(text: '35');
-    final cCtrl = TextEditingController(text: '45');
-    final fCtrl = TextEditingController(text: '12');
+    final servingsCtrl = TextEditingController();
+    final kcalCtrl = TextEditingController();
+    final pCtrl = TextEditingController();
+    final cCtrl = TextEditingController();
+    final fCtrl = TextEditingController();
+    String? validationError;
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.sc.cardSurface,
-        title: Text(
-          'Create Quick Custom Recipe',
-          style: TextStyle(color: context.sc.textPrimary, fontSize: 17),
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameCtrl,
-                autofocus: true,
-                style: TextStyle(color: context.sc.textPrimary),
-                decoration: InputDecoration(
-                  labelText: 'Recipe Name',
-                  labelStyle: TextStyle(color: context.sc.textSecondary),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: context.sc.cardSurface,
+          title: Text(
+            'Create Quick Custom Recipe',
+            style: TextStyle(color: context.sc.textPrimary, fontSize: 17),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  autofocus: true,
+                  style: TextStyle(color: context.sc.textPrimary),
+                  decoration: InputDecoration(
+                    labelText: 'Recipe Name',
+                    hintText: 'e.g. Paneer Bhurji Bowl',
+                    labelStyle: TextStyle(color: context.sc.textSecondary),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: servingsCtrl,
-                keyboardType: TextInputType.number,
-                style: TextStyle(color: context.sc.textPrimary),
-                decoration: InputDecoration(
-                  labelText: 'Total Servings',
-                  labelStyle: TextStyle(color: context.sc.textSecondary),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: servingsCtrl,
+                  keyboardType: TextInputType.number,
+                  style: TextStyle(
+                    color: context.sc.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Total Servings',
+                    hintText: 'e.g. 2',
+                    labelStyle: TextStyle(color: context.sc.textSecondary),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: kcalCtrl,
-                      keyboardType: TextInputType.number,
-                      style: TextStyle(color: context.sc.textPrimary),
-                      decoration: InputDecoration(
-                        labelText: 'Batch kcal',
-                        labelStyle: TextStyle(color: context.sc.textSecondary),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: kcalCtrl,
+                        keyboardType: TextInputType.number,
+                        style: TextStyle(
+                          color: context.sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        decoration: InputDecoration(
+                          labelText: 'Batch kcal',
+                          hintText: 'e.g. 450',
+                          labelStyle:
+                              TextStyle(color: context.sc.textSecondary),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: pCtrl,
-                      keyboardType: TextInputType.number,
-                      style: TextStyle(color: context.sc.textPrimary),
-                      decoration: InputDecoration(
-                        labelText: 'Protein (g)',
-                        labelStyle: TextStyle(color: context.sc.textSecondary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: pCtrl,
+                        keyboardType: TextInputType.number,
+                        style: TextStyle(
+                          color: context.sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        decoration: InputDecoration(
+                          labelText: 'Protein (g)',
+                          hintText: 'e.g. 35',
+                          labelStyle:
+                              TextStyle(color: context.sc.textSecondary),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: cCtrl,
+                        keyboardType: TextInputType.number,
+                        style: TextStyle(
+                          color: context.sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        decoration: InputDecoration(
+                          labelText: 'Carbs (g)',
+                          hintText: 'e.g. 45',
+                          labelStyle:
+                              TextStyle(color: context.sc.textSecondary),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: fCtrl,
+                        keyboardType: TextInputType.number,
+                        style: TextStyle(
+                          color: context.sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        decoration: InputDecoration(
+                          labelText: 'Fat (g)',
+                          hintText: 'e.g. 12',
+                          labelStyle:
+                              TextStyle(color: context.sc.textSecondary),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (validationError != null) ...[
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      validationError!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: context.sc.errorText,
                       ),
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: cCtrl,
-                      keyboardType: TextInputType.number,
-                      style: TextStyle(color: context.sc.textPrimary),
-                      decoration: InputDecoration(
-                        labelText: 'Carbs (g)',
-                        labelStyle: TextStyle(color: context.sc.textSecondary),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: fCtrl,
-                      keyboardType: TextInputType.number,
-                      style: TextStyle(color: context.sc.textPrimary),
-                      decoration: InputDecoration(
-                        labelText: 'Fat (g)',
-                        labelStyle: TextStyle(color: context.sc.textSecondary),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: context.sc.activeBlue,
-              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              ],
             ),
-            child: const Text('Save'),
           ),
-        ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (nameCtrl.text.trim().isEmpty) {
+                  setDialogState(
+                    () => validationError = 'Please enter a recipe name.',
+                  );
+                  return;
+                }
+                final s = int.tryParse(servingsCtrl.text.trim());
+                if (s == null || s < 1) {
+                  setDialogState(
+                    () => validationError = 'Servings must be at least 1.',
+                  );
+                  return;
+                }
+                Navigator.of(ctx).pop(true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: context.sc.accent,
+                foregroundColor: context.sc.buttonText,
+              ),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
       ),
     );
 
@@ -399,7 +456,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: context.sc.surface,
+                            color: context.sc.cardElevated,
                             borderRadius: AppRadii.mdBorderRadius,
                             border: Border.all(
                               color: context.sc.cardBorder,

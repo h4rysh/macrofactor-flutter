@@ -422,24 +422,28 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                       Icons.search_rounded,
                       color: context.sc.activeBlue,
                     ),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            tooltip: 'Clear search',
-                            constraints: const BoxConstraints(
-                              minWidth: 48,
-                              minHeight: 48,
-                            ),
-                            icon: Icon(
-                              Icons.clear_rounded,
-                              color: context.sc.textSecondary,
-                            ),
-                            onPressed: () {
-                              _debounceTimer?.cancel();
-                              _searchController.clear();
-                              _performSearch('');
-                            },
-                          )
-                        : null,
+                    suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _searchController,
+                      builder: (context, value, _) {
+                        if (value.text.isEmpty) return const SizedBox.shrink();
+                        return IconButton(
+                          tooltip: 'Clear search',
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          icon: Icon(
+                            Icons.clear_rounded,
+                            color: context.sc.textSecondary,
+                          ),
+                          onPressed: () {
+                            _debounceTimer?.cancel();
+                            _searchController.clear();
+                            _performSearch('');
+                          },
+                        );
+                      },
+                    ),
                     filled: true,
                     fillColor: context.sc.cardSurface,
                     contentPadding: const EdgeInsets.symmetric(

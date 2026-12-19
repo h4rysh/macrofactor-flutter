@@ -58,6 +58,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
   String? _lastScannedCode;
   BarcodeFoodProduct? _resolvedProduct;
   String? _statusMessage;
+  bool _statusIsError = false;
 
   @override
   void dispose() {
@@ -87,6 +88,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
         _resolvedProduct = product;
         if (product == null) {
           _lastScannedCode = null;
+          _statusIsError = true;
           _statusMessage =
               'Barcode "$code" not found offline or in OpenFoodFacts.';
         } else {
@@ -98,6 +100,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
       setState(() {
         _isLookingUp = false;
         _lastScannedCode = null;
+        _statusIsError = true;
         _statusMessage =
             'Unable to reach OpenFoodFacts. Try scanning a nutrition label instead.';
       });
@@ -212,7 +215,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                         }
                       },
                       errorBuilder: (context, error) => Container(
-                        color: context.sc.surface,
+                        color: context.sc.cardElevated,
                         alignment: Alignment.center,
                         padding: const EdgeInsets.all(16),
                         child: Text(
@@ -245,7 +248,27 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                             color: context.sc.textMuted,
                           ),
                           filled: true,
-                          fillColor: context.sc.surface,
+                          fillColor: context.sc.cardElevated,
+                          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                            valueListenable: _manualCodeCtrl,
+                            builder: (context, value, _) {
+                              if (value.text.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+                              return IconButton(
+                                tooltip: 'Clear barcode',
+                                icon: Icon(
+                                  Icons.clear_rounded,
+                                  size: 18,
+                                  color: context.sc.textSecondary,
+                                ),
+                                onPressed: () {
+                                  _manualCodeCtrl.clear();
+                                  _lastScannedCode = null;
+                                },
+                              );
+                            },
+                          ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 10,
@@ -284,7 +307,9 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                     _statusMessage!,
                     style: TextStyle(
                       fontSize: 12,
-                      color: context.sc.calories,
+                      color: _statusIsError
+                          ? context.sc.errorText
+                          : context.sc.success,
                     ),
                   ),
                 ],
@@ -301,6 +326,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                             .upsertProduct(product);
                         setState(() {
                           _resolvedProduct = product;
+                          _statusIsError = false;
                           _statusMessage =
                               'Parsed via Label OCR & saved locally';
                         });
