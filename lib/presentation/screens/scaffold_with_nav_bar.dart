@@ -27,6 +27,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
   // Index 2: Strategy
   // Index 3: More
   int _currentIndex = 1;
+  int? _exitingIndex;
 
   late final List<Widget> _screens = [
     DashboardScreen(
@@ -41,7 +42,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
   void _onTabSelected(int index) {
     if (_currentIndex != index) {
       AppHaptics.selectionClick();
-      setState(() => _currentIndex = index);
+      setState(() {
+        _exitingIndex = _currentIndex;
+        _currentIndex = index;
+      });
     }
   }
 
@@ -54,14 +58,17 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
           if (didPop) return;
           if (_currentIndex != 1) {
             AppHaptics.lightImpact();
-            setState(() => _currentIndex = 1);
+            setState(() {
+              _exitingIndex = _currentIndex;
+              _currentIndex = 1;
+            });
           }
         },
         child: Scaffold(
           extendBody: true,
           backgroundColor: context.sc.background,
-          body: IndexedStack(
-            index: _currentIndex,
+          body: Stack(
+            fit: StackFit.expand,
             children: [
               for (int i = 0; i < _screens.length; i++)
                 _buildTabPage(context, index: i, child: _screens[i]),
@@ -214,23 +221,38 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
     required Widget child,
   }) {
     final isActive = _currentIndex == index;
+    final isExiting = _exitingIndex == index && !isActive;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 180);
+    final duration = disableAnimations ? Duration.zero : AppMotion.tabFade;
+    final shouldBeOffstage = !isActive && (!isExiting || disableAnimations);
 
-    return IgnorePointer(
-      ignoring: !isActive,
-      child: AnimatedOpacity(
-        opacity: isActive ? 1.0 : 0.0,
-        duration: duration,
-        curve: AppMotion.stitchEaseOut,
-        child: AnimatedScale(
-          scale: isActive ? 1.0 : 0.985,
-          duration: duration,
-          curve: AppMotion.stitchEaseOut,
-          child: TickerMode(
-            enabled: isActive,
-            child: child,
+    return Offstage(
+      offstage: shouldBeOffstage,
+      child: ExcludeFocus(
+        excluding: !isActive,
+        child: ExcludeSemantics(
+          excluding: !isActive,
+          child: IgnorePointer(
+            ignoring: !isActive,
+            child: AnimatedOpacity(
+              opacity: isActive ? 1.0 : 0.0,
+              duration: duration,
+              curve: AppMotion.stitchEaseOut,
+              onEnd: () {
+                if (!isActive && _exitingIndex == index && mounted) {
+                  setState(() => _exitingIndex = null);
+                }
+              },
+              child: AnimatedScale(
+                scale: isActive ? 1.0 : 0.985,
+                duration: duration,
+                curve: AppMotion.stitchEaseOut,
+                child: TickerMode(
+                  enabled: isActive,
+                  child: child,
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -250,8 +272,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
         (isSelected && selectedIcon != null) ? selectedIcon : icon;
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final animDuration =
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 220);
+    final animDuration = disableAnimations ? Duration.zero : AppMotion.micro;
 
     return Expanded(
       child: Semantics(
@@ -291,7 +312,17 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                     scale: isSelected ? 1.08 : 1.0,
                     duration: animDuration,
                     curve: Curves.easeOutCubic,
-                    child: Icon(effectiveIcon, color: color, size: 21),
+                    child: AnimatedSwitcher(
+                      duration: animDuration,
+                      switchInCurve: AppMotion.stitchEaseOut,
+                      switchOutCurve: Curves.easeInCubic,
+                      child: Icon(
+                        effectiveIcon,
+                        key: ValueKey(effectiveIcon),
+                        color: color,
+                        size: 21,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 3),
                   AnimatedDefaultTextStyle(

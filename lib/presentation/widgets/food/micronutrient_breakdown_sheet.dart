@@ -6,6 +6,7 @@ import 'package:sique/presentation/screens/nutrient_explorer_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_empty_state.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Bottom sheet displaying aggregated daily micronutrient intake vs RDA
 /// from sparse ICMR-NIN / USDA `food_nutrients` mappings.
@@ -13,7 +14,7 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
   const MicronutrientBreakdownSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

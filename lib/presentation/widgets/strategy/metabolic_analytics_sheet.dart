@@ -16,6 +16,7 @@ import 'package:sique/presentation/widgets/strategy/metabolic_driver_summary_car
 import 'package:sique/presentation/widgets/strategy/what_if_eta_simulator.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 export 'package:sique/presentation/widgets/strategy/what_if_eta_simulator.dart'
     show WhatIfEtaSimulator;
@@ -30,7 +31,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
 
   /// Opens [MetabolicAnalyticsSheet] as a modal bottom sheet.
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

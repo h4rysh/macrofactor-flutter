@@ -402,7 +402,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
           leading: IconButton(
             key: const Key('onboarding_back_btn'),
             tooltip: 'Back',
-            icon: Icon(Icons.arrow_back_ios_new_rounded,
+            icon: Icon(Icons.arrow_back_rounded,
                 size: 20, color: context.sc.textPrimary),
             onPressed: _previousStep,
           ),

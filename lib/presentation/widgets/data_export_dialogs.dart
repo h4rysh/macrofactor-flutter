@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Prompts the user to select between AES-256-GCM encrypted `.sique.enc`
 /// and unencrypted `.sique.json` backup formats.
 Future<String?> showBackupFormatDialog(BuildContext context) {
-  return showDialog<String>(
+  return showSiqueDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: context.sc.cardSurface,
@@ -47,7 +48,7 @@ Future<String?> showBackupPassphraseDialog(
   String? errorMsg;
 
   try {
-    return await showDialog<String>(
+    return await showSiqueDialog<String>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -138,7 +139,7 @@ void showBackupRestoreDialog(
   required ValueChanged<String> onRestoreText,
 }) {
   final controller = TextEditingController();
-  showDialog<void>(
+  showSiqueDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: context.sc.cardSurface,
@@ -257,7 +258,7 @@ void showExportPreviewDialog(
       ? '${content.substring(0, maxPreviewChars)}\n\n--- [Preview truncated for performance. Full content: ${content.length} characters] ---'
       : (content.isEmpty ? 'No entries found.' : content);
 
-  showDialog<void>(
+  showSiqueDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: context.sc.cardSurface,

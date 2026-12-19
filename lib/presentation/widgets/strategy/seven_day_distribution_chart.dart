@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/macro_program.dart';
@@ -516,12 +517,10 @@ class _SevenDayDistributionChartState
                           summary.excludedWildcardSavingsKcal,
                     );
                 final updated = ref.read(weeklyMacroProgramProvider);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Remaining days rebalanced to ${updated.dailyAverageCalories.round()} kcal/day',
-                    ),
-                  ),
+                showSiqueSnackBar(
+                  context,
+                  'Remaining days rebalanced to ${updated.dailyAverageCalories.round()} kcal/day',
+                  aboveDock: true,
                 );
               },
               child: Container(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,7 +75,6 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       widget.initialLoggedAt ?? ref.read(clockProvider)();
 
   void _quickAddFromSearch(FoodItem food) {
-    AppHaptics.mediumImpact();
     final db = ref.read(databaseProvider);
     final portionUnits = db.getPortionUnits(food.id);
     final defaultUnit = OilModifierDisplay.resolveDefaultUnit(
@@ -123,14 +123,13 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         );
     if (!mounted) return;
     if (count > 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content:
-              Text('Logged $count staged ${count == 1 ? 'item' : 'items'}'),
-          backgroundColor: context.sc.cardElevated,
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-        ),
+      AppHaptics.successFeedback();
+      showSiqueSnackBar(
+        context,
+        'Logged $count staged ${count == 1 ? 'item' : 'items'}',
+        aboveDock: true,
+        backgroundColor: context.sc.cardElevated,
+        duration: const Duration(seconds: 2),
       );
     }
     Navigator.pop(context);
@@ -169,7 +168,9 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
   Future<void> _performSearch(String query) async {
     final searchId = ++_searchSequence;
     setState(() {
-      _isLoading = true;
+      if (_searchResults.isEmpty) {
+        _isLoading = true;
+      }
       _searchError = null;
     });
     try {
@@ -340,7 +341,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       appBar: AppBar(
         leading: IconButton(
           tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: const Icon(Icons.arrow_back_rounded, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
@@ -721,6 +722,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         BestMatchFoodCard(
+                                          key: ValueKey('best_${food.id}'),
                                           food: food,
                                           isStaged: stagedCountsByFoodId
                                               .containsKey(food.id),
@@ -748,6 +750,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                     );
                                   }
                                   return SearchFoodResultTile(
+                                    key: ValueKey('result_${food.id}'),
                                     food: food,
                                     searchQuery: _searchController.text,
                                     index: index,

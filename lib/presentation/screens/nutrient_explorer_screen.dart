@@ -5,6 +5,7 @@ import 'package:sique/data/local/dao/nutrient_explorer_dao.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// 36-Biomarker Nutrient Explorer with 7d/14d/30d rolling averages,
 /// coverage transparency, top food contributors, and custom micro_goals.
@@ -40,7 +41,7 @@ class _NutrientExplorerScreenState
         backgroundColor: context.sc.background,
         leading: IconButton(
           tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
+          icon: const Icon(Icons.arrow_back_rounded, size: 19),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text('Nutrient Explorer'),
@@ -250,7 +251,7 @@ class _NutrientExplorerScreenState
     );
     String? targetError;
 
-    showModalBottomSheet<void>(
+    showSiqueSheet<void>(
       context: context,
       backgroundColor: context.sc.cardSurface,
       isScrollControlled: true,

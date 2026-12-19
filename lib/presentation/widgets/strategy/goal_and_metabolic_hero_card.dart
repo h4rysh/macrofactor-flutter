@@ -15,6 +15,7 @@ import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 import 'package:sique/presentation/widgets/strategy/checkin_review_sheet.dart';
 import 'package:sique/presentation/widgets/strategy/metabolic_analytics_sheet.dart';
 import 'package:sique/utils/unit_formatter.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Card 1 of the minimal 3-card Strategy Hub: Goal summary + live Metabolic TDEE,
 /// trajectory progress, ETA, excluded-day signal pill, analytics sheet opener,
@@ -92,7 +93,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final openAnalytics =
         onViewAnalytics ?? () => MetabolicAnalyticsSheet.show(context);
     final triggerCheckIn = onCheckInTap ??
-        () => showModalBottomSheet<void>(
+        () => showSiqueSheet<void>(
               context: context,
               isScrollControlled: true,
               backgroundColor: Colors.transparent,

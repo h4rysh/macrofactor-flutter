@@ -9,6 +9,8 @@ import 'package:sique/presentation/providers/plate_staging_provider.dart';
 import 'package:sique/presentation/screens/plate_serving_sheet.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Expandable review & batch-commit modal sheet for the Multi-Add Staging Plate.
 class StagingPlateSheet extends ConsumerStatefulWidget {
@@ -29,7 +31,7 @@ class StagingPlateSheet extends ConsumerStatefulWidget {
     required DateTime loggedAt,
     ValueChanged<int>? onCommitted,
   }) {
-    return showModalBottomSheet<void>(
+    return showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 640),
@@ -141,7 +143,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
     final servingsController = TextEditingController(text: '1');
     String? nameError;
     try {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showSiqueDialog<bool>(
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (dialogCtx, setDialogState) => AlertDialog(
@@ -364,138 +366,172 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                       final nutrition = item.nutrition;
                       final isGrams = _isGramUnit(item.portionUnit);
                       final step = isGrams ? 10.0 : 0.5;
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.sc.cardElevated,
-                          borderRadius: AppRadii.mdBorderRadius,
-                          border: Border.all(
-                            color: context.sc.cardBorder,
-                            width: 0.7,
+                      return Dismissible(
+                        key: ValueKey('staged_item_${item.id}'),
+                        direction: DismissDirection.endToStart,
+                        onUpdate: (details) {
+                          if (details.reached && !details.previousReached) {
+                            AppHaptics.selectionClick();
+                          }
+                        },
+                        onDismissed: (_) {
+                          AppHaptics.warningFeedback();
+                          notifier.removeItem(item.id);
+                          _recordRemovedForUndo(item, index);
+                        },
+                        background: const SizedBox.shrink(),
+                        secondaryBackground: Container(
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 16),
+                          decoration: BoxDecoration(
+                            color: context.sc.errorText.withValues(alpha: 0.16),
+                            borderRadius: AppRadii.mdBorderRadius,
+                          ),
+                          child: Icon(
+                            Icons.delete_outline_rounded,
+                            color: context.sc.errorText,
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
-                                  AppHaptics.selectionClick();
-                                  _editStagedItem(item);
-                                },
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.food.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: context.sc.textPrimary,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.sc.cardElevated,
+                            borderRadius: AppRadii.mdBorderRadius,
+                            border: Border.all(
+                              color: context.sc.cardBorder,
+                              width: 0.7,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () {
+                                    AppHaptics.selectionClick();
+                                    _editStagedItem(item);
+                                  },
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.food.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: context.sc.textPrimary,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${item.quantity.toStringAsFixed(item.quantity == item.quantity.roundToDouble() ? 0 : 1)} × ${item.portionUnit.unitName} · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}g P',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: context.sc.textSecondary,
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${item.quantity.toStringAsFixed(item.quantity == item.quantity.roundToDouble() ? 0 : 1)} × ${item.portionUnit.unitName} · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}g P',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: context.sc.textSecondary,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                            IconButton(
-                              tooltip: 'Decrease quantity',
-                              icon: Icon(
-                                Icons.remove_circle_outline_rounded,
-                                size: 20,
-                                color: context.sc.textSecondary,
+                              IconButton(
+                                tooltip: 'Decrease quantity',
+                                icon: Icon(
+                                  Icons.remove_circle_outline_rounded,
+                                  size: 20,
+                                  color: context.sc.textSecondary,
+                                ),
+                                onPressed: () {
+                                  AppHaptics.lightImpact();
+                                  final nextQty = item.quantity - step;
+                                  if (nextQty <= 0) {
+                                    final removedItem = item;
+                                    final removedIndex = index;
+                                    notifier.removeItem(item.id);
+                                    _recordRemovedForUndo(
+                                      removedItem,
+                                      removedIndex,
+                                    );
+                                  } else {
+                                    notifier.updateQuantity(item.id, nextQty);
+                                  }
+                                },
                               ),
-                              onPressed: () {
-                                AppHaptics.lightImpact();
-                                final nextQty = item.quantity - step;
-                                if (nextQty <= 0) {
-                                  final removedItem = item;
-                                  final removedIndex = index;
-                                  notifier.removeItem(item.id);
-                                  _recordRemovedForUndo(
-                                    removedItem,
-                                    removedIndex,
+                              IconButton(
+                                tooltip: 'Increase quantity',
+                                icon: Icon(
+                                  Icons.add_circle_outline_rounded,
+                                  size: 20,
+                                  color: context.sc.activeBlue,
+                                ),
+                                onPressed: () {
+                                  AppHaptics.lightImpact();
+                                  notifier.updateQuantity(
+                                    item.id,
+                                    item.quantity + step,
                                   );
-                                } else {
-                                  notifier.updateQuantity(item.id, nextQty);
-                                }
-                              },
-                            ),
-                            IconButton(
-                              tooltip: 'Increase quantity',
-                              icon: Icon(
-                                Icons.add_circle_outline_rounded,
-                                size: 20,
-                                color: context.sc.activeBlue,
+                                },
                               ),
-                              onPressed: () {
-                                AppHaptics.lightImpact();
-                                notifier.updateQuantity(
-                                  item.id,
-                                  item.quantity + step,
-                                );
-                              },
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       );
                     },
                   ),
                 ),
               const SizedBox(height: 12),
-              if (_lastRemovedItem != null) ...[
-                Container(
-                  key: const Key('staging_plate_undo_banner'),
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.sc.cardElevated,
-                    borderRadius: AppRadii.mdBorderRadius,
-                    border: Border.all(color: context.sc.cardBorder),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Removed ${_lastRemovedItem!.food.name} from plate',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: context.sc.textPrimary,
-                          ),
+              AnimatedSize(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppMotion.inlineSize,
+                curve: AppMotion.stitchEaseOut,
+                child: _lastRemovedItem == null
+                    ? const SizedBox.shrink()
+                    : Container(
+                        key: const Key('staging_plate_undo_banner'),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.sc.cardElevated,
+                          borderRadius: AppRadii.mdBorderRadius,
+                          border: Border.all(color: context.sc.cardBorder),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Removed ${_lastRemovedItem!.food.name} from plate',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: context.sc.textPrimary,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => _undoLastRemoval(notifier),
+                              child: Text(
+                                'Undo',
+                                style: TextStyle(
+                                  color: context.sc.activeBlue,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      TextButton(
-                        onPressed: () => _undoLastRemoval(notifier),
-                        child: Text(
-                          'Undo',
-                          style: TextStyle(
-                            color: context.sc.activeBlue,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
               SizedBox(
                 width: double.infinity,
                 height: 50,

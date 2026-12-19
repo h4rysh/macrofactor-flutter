@@ -71,7 +71,7 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
                       ),
                       const SizedBox(width: 2),
                       Icon(
-                        Icons.arrow_forward_ios_rounded,
+                        Icons.chevron_right_rounded,
                         size: 11,
                         color: sc.activeBlueText,
                       ),

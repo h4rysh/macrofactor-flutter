@@ -84,7 +84,7 @@ void main() {
       expect(updatedProfile?.goalType, GoalType.muscleGain);
 
       // Tap back button
-      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
       expect(find.byType(MoreScreen), findsOneWidget);
@@ -121,7 +121,7 @@ void main() {
       expect(db.getSetting('default_oil_modifier', ''), 'extra');
 
       // Tap back
-      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
       expect(find.byType(MoreScreen), findsOneWidget);
@@ -149,7 +149,7 @@ void main() {
       expect(db.getSetting('expenditure_sensitivity', ''), 'Conservative');
 
       // Tap back
-      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
       expect(find.byType(MoreScreen), findsOneWidget);
@@ -183,7 +183,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap back
-      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
       expect(find.byType(MoreScreen), findsOneWidget);
@@ -206,7 +206,7 @@ void main() {
       expect(find.text('Local-First Privacy'), findsOneWidget);
 
       // Tap back
-      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
       expect(find.byType(MoreScreen), findsOneWidget);

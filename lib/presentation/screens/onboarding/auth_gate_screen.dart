@@ -92,7 +92,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
         leading: Navigator.of(context).canPop()
             ? IconButton(
                 tooltip: 'Back',
-                icon: Icon(Icons.arrow_back_ios_new_rounded,
+                icon: Icon(Icons.arrow_back_rounded,
                     color: context.sc.textPrimary, size: 20),
                 onPressed: () => Navigator.of(context).pop(),
               )

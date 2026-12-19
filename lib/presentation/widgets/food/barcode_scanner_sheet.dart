@@ -9,6 +9,7 @@ import 'package:sique/presentation/providers/recipes_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/food/nutrition_label_ocr_sheet.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Offline-first Barcode Scanner modal sheet using `mobile_scanner` + local
 /// SQLite `barcode_cache` + lazy OpenFoodFacts fallback + manual code input.
@@ -30,7 +31,7 @@ class BarcodeScannerSheet extends ConsumerStatefulWidget {
     required DateTime loggedAt,
     bool stageMode = false,
   }) {
-    return showModalBottomSheet<void>(
+    return showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

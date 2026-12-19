@@ -199,7 +199,7 @@ void main() {
       expect(profile?.proteinPreference, ProteinPreference.extraHigh);
 
       // Navigate back to More
-      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
       // Switch back to Dashboard tab (index 0)
@@ -241,7 +241,7 @@ void main() {
       expect(db.getSetting('default_oil_modifier', ''), 'low');
 
       // Navigate back
-      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
       expect(find.text('Food Log Settings'), findsOneWidget);

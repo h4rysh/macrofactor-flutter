@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/food_search_highlight.dart';
@@ -110,68 +111,78 @@ class SearchFoodResultTile extends StatelessWidget {
                 child: SizedBox(
                   width: 48,
                   height: 48,
-                  child: SiqueBouncy(
-                    scaleDown: 0.88,
-                    onTap:
-                        staged ? (onStagedTap ?? onQuickStage) : onQuickStage,
-                    child: Center(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 200),
-                        child: staged
-                            ? Container(
-                                key: ValueKey('staged_$effectiveStagedCount'),
-                                constraints: const BoxConstraints(
-                                  minWidth: 32,
-                                  minHeight: 32,
-                                ),
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 6),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: context.sc.activeBlue
-                                      .withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: context.sc.activeBlue,
-                                    width: 1.2,
-                                  ),
-                                ),
-                                child: effectiveStagedCount > 1
-                                    ? Text(
-                                        '$effectiveStagedCount×',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w800,
-                                          color: context.sc.activeBlue,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                      )
-                                    : Icon(
-                                        Icons.check_rounded,
-                                        size: 18,
+                  child: ExcludeSemantics(
+                    child: SiqueBouncy(
+                      scaleDown: 0.94,
+                      haptic: SiqueHaptic.medium,
+                      onTap:
+                          staged ? (onStagedTap ?? onQuickStage) : onQuickStage,
+                      child: Center(
+                        child: SiquePopBadge(
+                          triggerKey: effectiveStagedCount,
+                          animateOnMount: false,
+                          child: AnimatedSwitcher(
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : const Duration(milliseconds: 200),
+                            child: staged
+                                ? Container(
+                                    key: ValueKey(
+                                        'staged_$effectiveStagedCount'),
+                                    constraints: const BoxConstraints(
+                                      minWidth: 32,
+                                      minHeight: 32,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: context.sc.activeBlue
+                                          .withValues(alpha: 0.2),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
                                         color: context.sc.activeBlue,
+                                        width: 1.2,
                                       ),
-                              )
-                            : Container(
-                                key: const ValueKey('plus'),
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: context.sc.cardElevated,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: context.sc.cardBorder,
-                                    width: 0.8,
+                                    ),
+                                    child: effectiveStagedCount > 1
+                                        ? Text(
+                                            '$effectiveStagedCount×',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w800,
+                                              color: context.sc.activeBlue,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                          )
+                                        : Icon(
+                                            Icons.check_rounded,
+                                            size: 18,
+                                            color: context.sc.activeBlue,
+                                          ),
+                                  )
+                                : Container(
+                                    key: const ValueKey('plus'),
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color: context.sc.cardElevated,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: context.sc.cardBorder,
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.add_rounded,
+                                      size: 18,
+                                      color: context.sc.textPrimary,
+                                    ),
                                   ),
-                                ),
-                                child: Icon(
-                                  Icons.add_rounded,
-                                  size: 18,
-                                  color: context.sc.textPrimary,
-                                ),
-                              ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

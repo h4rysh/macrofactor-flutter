@@ -16,6 +16,7 @@ import '../widgets/weekly_challenge_card.dart';
 import 'onboarding/strategy_setup_wizard.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_entrance.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Strategy & Coaching Screen with adherence-neutral adaptive targets,
 /// 7-day calorie distribution, and weekly check-in tuning.
@@ -31,7 +32,7 @@ class StrategyScreen extends ConsumerWidget {
   }
 
   void _openHistorySheet(BuildContext context) {
-    showModalBottomSheet(
+    showSiqueSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -46,7 +47,7 @@ class StrategyScreen extends ConsumerWidget {
     UserProfile profile,
   ) {
     final sc = context.sc;
-    showModalBottomSheet<void>(
+    showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: sc.background,

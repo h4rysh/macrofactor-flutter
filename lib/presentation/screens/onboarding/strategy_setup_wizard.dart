@@ -228,7 +228,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           elevation: 0,
           leading: IconButton(
             tooltip: 'Back',
-            icon: Icon(Icons.arrow_back_ios_new_rounded,
+            icon: Icon(Icons.arrow_back_rounded,
                 color: context.sc.textPrimary, size: 20),
             onPressed: _previousPage,
           ),

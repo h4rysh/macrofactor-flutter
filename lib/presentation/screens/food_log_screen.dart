@@ -368,15 +368,22 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
               children: [
                 Column(
                   children: [
-                    if (_isMultiSelect)
-                      BatchDiaryToolbar(
-                        selectedIds: _selectedIds,
-                        dayLogs: dayLogs,
-                        onClear: () => setState(() {
-                          _isMultiSelect = false;
-                          _selectedIds.clear();
-                        }),
-                      ),
+                    AnimatedSize(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : AppMotion.inlineSize,
+                      curve: AppMotion.stitchEaseOut,
+                      child: _isMultiSelect
+                          ? BatchDiaryToolbar(
+                              selectedIds: _selectedIds,
+                              dayLogs: dayLogs,
+                              onClear: () => setState(() {
+                                _isMultiSelect = false;
+                                _selectedIds.clear();
+                              }),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                     Expanded(
                       child: CustomScrollView(
                         key: const PageStorageKey('timeline_scroll_view'),

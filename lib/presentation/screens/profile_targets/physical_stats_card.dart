@@ -6,6 +6,7 @@ import 'package:sique/domain/validation/domain_validator.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/utils/unit_formatter.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Physical Stats card displaying weight, height, and age metrics with quick edit dialogs.
 class PhysicalStatsCard extends StatelessWidget {
@@ -187,7 +188,7 @@ class PhysicalStatsCard extends StatelessWidget {
         ? UnitFormatter.kgToLbs(profile.currentWeightKg)
         : profile.currentWeightKg;
     String? errorText;
-    showDialog<void>(
+    showSiqueDialog<void>(
       context: context,
       builder: (ctx) => _DialogControllerScope(
         initialTexts: [displayInit.toStringAsFixed(1)],
@@ -263,7 +264,7 @@ class PhysicalStatsCard extends StatelessWidget {
         ? UnitFormatter.kgToLbs(profile.targetWeightKg)
         : profile.targetWeightKg;
     String? errorText;
-    showDialog<void>(
+    showSiqueDialog<void>(
       context: context,
       builder: (ctx) => _DialogControllerScope(
         initialTexts: [displayInit.toStringAsFixed(1)],
@@ -346,7 +347,7 @@ class PhysicalStatsCard extends StatelessWidget {
   void _showHeightDialog(BuildContext context, {bool useImperial = false}) {
     final imperial = UnitFormatter.cmToFeetInches(profile.heightCm);
     String? errorText;
-    showDialog<void>(
+    showSiqueDialog<void>(
       context: context,
       builder: (ctx) => _DialogControllerScope(
         initialTexts: [
@@ -509,7 +510,7 @@ class PhysicalStatsCard extends StatelessWidget {
     var isMale = profile.isMale;
     String? errorText;
 
-    showDialog<void>(
+    showSiqueDialog<void>(
       context: context,
       builder: (ctx) => _DialogControllerScope(
         initialTexts: [profile.age.toString()],

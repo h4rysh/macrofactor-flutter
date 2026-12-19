@@ -9,6 +9,8 @@ import 'package:sique/presentation/providers/recipes_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Bottom sheet for browsing, creating, and logging Custom Recipes
 /// with MacroFactor-style "Explode Ingredients to Timeline" decomposition.
@@ -30,7 +32,7 @@ class RecipeBuilderSheet extends ConsumerStatefulWidget {
     required DateTime loggedAt,
     ValueChanged<String>? onLogged,
   }) {
-    return showModalBottomSheet<void>(
+    return showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -56,7 +58,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
     final fCtrl = TextEditingController();
     String? validationError;
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSiqueDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -289,7 +291,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
 
   Future<void> _showLogRecipeOptions(CustomRecipe recipe) async {
     var servings = 1.0;
-    await showModalBottomSheet<void>(
+    await showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.sc.cardSurface,
@@ -533,7 +535,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                                   color: context.sc.textSecondary,
                                 ),
                                 onPressed: () async {
-                                  final confirmed = await showDialog<bool>(
+                                  final confirmed = await showSiqueDialog<bool>(
                                     context: context,
                                     builder: (ctx) => AlertDialog(
                                       backgroundColor: context.sc.cardSurface,
@@ -585,7 +587,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
     );
 
     try {
-      final ok = await showDialog<bool>(
+      final ok = await showSiqueDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: context.sc.cardSurface,

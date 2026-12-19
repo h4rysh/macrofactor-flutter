@@ -4,6 +4,7 @@ import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/auth_providers.dart';
 import 'package:sique/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Modal confirmation dialog for permanently deleting user account and session.
 class DeleteAccountDialog extends ConsumerStatefulWidget {
@@ -12,7 +13,7 @@ class DeleteAccountDialog extends ConsumerStatefulWidget {
   final UserAccount user;
 
   static Future<bool?> show(BuildContext context, {required UserAccount user}) {
-    return showDialog<bool>(
+    return showSiqueDialog<bool>(
       context: context,
       builder: (ctx) => DeleteAccountDialog(user: user),
     );

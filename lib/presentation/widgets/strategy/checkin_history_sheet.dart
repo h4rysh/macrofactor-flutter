@@ -7,6 +7,7 @@ import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
 import '../sique_empty_state.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Modal sheet showing historical weekly coaching check-ins.
 /// Styled with matte obsidian surface card and countdown banner.
@@ -20,7 +21,7 @@ class CheckinHistorySheet extends ConsumerWidget {
   }
 
   Future<void> _confirmAndRevert(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSiqueDialog<bool>(
       context: context,
       builder: (dialogCtx) {
         final sc = dialogCtx.sc;

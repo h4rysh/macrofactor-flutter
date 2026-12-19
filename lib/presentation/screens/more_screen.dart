@@ -452,7 +452,7 @@ class MoreScreen extends ConsumerWidget {
               ),
             ),
             Icon(
-              Icons.arrow_forward_ios_rounded,
+              Icons.chevron_right_rounded,
               size: 14,
               color: sc.errorText,
             ),
@@ -548,7 +548,7 @@ class MoreScreen extends ConsumerWidget {
                 ),
               ),
               Icon(
-                Icons.arrow_forward_ios_rounded,
+                Icons.chevron_right_rounded,
                 size: 14,
                 color: sc.textMuted,
               ),
@@ -614,7 +614,7 @@ class MoreScreen extends ConsumerWidget {
                 ),
               ),
               Icon(
-                Icons.arrow_forward_ios_rounded,
+                Icons.chevron_right_rounded,
                 size: 14,
                 color: sc.textMuted,
               ),

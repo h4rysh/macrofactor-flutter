@@ -3,6 +3,7 @@ import 'package:sique/domain/models/recipe_models.dart';
 import 'package:sique/domain/services/nutrition_label_ocr_parser.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Bottom sheet allowing users to parse FSSAI/FDA nutrition labels offline
 /// when a barcode is missing from OpenFoodFacts or local cache.
@@ -21,7 +22,7 @@ class NutritionLabelOcrSheet extends StatefulWidget {
     required String barcode,
     required ValueChanged<BarcodeFoodProduct> onParsed,
   }) {
-    return showModalBottomSheet<void>(
+    return showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.sc.cardSurface,

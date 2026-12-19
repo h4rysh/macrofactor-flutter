@@ -5,6 +5,7 @@ import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// MacroFactor-parity Quick-Add Macros sheet (direct P/C/F/kcal entry without creating a food).
 class QuickAddMacrosSheet extends ConsumerStatefulWidget {
@@ -25,7 +26,7 @@ class QuickAddMacrosSheet extends ConsumerStatefulWidget {
     MealType mealType = MealType.snacks,
     DateTime? loggedAt,
   }) {
-    return showModalBottomSheet<void>(
+    return showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 640),

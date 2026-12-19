@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:flutter/semantics.dart';
 import '../../domain/models/food_models.dart';
 import '../theme/app_theme.dart';
@@ -40,6 +41,11 @@ class TimelineFoodCard extends StatelessWidget {
         return true;
       },
       onDismissed: (_) => onDelete(),
+      onUpdate: (details) {
+        if (details.reached && !details.previousReached) {
+          AppHaptics.selectionClick();
+        }
+      },
       background: Container(
         margin: const EdgeInsets.only(bottom: 8),
         alignment: Alignment.centerLeft,
@@ -97,8 +103,9 @@ class TimelineFoodCard extends StatelessWidget {
             const CustomSemanticsAction(label: 'Duplicate food item'):
                 onDuplicate!,
         },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: SiqueBouncy(
+          scaleDown: 0.985,
+          enableHaptics: false,
           onTap: onTap,
           child: Container(
             margin: const EdgeInsets.only(bottom: 8),

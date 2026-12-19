@@ -47,7 +47,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
         title: const Text('Food Log Settings'),
         leading: IconButton(
           tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: const Icon(Icons.arrow_back_rounded, size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),

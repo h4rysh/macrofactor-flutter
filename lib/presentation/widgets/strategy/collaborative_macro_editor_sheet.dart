@@ -7,6 +7,7 @@ import '../../providers/app_providers.dart';
 import '../../theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Interactive MacroFactor-grade customization sheet supporting both:
 /// - Collaborative Mode: Locks Bayesian calorie budget while customizing Carb/Fat ratio,
@@ -21,7 +22,7 @@ class CollaborativeMacroEditorSheet extends ConsumerStatefulWidget {
   final ProgramMode mode;
 
   static Future<void> show(BuildContext context, {required ProgramMode mode}) {
-    return showModalBottomSheet(
+    return showSiqueSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

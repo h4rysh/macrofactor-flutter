@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../domain/models/food_models.dart';
@@ -70,18 +71,14 @@ class DashboardScreen extends ConsumerWidget {
           backgroundColor: sc.cardElevated,
           onRefresh: () async {
             AppHaptics.lightImpact();
-            final messenger = ScaffoldMessenger.of(context);
             await ref.read(healthConnectSyncProvider.notifier).syncNow();
             if (!context.mounted) return;
             final after = ref.read(healthConnectSyncProvider);
             if (after.errorMessage != null) {
-              messenger.hideCurrentSnackBar();
-              messenger.showSnackBar(
-                SnackBar(
-                  content: Text(after.errorMessage!),
-                  behavior: SnackBarBehavior.floating,
-                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
-                ),
+              showSiqueSnackBar(
+                context,
+                after.errorMessage!,
+                aboveDock: true,
               );
             }
           },

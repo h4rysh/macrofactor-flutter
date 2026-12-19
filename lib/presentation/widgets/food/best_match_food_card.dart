@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/food_svg_icon.dart';
@@ -172,42 +173,57 @@ class BestMatchFoodCard extends StatelessWidget {
               label: staged
                   ? '${food.name} staged ($effectiveStagedCount×). Tap to review plate'
                   : 'Stage ${food.name} on plate',
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: staged ? (onStagedTap ?? onQuickStage) : onQuickStage,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Center(
-                    child: Container(
-                      constraints: const BoxConstraints(
-                        minWidth: 38,
-                        minHeight: 38,
+              child: ExcludeSemantics(
+                child: SiqueBouncy(
+                  scaleDown: 0.94,
+                  haptic: SiqueHaptic.medium,
+                  onTap: staged ? (onStagedTap ?? onQuickStage) : onQuickStage,
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Center(
+                      child: SiquePopBadge(
+                        triggerKey: effectiveStagedCount,
+                        animateOnMount: false,
+                        child: AnimatedContainer(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 160),
+                          constraints: const BoxConstraints(
+                            minWidth: 38,
+                            minHeight: 38,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: staged
+                                ? context.sc.success
+                                : context.sc.activeBlue,
+                            borderRadius: BorderRadius.circular(19),
+                          ),
+                          child: staged && effectiveStagedCount > 1
+                              ? Text(
+                                  '$effectiveStagedCount×',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color:
+                                        Theme.of(context).colorScheme.onPrimary,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures()
+                                    ],
+                                  ),
+                                )
+                              : Icon(
+                                  staged
+                                      ? Icons.check_rounded
+                                      : Icons.add_rounded,
+                                  color:
+                                      Theme.of(context).colorScheme.onPrimary,
+                                  size: 20,
+                                ),
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color:
-                            staged ? context.sc.success : context.sc.activeBlue,
-                        borderRadius: BorderRadius.circular(19),
-                      ),
-                      child: staged && effectiveStagedCount > 1
-                          ? Text(
-                              '$effectiveStagedCount×',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                color: Theme.of(context).colorScheme.onPrimary,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures()
-                                ],
-                              ),
-                            )
-                          : Icon(
-                              staged ? Icons.check_rounded : Icons.add_rounded,
-                              color: Theme.of(context).colorScheme.onPrimary,
-                              size: 20,
-                            ),
                     ),
                   ),
                 ),

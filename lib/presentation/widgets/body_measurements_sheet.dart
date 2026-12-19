@@ -9,13 +9,14 @@ import '../theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Card on Strategy tab showing anthropometric body composition and silent recomp status.
 class AnthropometricsCard extends ConsumerWidget {
   const AnthropometricsCard({super.key});
 
   void _openMeasurementsSheet(BuildContext context) {
-    showModalBottomSheet(
+    showSiqueSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

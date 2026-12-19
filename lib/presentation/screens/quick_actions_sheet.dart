@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import 'food_search_screen.dart';
 import 'weight_log_modal.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Quick actions bottom sheet triggered by the center '+' navigation button.
 /// Refactored into a high-craft 2+3 obsidian bento grid layout.
@@ -18,7 +19,7 @@ class QuickActionsSheet extends StatelessWidget {
   const QuickActionsSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet(
+    return showSiqueSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -103,7 +104,7 @@ class QuickActionsSheet extends StatelessWidget {
     final navigator = Navigator.of(context);
     navigator.pop();
 
-    showModalBottomSheet(
+    showSiqueSheet(
       context: navigator.context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

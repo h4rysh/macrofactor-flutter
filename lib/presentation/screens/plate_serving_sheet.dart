@@ -12,6 +12,7 @@ import '../widgets/plate_metric_dials.dart';
 import '../widgets/sique_frosted_chrome.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 typedef PlateLogCallback = void Function({
   required PortionUnit unit,
@@ -82,7 +83,7 @@ class PlateServingSheet extends StatefulWidget {
     PlateDetailedLogCallback? onDetailedConfirm,
     required PlateLogCallback onLogConfirmed,
   }) {
-    return showModalBottomSheet(
+    return showSiqueSheet(
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 640),

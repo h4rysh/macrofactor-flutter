@@ -26,6 +26,7 @@ class SiqueBouncy extends StatefulWidget {
     this.onLongPress,
     this.onLongPressStart,
     this.onLongPressEnd,
+    this.onLongPressCancel,
     this.scaleDown = 0.982,
     this.duration,
     this.pressDownDuration = const Duration(milliseconds: 90),
@@ -48,6 +49,7 @@ class SiqueBouncy extends StatefulWidget {
   final VoidCallback? onLongPress;
   final GestureLongPressStartCallback? onLongPressStart;
   final GestureLongPressEndCallback? onLongPressEnd;
+  final VoidCallback? onLongPressCancel;
   final double scaleDown;
   final Duration? duration;
   final Duration pressDownDuration;
@@ -73,6 +75,7 @@ class _SiqueBouncyState extends State<SiqueBouncy>
   late final AnimationController _controller;
   bool _isFocused = false;
   bool _disableAnimations = false;
+  bool _isLongPressActive = false;
 
   bool get _isInteractive =>
       widget.enabled &&
@@ -130,8 +133,12 @@ class _SiqueBouncyState extends State<SiqueBouncy>
     _animateTo(widget.scaleDown);
   }
 
-  void _handlePointerUpOrCancel(PointerEvent _) {
+  void _handlePointerUpOrCancel(PointerEvent event) {
     if (!_isInteractive) return;
+    if (event is PointerCancelEvent && _isLongPressActive) {
+      _isLongPressActive = false;
+      widget.onLongPressCancel?.call();
+    }
     _animateTo(1.0);
   }
 
@@ -210,8 +217,24 @@ class _SiqueBouncyState extends State<SiqueBouncy>
                       widget.onLongPress!();
                     }
                   : null,
-              onLongPressStart: isInteractive ? widget.onLongPressStart : null,
-              onLongPressEnd: isInteractive ? widget.onLongPressEnd : null,
+              onLongPressStart: isInteractive && widget.onLongPressStart != null
+                  ? (details) {
+                      _isLongPressActive = true;
+                      widget.onLongPressStart!(details);
+                    }
+                  : null,
+              onLongPressEnd: isInteractive
+                  ? (details) {
+                      _isLongPressActive = false;
+                      widget.onLongPressEnd?.call(details);
+                    }
+                  : null,
+              onLongPressCancel: isInteractive
+                  ? () {
+                      _isLongPressActive = false;
+                      widget.onLongPressCancel?.call();
+                    }
+                  : null,
               child: AnimatedBuilder(
                 animation: _controller,
                 child: widget.child,

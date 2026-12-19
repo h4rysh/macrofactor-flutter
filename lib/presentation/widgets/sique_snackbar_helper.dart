@@ -22,10 +22,14 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showSiqueSnackBar(
   if (messenger == null) return null;
 
   final accessibleNav = MediaQuery.accessibleNavigationOf(context);
-  final effectiveDuration = duration ??
+  final baseDuration = duration ??
       (action != null || accessibleNav
           ? const Duration(seconds: 6)
           : const Duration(seconds: 3));
+  final effectiveDuration =
+      accessibleNav && baseDuration < const Duration(seconds: 6)
+          ? const Duration(seconds: 6)
+          : baseDuration;
 
   messenger.clearSnackBars();
   return messenger.showSnackBar(

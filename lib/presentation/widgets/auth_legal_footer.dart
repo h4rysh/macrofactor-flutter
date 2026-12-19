@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:sique/domain/legal/legal_copy.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Reusable legal footer containing Privacy Policy and Medical Disclaimer dialog triggers.
 class AuthLegalFooter extends StatelessWidget {
   const AuthLegalFooter({super.key});
 
   static void showPrivacyPolicy(BuildContext context) {
-    showDialog<void>(
+    showSiqueDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.sc.cardSurface,
@@ -47,7 +48,7 @@ class AuthLegalFooter extends StatelessWidget {
   }
 
   static void showMedicalDisclaimer(BuildContext context) {
-    showDialog<void>(
+    showSiqueDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.sc.cardSurface,

@@ -9,13 +9,14 @@ import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Modal bottom sheet for logging scale weight with instant trend weight preview.
 class WeightLogModal extends ConsumerStatefulWidget {
   const WeightLogModal({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet(
+    return showSiqueSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -313,33 +314,32 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                       label: useLbs
                           ? 'Decrease weight by 0.1 pounds'
                           : 'Decrease weight by 0.1 kilograms',
-                      child: GestureDetector(
+                      child: SiqueBouncy(
+                        scaleDown: 0.90,
+                        enableHaptics: false,
                         onLongPressStart: (_) => _startStepperHold(-0.1),
                         onLongPressEnd: (_) => _stopStepperHold(),
                         onLongPressCancel: _stopStepperHold,
-                        child: SiqueBouncy(
-                          scaleDown: 0.90,
-                          onTap: () => _adjustWeight(-0.1),
-                          child: Container(
-                            width: 48,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: sc.cardElevated,
-                              borderRadius: AppRadii.lgBorderRadius,
-                              border:
-                                  Border.all(color: sc.cardBorder, width: 0.8),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '-0.1',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: sc.textSecondary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures()
-                                  ],
-                                ),
+                        onTap: () => _adjustWeight(-0.1),
+                        child: Container(
+                          width: 48,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: sc.cardElevated,
+                            borderRadius: AppRadii.lgBorderRadius,
+                            border:
+                                Border.all(color: sc.cardBorder, width: 0.8),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '-0.1',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: sc.textSecondary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
                               ),
                             ),
                           ),
@@ -416,33 +416,32 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                       label: useLbs
                           ? 'Increase weight by 0.1 pounds'
                           : 'Increase weight by 0.1 kilograms',
-                      child: GestureDetector(
+                      child: SiqueBouncy(
+                        scaleDown: 0.90,
+                        enableHaptics: false,
                         onLongPressStart: (_) => _startStepperHold(0.1),
                         onLongPressEnd: (_) => _stopStepperHold(),
                         onLongPressCancel: _stopStepperHold,
-                        child: SiqueBouncy(
-                          scaleDown: 0.90,
-                          onTap: () => _adjustWeight(0.1),
-                          child: Container(
-                            width: 48,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: sc.cardElevated,
-                              borderRadius: AppRadii.lgBorderRadius,
-                              border:
-                                  Border.all(color: sc.cardBorder, width: 0.8),
-                            ),
-                            child: Center(
-                              child: Text(
-                                '+0.1',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: sc.textSecondary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures()
-                                  ],
-                                ),
+                        onTap: () => _adjustWeight(0.1),
+                        child: Container(
+                          width: 48,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: sc.cardElevated,
+                            borderRadius: AppRadii.lgBorderRadius,
+                            border:
+                                Border.all(color: sc.cardBorder, width: 0.8),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '+0.1',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: sc.textSecondary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
                               ),
                             ),
                           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/local/app_database.dart';
 import '../../domain/algorithms/whole_food_hint_service.dart';
@@ -17,6 +18,8 @@ import 'sique_illustrations.dart';
 import 'sique_sheet_grabber.dart';
 import 'sique_tonal_card.dart';
 import 'strategy/strategy_preferences_sheet.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Interactive container displaying active weekly behavioral challenges
 /// as an Apple Fitness 3-Ring Progress Strip.
@@ -60,7 +63,7 @@ class _WeeklyChallengesSectionState
   }
 
   void _openDetailSheet(BuildContext context, WeeklyChallengeModel challenge) {
-    showModalBottomSheet<void>(
+    showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -732,27 +735,22 @@ class WeeklyChallengeCard extends ConsumerWidget {
                     );
                     if (!confirmed || !context.mounted) return;
                   }
-                  AppHaptics.lightImpact();
                   final notifier = ref.read(weeklyChallengesProvider.notifier);
                   final result = notifier.swapChallenge(challenge.id);
                   if (result != null && context.mounted) {
-                    final messenger = ScaffoldMessenger.of(context);
-                    messenger.hideCurrentSnackBar();
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text('Swapped "${challenge.title}"'),
-                        action: SnackBarAction(
-                          label: 'Undo',
-                          textColor: sc.activeBlue,
-                          onPressed: () {
-                            notifier.restoreReplacedChallenge(
-                              previous: result.previous,
-                              replacementId: result.replacementId,
-                            );
-                          },
-                        ),
-                        duration: const Duration(seconds: 5),
-                        behavior: SnackBarBehavior.floating,
+                    showSiqueSnackBar(
+                      context,
+                      'Swapped "${challenge.title}"',
+                      aboveDock: true,
+                      action: SnackBarAction(
+                        label: 'Undo',
+                        textColor: sc.activeBlue,
+                        onPressed: () {
+                          notifier.restoreReplacedChallenge(
+                            previous: result.previous,
+                            replacementId: result.replacementId,
+                          );
+                        },
                       ),
                     );
                   }
@@ -803,28 +801,23 @@ class WeeklyChallengeCard extends ConsumerWidget {
                     );
                     if (!confirmed || !context.mounted) return;
                   }
-                  AppHaptics.selectionClick();
                   final notifier = ref.read(weeklyChallengesProvider.notifier);
                   final result = notifier.notForMeChallenge(challenge.id);
                   if (result != null && context.mounted) {
-                    final messenger = ScaffoldMessenger.of(context);
-                    messenger.hideCurrentSnackBar();
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text('Hidden "${challenge.title}"'),
-                        action: SnackBarAction(
-                          label: 'Undo',
-                          textColor: sc.activeBlue,
-                          onPressed: () {
-                            notifier.restoreReplacedChallenge(
-                              previous: result.previous,
-                              replacementId: result.replacementId,
-                              unretireTemplate: true,
-                            );
-                          },
-                        ),
-                        duration: const Duration(seconds: 5),
-                        behavior: SnackBarBehavior.floating,
+                    showSiqueSnackBar(
+                      context,
+                      'Hidden "${challenge.title}"',
+                      aboveDock: true,
+                      action: SnackBarAction(
+                        label: 'Undo',
+                        textColor: sc.activeBlue,
+                        onPressed: () {
+                          notifier.restoreReplacedChallenge(
+                            previous: result.previous,
+                            replacementId: result.replacementId,
+                            unretireTemplate: true,
+                          );
+                        },
                       ),
                     );
                   }
@@ -873,7 +866,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
     required String body,
     required String actionLabel,
   }) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSiqueDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ctx.sc.cardSurface,
@@ -907,7 +900,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
       userAllergies: profile.allergies,
     ).take(3).toList();
 
-    showModalBottomSheet<void>(
+    showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.sc.cardSurface,

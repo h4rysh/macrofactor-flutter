@@ -11,6 +11,7 @@ import 'package:sique/presentation/theme/tokens/app_typography.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Best-effort diet & allergen tag notice shared across onboarding, settings,
 /// and whole-food challenge hints.
@@ -372,7 +373,7 @@ class StrategyPreferencesSheet extends StatelessWidget {
 
   static Future<void> show(BuildContext context) {
     final sc = context.sc;
-    return showModalBottomSheet<void>(
+    return showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: sc.background,

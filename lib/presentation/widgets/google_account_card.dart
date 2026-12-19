@@ -10,6 +10,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_badge.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Section 1: Google Account Card displaying user info and auth controls.
 class GoogleAccountCard extends ConsumerWidget {
@@ -254,7 +255,7 @@ class GoogleAccountCard extends ConsumerWidget {
             onTap: isLoading
                 ? null
                 : () async {
-                    final confirm = await showDialog<bool>(
+                    final confirm = await showSiqueDialog<bool>(
                       context: context,
                       builder: (ctx) => AlertDialog(
                         backgroundColor: context.sc.cardSurface,

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Floating multi-select action bar for Batch Copy, Batch Move, and Batch Delete.
 class BatchDiaryToolbar extends ConsumerWidget {
@@ -143,7 +145,7 @@ class BatchDiaryToolbar extends ConsumerWidget {
   Future<void> _batchDelete(BuildContext context, WidgetRef ref) async {
     final count = _selectedEntries.length;
     if (count == 0) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSiqueDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.sc.cardSurface,
@@ -172,12 +174,11 @@ class BatchDiaryToolbar extends ConsumerWidget {
       notifier.removeEntry(entry.id);
     }
     onClear();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
-        content: Text('Deleted $count ${count == 1 ? 'item' : 'items'}'),
-      ),
+    AppHaptics.warningFeedback();
+    showSiqueSnackBar(
+      context,
+      'Deleted $count ${count == 1 ? 'item' : 'items'}',
+      aboveDock: true,
     );
   }
 

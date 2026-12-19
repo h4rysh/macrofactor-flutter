@@ -318,11 +318,13 @@ class SiquePopBadge extends StatefulWidget {
     super.key,
     required this.child,
     this.triggerKey,
+    this.animateOnMount = true,
     this.duration = const Duration(milliseconds: 280),
   });
 
   final Widget child;
   final Object? triggerKey;
+  final bool animateOnMount;
   final Duration duration;
 
   @override
@@ -355,7 +357,7 @@ class _SiquePopBadgeState extends State<SiquePopBadge>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (MediaQuery.disableAnimationsOf(context) || !widget.animateOnMount) {
       _controller.value = 1.0;
     } else if (!_controller.isAnimating && _controller.value == 0.0) {
       _controller.forward();
