@@ -10,6 +10,15 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
   const WorkoutConsistencyTracker({super.key});
 
   static const List<String> _dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  static const List<String> _dayNames = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,16 +61,21 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(7, (index) {
               final weekday = index + 1; // 1 to 7
               final isActive = stats.activeDaysThisWeek.contains(weekday);
               final isToday = weekday == todayWeekday;
-              return _buildDayPill(
-                sc: sc,
-                label: _dayLabels[index],
-                isActive: isActive,
-                isToday: isToday,
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _buildDayPill(
+                    sc: sc,
+                    label: _dayLabels[index],
+                    dayName: _dayNames[index],
+                    isActive: isActive,
+                    isToday: isToday,
+                  ),
+                ),
               );
             }),
           ),
@@ -77,6 +91,7 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 12,
                     color: sc.textSecondary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
@@ -90,6 +105,7 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 12,
                     color: sc.textMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ),
@@ -103,63 +119,70 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
   Widget _buildDayPill({
     required SiqueColors sc,
     required String label,
+    required String dayName,
     required bool isActive,
     required bool isToday,
   }) {
-    return Column(
-      children: [
-        Container(
-          width: 38,
-          height: 44,
-          decoration: BoxDecoration(
+    final statusParts = <String>[
+      dayName,
+      if (isToday) 'today',
+      isActive ? 'workout logged' : 'rest day',
+    ];
+    return Semantics(
+      label: statusParts.join(', '),
+      excludeSemantics: true,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+        decoration: BoxDecoration(
+          color: isActive
+              ? sc.activeBlue.withValues(alpha: 0.25)
+              : sc.cardElevated,
+          borderRadius: AppRadii.mdBorderRadius,
+          border: Border.all(
             color: isActive
-                ? sc.activeBlue.withValues(alpha: 0.25)
-                : sc.cardElevated,
-            borderRadius: AppRadii.mdBorderRadius,
-            border: Border.all(
-              color: isActive
-                  ? sc.activeBlue
-                  : (isToday
-                      ? sc.textSecondary.withValues(alpha: 0.6)
-                      : sc.cardBorder),
-              width: isToday ? 1.5 : 1.0,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight:
-                      isActive || isToday ? FontWeight.w800 : FontWeight.w500,
-                  color: isActive
-                      ? sc.activeBlueText
-                      : (isToday ? sc.textPrimary : sc.textMuted),
-                ),
-              ),
-              const SizedBox(height: 2),
-              if (isActive)
-                Icon(
-                  Icons.check_rounded,
-                  size: 12,
-                  color: sc.activeBlue,
-                )
-              else
-                Container(
-                  width: 4,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isToday ? sc.textMuted : Colors.transparent,
-                  ),
-                ),
-            ],
+                ? sc.activeBlue
+                : (isToday
+                    ? sc.textSecondary.withValues(alpha: 0.6)
+                    : sc.cardBorder),
+            width: isToday ? 1.5 : 1.0,
           ),
         ),
-      ],
+        alignment: Alignment.center,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight:
+                    isActive || isToday ? FontWeight.w700 : FontWeight.w500,
+                color: isActive
+                    ? sc.activeBlueText
+                    : (isToday ? sc.textPrimary : sc.textMuted),
+              ),
+            ),
+            const SizedBox(height: 2),
+            if (isActive)
+              Icon(
+                Icons.check_rounded,
+                size: 12,
+                color: sc.activeBlueText,
+              )
+            else
+              Container(
+                width: 4,
+                height: 4,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isToday ? sc.textMuted : Colors.transparent,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -204,7 +204,7 @@ class AppTheme {
         contentTextStyle: AppTypography.bodyMedium.copyWith(
           color: colors.textPrimary,
         ),
-        actionTextColor: colors.accent,
+        actionTextColor: colors.activeBlueText,
       ),
 
       // Dialog Component Theme

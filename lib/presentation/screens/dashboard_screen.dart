@@ -80,6 +80,7 @@ class DashboardScreen extends ConsumerWidget {
                 SnackBar(
                   content: Text(after.errorMessage!),
                   behavior: SnackBarBehavior.floating,
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
                 ),
               );
             }

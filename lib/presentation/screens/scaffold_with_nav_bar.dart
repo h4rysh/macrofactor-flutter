@@ -126,40 +126,52 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                               child: Center(
                                 child: Semantics(
                                   button: true,
-                                  excludeSemantics: true,
                                   label: 'Open quick actions menu',
                                   hint: 'Long press to search food directly',
-                                  child: SiqueBouncy(
-                                    onTap: () {
-                                      AppHaptics.mediumImpact();
-                                      QuickActionsSheet.show(context);
-                                    },
-                                    onLongPress: () {
-                                      AppHaptics.heavyImpact();
-                                      Navigator.push(
-                                        context,
-                                        FoodSearchScreen.route(),
-                                      );
-                                    },
-                                    child: Container(
-                                      key: const Key('center_action_fab'),
-                                      width: 48,
-                                      height: 48,
-                                      decoration: BoxDecoration(
-                                        color: context.sc.buttonBackground,
-                                        shape: BoxShape.circle,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: context.sc.cardShadow,
-                                            blurRadius: 12,
-                                            offset: const Offset(0, 4),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Icon(
-                                        Icons.add_rounded,
-                                        color: context.sc.buttonText,
-                                        size: 28,
+                                  onTap: () {
+                                    AppHaptics.mediumImpact();
+                                    QuickActionsSheet.show(context);
+                                  },
+                                  onLongPress: () {
+                                    AppHaptics.heavyImpact();
+                                    Navigator.push(
+                                      context,
+                                      FoodSearchScreen.route(),
+                                    );
+                                  },
+                                  child: ExcludeSemantics(
+                                    child: SiqueBouncy(
+                                      onTap: () {
+                                        AppHaptics.mediumImpact();
+                                        QuickActionsSheet.show(context);
+                                      },
+                                      onLongPress: () {
+                                        AppHaptics.heavyImpact();
+                                        Navigator.push(
+                                          context,
+                                          FoodSearchScreen.route(),
+                                        );
+                                      },
+                                      child: Container(
+                                        key: const Key('center_action_fab'),
+                                        width: 48,
+                                        height: 48,
+                                        decoration: BoxDecoration(
+                                          color: context.sc.buttonBackground,
+                                          shape: BoxShape.circle,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: context.sc.cardShadow,
+                                              blurRadius: 12,
+                                              offset: const Offset(0, 4),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Icon(
+                                          Icons.add_rounded,
+                                          color: context.sc.buttonText,
+                                          size: 28,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -245,54 +257,57 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
       child: Semantics(
         button: true,
         selected: isSelected,
-        excludeSemantics: true,
         label: label,
-        child: SiqueBouncy(
-          onTap: () => _onTabSelected(index),
-          child: AnimatedContainer(
-            duration: animDuration,
-            curve: AppMotion.stitchEaseOut,
-            margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? (Theme.of(context).brightness == Brightness.dark
-                      ? sc.cardElevated
-                      : sc.accentSoft)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadii.pill),
-              border: isSelected
-                  ? Border.all(
-                      color: sc.accent.withValues(alpha: 0.35),
-                      width: 1,
-                    )
-                  : null,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AnimatedScale(
-                  scale: isSelected ? 1.08 : 1.0,
-                  duration: animDuration,
-                  curve: Curves.easeOutCubic,
-                  child: Icon(effectiveIcon, color: color, size: 21),
-                ),
-                const SizedBox(height: 3),
-                AnimatedDefaultTextStyle(
-                  duration: animDuration,
-                  style: AppTypography.labelSmall.copyWith(
-                    fontSize: 11,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: color,
-                    letterSpacing: isSelected ? 0.2 : 0.0,
+        onTap: () => _onTabSelected(index),
+        child: ExcludeSemantics(
+          child: SiqueBouncy(
+            onTap: () => _onTabSelected(index),
+            child: AnimatedContainer(
+              duration: animDuration,
+              curve: AppMotion.stitchEaseOut,
+              margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? (Theme.of(context).brightness == Brightness.dark
+                        ? sc.cardElevated
+                        : sc.accentSoft)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                border: isSelected
+                    ? Border.all(
+                        color: sc.accent.withValues(alpha: 0.35),
+                        width: 1,
+                      )
+                    : null,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedScale(
+                    scale: isSelected ? 1.08 : 1.0,
+                    duration: animDuration,
+                    curve: Curves.easeOutCubic,
+                    child: Icon(effectiveIcon, color: color, size: 21),
                   ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(label, maxLines: 1),
+                  const SizedBox(height: 3),
+                  AnimatedDefaultTextStyle(
+                    duration: animDuration,
+                    style: AppTypography.labelSmall.copyWith(
+                      fontSize: 11,
+                      fontWeight:
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: color,
+                      letterSpacing: isSelected ? 0.2 : 0.0,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label, maxLines: 1),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -243,7 +243,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
         ),
         action: SnackBarAction(
           label: 'Undo',
-          textColor: context.sc.accent,
+          textColor: context.sc.activeBlueText,
           onPressed: () {
             // Remove the just-added entries (last `count` entries of this hour)
             final current = ref.read(dailyFoodLogsProvider);
@@ -262,6 +262,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
           },
         ),
         behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
         duration: const Duration(seconds: 5),
       ),
     );
@@ -617,7 +618,8 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                               'Duplicated ${entry.foodName}'),
                                           action: SnackBarAction(
                                             label: 'Undo',
-                                            textColor: context.sc.accent,
+                                            textColor:
+                                                context.sc.activeBlueText,
                                             onPressed: () {
                                               ref
                                                   .read(dailyFoodLogsProvider
@@ -626,6 +628,12 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                             },
                                           ),
                                           behavior: SnackBarBehavior.floating,
+                                          margin: const EdgeInsets.fromLTRB(
+                                            16,
+                                            0,
+                                            16,
+                                            92,
+                                          ),
                                           duration: const Duration(seconds: 5),
                                         ),
                                       );
@@ -644,7 +652,8 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                               Text('Removed ${entry.foodName}'),
                                           action: SnackBarAction(
                                             label: 'Undo',
-                                            textColor: context.sc.accent,
+                                            textColor:
+                                                context.sc.activeBlueText,
                                             onPressed: () {
                                               ref
                                                   .read(dailyFoodLogsProvider
@@ -653,6 +662,12 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                             },
                                           ),
                                           behavior: SnackBarBehavior.floating,
+                                          margin: const EdgeInsets.fromLTRB(
+                                            16,
+                                            0,
+                                            16,
+                                            92,
+                                          ),
                                           duration: const Duration(seconds: 5),
                                         ),
                                       );

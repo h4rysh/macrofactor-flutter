@@ -42,8 +42,8 @@ class SiqueButton extends StatelessWidget {
 
     switch (variant) {
       case SiqueButtonVariant.primary:
-        bg = isEnabled ? sc.calories : sc.calories.withAlpha(80);
-        fg = sc.buttonForeground;
+        bg = isEnabled ? sc.calories : sc.cardElevated;
+        fg = isEnabled ? sc.buttonText : sc.textMuted;
         break;
       case SiqueButtonVariant.secondary:
         bg = sc.cardElevated;
@@ -51,8 +51,8 @@ class SiqueButton extends StatelessWidget {
         border = Border.all(color: sc.cardBorder);
         break;
       case SiqueButtonVariant.destructive:
-        bg = isEnabled ? sc.protein : sc.protein.withAlpha(80);
-        fg = sc.buttonForeground;
+        bg = isEnabled ? sc.protein : sc.cardElevated;
+        fg = isEnabled ? sc.buttonText : sc.textMuted;
         break;
       case SiqueButtonVariant.ghost:
         bg = Colors.transparent;

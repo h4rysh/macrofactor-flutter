@@ -198,8 +198,8 @@ void main() {
       expect(
           find.byKey(const Key('recent_workouts_empty_state')), findsNothing);
 
-      // Verify hero stats displays 10000 workouts
-      expect(find.text('10000'), findsOneWidget);
+      // Verify hero stats displays 10,000 workouts
+      expect(find.text('10,000'), findsOneWidget);
       expect(find.text('All sources'), findsOneWidget);
       expect(find.text('10000 Synced'), findsOneWidget);
     });
@@ -233,10 +233,10 @@ void main() {
 
       // Check duration formatting (999999 / 60 = 16666.7h)
       expect(find.text('16666.7h'), findsOneWidget);
-      expect(find.text('999999 mins total'), findsOneWidget);
+      expect(find.text('999,999 mins total'), findsOneWidget);
 
       // Check giant calories
-      expect(find.text('12345678'), findsOneWidget);
+      expect(find.text('12,345,678'), findsOneWidget);
 
       // Ensure no flutter overflow errors occurred on standard width
       expect(tester.takeException(), isNull);

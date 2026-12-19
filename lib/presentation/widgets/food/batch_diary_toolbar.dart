@@ -70,8 +70,10 @@ class BatchDiaryToolbar extends ConsumerWidget {
     onClear();
     messenger.showSnackBar(
       SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
         content: Text(
-          'Copied $count item(s) to ${DateFormat('MMM d').format(picked)}',
+          'Copied $count ${count == 1 ? 'item' : 'items'} to ${DateFormat('MMM d').format(picked)}',
         ),
       ),
     );
@@ -129,8 +131,10 @@ class BatchDiaryToolbar extends ConsumerWidget {
     onClear();
     messenger.showSnackBar(
       SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
         content: Text(
-          'Moved $count item(s) to ${DateFormat('MMM d').format(picked)}',
+          'Moved $count ${count == 1 ? 'item' : 'items'} to ${DateFormat('MMM d').format(picked)}',
         ),
       ),
     );
@@ -154,6 +158,9 @@ class BatchDiaryToolbar extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: context.sc.errorText,
+            ),
             child: const Text('Delete'),
           ),
         ],
@@ -166,7 +173,11 @@ class BatchDiaryToolbar extends ConsumerWidget {
     }
     onClear();
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Deleted $count item(s)')),
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
+        content: Text('Deleted $count ${count == 1 ? 'item' : 'items'}'),
+      ),
     );
   }
 
@@ -182,34 +193,58 @@ class BatchDiaryToolbar extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Text(
-            '${selectedIds.length} selected',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: context.sc.textPrimary,
+          Flexible(
+            child: Text(
+              '${selectedIds.length} selected',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: context.sc.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
           const Spacer(),
-          TextButton.icon(
+          IconButton(
+            tooltip: 'Copy to date',
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Icon(
+              Icons.copy_rounded,
+              size: 18,
+              color: selectedIds.isEmpty
+                  ? context.sc.textMuted
+                  : context.sc.activeBlueText,
+            ),
             onPressed: selectedIds.isEmpty
                 ? null
                 : () => _batchCopyToDate(context, ref),
-            icon: const Icon(Icons.copy_rounded, size: 15),
-            label: const Text('Copy', style: TextStyle(fontSize: 12)),
           ),
-          TextButton.icon(
+          IconButton(
+            tooltip: 'Move to date',
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            icon: Icon(
+              Icons.drive_file_move_outline,
+              size: 18,
+              color: selectedIds.isEmpty
+                  ? context.sc.textMuted
+                  : context.sc.activeBlueText,
+            ),
             onPressed: selectedIds.isEmpty
                 ? null
                 : () => _batchMoveToDate(context, ref),
-            icon: const Icon(Icons.drive_file_move_outline, size: 15),
-            label: const Text('Move', style: TextStyle(fontSize: 12)),
           ),
           IconButton(
             tooltip: 'Delete selected',
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            icon: Icon(Icons.delete_outline_rounded,
-                size: 18, color: context.sc.errorText),
+            icon: Icon(
+              Icons.delete_outline_rounded,
+              size: 18,
+              color: selectedIds.isEmpty
+                  ? context.sc.textMuted
+                  : context.sc.errorText,
+            ),
             onPressed:
                 selectedIds.isEmpty ? null : () => _batchDelete(context, ref),
           ),

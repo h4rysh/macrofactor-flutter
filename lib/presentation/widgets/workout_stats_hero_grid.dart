@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:sique/presentation/providers/workout_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_badge.dart';
@@ -43,53 +44,94 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          childAspectRatio: 1.45,
-          children: [
-            _buildStatCard(
-              sc: sc,
-              key: const Key('hero_stat_total_workouts'),
-              title: 'Total Workouts',
-              value: '${stats.totalWorkouts}',
-              subtitle: 'All sources',
-              icon: Icons.fitness_center_rounded,
-              accentColor: sc.activeBlue,
-            ),
-            _buildStatCard(
-              sc: sc,
-              key: const Key('hero_stat_training_time'),
-              title: 'Workout Minutes',
-              value: stats.totalDurationMinutes >= 60
-                  ? '${(stats.totalDurationMinutes / 60).toStringAsFixed(1)}h'
-                  : '${stats.totalDurationMinutes}m',
-              subtitle: '${stats.totalDurationMinutes} mins total',
-              icon: Icons.timer_outlined,
-              accentColor: sc.expenditure,
-            ),
-            _buildStatCard(
-              sc: sc,
-              key: const Key('hero_stat_avg_duration'),
-              title: 'Average Duration',
-              value: '${stats.roundedAverageDurationMinutes}m',
-              subtitle: 'Per workout',
-              icon: Icons.timelapse_rounded,
-              accentColor: sc.protein,
-            ),
-            _buildStatCard(
-              sc: sc,
-              key: const Key('hero_stat_active_calories'),
-              title: 'Active Calories',
-              value: '${stats.totalCaloriesBurned.round()}',
-              subtitle: 'Avg ${stats.roundedAverageCaloriesBurned} kcal',
-              icon: Icons.local_fire_department_rounded,
-              accentColor: sc.calories,
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+            final stackSingleColumn =
+                textScale >= 1.5 || constraints.maxWidth < 340;
+            final kcalFmt = NumberFormat('#,##0');
+
+            final cards = [
+              _buildStatCard(
+                sc: sc,
+                key: const Key('hero_stat_total_workouts'),
+                title: 'Total Workouts',
+                value: kcalFmt.format(stats.totalWorkouts),
+                subtitle: 'All sources',
+                icon: Icons.fitness_center_rounded,
+                accentColor: sc.activeBlue,
+              ),
+              _buildStatCard(
+                sc: sc,
+                key: const Key('hero_stat_training_time'),
+                title: 'Workout Minutes',
+                value: stats.totalDurationMinutes >= 60
+                    ? '${(stats.totalDurationMinutes / 60).toStringAsFixed(1)}h'
+                    : '${stats.totalDurationMinutes}m',
+                subtitle:
+                    '${kcalFmt.format(stats.totalDurationMinutes)} mins total',
+                icon: Icons.timer_outlined,
+                accentColor: sc.expenditure,
+              ),
+              _buildStatCard(
+                sc: sc,
+                key: const Key('hero_stat_avg_duration'),
+                title: 'Average Duration',
+                value: '${stats.roundedAverageDurationMinutes}m',
+                subtitle: 'Per workout',
+                icon: Icons.timelapse_rounded,
+                accentColor: sc.protein,
+              ),
+              _buildStatCard(
+                sc: sc,
+                key: const Key('hero_stat_active_calories'),
+                title: 'Active Calories',
+                value: kcalFmt.format(stats.totalCaloriesBurned.round()),
+                subtitle:
+                    'Avg ${kcalFmt.format(stats.roundedAverageCaloriesBurned)} kcal',
+                icon: Icons.local_fire_department_rounded,
+                accentColor: sc.calories,
+              ),
+            ];
+
+            if (stackSingleColumn) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < cards.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 10),
+                    cards[i],
+                  ],
+                ],
+              );
+            }
+
+            return Column(
+              children: [
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: cards[0]),
+                      const SizedBox(width: 10),
+                      Expanded(child: cards[1]),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: cards[2]),
+                      const SizedBox(width: 10),
+                      Expanded(child: cards[3]),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -141,16 +183,19 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: 8),
           Text(
             value,
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
             style: TextStyle(
               fontSize: 22,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: sc.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
+          const SizedBox(height: 4),
           Text(
             subtitle,
             overflow: TextOverflow.ellipsis,
@@ -158,6 +203,7 @@ class WorkoutStatsHeroGrid extends ConsumerWidget {
             style: TextStyle(
               fontSize: 11,
               color: sc.textMuted,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
