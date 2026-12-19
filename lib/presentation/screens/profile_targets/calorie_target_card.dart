@@ -5,7 +5,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Card for customizing or resetting daily caloric targets.
-class CalorieTargetCard extends StatelessWidget {
+class CalorieTargetCard extends StatefulWidget {
   const CalorieTargetCard({
     super.key,
     required this.ref,
@@ -20,9 +20,19 @@ class CalorieTargetCard extends StatelessWidget {
   final MacroTarget target;
 
   @override
+  State<CalorieTargetCard> createState() => _CalorieTargetCardState();
+}
+
+class _CalorieTargetCardState extends State<CalorieTargetCard> {
+  double? _draftCalories;
+
+  @override
   Widget build(BuildContext context) {
+    final profile = widget.profile;
+    final ref = widget.ref;
+    final target = widget.target;
     final isCustom = profile.customCalories != null;
-    final currentTarget = target.calories;
+    final currentTarget = _draftCalories ?? target.calories;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -113,6 +123,7 @@ class CalorieTargetCard extends StatelessWidget {
                       fontSize: 36,
                       fontWeight: FontWeight.w800,
                       color: context.sc.calories,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -141,10 +152,16 @@ class CalorieTargetCard extends StatelessWidget {
               max: 4000.0,
               divisions: 112,
               onChanged: (val) {
+                setState(() => _draftCalories = val.roundToDouble());
+              },
+              onChangeEnd: (val) {
+                final committed = val.roundToDouble();
+                AppHaptics.selectionClick();
+                setState(() => _draftCalories = null);
                 ref.read(userProfileProvider.notifier).updateProfile(
                       profile.copyWith(
                         programMode: ProgramMode.manual,
-                        customCalories: val.roundToDouble(),
+                        customCalories: committed,
                       ),
                     );
               },

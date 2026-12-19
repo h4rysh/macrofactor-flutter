@@ -389,7 +389,7 @@ class DashboardScreen extends ConsumerWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: fgColor,
                 ),
@@ -440,8 +440,9 @@ class DashboardScreen extends ConsumerWidget {
     }
 
     return SiqueTonalCard(
+      onTap: !hasLoggedFood ? onNavigateToFoodLog : null,
       padding: const EdgeInsets.all(18),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: AppRadii.cardLarge,
       backgroundColor: sc.cardSurface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

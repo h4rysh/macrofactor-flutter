@@ -18,6 +18,7 @@ class _ExpenditureSettingsScreenState
     extends ConsumerState<ExpenditureSettingsScreen> {
   late String _sensitivityMode;
   late bool _stepPriorEnabled;
+  double? _draftBaselineKcal;
 
   @override
   void initState() {
@@ -29,6 +30,7 @@ class _ExpenditureSettingsScreenState
   }
 
   void _updateSensitivity(String mode) {
+    AppHaptics.selectionClick();
     ref.read(databaseProvider).setSetting('expenditure_sensitivity', mode);
     ref.read(expenditureSettingsRevisionProvider.notifier).state++;
     ref.read(cloudSyncStateProvider.notifier).syncRootState();
@@ -36,6 +38,7 @@ class _ExpenditureSettingsScreenState
   }
 
   void _toggleStepPrior(bool enabled) {
+    AppHaptics.selectionClick();
     ref
         .read(databaseProvider)
         .setSetting('exp_step_prior_enabled', enabled ? 'true' : 'false');
@@ -61,24 +64,29 @@ class _ExpenditureSettingsScreenState
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: ListView(
-        physics: const ClampingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        children: [
-          _buildLiveMetricsCard(
-              expenditureState.expenditureKcal, trendPoint?.trendWeightKg),
-          const SizedBox(height: 16),
-          _buildBaselineSettingCard(profile),
-          const SizedBox(height: 16),
-          _buildSensitivityCard(),
-          const SizedBox(height: 16),
-          _buildStepPriorCard(),
-          const SizedBox(height: 16),
-          _buildAdherenceNeutralityCard(),
-          const SizedBox(height: 16),
-          _buildNoiseEnvelopeEducationCard(),
-          const SizedBox(height: 32),
-        ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            physics: const ClampingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            children: [
+              _buildLiveMetricsCard(
+                  expenditureState.expenditureKcal, trendPoint?.trendWeightKg),
+              const SizedBox(height: 16),
+              _buildBaselineSettingCard(profile),
+              const SizedBox(height: 16),
+              _buildSensitivityCard(),
+              const SizedBox(height: 16),
+              _buildStepPriorCard(),
+              const SizedBox(height: 16),
+              _buildAdherenceNeutralityCard(),
+              const SizedBox(height: 16),
+              _buildNoiseEnvelopeEducationCard(),
+              const SizedBox(height: 32),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -229,7 +237,7 @@ class _ExpenditureSettingsScreenState
               ),
               const SizedBox(width: 8),
               Text(
-                '${baseline.toStringAsFixed(0)} kcal',
+                '${(_draftBaselineKcal ?? baseline).toStringAsFixed(0)} kcal',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -256,14 +264,19 @@ class _ExpenditureSettingsScreenState
               trackHeight: 4,
             ),
             child: Slider(
-              value: baseline.clamp(1400.0, 3500.0),
+              value: (_draftBaselineKcal ?? baseline).clamp(1400.0, 3500.0),
               min: 1400.0,
               max: 3500.0,
               divisions: 84,
               onChanged: (val) {
+                setState(() => _draftBaselineKcal = val.roundToDouble());
+              },
+              onChangeEnd: (val) {
+                final committed = val.roundToDouble();
+                AppHaptics.selectionClick();
+                setState(() => _draftBaselineKcal = null);
                 ref.read(userProfileProvider.notifier).updateProfile(
-                      profile.copyWith(
-                          baselineExpenditureKcal: val.roundToDouble()),
+                      profile.copyWith(baselineExpenditureKcal: committed),
                     );
               },
             ),
@@ -340,7 +353,9 @@ class _ExpenditureSettingsScreenState
                       ? 0.0
                       : (_sensitivityMode == 'Dynamic' ? 1.0 : 0.5),
                 ),
-                duration: const Duration(milliseconds: 300),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 300),
                 curve: Curves.easeOutCubic,
                 builder: (context, progress, child) {
                   return CustomPaint(

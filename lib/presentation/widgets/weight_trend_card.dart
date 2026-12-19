@@ -72,7 +72,7 @@ class WeightTrendCard extends StatelessWidget {
         child: SiqueTonalCard(
           onTap: onLogWeightTap,
           padding: const EdgeInsets.all(16.0),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: AppRadii.cardLarge,
           backgroundColor: sc.cardSurface,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,9 +121,7 @@ class WeightTrendCard extends StatelessWidget {
                 values: trendSeries
                     .map((p) => _toDisplay(p.trendWeightKg))
                     .toList(growable: false),
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? sc.trendWeight
-                    : sc.textPrimary,
+                color: sc.trendWeight,
                 height: 28,
                 showAreaFill: true,
               ),

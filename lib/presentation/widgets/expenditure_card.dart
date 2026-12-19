@@ -45,21 +45,33 @@ class DynamicExpenditureCard extends StatelessWidget {
         child: SiqueTonalCard(
           onTap: onTap,
           padding: const EdgeInsets.all(16.0),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: AppRadii.cardLarge,
           backgroundColor: sc.cardSurface,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Energy Expenditure',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySmall.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: sc.textSecondary,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Energy Expenditure',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: sc.textSecondary,
+                      ),
+                    ),
+                  ),
+                  if (isPaused)
+                    Icon(Icons.pause_circle_outline_rounded,
+                        size: 14, color: sc.textMuted)
+                  else
+                    Icon(Icons.chevron_right_rounded,
+                        size: 14, color: sc.textMuted),
+                ],
               ),
               const SizedBox(height: 8),
               FittedBox(
@@ -110,7 +122,7 @@ class DynamicExpenditureCard extends StatelessWidget {
       child: SiqueTonalCard(
         onTap: onTap,
         padding: const EdgeInsets.all(20.0),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadii.cardLarge,
         backgroundColor: sc.cardSurface,
         borderColor: sc.expenditure.withValues(alpha: 0.18),
         child: Column(

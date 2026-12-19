@@ -42,18 +42,23 @@ class _HealthSyncSettingsScreenState
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        children: [
-          _buildStatusCard(sync),
-          const SizedBox(height: 14),
-          _buildSyncActionCard(sync),
-          const SizedBox(height: 14),
-          _buildChannelsCard(sync),
-          const SizedBox(height: 14),
-          _buildPrivacyCard(),
-          const SizedBox(height: 24),
-        ],
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            children: [
+              _buildStatusCard(sync),
+              const SizedBox(height: 14),
+              _buildSyncActionCard(sync),
+              const SizedBox(height: 14),
+              _buildChannelsCard(sync),
+              const SizedBox(height: 14),
+              _buildPrivacyCard(),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -192,6 +197,7 @@ class _HealthSyncSettingsScreenState
                   .setSetting('hc_trailing_days', next.toString());
               ref.read(cloudSyncStateProvider.notifier).syncRootState();
               setState(() => _selectedDays = next);
+              if (changed) AppHaptics.selectionClick();
               if (changed && st.isAvailable && st.hasPermissions) {
                 unawaited(
                   ref
@@ -205,12 +211,6 @@ class _HealthSyncSettingsScreenState
                 }
               }
             },
-            style: SegmentedButton.styleFrom(
-              selectedBackgroundColor:
-                  context.sc.activeBlue.withValues(alpha: 0.2),
-              selectedForegroundColor: context.sc.activeBlue,
-              foregroundColor: context.sc.textSecondary,
-            ),
           ),
           if (st.isAvailable && st.hasPermissions) ...[
             const SizedBox(height: 12),
@@ -334,7 +334,7 @@ class _HealthSyncSettingsScreenState
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: context.sc.surface,
+              color: context.sc.cardElevated,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: context.sc.cardBorder),
             ),

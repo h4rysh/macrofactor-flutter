@@ -53,7 +53,8 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   int _foodCatalogCount = 0;
   int _totalFoodLogs = 0;
   int _totalWeightLogs = 0;
-  bool _isProcessing = false;
+  String? _activeExportAction;
+  bool get _isProcessing => _activeExportAction != null;
 
   @override
   void initState() {
@@ -107,9 +108,10 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
     required String mimeType,
     required String successMessage,
     required Color color,
+    String action = 'food',
   }) async {
     if (_isProcessing) return;
-    setState(() => _isProcessing = true);
+    setState(() => _activeExportAction = action);
 
     try {
       final file = await BackupExportRepository.saveExportToTempFile(
@@ -153,7 +155,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       _showSnack('Unable to export file right now. Please try again.');
     } finally {
       if (mounted) {
-        setState(() => _isProcessing = false);
+        setState(() => _activeExportAction = null);
       }
     }
   }
@@ -169,6 +171,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       mimeType: 'application/json',
       successMessage: 'Food logs exported ($_totalFoodLogs entries)',
       color: context.sc.activeBlue,
+      action: 'food',
     );
   }
 
@@ -181,6 +184,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       mimeType: 'text/csv',
       successMessage: 'Weight logs exported ($_totalWeightLogs entries)',
       color: context.sc.trendWeight,
+      action: 'weight',
     );
   }
 
@@ -208,7 +212,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
         confirmPassword: true,
       );
       if (!mounted || password == null) return;
-      setState(() => _isProcessing = true);
+      setState(() => _activeExportAction = 'backup');
       final String encrypted;
       try {
         encrypted = await BackupCrypto.encryptBackup(
@@ -217,25 +221,26 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
         );
       } on BackupCryptoException catch (e) {
         if (mounted) {
-          setState(() => _isProcessing = false);
+          setState(() => _activeExportAction = null);
           _showSnack(e.message);
         }
         return;
       } catch (_) {
         if (mounted) {
-          setState(() => _isProcessing = false);
+          setState(() => _activeExportAction = null);
           _showSnack('Failed to encrypt backup archive.');
         }
         return;
       }
       if (!mounted) return;
-      setState(() => _isProcessing = false);
+      setState(() => _activeExportAction = null);
       await _shareExportFile(
         filename: 'sique_backup_$timestamp.sique.enc',
         content: encrypted,
         mimeType: 'application/json',
         successMessage: 'Encrypted AES-256-GCM backup created & shared',
         color: context.sc.activeBlue,
+        action: 'backup',
       );
       return;
     }
@@ -246,12 +251,13 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       mimeType: 'application/json',
       successMessage: 'Full backup archive created & shared',
       color: context.sc.calories,
+      action: 'backup',
     );
   }
 
   Future<void> _restoreFromBackupContent(String rawContent) async {
     if (_isProcessing) return;
-    setState(() => _isProcessing = true);
+    setState(() => _activeExportAction = 'backup');
     const maxBackupBytes = 25 * 1024 * 1024;
     try {
       if (rawContent.length > maxBackupBytes) {
@@ -308,7 +314,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       _showSnack(safeMessage, duration: const Duration(seconds: 5));
     } finally {
       if (mounted) {
-        setState(() => _isProcessing = false);
+        setState(() => _activeExportAction = null);
       }
     }
   }
@@ -366,81 +372,86 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        children: [
-          _buildStorageOverviewCard(),
-          const SizedBox(height: 16),
-          ExportCardTile(
-            icon: Icons.data_object_rounded,
-            color: context.sc.activeBlue,
-            title: 'Export Food Logs (JSON)',
-            subtitle:
-                'Complete nutritional history formatted with ISO timestamps, portion weights, and oil modifiers.',
-            badgeText: '$_totalFoodLogs meals logged',
-            primaryButtonLabel: 'Share File',
-            primaryButtonIcon: Icons.share_rounded,
-            isLoading: _isProcessing,
-            onPrimaryPressed: _exportFoodLogs,
-            secondaryButtonLabel: 'Preview',
-            secondaryButtonIcon: Icons.preview_rounded,
-            onSecondaryPressed: () => showExportPreviewDialog(
-              context,
-              title: 'Food Logs Preview',
-              content: BackupExportRepository.exportFoodLogsJson(
-                ref.read(databaseProvider),
-                ref.read(userProfileProvider),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            children: [
+              _buildStorageOverviewCard(),
+              const SizedBox(height: 16),
+              ExportCardTile(
+                icon: Icons.data_object_rounded,
+                color: context.sc.activeBlue,
+                title: 'Export Food Logs (JSON)',
+                subtitle:
+                    'Complete nutritional history formatted with ISO timestamps, portion weights, and oil modifiers.',
+                badgeText: '$_totalFoodLogs meals logged',
+                primaryButtonLabel: 'Share File',
+                primaryButtonIcon: Icons.share_rounded,
+                isLoading: _activeExportAction == 'food',
+                onPrimaryPressed: _exportFoodLogs,
+                secondaryButtonLabel: 'Preview',
+                secondaryButtonIcon: Icons.preview_rounded,
+                onSecondaryPressed: () => showExportPreviewDialog(
+                  context,
+                  title: 'Food Logs Preview',
+                  content: BackupExportRepository.exportFoodLogsJson(
+                    ref.read(databaseProvider),
+                    ref.read(userProfileProvider),
+                  ),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          ExportCardTile(
-            icon: Icons.table_chart_rounded,
-            color: context.sc.trendWeight,
-            title: 'Export Scale Weights (CSV)',
-            subtitle:
-                'Chronological weigh-ins compatible with Excel, Google Sheets, or custom statistical models.',
-            badgeText: '$_totalWeightLogs weigh-ins logged',
-            primaryButtonLabel: 'Share File',
-            primaryButtonIcon: Icons.share_rounded,
-            isLoading: _isProcessing,
-            onPrimaryPressed: _exportWeightLogs,
-            secondaryButtonLabel: 'Preview',
-            secondaryButtonIcon: Icons.preview_rounded,
-            onSecondaryPressed: () => showExportPreviewDialog(
-              context,
-              title: 'Scale Weights CSV Preview',
-              content: BackupExportRepository.exportWeightLogsCsv(
-                ref.read(databaseProvider),
+              const SizedBox(height: 16),
+              ExportCardTile(
+                icon: Icons.table_chart_rounded,
+                color: context.sc.trendWeight,
+                title: 'Export Scale Weights (CSV)',
+                subtitle:
+                    'Chronological weigh-ins compatible with Excel, Google Sheets, or custom statistical models.',
+                badgeText: '$_totalWeightLogs weigh-ins logged',
+                primaryButtonLabel: 'Share File',
+                primaryButtonIcon: Icons.share_rounded,
+                isLoading: _activeExportAction == 'weight',
+                onPrimaryPressed: _exportWeightLogs,
+                secondaryButtonLabel: 'Preview',
+                secondaryButtonIcon: Icons.preview_rounded,
+                onSecondaryPressed: () => showExportPreviewDialog(
+                  context,
+                  title: 'Scale Weights CSV Preview',
+                  content: BackupExportRepository.exportWeightLogsCsv(
+                    ref.read(databaseProvider),
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(height: 16),
+              ExportCardTile(
+                actionKey: const Key('full_backup_card'),
+                icon: Icons.backup_rounded,
+                color: context.sc.calories,
+                title: 'Full Backup & Recovery (.sique.enc / .json)',
+                subtitle:
+                    'Export or restore an encrypted AES-256-GCM or plaintext snapshot of all nutrition, metabolic, lifestyle, and recipe data.',
+                badgeText: 'Complete schema snapshot (v8)',
+                primaryButtonLabel: 'Export Backup',
+                primaryButtonIcon: Icons.download_rounded,
+                isLoading: _activeExportAction == 'backup',
+                onPrimaryPressed: _exportFullBackup,
+                secondaryButtonLabel: 'Restore Backup',
+                secondaryButtonIcon: Icons.restore_rounded,
+                secondaryButtonKey: const Key('restore_from_backup_btn'),
+                onSecondaryPressed: () => showBackupRestoreDialog(
+                  context,
+                  onPickFile: _pickAndRestoreFile,
+                  onRestoreText: _restoreFromBackupContent,
+                ),
+              ),
+              const SizedBox(height: 16),
+              _buildPrivacyCard(),
+              const SizedBox(height: 32),
+            ],
           ),
-          const SizedBox(height: 16),
-          ExportCardTile(
-            actionKey: const Key('full_backup_card'),
-            icon: Icons.backup_rounded,
-            color: context.sc.calories,
-            title: 'Full Backup & Recovery (.sique.enc / .json)',
-            subtitle:
-                'Export or restore an encrypted AES-256-GCM or plaintext snapshot of all nutrition, metabolic, lifestyle, and recipe data.',
-            badgeText: 'Complete schema snapshot (v8)',
-            primaryButtonLabel: 'Export Backup',
-            primaryButtonIcon: Icons.download_rounded,
-            isLoading: _isProcessing,
-            onPrimaryPressed: _exportFullBackup,
-            secondaryButtonLabel: 'Restore Backup',
-            secondaryButtonIcon: Icons.restore_rounded,
-            secondaryButtonKey: const Key('restore_from_backup_btn'),
-            onSecondaryPressed: () => showBackupRestoreDialog(
-              context,
-              onPickFile: _pickAndRestoreFile,
-              onRestoreText: _restoreFromBackupContent,
-            ),
-          ),
-          const SizedBox(height: 16),
-          _buildPrivacyCard(),
-          const SizedBox(height: 32),
-        ],
+        ),
       ),
     );
   }
@@ -553,7 +564,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Zero Tracking • Private by Default\nYour health and nutrition data never leaves your device. All calculations and logs stay 100% offline on this device.',
+              'Zero Ads • Private by Default\nAll logs and calculations run locally on your device. When signed in with Google, your data also syncs privately to your account.',
               style: TextStyle(
                 fontSize: 12,
                 color: context.sc.textSecondary,

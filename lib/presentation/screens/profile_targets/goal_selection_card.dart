@@ -7,7 +7,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Card allowing selection between Fat Loss, Maintenance, and Muscle Gain,
 /// with real-time rate-of-change slider clamped by domain validator.
-class GoalSelectionCard extends StatelessWidget {
+class GoalSelectionCard extends StatefulWidget {
   const GoalSelectionCard({
     super.key,
     required this.ref,
@@ -18,7 +18,17 @@ class GoalSelectionCard extends StatelessWidget {
   final UserProfile profile;
 
   @override
+  State<GoalSelectionCard> createState() => _GoalSelectionCardState();
+}
+
+class _GoalSelectionCardState extends State<GoalSelectionCard> {
+  double? _draftRatePct;
+
+  @override
   Widget build(BuildContext context) {
+    final profile = widget.profile;
+    final ref = widget.ref;
+    final displayRate = _draftRatePct ?? profile.weeklyRateOfChangePct;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -128,11 +138,12 @@ class GoalSelectionCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
                   child: Text(
-                    '${profile.weeklyRateOfChangePct >= 0 ? "+" : ""}${profile.weeklyRateOfChangePct.toStringAsFixed(2)}% / wk',
+                    '${displayRate >= 0 ? "+" : ""}${displayRate.toStringAsFixed(2)}% / wk',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: context.sc.trendWeight,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
@@ -149,10 +160,10 @@ class GoalSelectionCard extends StatelessWidget {
             child: Semantics(
               label: 'Weekly Rate of Change Slider',
               value:
-                  '${profile.weeklyRateOfChangePct >= 0 ? "+" : ""}${profile.weeklyRateOfChangePct.toStringAsFixed(2)}% per week',
+                  '${displayRate >= 0 ? "+" : ""}${displayRate.toStringAsFixed(2)}% per week',
               child: Slider(
                 value: DomainValidator.clampRateOfChange(
-                  profile.weeklyRateOfChangePct,
+                  displayRate,
                   profile.goalType,
                 ).clamp(-1.5, 1.0),
                 min: -1.5,
@@ -161,10 +172,17 @@ class GoalSelectionCard extends StatelessWidget {
                 onChanged: profile.goalType == GoalType.maintenance
                     ? null
                     : (val) {
+                        setState(() => _draftRatePct = val);
+                      },
+                onChangeEnd: profile.goalType == GoalType.maintenance
+                    ? null
+                    : (val) {
                         final safeRate = DomainValidator.clampRateOfChange(
                           val,
                           profile.goalType,
                         );
+                        AppHaptics.selectionClick();
+                        setState(() => _draftRatePct = null);
                         ref.read(userProfileProvider.notifier).updateProfile(
                               profile.copyWith(weeklyRateOfChangePct: safeRate),
                             );

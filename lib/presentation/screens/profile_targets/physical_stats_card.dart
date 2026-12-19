@@ -63,8 +63,10 @@ class PhysicalStatsCard extends StatelessWidget {
                   onTap: () => _showAgeSexDialog(context),
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    alignment: Alignment.center,
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: context.sc.cardElevated,
                       borderRadius: BorderRadius.circular(8),
@@ -361,94 +363,97 @@ class PhysicalStatsCard extends StatelessWidget {
               backgroundColor: context.sc.cardSurface,
               title: Text('Update Height',
                   style: TextStyle(color: context.sc.textPrimary)),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (useImperial)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: ftController,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(1),
-                            ],
-                            autofocus: true,
-                            style: TextStyle(color: context.sc.textPrimary),
-                            onChanged: (_) {
-                              if (errorText != null) {
-                                setDialogState(() => errorText = null);
-                              }
-                            },
-                            decoration: InputDecoration(
-                              labelText: 'Feet',
-                              labelStyle:
-                                  TextStyle(color: context.sc.textSecondary),
-                              suffixText: 'ft',
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (useImperial)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: ftController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(1),
+                              ],
+                              autofocus: true,
+                              style: TextStyle(color: context.sc.textPrimary),
+                              onChanged: (_) {
+                                if (errorText != null) {
+                                  setDialogState(() => errorText = null);
+                                }
+                              },
+                              decoration: InputDecoration(
+                                labelText: 'Feet',
+                                labelStyle:
+                                    TextStyle(color: context.sc.textSecondary),
+                                suffixText: 'ft',
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextField(
-                            controller: inController,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(2),
-                            ],
-                            style: TextStyle(color: context.sc.textPrimary),
-                            onChanged: (_) {
-                              if (errorText != null) {
-                                setDialogState(() => errorText = null);
-                              }
-                            },
-                            decoration: InputDecoration(
-                              labelText: 'Inches',
-                              labelStyle:
-                                  TextStyle(color: context.sc.textSecondary),
-                              suffixText: 'in',
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextField(
+                              controller: inController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(2),
+                              ],
+                              style: TextStyle(color: context.sc.textPrimary),
+                              onChanged: (_) {
+                                if (errorText != null) {
+                                  setDialogState(() => errorText = null);
+                                }
+                              },
+                              decoration: InputDecoration(
+                                labelText: 'Inches',
+                                labelStyle:
+                                    TextStyle(color: context.sc.textSecondary),
+                                suffixText: 'in',
+                              ),
                             ),
                           ),
+                        ],
+                      )
+                    else
+                      TextField(
+                        controller: cmController,
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.done,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(3),
+                        ],
+                        autofocus: true,
+                        style: TextStyle(color: context.sc.textPrimary),
+                        onChanged: (_) {
+                          if (errorText != null) {
+                            setDialogState(() => errorText = null);
+                          }
+                        },
+                        decoration: InputDecoration(
+                          labelText: UnitFormatter.heightLabel(),
+                          labelStyle:
+                              TextStyle(color: context.sc.textSecondary),
+                          suffixText: UnitFormatter.heightUnit(),
                         ),
-                      ],
-                    )
-                  else
-                    TextField(
-                      controller: cmController,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.done,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(3),
-                      ],
-                      autofocus: true,
-                      style: TextStyle(color: context.sc.textPrimary),
-                      onChanged: (_) {
-                        if (errorText != null) {
-                          setDialogState(() => errorText = null);
-                        }
-                      },
-                      decoration: InputDecoration(
-                        labelText: UnitFormatter.heightLabel(),
-                        labelStyle: TextStyle(color: context.sc.textSecondary),
-                        suffixText: UnitFormatter.heightUnit(),
                       ),
-                    ),
-                  if (errorText != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      errorText!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: context.sc.calories,
+                    if (errorText != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        errorText!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.sc.errorText,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
               actions: [
                 TextButton(
@@ -513,54 +518,56 @@ class PhysicalStatsCard extends StatelessWidget {
                 'Edit Age & Biological Sex',
                 style: TextStyle(color: context.sc.textPrimary, fontSize: 18),
               ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextField(
-                    controller: ageController,
-                    keyboardType: TextInputType.number,
-                    autofocus: true,
-                    style: TextStyle(color: context.sc.textPrimary),
-                    decoration: InputDecoration(
-                      labelText: 'Age (years)',
-                      labelStyle: TextStyle(color: context.sc.textSecondary),
-                      errorText: errorText,
-                    ),
-                    onChanged: (_) {
-                      if (errorText != null) {
-                        setDialogState(() => errorText = null);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Biological Sex (for baseline metabolism)',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: context.sc.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment<bool>(
-                        value: true,
-                        label: Text('Male'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: ageController,
+                      keyboardType: TextInputType.number,
+                      autofocus: true,
+                      style: TextStyle(color: context.sc.textPrimary),
+                      decoration: InputDecoration(
+                        labelText: 'Age (years)',
+                        labelStyle: TextStyle(color: context.sc.textSecondary),
+                        errorText: errorText,
                       ),
-                      ButtonSegment<bool>(
-                        value: false,
-                        label: Text('Female'),
+                      onChanged: (_) {
+                        if (errorText != null) {
+                          setDialogState(() => errorText = null);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Biological Sex (for baseline metabolism)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.sc.textSecondary,
                       ),
-                    ],
-                    selected: {isMale},
-                    onSelectionChanged: (selection) {
-                      if (selection.isNotEmpty) {
-                        setDialogState(() => isMale = selection.first);
-                      }
-                    },
-                  ),
-                ],
+                    ),
+                    const SizedBox(height: 8),
+                    SegmentedButton<bool>(
+                      segments: const [
+                        ButtonSegment<bool>(
+                          value: true,
+                          label: Text('Male'),
+                        ),
+                        ButtonSegment<bool>(
+                          value: false,
+                          label: Text('Female'),
+                        ),
+                      ],
+                      selected: {isMale},
+                      onSelectionChanged: (selection) {
+                        if (selection.isNotEmpty) {
+                          setDialogState(() => isMale = selection.first);
+                        }
+                      },
+                    ),
+                  ],
+                ),
               ),
               actions: [
                 TextButton(

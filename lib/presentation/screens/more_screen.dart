@@ -135,7 +135,7 @@ class MoreScreen extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: sc.cardSurface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadii.lgBorderRadius,
         border: Border.all(color: sc.cardBorder, width: 0.8),
       ),
       child: Row(
@@ -204,7 +204,7 @@ class MoreScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: sc.cardSurface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadii.lgBorderRadius,
         border: Border.all(color: sc.cardBorder, width: 0.8),
       ),
       child: Column(

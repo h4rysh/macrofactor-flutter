@@ -19,52 +19,57 @@ class AboutScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        children: [
-          _buildHeaderCard(context),
-          const SizedBox(height: 16),
-          _buildPillarTile(
-            context: context,
-            icon: Icons.biotech_rounded,
-            color: context.sc.activeBlue,
-            title: 'Adaptive Nutrition Science',
-            description:
-                'Daily calorie and macro targets adapt automatically from your real weight trends and food logs—no static formulas or guesswork.',
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            children: [
+              _buildHeaderCard(context),
+              const SizedBox(height: 16),
+              _buildPillarTile(
+                context: context,
+                icon: Icons.biotech_rounded,
+                color: context.sc.activeBlue,
+                title: 'Adaptive Nutrition Science',
+                description:
+                    'Daily calorie and macro targets adapt automatically from your real weight trends and food logs—no static formulas or guesswork.',
+              ),
+              const SizedBox(height: 12),
+              _buildPillarTile(
+                context: context,
+                icon: Icons.shield_rounded,
+                color: context.sc.expenditure,
+                title: 'Adherence-Neutral Philosophy',
+                description:
+                    'Targets adjust smoothly to your real progress. Sique never punishes off-plan days—every log simply helps refine your daily burn.',
+              ),
+              const SizedBox(height: 12),
+              _buildPillarTile(
+                context: context,
+                icon: Icons.restaurant_rounded,
+                color: context.sc.fat,
+                title: 'Verified Regional & Global Food Database',
+                description:
+                    'Over 2,500 curated foods grounded in the Indian Food Composition Tables (NIN Hyderabad) alongside global staples, with verified macro and micronutrient profiles.',
+              ),
+              const SizedBox(height: 12),
+              _buildPillarTile(
+                context: context,
+                icon: Icons.lock_outline_rounded,
+                color: context.sc.trendWeight,
+                title: 'Local Data Sovereignty',
+                description:
+                    'All nutrition entries, body weights, and profile settings stay privately on your device with zero cloud tracking.',
+              ),
+              const SizedBox(height: 16),
+              _buildLegalSection(context),
+              const SizedBox(height: 24),
+              _buildFooterCard(context),
+              const SizedBox(height: 32),
+            ],
           ),
-          const SizedBox(height: 12),
-          _buildPillarTile(
-            context: context,
-            icon: Icons.shield_rounded,
-            color: context.sc.expenditure,
-            title: 'Adherence-Neutral Philosophy',
-            description:
-                'Targets adjust smoothly to your real progress. Sique never punishes off-plan days—every log simply helps refine your daily burn.',
-          ),
-          const SizedBox(height: 12),
-          _buildPillarTile(
-            context: context,
-            icon: Icons.restaurant_rounded,
-            color: context.sc.fat,
-            title: 'Verified Regional & Global Food Database',
-            description:
-                'Over 2,400 curated foods grounded in the Indian Food Composition Tables (NIN Hyderabad) alongside global staples, with verified macro and micronutrient profiles.',
-          ),
-          const SizedBox(height: 12),
-          _buildPillarTile(
-            context: context,
-            icon: Icons.lock_outline_rounded,
-            color: context.sc.trendWeight,
-            title: 'Local Data Sovereignty',
-            description:
-                'All nutrition entries, body weights, and profile settings stay privately on your device with zero cloud tracking.',
-          ),
-          const SizedBox(height: 16),
-          _buildLegalSection(context),
-          const SizedBox(height: 24),
-          _buildFooterCard(context),
-          const SizedBox(height: 32),
-        ],
+        ),
       ),
     );
   }

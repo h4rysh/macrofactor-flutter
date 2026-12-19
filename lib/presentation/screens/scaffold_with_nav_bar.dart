@@ -102,94 +102,92 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                         width: 1,
                       ),
                     ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 58),
-                      child: IntrinsicHeight(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            // 1. Dashboard Tab
-                            _buildNavItem(
-                              index: 0,
-                              icon: Icons.grid_view_outlined,
-                              selectedIcon: Icons.grid_view_rounded,
-                              label: 'Dashboard',
-                            ),
+                    child: SizedBox(
+                      height: 58,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          // 1. Dashboard Tab
+                          _buildNavItem(
+                            index: 0,
+                            icon: Icons.grid_view_outlined,
+                            selectedIcon: Icons.grid_view_rounded,
+                            label: 'Dashboard',
+                          ),
 
-                            // 2. Log Tab
-                            _buildNavItem(
-                              index: 1,
-                              icon: Icons.restaurant_outlined,
-                              selectedIcon: Icons.restaurant,
-                              label: 'Food Log',
-                            ),
+                          // 2. Log Tab
+                          _buildNavItem(
+                            index: 1,
+                            icon: Icons.restaurant_menu_rounded,
+                            selectedIcon: Icons.restaurant_rounded,
+                            label: 'Food Log',
+                          ),
 
-                            // 3. Center Floating Action Button (+)
-                            Expanded(
-                              child: Center(
-                                child: Tooltip(
-                                  message:
-                                      'Quick actions (long press to search food)',
-                                  child: Semantics(
-                                    button: true,
-                                    label: 'Open quick actions menu',
-                                    hint: 'Long press to search food directly',
-                                    child: SiqueBouncy(
-                                      onTap: () {
-                                        AppHaptics.mediumImpact();
-                                        QuickActionsSheet.show(context);
-                                      },
-                                      onLongPress: () {
-                                        AppHaptics.heavyImpact();
-                                        Navigator.push(
-                                          context,
-                                          FoodSearchScreen.route(),
-                                        );
-                                      },
-                                      child: Container(
-                                        key: const Key('center_action_fab'),
-                                        width: 48,
-                                        height: 48,
-                                        decoration: BoxDecoration(
-                                          color: context.sc.buttonBackground,
-                                          shape: BoxShape.circle,
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: context.sc.cardShadow,
-                                              blurRadius: 12,
-                                              offset: const Offset(0, 4),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Icon(
-                                          Icons.add_rounded,
-                                          color: context.sc.buttonText,
-                                          size: 28,
-                                        ),
+                          // 3. Center Floating Action Button (+)
+                          Expanded(
+                            child: Center(
+                              child: Tooltip(
+                                message:
+                                    'Quick actions (long press to search food)',
+                                child: Semantics(
+                                  button: true,
+                                  label: 'Open quick actions menu',
+                                  hint: 'Long press to search food directly',
+                                  child: SiqueBouncy(
+                                    onTap: () {
+                                      AppHaptics.mediumImpact();
+                                      QuickActionsSheet.show(context);
+                                    },
+                                    onLongPress: () {
+                                      AppHaptics.heavyImpact();
+                                      Navigator.push(
+                                        context,
+                                        FoodSearchScreen.route(),
+                                      );
+                                    },
+                                    child: Container(
+                                      key: const Key('center_action_fab'),
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: context.sc.buttonBackground,
+                                        shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: context.sc.cardShadow,
+                                            blurRadius: 12,
+                                            offset: const Offset(0, 4),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Icon(
+                                        Icons.add_rounded,
+                                        color: context.sc.buttonText,
+                                        size: 28,
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
+                          ),
 
-                            // 4. Strategy Tab
-                            _buildNavItem(
-                              index: 2,
-                              icon: Icons.hub_outlined,
-                              selectedIcon: Icons.hub_rounded,
-                              label: 'Strategy',
-                            ),
+                          // 4. Strategy Tab
+                          _buildNavItem(
+                            index: 2,
+                            icon: Icons.hub_outlined,
+                            selectedIcon: Icons.hub_rounded,
+                            label: 'Strategy',
+                          ),
 
-                            // 5. More Tab
-                            _buildNavItem(
-                              index: 3,
-                              icon: Icons.more_horiz_outlined,
-                              selectedIcon: Icons.more_horiz_rounded,
-                              label: 'More',
-                            ),
-                          ],
-                        ),
+                          // 5. More Tab
+                          _buildNavItem(
+                            index: 3,
+                            icon: Icons.more_horiz_outlined,
+                            selectedIcon: Icons.more_horiz_rounded,
+                            label: 'More',
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -231,7 +229,11 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
             margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
             decoration: BoxDecoration(
-              color: isSelected ? sc.cardElevated : Colors.transparent,
+              color: isSelected
+                  ? (Theme.of(context).brightness == Brightness.dark
+                      ? sc.cardElevated
+                      : sc.accentSoft)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(AppRadii.pill),
             ),
             child: Column(
