@@ -82,12 +82,12 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sc = context.sc;
     final strokeColor =
-        isDark ? const Color(0xFFFAFAFA) : const Color(0xFF111113);
-    final dotColor = isDark ? const Color(0xFF10B981) : const Color(0xFF0E5138);
+        isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+    final dotColor = isDark ? const Color(0xFFFF375F) : const Color(0xFFFF2D55);
     final containerBg =
-        isDark ? const Color(0xFF111112) : const Color(0xFFF9F9FB);
+        isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
     final ringColor =
-        isDark ? const Color(0x26FFFFFF) : const Color(0x1F111113);
+        isDark ? const Color(0x26FFFFFF) : const Color(0x1A000000);
 
     Widget buildPainter(double orbitAngle, double dotScale) {
       return CustomPaint(
