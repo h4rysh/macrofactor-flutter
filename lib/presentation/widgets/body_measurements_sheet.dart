@@ -464,7 +464,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                     IconButton(
                       tooltip: 'Close',
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded),
+                      icon: Icon(Icons.close_rounded, color: sc.textSecondary),
                     ),
                   ],
                 ),

@@ -38,7 +38,12 @@ class _NutrientExplorerScreenState
       backgroundColor: context.sc.background,
       appBar: AppBar(
         backgroundColor: context.sc.background,
-        title: const Text('Nutrient Explorer (36 Biomarkers)'),
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: const Text('Nutrient Explorer'),
       ),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),

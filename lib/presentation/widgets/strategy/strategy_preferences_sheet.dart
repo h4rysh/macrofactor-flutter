@@ -122,11 +122,10 @@ class _AllergyChip extends StatelessWidget {
           vertical: 10,
         ),
         decoration: BoxDecoration(
-          color:
-              isSelected ? sc.protein.withValues(alpha: 0.16) : sc.cardElevated,
+          color: isSelected ? sc.accentSoft : sc.cardElevated,
           borderRadius: AppRadii.mdBorderRadius,
           border: Border.all(
-            color: isSelected ? sc.protein : sc.cardBorder,
+            color: isSelected ? sc.accent : sc.cardBorder,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -138,7 +137,7 @@ class _AllergyChip extends StatelessWidget {
                   ? Icons.check_box_rounded
                   : Icons.check_box_outline_blank_rounded,
               size: 16,
-              color: isSelected ? sc.protein : sc.textMuted,
+              color: isSelected ? sc.accent : sc.textMuted,
             ),
             const SizedBox(width: 6),
             Text(

@@ -235,7 +235,7 @@ class CheckinHistorySheet extends ConsumerWidget {
                                         horizontal: 8, vertical: 4),
                                     decoration: BoxDecoration(
                                       color: item.isAccepted
-                                          ? sc.calories.withValues(alpha: 0.15)
+                                          ? sc.accentSoft
                                           : sc.cardElevated,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
@@ -247,7 +247,7 @@ class CheckinHistorySheet extends ConsumerWidget {
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                         color: item.isAccepted
-                                            ? sc.calories
+                                            ? sc.success
                                             : sc.textSecondary,
                                       ),
                                     ),
