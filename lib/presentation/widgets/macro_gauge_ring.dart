@@ -28,136 +28,125 @@ class MacroGaugeRing extends StatelessWidget {
         : 0.0;
     final remainingCalories = (targets.calories - consumed.calories).round();
     final consumedFormatted = _formatWithCommas(consumed.calories.round());
-    final remainingFormatted = _formatWithCommas(remainingCalories.abs());
-
-    final semanticsLabel =
-        'Daily Nutrition Gauge. Consumed: ${consumed.calories.round()} of ${targets.calories.round()} kcal. '
-        'Protein: ${consumed.protein.round()}g of ${targets.proteinGrams.round()}g. '
-        'Carbs: ${consumed.carbs.round()}g of ${targets.carbsGrams.round()}g. '
-        'Fat: ${consumed.fat.round()}g of ${targets.fatGrams.round()}g.';
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final sweepDuration = disableAnimations ? Duration.zero : AppMotion.arcDraw;
 
-    return Semantics(
-      label: semanticsLabel,
-      container: true,
-      child: SiqueTonalCard(
-        onTap: onTap,
-        padding: const EdgeInsets.all(20.0),
-        borderRadius: BorderRadius.circular(22.0),
-        backgroundColor: sc.cardSurface,
-        child: Column(
-          children: [
-            // Semicircular Arc Gauge with animated sweep & count-up odometer
-            SizedBox(
-              height: 132,
-              width: 240,
-              child: Stack(
-                alignment: Alignment.bottomCenter,
-                children: [
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(
-                      begin: disableAnimations ? calorieRatio : 0.0,
-                      end: calorieRatio,
-                    ),
-                    duration: sweepDuration,
-                    curve: AppMotion.stitchEaseOut,
-                    builder: (context, animatedRatio, child) {
-                      return Semantics(
-                        value:
-                            '${consumed.calories.round()} of ${targets.calories.round()} kcal consumed, ${remainingCalories >= 0 ? "$remainingCalories left" : "${remainingCalories.abs()} over"}',
-                        child: CustomPaint(
-                          size: const Size(240, 124),
-                          painter: _AnimatedRingPainter(
-                            progress: animatedRatio,
-                            trackColor: sc.cardBorder.withValues(alpha: 0.7),
-                            progressColor: sc.accent,
-                            overflowColor: sc.calmOverBudget,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  Tooltip(
-                    message:
-                        'Sique targets are ranges, not strict limits. Fuel your body without judgment.',
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        left: 32,
-                        right: 32,
-                        bottom: 6,
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              remainingCalories >= 0
-                                  ? '$remainingFormatted left'
-                                  : '+$remainingFormatted over',
-                              style: AppTypography.numericDisplay.copyWith(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w900,
-                                color: remainingCalories >= 0
-                                    ? sc.textPrimary
-                                    : sc.calmOverBudget,
-                                letterSpacing: -0.8,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '$consumedFormatted consumed',
-                              style: AppTypography.labelSmall.copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: sc.textSecondary,
-                                letterSpacing: 0.1,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            // Macro Columns: Protein, Fat, Carbs
-            Row(
+    return SiqueTonalCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(20.0),
+      borderRadius: BorderRadius.circular(22.0),
+      backgroundColor: sc.cardSurface,
+      child: Column(
+        children: [
+          // Semicircular Arc Gauge with animated sweep & count-up odometer
+          SizedBox(
+            height: 132,
+            width: 240,
+            child: Stack(
+              alignment: Alignment.bottomCenter,
               children: [
-                Expanded(
-                  child: _AnimatedMacroProgressItem(
-                    label: 'Protein',
-                    consumedGrams: consumed.protein,
-                    targetGrams: targets.proteinGrams,
-                    color: sc.accent,
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(
+                    begin: disableAnimations ? calorieRatio : 0.0,
+                    end: calorieRatio,
                   ),
+                  duration: sweepDuration,
+                  curve: AppMotion.stitchEaseOut,
+                  builder: (context, animatedRatio, child) {
+                    return Semantics(
+                      value:
+                          '${consumed.calories.round()} of ${targets.calories.round()} kcal consumed, ${remainingCalories >= 0 ? "$remainingCalories left" : "${remainingCalories.abs()} over"}',
+                      child: CustomPaint(
+                        size: const Size(240, 124),
+                        painter: _AnimatedRingPainter(
+                          progress: animatedRatio,
+                          trackColor: sc.cardBorder.withValues(alpha: 0.7),
+                          progressColor: sc.accent,
+                          overflowColor: sc.calmOverBudget,
+                        ),
+                      ),
+                    );
+                  },
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _AnimatedMacroProgressItem(
-                    label: 'Fat',
-                    consumedGrams: consumed.fat,
-                    targetGrams: targets.fatGrams,
-                    color: sc.textPrimary,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: _AnimatedMacroProgressItem(
-                    label: 'Carbs',
-                    consumedGrams: consumed.carbs,
-                    targetGrams: targets.carbsGrams,
-                    color: sc.textSecondary,
+                Tooltip(
+                  message:
+                      'Sique targets are ranges, not strict limits. Fuel your body without judgment.',
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      left: 32,
+                      right: 32,
+                      bottom: 6,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AnimatedCountText(
+                            value: remainingCalories.abs().toDouble(),
+                            prefix: remainingCalories >= 0 ? '' : '+',
+                            suffix: remainingCalories >= 0 ? ' left' : ' over',
+                            style: AppTypography.numericDisplay.copyWith(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w900,
+                              color: remainingCalories >= 0
+                                  ? sc.textPrimary
+                                  : sc.calmOverBudget,
+                              letterSpacing: -0.8,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '$consumedFormatted consumed',
+                            style: AppTypography.labelSmall.copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: sc.textSecondary,
+                              letterSpacing: 0.1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 20),
+          // Macro Columns: Protein, Fat, Carbs
+          Row(
+            children: [
+              Expanded(
+                child: _AnimatedMacroProgressItem(
+                  label: 'Protein',
+                  consumedGrams: consumed.protein,
+                  targetGrams: targets.proteinGrams,
+                  color: sc.accent,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: _AnimatedMacroProgressItem(
+                  label: 'Fat',
+                  consumedGrams: consumed.fat,
+                  targetGrams: targets.fatGrams,
+                  color: sc.accent,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: _AnimatedMacroProgressItem(
+                  label: 'Carbs',
+                  consumedGrams: consumed.carbs,
+                  targetGrams: targets.carbsGrams,
+                  color: sc.accent,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

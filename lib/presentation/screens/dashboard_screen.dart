@@ -361,7 +361,7 @@ class DashboardScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.pill),
           border: isPrimary
               ? null
               : Border.all(
@@ -410,20 +410,17 @@ class DashboardScreen extends ConsumerWidget {
     final bool isBalanced = energyBalanceKcal == 0;
     final bool isDeficit = energyBalanceKcal < 0;
     final absBalance = energyBalanceKcal.abs();
-    final Color badgeColor;
+    final Color badgeColor = sc.textSecondary;
     final String badgeText;
     final String helperText;
     if (!hasLoggedFood) {
-      badgeColor = sc.textMuted;
       badgeText = 'UNLOGGED';
       helperText =
           'No meals logged yet for this day. Log food to track your net energy balance.';
     } else if (isBalanced) {
-      badgeColor = sc.textSecondary;
       badgeText = 'BALANCED';
       helperText = 'Daily intake matches your estimated daily expenditure.';
     } else if (isDeficit) {
-      badgeColor = sc.activeBlueText;
       badgeText = 'DEFICIT';
       helperText =
           'Your daily net caloric deficit is supporting steady weight reduction.';
@@ -431,15 +428,12 @@ class DashboardScreen extends ConsumerWidget {
       badgeText = 'SURPLUS';
       switch (goalType) {
         case GoalType.fatLoss:
-          badgeColor = sc.calmOverBudget;
           helperText =
               'Daily intake is above estimated expenditure today. Your weekly targets adapt automatically.';
         case GoalType.muscleGain:
-          badgeColor = sc.expenditure;
           helperText =
               'Your daily intake exceeds expenditure to support lean tissue accrual.';
         case GoalType.maintenance:
-          badgeColor = sc.calmOverBudget;
           helperText =
               'Daily intake is slightly above estimated expenditure today.';
       }
@@ -471,10 +465,10 @@ class DashboardScreen extends ConsumerWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                 decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
+                  color: sc.cardElevated,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
                   border: Border.all(
-                    color: badgeColor.withValues(alpha: 0.35),
+                    color: sc.cardBorder,
                     width: 0.8,
                   ),
                 ),
@@ -482,7 +476,7 @@ class DashboardScreen extends ConsumerWidget {
                   badgeText,
                   style: TextStyle(
                     fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: badgeColor,
                     letterSpacing: 0.5,
                   ),
@@ -502,7 +496,7 @@ class DashboardScreen extends ConsumerWidget {
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w900,
-                  color: badgeColor,
+                  color: sc.textPrimary,
                   letterSpacing: -0.5,
                 ),
               ),

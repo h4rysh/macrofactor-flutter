@@ -6,6 +6,7 @@ import 'package:sique/domain/models/expenditure_models.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:sique/presentation/widgets/charts/metabolic_series_chart.dart';
+import 'package:sique/presentation/widgets/charts/sique_sparkline.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Dynamic Expenditure widget displaying Bayesian metabolic rate, confidence halo, and chart.
@@ -89,17 +90,13 @@ class DynamicExpenditureCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              SizedBox(
+              SiqueSparkline(
+                values: historySeries
+                    .map((r) => r.expenditureKcal)
+                    .toList(growable: false),
+                color: sc.accent,
                 height: 28,
-                width: double.infinity,
-                child: CustomPaint(
-                  painter: _CompactSparklinePainter(
-                    values: historySeries
-                        .map((r) => r.expenditureKcal)
-                        .toList(growable: false),
-                    color: sc.expenditure,
-                  ),
-                ),
+                showAreaFill: true,
               ),
             ],
           ),
@@ -252,67 +249,4 @@ class DynamicExpenditureCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _CompactSparklinePainter extends CustomPainter {
-  const _CompactSparklinePainter({
-    required this.values,
-    required this.color,
-  });
-
-  final List<double> values;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final linePaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final dotPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-
-    if (values.length < 2) {
-      final y = size.height * 0.5;
-      canvas.drawLine(Offset(0, y), Offset(size.width - 4, y), linePaint);
-      canvas.drawCircle(Offset(size.width - 4, y), 3.5, dotPaint);
-      return;
-    }
-
-    var minVal = values.first;
-    var maxVal = values.first;
-    for (final v in values) {
-      if (v < minVal) minVal = v;
-      if (v > maxVal) maxVal = v;
-    }
-    final range = maxVal - minVal;
-    final usableHeight = size.height - 8;
-    final usableWidth = size.width - 6;
-
-    final path = Path();
-    Offset lastPoint = Offset.zero;
-    for (int i = 0; i < values.length; i++) {
-      final x = (i / (values.length - 1)) * usableWidth;
-      final normY = range > 0 ? (values[i] - minVal) / range : 0.5;
-      final y = 4 + (1.0 - normY) * usableHeight;
-      final pt = Offset(x, y);
-      if (i == 0) {
-        path.moveTo(pt.dx, pt.dy);
-      } else {
-        path.lineTo(pt.dx, pt.dy);
-      }
-      lastPoint = pt;
-    }
-
-    canvas.drawPath(path, linePaint);
-    canvas.drawCircle(lastPoint, 3.5, dotPaint);
-  }
-
-  @override
-  bool shouldRepaint(_CompactSparklinePainter oldDelegate) =>
-      oldDelegate.values != values || oldDelegate.color != color;
 }
