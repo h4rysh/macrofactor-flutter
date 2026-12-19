@@ -4,6 +4,7 @@ import 'package:sique/domain/models/recipe_models.dart';
 import 'package:sique/presentation/providers/recipes_providers.dart';
 import 'package:sique/presentation/screens/nutrient_explorer_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_empty_state.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Bottom sheet displaying aggregated daily micronutrient intake vs RDA
@@ -16,6 +17,7 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 640),
       builder: (_) => const MicronutrientBreakdownSheet(),
     );
   }
@@ -72,15 +74,11 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               if (micros.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 28),
-                  child: Center(
-                    child: Text(
-                      'No micronutrient data yet. Log meals today to see your estimated vitamin, mineral, and electrolyte intake.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: context.sc.textSecondary),
-                    ),
-                  ),
+                const SiqueEmptyState(
+                  icon: Icons.science_outlined,
+                  title: 'No micronutrient data yet',
+                  message:
+                      'Log meals today to see your estimated vitamin, mineral, and electrolyte intake.',
                 )
               else
                 Flexible(
@@ -164,7 +162,7 @@ class _NutrientProgressRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
-              backgroundColor: context.sc.cardElevated,
+              backgroundColor: context.sc.background,
               valueColor: AlwaysStoppedAnimation<Color>(barColor),
             ),
           ),

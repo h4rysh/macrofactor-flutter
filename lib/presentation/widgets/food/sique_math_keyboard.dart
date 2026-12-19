@@ -118,23 +118,43 @@ class SiqueMathKeyboardBar extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (final op in ['+', '-', '*', '/', '='])
+          for (final op in const [
+            ('+', 'Add'),
+            ('-', 'Subtract'),
+            ('*', 'Multiply'),
+            ('/', 'Divide'),
+            ('=', 'Calculate'),
+          ])
             Padding(
               padding: const EdgeInsets.only(right: 6),
-              child: ActionChip(
-                label: Text(
-                  op,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    color: context.sc.textPrimary,
+              child: Semantics(
+                button: true,
+                label: op.$2,
+                excludeSemantics: true,
+                onTap: () => op.$1 == '=' ? _solve() : _append(op.$1),
+                child: ActionChip(
+                  label: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 24,
+                      minHeight: 28,
+                    ),
+                    child: Center(
+                      child: Text(
+                        op.$1,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                          color: context.sc.textPrimary,
+                        ),
+                      ),
+                    ),
                   ),
+                  backgroundColor: op.$1 == '='
+                      ? context.sc.activeBlue.withValues(alpha: 0.25)
+                      : context.sc.cardElevated,
+                  side: BorderSide(color: context.sc.cardBorder),
+                  onPressed: () => op.$1 == '=' ? _solve() : _append(op.$1),
                 ),
-                backgroundColor: op == '='
-                    ? context.sc.activeBlue.withValues(alpha: 0.25)
-                    : context.sc.cardElevated,
-                side: BorderSide(color: context.sc.cardBorder),
-                onPressed: () => op == '=' ? _solve() : _append(op),
               ),
             ),
           if (onUnitSelected != null)

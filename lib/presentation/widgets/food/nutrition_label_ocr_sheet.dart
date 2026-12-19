@@ -25,6 +25,7 @@ class NutritionLabelOcrSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: context.sc.cardSurface,
+      constraints: const BoxConstraints(maxWidth: 640),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -75,78 +76,113 @@ class _NutritionLabelOcrSheetState extends State<NutritionLabelOcrSheet> {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).viewInsets.bottom;
-    return SafeArea(
-      top: false,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 10, 20, bottom + 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
-            Text(
-              'Nutrition Label Parser (FSSAI / FDA)',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: context.sc.textPrimary,
+    final hasParseError = _rawCtrl.text.trim().isNotEmpty && _preview == null;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+      ),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 10, 20, bottom + 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Nutrition Label Parser (FSSAI / FDA)',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: context.sc.textPrimary,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: context.sc.textSecondary,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _nameCtrl,
-              decoration: const InputDecoration(labelText: 'Product Name'),
-              onChanged: (_) => _parse(),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _rawCtrl,
-              maxLines: 4,
-              maxLength: 4000,
-              decoration: const InputDecoration(
-                labelText: 'Paste or type label text',
-                hintText:
-                    'e.g. Per 100g: Energy 380 kcal, Protein 24g, Carbohydrate 42g, Total Fat 11g, Fiber 6g',
-              ),
-              onChanged: (_) => _parse(),
-            ),
-            if (_preview != null) ...[
               const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: context.sc.cardElevated,
-                  borderRadius: BorderRadius.circular(10),
+              TextField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(labelText: 'Product Name'),
+                onChanged: (_) => _parse(),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _rawCtrl,
+                maxLines: 4,
+                maxLength: 4000,
+                decoration: const InputDecoration(
+                  labelText: 'Paste or type label text',
+                  hintText:
+                      'e.g. Per 100g: Energy 380 kcal, Protein 24g, Carbohydrate 42g, Total Fat 11g, Fiber 6g',
                 ),
-                child: Text(
-                  'Per 100g: ${_preview!.caloriesPer100g.round()} kcal · ${_preview!.proteinPer100g.toStringAsFixed(1)}g P · ${_preview!.carbsPer100g.toStringAsFixed(1)}g C · ${_preview!.fatPer100g.toStringAsFixed(1)}g F',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: context.sc.activeBlueText,
+                onChanged: (_) => _parse(),
+              ),
+              if (hasParseError) ...[
+                const SizedBox(height: 8),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    'Could not find calories or macros. Include values like "Energy 250 kcal, Protein 12g".',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: context.sc.errorText,
+                    ),
                   ),
                 ),
+              ],
+              if (_preview != null) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: context.sc.cardElevated,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Per 100g: ${_preview!.caloriesPer100g.round()} kcal · ${_preview!.proteinPer100g.toStringAsFixed(1)}g P · ${_preview!.carbsPer100g.toStringAsFixed(1)}g C · ${_preview!.fatPer100g.toStringAsFixed(1)}g F',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: context.sc.activeBlueText,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              ElevatedButton(
+                onPressed: _preview == null
+                    ? null
+                    : () {
+                        final code = widget.barcode.isEmpty
+                            ? 'ocr_${DateTime.now().millisecondsSinceEpoch}'
+                            : widget.barcode;
+                        widget.onParsed(_preview!.toBarcodeProduct(code));
+                        Navigator.of(context).pop();
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: context.sc.accent,
+                  foregroundColor: context.sc.buttonText,
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                child: const Text('Save & Log Product'),
               ),
             ],
-            const SizedBox(height: 14),
-            ElevatedButton(
-              onPressed: _preview == null
-                  ? null
-                  : () {
-                      final code = widget.barcode.isEmpty
-                          ? 'ocr_${DateTime.now().millisecondsSinceEpoch}'
-                          : widget.barcode;
-                      widget.onParsed(_preview!.toBarcodeProduct(code));
-                      Navigator.of(context).pop();
-                    },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.sc.activeBlue,
-                foregroundColor: context.sc.buttonForeground,
-                minimumSize: const Size.fromHeight(46),
-              ),
-              child: const Text('Save & Log Product'),
-            ),
-          ],
+          ),
         ),
       ),
     );

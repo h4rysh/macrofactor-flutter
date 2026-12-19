@@ -391,7 +391,10 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(124),
+          preferredSize: Size.fromHeight(
+            (124.0 * MediaQuery.textScalerOf(context).scale(1.0))
+                .clamp(124.0, 180.0),
+          ),
           child: Column(
             children: [
               // Search Input Box
@@ -702,7 +705,8 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                   16,
                                   16,
                                   16,
-                                  stagedItems.isNotEmpty ? 96 : 16,
+                                  (stagedItems.isNotEmpty ? 96 : 16) +
+                                      MediaQuery.paddingOf(context).bottom,
                                 ),
                                 itemCount: _searchResults.length,
                                 separatorBuilder: (_, __) =>

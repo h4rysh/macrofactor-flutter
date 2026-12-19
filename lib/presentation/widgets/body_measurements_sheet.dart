@@ -19,6 +19,7 @@ class AnthropometricsCard extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 640),
       builder: (_) => const BodyMeasurementsSheet(),
     );
   }
@@ -212,11 +213,13 @@ class AnthropometricsCard extends ConsumerWidget {
           const SizedBox(height: 14),
           SiqueBouncy(
             scaleDown: 0.96,
+            semanticLabel: 'Log Circumference & Body Fat',
             onTap: () {
               AppHaptics.lightImpact();
               _openMeasurementsSheet(context);
             },
             child: Container(
+              constraints: const BoxConstraints(minHeight: 44),
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
                 color: sc.cardElevated,
@@ -229,14 +232,14 @@ class AnthropometricsCard extends ConsumerWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.add_rounded, size: 16, color: sc.activeBlue),
+                    Icon(Icons.add_rounded, size: 16, color: sc.activeBlueText),
                     const SizedBox(width: 6),
                     Text(
                       'Log Circumference & Body Fat',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: sc.activeBlue,
+                        color: sc.activeBlueText,
                       ),
                     ),
                   ],
@@ -539,24 +542,28 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                 ),
                 if (_errorText != null) ...[
                   const SizedBox(height: 10),
-                  Text(
-                    _errorText!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: sc.calories,
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _errorText!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: sc.errorText,
+                      ),
                     ),
                   ),
                 ],
                 const SizedBox(height: 20),
                 SiqueBouncy(
                   scaleDown: 0.96,
+                  semanticLabel: 'Save Measurements',
                   onTap: _save,
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
-                      color: sc.activeBlue,
+                      color: sc.accent,
                       borderRadius: AppRadii.lgBorderRadius,
                     ),
                     alignment: Alignment.center,
@@ -565,7 +572,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: sc.buttonForeground,
+                        color: sc.buttonText,
                       ),
                     ),
                   ),
@@ -606,7 +613,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
             hintText: hint,
             hintStyle: TextStyle(
               fontSize: 13,
-              color: sc.textSecondary,
+              color: sc.textMuted,
             ),
             filled: true,
             fillColor: sc.cardElevated,

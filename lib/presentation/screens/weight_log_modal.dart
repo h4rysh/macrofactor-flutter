@@ -19,6 +19,7 @@ class WeightLogModal extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 640),
       builder: (_) => const WeightLogModal(),
     );
   }
@@ -94,7 +95,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
         double.tryParse(_weightController.text.replaceAll(',', '.')) ??
             defaultDisplay;
     final maxVal = useLbs ? 1100.0 : 500.0;
-    final minVal = useLbs ? 22.0 : 10.0;
+    final minVal = useLbs ? 44.1 : 20.0;
     final updated = (current + delta).clamp(minVal, maxVal);
     setState(() {
       _weightController.text = updated.toStringAsFixed(1);
@@ -567,6 +568,25 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                 ),
                 const SizedBox(height: 20),
 
+                if (parsedWeightKg != null &&
+                    (parsedWeightKg < 20.0 || parsedWeightKg > 500.0)) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        useLbs
+                            ? 'Enter a weight between 44.1 and 1,102.3 lbs.'
+                            : 'Enter a weight between 20.0 and 500.0 kg.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: sc.errorText,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 // Save Button with debouncing (ISS-8-08)
                 SizedBox(
                   width: double.infinity,

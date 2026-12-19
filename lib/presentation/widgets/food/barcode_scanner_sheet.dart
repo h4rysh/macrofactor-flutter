@@ -34,6 +34,7 @@ class BarcodeScannerSheet extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 640),
       builder: (_) => BarcodeScannerSheet(
         mealType: mealType,
         loggedAt: loggedAt,
@@ -138,242 +139,279 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
   Widget build(BuildContext context) {
     final viewInsets = MediaQuery.of(context).viewInsets;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: context.sc.cardSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(color: context.sc.cardBorder, width: 0.8),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 10, 16, 16 + viewInsets.bottom),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Scan Packaged Food',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: context.sc.textPrimary,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: _torchOn ? 'Turn off flash' : 'Turn on flash',
-                      icon: Icon(
-                        _torchOn
-                            ? Icons.flash_on_rounded
-                            : Icons.flash_off_rounded,
-                        color: _torchOn
-                            ? context.sc.carbs
-                            : context.sc.textSecondary,
-                      ),
-                      onPressed: () async {
-                        if (!_scannerController.value.isRunning) return;
-                        try {
-                          await _scannerController.toggleTorch();
-                          if (mounted) {
-                            setState(() => _torchOn = !_torchOn);
-                          }
-                        } catch (_) {
-                          // Safe no-op if device camera lacks torch or failed initialization
-                        }
-                      },
-                    ),
-                    IconButton(
-                      tooltip: 'Close scanner',
-                      icon: Icon(
-                        Icons.close_rounded,
-                        color: context.sc.textSecondary,
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: AppRadii.lgBorderRadius,
-                  child: SizedBox(
-                    height: 185,
-                    width: double.infinity,
-                    child: MobileScanner(
-                      controller: _scannerController,
-                      onDetect: (capture) {
-                        for (final barcode in capture.barcodes) {
-                          final raw = barcode.rawValue;
-                          if (raw != null && raw.trim().isNotEmpty) {
-                            _handleBarcode(raw);
-                            break;
-                          }
-                        }
-                      },
-                      errorBuilder: (context, error) => Container(
-                        color: context.sc.cardElevated,
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.all(16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: context.sc.cardSurface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border.all(color: context.sc.cardBorder, width: 0.8),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 10, 16, 16 + viewInsets.bottom),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
+                  Row(
+                    children: [
+                      Expanded(
                         child: Text(
-                          'Camera unavailable (${error.errorCode.name}). Enter barcode manually below.',
-                          textAlign: TextAlign.center,
+                          'Scan Packaged Food',
                           style: TextStyle(
-                            fontSize: 12,
-                            color: context.sc.textSecondary,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: context.sc.textPrimary,
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _manualCodeCtrl,
-                        keyboardType: TextInputType.number,
-                        style: TextStyle(
-                          color: context.sc.textPrimary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                      IconButton(
+                        tooltip: _torchOn ? 'Turn off flash' : 'Turn on flash',
+                        icon: Icon(
+                          _torchOn
+                              ? Icons.flash_on_rounded
+                              : Icons.flash_off_rounded,
+                          color: _torchOn
+                              ? context.sc.carbs
+                              : context.sc.textSecondary,
                         ),
-                        decoration: InputDecoration(
-                          hintText: 'Or type EAN / UPC (e.g. 8901262010016)',
-                          hintStyle: TextStyle(
-                            fontSize: 12,
-                            color: context.sc.textMuted,
-                          ),
-                          filled: true,
-                          fillColor: context.sc.cardElevated,
-                          suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                            valueListenable: _manualCodeCtrl,
-                            builder: (context, value, _) {
-                              if (value.text.isEmpty) {
-                                return const SizedBox.shrink();
-                              }
-                              return IconButton(
-                                tooltip: 'Clear barcode',
-                                icon: Icon(
-                                  Icons.clear_rounded,
-                                  size: 18,
+                        onPressed: () async {
+                          if (!_scannerController.value.isRunning) return;
+                          try {
+                            await _scannerController.toggleTorch();
+                            if (mounted) {
+                              setState(() => _torchOn = !_torchOn);
+                            }
+                          } catch (_) {
+                            // Safe no-op if device camera lacks torch or failed initialization
+                          }
+                        },
+                      ),
+                      IconButton(
+                        tooltip: 'Close scanner',
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: context.sc.textSecondary,
+                        ),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: AppRadii.lgBorderRadius,
+                    child: SizedBox(
+                      height: 185,
+                      width: double.infinity,
+                      child: MobileScanner(
+                        controller: _scannerController,
+                        onDetect: (capture) {
+                          for (final barcode in capture.barcodes) {
+                            final raw = barcode.rawValue;
+                            if (raw != null && raw.trim().isNotEmpty) {
+                              _handleBarcode(raw);
+                              break;
+                            }
+                          }
+                        },
+                        errorBuilder: (context, error) {
+                          final msg = switch (error.errorCode) {
+                            MobileScannerErrorCode.permissionDenied =>
+                              'Camera permission is required to scan barcodes. Allow access in settings or enter the code below.',
+                            MobileScannerErrorCode.unsupported =>
+                              'Camera scanning is unavailable on this device. Enter the barcode manually below.',
+                            _ =>
+                              'Camera could not start. Retry or enter the barcode manually below.',
+                          };
+                          return Container(
+                            color: context.sc.cardElevated,
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.videocam_off_outlined,
+                                  size: 28,
                                   color: context.sc.textSecondary,
                                 ),
-                                onPressed: () {
-                                  setState(() {
-                                    _manualCodeCtrl.clear();
-                                    _lastScannedCode = null;
-                                    _statusMessage = null;
-                                    _statusIsError = false;
-                                  });
-                                },
-                              );
-                            },
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: AppRadii.mdBorderRadius,
-                            borderSide: BorderSide(
-                              color: context.sc.cardBorder,
+                                const SizedBox(height: 8),
+                                Text(
+                                  msg,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: context.sc.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                TextButton.icon(
+                                  onPressed: () => _scannerController.start(),
+                                  icon: const Icon(Icons.refresh_rounded,
+                                      size: 16),
+                                  label: const Text('Retry Camera'),
+                                ),
+                              ],
                             ),
-                          ),
-                        ),
-                        onSubmitted: _handleBarcode,
+                          );
+                        },
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: () {
-                        _lastScannedCode = null;
-                        _handleBarcode(_manualCodeCtrl.text);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: context.sc.buttonBackground,
-                        foregroundColor: context.sc.buttonText,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _manualCodeCtrl,
+                          keyboardType: TextInputType.number,
+                          style: TextStyle(
+                            color: context.sc.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Or type EAN / UPC (e.g. 8901262010016)',
+                            hintStyle: TextStyle(
+                              fontSize: 12,
+                              color: context.sc.textMuted,
+                            ),
+                            filled: true,
+                            fillColor: context.sc.cardElevated,
+                            suffixIcon:
+                                ValueListenableBuilder<TextEditingValue>(
+                              valueListenable: _manualCodeCtrl,
+                              builder: (context, value, _) {
+                                if (value.text.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+                                return IconButton(
+                                  tooltip: 'Clear barcode',
+                                  icon: Icon(
+                                    Icons.clear_rounded,
+                                    size: 18,
+                                    color: context.sc.textSecondary,
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _manualCodeCtrl.clear();
+                                      _lastScannedCode = null;
+                                      _statusMessage = null;
+                                      _statusIsError = false;
+                                    });
+                                  },
+                                );
+                              },
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: AppRadii.mdBorderRadius,
+                              borderSide: BorderSide(
+                                color: context.sc.cardBorder,
+                              ),
+                            ),
+                          ),
+                          onSubmitted: _handleBarcode,
+                        ),
                       ),
-                      child: const Text('Lookup'),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: _isLookingUp
+                            ? null
+                            : () {
+                                _lastScannedCode = null;
+                                _handleBarcode(_manualCodeCtrl.text);
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: context.sc.buttonBackground,
+                          foregroundColor: context.sc.buttonText,
+                        ),
+                        child: const Text('Lookup'),
+                      ),
+                    ],
+                  ),
+                  if (_isLookingUp) ...[
+                    const SizedBox(height: 14),
+                    const Center(child: CircularProgressIndicator()),
+                  ],
+                  if (_statusMessage != null) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            _statusIsError
+                                ? Icons.error_outline_rounded
+                                : Icons.check_circle_outline_rounded,
+                            size: 16,
+                            color: _statusIsError
+                                ? context.sc.errorText
+                                : context.sc.success,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              _statusMessage!,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: _statusIsError
+                                    ? context.sc.errorText
+                                    : context.sc.success,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
-                ),
-                if (_isLookingUp) ...[
-                  const SizedBox(height: 14),
-                  const Center(child: CircularProgressIndicator()),
-                ],
-                if (_statusMessage != null) ...[
-                  const SizedBox(height: 12),
-                  Semantics(
-                    container: true,
-                    liveRegion: true,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          _statusIsError
-                              ? Icons.error_outline_rounded
-                              : Icons.check_circle_outline_rounded,
-                          size: 16,
-                          color: _statusIsError
-                              ? context.sc.errorText
-                              : context.sc.success,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            _statusMessage!,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: _statusIsError
-                                  ? context.sc.errorText
-                                  : context.sc.success,
-                            ),
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      NutritionLabelOcrSheet.show(
+                        context,
+                        barcode: _manualCodeCtrl.text.trim(),
+                        onParsed: (product) {
+                          ref
+                              .read(databaseProvider)
+                              .barcodeDao
+                              .upsertProduct(product);
+                          setState(() {
+                            _resolvedProduct = product;
+                            _statusIsError = false;
+                            _statusMessage =
+                                'Parsed via Label OCR & saved locally';
+                          });
+                        },
+                      );
+                    },
+                    icon: const Icon(Icons.document_scanner_outlined, size: 18),
+                    label: const Text('Scan / Paste Nutrition Label (OCR)'),
+                  ),
+                  if (_resolvedProduct != null) ...[
+                    const SizedBox(height: 12),
+                    _ResolvedProductCard(
+                      product: _resolvedProduct!,
+                      stageMode: widget.stageMode,
+                      onStage: () =>
+                          _logProduct(_resolvedProduct!, stageOnly: true),
+                      onLog: () =>
+                          _logProduct(_resolvedProduct!, stageOnly: false),
                     ),
-                  ),
+                  ],
                 ],
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: () {
-                    NutritionLabelOcrSheet.show(
-                      context,
-                      barcode: _manualCodeCtrl.text.trim(),
-                      onParsed: (product) {
-                        ref
-                            .read(databaseProvider)
-                            .barcodeDao
-                            .upsertProduct(product);
-                        setState(() {
-                          _resolvedProduct = product;
-                          _statusIsError = false;
-                          _statusMessage =
-                              'Parsed via Label OCR & saved locally';
-                        });
-                      },
-                    );
-                  },
-                  icon: const Icon(Icons.document_scanner_outlined, size: 18),
-                  label: const Text('Scan / Paste Nutrition Label (OCR)'),
-                ),
-                if (_resolvedProduct != null) ...[
-                  const SizedBox(height: 12),
-                  _ResolvedProductCard(
-                    product: _resolvedProduct!,
-                    stageMode: widget.stageMode,
-                    onStage: () =>
-                        _logProduct(_resolvedProduct!, stageOnly: true),
-                    onLog: () =>
-                        _logProduct(_resolvedProduct!, stageOnly: false),
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
         ),

@@ -296,7 +296,9 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
           padding: EdgeInsets.only(bottom: bottomInset),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.88,
+              maxHeight:
+                  ((MediaQuery.sizeOf(context).height - bottomInset) * 0.90)
+                      .clamp(240.0, MediaQuery.sizeOf(context).height * 0.88),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

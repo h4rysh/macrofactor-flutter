@@ -291,7 +291,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
     var servings = 1.0;
     await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: context.sc.cardSurface,
+      constraints: const BoxConstraints(maxWidth: 640),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -301,26 +303,28 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
           final protein = (recipe.proteinPerServing * servings);
           return SafeArea(
             top: false,
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
                   Text(
                     recipe.name,
                     style: TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: context.sc.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '$kcal kcal · ${protein.toStringAsFixed(1)}g P for $servings serving(s)',
+                    '$kcal kcal · ${protein.toStringAsFixed(1)}g P for $servings ${servings == 1.0 ? 'serving' : 'servings'}',
                     style: TextStyle(
                       fontSize: 13,
                       color: context.sc.textSecondary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -328,6 +332,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       IconButton(
+                        tooltip: 'Decrease servings',
                         icon: const Icon(Icons.remove_circle_outline_rounded),
                         onPressed: () {
                           if (servings > 0.5) {
@@ -341,9 +346,11 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: context.sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       IconButton(
+                        tooltip: 'Increase servings',
                         icon: const Icon(Icons.add_circle_outline_rounded),
                         onPressed: () => setSheetState(() => servings += 0.5),
                       ),
@@ -592,11 +599,13 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                   controller: nameCtrl,
                   decoration: const InputDecoration(labelText: 'Recipe Name'),
                 ),
+                const SizedBox(height: 10),
                 TextField(
                   controller: servingsCtrl,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Servings'),
                 ),
+                const SizedBox(height: 10),
                 TextField(
                   controller: cookedCtrl,
                   keyboardType:
