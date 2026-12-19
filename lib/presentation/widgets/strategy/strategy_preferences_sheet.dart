@@ -12,6 +12,7 @@ import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 
 /// Best-effort diet & allergen tag notice shared across onboarding, settings,
 /// and whole-food challenge hints.
@@ -189,11 +190,11 @@ class StrategyPreferencesSection extends ConsumerWidget {
     final extremeEnabled = db.settingsDao
             .getSetting(
               'challenges_extreme_wildcards_enabled',
-              'true',
+              'false',
               userId: uid,
             )
-            .toLowerCase() !=
-        'false';
+            .toLowerCase() ==
+        'true';
     final retiredCount =
         ChallengeSlotReplacer.loadRetiredTemplateIds(db, uid).length;
 
@@ -332,31 +333,36 @@ class StrategyPreferencesSection extends ConsumerWidget {
           // Reset Retired Challenges Button
           SizedBox(
             width: double.infinity,
-            child: OutlinedButton.icon(
-              key: const Key('reset_retired_challenges_btn'),
-              onPressed: () {
-                AppHaptics.lightImpact();
-                ref
-                    .read(weeklyChallengesProvider.notifier)
-                    .resetRetiredTemplates();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Retired challenges reset'),
+            child: Semantics(
+              hint: retiredCount == 0 ? 'No retired challenges to reset' : null,
+              child: OutlinedButton.icon(
+                key: const Key('reset_retired_challenges_btn'),
+                onPressed: retiredCount == 0
+                    ? null
+                    : () {
+                        AppHaptics.lightImpact();
+                        ref
+                            .read(weeklyChallengesProvider.notifier)
+                            .resetRetiredTemplates();
+                        showSiqueSnackBar(
+                          context,
+                          'Retired challenges reset',
+                          backgroundColor: sc.cardElevated,
+                        );
+                      },
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(
+                  retiredCount > 0
+                      ? 'Reset Retired Challenges ($retiredCount)'
+                      : 'Reset Retired Challenges',
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: sc.textPrimary,
+                  disabledForegroundColor: sc.textMuted,
+                  side: BorderSide(color: sc.cardBorder),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadii.mdBorderRadius,
                   ),
-                );
-              },
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: Text(
-                retiredCount > 0
-                    ? 'Reset Retired Challenges ($retiredCount)'
-                    : 'Reset Retired Challenges',
-              ),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 44),
-                foregroundColor: sc.textPrimary,
-                side: BorderSide(color: sc.cardBorder),
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AppRadii.mdBorderRadius,
                 ),
               ),
             ),

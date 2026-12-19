@@ -96,6 +96,7 @@ class WizardSliderTile extends StatelessWidget {
     required this.value,
     required this.min,
     required this.max,
+    this.hapticStep = 1.0,
     required this.onChanged,
   });
 
@@ -104,6 +105,7 @@ class WizardSliderTile extends StatelessWidget {
   final double value;
   final double min;
   final double max;
+  final double hapticStep;
   final ValueChanged<double> onChanged;
 
   @override
@@ -159,7 +161,8 @@ class WizardSliderTile extends StatelessWidget {
             activeColor: context.sc.calories,
             inactiveColor: context.sc.cardBorder,
             onChanged: (newVal) {
-              if (newVal.round() != value.round()) {
+              if ((newVal / hapticStep).round() !=
+                  (value / hapticStep).round()) {
                 AppHaptics.selectionClick();
               }
               onChanged(newVal);

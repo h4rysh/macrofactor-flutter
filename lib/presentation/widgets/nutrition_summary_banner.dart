@@ -172,6 +172,39 @@ class NutritionSummaryBanner extends ConsumerWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    Container(
+                      width: 6,
+                      height: 6,
+                      margin: const EdgeInsets.only(right: 4),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: i < coverage
+                            ? context.sc.accent.withValues(alpha: 0.85)
+                            : context.sc.textMuted.withValues(alpha: 0.45),
+                      ),
+                    ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      '$coverage / 7 days logged',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelSmall.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: context.sc.textMuted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

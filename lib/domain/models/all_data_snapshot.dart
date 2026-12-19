@@ -588,7 +588,7 @@ class CoachingCooldownSnapshot {
     List<WeeklyChallengeModel> activeChallenges = const [],
     List<WeeklyChallengeModel> recentChallengeHistory28d = const [],
     Set<String> retiredChallengeTemplateIds = const {},
-    this.extremeWildcardsEnabled = true,
+    this.extremeWildcardsEnabled = false,
   })  : recentCheckIns = List.unmodifiable(recentCheckIns),
         activeChallenges = List.unmodifiable(activeChallenges),
         recentChallengeHistory28d =

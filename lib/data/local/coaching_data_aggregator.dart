@@ -654,10 +654,10 @@ class CoachingDataAggregator {
       retiredTemplatesRaw: _db.settingsDao
           .getSetting('retired_challenge_templates', '', userId: uid),
       extremeWildcardsEnabled: _db.settingsDao
-              .getSetting('challenges_extreme_wildcards_enabled', 'true',
+              .getSetting('challenges_extreme_wildcards_enabled', 'false',
                   userId: uid)
-              .toLowerCase() !=
-          'false',
+              .toLowerCase() ==
+          'true',
     );
   }
 

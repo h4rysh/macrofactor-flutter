@@ -196,6 +196,8 @@ class DashboardScreen extends ConsumerWidget {
                         child: MacroGaugeRing(
                           consumed: dailyNutrition,
                           targets: macroTarget,
+                          scopeKey:
+                              '${ref.watch(selectedDateProvider)}_${ref.watch(userDataEpochProvider)}',
                         ),
                       ),
                       if ((macroTarget.calories > 0 &&
@@ -278,13 +280,30 @@ class DashboardScreen extends ConsumerWidget {
                             compact: true,
                             onTap: () => MetabolicAnalyticsSheet.show(context),
                           );
+                          final db = ref.watch(databaseProvider);
+                          final epoch = ref.watch(userDataEpochProvider);
+                          final goalKey =
+                              'goal_milestone_celebrated_${profile.goalType.name}_${profile.targetWeightKg.toStringAsFixed(1)}';
+                          final goalMilestoneCelebrated = db.settingsDao
+                                  .getSetting(goalKey, 'false',
+                                      userId: db.currentUserId) ==
+                              'true';
                           final weightCard = WeightTrendCard(
+                            key: ValueKey('weight_card_${epoch}_$goalKey'),
                             latestTrendPoint: latestTrendPoint,
                             trendSeries: weightSeries,
                             targetWeightKg: profile.targetWeightKg,
                             weeklyRatePct: profile.weeklyRateOfChangePct,
                             useLbs: useLbs,
                             compact: true,
+                            goalMilestoneCelebrated: goalMilestoneCelebrated,
+                            onGoalMilestoneReached: () {
+                              db.settingsDao.setSetting(
+                                goalKey,
+                                'true',
+                                userId: db.currentUserId,
+                              );
+                            },
                             onLogWeightTap: () => WeightLogModal.show(context),
                           );
 

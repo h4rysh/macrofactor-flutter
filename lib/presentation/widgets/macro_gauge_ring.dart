@@ -9,24 +9,69 @@ import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Radial Calorie & Macro Gauge with Apple Liquid Glass aesthetic,
 /// animated radial sweep, smooth numeric odometers, and adherence-neutral feedback.
-class MacroGaugeRing extends StatelessWidget {
+class MacroGaugeRing extends StatefulWidget {
   const MacroGaugeRing({
     super.key,
     required this.consumed,
     required this.targets,
+    this.scopeKey,
     this.onTap,
   });
 
   final NutritionalValues consumed;
   final MacroTarget targets;
+  final Object? scopeKey;
   final VoidCallback? onTap;
 
   @override
+  State<MacroGaugeRing> createState() => _MacroGaugeRingState();
+}
+
+class _MacroGaugeRingState extends State<MacroGaugeRing> {
+  late double _previousRatio;
+  bool _celebrationActive = false;
+  int _celebrationSeed = 0;
+
+  double _ratioFor(NutritionalValues consumed, MacroTarget targets) =>
+      targets.calories > 0
+          ? (consumed.calories / targets.calories).clamp(0.0, 1.5)
+          : 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _previousRatio = _ratioFor(widget.consumed, widget.targets);
+  }
+
+  @override
+  void didUpdateWidget(covariant MacroGaugeRing oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final curr = _ratioFor(widget.consumed, widget.targets);
+    final scopeChanged = widget.scopeKey != oldWidget.scopeKey;
+    final targetDropped = widget.targets.calories < oldWidget.targets.calories;
+    if (scopeChanged || targetDropped) {
+      _celebrationActive = false;
+      _previousRatio = curr;
+      return;
+    }
+
+    final crossedTarget = _previousRatio < 1.0 && curr >= 1.0 && curr <= 1.15;
+    if (crossedTarget) {
+      _celebrationActive = true;
+      _celebrationSeed++;
+    } else if (curr < 1.0 || curr > 1.15) {
+      _celebrationActive = false;
+    }
+    _previousRatio = curr;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final consumed = widget.consumed;
+    final targets = widget.targets;
+    final onTap = widget.onTap;
     final sc = context.sc;
-    final calorieRatio = targets.calories > 0
-        ? (consumed.calories / targets.calories).clamp(0.0, 1.5)
-        : 0.0;
+    final calorieRatio = _ratioFor(consumed, targets);
     final remainingCalories = (targets.calories - consumed.calories).round();
     final consumedFormatted = _formatWithCommas(consumed.calories.round());
 
@@ -34,7 +79,7 @@ class MacroGaugeRing extends StatelessWidget {
     final isTestBinding =
         WidgetsBinding.instance.runtimeType.toString().contains('Test');
     final showCelebration =
-        calorieRatio >= 1.0 && !disableAnimations && !isTestBinding;
+        _celebrationActive && !disableAnimations && !isTestBinding;
     final sweepDuration = disableAnimations ? Duration.zero : AppMotion.arcDraw;
     final remainingLabel = remainingCalories >= 0
         ? '$remainingCalories kcal left'
@@ -70,6 +115,7 @@ class MacroGaugeRing extends StatelessWidget {
                         top: 8,
                         child: IgnorePointer(
                           child: SiqueSparkleBurst(
+                            key: ValueKey('gauge_sparkle_$_celebrationSeed'),
                             size: 96,
                             particleCount: 10,
                             primaryColor: sc.accent,

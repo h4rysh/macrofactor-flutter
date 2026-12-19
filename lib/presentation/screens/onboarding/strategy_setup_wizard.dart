@@ -494,6 +494,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
             value: _targetRatePct.abs(),
             min: 0.1,
             max: 1.0,
+            hapticStep: 0.1,
             onChanged: (v) => setState(() {
               _targetRatePct = _goalType == GoalType.fatLoss ? -v : v;
             }),

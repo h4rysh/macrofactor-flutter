@@ -206,7 +206,7 @@ class ChallengeGenerationService {
     );
     final effectiveExtremeEnabled = extremeWildcardsEnabled ??
         snapshot?.cooldowns.extremeWildcardsEnabled ??
-        true;
+        false;
     final effectiveRetired = retiredTemplateIds ??
         snapshot?.cooldowns.retiredChallengeTemplateIds ??
         const <String>{};

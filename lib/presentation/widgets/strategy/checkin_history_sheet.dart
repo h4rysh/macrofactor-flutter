@@ -55,18 +55,23 @@ class CheckinHistorySheet extends ConsumerWidget {
     );
 
     if (confirmed != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final sc = context.sc;
     final reverted =
         ref.read(weeklyMacroProgramProvider.notifier).revertLastCheckIn();
     if (!context.mounted) return;
     if (reverted) {
-      final sc = context.sc;
+      AppHaptics.warningFeedback();
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       }
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger?.clearSnackBars();
+      messenger?.showSnackBar(
         SnackBar(
           content: const Text('Last check-in reverted.'),
           backgroundColor: sc.cardElevated,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
         ),
       );
     }

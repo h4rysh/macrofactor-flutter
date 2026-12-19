@@ -287,6 +287,21 @@ class ChallengesDao {
     }
   }
 
+  /// Returns the exact count of completed challenges for [userId].
+  int countCompletedChallenges({String? userId}) {
+    final uid = userId ?? effectiveUserId;
+    final stmt = _db.prepare(
+      "SELECT COUNT(*) AS cnt FROM weekly_challenges WHERE user_id = ? AND status = 'completed';",
+    );
+    try {
+      final rows = stmt.select([uid]);
+      if (rows.isEmpty) return 0;
+      return (rows.first['cnt'] as int?) ?? 0;
+    } finally {
+      stmt.dispose();
+    }
+  }
+
   /// Updates progress and status for an existing challenge.
   void updateChallengeProgress(
     String challengeId,

@@ -41,21 +41,21 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
         ref.read(databaseProvider).getSetting('auto_expand_meals', 'true') ==
             'true';
     _isCollapsed = !autoExpand;
+    final initialSummary = ref.read(dailyNutritionSummaryProvider);
+    _hapticDateKey = ref.read(selectedDateProvider);
+    _hapticEpoch = ref.read(userDataEpochProvider);
+    _lastCalories = initialSummary.calories;
+    _lastProtein = initialSummary.protein;
   }
 
   /// Tracks whether we have already fired the celebratory haptic this session
   /// for calories and protein independently to avoid repeat firing.
   bool _calHapticFired = false;
   bool _proteinHapticFired = false;
-  Timer? _calHapticTimer;
-  Timer? _proteinHapticTimer;
-
-  @override
-  void dispose() {
-    _calHapticTimer?.cancel();
-    _proteinHapticTimer?.cancel();
-    super.dispose();
-  }
+  late String _hapticDateKey;
+  late int _hapticEpoch;
+  late double _lastCalories;
+  late double _lastProtein;
 
   DateTime get _selectedDate {
     final str = ref.read(selectedDateProvider);
@@ -174,33 +174,45 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     );
   }
 
-  /// Fires celebratory haptic when daily calories or protein first reach their target.
+  /// Fires celebratory haptic when daily calories or protein first cross their
+  /// target from a hydrated baseline on the same date and user epoch.
   void _checkAndFireCelebratoryHaptic({
-    required double totalCalories,
-    required double totalProtein,
-    required double targetCalories,
-    required double targetProteinGrams,
+    required NutritionalValues next,
+    required MacroTargets targets,
+    required String dateKey,
+    required int epoch,
   }) {
-    final calReached = targetCalories > 0 && totalCalories >= targetCalories;
-    final proteinReached =
-        targetProteinGrams > 0 && totalProtein >= targetProteinGrams;
+    if (_hapticDateKey != dateKey || _hapticEpoch != epoch) {
+      _hapticDateKey = dateKey;
+      _hapticEpoch = epoch;
+      _lastCalories = next.calories;
+      _lastProtein = next.protein;
+      _calHapticFired = false;
+      _proteinHapticFired = false;
+      return;
+    }
 
-    if (calReached && !_calHapticFired) {
-      _calHapticFired = true;
-      AppHaptics.mediumImpact();
-      _calHapticTimer?.cancel();
-      _calHapticTimer = Timer(const Duration(milliseconds: 120), () {
-        if (mounted) AppHaptics.lightImpact();
-      });
-    }
-    if (proteinReached && !_proteinHapticFired) {
-      _proteinHapticFired = true;
-      AppHaptics.mediumImpact();
-      _proteinHapticTimer?.cancel();
-      _proteinHapticTimer = Timer(const Duration(milliseconds: 120), () {
-        if (mounted) AppHaptics.lightImpact();
-      });
-    }
+    final prevCal = _lastCalories;
+    final prevProt = _lastProtein;
+    _lastCalories = next.calories;
+    _lastProtein = next.protein;
+
+    final calCrossed = targets.targetCalories > 0 &&
+        prevCal < targets.targetCalories &&
+        next.calories >= targets.targetCalories &&
+        next.calories <= targets.targetCalories * 1.15 &&
+        !_calHapticFired;
+    final proteinCrossed = targets.targetProteinGrams > 0 &&
+        prevProt < targets.targetProteinGrams &&
+        next.protein >= targets.targetProteinGrams &&
+        next.protein <= targets.targetProteinGrams * 1.15 &&
+        !_proteinHapticFired;
+
+    if (!calCrossed && !proteinCrossed) return;
+    if (calCrossed) _calHapticFired = true;
+    if (proteinCrossed) _proteinHapticFired = true;
+
+    unawaited(AppHaptics.successFeedback());
   }
 
   /// Copies entries from yesterday's same hour slot to the current selected date.
@@ -290,14 +302,20 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
   Widget build(BuildContext context) {
     ref.listen<String>(selectedDateProvider, (prev, next) {
       if (prev != next) {
-        // Reset celebratory haptic flags when date changes
-        _calHapticFired = false;
-        _proteinHapticFired = false;
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
       }
     });
     ref.listen<NutritionalValues>(dailyNutritionSummaryProvider, (_, next) {
-      _syncHomeWidgetIfToday(next, ref.read(macroTargetProvider));
+      final targets = ref.read(macroTargetProvider);
+      final dateKey = ref.read(selectedDateProvider);
+      final epoch = ref.read(userDataEpochProvider);
+      _syncHomeWidgetIfToday(next, targets);
+      _checkAndFireCelebratoryHaptic(
+        next: next,
+        targets: targets,
+        dateKey: dateKey,
+        epoch: epoch,
+      );
     });
     ref.listen<MacroTargets>(macroTargetProvider, (_, next) {
       _syncHomeWidgetIfToday(ref.read(dailyNutritionSummaryProvider), next);
@@ -330,16 +348,6 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
         totalCarbs: acc.totalCarbs + entry.effectiveCarbs,
       ),
     );
-
-    // Check for celebratory haptic after build
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkAndFireCelebratoryHaptic(
-        totalCalories: dailyAggregate.totalCalories,
-        totalProtein: dailyAggregate.totalProtein,
-        targetCalories: macroTargets.targetCalories,
-        targetProteinGrams: macroTargets.targetProteinGrams,
-      );
-    });
 
     // Fetch yesterday's logs for Copy Yesterday feature (calendar math is DST-safe)
     final yesterday = DateTime(

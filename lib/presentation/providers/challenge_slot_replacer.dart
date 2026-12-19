@@ -34,7 +34,7 @@ class ChallengeSlotReplacer {
       lastDietBreakSetting: null,
       lastRefeedSetting: null,
       retiredTemplatesRaw: raw,
-      extremeWildcardsEnabled: true,
+      extremeWildcardsEnabled: false,
     ).retiredChallengeTemplateIds;
   }
 
@@ -64,11 +64,11 @@ class ChallengeSlotReplacer {
     final extremeEnabled = db.settingsDao
             .getSetting(
               'challenges_extreme_wildcards_enabled',
-              'true',
+              'false',
               userId: uid,
             )
-            .toLowerCase() !=
-        'false';
+            .toLowerCase() ==
+        'true';
 
     var newChallenges = db.generateAdaptiveChallengesV2(
       metrics: mined,
@@ -133,11 +133,11 @@ class ChallengeSlotReplacer {
     final extremeEnabled = db.settingsDao
             .getSetting(
               'challenges_extreme_wildcards_enabled',
-              'true',
+              'false',
               userId: uid,
             )
-            .toLowerCase() !=
-        'false';
+            .toLowerCase() ==
+        'true';
     final hasFoods = hasFoodsTable(db);
     final snapshot = hasFoods
         ? CoachingDataAggregator(db).aggregate(userId: uid, asOfDate: now)

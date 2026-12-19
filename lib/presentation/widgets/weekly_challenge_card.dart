@@ -22,6 +22,15 @@ import 'strategy/strategy_preferences_sheet.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
+/// Exact completed challenge count for the active user, recomputed when
+/// the database, account epoch, or active challenge deck changes.
+final completedChallengesCountProvider = Provider<int>((ref) {
+  ref.watch(userDataEpochProvider);
+  ref.watch(weeklyChallengesProvider);
+  final db = ref.watch(databaseProvider);
+  return db.challengesDao.countCompletedChallenges(userId: db.currentUserId);
+});
+
 /// Interactive container displaying active weekly behavioral challenges
 /// as an Apple Fitness 3-Ring Progress Strip.
 class WeeklyChallengesSection extends ConsumerStatefulWidget {
@@ -63,35 +72,77 @@ class _WeeklyChallengesSectionState
     }
   }
 
-  void _openDetailSheet(BuildContext context, WeeklyChallengeModel challenge) {
+  void _openDetailSheet(
+    BuildContext context,
+    WeeklyChallengeModel initial,
+    List<WeeklyChallengeModel> currentDeck,
+  ) {
+    final slotIsWildcard = initial.isWildcard;
+    final initialId = initial.id;
+    final sameSlotList =
+        currentDeck.where((c) => c.isWildcard == slotIsWildcard).toList();
+    final initialOrdinal = sameSlotList.indexWhere((c) => c.id == initialId);
+    final initialSlotCount = sameSlotList.length;
+
     showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       constraints: const BoxConstraints(maxWidth: 640),
-      builder: (sheetCtx) {
-        final sc = sheetCtx.sc;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Material(
-              color: sc.background,
-              borderRadius: AppRadii.cardLarge,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
-                    WeeklyChallengeCard(
-                      challenge: challenge,
-                      key: Key('weekly_challenge_${challenge.id}'),
+      builder: (_) {
+        return Consumer(
+          builder: (sheetCtx, sheetRef, __) {
+            final sc = sheetCtx.sc;
+            final currentList = sheetRef.watch(weeklyChallengesProvider);
+            WeeklyChallengeModel? live;
+            for (final c in currentList) {
+              if (c.id == initialId) {
+                live = c;
+                break;
+              }
+            }
+            if (live == null) {
+              final candidates = currentList
+                  .where((c) => c.isWildcard == slotIsWildcard)
+                  .toList();
+              if (initialOrdinal >= 0 &&
+                  candidates.length == initialSlotCount &&
+                  initialOrdinal < candidates.length) {
+                live = candidates[initialOrdinal];
+              }
+            }
+            if (live == null) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (sheetCtx.mounted && Navigator.of(sheetCtx).canPop()) {
+                  Navigator.of(sheetCtx).pop();
+                }
+              });
+              return const SizedBox.shrink();
+            }
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Material(
+                  color: sc.background,
+                  borderRadius: AppRadii.cardLarge,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SiqueSheetGrabber(
+                            margin: EdgeInsets.only(bottom: 8)),
+                        WeeklyChallengeCard(
+                          challenge: live,
+                          key: Key('weekly_challenge_${live.id}'),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         );
       },
     );
@@ -113,6 +164,10 @@ class _WeeklyChallengesSectionState
         visible.fold<int>(0, (sum, c) => sum + c.currentValue.round());
     final totalTarget =
         visible.fold<int>(0, (sum, c) => sum + c.targetValue.round());
+    final completedHistoryCount = ref.watch(completedChallengesCountProvider);
+    final trophySemantics = completedHistoryCount == 1
+        ? '1 past challenge completed'
+        : '$completedHistoryCount past challenges completed';
 
     return SiqueTonalCard(
       borderRadius: AppRadii.cardLarge,
@@ -120,19 +175,65 @@ class _WeeklyChallengesSectionState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header: "Weekly Challenges" left + aggregate progress right
+          // Header: "Weekly Challenges" left + Trophy count + aggregate progress right
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
-                  'Weekly Challenges',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.titleSmall.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: sc.textPrimary,
-                  ),
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        'Weekly Challenges',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.titleSmall.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: sc.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (completedHistoryCount > 0) ...[
+                      const SizedBox(width: 8),
+                      Semantics(
+                        label: trophySemantics,
+                        excludeSemantics: true,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: sc.cardElevated,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: sc.cardBorder),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.emoji_events_rounded,
+                                size: 12,
+                                color: sc.accent,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '$completedHistoryCount',
+                                style: AppTypography.labelSmall.copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: sc.textPrimary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -172,7 +273,7 @@ class _WeeklyChallengesSectionState
           SiqueBouncy(
             semanticLabel:
                 '${selected.title}, ${selected.currentValue.round()} of ${selected.targetValue.round()} days, view food hints',
-            onTap: () => _openDetailSheet(context, selected),
+            onTap: () => _openDetailSheet(context, selected, visible),
             child: Container(
               constraints: const BoxConstraints(minHeight: 44),
               padding: const EdgeInsets.symmetric(
@@ -440,15 +541,6 @@ class WeeklyChallengeCard extends ConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       borderRadius: AppRadii.cardLarge,
       borderColor: isDone ? sc.success.withValues(alpha: 0.5) : sc.cardBorder,
-      boxShadow: isDone
-          ? [
-              BoxShadow(
-                color: sc.success.withValues(alpha: 0.12),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
-              ),
-            ]
-          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

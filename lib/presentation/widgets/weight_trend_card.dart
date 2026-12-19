@@ -12,7 +12,7 @@ import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Weight Trend Card displaying smoothed trend weight vs raw scale observation,
 /// water-weight noise range, interactive trend chart, and Goal ETA.
-class WeightTrendCard extends StatelessWidget {
+class WeightTrendCard extends StatefulWidget {
   const WeightTrendCard({
     super.key,
     required this.latestTrendPoint,
@@ -22,6 +22,8 @@ class WeightTrendCard extends StatelessWidget {
     this.weeklyRatePct,
     this.useLbs = false,
     this.compact = false,
+    this.goalMilestoneCelebrated = false,
+    this.onGoalMilestoneReached,
   });
 
   static final DateFormat _shortDateFmt = DateFormat('MMM d');
@@ -33,38 +35,132 @@ class WeightTrendCard extends StatelessWidget {
   final double? weeklyRatePct;
   final bool useLbs;
   final bool compact;
+  final bool goalMilestoneCelebrated;
+  final VoidCallback? onGoalMilestoneReached;
 
-  double _toDisplay(double kg) => useLbs ? UnitFormatter.kgToLbs(kg) : kg;
+  @override
+  State<WeightTrendCard> createState() => _WeightTrendCardState();
+}
 
-  String? _computeGoalEtaText() {
-    if (latestTrendPoint == null || targetWeightKg == null) return null;
-    final ratePct = (weeklyRatePct ?? 0).abs();
-    if (ratePct < 0.05) return null;
+class _WeightTrendCardState extends State<WeightTrendCard> {
+  String? _dispatchedGoalKey;
+
+  double _toDisplay(double kg) =>
+      widget.useLbs ? UnitFormatter.kgToLbs(kg) : kg;
+
+  ({bool atGoal, String? etaText}) _computeGoalStatus() {
+    final point = widget.latestTrendPoint;
+    final targetKg = widget.targetWeightKg;
+    if (point == null || targetKg == null) {
+      return (atGoal: false, etaText: null);
+    }
+    final ratePct = (widget.weeklyRatePct ?? 0).abs();
+    if (ratePct < 0.05) return (atGoal: false, etaText: null);
     final estimate = GoalEtaCalculator.estimateLinear(
-      currentWeightKg: latestTrendPoint!.trendWeightKg,
-      targetWeightKg: targetWeightKg!,
+      currentWeightKg: point.trendWeightKg,
+      targetWeightKg: targetKg,
       weeklyRatePct: ratePct,
       atGoalThresholdKg: 0.25,
     );
-    if (estimate.atGoal) return 'Goal weight reached!';
+    if (estimate.atGoal) {
+      return (atGoal: true, etaText: 'Goal weight reached!');
+    }
     final weeks = estimate.weeks;
-    if (weeks == null) return null;
-    return 'Est. Goal ETA: ~$weeks ${weeks == 1 ? 'week' : 'weeks'}';
+    if (weeks == null) return (atGoal: false, etaText: null);
+    return (
+      atGoal: false,
+      etaText: 'Est. Goal ETA: ~$weeks ${weeks == 1 ? 'week' : 'weeks'}',
+    );
+  }
+
+  void _maybeDispatchGoalMilestone(bool atGoal) {
+    final targetKg = widget.targetWeightKg;
+    if (!atGoal ||
+        widget.goalMilestoneCelebrated ||
+        widget.onGoalMilestoneReached == null ||
+        targetKg == null) {
+      return;
+    }
+    final key = targetKg.toStringAsFixed(1);
+    if (_dispatchedGoalKey == key) return;
+    _dispatchedGoalKey = key;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onGoalMilestoneReached?.call();
+    });
+  }
+
+  Widget _buildGoalMilestoneBadge(SiqueColors sc, {bool compact = false}) {
+    final label = widget.goalMilestoneCelebrated
+        ? 'Maintaining at goal weight'
+        : 'Goal weight reached!';
+    return Semantics(
+      container: true,
+      liveRegion: !widget.goalMilestoneCelebrated,
+      excludeSemantics: true,
+      label: label,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 6 : 8,
+          vertical: compact ? 3 : 4,
+        ),
+        decoration: BoxDecoration(
+          color: sc.success.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: sc.success.withValues(alpha: 0.4),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              widget.goalMilestoneCelebrated
+                  ? Icons.check_circle_outline_rounded
+                  : Icons.emoji_events_rounded,
+              size: compact ? 12 : 14,
+              color: sc.success,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: compact ? 1 : 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.numericCaption.copyWith(
+                  fontSize: compact ? 10 : 11,
+                  fontWeight: FontWeight.w700,
+                  color: sc.success,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final sc = context.sc;
+    final latestTrendPoint = widget.latestTrendPoint;
+    final trendSeries = widget.trendSeries;
+    final targetWeightKg = widget.targetWeightKg;
+    final useLbs = widget.useLbs;
+    final compact = widget.compact;
+    final onLogWeightTap = widget.onLogWeightTap;
     final unit = UnitFormatter.weightUnit(useLbs: useLbs);
-    final goalEtaText = _computeGoalEtaText();
+    final goalStatus = _computeGoalStatus();
+    final goalEtaText = goalStatus.etaText;
+    final isAtGoal = goalStatus.atGoal;
+    _maybeDispatchGoalMilestone(isAtGoal);
     final semanticsLabel = latestTrendPoint != null
-        ? 'Weight Trend: ${_toDisplay(latestTrendPoint!.trendWeightKg).toStringAsFixed(1)} $unit trend, ${_toDisplay(latestTrendPoint!.scaleWeightKg).toStringAsFixed(1)} $unit raw scale.'
+        ? 'Weight Trend: ${_toDisplay(latestTrendPoint.trendWeightKg).toStringAsFixed(1)} $unit trend, ${_toDisplay(latestTrendPoint.scaleWeightKg).toStringAsFixed(1)} $unit raw scale.'
         : 'Weight Trend: No weight entries logged yet.';
 
     if (compact) {
       final hasWeight = latestTrendPoint != null;
-      final weightText = hasWeight
-          ? _toDisplay(latestTrendPoint!.trendWeightKg).toStringAsFixed(1)
+      final weightText = latestTrendPoint != null
+          ? _toDisplay(latestTrendPoint.trendWeightKg).toStringAsFixed(1)
           : '—';
       return Semantics(
         label: semanticsLabel,
@@ -151,6 +247,10 @@ class WeightTrendCard extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (isAtGoal) ...[
+                const SizedBox(height: 8),
+                _buildGoalMilestoneBadge(sc, compact: true),
+              ],
             ],
           ),
         ),
@@ -263,7 +363,7 @@ class WeightTrendCard extends StatelessWidget {
                         textBaseline: TextBaseline.alphabetic,
                         children: [
                           AnimatedCountText(
-                            value: _toDisplay(latestTrendPoint!.trendWeightKg),
+                            value: _toDisplay(latestTrendPoint.trendWeightKg),
                             formatter: (v) => v.toStringAsFixed(1),
                             style: AppTypography.numericLarge.copyWith(
                               fontSize: 32,
@@ -297,7 +397,7 @@ class WeightTrendCard extends StatelessWidget {
                         border: Border.all(color: sc.cardBorder, width: 1),
                       ),
                       child: Text(
-                        'Scale: ${_toDisplay(latestTrendPoint!.scaleWeightKg).toStringAsFixed(1)} $unit',
+                        'Scale: ${_toDisplay(latestTrendPoint.scaleWeightKg).toStringAsFixed(1)} $unit',
                         style: AppTypography.numericCaption.copyWith(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
@@ -313,7 +413,8 @@ class WeightTrendCard extends StatelessWidget {
                 MetabolicSeriesChart(
                   points: trendSeries
                       .map((p) => ChartSeriesPoint(
-                            dateLabel: _shortDateFmt.format(p.date),
+                            dateLabel:
+                                WeightTrendCard._shortDateFmt.format(p.date),
                             value: _toDisplay(p.trendWeightKg),
                             bandLow: _toDisplay(p.noiseMinKg),
                             bandHigh: _toDisplay(p.noiseMaxKg),
@@ -324,10 +425,10 @@ class WeightTrendCard extends StatelessWidget {
                   unitLabel: unit,
                   decimals: 1,
                   targetLineValue: targetWeightKg != null
-                      ? _toDisplay(targetWeightKg!)
+                      ? _toDisplay(targetWeightKg)
                       : null,
                   targetLineLabel: targetWeightKg != null
-                      ? 'Goal: ${_toDisplay(targetWeightKg!).toStringAsFixed(1)} $unit'
+                      ? 'Goal: ${_toDisplay(targetWeightKg).toStringAsFixed(1)} $unit'
                       : null,
                 ),
               ],
@@ -342,7 +443,7 @@ class WeightTrendCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      'Water noise range: ${_toDisplay(latestTrendPoint!.noiseMinKg).toStringAsFixed(1)} – ${_toDisplay(latestTrendPoint!.noiseMaxKg).toStringAsFixed(1)} $unit (±1.5%)',
+                      'Water noise range: ${_toDisplay(latestTrendPoint.noiseMinKg).toStringAsFixed(1)} – ${_toDisplay(latestTrendPoint.noiseMaxKg).toStringAsFixed(1)} $unit (±1.5%)',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.numericCaption.copyWith(
@@ -354,28 +455,31 @@ class WeightTrendCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 6),
-              Row(
-                children: [
-                  Icon(
-                    Icons.auto_graph_rounded,
-                    size: 14,
-                    color: sc.textSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      goalEtaText ??
-                          'Steady progress (pacing adapts to actual trend)',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.numericCaption.copyWith(
-                        fontSize: 11,
-                        color: sc.textSecondary,
+              if (isAtGoal)
+                _buildGoalMilestoneBadge(sc)
+              else
+                Row(
+                  children: [
+                    Icon(
+                      Icons.auto_graph_rounded,
+                      size: 14,
+                      color: sc.textSecondary,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        goalEtaText ??
+                            'Steady progress (pacing adapts to actual trend)',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.numericCaption.copyWith(
+                          fontSize: 11,
+                          color: sc.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ],
         ),
