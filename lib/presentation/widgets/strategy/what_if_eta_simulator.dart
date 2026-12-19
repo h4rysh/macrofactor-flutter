@@ -59,7 +59,10 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
               children: [
                 Text(
                   'WHAT-IF ETA SIMULATOR',
-                  style: AppTypography.labelSmall.copyWith(letterSpacing: 0.8),
+                  style: AppTypography.labelSmall.copyWith(
+                    color: sc.textMuted,
+                    letterSpacing: 0.8,
+                  ),
                 ),
                 const _PreviewOnlyBadge(),
               ],
@@ -69,7 +72,7 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
               eta.atGoal
                   ? 'You are currently at your goal weight. Adjust your target weight to simulate a new pace.'
                   : 'Maintenance goal active — switch to Fat Loss or Muscle Gain to preview pace projections.',
-              style: AppTypography.bodySmall,
+              style: AppTypography.bodySmall.copyWith(color: sc.textSecondary),
             ),
           ],
         ),
@@ -120,8 +123,10 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
                 children: [
                   Text(
                     'WHAT-IF ETA SIMULATOR',
-                    style:
-                        AppTypography.labelSmall.copyWith(letterSpacing: 0.8),
+                    style: AppTypography.labelSmall.copyWith(
+                      color: sc.textMuted,
+                      letterSpacing: 0.8,
+                    ),
                   ),
                   const _PreviewOnlyBadge(),
                 ],

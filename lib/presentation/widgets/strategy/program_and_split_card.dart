@@ -145,9 +145,10 @@ class ProgramAndSplitCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
-                const Text(
+                Text(
                   'kcal / day avg',
-                  style: AppTypography.bodyMedium,
+                  style: AppTypography.bodyMedium
+                      .copyWith(color: sc.textSecondary),
                 ),
               ],
             ),

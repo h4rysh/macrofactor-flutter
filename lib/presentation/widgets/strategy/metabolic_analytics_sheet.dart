@@ -121,18 +121,19 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                     const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              const Text(
                                 'Metabolic Analytics',
                                 style: AppTypography.titleLarge,
                               ),
-                              SizedBox(height: AppSpacing.xxs),
+                              const SizedBox(height: AppSpacing.xxs),
                               Text(
                                 'Physics-anchored burn, trend trajectory & signal drivers',
-                                style: AppTypography.bodySmall,
+                                style: AppTypography.bodySmall
+                                    .copyWith(color: sc.textSecondary),
                               ),
                             ],
                           ),
@@ -222,9 +223,10 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                                 decimals: 0,
                               )
                             else
-                              const Text(
+                              Text(
                                 'Log at least 2 complete days to plot expenditure history.',
-                                style: AppTypography.bodySmall,
+                                style: AppTypography.bodySmall
+                                    .copyWith(color: sc.textSecondary),
                               ),
                           ],
                         ),
@@ -285,9 +287,10 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                                     'Target: ${toDisplayWeight(profile.targetWeightKg).toStringAsFixed(1)} $weightUnit',
                               )
                             else
-                              const Text(
+                              Text(
                                 'Log at least 2 scale entries to view your smoothed trend.',
-                                style: AppTypography.bodySmall,
+                                style: AppTypography.bodySmall
+                                    .copyWith(color: sc.textSecondary),
                               ),
                           ],
                         ),
@@ -322,6 +325,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                             Text(
                               'TRAINING, FASTING & STEP TELEMETRY',
                               style: AppTypography.labelSmall.copyWith(
+                                color: sc.textMuted,
                                 letterSpacing: 0.8,
                               ),
                             ),

@@ -97,56 +97,33 @@ class StrategyScreen extends ConsumerWidget {
                 const SizedBox(height: 16),
                 const AnthropometricsCard(),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        key: const Key('strategy_personalize_goal_btn'),
-                        onPressed: () {
-                          final nav = Navigator.of(context);
-                          Navigator.pop(sheetCtx);
-                          nav.push(
-                            MaterialPageRoute(
-                              builder: (_) => const StrategySetupWizard(),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.edit_note_rounded, size: 18),
-                        label: const Text('Edit Goal & Diet'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: sheetSc.activeBlueText,
-                          side: BorderSide(
-                            color: sheetSc.activeBlue.withValues(alpha: 0.4),
-                          ),
-                          minimumSize: const Size(0, 44),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: AppRadii.mdBorderRadius,
-                          ),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    key: const Key('strategy_personalize_goal_btn'),
+                    onPressed: () {
+                      final nav = Navigator.of(context);
+                      Navigator.pop(sheetCtx);
+                      nav.push(
+                        MaterialPageRoute(
+                          builder: (_) => const StrategySetupWizard(),
                         ),
+                      );
+                    },
+                    icon: const Icon(Icons.edit_note_rounded, size: 18),
+                    label: const Text('Edit Goal & Diet'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: sheetSc.activeBlueText,
+                      side: BorderSide(
+                        color: sheetSc.activeBlue.withValues(alpha: 0.4),
+                      ),
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadii.mdBorderRadius,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        key: const Key('strategy_refigure_program_btn'),
-                        onPressed: () {
-                          Navigator.pop(sheetCtx);
-                          _openSetupWizard(context);
-                        },
-                        icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
-                        label: const Text('Refigure Split'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: sheetSc.buttonBackground,
-                          foregroundColor: sheetSc.buttonText,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: AppRadii.mdBorderRadius,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),

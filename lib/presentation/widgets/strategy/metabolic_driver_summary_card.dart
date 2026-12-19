@@ -73,6 +73,7 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
               Text(
                 'ALL-SIGNAL DRIVER SUMMARY',
                 style: AppTypography.labelSmall.copyWith(
+                  color: sc.textMuted,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -122,9 +123,9 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
           ),
           if (hasExcluded) ...[
             const SizedBox(height: AppSpacing.lg),
-            const Text(
+            Text(
               'Excluded partial-log days are shielded from TDEE updates. Tap to count a day as complete if you logged everything.',
-              style: AppTypography.bodySmall,
+              style: AppTypography.bodySmall.copyWith(color: sc.textSecondary),
             ),
             const SizedBox(height: AppSpacing.sm),
             for (final record in summary.excludedPartialDays) ...[
@@ -136,9 +137,9 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
             ],
           ] else ...[
             const SizedBox(height: AppSpacing.md),
-            const Text(
+            Text(
               'All logged days are calibrated into your adaptive burn estimate.',
-              style: AppTypography.bodySmall,
+              style: AppTypography.bodySmall.copyWith(color: sc.textSecondary),
             ),
           ],
         ],
@@ -194,7 +195,7 @@ class _ExcludedDayTile extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             record.reason,
-            style: AppTypography.bodySmall,
+            style: AppTypography.bodySmall.copyWith(color: sc.textSecondary),
           ),
           const SizedBox(height: AppSpacing.sm),
           SiqueBouncy(
@@ -257,7 +258,10 @@ class _MetricChip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: AppTypography.bodySmall),
+          Text(
+            label,
+            style: AppTypography.bodySmall.copyWith(color: sc.textMuted),
+          ),
           const SizedBox(height: AppSpacing.xxs),
           Text(
             value,

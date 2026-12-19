@@ -38,6 +38,20 @@ class _SevenDayDistributionChartState
     _selectedDayIndex = (ref.read(clockProvider)().weekday - 1).clamp(0, 6);
   }
 
+  void _selectDay(BuildContext context, int idx, List<DayMacroTarget> days) {
+    if (idx < 0 || idx >= days.length) return;
+    if (idx != _selectedDayIndex) {
+      AppHaptics.selectionClick();
+      setState(() => _selectedDayIndex = idx);
+    }
+    final day = days[idx];
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      '${day.dayName}: ${day.calories.round()} calories',
+      Directionality.of(context),
+    );
+  }
+
   void _handleScrub(
     BuildContext context,
     Offset localPos,
@@ -48,14 +62,7 @@ class _SevenDayDistributionChartState
     final barW = width / days.length;
     final idx = (localPos.dx / barW).floor().clamp(0, days.length - 1);
     if (idx != _selectedDayIndex) {
-      AppHaptics.selectionClick();
-      setState(() => _selectedDayIndex = idx);
-      final day = days[idx];
-      SemanticsService.sendAnnouncement(
-        View.of(context),
-        '${day.dayName}: ${day.calories.round()} calories',
-        Directionality.of(context),
-      );
+      _selectDay(context, idx, days);
     }
   }
 
@@ -217,10 +224,7 @@ class _SevenDayDistributionChartState
                               '${day.dayName}: planned ${day.calories.round()} kcal, logged ${stats.loggedKcal.round()} kcal',
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              AppHaptics.selectionClick();
-                              setState(() => _selectedDayIndex = idx);
-                            },
+                            onTap: () => _selectDay(context, idx, orderedDays),
                             child: Padding(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 3),

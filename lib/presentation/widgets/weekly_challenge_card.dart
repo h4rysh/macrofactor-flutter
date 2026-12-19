@@ -14,6 +14,7 @@ import '../theme/tokens/app_spacing.dart';
 import '../theme/tokens/app_typography.dart';
 import 'sique_bouncy.dart';
 import 'sique_illustrations.dart';
+import 'sique_sheet_grabber.dart';
 import 'sique_tonal_card.dart';
 import 'strategy/strategy_preferences_sheet.dart';
 
@@ -69,22 +70,14 @@ class _WeeklyChallengesSectionState
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Material(
-              color: sc.surface,
+              color: sc.background,
               borderRadius: AppRadii.cardLarge,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 36,
-                      height: 4,
-                      margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: sc.cardBorder,
-                        borderRadius: AppRadii.pillBorderRadius,
-                      ),
-                    ),
+                    const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
                     WeeklyChallengeCard(
                       challenge: challenge,
                       key: Key('weekly_challenge_${challenge.id}'),
@@ -736,9 +729,10 @@ class WeeklyChallengeCard extends ConsumerWidget {
                     );
                     if (!confirmed || !context.mounted) return;
                   }
+                  AppHaptics.lightImpact();
                   final notifier = ref.read(weeklyChallengesProvider.notifier);
                   final result = notifier.swapChallenge(challenge.id);
-                  if (hadZeroProgress && result != null && context.mounted) {
+                  if (result != null && context.mounted) {
                     final messenger = ScaffoldMessenger.of(context);
                     messenger.hideCurrentSnackBar();
                     messenger.showSnackBar(
@@ -809,7 +803,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
                   AppHaptics.selectionClick();
                   final notifier = ref.read(weeklyChallengesProvider.notifier);
                   final result = notifier.notForMeChallenge(challenge.id);
-                  if (hadZeroProgress && result != null && context.mounted) {
+                  if (result != null && context.mounted) {
                     final messenger = ScaffoldMessenger.of(context);
                     messenger.hideCurrentSnackBar();
                     messenger.showSnackBar(
@@ -926,6 +920,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
                 Text(
                   'Top Foods for ${challenge.title}',
                   style: AppTypography.titleMedium.copyWith(

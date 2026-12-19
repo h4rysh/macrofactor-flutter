@@ -104,8 +104,7 @@ class _CollaborativeMacroEditorSheetState
     final profile = ref.watch(userProfileProvider);
     final expenditure = ref.watch(expenditureStateProvider);
     final program = ref.watch(weeklyMacroProgramProvider);
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom +
-        MediaQuery.of(context).padding.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     final avgCals = CoachingEngine.calculateDailyAverageCalories(
       profile: profile.copyWith(clearCustom: true),
@@ -121,151 +120,158 @@ class _CollaborativeMacroEditorSheetState
       carbShareOverride: _carbSharePct,
     );
 
-    return Container(
-      decoration: BoxDecoration(
-        color: sc.cardSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border.all(color: sc.cardBorder, width: 0.8),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.90,
+        maxWidth: 640,
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            12,
-            20,
-            bottomInset > 0 ? bottomInset : 18,
-          ),
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
-                Row(
-                  children: [
-                    Icon(
-                      isManual ? Icons.edit_rounded : Icons.handshake_rounded,
-                      color: sc.activeBlue,
-                      size: 22,
+      child: Container(
+        decoration: BoxDecoration(
+          color: sc.cardSurface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          border: Border.all(color: sc.cardBorder, width: 0.8),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              bottomInset > 0 ? bottomInset : 18,
+            ),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
+                  Row(
+                    children: [
+                      Icon(
+                        isManual ? Icons.edit_rounded : Icons.handshake_rounded,
+                        color: sc.activeBlue,
+                        size: 22,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          isManual
+                              ? 'Manual Macro & Calorie Override'
+                              : 'Collaborative Budget Designer',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: sc.textPrimary,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Close',
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon:
+                            Icon(Icons.close_rounded, color: sc.textSecondary),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    isManual
+                        ? 'Set your exact daily macro targets. Sique continues tracking your daily burn in the background.'
+                        : 'Your energy budget (${avgCals.round()} kcal/day) is optimized by the expenditure engine. Fine-tune your carb-to-fat balance and high-day schedule below.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: sc.textSecondary,
+                      height: 1.4,
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
+                  ),
+                  const SizedBox(height: 16),
+                  if (isManual)
+                    _buildManualFields(profile.calorieFloor)
+                  else
+                    _buildCollaborativeControls(previewMacros),
+                  if (_errorText != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      _errorText!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: sc.errorText,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  SiqueBouncy(
+                    scaleDown: 0.96,
+                    onTap: () {
+                      if (isManual) {
+                        final calRaw = double.tryParse(_calCtrl.text.trim());
+                        final pRaw = double.tryParse(_proteinCtrl.text.trim());
+                        final cRaw = double.tryParse(_carbsCtrl.text.trim());
+                        final fRaw = double.tryParse(_fatCtrl.text.trim());
+                        if (calRaw == null ||
+                            pRaw == null ||
+                            cRaw == null ||
+                            fRaw == null ||
+                            calRaw < 800 ||
+                            calRaw > 6500 ||
+                            pRaw < 30 ||
+                            fRaw < 15 ||
+                            cRaw < 0) {
+                          setState(() {
+                            _errorText =
+                                'Enter valid targets: 800–6500 kcal, >=30g P, >=15g F, >=0g C.';
+                          });
+                          return;
+                        }
+                        if (_errorText != null) {
+                          setState(() => _errorText = null);
+                        }
+                        AppHaptics.successFeedback();
+                        ref
+                            .read(weeklyMacroProgramProvider.notifier)
+                            .applyManualTargets(
+                              calories: calRaw.clamp(800.0, 6500.0),
+                              proteinGrams: pRaw.clamp(30.0, 600.0),
+                              carbsGrams: cRaw.clamp(0.0, 1200.0),
+                              fatGrams: fRaw.clamp(15.0, 400.0),
+                            );
+                      } else {
+                        AppHaptics.successFeedback();
+                        ref
+                            .read(weeklyMacroProgramProvider.notifier)
+                            .applyCollaborativeCustomization(
+                              carbSharePct: _carbSharePct,
+                              allocationType: _allocationType,
+                              workoutDays: _workoutDays,
+                            );
+                      }
+                      Navigator.of(context).pop();
+                    },
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      decoration: BoxDecoration(
+                        color: sc.accent,
+                        borderRadius: AppRadii.lgBorderRadius,
+                      ),
+                      alignment: Alignment.center,
                       child: Text(
                         isManual
-                            ? 'Manual Macro & Calorie Override'
-                            : 'Collaborative Budget Designer',
+                            ? 'Lock Manual Targets'
+                            : 'Apply Collaborative Split',
                         style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: sc.textPrimary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: sc.buttonForeground,
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Close',
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close_rounded, color: sc.textSecondary),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  isManual
-                      ? 'Set your exact daily macro targets. Sique continues tracking your daily burn in the background.'
-                      : 'Your energy budget (${avgCals.round()} kcal/day) is optimized by the expenditure engine. Fine-tune your carb-to-fat balance and high-day schedule below.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: sc.textSecondary,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                if (isManual)
-                  _buildManualFields(profile.calorieFloor)
-                else
-                  _buildCollaborativeControls(previewMacros),
-                if (_errorText != null) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    _errorText!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: sc.errorText,
-                    ),
                   ),
                 ],
-                const SizedBox(height: 18),
-                SiqueBouncy(
-                  scaleDown: 0.96,
-                  onTap: () {
-                    if (isManual) {
-                      final calRaw = double.tryParse(_calCtrl.text.trim());
-                      final pRaw = double.tryParse(_proteinCtrl.text.trim());
-                      final cRaw = double.tryParse(_carbsCtrl.text.trim());
-                      final fRaw = double.tryParse(_fatCtrl.text.trim());
-                      if (calRaw == null ||
-                          pRaw == null ||
-                          cRaw == null ||
-                          fRaw == null ||
-                          calRaw < 800 ||
-                          calRaw > 6500 ||
-                          pRaw < 30 ||
-                          fRaw < 15 ||
-                          cRaw < 0) {
-                        setState(() {
-                          _errorText =
-                              'Enter valid targets: 800–6500 kcal, >=30g P, >=15g F, >=0g C.';
-                        });
-                        return;
-                      }
-                      if (_errorText != null) {
-                        setState(() => _errorText = null);
-                      }
-                      AppHaptics.successFeedback();
-                      ref
-                          .read(weeklyMacroProgramProvider.notifier)
-                          .applyManualTargets(
-                            calories: calRaw.clamp(800.0, 6500.0),
-                            proteinGrams: pRaw.clamp(30.0, 600.0),
-                            carbsGrams: cRaw.clamp(0.0, 1200.0),
-                            fatGrams: fRaw.clamp(15.0, 400.0),
-                          );
-                    } else {
-                      AppHaptics.successFeedback();
-                      ref
-                          .read(weeklyMacroProgramProvider.notifier)
-                          .applyCollaborativeCustomization(
-                            carbSharePct: _carbSharePct,
-                            allocationType: _allocationType,
-                            workoutDays: _workoutDays,
-                          );
-                    }
-                    Navigator.of(context).pop();
-                  },
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    decoration: BoxDecoration(
-                      color: sc.accent,
-                      borderRadius: AppRadii.lgBorderRadius,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      isManual
-                          ? 'Lock Manual Targets'
-                          : 'Apply Collaborative Split',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: sc.buttonForeground,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -396,31 +402,46 @@ class _CollaborativeMacroEditorSheetState
             children: List.generate(7, (idx) {
               final day = idx + 1;
               final active = _workoutDays.contains(day);
-              return GestureDetector(
-                onTap: () {
-                  AppHaptics.selectionClick();
-                  setState(() {
-                    if (active && _workoutDays.length > 1) {
-                      _workoutDays.remove(day);
-                    } else {
-                      _workoutDays.add(day);
-                    }
-                  });
-                },
-                child: SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: Center(
-                    child: CircleAvatar(
-                      radius: 18,
-                      backgroundColor: active ? sc.calories : sc.cardElevated,
-                      child: Text(
-                        dayLabels[idx],
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color:
-                              active ? sc.buttonForeground : sc.textSecondary,
+              const fullDayNames = [
+                'Monday',
+                'Tuesday',
+                'Wednesday',
+                'Thursday',
+                'Friday',
+                'Saturday',
+                'Sunday',
+              ];
+              return Semantics(
+                button: true,
+                selected: active,
+                label: fullDayNames[idx],
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () {
+                    AppHaptics.selectionClick();
+                    setState(() {
+                      if (active && _workoutDays.length > 1) {
+                        _workoutDays.remove(day);
+                      } else {
+                        _workoutDays.add(day);
+                      }
+                    });
+                  },
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(
+                      child: CircleAvatar(
+                        radius: 18,
+                        backgroundColor: active ? sc.calories : sc.cardElevated,
+                        child: Text(
+                          dayLabels[idx],
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color:
+                                active ? sc.buttonForeground : sc.textSecondary,
+                          ),
                         ),
                       ),
                     ),

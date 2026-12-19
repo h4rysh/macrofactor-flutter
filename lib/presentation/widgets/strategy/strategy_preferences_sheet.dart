@@ -292,18 +292,19 @@ class StrategyPreferencesSection extends ConsumerWidget {
           // Extreme Wildcard Challenges Switch
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    const Text(
                       'Extreme Wildcard Challenges',
                       style: AppTypography.titleSmall,
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       'Allow 800 kcal Spike Day & 20h Clean Fast wildcards.',
-                      style: AppTypography.bodySmall,
+                      style: AppTypography.bodySmall
+                          .copyWith(color: sc.textSecondary),
                     ),
                   ],
                 ),

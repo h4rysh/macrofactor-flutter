@@ -8,6 +8,7 @@ import '../sique_bouncy.dart';
 import '../sique_celebration.dart';
 import 'checkin_review_sections.dart';
 import 'what_if_eta_simulator.dart';
+import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 
 /// Modal sheet for reviewing weekly Bayesian coaching check-in recommendations.
@@ -52,513 +53,528 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
     final useImperial = ref.watch(useImperialUnitsProvider);
     final daysLeft = rec.daysUntilNextCheckIn;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: sc.cardSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border.all(
-          color: sc.cardBorder,
-          width: 0.8,
-        ),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+        maxWidth: 640,
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
-                // Title Header
-                Row(
+      child: Container(
+        decoration: BoxDecoration(
+          color: sc.cardSurface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          border: Border.all(
+            color: sc.cardBorder,
+            width: 0.8,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Weekly Check-In',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                              color: sc.textPrimary,
-                              letterSpacing: -0.4,
+                    const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 8)),
+                    // Title Header
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Weekly Check-In',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: sc.textPrimary,
+                                  letterSpacing: -0.4,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                rec.isManualMode
+                                    ? 'Manual Mode Review'
+                                    : 'Calibrated from your latest trends',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: sc.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Close',
+                          padding: EdgeInsets.zero,
+                          constraints:
+                              const BoxConstraints(minWidth: 48, minHeight: 48),
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: Container(
+                            width: 36,
+                            height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: sc.cardElevated,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: sc.textSecondary,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            rec.isManualMode
-                                ? 'Manual Mode Review'
-                                : 'Calibrated from your latest trends',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: sc.textSecondary,
+                        ),
+                      ],
+                    ),
+
+                    if (_isReadOnlyPreview) ...[
+                      const SizedBox(height: 12),
+                      CheckInNoticeBanner(
+                        icon: Icons.visibility_rounded,
+                        color: sc.activeBlue,
+                        title:
+                            'Preview — Next check-in in $daysLeft ${daysLeft == 1 ? 'day' : 'days'}',
+                        subtitle:
+                            'Read-only preview. Program & challenge commits unlock when your check-in is due.',
+                      ),
+                    ],
+
+                    if (rec.hasIntakeWeightDisagreement) ...[
+                      const SizedBox(height: 12),
+                      CheckInNoticeBanner(
+                        icon: Icons.warning_amber_rounded,
+                        color: sc.warning,
+                        title: 'Intake and weight trend disagree',
+                        subtitle: rec.intakeWeightDisagreementNotice!,
+                      ),
+                    ],
+
+                    const SizedBox(height: 16),
+
+                    // Calorie Comparison Card
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: sc.background,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: sc.cardBorder, width: 1),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Current Target',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: sc.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    '${rec.previousAverageCalories.round()}',
+                                    style: TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w700,
+                                      color: sc.textPrimary,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  'kcal / day',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: sc.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            color: isZero
+                                ? sc.textSecondary
+                                : isIncrease
+                                    ? sc.carbs
+                                    : sc.calories,
+                            size: 22,
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  rec.isManualMode
+                                      ? 'Locked Target'
+                                      : 'Recommended',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: sc.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    '${rec.recommendedAverageCalories.round()}',
+                                    style: TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w900,
+                                      color: isZero
+                                          ? sc.textPrimary
+                                          : isIncrease
+                                              ? sc.carbs
+                                              : sc.calories,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    rec.isManualMode
+                                        ? 'Manual lock'
+                                        : isZero
+                                            ? 'No adjustment needed'
+                                            : '${isIncrease ? '+' : ''}${delta.round()} kcal/day',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: isZero
+                                          ? sc.textSecondary
+                                          : isIncrease
+                                              ? sc.carbs
+                                              : sc.calories,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: 'Close',
-                      padding: EdgeInsets.zero,
-                      constraints:
-                          const BoxConstraints(minWidth: 48, minHeight: 48),
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Container(
-                        width: 36,
-                        height: 36,
-                        alignment: Alignment.center,
+
+                    if (rec.wasClamped || rec.silentRecompDetected) ...[
+                      const SizedBox(height: 12),
+                      CheckInNoticeBanner(
+                        icon: rec.silentRecompDetected
+                            ? Icons.fitness_center_rounded
+                            : Icons.security_rounded,
+                        color:
+                            rec.silentRecompDetected ? sc.carbs : sc.calories,
+                        title: rec.silentRecompDetected
+                            ? 'Silent Recomp: Calories held to preserve muscle gain.'
+                            : 'Protected Adjustment: Weekly changes stay within safe bounds.',
+                      ),
+                    ],
+
+                    if (!rec.isManualMode &&
+                        rec.availableModifications.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      CheckInAdaptationsSection(
+                        modifications: rec.availableModifications,
+                        isReadOnly: _isReadOnlyPreview,
+                        onToggle: (kind) {
+                          setState(() {
+                            _frozenRec = _frozenRec.toggleModification(kind);
+                          });
+                        },
+                      ),
+                    ],
+
+                    const SizedBox(height: 16),
+
+                    CheckInMathBreakdownCard(
+                      recommendation: rec,
+                      useImperial: useImperial,
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Metabolic Context & Rationale
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: sc.expenditure.withValues(alpha: 0.08),
+                        borderRadius: AppRadii.lgBorderRadius,
+                        border: Border.all(
+                          color: sc.expenditure.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.psychology_rounded,
+                                size: 18,
+                                color: sc.expenditure,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Estimated Expenditure: ${rec.currentExpenditureKcal.round()} kcal',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: sc.expenditure,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures()
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            rec.metabolicInsight,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: sc.textPrimary,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    if (rec.proposedChallenges.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      CheckInProposedChallengesCard(
+                        challenges: rec.proposedChallenges,
+                      ),
+                    ],
+
+                    const SizedBox(height: 16),
+
+                    // Interactive What-If Goal ETA Pace Simulator
+                    WhatIfEtaSimulator(
+                      expenditureKcal: rec.currentExpenditureKcal,
+                      hideWhenMaintenanceOrAtGoal: true,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ),
+              ),
+            ),
+            SiqueFrostedChrome(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // CTAs: Read-only when !_isReadOnlyPreview is false, Manual CTAs, or Coached CTAs
+                  if (_isReadOnlyPreview)
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: sc.cardElevated,
+                        borderRadius: AppRadii.lgBorderRadius,
+                        border: Border.all(color: sc.cardBorder),
+                      ),
+                      child: Text(
+                        'Next check-in unlocks in $daysLeft ${daysLeft == 1 ? 'day' : 'days'}.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: sc.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    )
+                  else if (rec.isManualMode) ...[
+                    SiqueBouncy(
+                      scaleDown: 0.97,
+                      onTap: () {
+                        AppHaptics.mediumImpact();
+                        ref
+                            .read(weeklyMacroProgramProvider.notifier)
+                            .rolloverManualChallengesCheckIn(rec);
+                        Navigator.of(context).pop();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Weekly challenges rolled over!'),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: sc.buttonBackground,
+                          borderRadius: AppRadii.lgBorderRadius,
+                        ),
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Roll Over Weekly Challenges',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: sc.buttonText,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SiqueBouncy(
+                      scaleDown: 0.97,
+                      onTap: () {
+                        AppHaptics.lightImpact();
+                        ref
+                            .read(weeklyMacroProgramProvider.notifier)
+                            .skipManualChallengesCheckIn(rec);
+                        Navigator.of(context).pop();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Weekly check-in skipped.'),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        height: 48,
                         decoration: BoxDecoration(
                           color: sc.cardElevated,
-                          shape: BoxShape.circle,
+                          borderRadius: AppRadii.lgBorderRadius,
+                          border: Border.all(color: sc.cardBorder),
                         ),
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 18,
-                          color: sc.textSecondary,
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Skip This Week',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: sc.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ] else ...[
+                    SiqueBouncy(
+                      scaleDown: 0.97,
+                      onTap: () {
+                        AppHaptics.mediumImpact();
+                        ref
+                            .read(weeklyMacroProgramProvider.notifier)
+                            .applyCheckInV2(rec);
+                        Navigator.of(context).pop();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Row(
+                              children: [
+                                SizedBox(
+                                  width: 28,
+                                  height: 28,
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      const SiqueSparkleBurst(size: 28),
+                                      Icon(
+                                        Icons.check_circle_rounded,
+                                        color: sc.success,
+                                        size: 18,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                const Text('Strategy updated for the week'),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: sc.buttonBackground,
+                          borderRadius: AppRadii.lgBorderRadius,
+                        ),
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Accept & Update Program',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: sc.buttonText,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SiqueBouncy(
+                      scaleDown: 0.97,
+                      onTap: () {
+                        AppHaptics.lightImpact();
+                        ref
+                            .read(weeklyMacroProgramProvider.notifier)
+                            .declineCheckInV2(rec);
+                        Navigator.of(context).pop();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Current program targets retained.'),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: sc.cardElevated,
+                          borderRadius: AppRadii.lgBorderRadius,
+                          border: Border.all(color: sc.cardBorder),
+                        ),
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'Keep Current Program',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: sc.textSecondary,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ],
-                ),
-
-                if (_isReadOnlyPreview) ...[
-                  const SizedBox(height: 12),
-                  CheckInNoticeBanner(
-                    icon: Icons.visibility_rounded,
-                    color: sc.activeBlue,
-                    title:
-                        'Preview — Next check-in in $daysLeft ${daysLeft == 1 ? 'day' : 'days'}',
-                    subtitle:
-                        'Read-only preview. Program & challenge commits unlock when your check-in is due.',
-                  ),
                 ],
-
-                if (rec.hasIntakeWeightDisagreement) ...[
-                  const SizedBox(height: 12),
-                  CheckInNoticeBanner(
-                    icon: Icons.warning_amber_rounded,
-                    color: sc.warning,
-                    title: 'Intake and weight trend disagree',
-                    subtitle: rec.intakeWeightDisagreementNotice!,
-                  ),
-                ],
-
-                const SizedBox(height: 16),
-
-                // Calorie Comparison Card
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: sc.background,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: sc.cardBorder, width: 1),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Current Target',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: sc.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                '${rec.previousAverageCalories.round()}',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w700,
-                                  color: sc.textPrimary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures()
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Text(
-                              'kcal / day',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: sc.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        color: isZero
-                            ? sc.textSecondary
-                            : isIncrease
-                                ? sc.carbs
-                                : sc.calories,
-                        size: 22,
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              rec.isManualMode
-                                  ? 'Locked Target'
-                                  : 'Recommended',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: sc.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerRight,
-                              child: Text(
-                                '${rec.recommendedAverageCalories.round()}',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w900,
-                                  color: isZero
-                                      ? sc.textPrimary
-                                      : isIncrease
-                                          ? sc.carbs
-                                          : sc.calories,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerRight,
-                              child: Text(
-                                rec.isManualMode
-                                    ? 'Manual lock'
-                                    : isZero
-                                        ? 'No adjustment needed'
-                                        : '${isIncrease ? '+' : ''}${delta.round()} kcal/day',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: isZero
-                                      ? sc.textSecondary
-                                      : isIncrease
-                                          ? sc.carbs
-                                          : sc.calories,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                if (rec.wasClamped || rec.silentRecompDetected) ...[
-                  const SizedBox(height: 12),
-                  CheckInNoticeBanner(
-                    icon: rec.silentRecompDetected
-                        ? Icons.fitness_center_rounded
-                        : Icons.security_rounded,
-                    color: rec.silentRecompDetected ? sc.carbs : sc.calories,
-                    title: rec.silentRecompDetected
-                        ? 'Silent Recomp: Calories held to preserve muscle gain.'
-                        : 'Protected Adjustment: Weekly changes stay within safe bounds.',
-                  ),
-                ],
-
-                if (!rec.isManualMode &&
-                    rec.availableModifications.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  CheckInAdaptationsSection(
-                    modifications: rec.availableModifications,
-                    isReadOnly: _isReadOnlyPreview,
-                    onToggle: (kind) {
-                      setState(() {
-                        _frozenRec = _frozenRec.toggleModification(kind);
-                      });
-                    },
-                  ),
-                ],
-
-                const SizedBox(height: 16),
-
-                CheckInMathBreakdownCard(
-                  recommendation: rec,
-                  useImperial: useImperial,
-                ),
-                const SizedBox(height: 16),
-
-                // Metabolic Context & Rationale
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: sc.expenditure.withValues(alpha: 0.08),
-                    borderRadius: AppRadii.lgBorderRadius,
-                    border: Border.all(
-                      color: sc.expenditure.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.psychology_rounded,
-                            size: 18,
-                            color: sc.expenditure,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Estimated Expenditure: ${rec.currentExpenditureKcal.round()} kcal',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: sc.expenditure,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures()
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        rec.metabolicInsight,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: sc.textPrimary,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                if (rec.proposedChallenges.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  CheckInProposedChallengesCard(
-                    challenges: rec.proposedChallenges,
-                  ),
-                ],
-
-                const SizedBox(height: 16),
-
-                // Interactive What-If Goal ETA Pace Simulator
-                WhatIfEtaSimulator(
-                  expenditureKcal: rec.currentExpenditureKcal,
-                  hideWhenMaintenanceOrAtGoal: true,
-                ),
-                const SizedBox(height: 20),
-
-                // CTAs: Read-only when !_isReadOnlyPreview is false, Manual CTAs, or Coached CTAs
-                if (_isReadOnlyPreview)
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: sc.cardElevated,
-                      borderRadius: AppRadii.lgBorderRadius,
-                      border: Border.all(color: sc.cardBorder),
-                    ),
-                    child: Text(
-                      'Next check-in unlocks in $daysLeft ${daysLeft == 1 ? 'day' : 'days'}.',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: sc.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  )
-                else if (rec.isManualMode) ...[
-                  SiqueBouncy(
-                    scaleDown: 0.97,
-                    onTap: () {
-                      AppHaptics.mediumImpact();
-                      ref
-                          .read(weeklyMacroProgramProvider.notifier)
-                          .rolloverManualChallengesCheckIn(rec);
-                      Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text('Weekly challenges rolled over!'),
-                          backgroundColor: sc.cardElevated,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: sc.buttonBackground,
-                        borderRadius: AppRadii.lgBorderRadius,
-                      ),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            'Roll Over Weekly Challenges',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: sc.buttonText,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SiqueBouncy(
-                    scaleDown: 0.97,
-                    onTap: () {
-                      ref
-                          .read(weeklyMacroProgramProvider.notifier)
-                          .skipManualChallengesCheckIn(rec);
-                      Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text('Weekly check-in skipped.'),
-                          backgroundColor: sc.cardSurface,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: sc.cardElevated,
-                        borderRadius: AppRadii.lgBorderRadius,
-                        border: Border.all(color: sc.cardBorder),
-                      ),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            'Skip This Week',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: sc.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ] else ...[
-                  SiqueBouncy(
-                    scaleDown: 0.97,
-                    onTap: () {
-                      AppHaptics.mediumImpact();
-                      ref
-                          .read(weeklyMacroProgramProvider.notifier)
-                          .applyCheckInV2(rec);
-                      Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Row(
-                            children: [
-                              SizedBox(
-                                width: 28,
-                                height: 28,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    const SiqueSparkleBurst(size: 28),
-                                    Icon(
-                                      Icons.check_circle_rounded,
-                                      color: sc.success,
-                                      size: 18,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              const Text('Strategy updated for the week'),
-                            ],
-                          ),
-                          backgroundColor: sc.cardElevated,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: sc.buttonBackground,
-                        borderRadius: AppRadii.lgBorderRadius,
-                      ),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            'Accept & Update Program',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: sc.buttonText,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SiqueBouncy(
-                    scaleDown: 0.97,
-                    onTap: () {
-                      ref
-                          .read(weeklyMacroProgramProvider.notifier)
-                          .declineCheckInV2(rec);
-                      Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content:
-                              const Text('Current program targets retained.'),
-                          backgroundColor: sc.cardSurface,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: sc.cardElevated,
-                        borderRadius: AppRadii.lgBorderRadius,
-                        border: Border.all(color: sc.cardBorder),
-                      ),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            'Keep Current Program',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: sc.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
