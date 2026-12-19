@@ -129,7 +129,7 @@ class ExportCardTile extends StatelessWidget {
                     label: Text(primaryButtonLabel),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: color.withAlpha(40),
-                      foregroundColor: color,
+                      foregroundColor: context.sc.textPrimary,
                       elevation: 0,
                       side: BorderSide(color: color.withAlpha(90)),
                       shape: const RoundedRectangleBorder(

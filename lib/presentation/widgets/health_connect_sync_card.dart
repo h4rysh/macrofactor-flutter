@@ -21,26 +21,32 @@ class HealthConnectSyncCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.sync_rounded,
-                    size: 18,
-                    color: context.sc.activeBlue,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Google Health Connect',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textPrimary,
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.sync_rounded,
+                      size: 18,
+                      color: context.sc.activeBlueText,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Google Health Connect',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: context.sc.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               _buildStatusBadge(context, healthState),
             ],
           ),
@@ -48,35 +54,12 @@ class HealthConnectSyncCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Last Synced',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: context.sc.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    healthState.formattedLastSync,
-                    key: const Key('profile_last_sync_text'),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-              if (healthState.syncedWorkoutsCount > 0 ||
-                  healthState.syncedWeightsCount > 0)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Synced Telemetry',
+                      'Last Synced',
                       style: TextStyle(
                         fontSize: 11,
                         color: context.sc.textSecondary,
@@ -84,15 +67,50 @@ class HealthConnectSyncCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${healthState.syncedWorkoutsCount} workouts, ${healthState.syncedWeightsCount} weights',
+                      healthState.formattedLastSync,
+                      key: const Key('profile_last_sync_text'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
                         color: context.sc.textPrimary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
                 ),
+              ),
+              if (healthState.syncedWorkoutsCount > 0 ||
+                  healthState.syncedWeightsCount > 0) ...[
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        'Synced Records',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: context.sc.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${healthState.syncedWorkoutsCount} workouts, ${healthState.syncedWeightsCount} weights',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: context.sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
           if (healthState.isError && healthState.errorMessage != null) ...[

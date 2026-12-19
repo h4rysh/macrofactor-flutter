@@ -147,10 +147,11 @@ class _CalorieTargetCardState extends State<CalorieTargetCard> {
               trackHeight: 4,
             ),
             child: Slider(
-              value: currentTarget.clamp(1200.0, 4000.0),
-              min: 1200.0,
+              value: currentTarget.clamp(1000.0, 4000.0),
+              min: 1000.0,
               max: 4000.0,
-              divisions: 112,
+              divisions: 120,
+              semanticFormatterCallback: (v) => '${v.round()} calories per day',
               onChanged: (val) {
                 setState(() => _draftCalories = val.roundToDouble());
               },

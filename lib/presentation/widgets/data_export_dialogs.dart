@@ -96,6 +96,12 @@ Future<String?> showBackupPassphraseDialog(
             ElevatedButton(
               onPressed: () {
                 final p = passCtrl.text;
+                if (!confirmPassword && p.trim().isEmpty) {
+                  setDialogState(
+                    () => errorMsg = 'Enter your backup passphrase.',
+                  );
+                  return;
+                }
                 if (confirmPassword && p.length < 8) {
                   setDialogState(
                     () =>
@@ -110,8 +116,8 @@ Future<String?> showBackupPassphraseDialog(
                 Navigator.of(ctx).pop(p);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: context.sc.activeBlue,
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                backgroundColor: context.sc.accent,
+                foregroundColor: context.sc.buttonText,
               ),
               child: const Text('Continue'),
             ),
@@ -200,7 +206,7 @@ void showBackupRestoreDialog(
                 ),
                 decoration: InputDecoration(
                   hintText:
-                      '{\n  "app": "Sique",\n  "schemaVersion": 7,\n  ...\n}',
+                      '{\n  "app": "Sique",\n  "schemaVersion": 8,\n  ...\n}',
                   hintStyle: TextStyle(color: context.sc.textMuted),
                   filled: true,
                   fillColor: context.sc.cardElevated,
@@ -222,8 +228,8 @@ void showBackupRestoreDialog(
         ElevatedButton(
           key: const Key('restore_backup_confirm_btn'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: context.sc.activeBlue.withValues(alpha: 0.2),
-            foregroundColor: context.sc.activeBlue,
+            backgroundColor: context.sc.buttonBackground,
+            foregroundColor: context.sc.buttonText,
           ),
           onPressed: () {
             final text = controller.text.trim();

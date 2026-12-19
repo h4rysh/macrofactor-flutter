@@ -401,9 +401,23 @@ class GoogleAccountCard extends ConsumerWidget {
                   if (!isConfigured) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: const Text(
-                            'Sign-in unavailable: Firebase not configured'),
-                        backgroundColor: context.sc.warning,
+                        behavior: SnackBarBehavior.floating,
+                        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
+                        content: Row(
+                          children: [
+                            Icon(
+                              Icons.warning_amber_rounded,
+                              size: 18,
+                              color: context.sc.warning,
+                            ),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                              child: Text(
+                                'Sign-in unavailable: Firebase not configured',
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     );
                     return;
@@ -497,22 +511,30 @@ class GoogleAccountCard extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Text(
-                    'Cloud Sync',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: context.sc.textPrimary,
+                  Flexible(
+                    child: Text(
+                      'Cloud Sync',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: context.sc.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    statusLabel,
-                    key: const Key('cloud_sync_status_label'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: statusColor,
+                  Flexible(
+                    child: Text(
+                      statusLabel,
+                      key: const Key('cloud_sync_status_label'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: statusColor,
+                      ),
                     ),
                   ),
                 ],

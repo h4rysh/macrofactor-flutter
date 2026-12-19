@@ -168,13 +168,32 @@ class _HealthSyncSettingsScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Synchronization',
+              Expanded(
+                child: Text(
+                  'Synchronization',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textPrimary)),
-              Text('Last: ${st.formattedLastSync}',
-                  style: TextStyle(fontSize: 12, color: context.sc.textMuted)),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: context.sc.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Last: ${st.formattedLastSync}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: context.sc.textMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),

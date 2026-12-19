@@ -154,7 +154,7 @@ class MoreScreen extends ConsumerWidget {
                     context: context,
                     icon: Icons.info_outline_rounded,
                     title: 'About Sique',
-                    subtitle: 'v5.1 • Adaptive Nutrition',
+                    subtitle: 'v5.1.0 • Adaptive Nutrition',
                     destination: const AboutScreen(),
                   ),
                   Divider(
@@ -365,8 +365,10 @@ class MoreScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
             children: [
               TextButton(
                 key: const Key('more_medical_disclaimer_btn'),
@@ -376,7 +378,7 @@ class MoreScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: sc.accent,
+                    color: sc.activeBlueText,
                   ),
                 ),
               ),
@@ -389,7 +391,7 @@ class MoreScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: sc.accent,
+                    color: sc.activeBlueText,
                   ),
                 ),
               ),
