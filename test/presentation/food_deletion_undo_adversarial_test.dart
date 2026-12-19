@@ -358,7 +358,7 @@ void main() {
       }
 
       // 4. Verify Food Log tab icon is restaurant
-      expect(find.byIcon(Icons.restaurant), findsOneWidget);
+      expect(find.byIcon(Icons.restaurant_rounded), findsOneWidget);
 
       // 5. Verify Food Log bottom scroll padding >= 80px
       // FoodLogScreen has SizedBox(height: 80) at the end of sliver list

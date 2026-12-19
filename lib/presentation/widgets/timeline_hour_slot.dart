@@ -200,15 +200,34 @@ class TimelineHourSlot extends StatelessWidget {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: entries.map((entry) {
+                            final isSelected = isMultiSelect &&
+                                entry.id != null &&
+                                selectedIds.contains(entry.id);
+                            final iconWidget = FoodSvgIcon(
+                              iconName: entry.food.iconName,
+                              size: 26,
+                            );
                             return Padding(
                               padding: const EdgeInsets.only(right: 10),
                               child: SiqueBouncy(
                                 scaleDown: 0.90,
                                 onTap: () => onEntryTap(entry),
-                                child: FoodSvgIcon(
-                                  iconName: entry.food.iconName,
-                                  size: 26,
-                                ),
+                                child: isMultiSelect
+                                    ? Container(
+                                        padding: const EdgeInsets.all(2),
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: isSelected
+                                                ? context.sc.accent
+                                                : context.sc.textMuted
+                                                    .withValues(alpha: 0.4),
+                                            width: isSelected ? 2 : 1,
+                                          ),
+                                        ),
+                                        child: iconWidget,
+                                      )
+                                    : iconWidget,
                               ),
                             );
                           }).toList(),

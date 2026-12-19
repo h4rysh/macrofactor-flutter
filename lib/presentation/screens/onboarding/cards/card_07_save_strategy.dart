@@ -382,14 +382,15 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                         width: double.infinity,
                         child: OutlinedButton.icon(
                           key: const Key('onboarding_google_sign_in_btn'),
-                          onPressed: authState is AuthLoading
-                              ? null
-                              : () {
-                                  AppHaptics.lightImpact();
-                                  ref
-                                      .read(authNotifierProvider.notifier)
-                                      .signInWithGoogle();
-                                },
+                          onPressed:
+                              (authState is AuthLoading || !isAuthConfigured)
+                                  ? null
+                                  : () {
+                                      AppHaptics.lightImpact();
+                                      ref
+                                          .read(authNotifierProvider.notifier)
+                                          .signInWithGoogle();
+                                    },
                           icon: authState is AuthLoading
                               ? const SizedBox(
                                   width: 16,

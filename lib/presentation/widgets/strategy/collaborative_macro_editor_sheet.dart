@@ -193,79 +193,87 @@ class _CollaborativeMacroEditorSheetState
                     _buildCollaborativeControls(previewMacros),
                   if (_errorText != null) ...[
                     const SizedBox(height: 10),
-                    Text(
-                      _errorText!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: sc.errorText,
+                    Semantics(
+                      container: true,
+                      liveRegion: true,
+                      child: Text(
+                        _errorText!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: sc.errorText,
+                        ),
                       ),
                     ),
                   ],
                   const SizedBox(height: 18),
-                  SiqueBouncy(
-                    scaleDown: 0.96,
-                    onTap: () {
-                      if (isManual) {
-                        final calRaw = double.tryParse(_calCtrl.text.trim());
-                        final pRaw = double.tryParse(_proteinCtrl.text.trim());
-                        final cRaw = double.tryParse(_carbsCtrl.text.trim());
-                        final fRaw = double.tryParse(_fatCtrl.text.trim());
-                        if (calRaw == null ||
-                            pRaw == null ||
-                            cRaw == null ||
-                            fRaw == null ||
-                            calRaw < 800 ||
-                            calRaw > 6500 ||
-                            pRaw < 30 ||
-                            fRaw < 15 ||
-                            cRaw < 0) {
-                          setState(() {
-                            _errorText =
-                                'Enter valid targets: 800–6500 kcal, >=30g P, >=15g F, >=0g C.';
-                          });
-                          return;
+                  Semantics(
+                    button: true,
+                    child: SiqueBouncy(
+                      scaleDown: 0.96,
+                      onTap: () {
+                        if (isManual) {
+                          final calRaw = double.tryParse(_calCtrl.text.trim());
+                          final pRaw =
+                              double.tryParse(_proteinCtrl.text.trim());
+                          final cRaw = double.tryParse(_carbsCtrl.text.trim());
+                          final fRaw = double.tryParse(_fatCtrl.text.trim());
+                          if (calRaw == null ||
+                              pRaw == null ||
+                              cRaw == null ||
+                              fRaw == null ||
+                              calRaw < 800 ||
+                              calRaw > 6500 ||
+                              pRaw < 30 ||
+                              fRaw < 15 ||
+                              cRaw < 0) {
+                            setState(() {
+                              _errorText =
+                                  'Enter valid targets: 800–6500 kcal, >=30g P, >=15g F, >=0g C.';
+                            });
+                            return;
+                          }
+                          if (_errorText != null) {
+                            setState(() => _errorText = null);
+                          }
+                          AppHaptics.successFeedback();
+                          ref
+                              .read(weeklyMacroProgramProvider.notifier)
+                              .applyManualTargets(
+                                calories: calRaw.clamp(800.0, 6500.0),
+                                proteinGrams: pRaw.clamp(30.0, 600.0),
+                                carbsGrams: cRaw.clamp(0.0, 1200.0),
+                                fatGrams: fRaw.clamp(15.0, 400.0),
+                              );
+                        } else {
+                          AppHaptics.successFeedback();
+                          ref
+                              .read(weeklyMacroProgramProvider.notifier)
+                              .applyCollaborativeCustomization(
+                                carbSharePct: _carbSharePct,
+                                allocationType: _allocationType,
+                                workoutDays: _workoutDays,
+                              );
                         }
-                        if (_errorText != null) {
-                          setState(() => _errorText = null);
-                        }
-                        AppHaptics.successFeedback();
-                        ref
-                            .read(weeklyMacroProgramProvider.notifier)
-                            .applyManualTargets(
-                              calories: calRaw.clamp(800.0, 6500.0),
-                              proteinGrams: pRaw.clamp(30.0, 600.0),
-                              carbsGrams: cRaw.clamp(0.0, 1200.0),
-                              fatGrams: fRaw.clamp(15.0, 400.0),
-                            );
-                      } else {
-                        AppHaptics.successFeedback();
-                        ref
-                            .read(weeklyMacroProgramProvider.notifier)
-                            .applyCollaborativeCustomization(
-                              carbSharePct: _carbSharePct,
-                              allocationType: _allocationType,
-                              workoutDays: _workoutDays,
-                            );
-                      }
-                      Navigator.of(context).pop();
-                    },
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      decoration: BoxDecoration(
-                        color: sc.accent,
-                        borderRadius: AppRadii.lgBorderRadius,
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        isManual
-                            ? 'Lock Manual Targets'
-                            : 'Apply Collaborative Split',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: sc.buttonForeground,
+                        Navigator.of(context).pop();
+                      },
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        decoration: BoxDecoration(
+                          color: sc.accent,
+                          borderRadius: AppRadii.lgBorderRadius,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          isManual
+                              ? 'Lock Manual Targets'
+                              : 'Apply Collaborative Split',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: sc.buttonForeground,
+                          ),
                         ),
                       ),
                     ),

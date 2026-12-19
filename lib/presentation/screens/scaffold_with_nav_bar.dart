@@ -102,35 +102,34 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                         width: 1,
                       ),
                     ),
-                    child: SizedBox(
-                      height: 58,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          // 1. Dashboard Tab
-                          _buildNavItem(
-                            index: 0,
-                            icon: Icons.grid_view_outlined,
-                            selectedIcon: Icons.grid_view_rounded,
-                            label: 'Dashboard',
-                          ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 58),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            // 1. Dashboard Tab
+                            _buildNavItem(
+                              index: 0,
+                              icon: Icons.grid_view_outlined,
+                              selectedIcon: Icons.grid_view_rounded,
+                              label: 'Dashboard',
+                            ),
 
-                          // 2. Log Tab
-                          _buildNavItem(
-                            index: 1,
-                            icon: Icons.restaurant_menu_rounded,
-                            selectedIcon: Icons.restaurant_rounded,
-                            label: 'Food Log',
-                          ),
+                            // 2. Log Tab
+                            _buildNavItem(
+                              index: 1,
+                              icon: Icons.restaurant_menu_rounded,
+                              selectedIcon: Icons.restaurant_rounded,
+                              label: 'Food Log',
+                            ),
 
-                          // 3. Center Floating Action Button (+)
-                          Expanded(
-                            child: Center(
-                              child: Tooltip(
-                                message:
-                                    'Quick actions (long press to search food)',
+                            // 3. Center Floating Action Button (+)
+                            Expanded(
+                              child: Center(
                                 child: Semantics(
                                   button: true,
+                                  excludeSemantics: true,
                                   label: 'Open quick actions menu',
                                   hint: 'Long press to search food directly',
                                   child: SiqueBouncy(
@@ -170,24 +169,24 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                                 ),
                               ),
                             ),
-                          ),
 
-                          // 4. Strategy Tab
-                          _buildNavItem(
-                            index: 2,
-                            icon: Icons.hub_outlined,
-                            selectedIcon: Icons.hub_rounded,
-                            label: 'Strategy',
-                          ),
+                            // 4. Strategy Tab
+                            _buildNavItem(
+                              index: 2,
+                              icon: Icons.hub_outlined,
+                              selectedIcon: Icons.hub_rounded,
+                              label: 'Strategy',
+                            ),
 
-                          // 5. More Tab
-                          _buildNavItem(
-                            index: 3,
-                            icon: Icons.more_horiz_outlined,
-                            selectedIcon: Icons.more_horiz_rounded,
-                            label: 'More',
-                          ),
-                        ],
+                            // 5. More Tab
+                            _buildNavItem(
+                              index: 3,
+                              icon: Icons.more_horiz_outlined,
+                              selectedIcon: Icons.more_horiz_rounded,
+                              label: 'More',
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -220,6 +219,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
       child: Semantics(
         button: true,
         selected: isSelected,
+        excludeSemantics: true,
         label: label,
         child: SiqueBouncy(
           onTap: () => _onTabSelected(index),
@@ -235,6 +235,12 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                       : sc.accentSoft)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(AppRadii.pill),
+              border: isSelected
+                  ? Border.all(
+                      color: sc.accent.withValues(alpha: 0.35),
+                      width: 1,
+                    )
+                  : null,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

@@ -550,6 +550,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
     return Semantics(
       button: true,
       selected: isSelected,
+      excludeSemantics: true,
       label: '$title. $subtitle',
       child: GestureDetector(
         key: key,

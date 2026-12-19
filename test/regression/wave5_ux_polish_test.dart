@@ -203,7 +203,7 @@ void main() {
           '650',
         );
         await tester.enterText(
-          find.widgetWithText(TextField, 'Protein (g)'),
+          find.widgetWithText(TextField, 'Protein'),
           '40',
         );
         await tester.pumpAndSettle();

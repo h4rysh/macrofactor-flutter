@@ -444,11 +444,15 @@ class PhysicalStatsCard extends StatelessWidget {
                       ),
                     if (errorText != null) ...[
                       const SizedBox(height: 8),
-                      Text(
-                        errorText!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: context.sc.errorText,
+                      Semantics(
+                        container: true,
+                        liveRegion: true,
+                        child: Text(
+                          errorText!,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: context.sc.errorText,
+                          ),
                         ),
                       ),
                     ],

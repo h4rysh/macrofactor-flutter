@@ -425,6 +425,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
     return Semantics(
       button: true,
       selected: isSelected,
+      excludeSemantics: true,
       label: label,
       child: GestureDetector(
         onTap: () {

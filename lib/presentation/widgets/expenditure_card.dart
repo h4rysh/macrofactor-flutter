@@ -54,17 +54,21 @@ class DynamicExpenditureCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'Energy Expenditure',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: sc.textSecondary,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Energy Expenditure',
+                        maxLines: 1,
+                        style: AppTypography.bodySmall.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: sc.textSecondary,
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 4),
                   if (isPaused)
                     Icon(Icons.pause_circle_outline_rounded,
                         size: 14, color: sc.textMuted)

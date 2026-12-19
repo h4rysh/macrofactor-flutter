@@ -323,6 +323,12 @@ class AppTheme {
         deleteIconColor: colors.textSecondary,
         checkmarkColor: colors.buttonText,
         labelStyle: WidgetStateTextStyle.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return AppTypography.labelMedium.copyWith(
+              color: colors.textMuted,
+              fontWeight: FontWeight.w500,
+            );
+          }
           final isSelected = states.contains(WidgetState.selected);
           return AppTypography.labelMedium.copyWith(
             color: isSelected ? colors.buttonText : colors.textPrimary,
@@ -357,7 +363,12 @@ class AppTheme {
           }
           return colors.cardElevated;
         }),
-        trackOutlineColor: WidgetStatePropertyAll(colors.cardBorder),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return colors.accent;
+          }
+          return colors.textMuted;
+        }),
       ),
 
       // Outlined Button Component Theme

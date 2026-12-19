@@ -406,6 +406,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
     return Semantics(
       button: true,
       selected: isSelected,
+      excludeSemantics: true,
       label: label,
       child: GestureDetector(
         key: key,
