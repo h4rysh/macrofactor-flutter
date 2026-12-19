@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sique/presentation/theme/extensions/macro_colors.dart';
@@ -245,11 +246,11 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: BorderSide(color: colors.protein, width: 1.5),
+          borderSide: BorderSide(color: colors.errorText, width: 1.5),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: BorderSide(color: colors.protein, width: 2),
+          borderSide: BorderSide(color: colors.errorText, width: 2),
         ),
         labelStyle: AppTypography.bodyMedium.copyWith(
           color: colors.textSecondary,
@@ -392,8 +393,8 @@ class AppTheme {
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
-          TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
-          TargetPlatform.macOS: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
           TargetPlatform.linux: ZoomPageTransitionsBuilder(),
           TargetPlatform.windows: ZoomPageTransitionsBuilder(),
         },
@@ -402,7 +403,7 @@ class AppTheme {
       // Bottom Navigation Bar Component Theme
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: colors.surface,
-        selectedItemColor: colors.calories,
+        selectedItemColor: colors.accent,
         unselectedItemColor: colors.textMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 8,

@@ -94,8 +94,8 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
     cardShadow: Color(0x0D111113),
     textPrimary: Color(0xFF111113),
     textSecondary: Color(0xFF5A5A60),
-    textMuted: Color(0xFF5A5A60),
-    textTertiary: Color(0xFF5A5A60),
+    textMuted: Color(0xFF6B6B73),
+    textTertiary: Color(0xFF6B6B73),
     buttonBackground: Color(0xFF111113),
     buttonText: Color(0xFFFFFFFF),
     buttonForeground: Color(0xFFFFFFFF),
@@ -119,7 +119,7 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
     success: Color(0xFF0E5138),
     warning: Color(0xFF92400E),
     errorText: Color(0xFFB91C1C),
-    dockBackground: Color(0xF2FFFFFF),
+    dockBackground: Color(0xCCFFFFFF),
     dockBorder: Color(0x14111113),
   );
 
@@ -134,9 +134,9 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
     specularHighlightBottom: Color(0x05FFFFFF),
     cardShadow: Color(0x44000000),
     textPrimary: Color(0xFFF5F5F7),
-    textSecondary: Color(0xFF9CA3AF),
-    textMuted: Color(0xFF9CA3AF),
-    textTertiary: Color(0xFF9CA3AF),
+    textSecondary: Color(0xFFA1A1AA),
+    textMuted: Color(0xFF8E95A2),
+    textTertiary: Color(0xFF8E95A2),
     buttonBackground: Color(0xFFFAFAFA),
     buttonText: Color(0xFF000000),
     buttonForeground: Color(0xFF0B0B0E),
@@ -160,7 +160,7 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
     success: Color(0xFF10B981),
     warning: Color(0xFFF59E0B),
     errorText: Color(0xFFFB7185),
-    dockBackground: Color(0xE61C1C1E),
+    dockBackground: Color(0xCC1C1C1E),
     dockBorder: Color(0x1FFFFFFF),
   );
 
