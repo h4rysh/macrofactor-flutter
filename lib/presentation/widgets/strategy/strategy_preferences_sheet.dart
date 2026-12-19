@@ -312,7 +312,6 @@ class StrategyPreferencesSection extends ConsumerWidget {
               Switch(
                 key: const Key('strategy_extreme_wildcards_switch'),
                 value: extremeEnabled,
-                activeThumbColor: sc.calories,
                 onChanged: (enabled) {
                   AppHaptics.selectionClick();
                   db.settingsDao.setSetting(

@@ -321,8 +321,14 @@ class AppTheme {
         selectedColor: colors.buttonBackground,
         disabledColor: colors.cardSurface,
         deleteIconColor: colors.textSecondary,
-        labelStyle:
-            AppTypography.labelMedium.copyWith(color: colors.textPrimary),
+        checkmarkColor: colors.buttonText,
+        labelStyle: WidgetStateTextStyle.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return AppTypography.labelMedium.copyWith(
+            color: isSelected ? colors.buttonText : colors.textPrimary,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          );
+        }),
         secondaryLabelStyle: AppTypography.labelMedium.copyWith(
           color: colors.buttonText,
           fontWeight: FontWeight.w700,

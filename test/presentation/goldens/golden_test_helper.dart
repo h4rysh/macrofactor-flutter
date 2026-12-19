@@ -7,7 +7,7 @@ import 'package:sique/data/local/app_database.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
-/// Loads real app typography fonts into the test runtime environment.
+/// Loads real app typography and MaterialIcons fonts into the test runtime.
 Future<void> loadAppFonts() async {
   final fontLoader = FontLoader('Inter');
 
@@ -28,6 +28,36 @@ Future<void> loadAppFonts() async {
   }
 
   await fontLoader.load();
+
+  final materialIconsFile = _findMaterialIconsFont();
+  if (materialIconsFile != null) {
+    final bytes = materialIconsFile.readAsBytesSync();
+    final iconLoader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.view(bytes.buffer)));
+    await iconLoader.load();
+  }
+}
+
+File? _findMaterialIconsFont() {
+  const relative =
+      'bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+  Directory dir = File(Platform.resolvedExecutable).parent;
+  for (var i = 0; i < 8; i++) {
+    final candidate = File('${dir.path}/$relative');
+    if (candidate.existsSync()) return candidate;
+    final direct =
+        File('${dir.path}/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (direct.existsSync()) return direct;
+    final parent = dir.parent;
+    if (parent.path == dir.path) break;
+    dir = parent;
+  }
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  if (flutterRoot != null && flutterRoot.isNotEmpty) {
+    final candidate = File('$flutterRoot/$relative');
+    if (candidate.existsSync()) return candidate;
+  }
+  return null;
 }
 
 /// A tolerant golden file comparator that supports slight anti-aliasing variations

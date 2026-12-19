@@ -28,6 +28,7 @@ class QuickAddMacrosSheet extends ConsumerStatefulWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 640),
       backgroundColor: context.sc.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -79,6 +80,8 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
     final est = (p * 4) + (c * 4) + (f * 9);
     if (est > 0) {
       _kcalCtrl.text = est.round().toString();
+    } else {
+      _kcalCtrl.clear();
     }
   }
 
@@ -134,141 +137,170 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
           oilModifier: OilModifier.none,
           loggedAt: widget.loggedAt,
         );
+    AppHaptics.successFeedback();
     Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).viewInsets.bottom;
-    return SafeArea(
-      top: false,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 10, 20, bottom + 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
-            Text(
-              'Quick Add Macros',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: context.sc.textPrimary,
-              ),
-            ),
-            if (_validationError != null) ...[
-              const SizedBox(height: 8),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+      ),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 10, 20, bottom + 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 10)),
               Text(
-                _validationError!,
+                'Quick Add Macros',
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: context.sc.errorText,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textPrimary,
                 ),
               ),
-            ],
-            const SizedBox(height: 12),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: MealType.values.map((meal) {
-                  final selected = _selectedMeal == meal;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      key: Key('quick_add_meal_${meal.name}'),
-                      label: Text(meal.displayName),
-                      selected: selected,
-                      onSelected: (_) {
-                        AppHaptics.selectionClick();
-                        setState(() => _selectedMeal = meal);
-                      },
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('quick_add_name_field'),
-              controller: _nameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Label (optional)',
-                hintText: 'e.g., Chicken Shawarma',
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _protCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    style: const TextStyle(
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                    decoration: const InputDecoration(labelText: 'Protein (g)'),
-                    onChanged: (_) => _recalcKcalIfAuto(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: _carbCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    style: const TextStyle(
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                    decoration: const InputDecoration(labelText: 'Carbs (g)'),
-                    onChanged: (_) => _recalcKcalIfAuto(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: _fatCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    style: const TextStyle(
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                    decoration: const InputDecoration(labelText: 'Fat (g)'),
-                    onChanged: (_) => _recalcKcalIfAuto(),
+              if (_validationError != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _validationError!,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: context.sc.errorText,
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              key: const Key('quick_add_kcal_field'),
-              controller: _kcalCtrl,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              style: const TextStyle(
-                fontFeatures: [FontFeature.tabularFigures()],
+              const SizedBox(height: 12),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: MealType.values.map((meal) {
+                    final selected = _selectedMeal == meal;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        key: Key('quick_add_meal_${meal.name}'),
+                        label: Text(meal.displayName),
+                        selected: selected,
+                        checkmarkColor: context.sc.buttonText,
+                        labelStyle: TextStyle(
+                          color: selected
+                              ? context.sc.buttonText
+                              : context.sc.textPrimary,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                        onSelected: (_) {
+                          AppHaptics.selectionClick();
+                          setState(() => _selectedMeal = meal);
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
               ),
-              decoration: const InputDecoration(labelText: 'Calories (kcal)'),
-              onChanged: (val) {
-                _userEditedCalories = val.trim().isNotEmpty;
-              },
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.sc.buttonBackground,
-                foregroundColor: context.sc.buttonText,
-                minimumSize: const Size.fromHeight(48),
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('quick_add_name_field'),
+                controller: _nameCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Label (optional)',
+                  hintText: 'e.g., Chicken Shawarma',
+                ),
               ),
-              child: const Text(
-                'Log Macros',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _protCtrl,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      style: const TextStyle(
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Protein',
+                        suffixText: 'g',
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                      ),
+                      onChanged: (_) => _recalcKcalIfAuto(),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _carbCtrl,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      style: const TextStyle(
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Carbs',
+                        suffixText: 'g',
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                      ),
+                      onChanged: (_) => _recalcKcalIfAuto(),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _fatCtrl,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      style: const TextStyle(
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Fat',
+                        suffixText: 'g',
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                      ),
+                      onChanged: (_) => _recalcKcalIfAuto(),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              TextField(
+                key: const Key('quick_add_kcal_field'),
+                controller: _kcalCtrl,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                style: const TextStyle(
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+                decoration: const InputDecoration(labelText: 'Calories (kcal)'),
+                onChanged: (val) {
+                  _userEditedCalories = val.trim().isNotEmpty;
+                },
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _submit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: context.sc.buttonBackground,
+                  foregroundColor: context.sc.buttonText,
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                child: const Text(
+                  'Log Macros',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

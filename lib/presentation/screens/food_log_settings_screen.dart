@@ -328,7 +328,6 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                 ),
               ),
               value: _showEmptyHours,
-              activeThumbColor: context.sc.expenditure,
               onChanged: (val) {
                 _updateSetting(
                   'show_empty_hours',
@@ -359,7 +358,6 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                 ),
               ),
               value: _autoExpandMeals,
-              activeThumbColor: context.sc.expenditure,
               onChanged: (val) {
                 _updateSetting(
                   'auto_expand_meals',

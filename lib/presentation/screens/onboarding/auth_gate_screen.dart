@@ -219,8 +219,15 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                                   ),
                                 )
                               else ...[
-                                const Icon(Icons.g_mobiledata_rounded,
-                                    color: Color(0xFF4285F4), size: 28),
+                                Icon(
+                                  Icons.g_mobiledata_rounded,
+                                  color: ref
+                                          .watch(authRepositoryProvider)
+                                          .isConfigured
+                                      ? context.sc.buttonText
+                                      : context.sc.textMuted,
+                                  size: 28,
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
                                   'Continue with Google',

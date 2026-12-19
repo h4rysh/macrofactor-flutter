@@ -457,7 +457,6 @@ class StrategyScreen extends ConsumerWidget {
               ),
               Switch(
                 value: profile.isInDietBreak,
-                activeThumbColor: sc.expenditure,
                 onChanged: (enabled) {
                   AppHaptics.selectionClick();
                   ref.read(userProfileProvider.notifier).updateProfile(
