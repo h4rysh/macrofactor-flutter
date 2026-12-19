@@ -215,99 +215,100 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-
-    return Scaffold(
-      backgroundColor: context.sc.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          tooltip: 'Back',
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
-              color: context.sc.textPrimary, size: 20),
-          onPressed: _previousPage,
-        ),
-        title: Text(
-          'Step ${_currentStep + 1} of $_totalSteps',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: context.sc.textSecondary,
+    return PopScope(
+      canPop: _currentStep == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _currentStep > 0) {
+          _previousPage();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: context.sc.background,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            tooltip: 'Back',
+            icon: Icon(Icons.arrow_back_ios_new_rounded,
+                color: context.sc.textPrimary, size: 20),
+            onPressed: _previousPage,
           ),
+          title: Text(
+            'Step ${_currentStep + 1} of $_totalSteps',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: context.sc.textSecondary,
+            ),
+          ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Progress Bar
-            LinearProgressIndicator(
-              value: (_currentStep + 1) / _totalSteps,
-              backgroundColor: context.sc.cardBorder,
-              valueColor: AlwaysStoppedAnimation<Color>(context.sc.calories),
-              minHeight: 3,
-            ),
-            const SizedBox(height: 8),
-
-            // Questionnaire PageView
-            Expanded(
-              child: PageView(
-                controller: _pageController,
-                physics: const NeverScrollableScrollPhysics(),
-                onPageChanged: (idx) => setState(() => _currentStep = idx),
-                children: [
-                  _buildStep0BodyMetrics(),
-                  _buildStep1GoalAndRate(),
-                  _buildStep2CoachingMode(),
-                  _buildStep3MacroStyle(),
-                  _buildStep4DayShifting(),
-                  _buildStep5ProgramPreview(),
-                ],
+        body: SafeArea(
+          child: Column(
+            children: [
+              // Progress Bar
+              LinearProgressIndicator(
+                value: (_currentStep + 1) / _totalSteps,
+                backgroundColor: context.sc.cardBorder,
+                valueColor: AlwaysStoppedAnimation<Color>(context.sc.calories),
+                minHeight: 3,
               ),
-            ),
+              const SizedBox(height: 8),
 
-            // Navigation Bottom CTA Bar
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                8,
-                24,
-                bottomPadding > 0 ? bottomPadding : 16,
-              ),
-              child: SiqueTonalCard(
-                key: const Key('wizard_continue_btn'),
-                onTap: _nextPage,
-                backgroundColor: context.sc.buttonBackground,
-                borderRadius: BorderRadius.circular(16),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+              // Questionnaire PageView
+              Expanded(
+                child: PageView(
+                  controller: _pageController,
+                  physics: const NeverScrollableScrollPhysics(),
+                  onPageChanged: (idx) => setState(() => _currentStep = idx),
                   children: [
-                    Flexible(
-                      child: Text(
-                        _currentStep == _totalSteps - 1
-                            ? 'Confirm Strategy & Continue'
-                            : 'Continue',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: context.sc.buttonText,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      color: context.sc.buttonText,
-                      size: 20,
-                    ),
+                    _buildStep0BodyMetrics(),
+                    _buildStep1GoalAndRate(),
+                    _buildStep2CoachingMode(),
+                    _buildStep3MacroStyle(),
+                    _buildStep4DayShifting(),
+                    _buildStep5ProgramPreview(),
                   ],
                 ),
               ),
-            ),
-          ],
+
+              // Navigation Bottom CTA Bar
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                child: SiqueTonalCard(
+                  key: const Key('wizard_continue_btn'),
+                  onTap: _nextPage,
+                  backgroundColor: context.sc.buttonBackground,
+                  borderRadius: BorderRadius.circular(16),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _currentStep == _totalSteps - 1
+                              ? 'Confirm Strategy & Continue'
+                              : 'Continue',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: context.sc.buttonText,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        color: context.sc.buttonText,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -479,17 +480,33 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
             }),
           ),
           const SizedBox(height: 8),
-          Text(
-            _targetRatePct.abs() <= 0.6
-                ? '✓ Optimal Recommended Zone (Muscle Sparing)'
-                : '⚠ Aggressive Pacing (Higher metabolic adaptation)',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: _targetRatePct.abs() <= 0.6
-                  ? context.sc.expenditure
-                  : context.sc.fat,
-            ),
+          Row(
+            children: [
+              Icon(
+                _targetRatePct.abs() <= 0.6
+                    ? Icons.check_circle_rounded
+                    : Icons.warning_amber_rounded,
+                size: 16,
+                color: _targetRatePct.abs() <= 0.6
+                    ? context.sc.success
+                    : context.sc.warning,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  _targetRatePct.abs() <= 0.6
+                      ? 'Optimal Recommended Zone (Muscle Sparing)'
+                      : 'Aggressive Pacing (Higher metabolic adaptation)',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: _targetRatePct.abs() <= 0.6
+                        ? context.sc.success
+                        : context.sc.warning,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ],

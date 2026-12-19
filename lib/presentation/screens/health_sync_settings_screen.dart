@@ -465,7 +465,7 @@ class _HealthSyncSettingsScreenState
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Health data stays privately on this device—no account required.',
+              'Health data is synced privately on-device for your signed-in Sique account.',
               style: TextStyle(
                   fontSize: 11, color: context.sc.textSecondary, height: 1.4),
             ),

@@ -210,50 +210,59 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    // Quick count selector 0..7
-                    Row(
+                    // Quick count selector 0..7 (4x2 grid for >=44dp targets)
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: List.generate(8, (i) {
                         final isSelected = _workoutCount == i;
-                        return Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              left: i == 0 ? 0 : 2,
-                              right: i == 7 ? 0 : 2,
-                            ),
-                            child: GestureDetector(
-                              onTap: () {
-                                AppHaptics.selectionClick();
-                                _setWorkoutCount(i);
-                              },
-                              child: AnimatedContainer(
-                                duration:
-                                    MediaQuery.disableAnimationsOf(context)
-                                        ? Duration.zero
-                                        : const Duration(milliseconds: 160),
-                                height: 44,
-                                decoration: BoxDecoration(
+                        return Semantics(
+                          button: true,
+                          selected: isSelected,
+                          label:
+                              '$i ${i == 1 ? 'workout' : 'workouts'} per week',
+                          excludeSemantics: true,
+                          onTap: () {
+                            AppHaptics.selectionClick();
+                            _setWorkoutCount(i);
+                          },
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () {
+                              AppHaptics.selectionClick();
+                              _setWorkoutCount(i);
+                            },
+                            child: AnimatedContainer(
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 160),
+                              constraints: const BoxConstraints(
+                                minWidth: 48,
+                                minHeight: 44,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? context.sc.accent
+                                    : context.sc.cardElevated,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
                                   color: isSelected
-                                      ? context.sc.activeBlue
-                                      : context.sc.cardElevated,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? context.sc.activeBlue
-                                        : context.sc.cardBorder,
-                                  ),
+                                      ? context.sc.accent
+                                      : context.sc.cardBorder,
                                 ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  '$i',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: isSelected
-                                        ? Theme.of(context)
-                                            .colorScheme
-                                            .onPrimary
-                                        : context.sc.textSecondary,
-                                  ),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                '$i',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: isSelected
+                                      ? context.sc.buttonText
+                                      : context.sc.textSecondary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
                               ),
                             ),

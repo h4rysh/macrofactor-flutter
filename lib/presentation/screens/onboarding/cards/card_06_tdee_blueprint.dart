@@ -241,7 +241,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                         keyboardType: TextInputType.number,
                         style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: context.sc.textPrimary,
                             fontFeatures: const [FontFeature.tabularFigures()]),
                         decoration: InputDecoration(
@@ -250,15 +250,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                               fontSize: 12, color: context.sc.textSecondary),
                           errorText: (_hasOverride &&
                                   _overrideController.text.isNotEmpty &&
-                                  (double.tryParse(
-                                              _overrideController.text) ==
-                                          null ||
-                                      double.tryParse(
-                                              _overrideController.text)! <
-                                          800 ||
-                                      double.tryParse(
-                                              _overrideController.text)! >
-                                          6000))
+                                  _customTdee == null)
                               ? 'Must be between 800 and 6,000 kcal/day'
                               : null,
                           filled: true,
@@ -270,16 +262,17 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                           ),
                         ),
                         onChanged: (val) {
-                          setState(() {});
-                          final sanitized = val.replaceAll(',', '.');
+                          final sanitized = val.replaceAll(',', '').trim();
                           final parsed = double.tryParse(sanitized);
-                          if (parsed != null &&
-                              parsed >= 800 &&
-                              parsed <= 6000) {
-                            _customTdee = parsed;
-                          } else {
-                            _customTdee = null;
-                          }
+                          setState(() {
+                            if (parsed != null &&
+                                parsed >= 800 &&
+                                parsed <= 6000) {
+                              _customTdee = parsed;
+                            } else {
+                              _customTdee = null;
+                            }
+                          });
                           _notifyUpdate();
                         },
                       ),
@@ -442,27 +435,32 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                 width: double.infinity,
                 child: SiqueTonalCard(
                   key: const Key('onboarding_card_6_continue_btn'),
-                  onTap: _disclaimerAccepted
+                  onTap: (_disclaimerAccepted &&
+                          (!_hasOverride || _customTdee != null))
                       ? () {
                           AppHaptics.lightImpact();
                           _notifyUpdate();
                           widget.onNext();
                         }
                       : null,
-                  backgroundColor: _disclaimerAccepted
+                  backgroundColor: (_disclaimerAccepted &&
+                          (!_hasOverride || _customTdee != null))
                       ? context.sc.buttonBackground
                       : context.sc.cardElevated,
                   borderRadius: BorderRadius.circular(AppRadii.lg),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Center(
                     child: Text(
-                      _disclaimerAccepted
-                          ? 'Continue to save strategy'
-                          : 'Acknowledge disclaimer to proceed',
+                      !_disclaimerAccepted
+                          ? 'Acknowledge disclaimer to proceed'
+                          : (_hasOverride && _customTdee == null)
+                              ? 'Enter valid expenditure to proceed'
+                              : 'Continue to save strategy',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: _disclaimerAccepted
+                        color: (_disclaimerAccepted &&
+                                (!_hasOverride || _customTdee != null))
                             ? context.sc.buttonText
                             : context.sc.textMuted,
                       ),

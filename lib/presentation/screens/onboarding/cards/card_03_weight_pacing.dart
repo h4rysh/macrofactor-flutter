@@ -68,11 +68,17 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
   @override
   void didUpdateWidget(Card03WeightPacing oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.goalType == GoalType.maintenance &&
-        oldWidget.goalType != GoalType.maintenance) {
+    if (widget.goalType != oldWidget.goalType) {
       setState(() {
-        _targetWeightKg = widget.currentWeightKg;
-        _ratePct = 0.0;
+        if (widget.goalType == GoalType.maintenance) {
+          _targetWeightKg = widget.currentWeightKg;
+          _ratePct = 0.0;
+        } else {
+          _targetWeightKg = widget.goalType == GoalType.fatLoss
+              ? (widget.currentWeightKg - 5.0).clamp(30.0, 300.0)
+              : (widget.currentWeightKg + 5.0).clamp(30.0, 300.0);
+          _ratePct = widget.goalType == GoalType.fatLoss ? -0.5 : 0.35;
+        }
         _isNumericInputValid = true;
         _targetWeightController.text = UnitFormatter.formatWeightValue(
           _targetWeightKg,

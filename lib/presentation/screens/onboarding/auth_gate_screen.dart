@@ -83,8 +83,6 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-
     return Scaffold(
       backgroundColor: context.sc.background,
       appBar: AppBar(
@@ -276,8 +274,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                         ),
                         const SizedBox(height: 8),
                         const AuthLegalFooter(),
-                        SizedBox(
-                            height: bottomPadding > 0 ? bottomPadding : 16),
+                        const SizedBox(height: 16),
                       ],
                     ),
                   ),

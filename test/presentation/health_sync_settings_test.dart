@@ -133,7 +133,7 @@ void main() {
 
       // Privacy card
       expect(
-        find.textContaining('Health data stays privately on this device'),
+        find.textContaining('Health data is synced privately on-device'),
         findsOneWidget,
       );
     });

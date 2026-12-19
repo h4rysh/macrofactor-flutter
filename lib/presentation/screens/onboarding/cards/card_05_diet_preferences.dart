@@ -361,7 +361,19 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                       Text(' • ',
                           style: TextStyle(color: context.sc.textMuted)),
                       Text(
-                        'Staple: ${_staple.toUpperCase()}',
+                        'Staple: ${switch (_staple) {
+                          'poha_upma' => 'Poha / Upma',
+                          'roti' => 'Roti',
+                          'rice' => 'Rice',
+                          'idli_dosa' => 'Idli / Dosa',
+                          _ => _staple
+                              .replaceAll('_', ' ')
+                              .split(' ')
+                              .map((w) => w.isEmpty
+                                  ? w
+                                  : '${w[0].toUpperCase()}${w.substring(1)}')
+                              .join(' '),
+                        }}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -371,7 +383,13 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                       Text(' • ',
                           style: TextStyle(color: context.sc.textMuted)),
                       Text(
-                        'Oil: ${_oilDefault.toUpperCase()}',
+                        'Oil: ${switch (_oilDefault) {
+                          'none' => 'None',
+                          'low' => 'Light',
+                          'standard' => 'Standard',
+                          'extra' => 'Heavy',
+                          _ => _oilDefault,
+                        }}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
