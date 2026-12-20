@@ -160,8 +160,13 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
-    final hiddenOpacity = tester.widget<Opacity>(find.byType(Opacity));
-    expect(hiddenOpacity.opacity, 0.0);
+    final hiddenFade = tester.widget<FadeTransition>(
+      find.descendant(
+        of: find.byType(SiqueEntrance),
+        matching: find.byType(FadeTransition),
+      ),
+    );
+    expect(hiddenFade.opacity.value, 0.0);
 
     await tester.pumpWidget(
       _wrap(
@@ -175,8 +180,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final visibleOpacity = tester.widget<Opacity>(find.byType(Opacity));
-    expect(visibleOpacity.opacity, 1.0);
+    final visibleFade = tester.widget<FadeTransition>(
+      find.descendant(
+        of: find.byType(SiqueEntrance),
+        matching: find.byType(FadeTransition),
+      ),
+    );
+    expect(visibleFade.opacity.value, 1.0);
   });
 
   testWidgets('SiquePopBadge replays on triggerKey change without remount',

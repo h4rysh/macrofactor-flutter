@@ -17,8 +17,8 @@ class AppMotion {
   /// 180ms. Fast micro-interactions, button taps, and quick fades.
   static const Duration fast = Duration(milliseconds: 180);
 
-  /// 220ms. Bottom dock tab directional slide + crossfade transitions.
-  static const Duration tabFade = Duration(milliseconds: 220);
+  /// 120ms. Fast, crisp bottom dock tab crossfade transition.
+  static const Duration tabFade = Duration(milliseconds: 120);
 
   /// 220ms. Inline error banners, conditional rows, and AnimatedSize transitions.
   static const Duration inlineSize = Duration(milliseconds: 220);

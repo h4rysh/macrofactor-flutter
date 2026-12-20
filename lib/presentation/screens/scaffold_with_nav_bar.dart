@@ -29,7 +29,6 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
   // Index 3: More
   int _currentIndex = 1;
   int? _exitingIndex;
-  int _slideDirection = 1;
   bool _quickActionsOpen = false;
   late final AnimationController _tabController;
   late final CurvedAnimation _tabCurve;
@@ -83,7 +82,6 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
 
   void _switchToTab(int index) {
     setState(() {
-      _slideDirection = index > _currentIndex ? 1 : -1;
       _exitingIndex = _disableAnimations ? null : _currentIndex;
       _currentIndex = index;
     });
@@ -292,18 +290,14 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
     final isActive = _currentIndex == index;
     final isExiting = _exitingIndex == index && !isActive;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final duration = disableAnimations ? Duration.zero : AppMotion.tabFade;
     final shouldBeOffstage = !isActive && (!isExiting || disableAnimations);
 
-    final Animation<Offset> position = disableAnimations ||
-            (!isActive && !isExiting)
-        ? const AlwaysStoppedAnimation<Offset>(Offset.zero)
-        : Tween<Offset>(
-            begin:
-                isActive ? Offset(0.035 * _slideDirection, 0.0) : Offset.zero,
-            end:
-                isExiting ? Offset(-0.035 * _slideDirection, 0.0) : Offset.zero,
-          ).animate(_tabCurve);
+    final Animation<double> opacity =
+        disableAnimations || (!isActive && !isExiting)
+            ? AlwaysStoppedAnimation<double>(isActive ? 1.0 : 0.0)
+            : isActive
+                ? _tabCurve
+                : Tween<double>(begin: 1.0, end: 0.0).animate(_tabCurve);
 
     return Offstage(
       offstage: shouldBeOffstage,
@@ -313,21 +307,11 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
           excluding: !isActive,
           child: IgnorePointer(
             ignoring: !isActive,
-            child: SlideTransition(
-              position: position,
-              child: AnimatedOpacity(
-                opacity: isActive ? 1.0 : 0.0,
-                duration: duration,
-                curve: AppMotion.stitchEaseOut,
-                child: AnimatedScale(
-                  scale: isActive ? 1.0 : 0.985,
-                  duration: duration,
-                  curve: AppMotion.stitchEaseOut,
-                  child: TickerMode(
-                    enabled: isActive,
-                    child: child,
-                  ),
-                ),
+            child: FadeTransition(
+              opacity: opacity,
+              child: TickerMode(
+                enabled: isActive,
+                child: child,
               ),
             ),
           ),

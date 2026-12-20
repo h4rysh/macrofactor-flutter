@@ -77,28 +77,20 @@ class _SiqueEntranceState extends State<SiqueEntrance>
     }
   }
 
-  bool _wasTickerEnabled = false;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
       _hasPlayed = true;
-      _wasTickerEnabled = true;
       _controller.value = 1.0;
       return;
     }
 
     final tickerEnabled = TickerMode.valuesOf(context).enabled;
-    if (tickerEnabled && (!_hasPlayed || !_wasTickerEnabled)) {
+    if (tickerEnabled && !_hasPlayed) {
       _hasPlayed = true;
       _controller.forward(from: 0.0);
-    } else if (!tickerEnabled && _wasTickerEnabled) {
-      // Keep settled cards visible during the 220ms tab exit fade; re-entry
-      // restarts cleanly via `_controller.forward(from: 0.0)` above.
-      _controller.stop();
     }
-    _wasTickerEnabled = tickerEnabled;
   }
 
   @override
@@ -119,18 +111,18 @@ class _SiqueEntranceState extends State<SiqueEntrance>
     if (fade == null) return widget.child;
 
     return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _controller,
-        child: widget.child,
-        builder: (context, child) {
-          return Opacity(
-            opacity: fade.value.clamp(0.0, 1.0),
-            child: Transform.translate(
+      child: FadeTransition(
+        opacity: fade,
+        child: AnimatedBuilder(
+          animation: _controller,
+          child: widget.child,
+          builder: (context, child) {
+            return Transform.translate(
               offset: _slideAnimation.value,
               child: child,
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

@@ -34,25 +34,11 @@ class SevenDayDistributionChart extends ConsumerStatefulWidget {
 class _SevenDayDistributionChartState
     extends ConsumerState<SevenDayDistributionChart> {
   late int _selectedDayIndex;
-  int _waveSeed = 0;
-  bool _wasTickerEnabled = false;
 
   @override
   void initState() {
     super.initState();
     _selectedDayIndex = (ref.read(clockProvider)().weekday - 1).clamp(0, 6);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final tickerEnabled = TickerMode.valuesOf(context).enabled;
-    if (tickerEnabled &&
-        !_wasTickerEnabled &&
-        !MediaQuery.disableAnimationsOf(context)) {
-      _waveSeed++;
-    }
-    _wasTickerEnabled = tickerEnabled;
   }
 
   void _selectDay(BuildContext context, int idx, List<DayMacroTarget> days) {
@@ -273,9 +259,6 @@ class _SevenDayDistributionChartState
                                     Expanded(
                                       child: RepaintBoundary(
                                         child: TweenAnimationBuilder<double>(
-                                          key: ValueKey(
-                                            'dist_bar_${idx}_$_waveSeed',
-                                          ),
                                           tween: Tween<double>(
                                             begin:
                                                 MediaQuery.disableAnimationsOf(

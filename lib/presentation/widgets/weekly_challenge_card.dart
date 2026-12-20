@@ -44,20 +44,6 @@ class WeeklyChallengesSection extends ConsumerStatefulWidget {
 class _WeeklyChallengesSectionState
     extends ConsumerState<WeeklyChallengesSection> {
   int _selectedIndex = 0;
-  int _waveSeed = 0;
-  bool _wasTickerEnabled = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final tickerEnabled = TickerMode.valuesOf(context).enabled;
-    if (tickerEnabled &&
-        !_wasTickerEnabled &&
-        !MediaQuery.disableAnimationsOf(context)) {
-      _waveSeed++;
-    }
-    _wasTickerEnabled = tickerEnabled;
-  }
 
   Color _ringColor(SiqueColors sc, WeeklyChallengeModel c) {
     if (c.isWildcard) return sc.textPrimary;
@@ -270,7 +256,6 @@ class _WeeklyChallengesSectionState
                 Expanded(
                   child: _ChallengeRingTile(
                     key: ValueKey('ring_${visible[i].id}'),
-                    waveSeed: _waveSeed,
                     index: i,
                     challenge: visible[i],
                     color: _ringColor(sc, visible[i]),
@@ -334,7 +319,6 @@ class _WeeklyChallengesSectionState
 class _ChallengeRingTile extends StatelessWidget {
   const _ChallengeRingTile({
     super.key,
-    required this.waveSeed,
     required this.index,
     required this.challenge,
     required this.color,
@@ -343,7 +327,6 @@ class _ChallengeRingTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final int waveSeed;
   final int index;
   final WeeklyChallengeModel challenge;
   final Color color;
@@ -387,7 +370,6 @@ class _ChallengeRingTile extends StatelessWidget {
                     alignment: Alignment.center,
                     children: [
                       TweenAnimationBuilder<double>(
-                        key: ValueKey('ring_wave_${challenge.id}_$waveSeed'),
                         tween: Tween<double>(
                           begin: MediaQuery.disableAnimationsOf(context)
                               ? progress
