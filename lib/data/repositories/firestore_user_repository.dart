@@ -33,6 +33,7 @@ abstract class UserCloudRepository {
     required String uid,
     required String dateStr,
     required List<FoodLogEntry> foodLogs,
+    List<WaterLog> waterLogs = const [],
     required bool? dayComplete,
     required String? dayNote,
     required int? steps,
@@ -96,15 +97,30 @@ abstract class UserCloudRepository {
     required FoodItem food,
   });
 
+  Future<void> deleteCustomFood({
+    required String uid,
+    required String docId,
+  });
+
   Future<void> pushRepeatItem({
     required String uid,
     required RepeatItemRecord item,
+  });
+
+  Future<void> deleteRepeatItem({
+    required String uid,
+    required String id,
   });
 
   Future<void> pushMicroGoal({
     required String uid,
     required int nutrientId,
     required double target,
+  });
+
+  Future<void> deleteMicroGoal({
+    required String uid,
+    required int nutrientId,
   });
 
   Future<void> hydrateLocalCache({
@@ -189,10 +205,19 @@ class FirestoreUserRepository implements UserCloudRepository {
     };
   }
 
+  /// Returns a collision-free Firestore document ID for a custom food.
+  /// Prefers [FoodItem.uuid] (sanitized) over local negative SQLite IDs.
+  static String customFoodDocId(FoodItem food) {
+    final trimmed = food.uuid.trim().replaceAll('/', '_');
+    if (trimmed.isNotEmpty) return trimmed;
+    return 'custom_${food.id}';
+  }
+
   /// Serializes a single `users/{uid}/daily_logs/{YYYY-MM-DD}` bucket.
   static Map<String, dynamic> buildDailyBucketMap({
     required String dateStr,
     required List<FoodLogEntry> foodLogs,
+    List<WaterLog> waterLogs = const [],
     required bool? dayComplete,
     required String? dayNote,
     required int? steps,
@@ -204,6 +229,7 @@ class FirestoreUserRepository implements UserCloudRepository {
     return {
       'date': dateStr,
       'foodLogs': foodLogs.map(BackupCodec.foodLogToMap).toList(),
+      'waterLogs': waterLogs.map((w) => w.toMap()).toList(),
       'dayComplete': dayComplete,
       'dayNote': dayNote,
       'steps': steps,
@@ -240,6 +266,7 @@ class FirestoreUserRepository implements UserCloudRepository {
     required String uid,
     required String dateStr,
     required List<FoodLogEntry> foodLogs,
+    List<WaterLog> waterLogs = const [],
     required bool? dayComplete,
     required String? dayNote,
     required int? steps,
@@ -252,6 +279,7 @@ class FirestoreUserRepository implements UserCloudRepository {
     final payload = buildDailyBucketMap(
       dateStr: dateStr,
       foodLogs: foodLogs,
+      waterLogs: waterLogs,
       dayComplete: dayComplete,
       dayNote: dayNote,
       steps: steps,
@@ -399,13 +427,29 @@ class FirestoreUserRepository implements UserCloudRepository {
   }) async {
     final fs = _firestore;
     if (fs == null) return;
-    await _userDoc(fs, uid).collection('custom_foods').doc('${food.id}').set(
+    await _userDoc(fs, uid)
+        .collection('custom_foods')
+        .doc(customFoodDocId(food))
+        .set(
       {
         ...BackupCodec.foodToMap(food),
         'updatedAt': FieldValue.serverTimestamp(),
       },
       SetOptions(merge: true),
     );
+  }
+
+  @override
+  Future<void> deleteCustomFood({
+    required String uid,
+    required String docId,
+  }) async {
+    final fs = _firestore;
+    if (fs == null || uid.isEmpty || docId.isEmpty) return;
+    await _userDoc(fs, uid)
+        .collection('custom_foods')
+        .doc(docId.replaceAll('/', '_'))
+        .delete();
   }
 
   @override
@@ -425,6 +469,16 @@ class FirestoreUserRepository implements UserCloudRepository {
   }
 
   @override
+  Future<void> deleteRepeatItem({
+    required String uid,
+    required String id,
+  }) async {
+    final fs = _firestore;
+    if (fs == null || uid.isEmpty || id.isEmpty) return;
+    await _userDoc(fs, uid).collection('repeat_items').doc(id).delete();
+  }
+
+  @override
   Future<void> pushMicroGoal({
     required String uid,
     required int nutrientId,
@@ -440,6 +494,19 @@ class FirestoreUserRepository implements UserCloudRepository {
       },
       SetOptions(merge: true),
     );
+  }
+
+  @override
+  Future<void> deleteMicroGoal({
+    required String uid,
+    required int nutrientId,
+  }) async {
+    final fs = _firestore;
+    if (fs == null || uid.isEmpty || nutrientId <= 0) return;
+    await _userDoc(fs, uid)
+        .collection('micro_goals')
+        .doc('$nutrientId')
+        .delete();
   }
 
   @override
@@ -524,6 +591,10 @@ class FirestoreUserRepository implements UserCloudRepository {
     for (final f in db.getAllFoodLogs()) {
       foodsByDate.putIfAbsent(f.date, () => []).add(f);
     }
+    final waterByDate = <String, List<WaterLog>>{};
+    for (final w in db.waterDao.getAllWaterLogs()) {
+      waterByDate.putIfAbsent(w.date, () => []).add(w);
+    }
     final completions = db.expenditureDao.getDayCompletions();
     final dayNotes = db.diaryToolsDao.getAllDayNotes();
     final stepsByDate = {
@@ -544,6 +615,7 @@ class FirestoreUserRepository implements UserCloudRepository {
 
     final allDates = <String>{
       ...foodsByDate.keys,
+      ...waterByDate.keys,
       ...completions.keys,
       ...dayNotes.keys,
       ...stepsByDate.keys,
@@ -558,6 +630,7 @@ class FirestoreUserRepository implements UserCloudRepository {
         data: buildDailyBucketMap(
           dateStr: dateStr,
           foodLogs: foodsByDate[dateStr] ?? const [],
+          waterLogs: waterByDate[dateStr] ?? const [],
           dayComplete: completions[dateStr],
           dayNote: dayNotes[dateStr],
           steps: bio?.steps,
@@ -616,9 +689,9 @@ class FirestoreUserRepository implements UserCloudRepository {
       ));
     }
 
-    for (final cf in db.foodDao.getCustomFoods()) {
+    for (final cf in db.foodDao.getCustomFoods(userId: uid)) {
       writes.add((
-        ref: userRef.collection('custom_foods').doc('${cf.id}'),
+        ref: userRef.collection('custom_foods').doc(customFoodDocId(cf)),
         data: {
           ...BackupCodec.foodToMap(cf),
           'updatedAt': FieldValue.serverTimestamp(),
@@ -758,6 +831,12 @@ class NoopUserCloudRepository implements UserCloudRepository {
   }) async {}
 
   @override
+  Future<void> deleteCustomFood({
+    required String uid,
+    required String docId,
+  }) async {}
+
+  @override
   Future<void> pushCustomRecipe({
     required String uid,
     required CustomRecipe recipe,
@@ -768,6 +847,7 @@ class NoopUserCloudRepository implements UserCloudRepository {
     required String uid,
     required String dateStr,
     required List<FoodLogEntry> foodLogs,
+    List<WaterLog> waterLogs = const [],
     required bool? dayComplete,
     required String? dayNote,
     required int? steps,
@@ -784,9 +864,21 @@ class NoopUserCloudRepository implements UserCloudRepository {
   }) async {}
 
   @override
+  Future<void> deleteMicroGoal({
+    required String uid,
+    required int nutrientId,
+  }) async {}
+
+  @override
   Future<void> pushRepeatItem({
     required String uid,
     required RepeatItemRecord item,
+  }) async {}
+
+  @override
+  Future<void> deleteRepeatItem({
+    required String uid,
+    required String id,
   }) async {}
 
   @override

@@ -324,6 +324,22 @@ class ProfileDao {
         recipeIngStmt.dispose();
       }
       _executeScopedDelete('custom_recipes', targetUserId);
+      final customPortionStmt = _db.prepare(
+        'DELETE FROM portion_units WHERE food_id IN (SELECT id FROM foods WHERE id < 0 AND created_by_user_id = ?);',
+      );
+      try {
+        customPortionStmt.execute([targetUserId]);
+      } finally {
+        customPortionStmt.dispose();
+      }
+      final customFoodStmt = _db.prepare(
+        'DELETE FROM foods WHERE id < 0 AND created_by_user_id = ?;',
+      );
+      try {
+        customFoodStmt.execute([targetUserId]);
+      } finally {
+        customFoodStmt.dispose();
+      }
       _executeScopedDelete('water_logs', targetUserId);
       _executeScopedDelete('fasting_sessions', targetUserId);
       final profileStmt = _db.prepare(

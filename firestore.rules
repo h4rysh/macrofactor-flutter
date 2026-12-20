@@ -1,26 +1,234 @@
 rules_version = '2';
 
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users/{uid}
+// Document ID: Firebase Auth UID
+// Fields (all optional on merged writes, at least 1 required):
+//   - profile: map (optional, <= 50 keys) - serialized UserProfile
+//   - settings: map (optional, <= 200 keys) - restorable app settings
+//   - activeProgram: map (optional, <= 50 keys) - active WeeklyMacroProgram
+//   - onboardingCompleted: bool (optional) - onboarding state
+//   - updatedAt: timestamp | string (optional) - server/ISO update marker
+//
+// Subcollection: users/{uid}/daily_logs/{dateId}
+// Document ID: YYYY-MM-DD
+// Fields (all optional on merged writes):
+//   - date: string (optional, YYYY-MM-DD)
+//   - foodLogs: list (optional, <= 200 items)
+//   - waterLogs: list (optional, <= 100 items)
+//   - dayComplete: bool | null (optional)
+//   - dayNote: string | null (optional, <= 4000 chars)
+//   - steps: int | null (optional, 0..200000)
+//   - stepSource: string | null (optional, <= 100 chars)
+//   - fastingSessions: list (optional, <= 20 items)
+//   - workouts: list (optional, <= 50 items)
+//   - updatedAt: timestamp | string (optional)
+//
+// Subcollection: users/{uid}/weight_logs/{dateId}
+// Document ID: YYYY-MM-DD
+// Fields (<= 15 keys total):
+//   - weightKg: number (required, 20..350)
+//   - note: string | null (optional, <= 1000 chars)
+//   - source: string | null (optional, <= 100 chars)
+//   - date: string (optional, YYYY-MM-DD)
+//   - updatedAt: timestamp | string (optional)
+//
+// Subcollection: users/{uid}/micro_goals/{docId}
+// Document ID: nutrientId string
+// Fields (strict allow-list):
+//   - nutrientId: int (required, 1..10000)
+//   - target: number (required, > 0, <= 100000)
+//   - updatedAt: timestamp | string (optional)
+//
+// Subcollection: users/{uid}/body_measurements/{docId}
+// Fields (<= 25 keys):
+//   - id: string (required, 1..200 chars)
+//   - date: string (required, 1..40 chars)
+//   - notes: string | null (optional, <= 1000 chars)
+//
+// Subcollection: users/{uid}/check_ins/{docId}
+// Fields (<= 30 keys):
+//   - id: string (required, 1..200 chars)
+//
+// Subcollection: users/{uid}/weekly_challenges/{docId}
+// Fields (<= 30 keys):
+//   - id: string (required, 1..200 chars)
+//   - title: string (optional, <= 200 chars)
+//   - description: string (optional, <= 1000 chars)
+//
+// Subcollection: users/{uid}/custom_recipes/{docId}
+// Fields (<= 20 keys):
+//   - id: string (required, 1..200 chars)
+//   - name: string (required, <= 200 chars)
+//   - ingredients: list (optional, <= 200 items)
+//
+// Subcollection: users/{uid}/custom_foods/{docId}
+// Fields (<= 25 keys):
+//   - id: int (required)
+//   - name: string (required, <= 200 chars)
+//   - caloriesPer100g: number (required, 0..1000)
+//
+// Subcollection: users/{uid}/repeat_items/{docId}
+// Fields (<= 25 keys):
+//   - id: string (required, 1..200 chars)
+//   - food_name: string (required, <= 200 chars)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
     function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return isAuthenticated() && request.auth.uid == uid;
     }
 
     function isValidDateDoc(dateId) {
       return dateId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isValidOptionalNullableString(data, field, maxLen) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data)
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // ===============================================================
+    // Domain Validators (applied to both create and update)
+    // ===============================================================
+
+    function isValidUserRoot(d) {
+      return d.size() > 0
+        && d.keys().hasOnly([
+          'profile',
+          'settings',
+          'activeProgram',
+          'onboardingCompleted',
+          'updatedAt'
+        ])
+        && (!('onboardingCompleted' in d) || d.onboardingCompleted is bool)
+        && (!('settings' in d) || (d.settings is map && d.settings.size() <= 200))
+        && (!('profile' in d) || (d.profile is map && d.profile.size() <= 50))
+        && (!('activeProgram' in d) || (d.activeProgram is map && d.activeProgram.size() <= 50));
+    }
+
+    function isValidDailyLog(d) {
+      return d.keys().hasOnly([
+          'date',
+          'foodLogs',
+          'waterLogs',
+          'dayComplete',
+          'dayNote',
+          'steps',
+          'stepSource',
+          'fastingSessions',
+          'workouts',
+          'updatedAt'
+        ])
+        && (!('date' in d) || (d.date is string && isValidDateDoc(d.date)))
+        && (!('foodLogs' in d) || isValidList(d.foodLogs, 200))
+        && (!('waterLogs' in d) || isValidList(d.waterLogs, 100))
+        && (!('fastingSessions' in d) || isValidList(d.fastingSessions, 20))
+        && (!('workouts' in d) || isValidList(d.workouts, 50))
+        && (!('dayComplete' in d) || d.dayComplete == null || d.dayComplete is bool)
+        && isValidOptionalNullableString(d, 'dayNote', 4000)
+        && (!('steps' in d) || d.steps == null || (d.steps is int && d.steps >= 0 && d.steps <= 200000))
+        && isValidOptionalNullableString(d, 'stepSource', 100);
+    }
+
+    function isValidWeightLog(d) {
+      return d.keys().size() <= 15
+        && d.weightKg is number
+        && d.weightKg >= 20
+        && d.weightKg <= 350
+        && isValidOptionalNullableString(d, 'note', 1000)
+        && isValidOptionalNullableString(d, 'source', 100);
+    }
+
+    function isValidMicroGoal(d) {
+      return d.keys().hasOnly(['nutrientId', 'target', 'updatedAt'])
+        && d.nutrientId is int
+        && d.nutrientId > 0
+        && d.nutrientId <= 10000
+        && d.target is number
+        && d.target > 0
+        && d.target <= 100000;
+    }
+
+    function isValidBodyMeasurement(d) {
+      return d.keys().size() <= 25
+        && d.id is string && d.id.size() > 0 && d.id.size() <= 200
+        && d.date is string && d.date.size() > 0 && d.date.size() <= 40
+        && isValidOptionalNullableString(d, 'notes', 1000);
+    }
+
+    function isValidCheckIn(d) {
+      return d.keys().size() <= 30
+        && d.id is string && d.id.size() > 0 && d.id.size() <= 200;
+    }
+
+    function isValidWeeklyChallenge(d) {
+      return d.keys().size() <= 30
+        && d.id is string && d.id.size() > 0 && d.id.size() <= 200
+        && isValidOptionalString(d, 'title', 200)
+        && isValidOptionalString(d, 'description', 1000);
+    }
+
+    function isValidCustomRecipe(d) {
+      return d.keys().size() <= 20
+        && d.id is string && d.id.size() > 0 && d.id.size() <= 200
+        && d.name is string && d.name.size() <= 200
+        && (!('ingredients' in d) || isValidList(d.ingredients, 200));
+    }
+
+    function isValidCustomFood(d) {
+      return d.keys().size() <= 25
+        && d.id is int
+        && d.name is string && d.name.size() <= 200
+        && d.caloriesPer100g is number
+        && d.caloriesPer100g >= 0
+        && d.caloriesPer100g <= 1000;
+    }
+
+    function isValidRepeatItem(d) {
+      return d.keys().size() <= 25
+        && d.id is string && d.id.size() > 0 && d.id.size() <= 200
+        && d.food_name is string && d.food_name.size() <= 200;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
     // User root document: profile, settings, activeProgram, onboardingCompleted
     match /users/{uid} {
-      allow read: if isOwner(uid);
-      allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasAny(['profile', 'settings', 'activeProgram', 'onboardingCompleted', 'updatedAt']);
-      allow delete: if isOwner(uid);
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidUserRoot(request.resource.data);
 
-      // Day-bucketed daily logs (foodLogs, dayComplete, dayNote, steps, fasts, workouts)
+      // Day-bucketed daily logs (foodLogs, waterLogs, dayComplete, dayNote, steps, fasts, workouts)
       match /daily_logs/{dateId} {
         allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && isValidDateDoc(dateId);
+        allow create, update: if isOwner(uid)
+          && isValidDateDoc(dateId)
+          && isValidDailyLog(request.resource.data);
       }
 
       // Weight logs keyed by YYYY-MM-DD
@@ -28,32 +236,43 @@ service cloud.firestore {
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid)
           && isValidDateDoc(dateId)
-          && request.resource.data.weightKg is number
-          && request.resource.data.weightKg >= 20
-          && request.resource.data.weightKg <= 350;
+          && isValidWeightLog(request.resource.data);
       }
 
       // Dedicated user subcollections
-      match /body_measurements/{docId} {
-        allow read, write: if isOwner(uid);
-      }
-      match /check_ins/{docId} {
-        allow read, write: if isOwner(uid);
-      }
-      match /weekly_challenges/{docId} {
-        allow read, write: if isOwner(uid);
-      }
-      match /custom_recipes/{docId} {
-        allow read, write: if isOwner(uid);
-      }
-      match /custom_foods/{docId} {
-        allow read, write: if isOwner(uid);
-      }
-      match /repeat_items/{docId} {
-        allow read, write: if isOwner(uid);
-      }
       match /micro_goals/{docId} {
-        allow read, write: if isOwner(uid);
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidMicroGoal(request.resource.data);
+      }
+
+      match /body_measurements/{docId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidBodyMeasurement(request.resource.data);
+      }
+
+      match /check_ins/{docId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidCheckIn(request.resource.data);
+      }
+
+      match /weekly_challenges/{docId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidWeeklyChallenge(request.resource.data);
+      }
+
+      match /custom_recipes/{docId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidCustomRecipe(request.resource.data);
+      }
+
+      match /custom_foods/{docId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidCustomFood(request.resource.data);
+      }
+
+      match /repeat_items/{docId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidRepeatItem(request.resource.data);
       }
     }
 

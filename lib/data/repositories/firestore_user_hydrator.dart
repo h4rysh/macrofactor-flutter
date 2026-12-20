@@ -62,7 +62,8 @@ class FirestoreUserHydrator {
 
     db.rawDb.execute('BEGIN TRANSACTION;');
     try {
-      final remappedFoodIds = _hydrateCustomFoods(db, snapshot.customFoods);
+      final remappedFoodIds =
+          _hydrateCustomFoods(db, snapshot.customFoods, userId: dbUid);
       _hydrateRootData(db, snapshot.rootData, dbUid);
       _hydrateDailyLogs(db, snapshot.dailyLogs, remappedFoodIds, dbUid);
 
@@ -154,16 +155,32 @@ class FirestoreUserHydrator {
 
   static Map<int, int> _hydrateCustomFoods(
     AppDatabase db,
-    List<Map<String, dynamic>> rawFoods,
-  ) {
+    List<Map<String, dynamic>> rawFoods, {
+    required String userId,
+  }) {
     const minSafeCustomId = -1000000000;
-    final existingCustom = db.foodDao.getCustomFoods();
-    var nextSafeNegativeId = existingCustom.fold<int>(
-          0,
-          (minId, f) =>
-              (f.id >= minSafeCustomId && f.id < minId) ? f.id : minId,
-        ) -
-        1;
+    // Scan ALL negative food IDs globally (foods.id is a shared PRIMARY KEY
+    // across tenants) so hydrating Alice never collides with Bob's row at id = -2.
+    final allCustomRows = db.rawDb.select(
+      'SELECT id, uuid, created_by_user_id FROM foods WHERE id < 0;',
+    );
+    final existingIdByUuid = <String, int>{};
+    final existingOwnerById = <int, String?>{};
+    final existingUuidById = <int, String>{};
+    var nextSafeNegativeId = -1;
+    for (final row in allCustomRows) {
+      final id = row['id'] as int;
+      final uuid = row['uuid'] as String? ?? '';
+      final owner = row['created_by_user_id'] as String?;
+      existingOwnerById[id] = owner;
+      existingUuidById[id] = uuid;
+      if (uuid.isNotEmpty && (owner == null || owner == userId)) {
+        existingIdByUuid[uuid] = id;
+      }
+      if (id >= minSafeCustomId && id <= nextSafeNegativeId) {
+        nextSafeNegativeId = id - 1;
+      }
+    }
 
     final parsedFoods = <FoodItem>[];
     for (final m in rawFoods) {
@@ -180,14 +197,29 @@ class FirestoreUserHydrator {
 
     final remappedFoodIds = <int, int>{};
     for (final cf in parsedFoods) {
-      final needsRemap = cf.id >= 0 || cf.id < minSafeCustomId;
-      final assignedId = needsRemap ? nextSafeNegativeId-- : cf.id;
-      if (needsRemap) {
+      final existingIdForUuid =
+          cf.uuid.isNotEmpty ? existingIdByUuid[cf.uuid] : null;
+      final existingOwner = existingOwnerById[cf.id];
+      final collidesWithOtherRow = existingUuidById.containsKey(cf.id) &&
+          (existingUuidById[cf.id] != cf.uuid ||
+              (existingOwner != null && existingOwner != userId));
+      final int assignedId;
+      if (existingIdForUuid != null) {
+        assignedId = existingIdForUuid;
+      } else if (cf.id >= 0 || cf.id < minSafeCustomId || collidesWithOtherRow) {
+        assignedId = nextSafeNegativeId--;
+      } else {
+        assignedId = cf.id;
+      }
+      if (assignedId != cf.id) {
         remappedFoodIds[cf.id] = assignedId;
       }
       final safeUuid = cf.uuid.startsWith('custom_')
           ? cf.uuid
           : 'custom_cloud_${assignedId.abs()}';
+      existingIdByUuid[safeUuid] = assignedId;
+      existingUuidById[assignedId] = safeUuid;
+      existingOwnerById[assignedId] = userId;
       db.foodDao.insertFood(
         FoodItem(
           id: assignedId,
@@ -209,6 +241,7 @@ class FirestoreUserHydrator {
           tagsVerified: 0,
           isSingleIngredient: 0,
         ),
+        userId: userId,
       );
     }
     return remappedFoodIds;
@@ -290,6 +323,29 @@ class FirestoreUserHydrator {
               remapped != null ? entry.copyWith(foodId: remapped) : entry,
               userId: dbUid,
             );
+          }
+        }
+      }
+
+      final rawWaterLogs = bucket['waterLogs'];
+      if (rawWaterLogs is List) {
+        final bucketDate = DateTime.tryParse(dateStr);
+        if (bucketDate != null) {
+          db.waterDao.clearDayWater(bucketDate, userId: dbUid);
+          for (final item in rawWaterLogs) {
+            if (item is Map<String, dynamic>) {
+              final amount = (item['amount_ml'] as num?)?.round();
+              if (amount == null || amount <= 0 || amount > 10000) continue;
+              final loggedAt =
+                  DateTime.tryParse(item['logged_at']?.toString() ?? '') ??
+                      bucketDate;
+              db.waterDao.logWater(
+                amount,
+                date: bucketDate,
+                loggedAt: loggedAt,
+                userId: dbUid,
+              );
+            }
           }
         }
       }

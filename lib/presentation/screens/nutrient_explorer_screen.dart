@@ -343,6 +343,9 @@ class _NutrientExplorerScreenState
                         onPressed: () {
                           db.diaryToolsDao
                               .deleteCustomMicroGoal(item.nutrientId);
+                          ref
+                              .read(cloudSyncStateProvider.notifier)
+                              .deleteMicroGoal(item.nutrientId);
                           ref.read(foodLogsRevisionProvider.notifier).state++;
                           Navigator.pop(ctx);
                         },
@@ -357,6 +360,9 @@ class _NutrientExplorerScreenState
                         if (v != null && v.isFinite && v > 0 && v <= 100000) {
                           db.diaryToolsDao
                               .setCustomMicroGoal(item.nutrientId, v);
+                          ref
+                              .read(cloudSyncStateProvider.notifier)
+                              .syncMicroGoal(item.nutrientId, v);
                           ref.read(foodLogsRevisionProvider.notifier).state++;
                           Navigator.pop(ctx);
                         } else {

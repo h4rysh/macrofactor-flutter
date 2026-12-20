@@ -417,12 +417,12 @@ void main() {
 
     test('Higher user_version is protected from downgrade overwrite', () {
       final rawDb = sqlite3.openInMemory();
-      rawDb.execute('PRAGMA user_version = 9;');
+      rawDb.execute('PRAGMA user_version = 10;');
 
       DatabaseMigrations.initializeAndMigrate(rawDb, isInMemory: true);
 
       final versionResult = rawDb.select('PRAGMA user_version;');
-      expect(versionResult.first.values.first, equals(9));
+      expect(versionResult.first.values.first, equals(10));
 
       rawDb.dispose();
     });
@@ -432,7 +432,7 @@ void main() {
     test(
         'Fresh v8 schema creates daily_biometrics without active_kcal and adds v8 columns',
         () {
-      expect(DatabaseMigrations.currentVersion, equals(8));
+      expect(DatabaseMigrations.currentVersion, equals(9));
 
       final appDb = AppDatabase.inMemory();
       final rawDb = appDb.rawDb;
@@ -570,7 +570,7 @@ void main() {
 
       DatabaseMigrations.initializeAndMigrate(rawDb, isInMemory: true);
       expect(
-          rawDb.select('PRAGMA user_version;').first.values.first, equals(8));
+          rawDb.select('PRAGMA user_version;').first.values.first, equals(9));
 
       final foodRow =
           rawDb.select('SELECT * FROM foods WHERE id = 1001;').first;
@@ -880,7 +880,7 @@ void main() {
           final db = upgradedAppDb.rawDb;
           expect(
             db.select('PRAGMA user_version;').first.values.first,
-            equals(8),
+            equals(9),
           );
 
           // 1. Category fixup & tags synced onto 98 and 5839

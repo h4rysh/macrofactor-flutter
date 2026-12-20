@@ -8,7 +8,7 @@ import 'database_schema.dart';
 class DatabaseMigrations {
   const DatabaseMigrations._();
 
-  static const int currentVersion = 8;
+  static const int currentVersion = 9;
   static const int busyTimeoutMs = 5000;
 
   /// Applies necessary schema migrations and performance pragmas to the database.
@@ -76,6 +76,10 @@ class DatabaseMigrations {
     if (currentDbVersion < 8) {
       _runStep(db, 8, _applyVersion8);
     }
+
+    if (currentDbVersion < 9) {
+      _runStep(db, 9, _applyVersion9);
+    }
   }
 
   /// Public test-friendly hook for running an isolated migration step.
@@ -97,6 +101,8 @@ class DatabaseMigrations {
         _runStep(db, 7, _applyVersion7);
       case 8:
         _runStep(db, 8, _applyVersion8);
+      case 9:
+        _runStep(db, 9, _applyVersion9);
       default:
         throw ArgumentError('Unknown migration target version: $targetVersion');
     }
@@ -626,6 +632,21 @@ class DatabaseMigrations {
           'ALTER TABLE coaching_check_ins ADD COLUMN previous_challenges_json TEXT;',
         );
       }
+    }
+  }
+
+  static void _applyVersion9(CommonDatabase db) {
+    // Scope custom foods (id < 0) to their owning user_id so clearUserData()
+    // and multi-tenant queries do not leak custom foods across local accounts.
+    // Bundled catalog rows keep created_by_user_id = NULL.
+    final foodCols = _getTableColumns(db, 'foods');
+    if (foodCols.isNotEmpty) {
+      if (!foodCols.contains('created_by_user_id')) {
+        db.execute('ALTER TABLE foods ADD COLUMN created_by_user_id TEXT;');
+      }
+      db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_foods_created_by_user ON foods(created_by_user_id);',
+      );
     }
   }
 

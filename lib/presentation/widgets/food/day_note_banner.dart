@@ -89,6 +89,9 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                       );
                       if (confirmed == true && context.mounted) {
                         db.diaryToolsDao.deleteRepeatItem(r.id);
+                        ref
+                            .read(cloudSyncStateProvider.notifier)
+                            .deleteRepeatItem(r.id);
                         ref.read(foodLogsRevisionProvider.notifier).state++;
                       }
                     },

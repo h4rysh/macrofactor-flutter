@@ -47,6 +47,7 @@ class _RecordingCloudRepository implements UserCloudRepository {
     required String uid,
     required String dateStr,
     required List<FoodLogEntry> foodLogs,
+    List<WaterLog> waterLogs = const [],
     required bool? dayComplete,
     required String? dayNote,
     required int? steps,
@@ -131,9 +132,21 @@ class _RecordingCloudRepository implements UserCloudRepository {
   }) async {}
 
   @override
+  Future<void> deleteCustomFood({
+    required String uid,
+    required String docId,
+  }) async {}
+
+  @override
   Future<void> pushRepeatItem({
     required String uid,
     required RepeatItemRecord item,
+  }) async {}
+
+  @override
+  Future<void> deleteRepeatItem({
+    required String uid,
+    required String id,
   }) async {}
 
   @override
@@ -141,6 +154,12 @@ class _RecordingCloudRepository implements UserCloudRepository {
     required String uid,
     required int nutrientId,
     required double target,
+  }) async {}
+
+  @override
+  Future<void> deleteMicroGoal({
+    required String uid,
+    required int nutrientId,
   }) async {}
 
   @override

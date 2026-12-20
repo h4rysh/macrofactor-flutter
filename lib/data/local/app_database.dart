@@ -479,7 +479,8 @@ class AppDatabase {
         region TEXT NOT NULL, calories REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL,
         fat REAL NOT NULL, fiber REAL NOT NULL, icon_svg TEXT NOT NULL, source TEXT NOT NULL, aliases TEXT,
         is_verified INTEGER NOT NULL DEFAULT 1,
-        diet_tags TEXT, allergen_tags TEXT, tags_verified INTEGER NOT NULL DEFAULT 0, is_single_ingredient INTEGER NOT NULL DEFAULT 0
+        diet_tags TEXT, allergen_tags TEXT, tags_verified INTEGER NOT NULL DEFAULT 0, is_single_ingredient INTEGER NOT NULL DEFAULT 0,
+        created_by_user_id TEXT
       );
       CREATE TABLE IF NOT EXISTS portion_units (
         id INTEGER PRIMARY KEY AUTOINCREMENT, food_id INTEGER NOT NULL, unit_name TEXT NOT NULL,

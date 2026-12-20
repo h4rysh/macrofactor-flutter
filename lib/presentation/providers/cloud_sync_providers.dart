@@ -10,6 +10,7 @@ import 'package:sique/data/repositories/firestore_user_repository.dart';
 import 'package:sique/data/utils/backup_codec.dart';
 import 'package:sique/domain/models/body_measurement_entry.dart';
 import 'package:sique/domain/models/food_models.dart';
+import 'package:sique/domain/models/lifestyle_models.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/recipe_models.dart';
 import 'package:sique/domain/models/scale_weight_entry.dart';
@@ -242,6 +243,10 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
     try {
       final db = _ref.read(databaseProvider);
       final foodLogs = db.getFoodLogsForDate(dateStr);
+      final parsedDate = DateTime.tryParse(dateStr);
+      final waterLogs = parsedDate != null
+          ? db.waterDao.getWaterEntriesForDate(parsedDate)
+          : const <WaterLog>[];
       final completions = db.expenditureDao.getDayCompletions();
       final dayNotes = db.diaryToolsDao.getAllDayNotes();
       final bioList = db.biometricsDao.getStepsRange(dateStr, dateStr);
@@ -259,6 +264,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
         uid: uid,
         dateStr: dateStr,
         foodLogs: foodLogs,
+        waterLogs: waterLogs,
         dayComplete: completions[dateStr],
         dayNote: dayNotes[dateStr],
         steps: bio?.steps,
@@ -371,12 +377,30 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
     ));
   }
 
+  void deleteCustomFood(String docId) {
+    final uid = _authenticatedUid;
+    if (uid == null || docId.isEmpty) return;
+    unawaited(_runWrite(
+      'deleteCustomFood',
+      () => _cloudRepo.deleteCustomFood(uid: uid, docId: docId),
+    ));
+  }
+
   void syncRepeatItem(RepeatItemRecord item) {
     final uid = _authenticatedUid;
     if (uid == null) return;
     unawaited(_runWrite(
       'syncRepeatItem',
       () => _cloudRepo.pushRepeatItem(uid: uid, item: item),
+    ));
+  }
+
+  void deleteRepeatItem(String id) {
+    final uid = _authenticatedUid;
+    if (uid == null || id.isEmpty) return;
+    unawaited(_runWrite(
+      'deleteRepeatItem',
+      () => _cloudRepo.deleteRepeatItem(uid: uid, id: id),
     ));
   }
 
@@ -387,6 +411,15 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
       'syncMicroGoal',
       () => _cloudRepo.pushMicroGoal(
           uid: uid, nutrientId: nutrientId, target: target),
+    ));
+  }
+
+  void deleteMicroGoal(int nutrientId) {
+    final uid = _authenticatedUid;
+    if (uid == null || nutrientId <= 0) return;
+    unawaited(_runWrite(
+      'deleteMicroGoal',
+      () => _cloudRepo.deleteMicroGoal(uid: uid, nutrientId: nutrientId),
     ));
   }
 

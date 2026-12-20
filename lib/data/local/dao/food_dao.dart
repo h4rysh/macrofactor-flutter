@@ -214,21 +214,26 @@ class FoodDao {
     }
   }
 
-  /// Retrieves user-added custom foods (excluding bundled catalog entries).
-  List<FoodItem> getCustomFoods() {
+  /// Retrieves user-added custom foods (excluding bundled catalog entries),
+  /// scoped to [userId] (or active tenant) while retaining legacy unowned rows (`NULL`).
+  List<FoodItem> getCustomFoods({String? userId}) {
+    final uid = userId ?? effectiveUserId;
     final stmt = _db.prepare('''
       SELECT * FROM foods
-      WHERE source NOT IN (
-        'COOKED_GLOBAL',
-        'COOKED_INDIAN',
-        'ICMR-NIN IFCT 2017',
-        'ICMR_NIN_USDA',
-        'Recipe Estimate'
-      ) OR id < 0
+      WHERE (
+        source NOT IN (
+          'COOKED_GLOBAL',
+          'COOKED_INDIAN',
+          'ICMR-NIN IFCT 2017',
+          'ICMR_NIN_USDA',
+          'Recipe Estimate'
+        ) OR id < 0
+      )
+      AND (created_by_user_id IS NULL OR created_by_user_id = ?)
       ORDER BY id ASC;
     ''');
     try {
-      return stmt.select().map(_mapFoodRow).toList();
+      return stmt.select([uid]).map(_mapFoodRow).toList();
     } finally {
       stmt.dispose();
     }
@@ -267,18 +272,31 @@ class FoodDao {
     }
   }
 
+  static const Set<String> _catalogSources = {
+    'COOKED_GLOBAL',
+    'COOKED_INDIAN',
+    'ICMR-NIN IFCT 2017',
+    'ICMR_NIN_USDA',
+    'Recipe Estimate',
+  };
+
   /// Inserts a FoodItem into the database and updates FTS index.
   ///
   /// Custom/user-added foods explicitly persist `diet_tags = NULL`,
   /// `allergen_tags = NULL`, `tags_verified = 0`, and `is_single_ingredient = 0`
   /// so unknown semantics are preserved for strict diet/allergen filtering.
-  void insertFood(FoodItem food) {
+  /// Custom foods (`id < 0` or non-catalog source) record [created_by_user_id]
+  /// for multi-tenant isolation during account switching and `clearUserData()`.
+  void insertFood(FoodItem food, {String? userId}) {
+    final isCustom = food.id < 0 || !_catalogSources.contains(food.source);
+    final ownerUid = isCustom ? (userId ?? effectiveUserId) : null;
     final stmt = _db.prepare('''
       INSERT INTO foods (
         id, uuid, name, category, region, calories, protein, carbs,
         fat, fiber, icon_svg, source, aliases, is_verified,
-        diet_tags, allergen_tags, tags_verified, is_single_ingredient
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 0, 0)
+        diet_tags, allergen_tags, tags_verified, is_single_ingredient,
+        created_by_user_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 0, 0, ?)
       ON CONFLICT(id) DO UPDATE SET
         name = excluded.name,
         category = excluded.category,
@@ -295,7 +313,8 @@ class FoodDao {
         diet_tags = NULL,
         allergen_tags = NULL,
         tags_verified = 0,
-        is_single_ingredient = 0;
+        is_single_ingredient = 0,
+        created_by_user_id = COALESCE(excluded.created_by_user_id, foods.created_by_user_id);
     ''');
     try {
       stmt.execute([
@@ -313,6 +332,7 @@ class FoodDao {
         food.source,
         food.aliases,
         food.isVerified ? 1 : 0,
+        ownerUid,
       ]);
     } finally {
       stmt.dispose();
