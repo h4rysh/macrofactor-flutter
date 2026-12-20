@@ -251,7 +251,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                                     '${rec.recommendedAverageCalories.round()}',
                                     style: TextStyle(
                                       fontSize: 34,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color:
                                           isZero ? sc.textPrimary : sc.accent,
                                       letterSpacing: -0.9,
@@ -446,7 +446,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                               'Roll Over Weekly Challenges',
                               style: TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: sc.buttonText,
                               ),
                             ),

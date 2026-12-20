@@ -186,7 +186,7 @@ void showBackupRestoreDialog(
                     child: Text(
                       'OR PASTE JSON',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: context.sc.textMuted,
                       ),

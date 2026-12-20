@@ -217,7 +217,7 @@ class TimelineHourSlot extends StatelessWidget {
                                 child: ConstrainedBox(
                                   constraints: const BoxConstraints(
                                     minWidth: 44,
-                                    minHeight: 44,
+                                    minHeight: 48,
                                   ),
                                   child: Center(
                                     child: isMultiSelect
@@ -333,7 +333,7 @@ class _CopyYesterdayButton extends StatelessWidget {
           'Copy $count ${count == 1 ? 'item' : 'items'} from yesterday',
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: context.sc.activeBlue.withAlpha(18),

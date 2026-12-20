@@ -117,7 +117,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                   Text(
                     'Your Week',
                     style: AppTypography.titleSmall.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: sc.textPrimary,
                     ),
                   ),
@@ -148,7 +148,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                       _formatWithCommas(avgKcal),
                       style: AppTypography.numericLarge.copyWith(
                         fontSize: 34,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: sc.textPrimary,
                         letterSpacing: -0.9,
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -271,7 +271,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                         '${_formatWithCommas(exp.expenditureKcal.round())} kcal/day',
                         style: AppTypography.numericMedium.copyWith(
                           fontSize: 18,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: sc.textPrimary,
                         ),
                       ),
@@ -324,7 +324,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                         '${(progress * 100).round()}%',
                         style: AppTypography.numericCaption.copyWith(
                           color: goalColor,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
@@ -337,7 +337,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                       '${UnitFormatter.formatWeight(trendKg, useLbs: useImperial)} trend',
                       style: AppTypography.numericMedium.copyWith(
                         fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: sc.textPrimary,
                       ),
                     ),

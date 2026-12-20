@@ -57,7 +57,7 @@ class IndianServingChips extends StatelessWidget {
                         ? Duration.zero
                         : AppMotion.normal,
                     curve: Curves.easeOutCubic,
-                    constraints: const BoxConstraints(minHeight: 44),
+                    constraints: const BoxConstraints(minHeight: 48),
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -165,7 +165,7 @@ class PreparationStateSelector extends StatelessWidget {
                       ? Duration.zero
                       : AppMotion.micro,
                   curve: AppMotion.stitchEaseOut,
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(minHeight: 48),
                   alignment: Alignment.center,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -233,7 +233,7 @@ class PlateHeaderSummary extends StatelessWidget {
                     food.name,
                     style: TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: context.sc.textPrimary,
                     ),
                   ),
@@ -249,7 +249,7 @@ class PlateHeaderSummary extends StatelessWidget {
                       child: Text(
                         food.region,
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: context.sc.activeBlue,
                         ),

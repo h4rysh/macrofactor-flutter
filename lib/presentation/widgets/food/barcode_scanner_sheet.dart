@@ -168,7 +168,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                           'Scan Packaged Food',
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: context.sc.textPrimary,
                           ),
                         ),
@@ -475,7 +475,7 @@ class _ResolvedProductCard extends StatelessWidget {
             product.displayTitle,
             style: TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: context.sc.textPrimary,
             ),
           ),

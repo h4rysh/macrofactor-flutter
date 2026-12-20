@@ -296,7 +296,7 @@ class SiqueWordmark extends StatelessWidget {
           style: TextStyle(
             fontFamily: AppTypography.fontFamily,
             fontSize: fontSize,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: -0.04 * fontSize,
             color: sc.textPrimary,
             height: 1.0,

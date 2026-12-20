@@ -89,7 +89,7 @@ class DynamicExpenditureCard extends StatelessWidget {
                       kcalFormatted,
                       style: AppTypography.numericMedium.copyWith(
                         fontSize: 28,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: sc.textPrimary,
                         letterSpacing: -0.7,
                         fontFeatures: const [FontFeature.tabularFigures()],

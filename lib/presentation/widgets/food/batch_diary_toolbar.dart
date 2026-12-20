@@ -210,7 +210,7 @@ class BatchDiaryToolbar extends ConsumerWidget {
           const Spacer(),
           IconButton(
             tooltip: 'Copy to date',
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
             icon: Icon(
               Icons.copy_rounded,
               size: 18,
@@ -224,7 +224,7 @@ class BatchDiaryToolbar extends ConsumerWidget {
           ),
           IconButton(
             tooltip: 'Move to date',
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
             icon: Icon(
               Icons.drive_file_move_outline,
               size: 18,
@@ -238,7 +238,7 @@ class BatchDiaryToolbar extends ConsumerWidget {
           ),
           IconButton(
             tooltip: 'Delete selected',
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
             icon: Icon(
               Icons.delete_outline_rounded,
               size: 18,
@@ -251,7 +251,7 @@ class BatchDiaryToolbar extends ConsumerWidget {
           ),
           IconButton(
             tooltip: 'Clear selection',
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
             icon: Icon(Icons.close_rounded,
                 size: 18, color: context.sc.textSecondary),
             onPressed: onClear,

@@ -89,7 +89,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                 'YOUR BLUEPRINT',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
@@ -99,7 +99,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                 'Personalized Metabolic Profile',
                 style: TextStyle(
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
@@ -137,7 +137,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                       'DAILY TARGET CALORIES',
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
                         color: context.sc.accent,
                       ),
@@ -536,7 +536,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
             '${grams.round()}g',
             style: TextStyle(
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: color,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),

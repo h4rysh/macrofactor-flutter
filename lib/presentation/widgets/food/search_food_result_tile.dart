@@ -150,7 +150,7 @@ class SearchFoodResultTile extends StatelessWidget {
                                             '$effectiveStagedCount×',
                                             style: TextStyle(
                                               fontSize: 12,
-                                              fontWeight: FontWeight.w800,
+                                              fontWeight: FontWeight.w700,
                                               color: context.sc.activeBlue,
                                               fontFeatures: const [
                                                 FontFeature.tabularFigures(),

@@ -267,7 +267,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                           'Log scale weight',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: sc.textPrimary,
                             letterSpacing: 0.5,
                           ),
@@ -403,7 +403,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                               useLbs ? 'LBS' : 'KG',
                               style: TextStyle(
                                 fontSize: 18,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: sc.textSecondary,
                               ),
                             ),
@@ -506,7 +506,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         scaleDown: 0.94,
                         onTap: () => _toggleContextChip(chip),
                         child: Container(
-                          constraints: const BoxConstraints(minHeight: 44),
+                          constraints: const BoxConstraints(minHeight: 48),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
@@ -606,7 +606,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                       ),
                       textStyle: const TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     child: FittedBox(

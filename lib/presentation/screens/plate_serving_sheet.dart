@@ -379,7 +379,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                         'Double tap to change meal slot, currently set to ${_selectedMeal.displayName}',
                                     child: Container(
                                       constraints:
-                                          const BoxConstraints(minHeight: 44),
+                                          const BoxConstraints(minHeight: 48),
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 12, vertical: 8),
                                       decoration: BoxDecoration(
@@ -463,7 +463,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                           'SERVING SIZE',
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: context.sc.textSecondary,
                             letterSpacing: 0.8,
                           ),
@@ -586,7 +586,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                   'Add to Plate',
                                   style: TextStyle(
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     color: context.sc.buttonText,
                                   ),
                                 ),

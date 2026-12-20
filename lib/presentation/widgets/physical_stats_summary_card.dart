@@ -56,7 +56,7 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
                 },
                 child: ConstrainedBox(
                   constraints:
-                      const BoxConstraints(minWidth: 44, minHeight: 44),
+                      const BoxConstraints(minWidth: 44, minHeight: 48),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.end,
@@ -213,7 +213,7 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
         Text(
           label,
           style: TextStyle(
-            fontSize: 10,
+            fontSize: 11,
             color: color,
             fontWeight: FontWeight.w600,
           ),

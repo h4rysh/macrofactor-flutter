@@ -100,7 +100,7 @@ class DateCarouselRibbon extends StatelessWidget {
                         }
                       },
                       child: Container(
-                        constraints: const BoxConstraints(minHeight: 44),
+                        constraints: const BoxConstraints(minHeight: 48),
                         alignment: Alignment.centerLeft,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -127,7 +127,7 @@ class DateCarouselRibbon extends StatelessWidget {
                                 ),
                                 style: TextStyle(
                                   fontSize: 28,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   color: context.sc.textPrimary,
                                   letterSpacing: -0.6,
                                   fontFeatures: const [
@@ -222,7 +222,7 @@ class DateCarouselRibbon extends StatelessWidget {
                               dayNumber,
                               style: TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: isSelected
                                     ? context.sc.buttonText
                                     : (isToday

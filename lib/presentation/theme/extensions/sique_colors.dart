@@ -103,7 +103,7 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
     activeBlueText: Color(0xFFC4163C),
     accent: Color(0xFFC4163C),
     accentStrong: Color(0xFFC4163C),
-    accentSoft: Color(0x18FF2D55),
+    accentSoft: Color(0x18C4163C),
     calories: Color(0xFFC4163C),
     caloriesSecondary: Color(0xFFC4163C),
     protein: Color(0xFFC4163C),

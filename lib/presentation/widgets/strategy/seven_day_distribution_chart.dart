@@ -138,7 +138,7 @@ class _SevenDayDistributionChartState
                   child: Text(
                     '7-Day Calorie Split',
                     style: AppTypography.titleSmall.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: sc.textPrimary,
                     ),
                   ),
@@ -401,7 +401,7 @@ class _SevenDayDistributionChartState
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: isSelected
-                                                  ? FontWeight.w800
+                                                  ? FontWeight.w700
                                                   : FontWeight.w600,
                                               color: isSelected
                                                   ? sc.textPrimary
@@ -523,7 +523,7 @@ class _SevenDayDistributionChartState
                     child: Text(
                       '${_formatWithCommas(selectedDay.calories.round())} kcal',
                       style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: sc.accent,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -559,7 +559,7 @@ class _SevenDayDistributionChartState
               },
               child: Container(
                 width: double.infinity,
-                constraints: const BoxConstraints(minHeight: 44),
+                constraints: const BoxConstraints(minHeight: 48),
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.sm,

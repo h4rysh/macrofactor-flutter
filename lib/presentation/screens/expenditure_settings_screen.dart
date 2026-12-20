@@ -138,7 +138,7 @@ class _ExpenditureSettingsScreenState
                         '${expenditureKcal.toStringAsFixed(0)} kcal',
                         style: TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: sc.textPrimary,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
@@ -147,7 +147,7 @@ class _ExpenditureSettingsScreenState
                       Text(
                         'Adaptive Expenditure Estimate',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           color: sc.textMuted,
                         ),
                       ),
@@ -185,16 +185,16 @@ class _ExpenditureSettingsScreenState
                             : 'No logs yet',
                         style: TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: sc.textPrimary,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Bidirectional Smoothed',
+                        'Balanced Trend',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           color: sc.textMuted,
                         ),
                       ),

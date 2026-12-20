@@ -163,7 +163,7 @@ class _CollaborativeMacroEditorSheetState
                               : 'Collaborative Budget Designer',
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: sc.textPrimary,
                           ),
                         ),
@@ -371,7 +371,7 @@ class _CollaborativeMacroEditorSheetState
           'WEEKLY DAY SHIFTING',
           style: TextStyle(
             fontSize: 11,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: sc.textSecondary,
             letterSpacing: 0.7,
           ),
@@ -413,7 +413,7 @@ class _CollaborativeMacroEditorSheetState
             'HIGH-ENERGY TRAINING DAYS',
             style: TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: sc.textSecondary,
               letterSpacing: 0.7,
             ),

@@ -348,7 +348,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
           'Search Food',
           style: TextStyle(
             fontSize: 20,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         actions: [
@@ -496,7 +496,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                             _performSearch(_searchController.text);
                           },
                           child: Container(
-                            constraints: const BoxConstraints(minHeight: 44),
+                            constraints: const BoxConstraints(minHeight: 48),
                             alignment: Alignment.center,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -559,7 +559,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                         'RECENT & FREQUENT (1-TAP)',
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: context.sc.textSecondary,
                           letterSpacing: 0.6,
                         ),
@@ -740,7 +740,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                             'OTHER VARIATIONS',
                                             style: TextStyle(
                                               fontSize: 11,
-                                              fontWeight: FontWeight.w800,
+                                              fontWeight: FontWeight.w700,
                                               color: context.sc.textSecondary,
                                               letterSpacing: 0.7,
                                             ),

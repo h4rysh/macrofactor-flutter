@@ -122,7 +122,7 @@ class PlateTargetDial extends StatelessWidget {
                   '$percentage%',
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: context.sc.textPrimary,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -183,7 +183,7 @@ class PlatePresetRow extends StatelessWidget {
                     ? Duration.zero
                     : AppMotion.micro,
                 curve: AppMotion.stitchEaseOut,
-                constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 44),
                 alignment: Alignment.center,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -242,7 +242,7 @@ class PlateOilModifierSelector extends StatelessWidget {
           isVegan ? '1-TAP OIL MODIFIER' : '1-TAP OIL / GHEE MODIFIER',
           style: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: context.sc.textSecondary,
             letterSpacing: 0.8,
           ),
@@ -279,7 +279,7 @@ class PlateOilModifierSelector extends StatelessWidget {
                           ? Duration.zero
                           : AppMotion.normal,
                       curve: Curves.easeOutCubic,
-                      constraints: const BoxConstraints(minHeight: 44),
+                      constraints: const BoxConstraints(minHeight: 48),
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 8),

@@ -107,7 +107,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                 'EXPENDITURE PRIORS',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
@@ -117,7 +117,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                 'Activity & Training Schedule',
                 style: TextStyle(
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
@@ -238,7 +238,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                                   : const Duration(milliseconds: 160),
                               constraints: const BoxConstraints(
                                 minWidth: 48,
-                                minHeight: 44,
+                                minHeight: 48,
                               ),
                               decoration: BoxDecoration(
                                 color: isSelected
@@ -307,7 +307,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                                           ? Duration.zero
                                           : const Duration(milliseconds: 160),
                                   constraints:
-                                      const BoxConstraints(minHeight: 44),
+                                      const BoxConstraints(minHeight: 48),
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 8),
                                   decoration: BoxDecoration(

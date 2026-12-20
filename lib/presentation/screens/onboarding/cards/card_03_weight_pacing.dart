@@ -180,7 +180,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                 'TARGET & PACING',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
@@ -190,7 +190,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                 'Weight Goal & Dynamic Rate',
                 style: TextStyle(
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
@@ -230,7 +230,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           ),
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: context.sc.textPrimary,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
@@ -253,7 +253,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           ),
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: isFatLoss
                                 ? context.sc.calories
                                 : (isMaintenance
@@ -306,7 +306,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           ],
                           style: TextStyle(
                               fontSize: 22,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: context.sc.textPrimary,
                               fontFeatures: const [
                                 FontFeature.tabularFigures()
@@ -436,7 +436,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           _notifyUpdate();
                         },
                         child: Container(
-                          constraints: const BoxConstraints(minHeight: 44),
+                          constraints: const BoxConstraints(minHeight: 48),
                           alignment: Alignment.center,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 8),
@@ -699,7 +699,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
           _notifyUpdate();
         },
         child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           decoration: BoxDecoration(
             color: isSelected
@@ -726,7 +726,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
               Text(
                 subtitle,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 11,
                   color: context.sc.textSecondary,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),

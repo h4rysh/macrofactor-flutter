@@ -64,7 +64,7 @@ class PhysicalStatsCard extends StatelessWidget {
                   onTap: () => _showAgeSexDialog(context),
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
+                    constraints: const BoxConstraints(minHeight: 48),
                     alignment: Alignment.center,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

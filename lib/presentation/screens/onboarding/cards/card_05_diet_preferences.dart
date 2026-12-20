@@ -86,7 +86,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                 'NUTRITION PREFERENCES',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
@@ -96,7 +96,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                 'Diet, Staples & Protein',
                 style: TextStyle(
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
@@ -450,7 +450,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
           duration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
               : const Duration(milliseconds: 160),
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             color: isSelected
@@ -567,7 +567,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
           _notifyUpdate();
         },
         child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           alignment: Alignment.center,
           color: Colors.transparent,
           child: Row(

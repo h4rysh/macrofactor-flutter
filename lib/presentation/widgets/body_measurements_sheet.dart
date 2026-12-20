@@ -102,7 +102,7 @@ class AnthropometricsCard extends ConsumerWidget {
                           : 'BODY COMPOSITION & MEASUREMENTS',
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: isSilentRecomp ? sc.success : sc.textSecondary,
                         letterSpacing: 0.8,
                       ),
@@ -220,7 +220,7 @@ class AnthropometricsCard extends ConsumerWidget {
               _openMeasurementsSheet(context);
             },
             child: Container(
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
                 color: sc.cardElevated,
@@ -284,7 +284,7 @@ class AnthropometricsCard extends ConsumerWidget {
               value,
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: color,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -294,7 +294,7 @@ class AnthropometricsCard extends ConsumerWidget {
           Text(
             sub,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 11,
               color: sc.textSecondary,
             ),
             maxLines: 1,
@@ -487,7 +487,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                       'Log Body Measurements',
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: sc.textPrimary,
                       ),
                     ),

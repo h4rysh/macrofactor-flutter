@@ -100,7 +100,7 @@ class MacroDistributionCard extends StatelessWidget {
               grams,
               style: TextStyle(
                 fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: context.sc.textPrimary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),

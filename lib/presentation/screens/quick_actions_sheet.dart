@@ -146,7 +146,7 @@ class QuickActionsSheet extends StatelessWidget {
                     'Quick Actions',
                     style: TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: context.sc.textPrimary,
                       letterSpacing: -0.3,
                     ),
@@ -514,7 +514,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
                             'Day Note',
                             style: TextStyle(
                               fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: context.sc.textPrimary,
                               letterSpacing: -0.3,
                             ),

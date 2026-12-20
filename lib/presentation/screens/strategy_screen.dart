@@ -323,7 +323,7 @@ class StrategyScreen extends ConsumerWidget {
             'COACHING MODE',
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: sc.textSecondary,
               letterSpacing: 0.8,
             ),
@@ -380,7 +380,7 @@ class StrategyScreen extends ConsumerWidget {
               },
               child: Container(
                 width: double.infinity,
-                constraints: const BoxConstraints(minHeight: 44),
+                constraints: const BoxConstraints(minHeight: 48),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: sc.activeBlue.withValues(alpha: 0.14),
@@ -427,7 +427,7 @@ class StrategyScreen extends ConsumerWidget {
                       'DIET BREAK WEEK',
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: sc.textSecondary,
                         letterSpacing: 0.8,
                       ),
@@ -461,7 +461,7 @@ class StrategyScreen extends ConsumerWidget {
             'REVERSE DIET PACING',
             style: TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: sc.textSecondary,
               letterSpacing: 0.8,
             ),
@@ -554,7 +554,7 @@ class StrategyScreen extends ConsumerWidget {
                 ? Duration.zero
                 : const Duration(milliseconds: 240),
             curve: Curves.easeOutCubic,
-            constraints: const BoxConstraints(minHeight: 44),
+            constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
               color: isSelected ? sc.accentSoft : sc.cardElevated,

@@ -185,7 +185,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                                     remainingCalories >= 0 ? ' left' : ' over',
                                 style: AppTypography.numericDisplay.copyWith(
                                   fontSize: 35,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   color: remainingCalories >= 0
                                       ? sc.textPrimary
                                       : sc.calmOverBudget,

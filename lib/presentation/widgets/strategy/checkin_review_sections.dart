@@ -93,7 +93,7 @@ class CheckInAdaptationsSection extends StatelessWidget {
           'COACHED ADAPTATIONS',
           style: TextStyle(
             fontSize: 11,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: sc.textSecondary,
             letterSpacing: 0.8,
           ),
@@ -216,7 +216,7 @@ class CheckInMathBreakdownCard extends StatelessWidget {
                   'METABOLIC MATH BREAKDOWN',
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: sc.textSecondary,
                     letterSpacing: 0.8,
                   ),
@@ -337,7 +337,7 @@ class CheckInProposedChallengesCard extends StatelessWidget {
             'PROPOSED WEEKLY CHALLENGES',
             style: TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: sc.textSecondary,
               letterSpacing: 0.8,
             ),
@@ -379,7 +379,7 @@ class CheckInProposedChallengesCard extends StatelessWidget {
                         'WILDCARD',
                         style: AppTypography.labelSmall.copyWith(
                           color: sc.calories,
-                          fontSize: 9,
+                          fontSize: 11,
                         ),
                       ),
                     ),

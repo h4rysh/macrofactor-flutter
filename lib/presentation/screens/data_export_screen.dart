@@ -538,7 +538,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
             value,
             style: TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: context.sc.textPrimary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),

@@ -199,7 +199,7 @@ class _PreviewOnlyBadge extends StatelessWidget {
       child: Text(
         'Preview only',
         style: AppTypography.labelSmall.copyWith(
-          fontSize: 10,
+          fontSize: 11,
           color: sc.textSecondary,
         ),
       ),

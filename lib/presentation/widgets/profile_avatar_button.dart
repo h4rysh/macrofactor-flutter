@@ -34,7 +34,7 @@ class ProfileAvatarButton extends StatelessWidget {
           onTap: onTap,
           scaleDown: 0.92,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: Center(
               child: Container(
                 width: size,
@@ -48,16 +48,6 @@ class ProfileAvatarButton extends StatelessWidget {
                         : context.sc.cardBorder,
                     width: 1.5,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: (isAuthenticated
-                              ? context.sc.activeBlue
-                              : Theme.of(context).colorScheme.shadow)
-                          .withValues(alpha: 0.2),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
                 ),
                 child: ClipOval(
                   child: _buildAvatarContent(context),
@@ -98,7 +88,7 @@ class ProfileAvatarButton extends StatelessWidget {
           initial,
           style: TextStyle(
             fontSize: size * 0.44,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: sc.textPrimary,
           ),
         ),

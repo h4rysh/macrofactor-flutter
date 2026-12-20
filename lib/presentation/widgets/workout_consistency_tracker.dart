@@ -132,7 +132,7 @@ class WorkoutConsistencyTracker extends ConsumerWidget {
       label: statusParts.join(', '),
       excludeSemantics: true,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
         decoration: BoxDecoration(
           color: isActive

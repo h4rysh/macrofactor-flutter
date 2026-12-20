@@ -145,7 +145,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                 : 'Add day note',
             onTap: () => _editNote(context, ref, dateStr, note ?? ''),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: context.sc.cardSurface,

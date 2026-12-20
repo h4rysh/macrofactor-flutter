@@ -96,7 +96,7 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: context.sc.textPrimary,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
@@ -226,7 +226,7 @@ class PlateTargetImpactSection extends StatelessWidget {
           'IMPACT ON TARGETS',
           style: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: context.sc.textSecondary,
             letterSpacing: 0.8,
           ),

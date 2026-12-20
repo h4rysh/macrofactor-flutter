@@ -110,7 +110,7 @@ class ProgramAndSplitCard extends ConsumerWidget {
                 onTap: openEditSplit,
                 child: Container(
                   constraints:
-                      const BoxConstraints(minWidth: 44, minHeight: 44),
+                      const BoxConstraints(minWidth: 44, minHeight: 48),
                   padding:
                       const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                   decoration: BoxDecoration(
@@ -219,7 +219,7 @@ class ProgramAndSplitCard extends ConsumerWidget {
             onTap: openDietAndAllergies,
             child: Container(
               width: double.infinity,
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: 10,
@@ -280,8 +280,8 @@ class _ProgramBadge extends StatelessWidget {
       child: Text(
         label,
         style: AppTypography.labelSmall.copyWith(
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
           color: color,
         ),
       ),
@@ -320,8 +320,8 @@ class _MacroPill extends StatelessWidget {
               Text(
                 label,
                 style: AppTypography.labelSmall.copyWith(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
                   color: color,
                 ),
               ),
@@ -329,7 +329,7 @@ class _MacroPill extends StatelessWidget {
               Text(
                 grams,
                 style: AppTypography.numericSmall.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: color,
                 ),
               ),

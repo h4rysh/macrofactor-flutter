@@ -450,7 +450,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                       'Custom Recipes',
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: context.sc.textPrimary,
                       ),
                     ),

@@ -118,7 +118,7 @@ class _AllergyChip extends StatelessWidget {
         onTap();
       },
       child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: 10,
@@ -207,7 +207,7 @@ class StrategyPreferencesSection extends ConsumerWidget {
           Text(
             'DIET, ALLERGIES & CHALLENGES',
             style: AppTypography.labelMedium.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: sc.textSecondary,
               letterSpacing: 0.8,
             ),

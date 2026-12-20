@@ -88,10 +88,10 @@ class BestMatchFoodCard extends StatelessWidget {
                         child: Text(
                           'BEST MATCH',
                           style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            letterSpacing: 0.6,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: context.sc.buttonText,
+                            letterSpacing: 0.5,
                           ),
                         ),
                       ),
@@ -117,7 +117,7 @@ class BestMatchFoodCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: context.sc.textPrimary,
                     ),
                   ),
@@ -130,7 +130,7 @@ class BestMatchFoodCard extends StatelessWidget {
                         '${nutrition.calories.round()} kcal',
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: context.sc.calories,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
@@ -145,20 +145,20 @@ class BestMatchFoodCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${nutrition.fat.toStringAsFixed(1)}F',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: context.sc.fat,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      Text(
                         '${nutrition.carbs.toStringAsFixed(1)}C',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: context.sc.carbs,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      Text(
+                        '${nutrition.fat.toStringAsFixed(1)}F',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: context.sc.fat,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -207,7 +207,7 @@ class BestMatchFoodCard extends StatelessWidget {
                                   '$effectiveStagedCount×',
                                   style: TextStyle(
                                     fontSize: 13,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     color:
                                         Theme.of(context).colorScheme.onPrimary,
                                     fontFeatures: const [

@@ -264,7 +264,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                       'Staging Plate',
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: context.sc.textPrimary,
                       ),
                     ),
@@ -543,7 +543,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                               child: Text(
                                 'Undo',
                                 style: TextStyle(
-                                  color: context.sc.activeBlue,
+                                  color: context.sc.activeBlueText,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -552,9 +552,11 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                         ),
                       ),
               ),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: double.infinity,
+                  minHeight: 50,
+                ),
                 child: ElevatedButton(
                   onPressed: items.isEmpty
                       ? null
@@ -578,7 +580,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                     'Log ${items.length} ${items.length == 1 ? 'Item' : 'Items'} ($totalCals kcal)',
                     style: const TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -612,7 +614,7 @@ class _MacroStat extends StatelessWidget {
           value,
           style: TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: color,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

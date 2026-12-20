@@ -82,7 +82,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                       calorieHeadline,
                       style: AppTypography.numericMedium.copyWith(
                         fontSize: 26,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.6,
                         color: calorieTextColor,
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -94,7 +94,7 @@ class NutritionSummaryBanner extends ConsumerWidget {
                   semanticLabel: 'View micronutrient breakdown',
                   onTap: () => MicronutrientBreakdownSheet.show(context),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: Center(

@@ -160,7 +160,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                                 '×',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   color: widget.accentColor,
                                   height: 1.1,
                                 ),
@@ -202,7 +202,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
                           minWidth: 44,
-                          minHeight: 44,
+                          minHeight: 48,
                         ),
                         child: Center(
                           widthFactor: 1.0,

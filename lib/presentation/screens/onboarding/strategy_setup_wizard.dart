@@ -342,7 +342,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           'Tell us about yourself',
           style: TextStyle(
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: context.sc.textPrimary,
           ),
         ),
@@ -437,7 +437,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           'What is your primary goal?',
           style: TextStyle(
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: context.sc.textPrimary,
           ),
         ),
@@ -542,7 +542,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           'Choose your coaching mode',
           style: TextStyle(
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: context.sc.textPrimary,
           ),
         ),
@@ -597,7 +597,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           'Macro Program Style',
           style: TextStyle(
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: context.sc.textPrimary,
           ),
         ),
@@ -680,7 +680,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           'Day Calorie Shifting',
           style: TextStyle(
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: context.sc.textPrimary,
           ),
         ),

@@ -83,7 +83,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                 'Your Blueprint is Live.',
                 style: TextStyle(
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
@@ -123,7 +123,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                       'DAILY BASELINE TARGET',
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
                         color: context.sc.activeBlue,
                       ),
@@ -580,7 +580,7 @@ class _MacroPill extends StatelessWidget {
           '${grams.round()}g',
           style: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: color,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

@@ -235,7 +235,7 @@ class GoogleAccountCard extends ConsumerWidget {
         initial,
         style: TextStyle(
           fontSize: 22,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           color: Theme.of(context).colorScheme.onPrimary,
         ),
       ),

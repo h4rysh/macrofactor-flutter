@@ -30,7 +30,7 @@ class Card01Goal extends StatelessWidget {
                 'GOAL SELECTION',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
@@ -40,7 +40,7 @@ class Card01Goal extends StatelessWidget {
                 'What is your primary goal?',
                 style: TextStyle(
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),

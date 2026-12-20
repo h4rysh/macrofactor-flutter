@@ -39,7 +39,7 @@ class WizardPreviewStep extends StatelessWidget {
           'Your Custom Strategy',
           style: TextStyle(
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: context.sc.textPrimary,
           ),
         ),
@@ -206,7 +206,7 @@ class WizardPreviewStep extends StatelessWidget {
             '${target.calories.toStringAsFixed(0)} kcal',
             style: TextStyle(
               fontSize: 20,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: context.sc.textPrimary,
             ),
           ),

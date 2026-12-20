@@ -138,7 +138,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 28,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: context.sc.textPrimary,
                             letterSpacing: -0.5,
                           ),

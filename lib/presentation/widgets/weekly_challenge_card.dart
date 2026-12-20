@@ -202,7 +202,7 @@ class _WeeklyChallengesSectionState
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.titleSmall.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: sc.textPrimary,
                         ),
                       ),
@@ -292,7 +292,7 @@ class _WeeklyChallengesSectionState
                 '${selected.title}, ${selected.currentValue.round()} of ${selected.targetValue.round()} days, view food hints',
             onTap: () => _openDetailSheet(context, selected, visible),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: 10,
@@ -424,8 +424,8 @@ class _ChallengeRingTile extends StatelessWidget {
                           Text(
                             '$done/$target',
                             style: AppTypography.numericCaption.copyWith(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
                               color: sc.textPrimary,
                             ),
                           ),
@@ -442,7 +442,7 @@ class _ChallengeRingTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: AppTypography.labelSmall.copyWith(
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   color: isSelected ? sc.textPrimary : sc.textSecondary,
                 ),
               ),
@@ -716,7 +716,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
                     child: Text(
                       '${WholeFoodHintService.shortFoodName(hint.name)} · ${hint.badge}',
                       style: AppTypography.labelSmall.copyWith(
-                        fontSize: 10,
+                        fontSize: 11,
                         color: sc.textSecondary,
                       ),
                     ),
@@ -1071,7 +1071,7 @@ class WeeklyChallengeCard extends ConsumerWidget {
                   Text(
                     'Top Foods for ${challenge.title}',
                     style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),

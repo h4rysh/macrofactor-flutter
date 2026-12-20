@@ -86,7 +86,7 @@ class SiqueEmptyState extends StatelessWidget {
                 scaleDown: 0.96,
                 onTap: onAction,
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
                     vertical: 10,

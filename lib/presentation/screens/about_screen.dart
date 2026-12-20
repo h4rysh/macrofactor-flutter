@@ -172,7 +172,7 @@ class AboutScreen extends StatelessWidget {
             'Sique',
             style: TextStyle(
               fontSize: 22,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: context.sc.textPrimary,
               letterSpacing: -0.5,
             ),
@@ -195,7 +195,7 @@ class AboutScreen extends StatelessWidget {
               border: Border.all(color: context.sc.cardBorder),
             ),
             child: Text(
-              'v5.1.0 • Adaptive Nutrition',
+              'v5.0.0 • Adaptive Nutrition',
               style: TextStyle(
                 fontSize: 11,
                 color: context.sc.textMuted,

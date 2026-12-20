@@ -150,7 +150,7 @@ class DashboardScreen extends ConsumerWidget {
                         'Dashboard',
                         style: TextStyle(
                           fontSize: 30,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: sc.textPrimary,
                           letterSpacing: -0.7,
                           height: 1.05,

@@ -207,7 +207,7 @@ class _ExcludedDayTile extends StatelessWidget {
             semanticLabel: 'Count ${record.date} as full day',
             onTap: onOverride,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 44),
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.sm,

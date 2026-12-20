@@ -122,7 +122,7 @@ class _CalorieTargetCardState extends State<CalorieTargetCard> {
                     currentTarget.toStringAsFixed(0),
                     style: TextStyle(
                       fontSize: 36,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: context.sc.calories,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),

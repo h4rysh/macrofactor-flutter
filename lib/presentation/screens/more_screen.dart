@@ -154,7 +154,7 @@ class MoreScreen extends ConsumerWidget {
                     context: context,
                     icon: Icons.info_outline_rounded,
                     title: 'About Sique',
-                    subtitle: 'v5.1.0 • Adaptive Nutrition',
+                    subtitle: 'v5.0.0 • Adaptive Nutrition',
                     destination: const AboutScreen(),
                   ),
                   Divider(
@@ -524,9 +524,9 @@ class MoreScreen extends ConsumerWidget {
                             child: Text(
                               'SYNC ACTIVE',
                               style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                                color: sc.accent,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: sc.activeBlueText,
                                 letterSpacing: 0.5,
                               ),
                             ),

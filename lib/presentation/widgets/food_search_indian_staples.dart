@@ -202,7 +202,7 @@ class IndianStapleChips extends StatelessWidget {
                 'POPULAR INDIAN STAPLES',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.textSecondary,
                   letterSpacing: 0.8,
                 ),
@@ -221,7 +221,7 @@ class IndianStapleChips extends StatelessWidget {
                   onStapleSelected(staple);
                 },
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 11,
@@ -400,7 +400,7 @@ class PlateReviewBar extends StatelessWidget {
                     haptic: SiqueHaptic.none,
                     onTap: onDone,
                     child: Container(
-                      constraints: const BoxConstraints(minHeight: 44),
+                      constraints: const BoxConstraints(minHeight: 48),
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,

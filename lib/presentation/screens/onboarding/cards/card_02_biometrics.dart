@@ -144,7 +144,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                 'BIOMETRIC PROFILE',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.activeBlue,
                   letterSpacing: 0.8,
                 ),
@@ -154,7 +154,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                 'Your Physical Foundation',
                 style: TextStyle(
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: context.sc.textPrimary,
                   letterSpacing: -0.4,
                 ),
@@ -223,7 +223,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                             key: const Key('step_03_age_display'),
                             style: TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: context.sc.textPrimary,
                               fontFeatures: const [
                                 FontFeature.tabularFigures()
@@ -486,7 +486,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   ? Duration.zero
                   : const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
@@ -513,7 +513,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   ? Duration.zero
                   : const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
@@ -561,7 +561,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     ],
                     style: TextStyle(
                         fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: context.sc.textPrimary,
                         fontFeatures: const [FontFeature.tabularFigures()]),
                     decoration: const InputDecoration(
@@ -593,7 +593,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     keyboardType: TextInputType.number,
                     style: TextStyle(
                         fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: context.sc.textPrimary,
                         fontFeatures: const [FontFeature.tabularFigures()]),
                     decoration: const InputDecoration(
@@ -616,7 +616,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     keyboardType: TextInputType.number,
                     style: TextStyle(
                         fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: context.sc.textPrimary,
                         fontFeatures: const [FontFeature.tabularFigures()]),
                     decoration: const InputDecoration(
@@ -677,7 +677,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   ],
                   style: TextStyle(
                       fontSize: 22,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: context.sc.textPrimary,
                       fontFeatures: const [FontFeature.tabularFigures()]),
                   decoration: const InputDecoration(
