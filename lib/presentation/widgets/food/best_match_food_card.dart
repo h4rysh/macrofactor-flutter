@@ -209,7 +209,7 @@ class BestMatchFoodCard extends StatelessWidget {
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color:
-                                        Theme.of(context).colorScheme.onPrimary,
+                                        context.sc.buttonText,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures()
                                     ],
@@ -220,7 +220,7 @@ class BestMatchFoodCard extends StatelessWidget {
                                       ? Icons.check_rounded
                                       : Icons.add_rounded,
                                   color:
-                                      Theme.of(context).colorScheme.onPrimary,
+                                      context.sc.buttonText,
                                   size: 20,
                                 ),
                         ),

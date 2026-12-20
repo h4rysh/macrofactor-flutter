@@ -200,7 +200,7 @@ class StrategyScreen extends ConsumerWidget {
                             'Set up your strategy',
                             style: AppTypography.bodySmall.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: sc.accent,
+                              color: sc.activeBlueText,
                             ),
                           ),
                           const SizedBox(height: 4),

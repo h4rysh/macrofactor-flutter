@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/presentation/screens/data_export_screen.dart';
 import 'package:sique/presentation/screens/onboarding/onboarding_flow_screen.dart';
@@ -55,10 +56,9 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
       if (success) {
         _proceed();
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Google Sign-In was cancelled or incomplete.'),
-          ),
+        showSiqueSnackBar(
+          context,
+          'Google Sign-In was cancelled or incomplete.',
         );
       }
     } catch (e, st) {
@@ -69,12 +69,10 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
         stackTrace: st,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-              'Unable to complete Google Sign-In. Please try again.'),
-          backgroundColor: context.sc.cardElevated,
-        ),
+      showSiqueSnackBar(
+        context,
+        'Unable to complete Google Sign-In. Please try again.',
+        backgroundColor: context.sc.cardElevated,
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -138,13 +139,14 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
       Navigator.of(context).pop();
 
       final unitLabel = useLbs ? 'lbs' : 'kg';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-              'Logged ${parsedDisplayWeight.toStringAsFixed(1)} $unitLabel for $_selectedDate'),
-          backgroundColor: context.sc.cardSurface,
-          behavior: SnackBarBehavior.floating,
+      showSiqueSnackBar(
+        context,
+        'Logged $parsedDisplayWeight $unitLabel for $_selectedDate'.replaceFirst(
+          '$parsedDisplayWeight',
+          parsedDisplayWeight.toStringAsFixed(1),
         ),
+        aboveDock: true,
+        backgroundColor: context.sc.cardSurface,
       );
     } finally {
       if (mounted) {
@@ -161,27 +163,25 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
       AppHaptics.mediumImpact();
       final dateStr = DateFormat('yyyy-MM-dd').format(entry.date);
       final weightNotifier = ref.read(weightLogsProvider.notifier);
-      final messenger = ScaffoldMessenger.of(context);
+      final activeBlueText = context.sc.activeBlueText;
       weightNotifier.deleteWeight(dateStr);
       Navigator.of(context).pop();
 
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('Deleted weight log for $dateStr'),
-          action: SnackBarAction(
-            label: 'Undo',
-            textColor: context.sc.accent,
-            onPressed: () {
-              weightNotifier.logWeight(
-                dateStr,
-                entry.weightKg,
-                entry.note,
-              );
-            },
-          ),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 5),
+      showSiqueSnackBar(
+        context,
+        'Deleted weight log for $dateStr',
+        aboveDock: true,
+        duration: const Duration(seconds: 5),
+        action: SnackBarAction(
+          label: 'Undo',
+          textColor: activeBlueText,
+          onPressed: () {
+            weightNotifier.logWeight(
+              dateStr,
+              entry.weightKg,
+              entry.note,
+            );
+          },
         ),
       );
     } finally {
@@ -201,7 +201,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
         ? null
         : (useLbs ? UnitFormatter.lbsToKg(parsedWeight) : parsedWeight);
     final existingWeights = ref.watch(weightLogsProvider);
-    final mediaQuery = MediaQuery.of(context);
+    final viewInsets = MediaQuery.viewInsetsOf(context);
     final existingEntryForDate = existingWeights
         .where(
           (e) => DateFormat('yyyy-MM-dd').format(e.date) == _selectedDate,
@@ -246,7 +246,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
             left: 20,
             right: 20,
             top: 12,
-            bottom: mediaQuery.viewInsets.bottom + 20,
+            bottom: viewInsets.bottom + 20,
           ),
           child: SingleChildScrollView(
             physics: const ClampingScrollPhysics(),

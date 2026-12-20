@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
@@ -51,7 +52,6 @@ class QuickActionsSheet extends StatelessWidget {
   }
 
   void _handleCopyYesterday(BuildContext context) {
-    final messenger = ScaffoldMessenger.of(context);
     final container = ProviderScope.containerOf(context, listen: false);
     Navigator.pop(context);
     try {
@@ -69,32 +69,26 @@ class QuickActionsSheet extends StatelessWidget {
       final insertedIds = logsNotifier.copyFromDateReturningIds(yesterdayStr);
       final count = insertedIds.length;
 
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            count > 0
-                ? 'Copied $count ${count == 1 ? 'meal' : 'meals'} from yesterday'
-                : 'No meals logged yesterday to copy',
-          ),
-          action: count > 0
-              ? SnackBarAction(
-                  label: 'Undo',
-                  textColor: context.sc.activeBlueText,
-                  onPressed: () => logsNotifier.removeEntries(insertedIds),
-                )
-              : null,
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
-          duration: const Duration(seconds: 5),
-          behavior: SnackBarBehavior.floating,
-        ),
+      showSiqueSnackBar(
+        context,
+        count > 0
+            ? 'Copied $count ${count == 1 ? 'meal' : 'meals'} from yesterday'
+            : 'No meals logged yesterday to copy',
+        aboveDock: true,
+        duration: const Duration(seconds: 5),
+        action: count > 0
+            ? SnackBarAction(
+                label: 'Undo',
+                textColor: context.sc.activeBlueText,
+                onPressed: () => logsNotifier.removeEntries(insertedIds),
+              )
+            : null,
       );
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Failed to copy yesterday’s meals. Please try again.'),
-          behavior: SnackBarBehavior.floating,
-        ),
+      showSiqueSnackBar(
+        context,
+        'Failed to copy yesterday’s meals. Please try again.',
+        aboveDock: true,
       );
     }
   }
@@ -457,15 +451,11 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
     db.diaryToolsDao.saveDayNote(widget.date, text);
     ref.read(foodLogsRevisionProvider.notifier).state++;
     ref.read(cloudSyncStateProvider.notifier).syncDailyBucket(widget.date);
-    final messenger = ScaffoldMessenger.of(context);
-
     Navigator.pop(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(text.isEmpty ? 'Day note cleared' : 'Day note saved'),
-        behavior: SnackBarBehavior.floating,
-      ),
+    showSiqueSnackBar(
+      context,
+      text.isEmpty ? 'Day note cleared' : 'Day note saved',
+      aboveDock: true,
     );
   }
 

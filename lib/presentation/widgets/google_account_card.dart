@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/domain/models/user_account.dart';
@@ -236,7 +237,7 @@ class GoogleAccountCard extends ConsumerWidget {
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w700,
-          color: Theme.of(context).colorScheme.onPrimary,
+          color: context.sc.buttonText,
         ),
       ),
     );
@@ -400,25 +401,24 @@ class GoogleAccountCard extends ConsumerWidget {
               ? null
               : () {
                   if (!isConfigured) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
-                        content: Row(
-                          children: [
-                            Icon(
-                              Icons.warning_amber_rounded,
-                              size: 18,
-                              color: context.sc.warning,
+                    showSiqueSnackBar(
+                      context,
+                      'Sign-in unavailable: Firebase not configured',
+                      aboveDock: true,
+                      content: Row(
+                        children: [
+                          Icon(
+                            Icons.warning_amber_rounded,
+                            size: 18,
+                            color: context.sc.warning,
+                          ),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text(
+                              'Sign-in unavailable: Firebase not configured',
                             ),
-                            const SizedBox(width: 8),
-                            const Expanded(
-                              child: Text(
-                                'Sign-in unavailable: Firebase not configured',
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     );
                     return;
@@ -449,14 +449,14 @@ class GoogleAccountCard extends ConsumerWidget {
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Theme.of(context).colorScheme.onPrimary,
+                      color: context.sc.buttonText,
                     ),
                   )
                 else ...[
                   Icon(Icons.login_rounded,
                       size: 18,
                       color: isConfigured
-                          ? Theme.of(context).colorScheme.onPrimary
+                          ? context.sc.buttonText
                           : context.sc.textSecondary),
                   const SizedBox(width: 8),
                   Flexible(
@@ -468,7 +468,7 @@ class GoogleAccountCard extends ConsumerWidget {
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: isConfigured
-                            ? Theme.of(context).colorScheme.onPrimary
+                            ? context.sc.buttonText
                             : context.sc.textSecondary,
                       ),
                     ),

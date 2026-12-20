@@ -430,7 +430,7 @@ class DashboardScreen extends ConsumerWidget {
     final absBalance = energyBalanceKcal.abs();
     final Color badgeColor = !hasLoggedFood
         ? sc.textSecondary
-        : (isBalanced ? sc.textSecondary : sc.accent);
+        : (isBalanced ? sc.textSecondary : sc.activeBlueText);
     final String badgeText;
     if (!hasLoggedFood) {
       badgeText = 'UNLOGGED';

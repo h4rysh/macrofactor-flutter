@@ -46,18 +46,18 @@ class MacroDistributionCard extends StatelessWidget {
               Expanded(
                 child: _buildMacroPill(
                   context: context,
-                  label: 'Fat',
-                  grams: '${target.fatGrams.toStringAsFixed(0)}g',
-                  color: context.sc.fat,
+                  label: 'Carbs',
+                  grams: '${target.carbsGrams.toStringAsFixed(0)}g',
+                  color: context.sc.carbs,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _buildMacroPill(
                   context: context,
-                  label: 'Carbs',
-                  grams: '${target.carbsGrams.toStringAsFixed(0)}g',
-                  color: context.sc.carbs,
+                  label: 'Fat',
+                  grams: '${target.fatGrams.toStringAsFixed(0)}g',
+                  color: context.sc.fat,
                 ),
               ),
             ],

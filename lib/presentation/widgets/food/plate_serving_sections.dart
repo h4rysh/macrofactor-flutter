@@ -251,16 +251,16 @@ class PlateTargetImpactSection extends StatelessWidget {
             ),
             Expanded(
               child: PlateTargetDial(
-                label: 'Fat',
-                percentage: targetFatPct,
-                color: context.sc.fat,
+                label: 'Carbs',
+                percentage: targetCarbsPct,
+                color: context.sc.carbs,
               ),
             ),
             Expanded(
               child: PlateTargetDial(
-                label: 'Carbs',
-                percentage: targetCarbsPct,
-                color: context.sc.carbs,
+                label: 'Fat',
+                percentage: targetFatPct,
+                color: context.sc.fat,
               ),
             ),
           ],

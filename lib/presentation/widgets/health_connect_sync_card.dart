@@ -186,7 +186,7 @@ class HealthConnectSyncCard extends ConsumerWidget {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: context.sc.activeBlue,
                             foregroundColor:
-                                Theme.of(context).colorScheme.onPrimary,
+                                context.sc.buttonText,
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             textStyle: const TextStyle(
                                 fontSize: 12, fontWeight: FontWeight.w600),

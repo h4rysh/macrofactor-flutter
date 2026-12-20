@@ -28,7 +28,7 @@ Future<String?> showBackupFormatDialog(BuildContext context) {
           label: const Text('Encrypted (.sique.enc)'),
           style: ElevatedButton.styleFrom(
             backgroundColor: context.sc.activeBlue,
-            foregroundColor: Theme.of(context).colorScheme.onPrimary,
+            foregroundColor: context.sc.buttonText,
           ),
         ),
       ],
@@ -166,7 +166,7 @@ void showBackupRestoreDialog(
                 label: const Text('Choose .sique.enc or .json File'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.sc.activeBlue,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                  foregroundColor: context.sc.buttonText,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),

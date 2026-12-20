@@ -738,12 +738,14 @@ class ExpenditureReplayRunner {
   }
 
   static String _normalizeDateStr(String raw) {
-    final parsed = DateTime.parse(raw);
+    final parsed =
+        DateTime.tryParse(raw) ?? DateTime.fromMillisecondsSinceEpoch(0);
     return _formatDate(DateTime(parsed.year, parsed.month, parsed.day));
   }
 
   static DateTime _parseDateKey(String raw) {
-    final parsed = DateTime.parse(raw);
+    final parsed =
+        DateTime.tryParse(raw) ?? DateTime.fromMillisecondsSinceEpoch(0);
     return DateTime(parsed.year, parsed.month, parsed.day);
   }
 

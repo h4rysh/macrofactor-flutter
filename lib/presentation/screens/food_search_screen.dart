@@ -238,7 +238,6 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       db.getSetting('default_oil_modifier', 'none'),
     );
     final nav = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
 
     PlateServingSheet.show(
       context: context,
@@ -269,13 +268,13 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
               loggedAt: loggedAt,
             );
 
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text('Logged ${food.name} to Plate'),
-            backgroundColor: context.sc.cardElevated,
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-          ),
+        final snackBg = context.sc.cardElevated;
+        showSiqueSnackBar(
+          context,
+          'Logged ${food.name} to Plate',
+          aboveDock: true,
+          backgroundColor: snackBg,
+          duration: const Duration(seconds: 2),
         );
 
         nav.pop();
@@ -311,13 +310,12 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
           loggedAt: _resolvedLoggedAt,
         );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Logged 1x ${food.name} to Plate'),
-        backgroundColor: context.sc.cardElevated,
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
+    showSiqueSnackBar(
+      context,
+      'Logged 1x ${food.name} to Plate',
+      aboveDock: true,
+      backgroundColor: context.sc.cardElevated,
+      duration: const Duration(seconds: 2),
     );
 
     Navigator.pop(context);
@@ -362,12 +360,11 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                 loggedAt: widget.initialLoggedAt ?? ref.read(clockProvider)(),
                 onLogged: (msg) {
                   if (!mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(msg),
-                      backgroundColor: context.sc.cardElevated,
-                      behavior: SnackBarBehavior.floating,
-                    ),
+                  showSiqueSnackBar(
+                    context,
+                    msg,
+                    aboveDock: true,
+                    backgroundColor: context.sc.cardElevated,
                   );
                   Navigator.of(context).pop();
                 },

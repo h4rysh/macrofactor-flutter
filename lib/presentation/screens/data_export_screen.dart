@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sique/data/local/app_database.dart';
@@ -79,25 +80,24 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   }) {
     if (!mounted) return;
     final sc = context.sc;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            if (color != null) ...[
-              Icon(Icons.info_outline_rounded, size: 18, color: color),
-              const SizedBox(width: 8),
-            ],
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: sc.textPrimary),
-              ),
-            ),
+    showSiqueSnackBar(
+      context,
+      message,
+      backgroundColor: sc.cardElevated,
+      duration: duration,
+      content: Row(
+        children: [
+          if (color != null) ...[
+            Icon(Icons.info_outline_rounded, size: 18, color: color),
+            const SizedBox(width: 8),
           ],
-        ),
-        backgroundColor: sc.cardElevated,
-        behavior: SnackBarBehavior.floating,
-        duration: duration,
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(color: sc.textPrimary),
+            ),
+          ),
+        ],
       ),
     );
   }

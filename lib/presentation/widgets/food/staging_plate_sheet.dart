@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/food_models.dart';
@@ -213,13 +214,11 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
             .saveAsCustomRecipe(name: nameController.text, servings: servings);
         if (recipe != null && mounted) {
           AppHaptics.successFeedback();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                  'Saved recipe "${recipe.name}" (${recipe.safeServings} servings)'),
-              backgroundColor: context.sc.cardElevated,
-              behavior: SnackBarBehavior.floating,
-            ),
+          showSiqueSnackBar(
+            context,
+            'Saved recipe "${recipe.name}" (${recipe.safeServings} servings)',
+            aboveDock: true,
+            backgroundColor: context.sc.cardElevated,
           );
         }
       }
@@ -285,27 +284,22 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                       onPressed: () {
                         AppHaptics.lightImpact();
                         final snapshot = List<StagedPlateItem>.of(items);
-                        final messenger = ScaffoldMessenger.of(context);
-                        final accentColor = context.sc.accent;
+                        final accentColor = context.sc.activeBlueText;
                         notifier.clear();
                         Navigator.of(context).pop();
-                        messenger.hideCurrentSnackBar();
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Cleared ${snapshot.length} staged item${snapshot.length == 1 ? '' : 's'}',
-                            ),
-                            action: SnackBarAction(
-                              label: 'Undo',
-                              textColor: accentColor,
-                              onPressed: () {
-                                for (var i = 0; i < snapshot.length; i++) {
-                                  notifier.restoreItem(snapshot[i], index: i);
-                                }
-                              },
-                            ),
-                            duration: const Duration(seconds: 5),
-                            behavior: SnackBarBehavior.floating,
+                        showSiqueSnackBar(
+                          context,
+                          'Cleared ${snapshot.length} staged item${snapshot.length == 1 ? '' : 's'}',
+                          aboveDock: true,
+                          duration: const Duration(seconds: 5),
+                          action: SnackBarAction(
+                            label: 'Undo',
+                            textColor: accentColor,
+                            onPressed: () {
+                              for (var i = 0; i < snapshot.length; i++) {
+                                notifier.restoreItem(snapshot[i], index: i);
+                              }
+                            },
                           ),
                         );
                       },

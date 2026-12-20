@@ -160,15 +160,15 @@ class PhysicalStatsSummaryCard extends ConsumerWidget {
                 ),
                 _buildMacroText(
                   sc,
-                  'Fat',
-                  '${macroTarget.fatGrams.round()}g',
-                  sc.fat,
-                ),
-                _buildMacroText(
-                  sc,
                   'Carbs',
                   '${macroTarget.carbsGrams.round()}g',
                   sc.carbs,
+                ),
+                _buildMacroText(
+                  sc,
+                  'Fat',
+                  '${macroTarget.fatGrams.round()}g',
+                  sc.fat,
                 ),
               ],
             ),

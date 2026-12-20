@@ -616,32 +616,20 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                             oilModifier: entry.oilModifier,
                                             loggedAt: newLoggedAt,
                                           );
-                                      ScaffoldMessenger.of(context)
-                                          .hideCurrentSnackBar();
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              'Duplicated ${entry.foodName}'),
-                                          action: SnackBarAction(
-                                            label: 'Undo',
-                                            textColor:
-                                                context.sc.activeBlueText,
-                                            onPressed: () {
-                                              ref
-                                                  .read(dailyFoodLogsProvider
-                                                      .notifier)
-                                                  .removeEntry(insertedId);
-                                            },
-                                          ),
-                                          behavior: SnackBarBehavior.floating,
-                                          margin: const EdgeInsets.fromLTRB(
-                                            16,
-                                            0,
-                                            16,
-                                            92,
-                                          ),
-                                          duration: const Duration(seconds: 5),
+                                      showSiqueSnackBar(
+                                        context,
+                                        'Duplicated ${entry.foodName}',
+                                        aboveDock: true,
+                                        duration: const Duration(seconds: 5),
+                                        action: SnackBarAction(
+                                          label: 'Undo',
+                                          textColor: context.sc.activeBlueText,
+                                          onPressed: () {
+                                            ref
+                                                .read(dailyFoodLogsProvider
+                                                    .notifier)
+                                                .removeEntry(insertedId);
+                                          },
                                         ),
                                       );
                                     },
@@ -650,32 +638,20 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                       ref
                                           .read(dailyFoodLogsProvider.notifier)
                                           .removeEntry(entry.id);
-                                      ScaffoldMessenger.of(context)
-                                          .hideCurrentSnackBar();
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content:
-                                              Text('Removed ${entry.foodName}'),
-                                          action: SnackBarAction(
-                                            label: 'Undo',
-                                            textColor:
-                                                context.sc.activeBlueText,
-                                            onPressed: () {
-                                              ref
-                                                  .read(dailyFoodLogsProvider
-                                                      .notifier)
-                                                  .restoreEntry(entry);
-                                            },
-                                          ),
-                                          behavior: SnackBarBehavior.floating,
-                                          margin: const EdgeInsets.fromLTRB(
-                                            16,
-                                            0,
-                                            16,
-                                            92,
-                                          ),
-                                          duration: const Duration(seconds: 5),
+                                      showSiqueSnackBar(
+                                        context,
+                                        'Removed ${entry.foodName}',
+                                        aboveDock: true,
+                                        duration: const Duration(seconds: 5),
+                                        action: SnackBarAction(
+                                          label: 'Undo',
+                                          textColor: context.sc.activeBlueText,
+                                          onPressed: () {
+                                            ref
+                                                .read(dailyFoodLogsProvider
+                                                    .notifier)
+                                                .restoreEntry(entry);
+                                          },
                                         ),
                                       );
                                     },

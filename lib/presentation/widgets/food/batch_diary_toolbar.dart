@@ -25,7 +25,6 @@ class BatchDiaryToolbar extends ConsumerWidget {
 
   Future<void> _batchCopyToDate(BuildContext context, WidgetRef ref) async {
     final now = ref.read(clockProvider)();
-    final messenger = ScaffoldMessenger.of(context);
     final picked = await showDatePicker(
       context: context,
       initialDate: now,
@@ -70,20 +69,15 @@ class BatchDiaryToolbar extends ConsumerWidget {
     notifier.addEntries(entries);
     final count = entries.length;
     onClear();
-    messenger.showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
-        content: Text(
-          'Copied $count ${count == 1 ? 'item' : 'items'} to ${DateFormat('MMM d').format(picked)}',
-        ),
-      ),
+    showSiqueSnackBar(
+      context,
+      'Copied $count ${count == 1 ? 'item' : 'items'} to ${DateFormat('MMM d').format(picked)}',
+      aboveDock: true,
     );
   }
 
   Future<void> _batchMoveToDate(BuildContext context, WidgetRef ref) async {
     final now = ref.read(clockProvider)();
-    final messenger = ScaffoldMessenger.of(context);
     final picked = await showDatePicker(
       context: context,
       initialDate: now,
@@ -131,14 +125,10 @@ class BatchDiaryToolbar extends ConsumerWidget {
     }
     final count = entries.length;
     onClear();
-    messenger.showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
-        content: Text(
-          'Moved $count ${count == 1 ? 'item' : 'items'} to ${DateFormat('MMM d').format(picked)}',
-        ),
-      ),
+    showSiqueSnackBar(
+      context,
+      'Moved $count ${count == 1 ? 'item' : 'items'} to ${DateFormat('MMM d').format(picked)}',
+      aboveDock: true,
     );
   }
 
