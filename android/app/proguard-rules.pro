@@ -1,4 +1,4 @@
-# Sique v4.3.0 — R8 / ProGuard Keep Rules
+# Sique v5.0.0 — R8 / ProGuard Keep Rules
 
 # Application entry points & Android AppWidget provider
 -keep class com.h4rysh.sique.MainActivity { *; }
@@ -35,6 +35,10 @@
 # File Picker & Share Plus
 -keep class com.mr.flutter.plugin.filepicker.** { *; }
 -keep class dev.fluttercommunity.plus.share.** { *; }
+
+# Mobile Scanner & ML Kit barcode scanning
+-keep class dev.steenbakker.mobile_scanner.** { *; }
+-keep class com.google.mlkit.vision.barcode.** { *; }
 
 # Flutter embedding optionally references Play Core deferred components (unused)
 -dontwarn com.google.android.play.core.**

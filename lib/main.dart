@@ -248,7 +248,7 @@ class _DatabaseErrorFallbackAppState extends State<DatabaseErrorFallbackApp> {
                       'Storage Initialization Error',
                       style: TextStyle(
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: context.sc.textPrimary,
                       ),
                       textAlign: TextAlign.center,

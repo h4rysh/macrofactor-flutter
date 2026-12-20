@@ -48,11 +48,17 @@ class MacroAllocationService {
         _ => 0.0,
       };
       if (rampPct > 0) {
+        final safeFloor = profile.calorieFloor.isFinite
+            ? profile.calorieFloor.clamp(800.0, 6500.0)
+            : 1200.0;
+        final safeExp = expenditureKcal.isFinite && expenditureKcal > 0
+            ? expenditureKcal
+            : 2000.0;
         final ramped = math.min(
-          expenditureKcal,
+          safeExp,
           previousAvgCalories * (1.0 + rampPct),
         );
-        return ramped.clamp(profile.calorieFloor, 6500.0).roundToDouble();
+        return ramped.clamp(safeFloor, 6500.0).roundToDouble();
       }
     }
 
@@ -205,14 +211,16 @@ class MacroAllocationService {
     var c = carbsGrams.clamp(0.0, 2000.0).roundToDouble();
 
     // Reconcile integer macro targets so that |4P + 9F + 4C - calories| <= 2.0 kcal
+    final maxCarb = style == MacroProgramStyle.keto ? 35.0 : 2000.0;
     var residual = targetCals - ((p * 4.0) + (f * 9.0) + (c * 4.0));
     if (residual.abs() > 2.0) {
       final carbAdjustment = (residual / 4.0).roundToDouble();
-      if (c + carbAdjustment >= 0.0) {
-        c += carbAdjustment;
+      final nextC = c + carbAdjustment;
+      if (nextC >= 0.0 && nextC <= maxCarb) {
+        c = nextC;
       } else {
-        c = 0.0;
-        residual = targetCals - ((p * 4.0) + (f * 9.0));
+        c = nextC.clamp(0.0, maxCarb);
+        residual = targetCals - ((p * 4.0) + (f * 9.0) + (c * 4.0));
         final fatAdjustment = (residual / 9.0).roundToDouble();
         f = math.max(20.0, f + fatAdjustment);
       }
@@ -224,7 +232,11 @@ class MacroAllocationService {
       guardIterations++;
       final diff = targetCals - ((p * 4.0) + (f * 9.0) + (c * 4.0));
       if (diff > 2.0) {
-        c += 1.0;
+        if (style == MacroProgramStyle.keto && c >= 35.0) {
+          f += 1.0;
+        } else {
+          c += 1.0;
+        }
       } else if (diff < -2.0) {
         if (c >= 1.0) {
           c -= 1.0;

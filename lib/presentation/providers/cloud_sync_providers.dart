@@ -170,11 +170,13 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
     }
     try {
       final db = _ref.read(databaseProvider);
-      await _cloudRepo.pushAllFromLocalCache(uid: uid, db: db);
+      // Pull/hydrate remote state BEFORE pushing local cache so a fresh or stale
+      // device never overwrites newer remote meals on multi-device sync.
+      await _cloudRepo.hydrateLocalCache(uid: uid, db: db);
       if (!mounted || epoch != _sessionEpoch || _authenticatedUid != uid) {
         return false;
       }
-      await _cloudRepo.hydrateLocalCache(uid: uid, db: db);
+      await _cloudRepo.pushAllFromLocalCache(uid: uid, db: db);
       if (!mounted || epoch != _sessionEpoch || _authenticatedUid != uid) {
         return false;
       }

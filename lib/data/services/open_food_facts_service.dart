@@ -49,7 +49,7 @@ class OpenFoodFactsService {
       );
       final request = http.Request('GET', uri)
         ..followRedirects = false
-        ..headers['User-Agent'] = 'SiqueNutrition/4.3 (https://sique.app)'
+        ..headers['User-Agent'] = 'SiqueNutrition/5.0 (https://sique.app)'
         ..headers['Accept'] = 'application/json';
       final streamed = await _client.send(request).timeout(_requestTimeout);
 

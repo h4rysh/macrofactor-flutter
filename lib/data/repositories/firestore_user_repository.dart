@@ -477,7 +477,8 @@ class FirestoreUserRepository implements UserCloudRepository {
     );
 
     if (snapshot.isEmpty) return;
-    applyCloudSnapshotToDatabase(db, snapshot);
+    if (uid.isEmpty || uid == 'guest') return;
+    applyCloudSnapshotToDatabase(db, snapshot, userId: uid);
   }
 
   /// Atomically hydrates [db] from a fetched [CloudUserSnapshot].
@@ -681,20 +682,14 @@ class FirestoreUserRepository implements UserCloudRepository {
 
   @override
   Future<void> clearLocalPersistence() async {
-    final fs = _firestore;
-    if (fs == null) return;
-    try {
-      await fs.terminate();
-      _persistenceConfigured = false;
-      await fs.clearPersistence();
-    } on FirebaseException catch (e, st) {
-      developer.log(
-        'Firestore clearPersistence skipped: ${e.code}',
-        name: 'FirestoreUserRepository',
-        error: e,
-        stackTrace: st,
-      );
-    }
+    // Do NOT call fs.terminate() on the default FirebaseFirestore.instance:
+    // signing back in during the same process would throw "client already terminated".
+    // Local tenant isolation is handled by SQLite ProfileDao.clearUserData() and
+    // Firestore auth-token scoping.
+    developer.log(
+      'Skipped Firestore terminate/clearPersistence for safe same-process reuse',
+      name: 'FirestoreUserRepository',
+    );
   }
 }
 

@@ -122,11 +122,9 @@ class ExpenditureSyncService {
     }
 
     final dailyLogSummaries = db.getDailyFoodLogSummaries();
-    final weightsByDate = <String, double>{
-      for (final w in weights)
-        DateFormat('yyyy-MM-dd').format(w.date): w.weightKg,
-    };
-
+    final weightSums = <String, double>{};
+    final weightCounts = <String, int>{};
+    var earliestWeight = weights.first;
     var earliestDate = DateTime(
       weights.first.date.year,
       weights.first.date.month,
@@ -135,9 +133,22 @@ class ExpenditureSyncService {
     var latestObsDate = earliestDate;
     for (final w in weights) {
       final d = DateTime(w.date.year, w.date.month, w.date.day);
-      if (d.isBefore(earliestDate)) earliestDate = d;
+      final key =
+          '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      if (w.weightKg.isFinite && w.weightKg > 0) {
+        weightSums[key] = (weightSums[key] ?? 0.0) + w.weightKg;
+        weightCounts[key] = (weightCounts[key] ?? 0) + 1;
+      }
+      if (d.isBefore(earliestDate)) {
+        earliestDate = d;
+        earliestWeight = w;
+      }
       if (d.isAfter(latestObsDate)) latestObsDate = d;
     }
+    final weightsByDate = <String, double>{
+      for (final entry in weightSums.entries)
+        entry.key: entry.value / (weightCounts[entry.key] ?? 1),
+    };
     for (final dStr in dailyLogSummaries.keys) {
       try {
         final d = DateTime.parse(dStr);
@@ -188,11 +199,11 @@ class ExpenditureSyncService {
       _ => 35.0,
     };
     final earliestIsFirstWeight =
-        earliestDate.year == weights.first.date.year &&
-            earliestDate.month == weights.first.date.month &&
-            earliestDate.day == weights.first.date.day;
+        earliestDate.year == earliestWeight.date.year &&
+            earliestDate.month == earliestWeight.date.month &&
+            earliestDate.day == earliestWeight.date.day;
     final bmr = ExpenditureKalmanV5.computeBlendedBmr(
-      weightKg: weights.first.weightKg,
+      weightKg: earliestWeight.weightKg,
       heightCm: profile.heightCm,
       age: profile.age,
       isMale: profile.isMale,
@@ -200,12 +211,21 @@ class ExpenditureSyncService {
     );
     final filter = ExpenditureKalmanV5(
       initialExpenditureKcal: baselineKcal,
-      initialWeightKg: earliestIsFirstWeight ? weights.first.weightKg : null,
+      initialWeightKg: earliestIsFirstWeight ? earliestWeight.weightKg : null,
       bmrKcal: bmr,
       sigmaE0: sigmaE0,
       qE: qE,
       enableStepPrior: enableStepPrior,
     );
+
+    final minAllowedDate =
+        DateTime(todayDate.year - 5, todayDate.month, todayDate.day);
+    final floorDate = minAllowedDate.isAfter(DateTime(2015, 1, 1))
+        ? minAllowedDate
+        : DateTime(2015, 1, 1);
+    if (earliestDate.isBefore(floorDate)) {
+      earliestDate = floorDate;
+    }
 
     final targetEndDate = (todayDate.difference(latestObsDate).inDays > 30 &&
             !dailyLogSummaries
