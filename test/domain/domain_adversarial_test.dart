@@ -476,7 +476,7 @@ void main() {
     });
 
     test(
-        'WorkoutSession.fromMap throws FormatException when start_time or end_time is invalid',
+        'WorkoutSession.fromMap falls back to epoch when start_time or end_time is invalid',
         () {
       final badDateMap = {
         'id': 'bad_session_1',
@@ -484,8 +484,9 @@ void main() {
         'end_time': '2026-10-15T09:00:00.000',
       };
 
-      expect(() => WorkoutSession.fromMap(badDateMap),
-          throwsA(isA<FormatException>()));
+      final session = WorkoutSession.fromMap(badDateMap);
+      expect(session.startTime, DateTime.fromMillisecondsSinceEpoch(0));
+      expect(session.endTime, DateTime(2026, 10, 15, 9, 0));
     });
   });
 
