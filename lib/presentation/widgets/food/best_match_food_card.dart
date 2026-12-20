@@ -173,6 +173,7 @@ class BestMatchFoodCard extends StatelessWidget {
               label: staged
                   ? '${food.name} staged ($effectiveStagedCount×). Tap to review plate'
                   : 'Stage ${food.name} on plate',
+              onTap: staged ? (onStagedTap ?? onQuickStage) : onQuickStage,
               child: ExcludeSemantics(
                 child: SiqueBouncy(
                   scaleDown: 0.94,

@@ -191,48 +191,59 @@ class WizardChoiceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
       onTap: () {
         AppHaptics.selectionClick();
         onTap();
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: selected
-              ? context.sc.calories.withValues(alpha: 0.15)
-              : context.sc.cardSurface,
-          borderRadius: AppRadii.lgBorderRadius,
-          border: Border.all(
-            color: selected ? context.sc.calories : context.sc.cardBorder,
-            width: 1.5,
+      child: GestureDetector(
+        onTap: () {
+          AppHaptics.selectionClick();
+          onTap();
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            color: selected
+                ? context.sc.calories.withValues(alpha: 0.15)
+                : context.sc.cardSurface,
+            borderRadius: AppRadii.lgBorderRadius,
+            border: Border.all(
+              color: selected ? context.sc.calories : context.sc.cardBorder,
+              width: 1.5,
+            ),
           ),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  icon,
-                  color:
-                      selected ? context.sc.calories : context.sc.textSecondary,
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color:
-                        selected ? context.sc.calories : context.sc.textPrimary,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    color: selected
+                        ? context.sc.calories
+                        : context.sc.textSecondary,
+                    size: 20,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: selected
+                          ? context.sc.calories
+                          : context.sc.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -256,31 +267,41 @@ class WizardSmallChoiceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
       onTap: () {
         AppHaptics.selectionClick();
         onTap();
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? context.sc.calories.withValues(alpha: 0.15)
-              : context.sc.cardSurface,
-          borderRadius: AppRadii.mdBorderRadius,
-          border: Border.all(
-            color: selected ? context.sc.calories : context.sc.cardBorder,
-            width: 1,
+      child: GestureDetector(
+        onTap: () {
+          AppHaptics.selectionClick();
+          onTap();
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected
+                ? context.sc.calories.withValues(alpha: 0.15)
+                : context.sc.cardSurface,
+            borderRadius: AppRadii.mdBorderRadius,
+            border: Border.all(
+              color: selected ? context.sc.calories : context.sc.cardBorder,
+              width: 1,
+            ),
           ),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: selected ? context.sc.calories : context.sc.textSecondary,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color:
+                    selected ? context.sc.calories : context.sc.textSecondary,
+              ),
             ),
           ),
         ),

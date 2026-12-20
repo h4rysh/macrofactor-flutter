@@ -397,36 +397,44 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GestureDetector(
-                key: const Key('step_23_checkbox'),
-                behavior: HitTestBehavior.opaque,
+              Semantics(
+                toggled: _disclaimerAccepted,
+                label: 'Accept metabolic estimate disclaimer',
                 onTap: () {
                   AppHaptics.selectionClick();
                   setState(() => _disclaimerAccepted = !_disclaimerAccepted);
                 },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      Checkbox(
-                        value: _disclaimerAccepted,
-                        activeColor: context.sc.activeBlue,
-                        onChanged: (val) {
-                          AppHaptics.selectionClick();
-                          setState(() => _disclaimerAccepted = val ?? false);
-                        },
-                      ),
-                      Expanded(
-                        child: Text(
-                          LegalCopy.onboardingDisclaimerAgreement,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: context.sc.textPrimary,
+                child: GestureDetector(
+                  key: const Key('step_23_checkbox'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    AppHaptics.selectionClick();
+                    setState(() => _disclaimerAccepted = !_disclaimerAccepted);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Checkbox(
+                          value: _disclaimerAccepted,
+                          activeColor: context.sc.activeBlue,
+                          onChanged: (val) {
+                            AppHaptics.selectionClick();
+                            setState(() => _disclaimerAccepted = val ?? false);
+                          },
+                        ),
+                        Expanded(
+                          child: Text(
+                            LegalCopy.onboardingDisclaimerAgreement,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: context.sc.textPrimary,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

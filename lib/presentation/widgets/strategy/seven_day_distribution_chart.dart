@@ -191,227 +191,234 @@ class _SevenDayDistributionChartState
               final textExtra =
                   (MediaQuery.textScalerOf(context).scale(12) - 12)
                       .clamp(0.0, 36.0);
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragDown: (d) => _handleScrub(
-                  context,
-                  d.localPosition,
-                  constraints.maxWidth,
-                  orderedDays,
-                ),
-                onHorizontalDragUpdate: (d) => _handleScrub(
-                  context,
-                  d.localPosition,
-                  constraints.maxWidth,
-                  orderedDays,
-                ),
-                child: SizedBox(
-                  height: 152 + textExtra,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: List.generate(orderedDays.length, (idx) {
-                      final day = orderedDays[idx];
-                      final stats = summary.days[idx];
-                      final isSelected = idx == selectedIdx;
-                      final isWorkout = day.isWorkoutDay;
+              return Semantics(
+                label:
+                    '7-day calorie distribution chart. Drag horizontally or tap a day bar to inspect.',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragDown: (d) => _handleScrub(
+                    context,
+                    d.localPosition,
+                    constraints.maxWidth,
+                    orderedDays,
+                  ),
+                  onHorizontalDragUpdate: (d) => _handleScrub(
+                    context,
+                    d.localPosition,
+                    constraints.maxWidth,
+                    orderedDays,
+                  ),
+                  child: SizedBox(
+                    height: 152 + textExtra,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: List.generate(orderedDays.length, (idx) {
+                        final day = orderedDays[idx];
+                        final stats = summary.days[idx];
+                        final isSelected = idx == selectedIdx;
+                        final isWorkout = day.isWorkoutDay;
 
-                      final plannedFactor =
-                          (0.35 + (0.65 * ((day.calories - minCal) / range)))
-                              .clamp(0.22, 1.0);
-                      final loggedFactor = stats.loggedKcal <= 0
-                          ? 0.0
-                          : (0.20 +
-                                  (0.80 *
-                                      ((stats.loggedKcal - minCal) / range)))
-                              .clamp(0.14, 1.0);
-                      final isOverBudget =
-                          stats.loggedKcal > day.calories * 1.05;
-                      final loggedColor = stats.isCompletedWildcardBonusDay
-                          ? sc.accentStrong
-                          : isOverBudget
-                              ? sc.calmOverBudget
-                              : sc.accent;
+                        final plannedFactor =
+                            (0.35 + (0.65 * ((day.calories - minCal) / range)))
+                                .clamp(0.22, 1.0);
+                        final loggedFactor = stats.loggedKcal <= 0
+                            ? 0.0
+                            : (0.20 +
+                                    (0.80 *
+                                        ((stats.loggedKcal - minCal) / range)))
+                                .clamp(0.14, 1.0);
+                        final isOverBudget =
+                            stats.loggedKcal > day.calories * 1.05;
+                        final loggedColor = stats.isCompletedWildcardBonusDay
+                            ? sc.accentStrong
+                            : isOverBudget
+                                ? sc.calmOverBudget
+                                : sc.accent;
 
-                      return Expanded(
-                        child: Semantics(
-                          button: true,
-                          selected: isSelected,
-                          label:
-                              '${day.dayName}: planned ${day.calories.round()} kcal, logged ${stats.loggedKcal.round()} kcal',
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _selectDay(context, idx, orderedDays),
-                            child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 3),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      '${day.calories.round()}',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: isSelected
-                                            ? FontWeight.w700
-                                            : FontWeight.w600,
-                                        color: isSelected
-                                            ? sc.accent
-                                            : sc.textSecondary,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures()
-                                        ],
+                        return Expanded(
+                          child: Semantics(
+                            button: true,
+                            selected: isSelected,
+                            label:
+                                '${day.dayName}: planned ${day.calories.round()} kcal, logged ${stats.loggedKcal.round()} kcal',
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () =>
+                                  _selectDay(context, idx, orderedDays),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 3),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        '${day.calories.round()}',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: isSelected
+                                              ? FontWeight.w700
+                                              : FontWeight.w600,
+                                          color: isSelected
+                                              ? sc.accent
+                                              : sc.textSecondary,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures()
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Expanded(
-                                    child: RepaintBoundary(
-                                      child: TweenAnimationBuilder<double>(
-                                        key: ValueKey(
-                                          'dist_bar_${idx}_$_waveSeed',
-                                        ),
-                                        tween: Tween<double>(
-                                          begin: MediaQuery.disableAnimationsOf(
-                                                  context)
-                                              ? plannedFactor
-                                              : 0.08,
-                                          end: plannedFactor,
-                                        ),
-                                        duration:
-                                            MediaQuery.disableAnimationsOf(
-                                                    context)
-                                                ? Duration.zero
-                                                : AppMotion.barGrow +
-                                                    Duration(
-                                                      milliseconds: idx * 45,
-                                                    ),
-                                        curve: AppMotion.stitchEaseOut,
-                                        builder: (context, animPlanned, _) {
-                                          final animLogged = plannedFactor > 0
-                                              ? (loggedFactor *
-                                                      (animPlanned /
-                                                          plannedFactor))
-                                                  .clamp(0.0, 1.0)
-                                              : 0.0;
-                                          return Stack(
-                                            alignment: Alignment.bottomCenter,
-                                            children: [
-                                              // Planned target bar (reference shell)
-                                              FractionallySizedBox(
-                                                heightFactor: animPlanned.clamp(
-                                                    0.04, 1.0),
-                                                widthFactor: 1.0,
-                                                child: AnimatedContainer(
-                                                  duration: MediaQuery
-                                                          .disableAnimationsOf(
-                                                              context)
-                                                      ? Duration.zero
-                                                      : AppMotion.fast,
-                                                  decoration: BoxDecoration(
-                                                    color: hasLoggedInWeek
-                                                        ? (isWorkout
+                                    const SizedBox(height: 6),
+                                    Expanded(
+                                      child: RepaintBoundary(
+                                        child: TweenAnimationBuilder<double>(
+                                          key: ValueKey(
+                                            'dist_bar_${idx}_$_waveSeed',
+                                          ),
+                                          tween: Tween<double>(
+                                            begin:
+                                                MediaQuery.disableAnimationsOf(
+                                                        context)
+                                                    ? plannedFactor
+                                                    : 0.08,
+                                            end: plannedFactor,
+                                          ),
+                                          duration:
+                                              MediaQuery.disableAnimationsOf(
+                                                      context)
+                                                  ? Duration.zero
+                                                  : AppMotion.barGrow +
+                                                      Duration(
+                                                        milliseconds: idx * 45,
+                                                      ),
+                                          curve: AppMotion.stitchEaseOut,
+                                          builder: (context, animPlanned, _) {
+                                            final animLogged = plannedFactor > 0
+                                                ? (loggedFactor *
+                                                        (animPlanned /
+                                                            plannedFactor))
+                                                    .clamp(0.0, 1.0)
+                                                : 0.0;
+                                            return Stack(
+                                              alignment: Alignment.bottomCenter,
+                                              children: [
+                                                // Planned target bar (reference shell)
+                                                FractionallySizedBox(
+                                                  heightFactor: animPlanned
+                                                      .clamp(0.04, 1.0),
+                                                  widthFactor: 1.0,
+                                                  child: AnimatedContainer(
+                                                    duration: MediaQuery
+                                                            .disableAnimationsOf(
+                                                                context)
+                                                        ? Duration.zero
+                                                        : AppMotion.fast,
+                                                    decoration: BoxDecoration(
+                                                      color: hasLoggedInWeek
+                                                          ? (isWorkout
+                                                              ? sc.accent
+                                                                  .withValues(
+                                                                      alpha:
+                                                                          0.16)
+                                                              : sc.cardElevated)
+                                                          : (isSelected
+                                                              ? sc.accent
+                                                              : isWorkout
+                                                                  ? sc.accent
+                                                                      .withValues(
+                                                                          alpha:
+                                                                              0.28)
+                                                                  : sc.cardElevated),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              8),
+                                                      border: Border.all(
+                                                        color: isSelected
                                                             ? sc.accent
-                                                                .withValues(
-                                                                    alpha: 0.16)
-                                                            : sc.cardElevated)
-                                                        : (isSelected
-                                                            ? sc.accent
-                                                            : isWorkout
+                                                            : hasLoggedInWeek
                                                                 ? sc.accent
                                                                     .withValues(
                                                                         alpha:
                                                                             0.28)
-                                                                : sc.cardElevated),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            8),
-                                                    border: Border.all(
-                                                      color: isSelected
-                                                          ? sc.accent
-                                                          : hasLoggedInWeek
-                                                              ? sc.accent
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.28)
-                                                              : Colors
-                                                                  .transparent,
-                                                      width: isSelected
-                                                          ? 1.5
-                                                          : 1.0,
+                                                                : Colors
+                                                                    .transparent,
+                                                        width: isSelected
+                                                            ? 1.5
+                                                            : 1.0,
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              // Logged overlay bar
-                                              if (loggedFactor > 0)
-                                                FractionallySizedBox(
-                                                  heightFactor: animLogged
-                                                      .clamp(0.04, 1.0),
-                                                  widthFactor: 0.62,
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
-                                                      color: loggedColor,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              6),
+                                                // Logged overlay bar
+                                                if (loggedFactor > 0)
+                                                  FractionallySizedBox(
+                                                    heightFactor: animLogged
+                                                        .clamp(0.04, 1.0),
+                                                    widthFactor: 0.62,
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        color: loggedColor,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(6),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                            ],
-                                          );
-                                        },
+                                              ],
+                                            );
+                                          },
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        if (stats
-                                            .isCompletedWildcardBonusDay) ...[
-                                          Icon(
-                                            Icons.bolt_rounded,
-                                            size: 10,
-                                            color: sc.expenditure,
-                                          ),
-                                        ] else if (isWorkout) ...[
-                                          Container(
-                                            width: 4,
-                                            height: 4,
-                                            decoration: BoxDecoration(
-                                              color: sc.accent,
-                                              shape: BoxShape.circle,
+                                    const SizedBox(height: 8),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          if (stats
+                                              .isCompletedWildcardBonusDay) ...[
+                                            Icon(
+                                              Icons.bolt_rounded,
+                                              size: 10,
+                                              color: sc.expenditure,
+                                            ),
+                                          ] else if (isWorkout) ...[
+                                            Container(
+                                              width: 4,
+                                              height: 4,
+                                              decoration: BoxDecoration(
+                                                color: sc.accent,
+                                                shape: BoxShape.circle,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 2),
+                                          ],
+                                          Text(
+                                            day.dayName.substring(0, 3),
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: isSelected
+                                                  ? FontWeight.w800
+                                                  : FontWeight.w600,
+                                              color: isSelected
+                                                  ? sc.textPrimary
+                                                  : sc.textSecondary,
                                             ),
                                           ),
-                                          const SizedBox(width: 2),
                                         ],
-                                        Text(
-                                          day.dayName.substring(0, 3),
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: isSelected
-                                                ? FontWeight.w800
-                                                : FontWeight.w600,
-                                            color: isSelected
-                                                ? sc.textPrimary
-                                                : sc.textSecondary,
-                                          ),
-                                        ),
-                                      ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    }),
+                        );
+                      }),
+                    ),
                   ),
                 ),
               );

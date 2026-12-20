@@ -154,8 +154,8 @@ class _SiqueBouncyState extends State<SiqueBouncy>
     final isInteractive = _isInteractive;
 
     return Semantics(
-      button: true,
-      enabled: isInteractive,
+      button: isInteractive ? true : null,
+      enabled: isInteractive ? true : null,
       label: widget.semanticLabel,
       onTap: isInteractive && widget.onTap != null ? _invokeTap : null,
       child: FocusableActionDetector(

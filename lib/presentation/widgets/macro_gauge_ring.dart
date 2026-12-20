@@ -117,6 +117,8 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
               excludeSemantics: true,
               label:
                   '${consumed.calories.round()} of ${targets.calories.round()} kcal consumed, ${remainingCalories >= 0 ? "$remainingCalories left" : "${remainingCalories.abs()} over"}',
+              hint:
+                  'Targets are ranges, not strict limits. Fuel your body without judgment.',
               child: SizedBox(
                 height: 132,
                 width: 240,

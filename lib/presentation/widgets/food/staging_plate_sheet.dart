@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/oil_modifier_display.dart';
@@ -392,93 +393,112 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                             color: context.sc.errorText,
                           ),
                         ),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: context.sc.cardElevated,
-                            borderRadius: AppRadii.mdBorderRadius,
-                            border: Border.all(
-                              color: context.sc.cardBorder,
-                              width: 0.7,
+                        child: Semantics(
+                          customSemanticsActions: {
+                            const CustomSemanticsAction(
+                              label: 'Remove item from plate',
+                            ): () {
+                              AppHaptics.warningFeedback();
+                              notifier.removeItem(item.id);
+                              _recordRemovedForUndo(item, index);
+                            },
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
                             ),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () {
-                                    AppHaptics.selectionClick();
-                                    _editStagedItem(item);
-                                  },
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        item.food.name,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700,
-                                          color: context.sc.textPrimary,
-                                        ),
+                            decoration: BoxDecoration(
+                              color: context.sc.cardElevated,
+                              borderRadius: AppRadii.mdBorderRadius,
+                              border: Border.all(
+                                color: context.sc.cardBorder,
+                                width: 0.7,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Semantics(
+                                    button: true,
+                                    label: 'Edit ${item.food.name} portion',
+                                    onTap: () {
+                                      AppHaptics.selectionClick();
+                                      _editStagedItem(item);
+                                    },
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () {
+                                        AppHaptics.selectionClick();
+                                        _editStagedItem(item);
+                                      },
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            item.food.name,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: context.sc.textPrimary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${item.quantity.toStringAsFixed(item.quantity == item.quantity.roundToDouble() ? 0 : 1)} × ${item.portionUnit.unitName} · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}g P',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: context.sc.textSecondary,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '${item.quantity.toStringAsFixed(item.quantity == item.quantity.roundToDouble() ? 0 : 1)} × ${item.portionUnit.unitName} · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}g P',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: context.sc.textSecondary,
-                                        ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                              IconButton(
-                                tooltip: 'Decrease quantity',
-                                icon: Icon(
-                                  Icons.remove_circle_outline_rounded,
-                                  size: 20,
-                                  color: context.sc.textSecondary,
+                                IconButton(
+                                  tooltip: 'Decrease quantity',
+                                  icon: Icon(
+                                    Icons.remove_circle_outline_rounded,
+                                    size: 20,
+                                    color: context.sc.textSecondary,
+                                  ),
+                                  onPressed: () {
+                                    AppHaptics.lightImpact();
+                                    final nextQty = item.quantity - step;
+                                    if (nextQty <= 0) {
+                                      final removedItem = item;
+                                      final removedIndex = index;
+                                      notifier.removeItem(item.id);
+                                      _recordRemovedForUndo(
+                                        removedItem,
+                                        removedIndex,
+                                      );
+                                    } else {
+                                      notifier.updateQuantity(item.id, nextQty);
+                                    }
+                                  },
                                 ),
-                                onPressed: () {
-                                  AppHaptics.lightImpact();
-                                  final nextQty = item.quantity - step;
-                                  if (nextQty <= 0) {
-                                    final removedItem = item;
-                                    final removedIndex = index;
-                                    notifier.removeItem(item.id);
-                                    _recordRemovedForUndo(
-                                      removedItem,
-                                      removedIndex,
+                                IconButton(
+                                  tooltip: 'Increase quantity',
+                                  icon: Icon(
+                                    Icons.add_circle_outline_rounded,
+                                    size: 20,
+                                    color: context.sc.activeBlue,
+                                  ),
+                                  onPressed: () {
+                                    AppHaptics.lightImpact();
+                                    notifier.updateQuantity(
+                                      item.id,
+                                      item.quantity + step,
                                     );
-                                  } else {
-                                    notifier.updateQuantity(item.id, nextQty);
-                                  }
-                                },
-                              ),
-                              IconButton(
-                                tooltip: 'Increase quantity',
-                                icon: Icon(
-                                  Icons.add_circle_outline_rounded,
-                                  size: 20,
-                                  color: context.sc.activeBlue,
+                                  },
                                 ),
-                                onPressed: () {
-                                  AppHaptics.lightImpact();
-                                  notifier.updateQuantity(
-                                    item.id,
-                                    item.quantity + step,
-                                  );
-                                },
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       );

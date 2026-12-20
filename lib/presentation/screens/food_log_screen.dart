@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../data/services/home_widget_sync_service.dart';
@@ -222,6 +223,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     DateTime selectedDate,
     int hour,
   ) {
+    final insertedIds = <int>[];
     for (final entry in yesterdayEntries) {
       final newLoggedAt = DateTime(
         selectedDate.year,
@@ -230,7 +232,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
         hour,
         entry.loggedAt.minute,
       );
-      ref.read(dailyFoodLogsProvider.notifier).addEntry(
+      final insertedId = ref.read(dailyFoodLogsProvider.notifier).addEntry(
             food: entry.food,
             portionUnit: PortionUnit(
               id: 0,
@@ -244,39 +246,24 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
             oilModifier: entry.oilModifier,
             loggedAt: newLoggedAt,
           );
+      insertedIds.add(insertedId);
     }
 
-    final count = yesterdayEntries.length;
-    // Show floating SnackBar with Undo support
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Copied $count ${count == 1 ? 'item' : 'items'} from yesterday',
-        ),
-        action: SnackBarAction(
-          label: 'Undo',
-          textColor: context.sc.activeBlueText,
-          onPressed: () {
-            // Remove the just-added entries (last `count` entries of this hour)
-            final current = ref.read(dailyFoodLogsProvider);
-            final todayStr = DateFormat('yyyy-MM-dd').format(selectedDate);
-            final toRemove = current
-                .where(
-                  (e) => e.date == todayStr && e.loggedAt.hour == hour,
-                )
-                .toList()
-                .reversed
-                .take(count)
-                .toList();
-            for (final e in toRemove) {
-              ref.read(dailyFoodLogsProvider.notifier).removeEntry(e.id);
-            }
-          },
-        ),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
-        duration: const Duration(seconds: 5),
+    final count = insertedIds.length;
+    showSiqueSnackBar(
+      context,
+      'Copied $count ${count == 1 ? 'item' : 'items'} from yesterday',
+      aboveDock: true,
+      duration: const Duration(seconds: 5),
+      action: SnackBarAction(
+        label: 'Undo',
+        textColor: context.sc.activeBlueText,
+        onPressed: () {
+          final notifier = ref.read(dailyFoodLogsProvider.notifier);
+          for (final id in insertedIds) {
+            notifier.removeEntry(id);
+          }
+        },
       ),
     );
   }
