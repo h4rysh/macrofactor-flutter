@@ -167,7 +167,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '${avgP}g P · ${avgF}g F · ${avgC}g C',
+                '${avgP}g P · ${avgC}g C · ${avgF}g F',
                 style: AppTypography.bodyMedium.copyWith(
                   color: sc.textSecondary,
                   fontWeight: FontWeight.w600,

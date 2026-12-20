@@ -81,6 +81,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
   ];
 
   void _switchToTab(int index) {
+    ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
     setState(() {
       _exitingIndex = _disableAnimations ? null : _currentIndex;
       _currentIndex = index;

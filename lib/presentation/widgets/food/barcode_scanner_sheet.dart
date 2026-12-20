@@ -291,11 +291,14 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                         child: TextField(
                           controller: _manualCodeCtrl,
                           keyboardType: TextInputType.number,
+                          maxLines: 1,
+                          maxLength: 18,
                           style: TextStyle(
                             color: context.sc.textPrimary,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                           decoration: InputDecoration(
+                            counterText: '',
                             hintText: 'Or type EAN / UPC (e.g. 8901262010016)',
                             hintStyle: TextStyle(
                               fontSize: 12,

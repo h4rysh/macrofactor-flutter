@@ -363,33 +363,23 @@ class _AnimatedRingPainter extends CustomPainter {
       trackPaint,
     );
 
-    // Draw progress arc
+    // Draw progress arc (capped at a full semicircle in overflowColor when over target)
+    final isOver = progress > 1.0;
     final currentSweep = sweepAngle * progress.clamp(0.0, 1.0);
     if (currentSweep > 0) {
+      final paint = isOver
+          ? (Paint()
+            ..color = overflowColor
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = strokeWidth
+            ..strokeCap = StrokeCap.round)
+          : progressPaint;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         startAngle,
         currentSweep,
         false,
-        progressPaint,
-      );
-    }
-
-    // If over target, draw an overflow accent arc
-    if (progress > 1.0) {
-      final overflowSweep = sweepAngle * (progress - 1.0).clamp(0.0, 0.5);
-      final overflowPaint = Paint()
-        ..color = overflowColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round;
-
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        startAngle,
-        overflowSweep,
-        false,
-        overflowPaint,
+        paint,
       );
     }
   }

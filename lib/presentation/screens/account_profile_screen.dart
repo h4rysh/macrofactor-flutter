@@ -58,25 +58,28 @@ class AccountProfileScreen extends ConsumerWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            children: const [
-              GoogleAccountCard(),
-              SizedBox(height: 16),
-              WorkoutStatsHeroGrid(),
-              SizedBox(height: 16),
-              WorkoutConsistencyTracker(),
-              SizedBox(height: 16),
-              RecentWorkoutsFeed(),
-              SizedBox(height: 16),
-              PhysicalStatsSummaryCard(),
-              SizedBox(height: 16),
-              HealthConnectSyncCard(),
-              SizedBox(height: 32),
-            ],
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              children: const [
+                GoogleAccountCard(),
+                SizedBox(height: 16),
+                WorkoutStatsHeroGrid(),
+                SizedBox(height: 16),
+                WorkoutConsistencyTracker(),
+                SizedBox(height: 16),
+                RecentWorkoutsFeed(),
+                SizedBox(height: 16),
+                PhysicalStatsSummaryCard(),
+                SizedBox(height: 16),
+                HealthConnectSyncCard(),
+                SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
       ),
