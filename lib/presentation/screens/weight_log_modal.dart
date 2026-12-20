@@ -217,7 +217,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
         ..removeWhere(
             (e) => DateFormat('yyyy-MM-dd').format(e.date) == _selectedDate)
         ..add(ScaleWeightEntry(
-          date: DateTime.parse(_selectedDate),
+          date: DateTime.tryParse(_selectedDate) ?? DateTime.now(),
           weightKg: parsedWeightKg,
         ));
 
@@ -280,7 +280,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         final now = ref.read(clockProvider)();
                         final picked = await showDatePicker(
                           context: context,
-                          initialDate: DateTime.parse(_selectedDate),
+                          initialDate: DateTime.tryParse(_selectedDate) ?? now,
                           firstDate: DateTime(2020),
                           lastDate: now.add(const Duration(days: 1)),
                         );

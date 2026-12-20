@@ -109,7 +109,8 @@ class WeightDao {
       final result = stmt.select([uid, startDate, endDate]);
       return result.map((row) {
         return ScaleWeightEntry(
-          date: DateTime.parse(row['date'] as String),
+          date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
           weightKg: (row['scale_weight'] as num).toDouble(),
           note: row['note'] as String?,
           source: row['source'] as String? ?? 'manual',
@@ -132,7 +133,8 @@ class WeightDao {
       final result = stmt.select([uid]);
       return result.map((row) {
         return ScaleWeightEntry(
-          date: DateTime.parse(row['date'] as String),
+          date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
           weightKg: (row['scale_weight'] as num).toDouble(),
           note: row['note'] as String?,
           source: row['source'] as String? ?? 'manual',
@@ -157,7 +159,8 @@ class WeightDao {
 
       final row = result.first;
       return ScaleWeightEntry(
-        date: DateTime.parse(row['date'] as String),
+        date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
         weightKg: (row['scale_weight'] as num).toDouble(),
         note: row['note'] as String?,
         source: row['source'] as String? ?? 'manual',
@@ -181,7 +184,8 @@ class WeightDao {
       final result = stmt.select([uid, safeLimit]);
       return result
           .map((row) => ScaleWeightEntry(
-                date: DateTime.parse(row['date'] as String),
+                date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
                 weightKg: (row['scale_weight'] as num).toDouble(),
                 note: row['note'] as String?,
                 source: row['source'] as String? ?? 'manual',

@@ -8,7 +8,8 @@ class _BackupSecondaryMappers {
       BodyMeasurementEntry(
         id: m['id'] as String,
         userId: m['user_id'] as String? ?? 'default_user',
-        date: DateTime.parse(m['date'] as String),
+        date: DateTime.tryParse(m['date']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
         waistCm: BackupCodec._clampOptionalFinite(
             m['waist_cm'] as num?, 30.0, 250.0),
         hipsCm:
@@ -25,7 +26,8 @@ class _BackupSecondaryMappers {
             m['body_fat_pct'] as num?, 2.0, 70.0),
         source: m['source'] as String? ?? 'manual',
         notes: m['notes'] as String?,
-        loggedAt: DateTime.parse(m['logged_at'] as String),
+        loggedAt: DateTime.tryParse(m['logged_at']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
       );
 
   static Map<String, dynamic> foodToMap(FoodItem f) => {
@@ -82,7 +84,8 @@ class _BackupSecondaryMappers {
         date: m['date'] as String,
         amountMl: BackupCodec._clampFinite(m['amount_ml'] as num?, 0.0, 20000.0)
             .round(),
-        loggedAt: DateTime.parse(m['logged_at'] as String),
+        loggedAt: DateTime.tryParse(m['logged_at']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
       );
 
   static Map<String, dynamic> fastingSessionToMap(FastingSession f) => {
@@ -101,10 +104,13 @@ class _BackupSecondaryMappers {
         id: m['id'] as String,
         userId: m['user_id'] as String? ?? 'default_user',
         protocol: FastingProtocol.fromString(m['protocol'] as String),
-        startTime: DateTime.parse(m['start_time'] as String),
-        targetEndTime: DateTime.parse(m['target_end_time'] as String),
+        startTime: DateTime.tryParse(m['start_time']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+        targetEndTime:
+            DateTime.tryParse(m['target_end_time']?.toString() ?? '') ??
+                DateTime.fromMillisecondsSinceEpoch(0),
         actualEndTime: m['actual_end_time'] != null
-            ? DateTime.parse(m['actual_end_time'] as String)
+            ? DateTime.tryParse(m['actual_end_time'].toString())
             : null,
         state: m['state'] as String? ?? 'completed',
         notes: m['notes'] as String?,
@@ -160,8 +166,10 @@ class _BackupSecondaryMappers {
           m['cooked_weight_g'] as num?, 0.1, 100000.0),
       prepInstructions: m['prep_instructions'] as String?,
       sourceUrl: BackupCodec._sanitizeHttpUrl(m['source_url']),
-      createdAt: DateTime.parse(m['created_at'] as String),
-      updatedAt: DateTime.parse(m['updated_at'] as String),
+      createdAt: DateTime.tryParse(m['created_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.tryParse(m['updated_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       ingredients: rawIngredients
           .map((i) => RecipeIngredient(
                 id: i['id'] as String,

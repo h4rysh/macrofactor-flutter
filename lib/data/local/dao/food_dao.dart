@@ -65,13 +65,17 @@ class FoodDao {
   }
 
   /// Asynchronously searches foods off the main UI thread via worker isolate.
-  Future<List<FoodItem>> searchFoodsAsync(String query,
-      {int limit = 30}) async {
+  Future<List<FoodItem>> searchFoodsAsync(
+    String query, {
+    int limit = 30,
+    String? userId,
+  }) async {
+    final uid = userId ?? effectiveUserId;
     final path = dbPath;
     if (path != null && path.isNotEmpty) {
       try {
         return await Isolate.run(
-          () => _isolateSearchFoods(path, query, limit),
+          () => _isolateSearchFoods(path, query, limit, uid),
         );
       } catch (e, st) {
         developer.log(
@@ -82,7 +86,7 @@ class FoodDao {
         );
       }
     }
-    return searchFoods(query, limit: limit);
+    return searchFoods(query, limit: limit, userId: uid);
   }
 
   /// Asynchronously searches foods with SQL-level filter predicates applied BEFORE `LIMIT`.
@@ -90,12 +94,14 @@ class FoodDao {
     String query, {
     String filterKey = 'all',
     int limit = 60,
+    String? userId,
   }) async {
+    final uid = userId ?? effectiveUserId;
     final path = dbPath;
     if (path != null && path.isNotEmpty) {
       try {
         return await Isolate.run(
-          () => _isolateSearchFoodsFiltered(path, query, filterKey, limit),
+          () => _isolateSearchFoodsFiltered(path, query, filterKey, limit, uid),
         );
       } catch (e, st) {
         developer.log(
@@ -106,7 +112,12 @@ class FoodDao {
         );
       }
     }
-    return searchFoodsFiltered(query, filterKey: filterKey, limit: limit);
+    return searchFoodsFiltered(
+      query,
+      filterKey: filterKey,
+      limit: limit,
+      userId: uid,
+    );
   }
 
   static List<FoodItem> _isolateSearchFoodsFiltered(
@@ -114,16 +125,18 @@ class FoodDao {
     String query,
     String filterKey,
     int limit,
+    String userId,
   ) {
     final isolateDb = sqlite3.open(path);
     try {
       isolateDb.execute('PRAGMA busy_timeout = 5000;');
       isolateDb.execute('PRAGMA query_only = ON;');
-      final dao = FoodDao(isolateDb, dbPath: path);
+      final dao = FoodDao(isolateDb, dbPath: path, userId: userId);
       return dao.searchFoodsFiltered(
         query,
         filterKey: filterKey,
         limit: limit,
+        userId: userId,
       );
     } finally {
       isolateDb.dispose();
@@ -134,13 +147,14 @@ class FoodDao {
     String path,
     String query,
     int limit,
+    String userId,
   ) {
     final isolateDb = sqlite3.open(path);
     try {
       isolateDb.execute('PRAGMA busy_timeout = 5000;');
       isolateDb.execute('PRAGMA query_only = ON;');
-      final dao = FoodDao(isolateDb, dbPath: path);
-      return dao.searchFoods(query, limit: limit);
+      final dao = FoodDao(isolateDb, dbPath: path, userId: userId);
+      return dao.searchFoods(query, limit: limit, userId: userId);
     } finally {
       isolateDb.dispose();
     }
@@ -148,15 +162,16 @@ class FoodDao {
 
   /// Searches foods using SQLite FTS5 with operator escaping and rank ordering, falling back to LIKE.
   /// Guarantees prepared statement disposal in try/finally (ISS-8-04).
-  List<FoodItem> searchFoods(String query, {int limit = 30}) {
+  List<FoodItem> searchFoods(String query, {int limit = 30, String? userId}) {
+    final uid = userId ?? effectiveUserId;
     final safeLimit = limit < 1 ? 1 : limit;
     final ftsQuery = sanitizeFts5Query(query);
     if (ftsQuery.isEmpty && query.trim().isEmpty) {
       final stmt = _db.prepare(
-        'SELECT * FROM foods WHERE is_verified >= 0 ORDER BY is_verified DESC, name ASC LIMIT ?;',
+        'SELECT * FROM foods WHERE is_verified >= 0 AND (created_by_user_id IS NULL OR created_by_user_id = ?) ORDER BY is_verified DESC, name ASC LIMIT ?;',
       );
       try {
-        final result = stmt.select([safeLimit]);
+        final result = stmt.select([uid, safeLimit]);
         return result.map(_mapFoodRow).toList();
       } finally {
         stmt.dispose();
@@ -169,11 +184,12 @@ class FoodDao {
           SELECT f.* FROM foods f
           JOIN foods_fts fts ON f.id = fts.rowid
           WHERE foods_fts MATCH ? AND f.is_verified >= 0
+            AND (f.created_by_user_id IS NULL OR f.created_by_user_id = ?)
           ORDER BY fts.rank, f.is_verified DESC, f.name ASC
           LIMIT ?;
         ''');
         try {
-          final result = ftsStmt.select([ftsQuery, safeLimit]);
+          final result = ftsStmt.select([ftsQuery, uid, safeLimit]);
           if (result.isNotEmpty) {
             return result.map(_mapFoodRow).toList();
           }
@@ -201,13 +217,14 @@ class FoodDao {
     final fallbackStmt = _db.prepare('''
       SELECT * FROM foods
       WHERE is_verified >= 0
+        AND (created_by_user_id IS NULL OR created_by_user_id = ?)
         AND (name LIKE ? ESCAPE '\\' OR aliases LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\')
       ORDER BY is_verified DESC, name ASC
       LIMIT ?;
     ''');
     try {
       final fallbackResult = fallbackStmt
-          .select([likePattern, likePattern, likePattern, safeLimit]);
+          .select([uid, likePattern, likePattern, likePattern, safeLimit]);
       return fallbackResult.map(_mapFoodRow).toList();
     } finally {
       fallbackStmt.dispose();
@@ -699,7 +716,14 @@ class FoodDao {
     } catch (_) {
       try {
         _db.execute('ROLLBACK;');
-      } catch (_) {}
+      } catch (rbErr, rbSt) {
+        developer.log(
+          'ROLLBACK failed in insertFoodLogsBatch',
+          name: 'FoodDao',
+          error: rbErr,
+          stackTrace: rbSt,
+        );
+      }
       rethrow;
     }
   }
@@ -726,7 +750,14 @@ class FoodDao {
       if (manageTransaction) {
         try {
           _db.execute('ROLLBACK;');
-        } catch (_) {}
+        } catch (rbErr, rbSt) {
+          developer.log(
+            'ROLLBACK failed in deleteFoodLogsBatch',
+            name: 'FoodDao',
+            error: rbErr,
+            stackTrace: rbSt,
+          );
+        }
       }
       rethrow;
     }
@@ -737,16 +768,18 @@ class FoodDao {
     String query, {
     String filterKey = 'all',
     int limit = 60,
+    String? userId,
   }) {
+    final uid = userId ?? effectiveUserId;
     final safeLimit = limit.clamp(1, 200);
     final trimmed = query.trim();
     if (trimmed.isEmpty) {
       final predicate = FoodSearchFilterSql.buildFilterPredicate(filterKey, '');
       final stmt = _db.prepare(
-        'SELECT * FROM foods WHERE is_verified >= 0 AND ($predicate) ORDER BY is_verified DESC, name ASC LIMIT ?;',
+        'SELECT * FROM foods WHERE is_verified >= 0 AND (created_by_user_id IS NULL OR created_by_user_id = ?) AND ($predicate) ORDER BY is_verified DESC, name ASC LIMIT ?;',
       );
       try {
-        return stmt.select([safeLimit]).map(_mapFoodRow).toList();
+        return stmt.select([uid, safeLimit]).map(_mapFoodRow).toList();
       } finally {
         stmt.dispose();
       }
@@ -760,12 +793,14 @@ class FoodDao {
         final ftsStmt = _db.prepare('''
           SELECT f.* FROM foods f
           INNER JOIN foods_fts ON f.id = foods_fts.rowid
-          WHERE foods_fts MATCH ? AND f.is_verified >= 0 AND ($ftsPredicate)
+          WHERE foods_fts MATCH ? AND f.is_verified >= 0
+            AND (f.created_by_user_id IS NULL OR f.created_by_user_id = ?)
+            AND ($ftsPredicate)
           ORDER BY bm25(foods_fts) ASC, f.is_verified DESC, f.name ASC
           LIMIT ?;
         ''');
         try {
-          final rows = ftsStmt.select([sanitized, safeLimit]);
+          final rows = ftsStmt.select([sanitized, uid, safeLimit]);
           if (rows.isNotEmpty) {
             return rows.map(_mapFoodRow).toList();
           }
@@ -791,7 +826,7 @@ class FoodDao {
     if (tokens.isEmpty) return const [];
 
     final likeClauses = <String>[];
-    final args = <Object?>[];
+    final args = <Object?>[uid];
     for (final tok in tokens) {
       final pattern = '%${FoodSearchFilterSql.escapeLikeToken(tok)}%';
       likeClauses.add(
@@ -804,7 +839,9 @@ class FoodDao {
     final predicate = FoodSearchFilterSql.buildFilterPredicate(filterKey, '');
     final stmt = _db.prepare('''
       SELECT * FROM foods
-      WHERE is_verified >= 0 AND ${likeClauses.join(' AND ')} AND ($predicate)
+      WHERE is_verified >= 0
+        AND (created_by_user_id IS NULL OR created_by_user_id = ?)
+        AND ${likeClauses.join(' AND ')} AND ($predicate)
       ORDER BY is_verified DESC, name ASC
       LIMIT ?;
     ''');

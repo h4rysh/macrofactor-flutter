@@ -85,7 +85,6 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
               else
                 Flexible(
                   child: ListView.separated(
-                    shrinkWrap: true,
                     itemCount: micros.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, idx) =>

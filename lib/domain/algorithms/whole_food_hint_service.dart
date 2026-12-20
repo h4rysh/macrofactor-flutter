@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:math' as math;
 
 import 'package:meta/meta.dart';
@@ -510,7 +511,14 @@ class WholeFoodHintService {
               entry.key.toString(): (entry.value as num).toInt(),
         };
       }
-    } catch (_) {}
+    } catch (e, st) {
+      developer.log(
+        'Failed to decode hintServingsByFoodId payload',
+        name: 'WholeFoodHintService',
+        error: e,
+        stackTrace: st,
+      );
+    }
     return const {};
   }
 

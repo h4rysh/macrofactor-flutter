@@ -622,10 +622,23 @@ void main() {
 
       final logs10 = db.getFoodLogsForDate('2026-12-10');
       final logs11 = db.getFoodLogsForDate('2026-12-11');
-      expect(logs10.length, equals(1));
-      expect(logs10.first.foodName, equals('Cloud Oats'));
-      expect(logs11.length, equals(1));
-      expect(logs11.first.foodName, equals('Cloud Paneer'));
+      // Merge semantics (DEEP-01): both local offline entries and remote cloud
+      // entries survive hydration without duplicating on repeated sync.
+      expect(logs10.length, equals(2));
+      expect(
+        logs10.map((e) => e.foodName).toSet(),
+        equals({'Local Lunch', 'Cloud Oats'}),
+      );
+      expect(logs11.length, equals(2));
+      expect(
+        logs11.map((e) => e.foodName).toSet(),
+        equals({'Local Dinner', 'Cloud Paneer'}),
+      );
+
+      // Re-hydrating the same snapshot must be strictly idempotent.
+      FirestoreUserHydrator.applyCloudSnapshotToDatabase(db, snapshot);
+      expect(db.getFoodLogsForDate('2026-12-10').length, equals(2));
+      expect(db.getFoodLogsForDate('2026-12-11').length, equals(2));
     });
   });
 }

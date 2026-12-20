@@ -218,13 +218,15 @@ class WorkoutDao {
       id: row['id'] as String,
       source: row['source'] as String? ?? WorkoutSource.healthConnect,
       title: row['title'] as String? ?? 'Workout',
-      startTime: DateTime.parse(row['start_time'] as String),
-      endTime: DateTime.parse(row['end_time'] as String),
+      startTime: DateTime.tryParse(row['start_time']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      endTime: DateTime.tryParse(row['end_time']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       durationMinutes: (row['duration_minutes'] as num).toInt(),
       caloriesBurned: (row['calories_burned'] as num).toDouble(),
       notes: row['notes'] as String?,
       createdAt: row['created_at'] != null
-          ? DateTime.parse(row['created_at'] as String)
+          ? (DateTime.tryParse(row['created_at'].toString()) ?? DateTime.now())
           : DateTime.now(),
     );
   }

@@ -353,7 +353,6 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
               else
                 Flexible(
                   child: ListView.separated(
-                    shrinkWrap: true,
                     itemCount: items.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {

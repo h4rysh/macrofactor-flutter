@@ -476,7 +476,6 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
               else
                 Flexible(
                   child: ListView.separated(
-                    shrinkWrap: true,
                     itemCount: recipes.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (context, idx) {

@@ -98,7 +98,14 @@ class ExpenditureDao {
       if (manageTransaction) {
         try {
           _db.execute('ROLLBACK;');
-        } catch (_) {}
+        } catch (rbErr, rbSt) {
+          developer.log(
+            'ROLLBACK failed in ExpenditureDao',
+            name: 'ExpenditureDao',
+            error: rbErr,
+            stackTrace: rbSt,
+          );
+        }
       }
       rethrow;
     }

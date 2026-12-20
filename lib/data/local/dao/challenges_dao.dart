@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:intl/intl.dart';
 import 'package:sique/data/local/dao/challenge_nutrient_evaluator.dart';
 import 'package:sique/data/local/dao/challenge_rule_evaluator.dart';
@@ -149,7 +151,14 @@ class ChallengesDao {
       if (manageTransaction) {
         try {
           _db.execute('ROLLBACK;');
-        } catch (_) {}
+        } catch (rbErr, rbSt) {
+          developer.log(
+            'ROLLBACK failed in ChallengesDao transaction',
+            name: 'ChallengesDao',
+            error: rbErr,
+            stackTrace: rbSt,
+          );
+        }
       }
       rethrow;
     }
@@ -248,7 +257,14 @@ class ChallengesDao {
       if (manageTransaction) {
         try {
           _db.execute('ROLLBACK;');
-        } catch (_) {}
+        } catch (rbErr, rbSt) {
+          developer.log(
+            'ROLLBACK failed in ChallengesDao transaction',
+            name: 'ChallengesDao',
+            error: rbErr,
+            stackTrace: rbSt,
+          );
+        }
       }
       rethrow;
     }
@@ -612,7 +628,14 @@ class ChallengesDao {
       if (manageTransaction) {
         try {
           _db.execute('ROLLBACK;');
-        } catch (_) {}
+        } catch (rbErr, rbSt) {
+          developer.log(
+            'ROLLBACK failed in ChallengesDao transaction',
+            name: 'ChallengesDao',
+            error: rbErr,
+            stackTrace: rbSt,
+          );
+        }
       }
       rethrow;
     }

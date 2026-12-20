@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:math' as math;
 
 import 'package:meta/meta.dart';
@@ -138,7 +139,14 @@ class WeekRebalanceHelper {
             result.add(d);
           }
         }
-      } catch (_) {}
+      } catch (e, st) {
+        developer.log(
+          'Failed to query challenge progress or decode wildcard payload',
+          name: 'WeekRebalanceHelper',
+          error: e,
+          stackTrace: st,
+        );
+      }
 
       if (ch.isFulfilled || ch.status == ChallengeStatus.completed) {
         if (ch.completedAt != null) {
@@ -183,7 +191,14 @@ class WeekRebalanceHelper {
             return DayIntakeClassifier.defaultWildcardCapKcal;
           }
         }
-      } catch (_) {}
+      } catch (e, st) {
+        developer.log(
+          'Failed to query challenge progress or decode wildcard payload',
+          name: 'WeekRebalanceHelper',
+          error: e,
+          stackTrace: st,
+        );
+      }
     }
     if (tid.contains('spike_800') || metric.contains('kcal_cap')) {
       return DayIntakeClassifier.defaultWildcardCapKcal;

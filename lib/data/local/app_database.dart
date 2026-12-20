@@ -704,14 +704,28 @@ class AppDatabase {
       } catch (_) {
         try {
           db.execute('ROLLBACK;');
-        } catch (_) {}
+        } catch (rbErr, rbSt) {
+          developer.log(
+            'ROLLBACK failed in syncBundledMasterCatalogFromFile',
+            name: 'AppDatabase',
+            error: rbErr,
+            stackTrace: rbSt,
+          );
+        }
         rethrow;
       }
     } finally {
       if (attached) {
         try {
           db.execute('DETACH DATABASE master_cat;');
-        } catch (_) {}
+        } catch (detachErr, detachSt) {
+          developer.log(
+            'DETACH master_cat failed in syncBundledMasterCatalogFromFile',
+            name: 'AppDatabase',
+            error: detachErr,
+            stackTrace: detachSt,
+          );
+        }
       }
     }
   }
@@ -748,7 +762,14 @@ class AppDatabase {
       if (tempAssetFile != null && await tempAssetFile.exists()) {
         try {
           await tempAssetFile.delete();
-        } catch (_) {}
+        } catch (delErr, delSt) {
+          developer.log(
+            'Temp catalog cleanup failed',
+            name: 'AppDatabase',
+            error: delErr,
+            stackTrace: delSt,
+          );
+        }
       }
     }
   }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:math' as math;
 
 import 'package:sique/data/local/dao/challenge_habit_wildcard_evaluator.dart';
@@ -650,7 +651,14 @@ class ChallengeRuleEvaluator {
       final decoded = jsonDecode(raw);
       if (decoded is Map<String, dynamic>) return decoded;
       if (decoded is Map) return Map<String, dynamic>.from(decoded);
-    } catch (_) {}
+    } catch (e, st) {
+      developer.log(
+        'Failed to decode challenge rule payload',
+        name: 'ChallengeRuleEvaluator',
+        error: e,
+        stackTrace: st,
+      );
+    }
     return const {};
   }
 
@@ -720,7 +728,14 @@ class ChallengeRuleEvaluator {
         final cc = (rows.first['custom_calories'] as num?)?.toDouble();
         if (cc != null && cc > 0) return cc;
       }
-    } catch (_) {}
+    } catch (e, st) {
+      developer.log(
+        'Failed to decode challenge rule payload',
+        name: 'ChallengeRuleEvaluator',
+        error: e,
+        stackTrace: st,
+      );
+    }
     return 2000.0;
   }
 

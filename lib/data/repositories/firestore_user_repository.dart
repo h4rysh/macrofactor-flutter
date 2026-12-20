@@ -514,6 +514,7 @@ class FirestoreUserRepository implements UserCloudRepository {
     required String uid,
     required AppDatabase db,
   }) async {
+    if (uid.isEmpty || uid == 'guest') return;
     final fs = _firestore;
     if (fs == null) return;
 
@@ -544,7 +545,6 @@ class FirestoreUserRepository implements UserCloudRepository {
     );
 
     if (snapshot.isEmpty) return;
-    if (uid.isEmpty || uid == 'guest') return;
     applyCloudSnapshotToDatabase(db, snapshot, userId: uid);
   }
 

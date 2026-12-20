@@ -1,4 +1,6 @@
 import 'package:meta/meta.dart';
+import 'dart:developer' as developer;
+
 import 'package:sqlite3/common.dart';
 
 /// Persisted daily biometric record (currently daily step count and pedometer source).
@@ -150,7 +152,14 @@ class BiometricsDao {
       if (manageTransaction) {
         try {
           _db.execute('ROLLBACK;');
-        } catch (_) {}
+        } catch (rbErr, rbSt) {
+          developer.log(
+            'ROLLBACK failed in BiometricsDao',
+            name: 'BiometricsDao',
+            error: rbErr,
+            stackTrace: rbSt,
+          );
+        }
       }
       rethrow;
     }

@@ -235,7 +235,14 @@ class FirebaseAuthRepository implements AuthRepository {
         );
         try {
           await _googleSignIn.signOut();
-        } catch (_) {}
+        } catch (signOutErr, signOutSt) {
+          developer.log(
+            'GoogleSignIn.signOut fallback failed during account deletion',
+            name: 'FirebaseAuthRepository',
+            error: signOutErr,
+            stackTrace: signOutSt,
+          );
+        }
       }
     }
 

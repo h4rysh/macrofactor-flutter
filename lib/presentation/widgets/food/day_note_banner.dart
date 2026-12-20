@@ -222,7 +222,6 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
             maxHeight: MediaQuery.sizeOf(ctx).height * 0.65,
           ),
           child: ListView(
-            shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
               Text(

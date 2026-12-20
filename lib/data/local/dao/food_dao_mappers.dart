@@ -74,7 +74,8 @@ class FoodDaoMappers {
         (o) => o.name == row['oil_modifier'],
         orElse: () => OilModifier.standard,
       ),
-      loggedAt: DateTime.parse(row['logged_at'] as String),
+      loggedAt: DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       iconSvg: row['icon_svg'] as String,
     );
   }

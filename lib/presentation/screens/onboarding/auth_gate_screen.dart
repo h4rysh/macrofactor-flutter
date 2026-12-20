@@ -97,17 +97,15 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
             : null,
       ),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                         const Spacer(flex: 1),
                         // Lock / Account Badge
                         Center(
@@ -276,10 +274,8 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                       ],
                     ),
                   ),
-                ),
-              ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );

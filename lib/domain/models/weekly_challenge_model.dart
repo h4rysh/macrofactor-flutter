@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
@@ -118,7 +119,14 @@ class WeeklyChallengeModel {
           if (decoded is List) {
             return decoded.whereType<num>().map((e) => e.toInt()).toList();
           }
-        } catch (_) {}
+        } catch (e, st) {
+          developer.log(
+            'Failed to parse hint_food_ids JSON; falling back to CSV split',
+            name: 'WeeklyChallengeModel',
+            error: e,
+            stackTrace: st,
+          );
+        }
       }
       return trimmed
           .split(',')

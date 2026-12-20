@@ -519,7 +519,14 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
             .where((id) => id.isNotEmpty)
             .toList();
       }
-    } on Object catch (_) {}
+    } on Object catch (e, st) {
+      developer.log(
+        'Failed to decode proposedChallengeIds from signalSummaryJson',
+        name: 'StrategyProviders',
+        error: e,
+        stackTrace: st,
+      );
+    }
     return const [];
   }
 
@@ -668,18 +675,15 @@ final dayMacroTargetForSelectedDateProvider = Provider<MacroTarget>((ref) {
     );
   }
 
-  try {
-    final date = DateTime.parse(selectedDateStr);
-    return program.targetForDate(date).toMacroTarget();
-  } on FormatException catch (e, st) {
+  final date = DateTime.tryParse(selectedDateStr);
+  if (date == null) {
     developer.log(
       'Invalid selectedDateStr "$selectedDateStr", defaulting to day 1 target',
       name: 'StrategyProviders',
-      error: e,
-      stackTrace: st,
     );
     return program.days.first.toMacroTarget();
   }
+  return program.targetForDate(date).toMacroTarget();
 });
 
 /// Target daily calories and macronutrient breakdown for the selected date.

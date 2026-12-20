@@ -325,15 +325,25 @@ class DashboardScreen extends ConsumerWidget {
 
                           return SiqueEntrance(
                             index: 2,
-                            child: IntrinsicHeight(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Expanded(child: expenditureCard),
-                                  const SizedBox(width: 12),
-                                  Expanded(child: weightCard),
-                                ],
-                              ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: ConstrainedBox(
+                                    constraints:
+                                        const BoxConstraints(minHeight: 168),
+                                    child: expenditureCard,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: ConstrainedBox(
+                                    constraints:
+                                        const BoxConstraints(minHeight: 168),
+                                    child: weightCard,
+                                  ),
+                                ),
+                              ],
                             ),
                           );
                         },

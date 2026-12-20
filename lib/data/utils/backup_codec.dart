@@ -496,7 +496,8 @@ class BackupCodec {
 
   static ScaleWeightEntry weightFromMap(Map<String, dynamic> map) =>
       ScaleWeightEntry(
-        date: DateTime.parse(map['date'] as String),
+        date: DateTime.tryParse(map['date']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
         weightKg: _clampFinite(
           map['weightKg'] as num?,
           20.0,
@@ -561,7 +562,8 @@ class BackupCodec {
       fat: clampedFat,
       fiber: clampedFiber,
       oilModifier: oilMod,
-      loggedAt: DateTime.parse(map['loggedAt'] as String),
+      loggedAt: DateTime.tryParse(map['loggedAt']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       iconSvg: map['iconSvg'] as String? ?? 'i1.svg',
     );
   }

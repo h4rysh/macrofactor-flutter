@@ -148,10 +148,9 @@ class QuickActionsSheet extends StatelessWidget {
                   const SizedBox(height: 16),
 
                   // 2x2 Bento Grid — Vitality Coral-Red primary hero tile + monochrome elevated tiles
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                         Expanded(
                           child: SiqueEntrance(
                             index: 0,
@@ -207,12 +206,10 @@ class QuickActionsSheet extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
                   const SizedBox(height: 12),
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                         Expanded(
                           child: SiqueEntrance(
                             index: 2,
@@ -261,7 +258,6 @@ class QuickActionsSheet extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
                   const SizedBox(height: 12),
 
                   // 2 Full-Width Utility Rows
@@ -461,12 +457,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
 
   @override
   Widget build(BuildContext context) {
-    DateTime parsedDate;
-    try {
-      parsedDate = DateTime.parse(widget.date);
-    } catch (_) {
-      parsedDate = DateTime.now();
-    }
+    final parsedDate = DateTime.tryParse(widget.date) ?? DateTime.now();
     final formattedDate = DateFormat('EEEE, MMM d').format(parsedDate);
 
     return Container(

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:math' as math;
 
 import 'package:sique/data/local/dao/biometrics_dao.dart';
@@ -702,7 +703,14 @@ class CoachingSnapshotBuilders {
               .where((e) => e.isNotEmpty)
               .toSet();
         }
-      } catch (_) {}
+      } catch (e, st) {
+        developer.log(
+          'Failed to parse JSON tag list; falling back to CSV split',
+          name: 'CoachingSnapshotBuilders',
+          error: e,
+          stackTrace: st,
+        );
+      }
     }
     return trimmed
         .split(',')

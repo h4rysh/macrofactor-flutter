@@ -376,15 +376,13 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
               );
             }
 
-            return IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: adaptiveBurnCard),
-                  const SizedBox(width: 12),
-                  Expanded(child: goalProgressCard),
-                ],
-              ),
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: adaptiveBurnCard),
+                const SizedBox(width: 12),
+                Expanded(child: goalProgressCard),
+              ],
             );
           },
         ),

@@ -137,7 +137,14 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
           if (await file.exists()) {
             await file.delete();
           }
-        } catch (_) {}
+        } catch (delErr, delSt) {
+          developer.log(
+            'Temp export file cleanup failed',
+            name: 'DataExportScreen',
+            error: delErr,
+            stackTrace: delSt,
+          );
+        }
       }
 
       if (shareResult.status == ShareResultStatus.success) {

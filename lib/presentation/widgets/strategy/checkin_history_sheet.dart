@@ -199,7 +199,6 @@ class CheckinHistorySheet extends ConsumerWidget {
                 ] else
                   Flexible(
                     child: ListView.separated(
-                      shrinkWrap: true,
                       physics: const ClampingScrollPhysics(),
                       itemCount: history.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 12),

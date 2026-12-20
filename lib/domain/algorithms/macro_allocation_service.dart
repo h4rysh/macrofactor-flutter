@@ -21,25 +21,26 @@ class MacroAllocationService {
       return profile.customCalories!.clamp(400.0, 10000.0).roundToDouble();
     }
 
+    final safeFloor = profile.calorieFloor.isFinite
+        ? profile.calorieFloor.clamp(800.0, 6500.0)
+        : 1200.0;
+    final safeExp = expenditureKcal.isFinite && expenditureKcal > 0
+        ? expenditureKcal
+        : 2000.0;
+
     if (profile.isInDietBreak) {
-      return expenditureKcal
-          .clamp(profile.calorieFloor, 6500.0)
-          .roundToDouble();
+      return safeExp.clamp(safeFloor, 6500.0).roundToDouble();
     }
 
     if (profile.reverseDietPacing != 'none' &&
         previousAvgCalories != null &&
         previousAvgCalories > 0) {
-      if (previousAvgCalories >= expenditureKcal) {
-        return expenditureKcal
-            .clamp(profile.calorieFloor, 6500.0)
-            .roundToDouble();
+      if (previousAvgCalories >= safeExp) {
+        return safeExp.clamp(safeFloor, 6500.0).roundToDouble();
       }
       if (!applyReverseRamp) {
-        final upper = math.max(profile.calorieFloor, expenditureKcal);
-        return previousAvgCalories
-            .clamp(profile.calorieFloor, upper)
-            .roundToDouble();
+        final upper = math.max(safeFloor, safeExp);
+        return previousAvgCalories.clamp(safeFloor, upper).roundToDouble();
       }
       final rampPct = switch (profile.reverseDietPacing) {
         'conservative' => 0.025,
@@ -48,12 +49,6 @@ class MacroAllocationService {
         _ => 0.0,
       };
       if (rampPct > 0) {
-        final safeFloor = profile.calorieFloor.isFinite
-            ? profile.calorieFloor.clamp(800.0, 6500.0)
-            : 1200.0;
-        final safeExp = expenditureKcal.isFinite && expenditureKcal > 0
-            ? expenditureKcal
-            : 2000.0;
         final ramped = math.min(
           safeExp,
           previousAvgCalories * (1.0 + rampPct),
@@ -72,8 +67,8 @@ class MacroAllocationService {
           1100.0),
     };
 
-    final rawTarget = expenditureKcal + dailyEnergyDeltaKcal;
-    return rawTarget.clamp(profile.calorieFloor, 6500.0).roundToDouble();
+    final rawTarget = safeExp + dailyEnergyDeltaKcal;
+    return rawTarget.clamp(safeFloor, 6500.0).roundToDouble();
   }
 
   /// Calculates daily macronutrients based on caloric budget, body mass, and program style.

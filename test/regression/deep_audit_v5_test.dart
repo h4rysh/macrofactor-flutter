@@ -239,4 +239,149 @@ void main() {
       );
     },
   );
+
+  test(
+    'FoodDao.searchFoods and searchFoodsFiltered isolate custom foods by tenant',
+    () {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+
+      db.rawDb.execute('''
+        INSERT INTO foods (
+          id, uuid, name, category, region, calories, protein, carbs, fat, fiber,
+          icon_svg, source, aliases, is_verified, created_by_user_id
+        ) VALUES (
+          100, 'cat_rice', 'Steamed Rice', 'Grains', 'Global', 130, 2.7, 28, 0.3, 0.4,
+          'i1.svg', 'ICMR_NIN_USDA', 'chawal', 1, NULL
+        );
+      ''');
+      db.foodDao.insertFood(
+        const FoodItem(
+          id: -1,
+          uuid: 'custom_alice_shake',
+          name: 'Alice Secret Shake',
+          category: 'Custom',
+          region: 'Custom',
+          caloriesPer100g: 150,
+          proteinPer100g: 25,
+          carbsPer100g: 5,
+          fatPer100g: 3,
+          fiberPer100g: 1,
+          iconSvg: 'i1.svg',
+          source: 'Custom',
+          aliases: 'shake',
+          isVerified: false,
+        ),
+        userId: 'uid_alice',
+      );
+      db.rawDb.execute("INSERT INTO foods_fts(foods_fts) VALUES('rebuild');");
+
+      final aliceResults =
+          db.foodDao.searchFoods('shake', userId: 'uid_alice').map((f) => f.uuid);
+      final bobResults =
+          db.foodDao.searchFoods('shake', userId: 'uid_bob').map((f) => f.uuid);
+      final bobFiltered = db.foodDao
+          .searchFoodsFiltered('shake', userId: 'uid_bob')
+          .map((f) => f.uuid);
+      final bobEmpty =
+          db.foodDao.searchFoods('', userId: 'uid_bob').map((f) => f.uuid);
+
+      expect(aliceResults, contains('custom_alice_shake'));
+      expect(bobResults, isNot(contains('custom_alice_shake')));
+      expect(bobFiltered, isNot(contains('custom_alice_shake')));
+      expect(bobEmpty, contains('cat_rice'));
+      expect(bobEmpty, isNot(contains('custom_alice_shake')));
+    },
+  );
+
+  test(
+    'DEEP-01: _hydrateDailyLogs merges offline foodLogs and waterLogs instead of wiping',
+    () {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
+
+      final localTime = DateTime(2026, 12, 20, 8, 30);
+      final remoteTime = DateTime(2026, 12, 20, 13, 0);
+
+      db.foodDao.insertFoodLog(
+        FoodLogEntry(
+          date: '2026-12-20',
+          mealType: MealType.breakfast,
+          foodId: 100,
+          foodName: 'Offline Oats',
+          servingQuantity: 1,
+          unitName: 'bowl',
+          gramWeight: 100,
+          calories: 350,
+          protein: 12,
+          carbs: 60,
+          fat: 6,
+          fiber: 8,
+          oilModifier: OilModifier.standard,
+          loggedAt: localTime,
+          iconSvg: 'i1.svg',
+        ),
+        userId: 'uid_alice',
+      );
+      db.waterDao.logWater(
+        300,
+        date: DateTime(2026, 12, 20),
+        loggedAt: localTime,
+        userId: 'uid_alice',
+      );
+
+      final remoteBucket = FirestoreUserRepository.buildDailyBucketMap(
+        dateStr: '2026-12-20',
+        foodLogs: [
+          FoodLogEntry(
+            date: '2026-12-20',
+            mealType: MealType.lunch,
+            foodId: 200,
+            foodName: 'Remote Dal',
+            servingQuantity: 1,
+            unitName: 'bowl',
+            gramWeight: 150,
+            calories: 220,
+            protein: 12,
+            carbs: 32,
+            fat: 5,
+            fiber: 7,
+            oilModifier: OilModifier.standard,
+            loggedAt: remoteTime,
+            iconSvg: 'i1.svg',
+          ),
+        ],
+        waterLogs: [
+          WaterLog(
+            date: '2026-12-20',
+            amountMl: 500,
+            loggedAt: remoteTime,
+          ),
+        ],
+        dayComplete: null,
+        dayNote: null,
+        steps: null,
+        stepSource: null,
+        fastingSessions: const [],
+        workouts: const [],
+      );
+
+      FirestoreUserRepository.applyCloudSnapshotToDatabase(
+        db,
+        CloudUserSnapshot(dailyLogs: [remoteBucket]),
+        userId: 'uid_alice',
+      );
+
+      final mergedFoods =
+          db.foodDao.getFoodLogsForDate('2026-12-20', userId: 'uid_alice');
+      expect(
+        mergedFoods.map((f) => f.foodName).toSet(),
+        equals({'Offline Oats', 'Remote Dal'}),
+      );
+      expect(
+        db.waterDao.getDailyWaterMl(DateTime(2026, 12, 20), userId: 'uid_alice'),
+        equals(800),
+      );
+    },
+  );
 }

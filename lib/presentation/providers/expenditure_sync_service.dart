@@ -150,19 +150,17 @@ class ExpenditureSyncService {
         entry.key: entry.value / (weightCounts[entry.key] ?? 1),
     };
     for (final dStr in dailyLogSummaries.keys) {
-      try {
-        final d = DateTime.parse(dStr);
-        final truncated = DateTime(d.year, d.month, d.day);
-        if (truncated.isBefore(earliestDate)) earliestDate = truncated;
-        if (truncated.isAfter(latestObsDate)) latestObsDate = truncated;
-      } on FormatException catch (e, st) {
+      final d = DateTime.tryParse(dStr);
+      if (d == null) {
         developer.log(
           'Invalid date key encountered in dailyLogSummaries: "$dStr"',
           name: 'ExpenditureSyncService',
-          error: e,
-          stackTrace: st,
         );
+        continue;
       }
+      final truncated = DateTime(d.year, d.month, d.day);
+      if (truncated.isBefore(earliestDate)) earliestDate = truncated;
+      if (truncated.isAfter(latestObsDate)) latestObsDate = truncated;
     }
 
     final isNotSureTrend =
@@ -597,7 +595,14 @@ class ExpenditureSyncService {
                 calorieCap ??= DayIntakeClassifier.defaultWildcardCapKcal;
               }
             }
-          } catch (_) {}
+          } catch (e, st) {
+            developer.log(
+              'Failed to decode wildcard challenge rulePayload',
+              name: 'ExpenditureSyncService',
+              error: e,
+              stackTrace: st,
+            );
+          }
         }
 
         if (!isLowCal &&

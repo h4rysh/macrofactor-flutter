@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:sique/domain/models/lifestyle_models.dart';
 import 'package:sqlite3/common.dart';
 
@@ -67,7 +69,14 @@ class FastingDao {
     } catch (_) {
       try {
         _db.execute('ROLLBACK;');
-      } catch (_) {}
+      } catch (rbErr, rbSt) {
+        developer.log(
+          'ROLLBACK failed in FastingDao',
+          name: 'FastingDao',
+          error: rbErr,
+          stackTrace: rbSt,
+        );
+      }
       rethrow;
     }
   }

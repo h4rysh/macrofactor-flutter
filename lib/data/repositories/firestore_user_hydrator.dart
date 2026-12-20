@@ -305,24 +305,24 @@ class FirestoreUserHydrator {
 
       final rawFoodLogs = bucket['foodLogs'];
       if (rawFoodLogs is List) {
+        // Merge remote food logs into local rows by deterministic composite key
+        // so unsynced offline entries survive pull-before-push hydration.
         final existing = db.foodDao.getFoodLogsForDate(dateStr, userId: dbUid);
-        final existingIds =
-            existing.map((e) => e.id).whereType<int>().toList(growable: false);
-        if (existingIds.isNotEmpty) {
-          db.foodDao.deleteFoodLogsBatch(
-            existingIds,
-            userId: dbUid,
-            manageTransaction: false,
-          );
-        }
+        final existingKeys = <String>{
+          for (final e in existing)
+            '${e.foodId}|${e.loggedAt.toUtc().toIso8601String()}|${e.gramWeight.toStringAsFixed(2)}',
+        };
         for (final item in rawFoodLogs) {
           if (item is Map<String, dynamic>) {
             final entry = BackupCodec.foodLogFromMap(item);
             final remapped = remappedFoodIds[entry.foodId];
-            db.foodDao.insertFoodLog(
-              remapped != null ? entry.copyWith(foodId: remapped) : entry,
-              userId: dbUid,
-            );
+            final effectiveEntry =
+                remapped != null ? entry.copyWith(foodId: remapped) : entry;
+            final key =
+                '${effectiveEntry.foodId}|${effectiveEntry.loggedAt.toUtc().toIso8601String()}|${effectiveEntry.gramWeight.toStringAsFixed(2)}';
+            if (existingKeys.add(key)) {
+              db.foodDao.insertFoodLog(effectiveEntry, userId: dbUid);
+            }
           }
         }
       }
@@ -331,7 +331,13 @@ class FirestoreUserHydrator {
       if (rawWaterLogs is List) {
         final bucketDate = DateTime.tryParse(dateStr);
         if (bucketDate != null) {
-          db.waterDao.clearDayWater(bucketDate, userId: dbUid);
+          // Merge remote water logs by (loggedAt, amountMl) so offline taps survive.
+          final existingWater =
+              db.waterDao.getWaterEntriesForDate(bucketDate, userId: dbUid);
+          final existingKeys = <String>{
+            for (final w in existingWater)
+              '${w.loggedAt.toUtc().toIso8601String()}|${w.amountMl}',
+          };
           for (final item in rawWaterLogs) {
             if (item is Map<String, dynamic>) {
               final amount = (item['amount_ml'] as num?)?.round();
@@ -339,12 +345,15 @@ class FirestoreUserHydrator {
               final loggedAt =
                   DateTime.tryParse(item['logged_at']?.toString() ?? '') ??
                       bucketDate;
-              db.waterDao.logWater(
-                amount,
-                date: bucketDate,
-                loggedAt: loggedAt,
-                userId: dbUid,
-              );
+              final key = '${loggedAt.toUtc().toIso8601String()}|$amount';
+              if (existingKeys.add(key)) {
+                db.waterDao.logWater(
+                  amount,
+                  date: bucketDate,
+                  loggedAt: loggedAt,
+                  userId: dbUid,
+                );
+              }
             }
           }
         }

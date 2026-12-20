@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:math' as math;
 
 import 'package:sique/data/local/app_database.dart';
@@ -319,7 +320,14 @@ class CoachingDataAggregator {
       if (decoded is Map) {
         return WeeklyMacroProgram.fromJson(Map<String, dynamic>.from(decoded));
       }
-    } catch (_) {}
+    } catch (e, st) {
+      developer.log(
+        'Failed to decode previousProgramJson',
+        name: 'CoachingDataAggregator',
+        error: e,
+        stackTrace: st,
+      );
+    }
     return null;
   }
 
@@ -470,7 +478,8 @@ class CoachingDataAggregator {
     try {
       return stmt.select([uid, endStr]).map((row) {
         return ScaleWeightEntry(
-          date: DateTime.parse(row['date'] as String),
+          date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
           weightKg: (row['scale_weight'] as num).toDouble(),
           note: row['note'] as String?,
           source: row['source'] as String? ?? 'manual',
