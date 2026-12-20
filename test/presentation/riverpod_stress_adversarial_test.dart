@@ -71,7 +71,10 @@ void main() {
     late DelayedMockHealthSyncAdapter mockAdapter;
     late ProviderContainer container;
 
+    late DateTime fakeNow;
+
     setUp(() {
+      fakeNow = DateTime(2026, 12, 20, 10, 0);
       rawDb = sqlite3.openInMemory();
       appDb = AppDatabase(rawDb);
       appDb.initUserTables();
@@ -83,6 +86,7 @@ void main() {
           databaseProvider.overrideWithValue(appDb),
           authRepositoryProvider.overrideWithValue(mockAuth),
           healthSyncAdapterProvider.overrideWithValue(mockAdapter),
+          clockProvider.overrideWithValue(() => fakeNow),
         ],
       );
     });
@@ -235,7 +239,7 @@ void main() {
     test(
         'Stress: 15 concurrent syncNow() calls trigger exactly 1 adapter run and 14 rejections',
         () async {
-      final now = DateTime.now();
+      final now = fakeNow;
       mockAdapter.setWorkouts([
         buildTestSession(
             id: 'sync_stress_1', title: 'Powerlifting Meet', startTime: now),
@@ -271,12 +275,18 @@ void main() {
     test(
         'Stress: 20 rapid sequential syncNow() executions remain strictly idempotent',
         () async {
-      final now = DateTime.now();
+      final now = fakeNow;
       mockAdapter.setWorkouts([
         buildTestSession(
-            id: 'idempotent_w1', durationMinutes: 60, caloriesBurned: 500),
+            id: 'idempotent_w1',
+            startTime: fakeNow,
+            durationMinutes: 60,
+            caloriesBurned: 500),
         buildTestSession(
-            id: 'idempotent_w2', durationMinutes: 45, caloriesBurned: 350),
+            id: 'idempotent_w2',
+            startTime: fakeNow,
+            durationMinutes: 45,
+            caloriesBurned: 350),
       ]);
       mockAdapter.setWeights([
         ScaleWeightEntry(date: now, weightKg: 80.0),
@@ -285,6 +295,7 @@ void main() {
       final notifier = container.read(healthConnectSyncProvider.notifier);
 
       for (var i = 0; i < 20; i++) {
+        fakeNow = fakeNow.add(const Duration(seconds: 6));
         final ok = await notifier.syncNow();
         expect(ok, isTrue);
       }
@@ -312,7 +323,8 @@ void main() {
       expect(errorState.isError, isTrue);
       expect(errorState.errorMessage, isNotNull);
 
-      // Second run: adapter recovered
+      // Second run: adapter recovered (past 5s sync cooldown)
+      fakeNow = fakeNow.add(const Duration(seconds: 6));
       mockAdapter.shouldFailFetchWorkouts = false;
       final recoverResult = await notifier.syncNow();
       expect(recoverResult, isTrue);

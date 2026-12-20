@@ -511,18 +511,21 @@ void main() {
         ),
       );
 
-      final opacityFinder = find.ancestor(
-        of: find.text('StaggeredItem'),
-        matching: find.byType(Opacity),
-      );
+      final opacityFinder = find
+          .descendant(
+            of: find.byType(SiqueEntrance),
+            matching: find.byType(FadeTransition),
+          )
+          .first;
 
       // Initial opacity is 0.0
-      expect((tester.widget(opacityFinder) as Opacity).opacity,
+      expect((tester.widget(opacityFinder) as FadeTransition).opacity.value,
           closeTo(0.0, 0.05));
 
       // Settle initial animation
       await tester.pumpAndSettle();
-      expect((tester.widget(opacityFinder) as Opacity).opacity, 1.0);
+      expect(
+          (tester.widget(opacityFinder) as FadeTransition).opacity.value, 1.0);
 
       // Rebuild parent 5 times rapidly
       for (var i = 1; i <= 5; i++) {
@@ -530,7 +533,8 @@ void main() {
         await tester.pump();
         expect(find.text('RebuildState: $i'), findsOneWidget);
         // Opacity MUST remain 1.0 and not reset to 0.0
-        expect((tester.widget(opacityFinder) as Opacity).opacity, 1.0,
+        expect((tester.widget(opacityFinder) as FadeTransition).opacity.value,
+            1.0,
             reason: 'SiqueEntrance must never replay on rebuild $i');
       }
     });

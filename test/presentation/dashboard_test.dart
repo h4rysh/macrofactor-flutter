@@ -11,7 +11,6 @@ void main() {
 
   setUp(() {
     db = AppDatabase.inMemory();
-    db.setSetting('onboarding_completed', 'true');
     final now = DateTime(2026, 12, 12);
     db.saveAccountSession(
       UserAccount(
@@ -24,6 +23,7 @@ void main() {
         isAuthenticated: true,
       ),
     );
+    db.setSetting('onboarding_completed', 'true');
   });
 
   tearDown(() {

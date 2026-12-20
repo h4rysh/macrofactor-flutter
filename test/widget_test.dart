@@ -32,7 +32,6 @@ void main() {
   testWidgets('App root loads Dashboard directly when onboarding is completed',
       (WidgetTester tester) async {
     final db = AppDatabase.inMemory();
-    db.setSetting('onboarding_completed', 'true');
     final now = DateTime(2026, 12, 12);
     db.saveAccountSession(
       UserAccount(
@@ -45,6 +44,7 @@ void main() {
         isAuthenticated: true,
       ),
     );
+    db.setSetting('onboarding_completed', 'true');
 
     await tester.pumpWidget(
       ProviderScope(

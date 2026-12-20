@@ -20,8 +20,10 @@ void main() {
     late MockHealthSyncAdapter mockAdapter;
     late MockAuthService mockAuth;
     late ProviderContainer container;
+    late DateTime fakeNow;
 
     setUp(() {
+      fakeNow = DateTime(2026, 12, 20, 10, 0);
       rawDb = sqlite3.openInMemory();
       appDb = AppDatabase(rawDb);
       appDb.initUserTables();
@@ -33,6 +35,10 @@ void main() {
           databaseProvider.overrideWithValue(appDb),
           healthSyncAdapterProvider.overrideWithValue(mockAdapter),
           authRepositoryProvider.overrideWithValue(mockAuth),
+          clockProvider.overrideWithValue(() {
+            fakeNow = fakeNow.add(const Duration(seconds: 6));
+            return fakeNow;
+          }),
         ],
       );
     });

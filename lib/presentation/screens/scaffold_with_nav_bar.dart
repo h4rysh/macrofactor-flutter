@@ -189,6 +189,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                             // 3. Center Floating Action Button (+)
                             Expanded(
                               child: Center(
+                                heightFactor: 1.0,
                                 child: Semantics(
                                   button: true,
                                   label: 'Open quick actions menu',

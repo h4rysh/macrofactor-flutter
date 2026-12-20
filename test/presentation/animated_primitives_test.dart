@@ -114,23 +114,27 @@ void main() {
         ),
       );
 
-      // At t=0, Opacity is 0.0 and Offset is at offsetY
+      // At t=0, FadeTransition opacity is 0.0 and Offset is at offsetY
       expect(find.text('Entrance Item'), findsOneWidget);
-      final opacityFinder = find.ancestor(
-        of: find.text('Entrance Item'),
-        matching: find.byType(Opacity),
-      );
-      final transformFinder = find.ancestor(
-        of: find.text('Entrance Item'),
-        matching: find.byType(Transform),
-      );
+      final opacityFinder = find
+          .descendant(
+            of: find.byType(SiqueEntrance),
+            matching: find.byType(FadeTransition),
+          )
+          .first;
+      final transformFinder = find
+          .descendant(
+            of: find.byType(SiqueEntrance),
+            matching: find.byType(Transform),
+          )
+          .first;
 
       expect(opacityFinder, findsOneWidget);
       expect(transformFinder, findsOneWidget);
 
-      Opacity opacityWidget = tester.widget(opacityFinder);
+      FadeTransition opacityWidget = tester.widget(opacityFinder);
       Transform transformWidget = tester.widget(transformFinder);
-      expect(opacityWidget.opacity, closeTo(0.0, 0.01));
+      expect(opacityWidget.opacity.value, closeTo(0.0, 0.01));
       expect(
         transformWidget.transform.getTranslation().y,
         closeTo(20.0, 0.01),
@@ -140,8 +144,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       opacityWidget = tester.widget(opacityFinder);
       transformWidget = tester.widget(transformFinder);
-      expect(opacityWidget.opacity, greaterThan(0.0));
-      expect(opacityWidget.opacity, lessThan(1.0));
+      expect(opacityWidget.opacity.value, greaterThan(0.0));
+      expect(opacityWidget.opacity.value, lessThan(1.0));
       expect(transformWidget.transform.getTranslation().y, lessThan(20.0));
       expect(transformWidget.transform.getTranslation().y, greaterThan(0.0));
 
@@ -149,7 +153,7 @@ void main() {
       await tester.pumpAndSettle();
       opacityWidget = tester.widget(opacityFinder);
       transformWidget = tester.widget(transformFinder);
-      expect(opacityWidget.opacity, 1.0);
+      expect(opacityWidget.opacity.value, 1.0);
       expect(
         transformWidget.transform.getTranslation().y,
         closeTo(0.0, 0.01),
@@ -170,26 +174,27 @@ void main() {
         ),
       );
 
-      final opacityFinder = find.ancestor(
-        of: find.text('Delayed Item'),
-        matching: find.byType(Opacity),
-      );
+      final opacityFinder = find
+          .descendant(
+            of: find.byType(SiqueEntrance),
+            matching: find.byType(FadeTransition),
+          )
+          .first;
 
-      // At t=50ms, the 100ms timer has not fired yet -> opacity is 0.0
+      // At t=50ms, the 100ms Interval has not begun yet -> opacity is 0.0
       await tester.pump(const Duration(milliseconds: 50));
-      Opacity opacityWidget = tester.widget(opacityFinder);
-      expect(opacityWidget.opacity, 0.0);
+      FadeTransition opacityWidget = tester.widget(opacityFinder);
+      expect(opacityWidget.opacity.value, 0.0);
 
-      // Advance past 100ms so the delay timer fires and calls _controller.forward()
+      // Advance past 100ms so the Interval becomes active
       await tester.pump(const Duration(milliseconds: 60));
-      // Tick the animation controller
       await tester.pump(const Duration(milliseconds: 30));
       opacityWidget = tester.widget(opacityFinder);
-      expect(opacityWidget.opacity, greaterThan(0.0));
+      expect(opacityWidget.opacity.value, greaterThan(0.0));
 
       await tester.pumpAndSettle();
       opacityWidget = tester.widget(opacityFinder);
-      expect(opacityWidget.opacity, 1.0);
+      expect(opacityWidget.opacity.value, 1.0);
     });
 
     testWidgets('single-play guard prevents replay on widget rebuild',
@@ -214,12 +219,14 @@ void main() {
       await tester.pumpWidget(buildTree(0));
       await tester.pumpAndSettle();
 
-      final opacityFinder = find.ancestor(
-        of: find.text('Keep Alive Item'),
-        matching: find.byType(Opacity),
-      );
-      Opacity opacityWidget = tester.widget(opacityFinder);
-      expect(opacityWidget.opacity, 1.0);
+      final opacityFinder = find
+          .descendant(
+            of: find.byType(SiqueEntrance),
+            matching: find.byType(FadeTransition),
+          )
+          .first;
+      FadeTransition opacityWidget = tester.widget(opacityFinder);
+      expect(opacityWidget.opacity.value, 1.0);
 
       // Rebuild parent tree with new count
       await tester.pumpWidget(buildTree(1));
@@ -227,7 +234,7 @@ void main() {
 
       // Opacity should NOT restart from 0.0
       opacityWidget = tester.widget(opacityFinder);
-      expect(opacityWidget.opacity, 1.0);
+      expect(opacityWidget.opacity.value, 1.0);
       expect(find.text('Count: 1'), findsOneWidget);
     });
 
