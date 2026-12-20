@@ -496,7 +496,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
               left: 20,
               right: 20,
               top: 12,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+              bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
             ),
             child: SingleChildScrollView(
               child: Column(

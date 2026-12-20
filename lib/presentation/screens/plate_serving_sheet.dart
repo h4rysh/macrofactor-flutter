@@ -267,7 +267,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
             .round()
         : 0;
 
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final remainingKcal = widget.remainingCaloriesToday != null
         ? (widget.remainingCaloriesToday! - _effectiveCalories)
         : (widget.macroTargets.targetCalories - _effectiveCalories);

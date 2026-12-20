@@ -24,7 +24,8 @@ class WaterLog {
       userId: row['user_id'] as String? ?? 'default_user',
       date: row['date'] as String,
       amountMl: row['amount_ml'] as int,
-      loggedAt: DateTime.parse(row['logged_at'] as String),
+      loggedAt: DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 
@@ -132,10 +133,13 @@ class FastingSession {
       id: row['id'] as String,
       userId: row['user_id'] as String? ?? 'default_user',
       protocol: FastingProtocol.fromString(row['protocol'] as String),
-      startTime: DateTime.parse(row['start_time'] as String),
-      targetEndTime: DateTime.parse(row['target_end_time'] as String),
+      startTime: DateTime.tryParse(row['start_time']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      targetEndTime:
+          DateTime.tryParse(row['target_end_time']?.toString() ?? '') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
       actualEndTime: row['actual_end_time'] != null
-          ? DateTime.parse(row['actual_end_time'] as String)
+          ? DateTime.tryParse(row['actual_end_time'].toString())
           : null,
       state: row['state'] as String? ?? 'active',
       notes: row['notes'] as String?,

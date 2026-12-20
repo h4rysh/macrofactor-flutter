@@ -101,7 +101,8 @@ class BodyMeasurementEntry {
     return BodyMeasurementEntry(
       id: row['id'] as String,
       userId: row['user_id'] as String? ?? 'default_user',
-      date: DateTime.parse(row['date'] as String),
+      date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       waistCm: (row['waist_cm'] as num?)?.toDouble(),
       hipsCm: (row['hips_cm'] as num?)?.toDouble(),
       chestCm: (row['chest_cm'] as num?)?.toDouble(),
@@ -111,7 +112,8 @@ class BodyMeasurementEntry {
       bodyFatPct: (row['body_fat_pct'] as num?)?.toDouble(),
       source: row['source'] as String? ?? 'manual',
       notes: row['notes'] as String?,
-      loggedAt: DateTime.parse(row['logged_at'] as String),
+      loggedAt: DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 

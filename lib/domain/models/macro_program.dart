@@ -250,8 +250,11 @@ class WeeklyMacroProgram {
         days: (json['days'] as List<dynamic>)
             .map((e) => DayMacroTarget.fromJson(e as Map<String, dynamic>))
             .toList(),
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        lastCheckInDate: DateTime.parse(json['lastCheckInDate'] as String),
+        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+        lastCheckInDate:
+            DateTime.tryParse(json['lastCheckInDate']?.toString() ?? '') ??
+                DateTime.fromMillisecondsSinceEpoch(0),
         checkInDayOfWeek: (json['checkInDayOfWeek'] as num?)?.toInt() ?? 1,
         carbShareOverride: (json['carbShareOverride'] as num?)?.toDouble(),
       );
@@ -327,14 +330,16 @@ class CoachingCheckIn {
   factory CoachingCheckIn.fromJson(Map<String, dynamic> json) =>
       CoachingCheckIn(
         id: json['id'] as String,
-        checkInDate: DateTime.parse(json['checkInDate'] as String),
+        checkInDate: DateTime.tryParse(json['checkInDate']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
         previousCalories: (json['previousCalories'] as num).toDouble(),
         recommendedCalories: (json['recommendedCalories'] as num).toDouble(),
         expenditureKcal: (json['expenditureKcal'] as num).toDouble(),
         weightTrendKg: (json['weightTrendKg'] as num).toDouble(),
         isAccepted: json['isAccepted'] as bool? ?? false,
         statusNote: json['statusNote'] as String? ?? '',
-        createdAt: DateTime.parse(json['createdAt'] as String),
+        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
         rawCalorieDelta: (json['rawCalorieDelta'] as num?)?.toDouble(),
         dampedCalorieDelta: (json['dampedCalorieDelta'] as num?)?.toDouble(),
         wasClamped: json['wasClamped'] as bool? ?? false,

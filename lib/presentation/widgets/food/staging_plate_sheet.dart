@@ -242,7 +242,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
 
     return Container(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.82,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.82,
       ),
       decoration: BoxDecoration(
         color: context.sc.cardSurface,

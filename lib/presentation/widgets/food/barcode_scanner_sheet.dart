@@ -139,7 +139,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final viewInsets = MediaQuery.of(context).viewInsets;
+    final viewInsets = MediaQuery.viewInsetsOf(context);
 
     return ConstrainedBox(
       constraints: BoxConstraints(

@@ -74,16 +74,19 @@ class WorkoutSession {
       id: map['id'] as String,
       source: map['source'] as String? ?? WorkoutSource.healthConnect,
       title: map['title'] as String? ?? 'Workout',
-      startTime: DateTime.parse(map['start_time'] as String),
-      endTime: DateTime.parse(map['end_time'] as String),
+      startTime: DateTime.tryParse(map['start_time']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      endTime: DateTime.tryParse(map['end_time']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       durationMinutes:
           ((map['duration_minutes'] as num?)?.toInt() ?? 0).clamp(0, 1440),
       caloriesBurned: ((map['calories_burned'] as num?)?.toDouble() ?? 0.0)
           .clamp(0.0, 20000.0),
       notes: map['notes'] as String?,
-      createdAt: map['created_at'] != null
-          ? DateTime.parse(map['created_at'] as String)
-          : DateTime.now(),
+      createdAt: (map['created_at'] != null
+              ? DateTime.tryParse(map['created_at'].toString())
+              : null) ??
+          DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 

@@ -205,12 +205,16 @@ class WeeklyChallengeModel {
       currentValue: (row['current_value'] as num?)?.toDouble() ?? 0.0,
       unit: row['unit'] as String,
       status: ChallengeStatus.fromString(row['status'] as String),
-      weekStartDate: DateTime.parse(row['week_start_date'] as String),
-      weekEndDate: DateTime.parse(row['week_end_date'] as String),
+      weekStartDate:
+          DateTime.tryParse(row['week_start_date']?.toString() ?? '') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
+      weekEndDate: DateTime.tryParse(row['week_end_date']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       completedAt: row['completed_at'] != null
-          ? DateTime.parse(row['completed_at'] as String)
+          ? DateTime.tryParse(row['completed_at'].toString())
           : null,
-      createdAt: DateTime.parse(row['created_at'] as String),
+      createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       templateId: row['template_id'] as String?,
       ruleKind: row['rule_kind'] as String? ?? 'habit',
       rulePayload: row['rule_payload'] as String?,
@@ -233,12 +237,16 @@ class WeeklyChallengeModel {
       currentValue: (map['current_value'] as num?)?.toDouble() ?? 0.0,
       unit: map['unit'] as String,
       status: ChallengeStatus.fromString(map['status'] as String),
-      weekStartDate: DateTime.parse(map['week_start_date'] as String),
-      weekEndDate: DateTime.parse(map['week_end_date'] as String),
+      weekStartDate:
+          DateTime.tryParse(map['week_start_date']?.toString() ?? '') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
+      weekEndDate: DateTime.tryParse(map['week_end_date']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       completedAt: map['completed_at'] != null
-          ? DateTime.parse(map['completed_at'] as String)
+          ? DateTime.tryParse(map['completed_at'].toString())
           : null,
-      createdAt: DateTime.parse(map['created_at'] as String),
+      createdAt: DateTime.tryParse(map['created_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       templateId: map['template_id'] as String?,
       ruleKind: map['rule_kind'] as String? ?? 'habit',
       rulePayload: map['rule_payload'] as String?,

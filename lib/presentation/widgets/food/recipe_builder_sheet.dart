@@ -428,7 +428,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
 
     return Container(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.80,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.80,
       ),
       decoration: BoxDecoration(
         color: context.sc.cardSurface,
