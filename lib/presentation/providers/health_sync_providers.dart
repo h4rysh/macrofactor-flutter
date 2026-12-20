@@ -234,8 +234,19 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
 
   /// Synchronizes workouts and smart scale weights from Health Connect.
   /// Inserts results into SQLite and refreshes dependent Riverpod providers.
+  bool _syncInFlight = false;
+  DateTime? _lastSyncAttemptAt;
+
   Future<bool> syncNow({int trailingDays = 30}) async {
-    if (state.isSyncing) return false;
+    final nowAttempt = _ref != null ? _ref.read(clockProvider)() : clock.now();
+    if (state.isSyncing || _syncInFlight) return false;
+    if (_lastSyncAttemptAt != null &&
+        nowAttempt.difference(_lastSyncAttemptAt!) <
+            const Duration(seconds: 5)) {
+      return false;
+    }
+    _syncInFlight = true;
+    _lastSyncAttemptAt = nowAttempt;
 
     state = state.copyWith(
       status: HealthSyncStatus.syncing,
@@ -448,6 +459,8 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
         errorMessage: msg.isEmpty ? 'Health Connect sync failed' : msg,
       );
       return false;
+    } finally {
+      _syncInFlight = false;
     }
   }
 

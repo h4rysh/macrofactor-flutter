@@ -301,6 +301,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           inputFormatters: [
+                            LengthLimitingTextInputFormatter(6),
                             FilteringTextInputFormatter.allow(
                                 RegExp(r'^\d*\.?\d*')),
                           ],
@@ -318,9 +319,12 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           ),
                           onChanged: (val) {
                             final parsed = double.tryParse(val.trim());
+                            final maxDisplay =
+                                widget.useImperialUnits ? 1100.0 : 500.0;
                             if (parsed != null &&
                                 parsed.isFinite &&
-                                parsed > 0) {
+                                parsed > 0 &&
+                                parsed <= maxDisplay) {
                               final kg = widget.useImperialUnits
                                   ? UnitFormatter.lbsToKg(parsed)
                                   : parsed;
@@ -668,7 +672,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                 child: Text(
                   _isValid
                       ? 'Continue to activity & training'
-                      : 'Resolve guardrail',
+                      : 'Enter a valid target weight',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,

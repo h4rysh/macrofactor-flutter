@@ -126,16 +126,19 @@ class FoodItem {
     final baseFat = math.max(0.0, fatP100 * ratio);
     final baseFiber = math.max(0.0, fibPer100 * ratio);
 
-    // Apply oil modifier or explicit oil grams scaled proportionally by quantity and clamped at 0
+    // Apply oil modifier or explicit oil grams scaled by serving count (never
+    // by raw gram count when the user logs with a 1g unit, which otherwise
+    // multiplies a per-serving oil addition by hundreds of grams).
+    final oilScale = unitWeight <= 1.0 ? 1.0 : safeQty;
     final double addedFat;
     final double addedCalories;
     if (oilGrams != null) {
       final clampedOil = oilGrams.isFinite ? math.max(0.0, oilGrams) : 0.0;
-      addedFat = clampedOil * safeQty;
+      addedFat = clampedOil * oilScale;
       addedCalories = addedFat * 9.0;
     } else {
-      addedFat = oilModifier.additionalFatGrams * safeQty;
-      addedCalories = oilModifier.additionalCalories * safeQty;
+      addedFat = oilModifier.additionalFatGrams * oilScale;
+      addedCalories = oilModifier.additionalCalories * oilScale;
     }
 
     final adjustedCalories = math.max(0.0, baseCalories + addedCalories);
