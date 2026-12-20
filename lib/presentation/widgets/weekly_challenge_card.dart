@@ -44,6 +44,20 @@ class WeeklyChallengesSection extends ConsumerStatefulWidget {
 class _WeeklyChallengesSectionState
     extends ConsumerState<WeeklyChallengesSection> {
   int _selectedIndex = 0;
+  int _waveSeed = 0;
+  bool _wasTickerEnabled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    if (tickerEnabled &&
+        !_wasTickerEnabled &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _waveSeed++;
+    }
+    _wasTickerEnabled = tickerEnabled;
+  }
 
   Color _ringColor(SiqueColors sc, WeeklyChallengeModel c) {
     if (c.isWildcard) return sc.textPrimary;
@@ -255,6 +269,9 @@ class _WeeklyChallengesSectionState
               for (int i = 0; i < visible.length; i++)
                 Expanded(
                   child: _ChallengeRingTile(
+                    key: ValueKey('ring_${visible[i].id}'),
+                    waveSeed: _waveSeed,
+                    index: i,
                     challenge: visible[i],
                     color: _ringColor(sc, visible[i]),
                     icon: _ringIcon(visible[i]),
@@ -316,6 +333,9 @@ class _WeeklyChallengesSectionState
 
 class _ChallengeRingTile extends StatelessWidget {
   const _ChallengeRingTile({
+    super.key,
+    required this.waveSeed,
+    required this.index,
     required this.challenge,
     required this.color,
     required this.icon,
@@ -323,6 +343,8 @@ class _ChallengeRingTile extends StatelessWidget {
     required this.onTap,
   });
 
+  final int waveSeed;
+  final int index;
   final WeeklyChallengeModel challenge;
   final Color color;
   final IconData icon;
@@ -352,56 +374,65 @@ class _ChallengeRingTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(
-                width: 68,
-                height: 68,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    TweenAnimationBuilder<double>(
-                      tween: Tween<double>(
-                        begin: MediaQuery.disableAnimationsOf(context)
-                            ? progress
-                            : 0.0,
-                        end: progress,
+              AnimatedScale(
+                scale: isSelected ? 1.06 : 1.0,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppMotion.fast,
+                curve: AppMotion.stitchSpring,
+                child: SizedBox(
+                  width: 68,
+                  height: 68,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      TweenAnimationBuilder<double>(
+                        key: ValueKey('ring_wave_${challenge.id}_$waveSeed'),
+                        tween: Tween<double>(
+                          begin: MediaQuery.disableAnimationsOf(context)
+                              ? progress
+                              : 0.0,
+                          end: progress,
+                        ),
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : AppMotion.ringFill +
+                                Duration(milliseconds: index * 65),
+                        curve: AppMotion.stitchEaseOut,
+                        builder: (context, animatedProgress, _) {
+                          return RepaintBoundary(
+                            child: CustomPaint(
+                              size: const Size(68, 68),
+                              painter: _FitnessRingPainter(
+                                progress: animatedProgress.clamp(0.0, 1.0),
+                                trackColor: sc.cardElevated,
+                                progressColor: isSelected
+                                    ? color
+                                    : color.withValues(alpha: 0.72),
+                                sheenColor:
+                                    sc.cardSurface.withValues(alpha: 0.45),
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                      duration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : AppMotion.ringFill,
-                      curve: AppMotion.stitchBarSpring,
-                      builder: (context, animatedProgress, _) {
-                        return RepaintBoundary(
-                          child: CustomPaint(
-                            size: const Size(68, 68),
-                            painter: _FitnessRingPainter(
-                              progress: animatedProgress.clamp(0.0, 1.0),
-                              trackColor: sc.cardElevated,
-                              progressColor: isSelected
-                                  ? color
-                                  : color.withValues(alpha: 0.72),
-                              sheenColor:
-                                  sc.cardSurface.withValues(alpha: 0.45),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(icon, size: 16, color: color),
+                          const SizedBox(height: 1),
+                          Text(
+                            '$done/$target',
+                            style: AppTypography.numericCaption.copyWith(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: sc.textPrimary,
                             ),
                           ),
-                        );
-                      },
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(icon, size: 16, color: color),
-                        const SizedBox(height: 1),
-                        Text(
-                          '$done/$target',
-                          style: AppTypography.numericCaption.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: sc.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 6),

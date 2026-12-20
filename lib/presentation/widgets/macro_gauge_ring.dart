@@ -31,6 +31,20 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
   late double _previousRatio;
   bool _celebrationActive = false;
   int _celebrationSeed = 0;
+  int _waveSeed = 0;
+  bool _wasTickerEnabled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    if (tickerEnabled &&
+        !_wasTickerEnabled &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _waveSeed++;
+    }
+    _wasTickerEnabled = tickerEnabled;
+  }
 
   double _ratioFor(NutritionalValues consumed, MacroTarget targets) =>
       targets.calories > 0
@@ -112,18 +126,19 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                   children: [
                     if (showCelebration)
                       Positioned(
-                        top: 8,
+                        top: -8,
                         child: IgnorePointer(
                           child: SiqueSparkleBurst(
                             key: ValueKey('gauge_sparkle_$_celebrationSeed'),
-                            size: 96,
-                            particleCount: 10,
+                            size: 136,
+                            particleCount: 16,
                             primaryColor: sc.accent,
                             secondaryColor: sc.accentStrong,
                           ),
                         ),
                       ),
                     TweenAnimationBuilder<double>(
+                      key: ValueKey('gauge_wave_$_waveSeed'),
                       tween: Tween<double>(
                         begin: disableAnimations ? calorieRatio : 0.0,
                         end: calorieRatio,

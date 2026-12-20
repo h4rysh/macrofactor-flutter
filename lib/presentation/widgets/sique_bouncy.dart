@@ -13,8 +13,8 @@ import 'package:sique/presentation/theme/tokens/app_radii.dart';
 ///   never pops the button back up mid-hold.
 /// - Interruptible [SpringSimulation] (`AppMotion.tactilePress`) with bounded
 ///   [AnimationController] (`0.85..1.05`) and tight tolerance for `pumpAndSettle()`.
-/// - Subtle `0.982` default scale for cards/tiles; pass `0.97` explicitly on
-///   buttons, chips, and compact controls.
+/// - Subtle `0.98` default scale for cards/tiles; pass `0.94` on compact
+///   buttons/chips and `0.92` on the center FAB.
 /// - Single-owner haptic intent via [haptic] (or legacy [enableHaptics]).
 /// - Keyboard accessibility via [FocusableActionDetector] with focus highlight ring.
 /// - Instant animation bypass when [MediaQuery.disableAnimationsOf] is true.
@@ -27,7 +27,7 @@ class SiqueBouncy extends StatefulWidget {
     this.onLongPressStart,
     this.onLongPressEnd,
     this.onLongPressCancel,
-    this.scaleDown = 0.982,
+    this.scaleDown = 0.98,
     this.duration,
     this.pressDownDuration = const Duration(milliseconds: 90),
     this.releaseDuration = const Duration(milliseconds: 180),

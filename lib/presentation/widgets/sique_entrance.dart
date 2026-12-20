@@ -14,7 +14,7 @@ class SiqueEntrance extends StatefulWidget {
     this.interval = AppMotion.cardStagger,
     this.duration = AppMotion.cardReveal,
     this.curve = AppMotion.stitchEaseOut,
-    this.offsetY = 12.0,
+    this.offsetY = 14.0,
   });
 
   final Widget child;
@@ -77,24 +77,28 @@ class _SiqueEntranceState extends State<SiqueEntrance>
     }
   }
 
+  bool _wasTickerEnabled = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
       _hasPlayed = true;
+      _wasTickerEnabled = true;
       _controller.value = 1.0;
       return;
     }
 
     final tickerEnabled = TickerMode.valuesOf(context).enabled;
-    if (tickerEnabled && !_hasPlayed) {
+    if (tickerEnabled && (!_hasPlayed || !_wasTickerEnabled)) {
       _hasPlayed = true;
-      _controller.forward();
-    } else if (!tickerEnabled && !_controller.isCompleted) {
+      _controller.forward(from: 0.0);
+    } else if (!tickerEnabled && _wasTickerEnabled) {
+      // Keep settled cards visible during the 220ms tab exit fade; re-entry
+      // restarts cleanly via `_controller.forward(from: 0.0)` above.
       _controller.stop();
-      _controller.value = 0.0;
-      _hasPlayed = false;
     }
+    _wasTickerEnabled = tickerEnabled;
   }
 
   @override

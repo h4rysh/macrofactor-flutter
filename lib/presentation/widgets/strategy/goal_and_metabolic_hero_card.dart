@@ -198,6 +198,10 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      if (checkIn.isDue) ...[
+                        _ReadyPulseDot(color: sc.buttonText),
+                        const SizedBox(width: 8),
+                      ],
                       Flexible(
                         child: Text(
                           checkIn.isDue
@@ -400,4 +404,105 @@ String _formatWithCommas(int value) {
     buffer.write(str[i]);
   }
   return buffer.toString();
+}
+
+/// Finite 3-cycle breathing status dot for the weekly check-in ready CTA.
+///
+/// Uses `AppMotion.pulseCycle` with `Curves.easeInOut`, settles cleanly in
+/// `pumpAndSettle()` tests, replays on tab re-entry, and stays static under
+/// reduced motion.
+class _ReadyPulseDot extends StatefulWidget {
+  const _ReadyPulseDot({required this.color});
+
+  final Color color;
+
+  @override
+  State<_ReadyPulseDot> createState() => _ReadyPulseDotState();
+}
+
+class _ReadyPulseDotState extends State<_ReadyPulseDot>
+    with SingleTickerProviderStateMixin {
+  static const int _maxPulses = 3;
+  late final AnimationController _controller;
+  late final CurvedAnimation _curvedAnimation;
+  late final Animation<double> _opacity;
+  int _completedPulses = 0;
+  bool _wasTickerEnabled = false;
+  bool _tickerEnabled = false;
+  bool _disableAnimations = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: AppMotion.pulseCycle ~/ 2,
+      value: 1.0,
+    )..addStatusListener(_handleStatus);
+    _curvedAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOut,
+    );
+    _opacity = Tween<double>(begin: 0.45, end: 1.0).animate(_curvedAnimation);
+  }
+
+  void _handleStatus(AnimationStatus status) {
+    if (_disableAnimations || !_tickerEnabled || !mounted) return;
+    if (status == AnimationStatus.completed) {
+      _completedPulses++;
+      if (_completedPulses < _maxPulses) {
+        _controller.reverse();
+      }
+    } else if (status == AnimationStatus.dismissed) {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (_disableAnimations) {
+      _tickerEnabled = false;
+      _controller.stop();
+      _controller.value = 1.0;
+      _wasTickerEnabled = true;
+      return;
+    }
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    _tickerEnabled = tickerEnabled;
+    if (tickerEnabled && !_wasTickerEnabled) {
+      _completedPulses = 0;
+      _controller.reverse(from: 1.0);
+    } else if (!tickerEnabled && _wasTickerEnabled) {
+      _controller.stop();
+      _controller.value = 1.0;
+    }
+    _wasTickerEnabled = tickerEnabled;
+  }
+
+  @override
+  void dispose() {
+    _controller.removeStatusListener(_handleStatus);
+    _curvedAnimation.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: FadeTransition(
+        opacity: _opacity,
+        child: Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: widget.color,
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -21,13 +21,55 @@ class ScaffoldWithNavBar extends StatefulWidget {
   State<ScaffoldWithNavBar> createState() => _ScaffoldWithNavBarState();
 }
 
-class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
+class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
+    with SingleTickerProviderStateMixin {
   // Index 0: Dashboard (Insights & Focus Tile)
   // Index 1: Food Log (Hourly timeline & Date carousel - Authentic Default)
   // Index 2: Strategy
   // Index 3: More
   int _currentIndex = 1;
   int? _exitingIndex;
+  int _slideDirection = 1;
+  bool _quickActionsOpen = false;
+  late final AnimationController _tabController;
+  late final CurvedAnimation _tabCurve;
+  bool _disableAnimations = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = AnimationController(
+      vsync: this,
+      duration: AppMotion.tabFade,
+      value: 1.0,
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed &&
+            _exitingIndex != null &&
+            mounted) {
+          setState(() => _exitingIndex = null);
+        }
+      });
+    _tabCurve = CurvedAnimation(
+      parent: _tabController,
+      curve: AppMotion.stitchEaseOut,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (_disableAnimations && _tabController.isAnimating) {
+      _tabController.value = 1.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabCurve.dispose();
+    _tabController.dispose();
+    super.dispose();
+  }
 
   late final List<Widget> _screens = [
     DashboardScreen(
@@ -39,13 +81,33 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
     const MoreScreen(),
   ];
 
+  void _switchToTab(int index) {
+    setState(() {
+      _slideDirection = index > _currentIndex ? 1 : -1;
+      _exitingIndex = _disableAnimations ? null : _currentIndex;
+      _currentIndex = index;
+    });
+    if (_disableAnimations) {
+      _tabController.value = 1.0;
+    } else {
+      _tabController.forward(from: 0.0);
+    }
+  }
+
   void _onTabSelected(int index) {
     if (_currentIndex != index) {
       AppHaptics.selectionClick();
-      setState(() {
-        _exitingIndex = _currentIndex;
-        _currentIndex = index;
-      });
+      _switchToTab(index);
+    }
+  }
+
+  Future<void> _openQuickActions(BuildContext context) async {
+    if (_quickActionsOpen) return;
+    setState(() => _quickActionsOpen = true);
+    try {
+      await QuickActionsSheet.show(context);
+    } finally {
+      if (mounted) setState(() => _quickActionsOpen = false);
     }
   }
 
@@ -58,10 +120,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
           if (didPop) return;
           if (_currentIndex != 1) {
             AppHaptics.lightImpact();
-            setState(() {
-              _exitingIndex = _currentIndex;
-              _currentIndex = 1;
-            });
+            _switchToTab(1);
           }
         },
         child: Scaffold(
@@ -137,7 +196,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                                   hint: 'Long press to search food directly',
                                   onTap: () {
                                     AppHaptics.mediumImpact();
-                                    QuickActionsSheet.show(context);
+                                    _openQuickActions(context);
                                   },
                                   onLongPress: () {
                                     AppHaptics.heavyImpact();
@@ -149,9 +208,9 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                                   child: ExcludeSemantics(
                                     child: SiqueBouncy(
                                       haptic: SiqueHaptic.medium,
-                                      scaleDown: 0.97,
+                                      scaleDown: 0.92,
                                       onTap: () {
-                                        QuickActionsSheet.show(context);
+                                        _openQuickActions(context);
                                       },
                                       onLongPress: () {
                                         Navigator.push(
@@ -174,10 +233,20 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
                                             ),
                                           ],
                                         ),
-                                        child: Icon(
-                                          Icons.add_rounded,
-                                          color: context.sc.buttonText,
-                                          size: 28,
+                                        child: AnimatedRotation(
+                                          turns:
+                                              _quickActionsOpen ? 0.125 : 0.0,
+                                          duration:
+                                              MediaQuery.disableAnimationsOf(
+                                                      context)
+                                                  ? Duration.zero
+                                                  : AppMotion.fast,
+                                          curve: AppMotion.stitchSpring,
+                                          child: Icon(
+                                            Icons.add_rounded,
+                                            color: context.sc.buttonText,
+                                            size: 28,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -226,6 +295,16 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
     final duration = disableAnimations ? Duration.zero : AppMotion.tabFade;
     final shouldBeOffstage = !isActive && (!isExiting || disableAnimations);
 
+    final Animation<Offset> position = disableAnimations ||
+            (!isActive && !isExiting)
+        ? const AlwaysStoppedAnimation<Offset>(Offset.zero)
+        : Tween<Offset>(
+            begin:
+                isActive ? Offset(0.035 * _slideDirection, 0.0) : Offset.zero,
+            end:
+                isExiting ? Offset(-0.035 * _slideDirection, 0.0) : Offset.zero,
+          ).animate(_tabCurve);
+
     return Offstage(
       offstage: shouldBeOffstage,
       child: ExcludeFocus(
@@ -234,22 +313,20 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar> {
           excluding: !isActive,
           child: IgnorePointer(
             ignoring: !isActive,
-            child: AnimatedOpacity(
-              opacity: isActive ? 1.0 : 0.0,
-              duration: duration,
-              curve: AppMotion.stitchEaseOut,
-              onEnd: () {
-                if (!isActive && _exitingIndex == index && mounted) {
-                  setState(() => _exitingIndex = null);
-                }
-              },
-              child: AnimatedScale(
-                scale: isActive ? 1.0 : 0.985,
+            child: SlideTransition(
+              position: position,
+              child: AnimatedOpacity(
+                opacity: isActive ? 1.0 : 0.0,
                 duration: duration,
                 curve: AppMotion.stitchEaseOut,
-                child: TickerMode(
-                  enabled: isActive,
-                  child: child,
+                child: AnimatedScale(
+                  scale: isActive ? 1.0 : 0.985,
+                  duration: duration,
+                  curve: AppMotion.stitchEaseOut,
+                  child: TickerMode(
+                    enabled: isActive,
+                    child: child,
+                  ),
                 ),
               ),
             ),
