@@ -68,6 +68,7 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
   @override
   Widget build(BuildContext context) {
     final sc = context.sc;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final activeColor = widget.detected ? sc.success : sc.accent;
     return ExcludeSemantics(
       child: IgnorePointer(
@@ -79,7 +80,7 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
                 scanT: _controller.value,
                 bracketColor: activeColor,
                 lineColor: activeColor.withValues(alpha: 0.78),
-                showScanLine: !widget.detected,
+                showScanLine: !disableAnimations && !widget.detected,
               ),
               size: Size.infinite,
             ),

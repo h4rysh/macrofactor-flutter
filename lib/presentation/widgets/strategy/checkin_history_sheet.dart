@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../sique_empty_state.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 
 /// Modal sheet showing historical weekly coaching check-ins.
 /// Styled with matte obsidian surface card and countdown banner.
@@ -55,7 +56,6 @@ class CheckinHistorySheet extends ConsumerWidget {
     );
 
     if (confirmed != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final sc = context.sc;
     final reverted =
         ref.read(weeklyMacroProgramProvider.notifier).revertLastCheckIn();
@@ -65,14 +65,11 @@ class CheckinHistorySheet extends ConsumerWidget {
       if (Navigator.of(context).canPop()) {
         Navigator.of(context).pop();
       }
-      messenger?.clearSnackBars();
-      messenger?.showSnackBar(
-        SnackBar(
-          content: const Text('Last check-in reverted.'),
-          backgroundColor: sc.cardElevated,
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
-        ),
+      showSiqueSnackBar(
+        context,
+        'Last check-in reverted.',
+        aboveDock: true,
+        backgroundColor: sc.cardElevated,
       );
     }
   }
@@ -203,7 +200,7 @@ class CheckinHistorySheet extends ConsumerWidget {
                   Flexible(
                     child: ListView.separated(
                       shrinkWrap: true,
-                      physics: const BouncingScrollPhysics(),
+                      physics: const ClampingScrollPhysics(),
                       itemCount: history.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {

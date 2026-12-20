@@ -29,6 +29,9 @@ class SiqueLottie extends StatefulWidget {
 
   static final Map<String, LottieComposition> _cache = {};
 
+  /// Evicts cached Lottie compositions (e.g. on `didHaveMemoryPressure`).
+  static void clearCache() => _cache.clear();
+
   /// Preloads all Sique Lottie `.json` compositions into memory.
   /// Safe to call during startup or silently skipped when assets are absent.
   static Future<void> preloadAll() async {

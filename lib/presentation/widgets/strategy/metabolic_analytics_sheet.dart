@@ -161,7 +161,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
               Divider(height: 1, color: sc.cardBorder),
               Flexible(
                 child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
+                  physics: const ClampingScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.md,

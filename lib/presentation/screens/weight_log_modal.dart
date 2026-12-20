@@ -249,7 +249,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
             bottom: mediaQuery.viewInsets.bottom + 20,
           ),
           child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

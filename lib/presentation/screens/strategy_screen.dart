@@ -179,7 +179,7 @@ class StrategyScreen extends ConsumerWidget {
           constraints: const BoxConstraints(maxWidth: 580),
           child: SingleChildScrollView(
             key: const PageStorageKey('strategy_scroll_view'),
-            physics: const BouncingScrollPhysics(),
+            physics: const AlwaysScrollableScrollPhysics(),
             padding:
                 const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
             child: Column(
@@ -530,8 +530,8 @@ class StrategyScreen extends ConsumerWidget {
         label: '$label coaching mode',
         child: SiqueBouncy(
           scaleDown: 0.94,
+          haptic: SiqueHaptic.selection,
           onTap: () {
-            AppHaptics.selectionClick();
             final profile = ref.read(userProfileProvider);
             ref.read(userProfileProvider.notifier).updateProfile(
                   profile.copyWith(

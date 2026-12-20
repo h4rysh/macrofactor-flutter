@@ -227,9 +227,9 @@ class StrategyPreferencesSection extends ConsumerWidget {
               for (final opt in _dietOptions)
                 SiqueBouncy(
                   key: Key('strategy_diet_chip_${opt.slug}'),
+                  haptic: SiqueHaptic.selection,
                   semanticLabel: '${opt.label} diet pattern',
                   onTap: () {
-                    AppHaptics.selectionClick();
                     db.setSetting('dietary_preference', opt.slug);
                     ref.read(userProfileProvider.notifier).updateProfile(
                           profile.copyWith(dietType: opt.slug),
@@ -240,7 +240,7 @@ class StrategyPreferencesSection extends ConsumerWidget {
                         .state++;
                   },
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
+                    constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
                       vertical: 10,

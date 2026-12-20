@@ -11,6 +11,7 @@ import 'checkin_review_sections.dart';
 import 'what_if_eta_simulator.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 
 /// Modal sheet for reviewing weekly Bayesian coaching check-in recommendations.
 ///
@@ -74,7 +75,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
           children: [
             Flexible(
               child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -420,16 +421,16 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                   else if (rec.isManualMode) ...[
                     SiqueBouncy(
                       scaleDown: 0.97,
+                      haptic: SiqueHaptic.medium,
                       onTap: () {
-                        AppHaptics.mediumImpact();
                         ref
                             .read(weeklyMacroProgramProvider.notifier)
                             .rolloverManualChallengesCheckIn(rec);
                         Navigator.of(context).pop();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Weekly challenges rolled over!'),
-                          ),
+                        showSiqueSnackBar(
+                          context,
+                          'Weekly challenges rolled over!',
+                          aboveDock: true,
                         );
                       },
                       child: Container(
@@ -456,16 +457,16 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                     const SizedBox(height: 10),
                     SiqueBouncy(
                       scaleDown: 0.97,
+                      haptic: SiqueHaptic.light,
                       onTap: () {
-                        AppHaptics.lightImpact();
                         ref
                             .read(weeklyMacroProgramProvider.notifier)
                             .skipManualChallengesCheckIn(rec);
                         Navigator.of(context).pop();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Weekly check-in skipped.'),
-                          ),
+                        showSiqueSnackBar(
+                          context,
+                          'Weekly check-in skipped.',
+                          aboveDock: true,
                         );
                       },
                       child: Container(
@@ -493,37 +494,39 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                   ] else ...[
                     SiqueBouncy(
                       scaleDown: 0.97,
+                      haptic: SiqueHaptic.medium,
                       onTap: () {
-                        AppHaptics.mediumImpact();
                         ref
                             .read(weeklyMacroProgramProvider.notifier)
                             .applyCheckInV2(rec);
+                        final disableAnimations =
+                            MediaQuery.disableAnimationsOf(context);
                         Navigator.of(context).pop();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Row(
-                              children: [
-                                SizedBox(
-                                  width: 28,
-                                  height: 28,
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      if (!MediaQuery.disableAnimationsOf(
-                                          context))
-                                        const SiqueSparkleBurst(size: 28),
-                                      Icon(
-                                        Icons.check_circle_rounded,
-                                        color: sc.success,
-                                        size: 18,
-                                      ),
-                                    ],
-                                  ),
+                        showSiqueSnackBar(
+                          context,
+                          'Strategy updated for the week',
+                          aboveDock: true,
+                          content: Row(
+                            children: [
+                              SizedBox(
+                                width: 28,
+                                height: 28,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    if (!disableAnimations)
+                                      const SiqueSparkleBurst(size: 28),
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      color: sc.success,
+                                      size: 18,
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 10),
-                                const Text('Strategy updated for the week'),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 10),
+                              const Text('Strategy updated for the week'),
+                            ],
                           ),
                         );
                       },
@@ -551,16 +554,16 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                     const SizedBox(height: 10),
                     SiqueBouncy(
                       scaleDown: 0.97,
+                      haptic: SiqueHaptic.light,
                       onTap: () {
-                        AppHaptics.lightImpact();
                         ref
                             .read(weeklyMacroProgramProvider.notifier)
                             .declineCheckInV2(rec);
                         Navigator.of(context).pop();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Current program targets retained.'),
-                          ),
+                        showSiqueSnackBar(
+                          context,
+                          'Current program targets retained.',
+                          aboveDock: true,
                         );
                       },
                       child: Container(

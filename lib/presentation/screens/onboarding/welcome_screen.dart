@@ -102,7 +102,7 @@ class WelcomeScreen extends StatelessWidget {
             // Scrollable feature highlights
             Expanded(
               child: ListView(
-                physics: const BouncingScrollPhysics(),
+                physics: const ClampingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 children: [
                   const SizedBox(height: 36),
