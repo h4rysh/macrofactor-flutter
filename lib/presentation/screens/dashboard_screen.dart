@@ -216,13 +216,26 @@ class DashboardScreen extends ConsumerWidget {
                       ],
                       const SizedBox(height: 14),
 
-                      // Quick Action Strip
+                      // Quick Action Strip — centered primary CTA (+ Log Food)
                       SiqueEntrance(
                         index: 1,
                         child: Row(
                           children: [
                             Expanded(
+                              flex: 4,
                               child: _buildActionPill(
+                                context: context,
+                                sc: sc,
+                                icon: Icons.monitor_weight_outlined,
+                                label: 'Log Weight',
+                                onTap: () => WeightLogModal.show(context),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              flex: 5,
+                              child: _buildActionPill(
+                                context: context,
                                 sc: sc,
                                 icon: Icons.add_rounded,
                                 label: 'Log Food',
@@ -240,16 +253,9 @@ class DashboardScreen extends ConsumerWidget {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
+                              flex: 4,
                               child: _buildActionPill(
-                                sc: sc,
-                                icon: Icons.monitor_weight_outlined,
-                                label: 'Log Weight',
-                                onTap: () => WeightLogModal.show(context),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _buildActionPill(
+                                context: context,
                                 sc: sc,
                                 icon: Icons.bolt_rounded,
                                 label: 'Quick Add',
@@ -372,13 +378,15 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   Widget _buildActionPill({
+    required BuildContext context,
     required SiqueColors sc,
     required IconData icon,
     required String label,
     required VoidCallback onTap,
     bool isPrimary = false,
   }) {
-    final bgColor = isPrimary ? sc.buttonBackground : sc.cardSurface;
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    final bgColor = isPrimary ? sc.buttonBackground : sc.cardElevated;
     final fgColor = isPrimary ? sc.buttonText : sc.textPrimary;
     final iconColor = isPrimary ? sc.buttonText : sc.textSecondary;
 
@@ -387,21 +395,39 @@ class DashboardScreen extends ConsumerWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 48),
         alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
-          color: bgColor,
+          color: isPrimary ? bgColor : null,
+          gradient: isPrimary
+              ? null
+              : LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.lerp(bgColor, Colors.white, isLight ? 0.45 : 0.07) ??
+                        bgColor,
+                    bgColor,
+                  ],
+                ),
           borderRadius: BorderRadius.circular(AppRadii.pill),
           border: isPrimary
               ? null
               : Border.all(
                   color: sc.cardBorder,
-                  width: 0.8,
+                  width: 0.9,
                 ),
           boxShadow: [
             BoxShadow(
-              color: sc.cardShadow,
-              blurRadius: 8,
+              color: isLight
+                  ? sc.cardShadow.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.55),
+              blurRadius: 4,
               offset: const Offset(0, 2),
+            ),
+            BoxShadow(
+              color: sc.cardShadow,
+              blurRadius: isPrimary ? 16 : 12,
+              offset: Offset(0, isPrimary ? 6 : 4),
             ),
           ],
         ),
@@ -411,8 +437,8 @@ class DashboardScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: iconColor, size: 15),
-              const SizedBox(width: 4),
+              Icon(icon, color: iconColor, size: 16),
+              const SizedBox(width: 5),
               Text(
                 label,
                 maxLines: 1,

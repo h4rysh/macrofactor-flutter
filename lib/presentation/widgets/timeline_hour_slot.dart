@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/food_models.dart';
 import '../theme/app_theme.dart';
 import 'food_svg_icon.dart';
+import 'sique_tonal_card.dart';
 import 'timeline_food_card.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
@@ -245,50 +246,74 @@ class TimelineHourSlot extends StatelessWidget {
                       ),
                     )
                   else
-                    // Detailed mode: full food cards
-                    ...entries.map((entry) {
-                      final isSelected = isMultiSelect &&
-                          entry.id != null &&
-                          selectedIds.contains(entry.id);
-                      final card = TimelineFoodCard(
-                        entry: entry,
-                        onTap: () => onEntryTap(entry),
-                        onDelete: () => onEntryDelete(entry),
-                        onDuplicate: onEntryDuplicate != null
-                            ? () => onEntryDuplicate!(entry)
-                            : null,
-                      );
-                      if (!isMultiSelect) return card;
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 4),
-                        decoration: BoxDecoration(
-                          borderRadius: AppRadii.lgBorderRadius,
-                          border: Border.all(
-                            color: isSelected
-                                ? context.sc.accent
-                                : Colors.transparent,
-                            width: isSelected ? 1.5 : 0,
-                          ),
-                        ),
-                        child: Row(
+                    // Detailed mode: single unified elevated card with hairline dividers
+                    SiqueTonalCard(
+                      padding: EdgeInsets.zero,
+                      borderRadius: BorderRadius.circular(20),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.only(left: 4, right: 6),
-                              child: Icon(
-                                isSelected
-                                    ? Icons.check_circle_rounded
-                                    : Icons.radio_button_unchecked_rounded,
-                                size: 20,
-                                color: isSelected
-                                    ? context.sc.accent
-                                    : context.sc.textMuted,
+                            for (int i = 0; i < entries.length; i++) ...[
+                              if (i > 0)
+                                Divider(
+                                  height: 1,
+                                  thickness: 0.7,
+                                  indent: isMultiSelect ? 44 : 54,
+                                  endIndent: 14,
+                                  color: context.sc.cardBorder,
+                                ),
+                              Builder(
+                                builder: (context) {
+                                  final entry = entries[i];
+                                  final isSelected = isMultiSelect &&
+                                      entry.id != null &&
+                                      selectedIds.contains(entry.id);
+                                  final row = TimelineFoodCard(
+                                    entry: entry,
+                                    isGrouped: true,
+                                    onTap: () => onEntryTap(entry),
+                                    onDelete: () => onEntryDelete(entry),
+                                    onDuplicate: onEntryDuplicate != null
+                                        ? () => onEntryDuplicate!(entry)
+                                        : null,
+                                  );
+                                  if (!isMultiSelect) return row;
+                                  return Container(
+                                    color: isSelected
+                                        ? context.sc.accent
+                                            .withValues(alpha: 0.10)
+                                        : Colors.transparent,
+                                    child: Row(
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            left: 12,
+                                            right: 2,
+                                          ),
+                                          child: Icon(
+                                            isSelected
+                                                ? Icons.check_circle_rounded
+                                                : Icons
+                                                    .radio_button_unchecked_rounded,
+                                            size: 20,
+                                            color: isSelected
+                                                ? context.sc.accent
+                                                : context.sc.textMuted,
+                                          ),
+                                        ),
+                                        Expanded(child: row),
+                                      ],
+                                    ),
+                                  );
+                                },
                               ),
-                            ),
-                            Expanded(child: card),
+                            ],
                           ],
                         ),
-                      );
-                    }),
+                      ),
+                    ),
                 ] else ...[
                   if (showCopyYesterday)
                     // "Copy Yesterday" subtle action button

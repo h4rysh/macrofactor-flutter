@@ -13,12 +13,17 @@ class TimelineFoodCard extends StatelessWidget {
     required this.onTap,
     required this.onDelete,
     this.onDuplicate,
+    this.isGrouped = false,
   });
 
   final DailyFoodLogEntry entry;
   final VoidCallback onTap;
   final VoidCallback onDelete;
   final VoidCallback? onDuplicate;
+
+  /// When true, renders as a flush row inside a parent grouped meal card
+  /// (no outer card border, margin, or drop shadow — separated by dividers).
+  final bool isGrouped;
 
   @override
   Widget build(BuildContext context) {
@@ -47,12 +52,12 @@ class TimelineFoodCard extends StatelessWidget {
         }
       },
       background: Container(
-        margin: const EdgeInsets.only(bottom: 8),
+        margin: isGrouped ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.only(left: 20),
         decoration: BoxDecoration(
           color: context.sc.activeBlue.withValues(alpha: 0.16),
-          borderRadius: AppRadii.lgBorderRadius,
+          borderRadius: isGrouped ? BorderRadius.zero : AppRadii.lgBorderRadius,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -72,12 +77,12 @@ class TimelineFoodCard extends StatelessWidget {
         ),
       ),
       secondaryBackground: Container(
-        margin: const EdgeInsets.only(bottom: 8),
+        margin: isGrouped ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
           color: context.sc.errorText.withValues(alpha: 0.16),
-          borderRadius: AppRadii.lgBorderRadius,
+          borderRadius: isGrouped ? BorderRadius.zero : AppRadii.lgBorderRadius,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -104,24 +109,29 @@ class TimelineFoodCard extends StatelessWidget {
                 onDuplicate!,
         },
         child: SiqueBouncy(
-          scaleDown: 0.985,
+          scaleDown: isGrouped ? 0.992 : 0.985,
           enableHaptics: false,
           onTap: onTap,
           child: Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.sc.cardSurface,
-              borderRadius: AppRadii.lgBorderRadius,
-              border: Border.all(color: context.sc.cardBorder, width: 1),
-              boxShadow: [
-                BoxShadow(
-                  color: context.sc.cardShadow,
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
+            margin:
+                isGrouped ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
+            padding: isGrouped
+                ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
+                : const EdgeInsets.all(12),
+            decoration: isGrouped
+                ? const BoxDecoration(color: Colors.transparent)
+                : BoxDecoration(
+                    color: context.sc.cardSurface,
+                    borderRadius: AppRadii.lgBorderRadius,
+                    border: Border.all(color: context.sc.cardBorder, width: 1),
+                    boxShadow: [
+                      BoxShadow(
+                        color: context.sc.cardShadow,
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
             child: Row(
               children: [
                 // Food Icon

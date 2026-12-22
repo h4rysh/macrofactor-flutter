@@ -63,34 +63,76 @@ class SiqueTonalCard extends StatelessWidget {
     final effectiveBorder = border ??
         (borderColor != null
             ? Border.all(color: borderColor!, width: 1.0)
-            : (isLight ? null : Border.all(color: sc.cardBorder, width: 0.6)));
+            : (isLight
+                ? Border.all(color: sc.cardBorder, width: 0.7)
+                : Border.all(color: sc.cardBorder, width: 0.9)));
     final effectiveRadius = borderRadius ?? BorderRadius.circular(22);
+
+    // Subtle top-lit dimensional gradient so cards carry tactile 3D weight
+    final surfaceGradient = isLight
+        ? LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              effectiveBg,
+              Color.lerp(effectiveBg, sc.background, 0.25) ?? effectiveBg,
+            ],
+          )
+        : LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0.0, 0.35, 1.0],
+            colors: [
+              Color.lerp(
+                      effectiveBg, Colors.white, isElevated ? 0.075 : 0.055) ??
+                  effectiveBg,
+              effectiveBg,
+              Color.lerp(effectiveBg, Colors.black, 0.14) ?? effectiveBg,
+            ],
+          );
+
+    final effectiveShadows = boxShadow ??
+        [
+          // Tight contact shadow directly beneath the card edge
+          BoxShadow(
+            color: isLight
+                ? sc.cardShadow.withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.65),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+          // Deeper ambient elevation shadow for 3D lift
+          BoxShadow(
+            color: sc.cardShadow,
+            blurRadius: isLight ? 16 : 22,
+            spreadRadius: isLight ? 0 : -2,
+            offset: Offset(0, isLight ? 6 : 10),
+          ),
+        ];
 
     final cardContent = AnimatedContainer(
       duration: disableAnimations ? Duration.zero : AppMotion.micro,
       curve: AppMotion.stitchEaseOut,
       margin: margin,
-      padding: padding,
       decoration: BoxDecoration(
-        color: effectiveBg,
+        gradient: surfaceGradient,
         borderRadius: effectiveRadius,
         border: effectiveBorder,
-        boxShadow: boxShadow ??
-            [
-              BoxShadow(
-                color: sc.cardShadow,
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-              if (isLight)
-                BoxShadow(
-                  color: sc.cardShadow,
-                  blurRadius: 2,
-                  offset: const Offset(0, 1),
-                ),
-            ],
+        boxShadow: effectiveShadows,
       ),
-      child: child,
+      child: CustomPaint(
+        foregroundPainter: _TopSpecularRimPainter(
+          borderRadius: effectiveRadius,
+          topColor: isLight
+              ? Colors.white.withValues(alpha: 0.75)
+              : sc.specularHighlightTop,
+          bottomColor: sc.specularHighlightBottom,
+        ),
+        child: Padding(
+          padding: padding,
+          child: child,
+        ),
+      ),
     );
 
     if (onTap != null || onLongPress != null) {
@@ -111,4 +153,45 @@ class SiqueTonalCard extends StatelessWidget {
 
     return cardContent;
   }
+}
+
+/// Paints a crisp 1px top-lit specular rim around the card border so dark and
+/// light surfaces read with subtle hardware-like 3D beveling.
+class _TopSpecularRimPainter extends CustomPainter {
+  const _TopSpecularRimPainter({
+    required this.borderRadius,
+    required this.topColor,
+    required this.bottomColor,
+  });
+
+  final BorderRadius borderRadius;
+  final Color topColor;
+  final Color bottomColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    final rrect = borderRadius.toRRect(rect).deflate(0.75);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: const [0.0, 0.28, 1.0],
+        colors: [
+          topColor,
+          topColor.withValues(alpha: topColor.a * 0.18),
+          bottomColor,
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(_TopSpecularRimPainter oldDelegate) =>
+      oldDelegate.borderRadius != borderRadius ||
+      oldDelegate.topColor != topColor ||
+      oldDelegate.bottomColor != bottomColor;
 }

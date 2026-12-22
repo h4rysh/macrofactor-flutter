@@ -136,14 +136,19 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
             top: false,
             bottom: true,
             child: Container(
-              margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadii.pill),
                 boxShadow: [
                   BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                  BoxShadow(
                     color: context.sc.cardShadow,
                     blurRadius: 24,
-                    offset: const Offset(0, 8),
+                    offset: const Offset(0, 10),
                   ),
                 ],
               ),
@@ -154,7 +159,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                     filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
+                        horizontal: 6,
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
@@ -168,7 +173,6 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 58),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
                             // 1. Dashboard Tab
                             _buildNavItem(
@@ -187,7 +191,9 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                             ),
 
                             // 3. Center Floating Action Button (+)
-                            Expanded(
+                            // Fixed 56dp slot so the 4 labeled tabs get generous width
+                            SizedBox(
+                              width: 56,
                               child: Center(
                                 heightFactor: 1.0,
                                 child: Semantics(
@@ -352,7 +358,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
               duration: animDuration,
               curve: AppMotion.stitchEaseOut,
               margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
               decoration: BoxDecoration(
                 color: isSelected
                     ? (Theme.of(context).brightness == Brightness.dark
@@ -362,7 +368,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 borderRadius: BorderRadius.circular(AppRadii.pill),
                 border: isSelected
                     ? Border.all(
-                        color: sc.accent.withValues(alpha: 0.35),
+                        color: sc.accent.withValues(alpha: 0.38),
                         width: 1,
                       )
                     : null,
@@ -383,7 +389,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                         effectiveIcon,
                         key: ValueKey(effectiveIcon),
                         color: color,
-                        size: 21,
+                        size: 20,
                       ),
                     ),
                   ),
@@ -395,11 +401,11 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                       fontWeight:
                           isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: color,
-                      letterSpacing: isSelected ? 0.2 : 0.0,
+                      letterSpacing: -0.1,
                     ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(label, maxLines: 1),
+                      child: Text(label, maxLines: 1, softWrap: false),
                     ),
                   ),
                 ],

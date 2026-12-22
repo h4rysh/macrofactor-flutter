@@ -92,7 +92,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
       container: true,
       child: SiqueTonalCard(
         onTap: onTap,
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
         borderRadius: BorderRadius.circular(22.0),
         backgroundColor: sc.cardSurface,
         child: Column(
@@ -106,8 +106,8 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
               hint:
                   'Targets are ranges, not strict limits. Fuel your body without judgment.',
               child: SizedBox(
-                height: 132,
-                width: 240,
+                height: 140,
+                width: 256,
                 child: Stack(
                   alignment: Alignment.bottomCenter,
                   clipBehavior: Clip.none,
@@ -136,7 +136,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                         return ExcludeSemantics(
                           child: RepaintBoundary(
                             child: CustomPaint(
-                              size: const Size(240, 124),
+                              size: const Size(256, 132),
                               painter: _AnimatedRingPainter(
                                 progress: animatedRatio,
                                 trackColor: sc.cardElevated,
@@ -169,7 +169,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                                 suffix:
                                     remainingCalories >= 0 ? ' left' : ' over',
                                 style: AppTypography.numericDisplay.copyWith(
-                                  fontSize: 35,
+                                  fontSize: 36,
                                   fontWeight: FontWeight.w700,
                                   color: remainingCalories >= 0
                                       ? sc.textPrimary
@@ -177,7 +177,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                                   letterSpacing: -1.0,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: 3),
                               Text(
                                 '$consumedFormatted consumed',
                                 style: AppTypography.labelSmall.copyWith(
@@ -196,7 +196,12 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
+            Container(
+              height: 0.8,
+              color: sc.cardBorder,
+            ),
+            const SizedBox(height: 16),
             // Macro Columns: Protein, Carbs, Fat
             Row(
               children: [
@@ -287,14 +292,14 @@ class _AnimatedMacroProgressItem extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 7),
           AnimatedMacroBar(
             ratio: ratio,
             color: color,
             backgroundColor: sc.cardElevated,
-            height: 6.5,
+            height: 7.5,
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
           Text(
             remainingGrams >= 0
                 ? '${remainingGrams}g left'
