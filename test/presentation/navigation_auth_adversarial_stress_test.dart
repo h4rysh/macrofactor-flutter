@@ -19,6 +19,7 @@ import 'package:sique/presentation/screens/food_log_settings_screen.dart';
 import 'package:sique/presentation/screens/more_screen.dart';
 import 'package:sique/presentation/screens/profile_targets_screen.dart';
 import 'package:sique/presentation/screens/scaffold_with_nav_bar.dart';
+import 'package:sique/presentation/widgets/health_connect_sync_card.dart';
 
 class ControllableAuthService implements AuthRepository {
   ControllableAuthService({this.currentUser});
@@ -461,7 +462,7 @@ void main() {
   group('Group 3: Health Connect Auto-Sync Concurrency & Error Recovery Stress',
       () {
     testWidgets(
-      'Concurrent auto-sync calls are guarded by in-flight lock on AccountProfileScreen',
+      'Concurrent auto-sync calls are guarded by in-flight lock on HealthConnectSyncCard',
       (tester) async {
         configureViewport(tester);
 
@@ -469,12 +470,14 @@ void main() {
         syncAdapter.inFlightCompleter = completer;
 
         await tester.pumpWidget(
-          buildTestHarness(child: const AccountProfileScreen()),
+          buildTestHarness(
+            child: const Scaffold(body: HealthConnectSyncCard()),
+          ),
         );
         await tester.pumpAndSettle();
 
         final container = ProviderScope.containerOf(
-          tester.element(find.byType(AccountProfileScreen)),
+          tester.element(find.byType(HealthConnectSyncCard)),
         );
 
         // 1. First call initiates sync
@@ -502,7 +505,7 @@ void main() {
     );
 
     testWidgets(
-      'Concurrent auto-sync calls are guarded by in-flight lock on FoodLogSettingsScreen',
+      'Concurrent auto-sync calls are guarded by in-flight lock on FoodLogSettingsScreen (sync card removed)',
       (tester) async {
         configureViewport(tester);
 
@@ -522,7 +525,8 @@ void main() {
         unawaited(container.read(healthConnectSyncProvider.notifier).syncNow());
         await tester.pump();
 
-        expect(find.textContaining('Auto-syncing health data'), findsOneWidget);
+        // Removed Health Connect sync card should no longer appear here
+        expect(find.textContaining('Auto-syncing health data'), findsNothing);
 
         // 2. Rapid concurrent calls while in-flight
         unawaited(container.read(healthConnectSyncProvider.notifier).syncNow());
@@ -538,7 +542,7 @@ void main() {
         expect(syncAdapter.fetchWorkoutsCalls, 1);
         expect(
           find.textContaining('Last synced: Just now'),
-          findsOneWidget,
+          findsNothing,
         );
       },
     );
@@ -551,12 +555,14 @@ void main() {
         syncAdapter.shouldThrowOnFetch = true;
 
         await tester.pumpWidget(
-          buildTestHarness(child: const AccountProfileScreen()),
+          buildTestHarness(
+            child: const Scaffold(body: HealthConnectSyncCard()),
+          ),
         );
         await tester.pumpAndSettle();
 
         final container = ProviderScope.containerOf(
-          tester.element(find.byType(AccountProfileScreen)),
+          tester.element(find.byType(HealthConnectSyncCard)),
         );
         await container.read(healthConnectSyncProvider.notifier).syncNow();
         await tester.pumpAndSettle();

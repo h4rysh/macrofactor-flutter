@@ -23,7 +23,8 @@ void main() {
     late DateTime fakeNow;
 
     setUp(() {
-      fakeNow = DateTime(2026, 12, 20, 10, 0);
+      final realNow = DateTime.now();
+      fakeNow = DateTime(realNow.year, realNow.month, realNow.day, 10, 0);
       rawDb = sqlite3.openInMemory();
       appDb = AppDatabase(rawDb);
       appDb.initUserTables();

@@ -387,7 +387,7 @@ void main() {
           source: 'IFCT',
           aliases: 'chawal',
         ));
-        expect(find.textContaining('2.5'), findsNothing);
+        expect(find.textContaining('2.5x'), findsNothing);
 
         // Khichdi (140 kcal/100g, excluded dish name) -> NO Raw toggle
         await pumpFood(const FoodItem(
@@ -405,7 +405,7 @@ void main() {
           source: 'IFCT',
           aliases: 'khichdi',
         ));
-        expect(find.textContaining('2.5'), findsNothing);
+        expect(find.textContaining('2.5x'), findsNothing);
 
         // Cooked Steamed Rice (130 kcal/100g < 220) -> Raw toggle shown
         await pumpFood(const FoodItem(

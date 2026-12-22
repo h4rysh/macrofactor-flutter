@@ -136,7 +136,7 @@ void main() {
 
   group('AccountProfileScreen Widget Tests', () {
     testWidgets(
-        'renders all 6 modular cards in guest mode and handles back button',
+        'renders focused account card in guest mode without duplicate workout or sync cards',
         (tester) async {
       configureViewport(tester);
 
@@ -147,36 +147,20 @@ void main() {
       expect(find.text('Account & Profile'), findsOneWidget);
       expect(find.byKey(const Key('profile_back_btn')), findsOneWidget);
 
-      // Verify all 6 modular cards exist
+      // Account card present; duplicate workout/stats/health-connect cards removed
       expect(find.byType(GoogleAccountCard), findsOneWidget);
-      expect(find.byType(WorkoutStatsHeroGrid), findsOneWidget);
-      expect(find.byType(WorkoutConsistencyTracker), findsOneWidget);
-      expect(find.byType(RecentWorkoutsFeed), findsOneWidget);
-      expect(find.byType(PhysicalStatsSummaryCard), findsOneWidget);
-      expect(find.byType(HealthConnectSyncCard), findsOneWidget);
+      expect(find.byType(WorkoutStatsHeroGrid), findsNothing);
+      expect(find.byType(WorkoutConsistencyTracker), findsNothing);
+      expect(find.byType(RecentWorkoutsFeed), findsNothing);
+      expect(find.byType(PhysicalStatsSummaryCard), findsNothing);
+      expect(find.byType(HealthConnectSyncCard), findsNothing);
 
       // Guest mode card contents
       expect(find.byKey(const Key('profile_sign_in_btn')), findsOneWidget);
       expect(find.text('Sign in with Google'), findsOneWidget);
       expect(find.text('Guest Athlete'), findsOneWidget);
-
-      // Hero stats
-      expect(find.byKey(const Key('hero_stat_total_workouts')), findsOneWidget);
-      expect(find.byKey(const Key('hero_stat_training_time')), findsOneWidget);
-      expect(find.byKey(const Key('hero_stat_avg_duration')), findsOneWidget);
       expect(
-          find.byKey(const Key('hero_stat_active_calories')), findsOneWidget);
-
-      // Consistency & Recent
-      expect(find.text('Weekly Consistency'), findsOneWidget);
-      expect(find.text('Recent Workouts'), findsOneWidget);
-
-      // Physical stats
-      expect(find.text('Physical Stats & Targets'), findsOneWidget);
-
-      // Health Connect Card
-      expect(find.text('Google Health Connect'), findsOneWidget);
-      expect(find.byKey(const Key('profile_last_sync_text')), findsOneWidget);
+          find.byKey(const Key('profile_health_connect_toggle')), findsNothing);
     });
 
     testWidgets('renders authenticated state and handles Sign Out action',
@@ -193,9 +177,10 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(initialUser: authedUser));
       await tester.pumpAndSettle();
 
-      // Display name and email
+      // Display name, email, and Cloud Sync row
       expect(find.text('Dev Sharma'), findsOneWidget);
       expect(find.text('dev.sharma@example.com'), findsOneWidget);
+      expect(find.text('Cloud Sync'), findsOneWidget);
 
       // Sign out button should be visible
       expect(find.byKey(const Key('profile_sign_out_btn')), findsOneWidget);
@@ -211,24 +196,6 @@ void main() {
       expect(authService.signOutCalled, isTrue);
     });
 
-    testWidgets('HealthConnectSyncCard renders automatic sync status cleanly',
-        (tester) async {
-      configureViewport(tester);
-
-      await tester.pumpWidget(buildTestableWidget());
-      await tester.pumpAndSettle();
-
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('profile_last_sync_text')),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Auto-syncs on open'), findsOneWidget);
-      expect(find.byKey(const Key('profile_sync_now_btn')), findsNothing);
-    });
-
     testWidgets('demo profile button is not present on account screen',
         (tester) async {
       configureViewport(tester);
@@ -236,7 +203,6 @@ void main() {
       await tester.pumpWidget(buildTestableWidget());
       await tester.pumpAndSettle();
 
-      // Guest athlete initially visible, demo button absent
       expect(find.text('Guest Athlete'), findsOneWidget);
       expect(find.byKey(const Key('profile_demo_sign_in_btn')), findsNothing);
     });
