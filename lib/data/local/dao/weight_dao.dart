@@ -185,7 +185,7 @@ class WeightDao {
       return result
           .map((row) => ScaleWeightEntry(
                 date: DateTime.tryParse(row['date']?.toString() ?? '') ??
-              DateTime.fromMillisecondsSinceEpoch(0),
+                    DateTime.fromMillisecondsSinceEpoch(0),
                 weightKg: (row['scale_weight'] as num).toDouble(),
                 note: row['note'] as String?,
                 source: row['source'] as String? ?? 'manual',

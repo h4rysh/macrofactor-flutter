@@ -141,7 +141,8 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
       final unitLabel = useLbs ? 'lbs' : 'kg';
       showSiqueSnackBar(
         context,
-        'Logged $parsedDisplayWeight $unitLabel for $_selectedDate'.replaceFirst(
+        'Logged $parsedDisplayWeight $unitLabel for $_selectedDate'
+            .replaceFirst(
           '$parsedDisplayWeight',
           parsedDisplayWeight.toStringAsFixed(1),
         ),
@@ -280,12 +281,12 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                         final now = ref.read(clockProvider)();
                         final picked = await showDatePicker(
                           context: context,
-                          initialDate: (DateTime.tryParse(_selectedDate) ?? now)
-                                  .isAfter(
-                                    DateTime(now.year, now.month, now.day),
-                                  )
-                              ? DateTime(now.year, now.month, now.day)
-                              : (DateTime.tryParse(_selectedDate) ?? now),
+                          initialDate:
+                              (DateTime.tryParse(_selectedDate) ?? now).isAfter(
+                            DateTime(now.year, now.month, now.day),
+                          )
+                                  ? DateTime(now.year, now.month, now.day)
+                                  : (DateTime.tryParse(_selectedDate) ?? now),
                           firstDate: DateTime(2020),
                           lastDate: DateTime(now.year, now.month, now.day),
                         );

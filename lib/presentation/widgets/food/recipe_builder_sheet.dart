@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/food_models.dart';
@@ -388,10 +387,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                         tooltip: 'Increase servings',
                         icon: const Icon(Icons.add_circle_outline_rounded),
                         onPressed: () {
-                            if (servings < 50.0) {
-                              setSheetState(() => servings += 0.5);
-                            }
-                          },
+                          if (servings < 50.0) {
+                            setSheetState(() => servings += 0.5);
+                          }
+                        },
                       ),
                     ],
                   ),
@@ -672,7 +671,8 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
         final updated = recipe.copyWith(
           name:
               nameCtrl.text.trim().isEmpty ? recipe.name : nameCtrl.text.trim(),
-          servings: (int.tryParse(servingsCtrl.text) ?? recipe.servings).clamp(1, 100),
+          servings: (int.tryParse(servingsCtrl.text) ?? recipe.servings)
+              .clamp(1, 100),
           cookedWeightG: double.tryParse(cookedCtrl.text),
           updatedAt: DateTime.now(),
         );

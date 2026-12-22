@@ -293,10 +293,10 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       final decoded = await BackupCodec.decodeAndValidateAsync(jsonContent);
       if (!mounted) return;
       final activeUser = ref.read(currentUserProvider);
-      final activeUserId =
-          activeUser.isAuthenticated && activeUser.googleUserId.trim().isNotEmpty
-              ? activeUser.googleUserId.trim()
-              : null;
+      final activeUserId = activeUser.isAuthenticated &&
+              activeUser.googleUserId.trim().isNotEmpty
+          ? activeUser.googleUserId.trim()
+          : null;
       BackupExportRepository.restoreBackupIntoDatabase(
         ref.read(databaseProvider),
         decoded,

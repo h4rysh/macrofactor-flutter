@@ -208,8 +208,7 @@ class BestMatchFoodCard extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color:
-                                        context.sc.buttonText,
+                                    color: context.sc.buttonText,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures()
                                     ],
@@ -219,8 +218,7 @@ class BestMatchFoodCard extends StatelessWidget {
                                   staged
                                       ? Icons.check_rounded
                                       : Icons.add_rounded,
-                                  color:
-                                      context.sc.buttonText,
+                                  color: context.sc.buttonText,
                                   size: 20,
                                 ),
                         ),

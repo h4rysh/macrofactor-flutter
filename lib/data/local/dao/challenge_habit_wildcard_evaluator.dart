@@ -372,7 +372,8 @@ class ChallengeHabitWildcardEvaluator {
         if (workoutDates.contains(d) ||
             (scheduledWorkoutWeekdays != null &&
                 DateTime.tryParse(d) != null &&
-                scheduledWorkoutWeekdays.contains(DateTime.tryParse(d)!.weekday)))
+                scheduledWorkoutWeekdays
+                    .contains(DateTime.tryParse(d)!.weekday)))
           (d, kcal),
     ];
   }

@@ -234,7 +234,8 @@ void main() {
       );
 
       expect(
-        db.waterDao.getDailyWaterMl(DateTime(2026, 12, 20), userId: 'uid_alice'),
+        db.waterDao
+            .getDailyWaterMl(DateTime(2026, 12, 20), userId: 'uid_alice'),
         equals(1250),
       );
     },
@@ -276,8 +277,9 @@ void main() {
       );
       db.rawDb.execute("INSERT INTO foods_fts(foods_fts) VALUES('rebuild');");
 
-      final aliceResults =
-          db.foodDao.searchFoods('shake', userId: 'uid_alice').map((f) => f.uuid);
+      final aliceResults = db.foodDao
+          .searchFoods('shake', userId: 'uid_alice')
+          .map((f) => f.uuid);
       final bobResults =
           db.foodDao.searchFoods('shake', userId: 'uid_bob').map((f) => f.uuid);
       final bobFiltered = db.foodDao
@@ -379,7 +381,8 @@ void main() {
         equals({'Offline Oats', 'Remote Dal'}),
       );
       expect(
-        db.waterDao.getDailyWaterMl(DateTime(2026, 12, 20), userId: 'uid_alice'),
+        db.waterDao
+            .getDailyWaterMl(DateTime(2026, 12, 20), userId: 'uid_alice'),
         equals(800),
       );
     },

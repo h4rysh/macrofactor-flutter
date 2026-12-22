@@ -151,113 +151,113 @@ class QuickActionsSheet extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                        Expanded(
-                          child: SiqueEntrance(
-                            index: 0,
-                            duration: const Duration(milliseconds: 280),
-                            curve: AppMotion.stitchBarSpring,
-                            child: _buildHeroBentoTile(
-                              context: context,
-                              icon: Icons.search_rounded,
-                              title: 'Search Food',
-                              subtitle: 'Meals & staples',
-                              color: context.sc.accent,
-                              isPrimaryHero: true,
-                              onTap: () {
-                                final (_, loggedAt, _) =
-                                    _resolveSelectedDateAndTime(context);
-                                final nav = Navigator.of(context);
-                                nav.pop();
-                                nav.push(
-                                  FoodSearchScreen.route(
-                                    mealType: MealType.forHour(loggedAt.hour),
-                                    initialLoggedAt: loggedAt,
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: SiqueEntrance(
-                            index: 1,
-                            duration: const Duration(milliseconds: 280),
-                            curve: AppMotion.stitchBarSpring,
-                            child: _buildHeroBentoTile(
-                              context: context,
-                              icon: Icons.qr_code_scanner_rounded,
-                              title: 'Scan Barcode',
-                              subtitle: 'Packaged foods',
-                              color: context.sc.textPrimary,
-                              onTap: () {
-                                final (_, loggedAt, _) =
-                                    _resolveSelectedDateAndTime(context);
-                                final nav = Navigator.of(context);
-                                nav.pop();
-                                BarcodeScannerSheet.show(
-                                  nav.context,
+                      Expanded(
+                        child: SiqueEntrance(
+                          index: 0,
+                          duration: const Duration(milliseconds: 280),
+                          curve: AppMotion.stitchBarSpring,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.search_rounded,
+                            title: 'Search Food',
+                            subtitle: 'Meals & staples',
+                            color: context.sc.accent,
+                            isPrimaryHero: true,
+                            onTap: () {
+                              final (_, loggedAt, _) =
+                                  _resolveSelectedDateAndTime(context);
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              nav.push(
+                                FoodSearchScreen.route(
                                   mealType: MealType.forHour(loggedAt.hour),
-                                  loggedAt: loggedAt,
-                                );
-                              },
-                            ),
+                                  initialLoggedAt: loggedAt,
+                                ),
+                              );
+                            },
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SiqueEntrance(
+                          index: 1,
+                          duration: const Duration(milliseconds: 280),
+                          curve: AppMotion.stitchBarSpring,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.qr_code_scanner_rounded,
+                            title: 'Scan Barcode',
+                            subtitle: 'Packaged foods',
+                            color: context.sc.textPrimary,
+                            onTap: () {
+                              final (_, loggedAt, _) =
+                                  _resolveSelectedDateAndTime(context);
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              BarcodeScannerSheet.show(
+                                nav.context,
+                                mealType: MealType.forHour(loggedAt.hour),
+                                loggedAt: loggedAt,
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                        Expanded(
-                          child: SiqueEntrance(
-                            index: 2,
-                            duration: const Duration(milliseconds: 280),
-                            curve: AppMotion.stitchBarSpring,
-                            child: _buildHeroBentoTile(
-                              context: context,
-                              icon: Icons.bolt_rounded,
-                              title: 'Quick Add Macros',
-                              subtitle: 'Calories & P/C/F',
-                              color: context.sc.textPrimary,
-                              onTap: () {
-                                final (selectedDate, loggedAt, _) =
-                                    _resolveSelectedDateAndTime(context);
-                                final nav = Navigator.of(context);
-                                nav.pop();
-                                QuickAddMacrosSheet.show(
-                                  nav.context,
-                                  date: selectedDate,
-                                  mealType: MealType.forHour(loggedAt.hour),
-                                  loggedAt: loggedAt,
-                                );
-                              },
-                            ),
+                      Expanded(
+                        child: SiqueEntrance(
+                          index: 2,
+                          duration: const Duration(milliseconds: 280),
+                          curve: AppMotion.stitchBarSpring,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.bolt_rounded,
+                            title: 'Quick Add Macros',
+                            subtitle: 'Calories & P/C/F',
+                            color: context.sc.textPrimary,
+                            onTap: () {
+                              final (selectedDate, loggedAt, _) =
+                                  _resolveSelectedDateAndTime(context);
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              QuickAddMacrosSheet.show(
+                                nav.context,
+                                date: selectedDate,
+                                mealType: MealType.forHour(loggedAt.hour),
+                                loggedAt: loggedAt,
+                              );
+                            },
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: SiqueEntrance(
-                            index: 3,
-                            duration: const Duration(milliseconds: 280),
-                            curve: AppMotion.stitchBarSpring,
-                            child: _buildHeroBentoTile(
-                              context: context,
-                              icon: Icons.monitor_weight_outlined,
-                              title: 'Log Scale Weight',
-                              subtitle: 'Morning weigh-in',
-                              color: context.sc.textPrimary,
-                              onTap: () {
-                                final nav = Navigator.of(context);
-                                nav.pop();
-                                WeightLogModal.show(nav.context);
-                              },
-                            ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: SiqueEntrance(
+                          index: 3,
+                          duration: const Duration(milliseconds: 280),
+                          curve: AppMotion.stitchBarSpring,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.monitor_weight_outlined,
+                            title: 'Log Scale Weight',
+                            subtitle: 'Morning weigh-in',
+                            color: context.sc.textPrimary,
+                            onTap: () {
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              WeightLogModal.show(nav.context);
+                            },
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 12),
 
                   // 2 Full-Width Utility Rows

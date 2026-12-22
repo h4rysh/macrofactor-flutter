@@ -185,8 +185,7 @@ class HealthConnectSyncCard extends ConsumerWidget {
                           label: const Text('Retry'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: context.sc.activeBlue,
-                            foregroundColor:
-                                context.sc.buttonText,
+                            foregroundColor: context.sc.buttonText,
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             textStyle: const TextStyle(
                                 fontSize: 12, fontWeight: FontWeight.w600),

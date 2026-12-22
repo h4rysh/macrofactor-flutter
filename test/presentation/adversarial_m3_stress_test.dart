@@ -533,8 +533,8 @@ void main() {
         await tester.pump();
         expect(find.text('RebuildState: $i'), findsOneWidget);
         // Opacity MUST remain 1.0 and not reset to 0.0
-        expect((tester.widget(opacityFinder) as FadeTransition).opacity.value,
-            1.0,
+        expect(
+            (tester.widget(opacityFinder) as FadeTransition).opacity.value, 1.0,
             reason: 'SiqueEntrance must never replay on rebuild $i');
       }
     });

@@ -222,8 +222,9 @@ extension AppDatabaseCoachingExtension on AppDatabase {
     return result.map((row) {
       return CoachingCheckIn(
         id: row['id'] as String,
-        checkInDate: DateTime.tryParse(row['check_in_date']?.toString() ?? '') ??
-            DateTime.fromMillisecondsSinceEpoch(0),
+        checkInDate:
+            DateTime.tryParse(row['check_in_date']?.toString() ?? '') ??
+                DateTime.fromMillisecondsSinceEpoch(0),
         previousCalories: (row['previous_calories'] as num).toDouble(),
         recommendedCalories: (row['recommended_calories'] as num).toDouble(),
         expenditureKcal: (row['expenditure_kcal'] as num).toDouble(),

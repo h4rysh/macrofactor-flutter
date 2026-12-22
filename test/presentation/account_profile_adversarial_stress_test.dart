@@ -344,8 +344,8 @@ void main() {
         ),
       ];
 
-      await tester.pumpWidget(
-          createWorkoutWidgetsHarness(sessions: boundarySessions));
+      await tester
+          .pumpWidget(createWorkoutWidgetsHarness(sessions: boundarySessions));
       await tester.pumpAndSettle();
 
       expect(find.text('1 sessions this week'), findsOneWidget);

@@ -106,174 +106,167 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                        const Spacer(flex: 1),
-                        // Lock / Account Badge
-                        Center(
-                          child: Container(
-                            width: 72,
-                            height: 72,
-                            decoration: BoxDecoration(
-                              color: context.sc.accent.withValues(alpha: 0.14),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color:
-                                    context.sc.accent.withValues(alpha: 0.35),
-                                width: 2,
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.lock_person_rounded,
-                              color: context.sc.accent,
-                              size: 36,
-                            ),
+                    const Spacer(flex: 1),
+                    // Lock / Account Badge
+                    Center(
+                      child: Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          color: context.sc.accent.withValues(alpha: 0.14),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: context.sc.accent.withValues(alpha: 0.35),
+                            width: 2,
                           ),
                         ),
-                        const SizedBox(height: 28),
-                        Text(
-                          'Account & Device Data',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            color: context.sc.textPrimary,
-                            letterSpacing: -0.5,
-                          ),
+                        child: Icon(
+                          Icons.lock_person_rounded,
+                          color: context.sc.accent,
+                          size: 36,
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Sign in with your Google account to secure your profile. Health Connect syncs workouts and weights locally on-device. Syncs automatically when you open Sique.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: context.sc.textSecondary,
-                            height: 1.4,
-                          ),
-                        ),
-                        const Spacer(flex: 2),
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    Text(
+                      'Account & Device Data',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w700,
+                        color: context.sc.textPrimary,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Sign in with your Google account to secure your profile. Health Connect syncs workouts and weights locally on-device. Syncs automatically when you open Sique.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.sc.textSecondary,
+                        height: 1.4,
+                      ),
+                    ),
+                    const Spacer(flex: 2),
 
-                        if (!ref
-                            .watch(authRepositoryProvider)
-                            .isConfigured) ...[
-                          Container(
-                            key: const Key('auth_gate_unconfigured_banner'),
-                            margin: const EdgeInsets.only(bottom: 16),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: context.sc.warning.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color:
-                                    context.sc.warning.withValues(alpha: 0.4),
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.info_outline_rounded,
-                                    color: context.sc.warning, size: 18),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'Sign-in unavailable: Firebase not configured',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: context.sc.warning,
-                                    ),
-                                  ),
+                    if (!ref.watch(authRepositoryProvider).isConfigured) ...[
+                      Container(
+                        key: const Key('auth_gate_unconfigured_banner'),
+                        margin: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: context.sc.warning.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: context.sc.warning.withValues(alpha: 0.4),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.info_outline_rounded,
+                                color: context.sc.warning, size: 18),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Sign-in unavailable: Firebase not configured',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: context.sc.warning,
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                      ),
+                    ],
 
-                        // Button 1: Google Sign-In
-                        SiqueTonalCard(
-                          key: const Key('auth_gate_google_btn'),
-                          onTap: (_isLoading ||
-                                  !ref
-                                      .watch(authRepositoryProvider)
-                                      .isConfigured)
-                              ? null
-                              : _handleGoogleSignIn,
-                          backgroundColor:
-                              ref.watch(authRepositoryProvider).isConfigured
-                                  ? context.sc.buttonBackground
-                                  : context.sc.cardElevated,
-                          borderRadius: BorderRadius.circular(AppRadii.pill),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (_isLoading)
-                                SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                        context.sc.buttonText),
-                                  ),
-                                )
-                              else ...[
-                                Icon(
-                                  Icons.g_mobiledata_rounded,
-                                  color: ref
-                                          .watch(authRepositoryProvider)
-                                          .isConfigured
+                    // Button 1: Google Sign-In
+                    SiqueTonalCard(
+                      key: const Key('auth_gate_google_btn'),
+                      onTap: (_isLoading ||
+                              !ref.watch(authRepositoryProvider).isConfigured)
+                          ? null
+                          : _handleGoogleSignIn,
+                      backgroundColor:
+                          ref.watch(authRepositoryProvider).isConfigured
+                              ? context.sc.buttonBackground
+                              : context.sc.cardElevated,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (_isLoading)
+                            SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                    context.sc.buttonText),
+                              ),
+                            )
+                          else ...[
+                            Icon(
+                              Icons.g_mobiledata_rounded,
+                              color:
+                                  ref.watch(authRepositoryProvider).isConfigured
                                       ? context.sc.buttonText
                                       : context.sc.textMuted,
-                                  size: 28,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Continue with Google',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: ref
-                                            .watch(authRepositoryProvider)
-                                            .isConfigured
-                                        ? context.sc.buttonText
-                                        : context.sc.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextButton.icon(
-                          key: const Key('auth_gate_restore_backup_btn'),
-                          onPressed: _isLoading
-                              ? null
-                              : () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const DataExportScreen(),
-                                    ),
-                                  );
-                                },
-                          icon: Icon(
-                            Icons.restore_rounded,
-                            size: 16,
-                            color: context.sc.accent,
-                          ),
-                          label: Text(
-                            'Restore from Encrypted Backup',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: context.sc.accent,
+                              size: 28,
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const AuthLegalFooter(),
-                        const SizedBox(height: 16),
-                      ],
+                            const SizedBox(width: 8),
+                            Text(
+                              'Continue with Google',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: ref
+                                        .watch(authRepositoryProvider)
+                                        .isConfigured
+                                    ? context.sc.buttonText
+                                    : context.sc.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    TextButton.icon(
+                      key: const Key('auth_gate_restore_backup_btn'),
+                      onPressed: _isLoading
+                          ? null
+                          : () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const DataExportScreen(),
+                                ),
+                              );
+                            },
+                      icon: Icon(
+                        Icons.restore_rounded,
+                        size: 16,
+                        color: context.sc.accent,
+                      ),
+                      label: Text(
+                        'Restore from Encrypted Backup',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: context.sc.accent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const AuthLegalFooter(),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ),
             ),
           ],
         ),

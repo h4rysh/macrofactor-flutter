@@ -212,12 +212,11 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     _selectedMeal = widget.initialMealType;
     final rawInitial =
         widget.initialQuantity > 0 ? widget.initialQuantity : 1.0;
-    final smartInitial =
-        (widget.initialUnit == null &&
-                rawInitial == 1.0 &&
-                _isGramUnit(_selectedUnit))
-            ? 100.0
-            : rawInitial;
+    final smartInitial = (widget.initialUnit == null &&
+            rawInitial == 1.0 &&
+            _isGramUnit(_selectedUnit))
+        ? 100.0
+        : rawInitial;
     _quantity = _clampQuantity(smartInitial, _selectedUnit);
     _selectedOil = widget.initialOilModifier ?? OilModifier.standard;
     _loggedAt = widget.initialLoggedAt;
@@ -533,7 +532,8 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                           effectiveUnits: _effectiveUnits,
                           onSetQuantity: _setQuantity,
                           onParsedQuantity: (val) => setState(
-                            () => _quantity = _clampQuantity(val, _selectedUnit),
+                            () =>
+                                _quantity = _clampQuantity(val, _selectedUnit),
                           ),
                           onUnitChanged: _selectUnit,
                         ),

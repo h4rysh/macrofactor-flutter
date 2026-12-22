@@ -277,7 +277,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                   ),
                 ),
               ),
-              ),
+            ),
           ),
         ),
       ),

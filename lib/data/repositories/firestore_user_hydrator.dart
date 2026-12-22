@@ -206,7 +206,9 @@ class FirestoreUserHydrator {
       final int assignedId;
       if (existingIdForUuid != null) {
         assignedId = existingIdForUuid;
-      } else if (cf.id >= 0 || cf.id < minSafeCustomId || collidesWithOtherRow) {
+      } else if (cf.id >= 0 ||
+          cf.id < minSafeCustomId ||
+          collidesWithOtherRow) {
         assignedId = nextSafeNegativeId--;
       } else {
         assignedId = cf.id;
