@@ -10,6 +10,7 @@ import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/repositories/backup_export_repository.dart';
 import 'package:sique/data/utils/backup_codec.dart';
 import 'package:sique/data/utils/backup_crypto.dart';
+import 'package:sique/domain/constants/app_metadata.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/recipes_providers.dart';
@@ -308,7 +309,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       ref.read(cloudSyncStateProvider.notifier).syncAll();
 
       _showSnack(
-        'Backup restored: ${decoded.foodLogs.length} foods, ${decoded.weightLogs.length} weights, ${decoded.workoutSessions.length} workouts, profile updated.',
+        'Backup restored: ${decoded.foodLogs.length} foods, ${decoded.weightLogs.length} weights, profile updated.',
         color: context.sc.success,
         duration: const Duration(seconds: 5),
       );
@@ -500,7 +501,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                   label: 'Catalog Foods',
                   value: _foodCatalogCount > 0
                       ? _foodCatalogCount.toString()
-                      : '2,500+',
+                      : AppMetadata.catalogCountLabel,
                   color: context.sc.expenditure,
                 ),
               ),

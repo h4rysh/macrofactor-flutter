@@ -98,7 +98,7 @@ class WizardPreviewStep extends StatelessWidget {
                     '${previewProgram.dailyAverageCalories.toStringAsFixed(0)} kcal',
                     style: TextStyle(
                       fontSize: 24,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       color: context.sc.calories,
                     ),
                   ),

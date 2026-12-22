@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sique/domain/constants/app_metadata.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/about_screen.dart';
@@ -125,7 +126,7 @@ class MoreScreen extends ConsumerWidget {
                     context: context,
                     icon: Icons.sync_rounded,
                     title: 'Health Connect Sync',
-                    subtitle: 'Weights, workouts & steps',
+                    subtitle: 'Weights, steps & nutrition',
                     destination: const HealthSyncSettingsScreen(),
                   ),
                   Divider(
@@ -154,7 +155,7 @@ class MoreScreen extends ConsumerWidget {
                     context: context,
                     icon: Icons.info_outline_rounded,
                     title: 'About Sique',
-                    subtitle: 'v5.0.1 • Adaptive Nutrition',
+                    subtitle: AppMetadata.versionBadge,
                     destination: const AboutScreen(),
                   ),
                   Divider(

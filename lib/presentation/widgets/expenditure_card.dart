@@ -214,7 +214,7 @@ class DynamicExpenditureCard extends StatelessWidget {
                     value: expenditureState.expenditureKcal,
                     style: AppTypography.numericLarge.copyWith(
                       fontSize: 32,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       color: sc.textPrimary,
                       letterSpacing: -0.5,
                     ),

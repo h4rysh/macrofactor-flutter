@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sique/domain/constants/app_metadata.dart';
 import 'package:sique/domain/legal/legal_copy.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
@@ -60,7 +61,7 @@ class AboutScreen extends StatelessWidget {
                       icon: Icons.restaurant_rounded,
                       title: 'Verified Food Database',
                       description:
-                          '2,500+ Indian & global foods (NIN IFCT 2017).',
+                          '${AppMetadata.catalogCountLabel} Indian & global foods (NIN IFCT 2017).',
                     ),
                     Divider(
                         height: 1, indent: 52, color: context.sc.cardBorder),
@@ -195,7 +196,7 @@ class AboutScreen extends StatelessWidget {
               border: Border.all(color: context.sc.cardBorder),
             ),
             child: Text(
-              'v5.0.1 • Adaptive Nutrition',
+              AppMetadata.versionBadge,
               style: TextStyle(
                 fontSize: 11,
                 color: context.sc.textMuted,

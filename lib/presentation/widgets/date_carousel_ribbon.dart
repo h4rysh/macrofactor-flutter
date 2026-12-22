@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../theme/app_theme.dart';
@@ -44,7 +45,7 @@ class DateCarouselRibbon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentNow = now ?? DateTime.now();
+    final currentNow = now ?? clock.now();
 
     // Generate a 7-day window centered around selectedDate (calendar math is DST-safe)
     final days = List.generate(7, (i) {

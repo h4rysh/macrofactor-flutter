@@ -238,7 +238,7 @@ class StrategyScreen extends ConsumerWidget {
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: sc.accent,
-                                foregroundColor: sc.buttonText,
+                                foregroundColor: sc.buttonForeground,
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 14),
@@ -428,7 +428,12 @@ class StrategyScreen extends ConsumerWidget {
                 onChanged: (enabled) {
                   AppHaptics.selectionClick();
                   ref.read(userProfileProvider.notifier).updateProfile(
-                        profile.copyWith(isInDietBreak: enabled),
+                        profile.copyWith(
+                          isInDietBreak: enabled,
+                          reverseDietPacing: enabled
+                              ? 'none'
+                              : profile.reverseDietPacing,
+                        ),
                       );
                 },
               ),
@@ -471,7 +476,12 @@ class StrategyScreen extends ConsumerWidget {
                   onSelected: (_) {
                     AppHaptics.selectionClick();
                     ref.read(userProfileProvider.notifier).updateProfile(
-                          profile.copyWith(reverseDietPacing: opt.$1),
+                          profile.copyWith(
+                            reverseDietPacing: opt.$1,
+                            isInDietBreak: opt.$1 != 'none'
+                                ? false
+                                : profile.isInDietBreak,
+                          ),
                         );
                   },
                 ),

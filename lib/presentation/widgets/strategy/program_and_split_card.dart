@@ -155,7 +155,7 @@ class ProgramAndSplitCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // 3. Macro Split Pills (P / F / C)
+          // 3. Macro Split Pills (P / C / F)
           Row(
             children: [
               _MacroPill(
@@ -165,15 +165,15 @@ class ProgramAndSplitCard extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               _MacroPill(
-                label: 'FAT',
-                grams: '${avgFat.round()}g',
-                color: sc.fat,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _MacroPill(
                 label: 'CARBS',
                 grams: '${avgCarbs.round()}g',
                 color: sc.carbs,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              _MacroPill(
+                label: 'FAT',
+                grams: '${avgFat.round()}g',
+                color: sc.fat,
               ),
             ],
           ),

@@ -38,7 +38,7 @@ class FoodSearchHighlight extends StatelessWidget {
     );
     final matchStyle = TextStyle(
       fontSize: 15,
-      fontWeight: FontWeight.w900,
+      fontWeight: FontWeight.w700,
       color: context.sc.activeBlueText,
       backgroundColor: context.sc.activeBlue.withValues(alpha: 0.14),
     );

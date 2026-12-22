@@ -11,7 +11,7 @@ class LegalCopy {
   static const String privacyPolicyText =
       'Sique prioritizes your data privacy and security.\n\n'
       '1. Data Collection & Local Storage:\n'
-      'All your workout logs, nutritional intake, body weight metrics, and personal health data '
+      'All your nutritional intake, body weight metrics, body measurements, and personal health data '
       'are stored locally in a private SQLite database protected by Android application sandboxing '
       'and hardware-backed File-Based Encryption (FBE).\n\n'
       '2. Cloud Authentication & Local Sovereignty:\n'
@@ -19,7 +19,7 @@ class LegalCopy {
       'Your nutrition entries, weight records, and physical profile remain exclusively on your device in local SQLite. '
       'We do not upload, sync, or monetize your personal nutrition or health data.\n\n'
       '3. Google Health Connect Integration:\n'
-      'When enabled, Sique reads only workout/exercise sessions, body weight readings, '
+      'When enabled, Sique reads only body weight readings '
       'and daily step counts locally from Android Health Connect (plus optional opt-in '
       'nutrition summary write-back). Sique does not read sleep data from Health Connect.\n\n'
       '4. Account Deletion & Data Wipe:\n'

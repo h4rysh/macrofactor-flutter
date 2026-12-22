@@ -288,6 +288,14 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(foodLogSettingsRevisionProvider, (_, __) {
+      final autoExpand =
+          ref.read(databaseProvider).getSetting('auto_expand_meals', 'true') ==
+              'true';
+      if (_isCollapsed != !autoExpand) {
+        setState(() => _isCollapsed = !autoExpand);
+      }
+    });
     ref.listen<String>(selectedDateProvider, (prev, next) {
       if (prev != next) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();

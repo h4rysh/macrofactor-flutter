@@ -140,7 +140,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Sign in with your Google account to secure your profile. Health Connect syncs workouts and weights locally on-device. Syncs automatically when you open Sique.',
+                      'Sign in with your Google account to secure your profile. Health Connect syncs scale weights locally on-device automatically when you open Sique.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,

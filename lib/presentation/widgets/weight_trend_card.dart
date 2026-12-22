@@ -383,7 +383,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
                             formatter: (v) => v.toStringAsFixed(1),
                             style: AppTypography.numericLarge.copyWith(
                               fontSize: 32,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                               color: sc.textPrimary,
                               letterSpacing: -0.5,
                             ),

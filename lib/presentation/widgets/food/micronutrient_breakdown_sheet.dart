@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:sique/domain/models/recipe_models.dart';
-import 'package:sique/presentation/providers/recipes_providers.dart';
+import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/nutrient_explorer_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_empty_state.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
@@ -27,6 +28,16 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final micros = ref.watch(dailyMicronutrientsProvider);
+    final selectedDateStr = ref.watch(selectedDateProvider);
+    final now = ref.watch(clockProvider)();
+    final todayStr = DateFormat('yyyy-MM-dd').format(now);
+    final parsedDate = DateTime.tryParse(selectedDateStr);
+    final isToday = selectedDateStr == todayStr;
+    final datePhrase = isToday
+        ? 'today'
+        : (parsedDate != null
+            ? 'on ${DateFormat('MMM d').format(parsedDate)}'
+            : 'on $selectedDateStr');
 
     return Container(
       constraints: BoxConstraints(
@@ -71,16 +82,16 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Estimated from verified ICMR-NIN & USDA food entries logged today.',
+                'Estimated from verified ICMR-NIN & USDA food entries logged $datePhrase.',
                 style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
               ),
               const SizedBox(height: 14),
               if (micros.isEmpty)
-                const SiqueEmptyState(
+                SiqueEmptyState(
                   icon: Icons.science_outlined,
                   title: 'No micronutrient data yet',
                   message:
-                      'Log meals today to see your estimated vitamin, mineral, and electrolyte intake.',
+                      'Log meals $datePhrase to see your estimated vitamin, mineral, and electrolyte intake.',
                 )
               else
                 Flexible(

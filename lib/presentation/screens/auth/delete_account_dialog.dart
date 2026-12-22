@@ -77,30 +77,35 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
           Icon(Icons.warning_amber_rounded,
               color: context.sc.calories, size: 24),
           const SizedBox(width: 8),
-          Text(
-            'Delete Account',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: context.sc.textPrimary,
+          Expanded(
+            child: Text(
+              'Delete Account',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: context.sc.textPrimary,
+              ),
             ),
           ),
         ],
       ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Permanently delete your account (${widget.user.displayName}). All local workout, nutrition, and weight data will be permanently wiped. This cannot be undone. Only your personal logs and profile are cleared; the verified Indian food catalog is preserved.',
-              style: TextStyle(
-                fontSize: 14,
-                color: context.sc.textSecondary,
-                height: 1.4,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Permanently delete your account (${widget.user.displayName}). All local nutrition, weight, and body measurement data will be permanently wiped. This cannot be undone. Only your personal logs and profile are cleared; the verified Indian food catalog is preserved.',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: context.sc.textSecondary,
+                  height: 1.4,
+                ),
               ),
-            ),
             if (_errorMessage != null) ...[
               const SizedBox(height: 14),
               Container(
@@ -121,6 +126,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
               ),
             ],
           ],
+          ),
         ),
       ),
       actions: [

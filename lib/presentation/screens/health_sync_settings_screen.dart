@@ -198,7 +198,7 @@ class _HealthSyncSettingsScreenState
           ),
           const SizedBox(height: 6),
           Text(
-            'Syncs the past $_selectedDays days of workouts, weights, and steps on device.',
+            'Syncs the past $_selectedDays days of weights and steps on device.',
             style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
           ),
           const SizedBox(height: 12),
@@ -423,9 +423,6 @@ class _HealthSyncSettingsScreenState
                   fontWeight: FontWeight.w700,
                   color: context.sc.textPrimary)),
           const SizedBox(height: 12),
-          row(Icons.fitness_center_rounded, 'Workouts & Exercises',
-              'Running, strength, HIIT, cycling & yoga'),
-          Divider(height: 16, color: context.sc.cardBorder),
           row(Icons.monitor_weight_rounded, 'Scale Body Weight',
               'Smart scale daily logs feed trend weight'),
           Divider(height: 16, color: context.sc.cardBorder),

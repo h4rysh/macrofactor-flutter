@@ -10,7 +10,7 @@ import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Authentic Sique Nutrition Summary Banner right below the Date Carousel.
-/// Shows consumed vs target for Calories, Protein (P), Fat (F), and Carbs (C).
+/// Shows consumed vs target for Calories, Protein (P), Carbs (C), and Fat (F).
 /// Adherence-neutral: displays weekly data coverage instead of streaks.
 class NutritionSummaryBanner extends ConsumerWidget {
   const NutritionSummaryBanner({

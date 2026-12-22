@@ -264,10 +264,10 @@ class _ExpenditureSettingsScreenState
               trackHeight: 4,
             ),
             child: Slider(
-              value: (_draftBaselineKcal ?? baseline).clamp(1400.0, 3500.0),
-              min: 1400.0,
-              max: 3500.0,
-              divisions: 84,
+              value: (_draftBaselineKcal ?? baseline).clamp(1000.0, 5000.0),
+              min: 1000.0,
+              max: 5000.0,
+              divisions: 160,
               onChanged: (val) {
                 setState(() => _draftBaselineKcal = val.roundToDouble());
               },
@@ -284,9 +284,9 @@ class _ExpenditureSettingsScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('1,400 kcal',
+              Text('1,000 kcal',
                   style: TextStyle(fontSize: 11, color: sc.textMuted)),
-              Text('3,500 kcal',
+              Text('5,000 kcal',
                   style: TextStyle(fontSize: 11, color: sc.textMuted)),
             ],
           ),
