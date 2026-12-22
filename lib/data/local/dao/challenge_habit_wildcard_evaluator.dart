@@ -367,15 +367,19 @@ class ChallengeHabitWildcardEvaluator {
       endStr: endStr,
       minValue: kcalTarget,
     );
-    return [
-      for (final (d, kcal) in foodHits)
-        if (workoutDates.contains(d) ||
-            (scheduledWorkoutWeekdays != null &&
-                DateTime.tryParse(d) != null &&
-                scheduledWorkoutWeekdays
-                    .contains(DateTime.tryParse(d)!.weekday)))
-          (d, kcal),
-    ];
+    final matched = <(String, double)>[];
+    for (final (d, kcal) in foodHits) {
+      if (workoutDates.contains(d)) {
+        matched.add((d, kcal));
+      } else if (scheduledWorkoutWeekdays != null) {
+        final parsed = DateTime.tryParse(d);
+        if (parsed != null &&
+            scheduledWorkoutWeekdays.contains(parsed.weekday)) {
+          matched.add((d, kcal));
+        }
+      }
+    }
+    return matched;
   }
 
   static List<(String, double)> evalProteinFirstFeastDay(

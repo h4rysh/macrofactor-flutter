@@ -34,15 +34,19 @@ class SearchFoodResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final defaultUnit = food.defaultPortionUnit;
+    final isGramUnit = defaultUnit.unitName.toLowerCase().contains('gram') ||
+        defaultUnit.gramsPerUnit <= 1.0;
     final defaultNutrition = food.calculateNutrition(
-      quantity: 1.0,
-      unit: food.defaultPortionUnit,
+      quantity: isGramUnit ? 100.0 : 1.0,
+      unit: defaultUnit,
     );
+    final servingLabel = isGramUnit ? '100g' : defaultUnit.unitName;
     final effectiveStagedCount =
         stagedCount > 0 ? stagedCount : (isStaged ? 1 : 0);
     final staged = effectiveStagedCount > 0;
     final macroLine =
-        '${defaultNutrition.calories.round()} kcal · ${defaultNutrition.protein.round()}P · ${defaultNutrition.carbs.round()}C · ${defaultNutrition.fat.round()}F';
+        '$servingLabel · ${defaultNutrition.calories.round()} kcal · ${defaultNutrition.protein.round()}P · ${defaultNutrition.carbs.round()}C · ${defaultNutrition.fat.round()}F';
 
     return Semantics(
       button: true,

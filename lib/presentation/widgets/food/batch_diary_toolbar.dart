@@ -23,13 +23,25 @@ class BatchDiaryToolbar extends ConsumerWidget {
   List<DailyFoodLogEntry> get _selectedEntries =>
       dayLogs.where((e) => selectedIds.contains(e.id)).toList();
 
+  DateTime _resolveInitialPickerDate(
+    WidgetRef ref,
+    DateTime now,
+    DateTime maxDate,
+  ) {
+    final selectedStr = ref.read(selectedDateProvider);
+    final parsed = DateTime.tryParse(selectedStr) ?? now;
+    if (parsed.isAfter(maxDate)) return maxDate;
+    if (parsed.isBefore(DateTime(2020))) return DateTime(2020);
+    return parsed;
+  }
+
   Future<void> _batchCopyToDate(BuildContext context, WidgetRef ref) async {
     final now = ref.read(clockProvider)();
     final maxDate =
         DateTime(now.year, now.month, now.day).add(const Duration(days: 7));
     final picked = await showDatePicker(
       context: context,
-      initialDate: now,
+      initialDate: _resolveInitialPickerDate(ref, now, maxDate),
       firstDate: DateTime(2020),
       lastDate: maxDate,
     );
@@ -82,15 +94,24 @@ class BatchDiaryToolbar extends ConsumerWidget {
     final now = ref.read(clockProvider)();
     final maxDate =
         DateTime(now.year, now.month, now.day).add(const Duration(days: 7));
+    final currentSelectedStr = ref.read(selectedDateProvider);
     final picked = await showDatePicker(
       context: context,
-      initialDate: now,
+      initialDate: _resolveInitialPickerDate(ref, now, maxDate),
       firstDate: DateTime(2020),
       lastDate: maxDate,
     );
     if (picked == null || !context.mounted) return;
-    final notifier = ref.read(dailyFoodLogsProvider.notifier);
     final dateStr = DateFormat('yyyy-MM-dd').format(picked);
+    if (dateStr == currentSelectedStr) {
+      showSiqueSnackBar(
+        context,
+        'Selected items are already on ${DateFormat('MMM d').format(picked)}',
+        aboveDock: true,
+      );
+      return;
+    }
+    final notifier = ref.read(dailyFoodLogsProvider.notifier);
     final selected = _selectedEntries;
     final entries = selected.map((entry) {
       final n = entry.food.calculateNutrition(
@@ -124,9 +145,7 @@ class BatchDiaryToolbar extends ConsumerWidget {
       );
     }).toList();
     notifier.addEntries(entries);
-    for (final entry in selected) {
-      notifier.removeEntry(entry.id);
-    }
+    notifier.removeEntries(selected.map((e) => e.id).whereType<int>().toList());
     final count = entries.length;
     onClear();
     showSiqueSnackBar(
@@ -137,7 +156,8 @@ class BatchDiaryToolbar extends ConsumerWidget {
   }
 
   Future<void> _batchDelete(BuildContext context, WidgetRef ref) async {
-    final count = _selectedEntries.length;
+    final selected = _selectedEntries;
+    final count = selected.length;
     if (count == 0) return;
     final confirmed = await showSiqueDialog<bool>(
       context: context,
@@ -164,9 +184,7 @@ class BatchDiaryToolbar extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
     final notifier = ref.read(dailyFoodLogsProvider.notifier);
-    for (final entry in _selectedEntries) {
-      notifier.removeEntry(entry.id);
-    }
+    notifier.removeEntries(selected.map((e) => e.id).whereType<int>().toList());
     onClear();
     AppHaptics.warningFeedback();
     showSiqueSnackBar(

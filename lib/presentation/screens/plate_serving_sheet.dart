@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../../domain/models/food_models.dart';
 import '../../domain/models/user_profile.dart';
@@ -92,7 +93,7 @@ class PlateServingSheet extends StatefulWidget {
         food: food,
         portionUnits: portionUnits,
         macroTargets: macroTargets,
-        initialLoggedAt: initialLoggedAt ?? DateTime.now(),
+        initialLoggedAt: initialLoggedAt ?? clock.now(),
         initialMealType: initialMealType,
         initialQuantity: initialQuantity,
         initialUnit: initialUnit,
@@ -124,6 +125,9 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
 
   bool get _isGrainOrLentil =>
       PortionConversionService.isEligibleForRawGrainToggle(widget.food);
+
+  bool get _isOilEligible =>
+      PortionConversionService.isEligibleForOilModifier(widget.food);
 
   List<PortionUnit> get _effectiveUnits =>
       PortionConversionService.buildEffectiveUnits(
@@ -218,7 +222,9 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
         ? 100.0
         : rawInitial;
     _quantity = _clampQuantity(smartInitial, _selectedUnit);
-    _selectedOil = widget.initialOilModifier ?? OilModifier.standard;
+    _selectedOil = _isOilEligible
+        ? (widget.initialOilModifier ?? OilModifier.standard)
+        : OilModifier.none;
     _loggedAt = widget.initialLoggedAt;
     _quantityController = TextEditingController(
       text: _formatQuantity(_quantity),
@@ -277,16 +283,19 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     final timeStr =
         '${_loggedAt.hour % 12 == 0 ? 12 : _loggedAt.hour % 12}:${_loggedAt.minute.toString().padLeft(2, '0')} ${_loggedAt.hour >= 12 ? 'PM' : 'AM'}';
 
-    // Calculate percentage macro contribution of this food item
-    final totalMacroGrams = _effectiveProtein + _effectiveFat + _effectiveCarbs;
-    final proteinPct = totalMacroGrams > 0
-        ? ((_effectiveProtein / totalMacroGrams) * 100).round()
+    // Calculate caloric percentage macro contribution (4P, 4C, 9F)
+    final proteinKcal = _effectiveProtein * 4.0;
+    final carbsKcal = _effectiveCarbs * 4.0;
+    final fatKcal = _effectiveFat * 9.0;
+    final totalMacroKcal = proteinKcal + carbsKcal + fatKcal;
+    final proteinPct = totalMacroKcal > 0
+        ? ((proteinKcal / totalMacroKcal) * 100).round()
         : 0;
-    final fatPct = totalMacroGrams > 0
-        ? ((_effectiveFat / totalMacroGrams) * 100).round()
+    final carbsPct = totalMacroKcal > 0
+        ? ((carbsKcal / totalMacroKcal) * 100).round()
         : 0;
-    final carbsPct = totalMacroGrams > 0
-        ? ((_effectiveCarbs / totalMacroGrams) * 100).round()
+    final fatPct = totalMacroKcal > 0
+        ? ((fatKcal / totalMacroKcal) * 100).round()
         : 0;
 
     // Target Impact percentages
@@ -344,6 +353,8 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
               children: [
                 Expanded(
                   child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 12),
                     child: Column(
@@ -467,7 +478,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
 
                         const SizedBox(height: 16),
 
-                        // Macro Percentage Badges
+                        // Macro Percentage Badges (Protein · Carbs · Fat)
                         Row(
                           children: [
                             Expanded(
@@ -479,17 +490,17 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                             const SizedBox(width: 8),
                             Expanded(
                                 child: PlateMacroPill(
-                                    label: 'Fat',
-                                    grams: _effectiveFat,
-                                    percentage: fatPct,
-                                    color: context.sc.fat)),
-                            const SizedBox(width: 8),
-                            Expanded(
-                                child: PlateMacroPill(
                                     label: 'Carbs',
                                     grams: _effectiveCarbs,
                                     percentage: carbsPct,
                                     color: context.sc.carbs)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                                child: PlateMacroPill(
+                                    label: 'Fat',
+                                    grams: _effectiveFat,
+                                    percentage: fatPct,
+                                    color: context.sc.fat)),
                           ],
                         ),
 
@@ -542,41 +553,45 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                           controller: _quantityController,
                           onEvaluated: (val) => _setQuantity(val),
                         ),
-                        const SizedBox(height: 20),
-                        Divider(color: context.sc.cardBorder),
-                        const SizedBox(height: 16),
+                        if (_isGrainOrLentil || _isOilEligible) ...[
+                          const SizedBox(height: 20),
+                          Divider(color: context.sc.cardBorder),
+                          const SizedBox(height: 16),
 
-                        // Secondary Modifiers (Prep State & Oil Modifier)
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: context.sc.cardElevated,
-                            borderRadius: AppRadii.mdBorderRadius,
-                            border: Border.all(
-                              color: context.sc.cardBorder,
-                              width: 0.8,
+                          // Secondary Modifiers (Prep State & Oil Modifier)
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: context.sc.cardElevated,
+                              borderRadius: AppRadii.mdBorderRadius,
+                              border: Border.all(
+                                color: context.sc.cardBorder,
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (_isGrainOrLentil) ...[
+                                  PreparationStateSelector(
+                                    isRaw: _isRaw,
+                                    onChanged: (raw) =>
+                                        setState(() => _isRaw = raw),
+                                  ),
+                                  if (_isOilEligible)
+                                    const SizedBox(height: 12),
+                                ],
+                                if (_isOilEligible)
+                                  PlateOilModifierSelector(
+                                    selectedOil: _selectedOil,
+                                    isVegan: widget.isVegan,
+                                    onSelected: (oil) =>
+                                        setState(() => _selectedOil = oil),
+                                  ),
+                              ],
                             ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (_isGrainOrLentil) ...[
-                                PreparationStateSelector(
-                                  isRaw: _isRaw,
-                                  onChanged: (raw) =>
-                                      setState(() => _isRaw = raw),
-                                ),
-                                const SizedBox(height: 12),
-                              ],
-                              PlateOilModifierSelector(
-                                selectedOil: _selectedOil,
-                                isVegan: widget.isVegan,
-                                onSelected: (oil) =>
-                                    setState(() => _selectedOil = oil),
-                              ),
-                            ],
-                          ),
-                        ),
+                        ],
 
                         const SizedBox(height: 20),
                         Divider(color: context.sc.cardBorder),

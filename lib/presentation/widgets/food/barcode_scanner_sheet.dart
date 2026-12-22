@@ -111,13 +111,19 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
     }
   }
 
-  void _logProduct(BarcodeFoodProduct product, {required bool stageOnly}) {
+  void _logProduct(
+    BarcodeFoodProduct product, {
+    required bool stageOnly,
+    double quantity = 1.0,
+  }) {
     final foodItem = product.toFoodItem();
     final defaultUnit = foodItem.defaultPortionUnit;
+    final safeQty = quantity.clamp(0.25, 20.0);
     if (stageOnly) {
       ref.read(plateStagingProvider.notifier).addItem(
             foodItem,
             unit: defaultUnit,
+            quantity: safeQty,
             oilModifier: OilModifier.none,
           );
       AppHaptics.mediumImpact();
@@ -128,7 +134,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
     ref.read(dailyFoodLogsProvider.notifier).addEntry(
           food: foodItem,
           portionUnit: defaultUnit,
-          quantity: 1.0,
+          quantity: safeQty,
           mealType: widget.mealType,
           oilModifier: OilModifier.none,
           loggedAt: widget.loggedAt,
@@ -156,6 +162,8 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
           child: Padding(
             padding: EdgeInsets.fromLTRB(16, 10, 16, 16 + viewInsets.bottom),
             child: SingleChildScrollView(
+              keyboardDismissBehavior:
+                  ScrollViewKeyboardDismissBehavior.onDrag,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,15 +413,18 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                         context,
                         barcode: _manualCodeCtrl.text.trim(),
                         onParsed: (product) {
-                          ref
-                              .read(databaseProvider)
-                              .barcodeDao
-                              .upsertProduct(product);
+                          if (!mounted) return;
+                          if (product.barcode.trim().isNotEmpty) {
+                            ref
+                                .read(databaseProvider)
+                                .barcodeDao
+                                .upsertProduct(product);
+                          }
                           setState(() {
                             _resolvedProduct = product;
                             _statusIsError = false;
                             _statusMessage =
-                                'Parsed via Label OCR & saved locally';
+                                'Parsed via Label OCR${product.barcode.trim().isNotEmpty ? ' & saved locally' : ''}';
                           });
                         },
                       );
@@ -426,10 +437,16 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                     _ResolvedProductCard(
                       product: _resolvedProduct!,
                       stageMode: widget.stageMode,
-                      onStage: () =>
-                          _logProduct(_resolvedProduct!, stageOnly: true),
-                      onLog: () =>
-                          _logProduct(_resolvedProduct!, stageOnly: false),
+                      onStage: (qty) => _logProduct(
+                        _resolvedProduct!,
+                        stageOnly: true,
+                        quantity: qty,
+                      ),
+                      onLog: (qty) => _logProduct(
+                        _resolvedProduct!,
+                        stageOnly: false,
+                        quantity: qty,
+                      ),
                     ),
                   ],
                 ],
@@ -442,7 +459,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
   }
 }
 
-class _ResolvedProductCard extends StatelessWidget {
+class _ResolvedProductCard extends StatefulWidget {
   const _ResolvedProductCard({
     required this.product,
     required this.stageMode,
@@ -452,16 +469,34 @@ class _ResolvedProductCard extends StatelessWidget {
 
   final BarcodeFoodProduct product;
   final bool stageMode;
-  final VoidCallback onStage;
-  final VoidCallback onLog;
+  final ValueChanged<double> onStage;
+  final ValueChanged<double> onLog;
+
+  @override
+  State<_ResolvedProductCard> createState() => _ResolvedProductCardState();
+}
+
+class _ResolvedProductCardState extends State<_ResolvedProductCard> {
+  double _servings = 1.0;
+
+  @override
+  void didUpdateWidget(covariant _ResolvedProductCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.product.barcode != widget.product.barcode) {
+      _servings = 1.0;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final food = product.toFoodItem();
+    final food = widget.product.toFoodItem();
     final nutrition = food.calculateNutrition(
-      quantity: 1.0,
+      quantity: _servings,
       unit: food.defaultPortionUnit,
     );
+    final qtyLabel = _servings == _servings.roundToDouble()
+        ? _servings.round().toString()
+        : _servings.toStringAsFixed(1);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -475,7 +510,7 @@ class _ResolvedProductCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            product.displayTitle,
+            widget.product.displayTitle,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -484,27 +519,57 @@ class _ResolvedProductCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '1 Serving (${product.servingSizeG.toStringAsFixed(0)}g) · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}P / ${nutrition.carbs.toStringAsFixed(1)}C / ${nutrition.fat.toStringAsFixed(1)}F',
+            '$qtyLabel ${_servings == 1.0 ? 'Serving' : 'Servings'} (${(widget.product.servingSizeG * _servings).toStringAsFixed(0)}g) · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}P / ${nutrition.carbs.toStringAsFixed(1)}C / ${nutrition.fat.toStringAsFixed(1)}F',
             style: TextStyle(
               fontSize: 12,
               color: context.sc.textSecondary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (final preset in const [0.5, 1.0, 1.5, 2.0]) ...[
+                Expanded(
+                  child: ChoiceChip(
+                    label: Text(
+                      '${preset == preset.roundToDouble() ? preset.round() : preset}×',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: _servings == preset
+                            ? context.sc.buttonText
+                            : context.sc.textSecondary,
+                      ),
+                    ),
+                    selected: _servings == preset,
+                    selectedColor: context.sc.buttonBackground,
+                    backgroundColor: context.sc.cardElevated,
+                    showCheckmark: false,
+                    onSelected: (_) {
+                      AppHaptics.selectionClick();
+                      setState(() => _servings = preset);
+                    },
+                  ),
+                ),
+                if (preset != 2.0) const SizedBox(width: 6),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: onStage,
+                  onPressed: () => widget.onStage(_servings),
                   child: const Text('Add to Plate'),
                 ),
               ),
-              if (!stageMode) ...[
+              if (!widget.stageMode) ...[
                 const SizedBox(width: 8),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: onLog,
+                    onPressed: () => widget.onLog(_servings),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.sc.buttonBackground,
                       foregroundColor: context.sc.buttonText,

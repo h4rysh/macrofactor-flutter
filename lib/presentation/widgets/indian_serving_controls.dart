@@ -40,7 +40,15 @@ class IndianServingChips extends StatelessWidget {
         child: Row(
           children: displayUnits.map((unit) {
             final isSelected = selectedUnit.unitName == unit.unitName;
-            final label = '${unit.unitName} (${unit.gramsPerUnit.round()}g)';
+            final isGramUnit = unit.unitName.toLowerCase() == 'grams' ||
+                unit.gramsPerUnit <= 1.0;
+            final hasInlineWeight = RegExp(
+              r'\(\s*\d+(?:\.\d+)?\s*(?:g|gm|gms|ml)\s*\)',
+              caseSensitive: false,
+            ).hasMatch(unit.unitName);
+            final label = (isGramUnit || hasInlineWeight)
+                ? unit.unitName
+                : '${unit.unitName} (${unit.gramsPerUnit.round()}g)';
 
             return Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -276,7 +284,7 @@ class PlateHeaderSummary extends StatelessWidget {
                   '${effectiveCalories.round()}',
                   style: TextStyle(
                     fontSize: 40,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: context.sc.textPrimary,
                     height: 1.0,
                     fontFeatures: const [FontFeature.tabularFigures()],

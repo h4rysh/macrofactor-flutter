@@ -154,6 +154,58 @@ class PortionConversionService {
     return false;
   }
 
+  static const List<String> _nonOilCategories = [
+    'beverage',
+    'cafe',
+    'fruit',
+    'nut',
+    'seed',
+    'sports nutrition',
+    'supplement',
+    'fats & oils',
+    'dairy & raita',
+    'dip',
+    'spread',
+    'condiment',
+    'chutney',
+    'sweets & desserts',
+  ];
+
+  /// Word-boundary matcher so short tokens like `tea`, `gin`, or `rum` never
+  /// falsely match cooked dishes like `steamed`, `steak`, `ginger`, or
+  /// `drumstick`.
+  static final RegExp _nonOilNamePattern = RegExp(
+    r'\b('
+    r'coffee|kaapi|tea|chai|latte|cappuccino|espresso|americano|mocha|'
+    r'cold brew|juice|smoothie|shake|cooler|lassi|buttermilk|chaas|milk|soda|'
+    r'cola|water|coconut water|sugarcane|sharbat|shikanji|jaljeera|thandai|'
+    r'sattu drink|squash|lemonade|nimbu pani|energy drink|ors|'
+    r'electrolyte|kombucha|beer|wine|whisky|whiskey|vodka|rum|gin|'
+    r'cocktail|hot chocolate|whey|casein|creatine|bcaa|protein powder|'
+    r'protein bar|mass gainer|pre-workout|banana|apple|mango|orange|'
+    r'grapes?|watermelon|papaya|guava|pomegranate|pineapple|strawberr(?:y|ies)|'
+    r'blueberr(?:y|ies)|kiwi|pear|peach|plum|avocado|dates|raisins?|'
+    r'almonds?|walnuts?|cashews?|pistachios?|peanut butter|almond butter|'
+    r'chia seeds?|flax seeds?|pumpkin seeds?|sunflower seeds?|honey|'
+    r'jaggery|sugar|olive oil|coconut oil|mustard oil|sunflower oil|'
+    r'groundnut oil|ghee|butter|curd|dahi|yogurt|yoghurt|ice cream|'
+    r'kulfi|falooda|kheer|rasmalai|gulab jamun|rasgulla|barfi|ladd?oo|'
+    r'jalebi|chocolate|candy|biscuits?|cookies?'
+    r')\b',
+    caseSensitive: false,
+  );
+
+  /// Returns true when [food] is a cooked dish where an added cooking oil /
+  /// ghee modifier makes culinary sense. Excludes beverages, whole fruits,
+  /// supplements, nuts/seeds, pure fats/oils, dairy/curd, dips, and snacks.
+  static bool isEligibleForOilModifier(FoodItem food) {
+    final cat = food.category.toLowerCase();
+    for (final excluded in _nonOilCategories) {
+      if (cat.contains(excluded)) return false;
+    }
+    return !_nonOilNamePattern.hasMatch(food.name);
+  }
+
   /// Returns true when [food] represents a plain cooked grain or lentil entry
   /// (< 220 kcal/100g) eligible for the 2.5x dry/raw weight toggle.
   static bool isEligibleForRawGrainToggle(FoodItem food) {

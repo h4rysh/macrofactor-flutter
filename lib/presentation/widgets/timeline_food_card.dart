@@ -169,17 +169,31 @@ class TimelineFoodCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 3),
-                      Semantics(
-                        label:
-                            '${entry.effectiveCalories.round()} calories, ${entry.effectiveProtein.toStringAsFixed(1)} grams protein, ${entry.effectiveFat.toStringAsFixed(1)} grams fat, ${entry.effectiveCarbs.toStringAsFixed(1)} grams carbs, ${entry.quantity.toStringAsFixed(1)} ${entry.portionUnit.unitName}',
-                        child: Text(
-                          '${entry.effectiveCalories.round()} kcal • ${entry.effectiveProtein.toStringAsFixed(1)}P • ${entry.effectiveFat.toStringAsFixed(1)}F • ${entry.effectiveCarbs.toStringAsFixed(1)}C • ${entry.quantity.toStringAsFixed(1)} ${entry.portionUnit.unitName}',
-                          style: AppTypography.numericCaption.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: context.sc.textSecondary,
-                          ),
-                        ),
+                      Builder(
+                        builder: (_) {
+                          final rawUnit = entry.portionUnit.unitName.trim();
+                          final cleanedUnit = rawUnit.startsWith('1 ')
+                              ? rawUnit.substring(2).trim()
+                              : rawUnit;
+                          final isWhole =
+                              entry.quantity == entry.quantity.roundToDouble();
+                          final qtyStr = isWhole
+                              ? entry.quantity.round().toString()
+                              : entry.quantity.toStringAsFixed(1);
+                          final servingText = '$qtyStr $cleanedUnit';
+                          return Semantics(
+                            label:
+                                '${entry.effectiveCalories.round()} calories, ${entry.effectiveProtein.toStringAsFixed(1)} grams protein, ${entry.effectiveCarbs.toStringAsFixed(1)} grams carbs, ${entry.effectiveFat.toStringAsFixed(1)} grams fat, $servingText',
+                            child: Text(
+                              '${entry.effectiveCalories.round()} kcal • ${entry.effectiveProtein.toStringAsFixed(1)}P • ${entry.effectiveCarbs.toStringAsFixed(1)}C • ${entry.effectiveFat.toStringAsFixed(1)}F • $servingText',
+                              style: AppTypography.numericCaption.copyWith(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
+                                color: context.sc.textSecondary,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),

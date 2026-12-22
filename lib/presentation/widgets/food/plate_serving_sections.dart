@@ -101,7 +101,8 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[\d.,+\-*/ ]'))
+                      FilteringTextInputFormatter.allow(RegExp(r'[\d.,+\-*/ ]')),
+                      LengthLimitingTextInputFormatter(12),
                     ],
                     decoration: const InputDecoration(
                       isDense: true,
@@ -170,13 +171,23 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                   color: context.sc.textSecondary,
                 ),
                 items: effectiveUnits.map((u) {
+                  final unitName = u.unitName;
+                  final isGramUnit =
+                      unitName.toLowerCase() == 'grams' || u.gramsPerUnit <= 1.0;
+                  final hasInlineWeight = RegExp(
+                    r'\(\s*\d+(?:\.\d+)?\s*(?:g|gm|gms|ml)\s*\)',
+                    caseSensitive: false,
+                  ).hasMatch(unitName);
+                  final displayLabel = (isGramUnit || hasInlineWeight)
+                      ? unitName
+                      : '$unitName (${u.gramsPerUnit.round()}g)';
                   return DropdownMenuItem(
                     value: u,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        '${u.unitName} (${u.gramsPerUnit.round()}g)',
+                        displayLabel,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
