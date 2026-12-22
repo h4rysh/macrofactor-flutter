@@ -31,7 +31,6 @@ class QuickActionsSheet extends StatelessWidget {
 
   (DateTime, DateTime, String) _resolveSelectedDateAndTime(
       BuildContext context) {
-    final now = DateTime.now();
     try {
       final container = ProviderScope.containerOf(context, listen: false);
       final clockNow = container.read(clockProvider)();
@@ -47,13 +46,16 @@ class QuickActionsSheet extends StatelessWidget {
       );
       return (parsed, loggedAt, dateStr);
     } catch (_) {
+      final now = DateTime.now();
       return (now, now, DateFormat('yyyy-MM-dd').format(now));
     }
   }
 
   void _handleCopyYesterday(BuildContext context) {
     final container = ProviderScope.containerOf(context, listen: false);
-    Navigator.pop(context);
+    final navigator = Navigator.of(context);
+    final activeBlueText = context.sc.activeBlueText;
+    navigator.pop();
     try {
       final now = container.read(clockProvider)();
       final selectedDateStr = container.read(selectedDateProvider);
@@ -69,27 +71,31 @@ class QuickActionsSheet extends StatelessWidget {
       final insertedIds = logsNotifier.copyFromDateReturningIds(yesterdayStr);
       final count = insertedIds.length;
 
-      showSiqueSnackBar(
-        context,
-        count > 0
-            ? 'Copied $count ${count == 1 ? 'meal' : 'meals'} from yesterday'
-            : 'No meals logged yesterday to copy',
-        aboveDock: true,
-        duration: const Duration(seconds: 5),
-        action: count > 0
-            ? SnackBarAction(
-                label: 'Undo',
-                textColor: context.sc.activeBlueText,
-                onPressed: () => logsNotifier.removeEntries(insertedIds),
-              )
-            : null,
-      );
+      if (navigator.context.mounted) {
+        showSiqueSnackBar(
+          navigator.context,
+          count > 0
+              ? 'Copied $count ${count == 1 ? 'meal' : 'meals'} from yesterday'
+              : 'No meals logged yesterday to copy',
+          aboveDock: true,
+          duration: const Duration(seconds: 5),
+          action: count > 0
+              ? SnackBarAction(
+                  label: 'Undo',
+                  textColor: activeBlueText,
+                  onPressed: () => logsNotifier.removeEntries(insertedIds),
+                )
+              : null,
+        );
+      }
     } catch (_) {
-      showSiqueSnackBar(
-        context,
-        'Failed to copy yesterday’s meals. Please try again.',
-        aboveDock: true,
-      );
+      if (navigator.context.mounted) {
+        showSiqueSnackBar(
+          navigator.context,
+          'Failed to copy yesterday’s meals. Please try again.',
+          aboveDock: true,
+        );
+      }
     }
   }
 
@@ -304,11 +310,14 @@ class QuickActionsSheet extends StatelessWidget {
     bool isPrimaryHero = false,
   }) {
     final sc = context.sc;
-    final fgPrimary = isPrimaryHero ? sc.buttonText : sc.textPrimary;
-    final fgSecondary = isPrimaryHero ? sc.buttonText : sc.textSecondary;
-    final iconBg =
-        isPrimaryHero ? sc.buttonText.withValues(alpha: 0.18) : sc.cardSurface;
-    final iconFg = isPrimaryHero ? sc.buttonText : color;
+    final fgPrimary = isPrimaryHero ? sc.buttonForeground : sc.textPrimary;
+    final fgSecondary = isPrimaryHero
+        ? sc.buttonForeground.withValues(alpha: 0.85)
+        : sc.textSecondary;
+    final iconBg = isPrimaryHero
+        ? sc.buttonForeground.withValues(alpha: 0.18)
+        : sc.cardSurface;
+    final iconFg = isPrimaryHero ? sc.buttonForeground : color;
 
     return Semantics(
       button: true,
@@ -447,17 +456,21 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
     db.diaryToolsDao.saveDayNote(widget.date, text);
     ref.read(foodLogsRevisionProvider.notifier).state++;
     ref.read(cloudSyncStateProvider.notifier).syncDailyBucket(widget.date);
-    Navigator.pop(context);
-    showSiqueSnackBar(
-      context,
-      text.isEmpty ? 'Day note cleared' : 'Day note saved',
-      aboveDock: true,
-    );
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    if (navigator.context.mounted) {
+      showSiqueSnackBar(
+        navigator.context,
+        text.isEmpty ? 'Day note cleared' : 'Day note saved',
+        aboveDock: true,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final parsedDate = DateTime.tryParse(widget.date) ?? DateTime.now();
+    final parsedDate =
+        DateTime.tryParse(widget.date) ?? ref.read(clockProvider)();
     final formattedDate = DateFormat('EEEE, MMM d').format(parsedDate);
 
     return Container(
@@ -480,6 +493,8 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
               bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
             ),
             child: SingleChildScrollView(
+              keyboardDismissBehavior:
+                  ScrollViewKeyboardDismissBehavior.onDrag,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -522,6 +537,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
                   TextField(
                     controller: _controller,
                     maxLines: 4,
+                    maxLength: 500,
                     autofocus: true,
                     style: TextStyle(
                       fontSize: 14,
@@ -530,7 +546,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
                     ),
                     decoration: InputDecoration(
                       hintText:
-                          'How did your energy, hunger, recovery, or workouts feel today?',
+                          'How did your energy, hunger, recovery, or sleep feel today?',
                       hintStyle: TextStyle(
                         color: context.sc.textSecondary.withValues(alpha: 0.6),
                         fontSize: 13,

@@ -151,7 +151,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
       if (mounted) {
         state = state.copyWith(
           status: CloudSyncStatus.synced,
-          lastSyncedAt: DateTime.now(),
+          lastSyncedAt: _ref.read(clockProvider)(),
           clearError: true,
         );
       }
@@ -185,7 +185,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
       if (mounted) {
         state = state.copyWith(
           status: CloudSyncStatus.synced,
-          lastSyncedAt: DateTime.now(),
+          lastSyncedAt: _ref.read(clockProvider)(),
           clearError: true,
         );
       }
@@ -272,7 +272,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
         fastingSessions: fasts,
         workouts: workouts,
       );
-      _markSynced();
+      if (mounted && epoch == _sessionEpoch) _markSynced();
     } catch (e, st) {
       _handleSyncError('syncDailyBucket($dateStr)', e, st);
     }
@@ -447,7 +447,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
     if (!mounted) return;
     state = state.copyWith(
       status: CloudSyncStatus.synced,
-      lastSyncedAt: DateTime.now(),
+      lastSyncedAt: _ref.read(clockProvider)(),
       clearError: true,
     );
   }

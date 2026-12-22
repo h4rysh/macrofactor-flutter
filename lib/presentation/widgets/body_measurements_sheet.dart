@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import '../../domain/algorithms/anthropometric_service.dart';
 import '../../domain/models/body_measurement_entry.dart';
 import '../../utils/unit_formatter.dart';
@@ -323,6 +324,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
   late final TextEditingController _thighCtrl;
   late final TextEditingController _bicepsCtrl;
   late bool _useImperial;
+  late DateTime _selectedDate;
   String? _errorText;
 
   String _formatField(double? cm) {
@@ -338,6 +340,8 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
     final recent = ref.read(bodyMeasurementsProvider);
     final latest = recent.isNotEmpty ? recent.first : null;
     _useImperial = ref.read(useImperialUnitsProvider);
+    final now = ref.read(clockProvider)();
+    _selectedDate = DateTime(now.year, now.month, now.day);
 
     _waistCtrl = TextEditingController(text: _formatField(latest?.waistCm));
     _neckCtrl = TextEditingController(
@@ -373,7 +377,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
       final maxDisp = _useImperial
           ? (maxCm / UnitFormatter.cmPerInch).round()
           : maxCm.round();
-      final raw = double.tryParse(trimmed);
+      final raw = double.tryParse(trimmed.replaceAll(',', '.'));
       if (raw == null) {
         outOfRange.add('$label ($minDisp–$maxDisp $unit)');
         return null;
@@ -417,7 +421,14 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
     }
 
     final profile = ref.read(userProfileProvider);
-    final now = DateTime.now();
+    final now = ref.read(clockProvider)();
+    final entryDate = DateTime(
+      _selectedDate.year,
+      _selectedDate.month,
+      _selectedDate.day,
+      now.hour,
+      now.minute,
+    );
 
     // Compute US Navy body fat if inputs are present
     double? bf;
@@ -433,7 +444,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
 
     final entry = BodyMeasurementEntry(
       id: 'bm_${now.millisecondsSinceEpoch}',
-      date: now,
+      date: entryDate,
       waistCm: waist,
       neckCm: neck,
       hipsCm: hips,
@@ -474,6 +485,8 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(20, 12, 20, bottomInset + 16),
           child: SingleChildScrollView(
+            keyboardDismissBehavior:
+                ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const ClampingScrollPhysics(),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -483,12 +496,41 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Log Body Measurements',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: sc.textPrimary,
+                    Expanded(
+                      child: Text(
+                        'Log Body Measurements',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: sc.textPrimary,
+                        ),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () async {
+                        final now = ref.read(clockProvider)();
+                        final today = DateTime(now.year, now.month, now.day);
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: _selectedDate.isAfter(today)
+                              ? today
+                              : _selectedDate,
+                          firstDate: DateTime(2020),
+                          lastDate: today,
+                        );
+                        if (picked != null && mounted) {
+                          setState(() => _selectedDate = picked);
+                        }
+                      },
+                      icon: Icon(Icons.calendar_today_rounded,
+                          size: 14, color: sc.activeBlueText),
+                      label: Text(
+                        DateFormat('MMM d').format(_selectedDate),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: sc.activeBlueText,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -500,7 +542,9 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Record circumferences in ${_useImperial ? 'inches' : 'centimeters'}. Sique calculates US Navy Body Fat % and monitors waist trends for muscle retention.',
+                  ref.watch(userProfileProvider).isMale
+                      ? 'Record circumferences in ${_useImperial ? 'inches' : 'centimeters'}. Sique calculates US Navy Body Fat % and monitors waist trends.'
+                      : 'Record circumferences in ${_useImperial ? 'inches' : 'centimeters'}. Enter waist, neck, and hips to calculate female US Navy Body Fat %.',
                   style: TextStyle(
                     fontSize: 12,
                     color: sc.textSecondary,
@@ -602,7 +646,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: sc.buttonText,
+                        color: sc.buttonForeground,
                       ),
                     ),
                   ),
@@ -637,7 +681,8 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
           controller: controller,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+            LengthLimitingTextInputFormatter(6),
+            FilteringTextInputFormatter.allow(RegExp(r'^\d*[\.,]?\d*')),
           ],
           onChanged: (_) {
             if (_errorText != null) setState(() => _errorText = null);

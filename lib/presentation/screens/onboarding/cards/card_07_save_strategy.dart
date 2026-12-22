@@ -133,7 +133,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                       '${widget.program.dailyAverageCalories.round()}',
                       style: TextStyle(
                         fontSize: 48,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         color: context.sc.textPrimary,
                         height: 1.0,
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -229,7 +229,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'On-device sync for scale weights and workouts.',
+                      'On-device sync for scale weights.',
                       style: TextStyle(
                           fontSize: 12,
                           color: context.sc.textSecondary,

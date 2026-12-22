@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sique/domain/legal/legal_copy.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
@@ -83,6 +84,8 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
       children: [
         Expanded(
           child: ListView(
+            keyboardDismissBehavior:
+                ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
               Text(
@@ -147,7 +150,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                       value: widget.targetCalories,
                       style: TextStyle(
                         fontSize: 48,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         color: context.sc.textPrimary,
                         fontFeatures: const [FontFeature.tabularFigures()],
                         height: 1.0,
@@ -239,6 +242,10 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                         key: const Key('step_13_override_input'),
                         controller: _overrideController,
                         keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(5),
+                        ],
                         style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,

@@ -2,10 +2,12 @@ import 'dart:async';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models/food_models.dart';
 import '../../domain/models/oil_modifier_display.dart';
 import '../../domain/nutrition/food_search_ranker.dart';
+import '../../domain/nutrition/portion_conversion_service.dart';
 import '../providers/app_providers.dart';
 import '../providers/plate_staging_provider.dart';
 import '../theme/app_theme.dart';
@@ -82,14 +84,18 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       db.getSetting('default_portion_unit', 'Smart (Food Default)'),
       food.defaultPortionUnit,
     );
-    final defaultOil = OilModifierDisplay.fromPreferenceSetting(
-      db.getSetting('default_oil_modifier', 'none'),
-    );
+    final defaultOil = PortionConversionService.isEligibleForOilModifier(food)
+        ? OilModifierDisplay.fromPreferenceSetting(
+            db.getSetting('default_oil_modifier', 'none'),
+          )
+        : OilModifier.none;
 
+    final isGramUnit = defaultUnit.unitName.toLowerCase().contains('gram') ||
+        defaultUnit.gramsPerUnit <= 1.0;
     ref.read(plateStagingProvider.notifier).addItem(
           food,
           unit: defaultUnit,
-          quantity: 1.0,
+          quantity: isGramUnit ? 100.0 : 1.0,
           oilModifier: defaultOil,
         );
 
@@ -234,9 +240,11 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     final portionUnits = db.getPortionUnits(food.id);
     final macroTargets = ref.read(macroTargetProvider);
     final summary = ref.read(dailyNutritionSummaryProvider);
-    final defaultOil = OilModifierDisplay.fromPreferenceSetting(
-      db.getSetting('default_oil_modifier', 'none'),
-    );
+    final defaultOil = PortionConversionService.isEligibleForOilModifier(food)
+        ? OilModifierDisplay.fromPreferenceSetting(
+            db.getSetting('default_oil_modifier', 'none'),
+          )
+        : OilModifier.none;
     final nav = Navigator.of(context);
 
     PlateServingSheet.show(
@@ -297,14 +305,18 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       db.getSetting('default_portion_unit', 'Smart (Food Default)'),
       food.defaultPortionUnit,
     );
-    final defaultOil = OilModifierDisplay.fromPreferenceSetting(
-      db.getSetting('default_oil_modifier', 'none'),
-    );
+    final defaultOil = PortionConversionService.isEligibleForOilModifier(food)
+        ? OilModifierDisplay.fromPreferenceSetting(
+            db.getSetting('default_oil_modifier', 'none'),
+          )
+        : OilModifier.none;
 
+    final isGramUnit = defaultUnit.unitName.toLowerCase().contains('gram') ||
+        defaultUnit.gramsPerUnit <= 1.0;
     ref.read(dailyFoodLogsProvider.notifier).addEntry(
           food: food,
           portionUnit: defaultUnit,
-          quantity: 1.0,
+          quantity: isGramUnit ? 100.0 : 1.0,
           mealType: widget.mealType,
           oilModifier: defaultOil,
           loggedAt: _resolvedLoggedAt,
@@ -312,7 +324,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
 
     showSiqueSnackBar(
       context,
-      'Logged 1x ${food.name} to Plate',
+      'Logged ${isGramUnit ? '100g' : '1×'} ${food.name} to Plate',
       aboveDock: true,
       backgroundColor: context.sc.cardElevated,
       duration: const Duration(seconds: 2),
@@ -401,6 +413,9 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                 child: TextField(
                   controller: _searchController,
                   autofocus: true,
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(100),
+                  ],
                   keyboardType: TextInputType.text,
                   textInputAction: TextInputAction.search,
                   textCapitalization: TextCapitalization.none,

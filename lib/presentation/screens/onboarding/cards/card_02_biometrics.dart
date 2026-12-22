@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -59,7 +60,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
     _heightCm = widget.initialHeightCm;
     _weightKg = widget.initialWeightKg;
 
-    final now = DateTime.now();
+    final now = clock.now();
     _dob = DateTime(now.year - _age, now.month, now.day);
 
     _heightController =
@@ -82,7 +83,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
   }
 
   int _calculateAgeFromDob(DateTime dob) {
-    final now = DateTime.now();
+    final now = clock.now();
     var age = now.year - dob.year;
     if (now.month < dob.month ||
         (now.month == dob.month && now.day < dob.day)) {
@@ -101,7 +102,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
   }
 
   Future<void> _pickDob() async {
-    final now = DateTime.now();
+    final now = clock.now();
     final maxDob = DateTime(now.year - 13, now.month, now.day);
     final safeInitial = _dob.isAfter(maxDob) ? maxDob : _dob;
     final picked = await showDatePicker(
@@ -140,6 +141,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
       children: [
         Expanded(
           child: ListView(
+            keyboardDismissBehavior:
+                ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
               Text(
@@ -557,6 +560,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     ),
                     textInputAction: TextInputAction.next,
                     inputFormatters: [
+                      LengthLimitingTextInputFormatter(5),
                       FilteringTextInputFormatter.allow(
                         RegExp(r'^\d*[\.,]?\d{0,1}'),
                       ),
@@ -593,6 +597,10 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     key: const Key('step_04_feet_input'),
                     controller: _feetController,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(1),
+                    ],
                     style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -616,6 +624,10 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     key: const Key('step_04_inches_input'),
                     controller: _inchesController,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(2),
+                    ],
                     style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -639,8 +651,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
   }
 
   void _updateHeightFromFtIn() {
-    final ft = double.tryParse(_feetController.text) ?? 5.0;
-    final inch = double.tryParse(_inchesController.text) ?? 0.0;
+    final ft = double.tryParse(_feetController.text.replaceAll(',', '.')) ?? 5.0;
+    final inch = double.tryParse(_inchesController.text.replaceAll(',', '.')) ?? 0.0;
     final totalInches = (ft * 12.0) + inch;
     final cm = (totalInches * 2.54).clamp(100.0, 250.0);
     setState(() => _heightCm = cm);
@@ -673,6 +685,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   ),
                   textInputAction: TextInputAction.done,
                   inputFormatters: [
+                    LengthLimitingTextInputFormatter(6),
                     FilteringTextInputFormatter.allow(
                       RegExp(r'^\d*[\.,]?\d{0,1}'),
                     ),

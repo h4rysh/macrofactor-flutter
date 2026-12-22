@@ -174,6 +174,8 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
       children: [
         Expanded(
           child: ListView(
+            keyboardDismissBehavior:
+                ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
               Text(
@@ -303,7 +305,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           inputFormatters: [
                             LengthLimitingTextInputFormatter(6),
                             FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d*\.?\d*')),
+                                RegExp(r'^\d*[\.,]?\d*')),
                           ],
                           style: TextStyle(
                               fontSize: 22,
@@ -318,7 +320,8 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                                 widget.useImperialUnits ? '154.0' : '70.0',
                           ),
                           onChanged: (val) {
-                            final parsed = double.tryParse(val.trim());
+                            final parsed = double.tryParse(
+                                val.trim().replaceAll(',', '.'));
                             final maxDisplay =
                                 widget.useImperialUnits ? 1100.0 : 500.0;
                             if (parsed != null &&

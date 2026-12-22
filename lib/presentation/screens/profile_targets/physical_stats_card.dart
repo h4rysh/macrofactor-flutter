@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/validation/domain_validator.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
@@ -199,26 +200,31 @@ class PhysicalStatsCard extends StatelessWidget {
               backgroundColor: context.sc.cardSurface,
               title: Text('Update Current Weight',
                   style: TextStyle(color: context.sc.textPrimary)),
-              content: TextField(
-                controller: controller,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                textInputAction: TextInputAction.done,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                ],
-                autofocus: true,
-                style: TextStyle(color: context.sc.textPrimary),
-                onChanged: (_) {
-                  if (errorText != null) {
-                    setDialogState(() => errorText = null);
-                  }
-                },
-                decoration: InputDecoration(
-                  labelText: 'Current Weight ($unit)',
-                  labelStyle: TextStyle(color: context.sc.textSecondary),
-                  suffixText: unit,
-                  errorText: errorText,
+              content: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                child: TextField(
+                  controller: controller,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'^\d*[.,]?\d*')),
+                    LengthLimitingTextInputFormatter(7),
+                  ],
+                  autofocus: true,
+                  style: TextStyle(color: context.sc.textPrimary),
+                  onChanged: (_) {
+                    if (errorText != null) {
+                      setDialogState(() => errorText = null);
+                    }
+                  },
+                  decoration: InputDecoration(
+                    labelText: 'Current Weight ($unit)',
+                    labelStyle: TextStyle(color: context.sc.textSecondary),
+                    suffixText: unit,
+                    errorText: errorText,
+                  ),
                 ),
               ),
               actions: [
@@ -228,21 +234,28 @@ class PhysicalStatsCard extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () {
-                    final raw = double.tryParse(controller.text.trim());
+                    final raw = double.tryParse(
+                      controller.text.trim().replaceAll(',', '.'),
+                    );
                     final valKg = raw == null
                         ? null
                         : (useLbs ? UnitFormatter.lbsToKg(raw) : raw);
-                    if (valKg == null || valKg <= 20 || valKg >= 300) {
+                    if (valKg == null || valKg < 20.0 || valKg > 500.0) {
                       setDialogState(() {
                         errorText = useLbs
-                            ? 'Enter a weight between 45 and 660 lbs'
-                            : 'Enter a weight between 21 and 299 kg';
+                            ? 'Enter a weight between 44.1 and 1,102.3 lbs'
+                            : 'Enter a weight between 20.0 and 500.0 kg';
                       });
                       return;
                     }
                     ref.read(userProfileProvider.notifier).updateProfile(
                           profile.copyWith(currentWeightKg: valKg),
                         );
+                    final todayStr = DateFormat('yyyy-MM-dd')
+                        .format(ref.read(clockProvider)());
+                    ref
+                        .read(weightLogsProvider.notifier)
+                        .logWeight(todayStr, valKg, null);
                     Navigator.of(ctx).pop();
                   },
                   child: Text('Save changes',
@@ -275,26 +288,31 @@ class PhysicalStatsCard extends StatelessWidget {
               backgroundColor: context.sc.cardSurface,
               title: Text('Update Target Weight',
                   style: TextStyle(color: context.sc.textPrimary)),
-              content: TextField(
-                controller: controller,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                textInputAction: TextInputAction.done,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                ],
-                autofocus: true,
-                style: TextStyle(color: context.sc.textPrimary),
-                onChanged: (_) {
-                  if (errorText != null) {
-                    setDialogState(() => errorText = null);
-                  }
-                },
-                decoration: InputDecoration(
-                  labelText: 'Target Weight ($unit)',
-                  labelStyle: TextStyle(color: context.sc.textSecondary),
-                  suffixText: unit,
-                  errorText: errorText,
+              content: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                child: TextField(
+                  controller: controller,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'^\d*[.,]?\d*')),
+                    LengthLimitingTextInputFormatter(7),
+                  ],
+                  autofocus: true,
+                  style: TextStyle(color: context.sc.textPrimary),
+                  onChanged: (_) {
+                    if (errorText != null) {
+                      setDialogState(() => errorText = null);
+                    }
+                  },
+                  decoration: InputDecoration(
+                    labelText: 'Target Weight ($unit)',
+                    labelStyle: TextStyle(color: context.sc.textSecondary),
+                    suffixText: unit,
+                    errorText: errorText,
+                  ),
                 ),
               ),
               actions: [
@@ -304,7 +322,9 @@ class PhysicalStatsCard extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () {
-                    final raw = double.tryParse(controller.text.trim());
+                    final raw = double.tryParse(
+                      controller.text.trim().replaceAll(',', '.'),
+                    );
                     final valKg = raw == null
                         ? null
                         : (useLbs ? UnitFormatter.lbsToKg(raw) : raw);
@@ -531,6 +551,10 @@ class PhysicalStatsCard extends StatelessWidget {
                     TextField(
                       controller: ageController,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(3),
+                      ],
                       autofocus: true,
                       style: TextStyle(color: context.sc.textPrimary),
                       decoration: InputDecoration(

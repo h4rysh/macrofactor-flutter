@@ -140,58 +140,77 @@ class _CalorieTargetCardState extends State<CalorieTargetCard> {
             ),
           ),
           const SizedBox(height: 8),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: context.sc.calories,
-              inactiveTrackColor: context.sc.cardBorder,
-              thumbColor: context.sc.calories,
-              trackHeight: 4,
-            ),
-            child: Slider(
-              value: currentTarget.clamp(1000.0, 4000.0),
-              min: 1000.0,
-              max: 4000.0,
-              divisions: 120,
-              semanticFormatterCallback: (v) => '${v.round()} calories per day',
-              onChanged: (val) {
-                setState(() => _draftCalories = val.roundToDouble());
-              },
-              onChangeEnd: (val) {
-                final committed = val.roundToDouble();
-                AppHaptics.selectionClick();
-                setState(() => _draftCalories = null);
-                ref.read(userProfileProvider.notifier).updateProfile(
-                      profile.copyWith(
-                        programMode: ProgramMode.manual,
-                        customCalories: committed,
+          Builder(
+            builder: (context) {
+              final minKcal = profile.calorieFloor.clamp(1000.0, 1800.0);
+              final rawMax = currentTarget > 4500.0
+                  ? ((currentTarget + 500.0) / 100.0).ceil() * 100.0
+                  : 5000.0;
+              final maxKcal =
+                  rawMax > minKcal + 200.0 ? rawMax : minKcal + 500.0;
+              final divisions =
+                  ((maxKcal - minKcal) / 25.0).round().clamp(1, 200);
+              String fmtKcal(double v) =>
+                  '${v.round().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} kcal';
+              return Column(
+                children: [
+                  SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      activeTrackColor: context.sc.calories,
+                      inactiveTrackColor: context.sc.cardBorder,
+                      thumbColor: context.sc.calories,
+                      trackHeight: 4,
+                    ),
+                    child: Slider(
+                      value: currentTarget.clamp(minKcal, maxKcal),
+                      min: minKcal,
+                      max: maxKcal,
+                      divisions: divisions,
+                      semanticFormatterCallback: (v) =>
+                          '${v.round()} calories per day',
+                      onChanged: (val) {
+                        setState(() => _draftCalories = val.roundToDouble());
+                      },
+                      onChangeEnd: (val) {
+                        final committed = val.roundToDouble();
+                        AppHaptics.selectionClick();
+                        setState(() => _draftCalories = null);
+                        ref.read(userProfileProvider.notifier).updateProfile(
+                              profile.copyWith(
+                                programMode: ProgramMode.manual,
+                                customCalories: committed,
+                              ),
+                            );
+                      },
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(fmtKcal(minKcal),
+                              style: TextStyle(
+                                  fontSize: 11, color: context.sc.textMuted)),
+                        ),
                       ),
-                    );
-              },
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text('1,000 kcal',
-                      style:
-                          TextStyle(fontSize: 11, color: context.sc.textMuted)),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Text('4,000 kcal',
-                      style:
-                          TextStyle(fontSize: 11, color: context.sc.textMuted)),
-                ),
-              ),
-            ],
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Text(fmtKcal(maxKcal),
+                              style: TextStyle(
+                                  fontSize: 11, color: context.sc.textMuted)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),

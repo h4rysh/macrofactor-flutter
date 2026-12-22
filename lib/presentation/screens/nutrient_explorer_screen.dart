@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database.dart';
@@ -263,6 +264,7 @@ class _NutrientExplorerScreenState
         builder: (sheetCtx, setSheetState) => SafeArea(
           top: false,
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.fromLTRB(
               20,
               18,
@@ -306,6 +308,8 @@ class _NutrientExplorerScreenState
                           Expanded(
                             child: Text(
                               c.foodName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                   color: context.sc.textPrimary, fontSize: 13),
                             ),
@@ -329,6 +333,7 @@ class _NutrientExplorerScreenState
                   controller: targetCtrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [LengthLimitingTextInputFormatter(8)],
                   decoration: InputDecoration(
                     labelText: 'Custom Daily Target (${item.unit})',
                     errorText: targetError,

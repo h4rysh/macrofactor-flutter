@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -155,15 +156,17 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
               style: TextStyle(color: context.sc.textPrimary, fontSize: 17),
             ),
             content: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
                     controller: nameController,
                     autofocus: true,
+                    inputFormatters: [LengthLimitingTextInputFormatter(80)],
                     style: TextStyle(color: context.sc.textPrimary),
                     decoration: InputDecoration(
-                      labelText: 'Recipe Name (e.g. Post-Workout Shake)',
+                      labelText: 'Recipe Name (e.g. Paneer Tikka Bowl)',
                       labelStyle: TextStyle(color: context.sc.textSecondary),
                       errorText: nameError,
                     ),
@@ -172,6 +175,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                   TextField(
                     controller: servingsController,
                     keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(3),
+                    ],
                     style: TextStyle(color: context.sc.textPrimary),
                     decoration: InputDecoration(
                       labelText: 'Total Servings Yielded',
@@ -208,7 +215,8 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
       );
 
       if (confirmed == true && mounted) {
-        final servings = int.tryParse(servingsController.text.trim()) ?? 1;
+        final rawServings = int.tryParse(servingsController.text.trim()) ?? 1;
+        final servings = rawServings.clamp(1, 100);
         final recipe = ref
             .read(plateStagingProvider.notifier)
             .saveAsCustomRecipe(name: nameController.text, servings: servings);
@@ -440,12 +448,34 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                                             ),
                                           ),
                                           const SizedBox(height: 2),
-                                          Text(
-                                            '${item.quantity.toStringAsFixed(item.quantity == item.quantity.roundToDouble() ? 0 : 1)} × ${item.portionUnit.unitName} · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}g P',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: context.sc.textSecondary,
-                                            ),
+                                          Builder(
+                                            builder: (_) {
+                                              final rawUnit = item
+                                                  .portionUnit.unitName
+                                                  .trim();
+                                              final cleanedUnit =
+                                                  rawUnit.startsWith('1 ')
+                                                      ? rawUnit
+                                                          .substring(2)
+                                                          .trim()
+                                                      : rawUnit;
+                                              final qtyStr = item.quantity
+                                                  .toStringAsFixed(
+                                                item.quantity ==
+                                                        item.quantity
+                                                            .roundToDouble()
+                                                    ? 0
+                                                    : 1,
+                                              );
+                                              return Text(
+                                                '$qtyStr × $cleanedUnit · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}g P',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color:
+                                                      context.sc.textSecondary,
+                                                ),
+                                              );
+                                            },
                                           ),
                                         ],
                                       ),

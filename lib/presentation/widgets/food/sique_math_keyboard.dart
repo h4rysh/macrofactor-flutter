@@ -7,10 +7,10 @@ class SiqueMathEvaluator {
   const SiqueMathEvaluator._();
 
   static double? evaluate(String raw) {
-    final cleaned = raw.replaceAll(' ', '').trim();
+    final cleaned = raw.replaceAll(' ', '').replaceAll(',', '.').trim();
     if (cleaned.isEmpty) return null;
     final direct = double.tryParse(cleaned);
-    if (direct != null) return direct;
+    if (direct != null) return direct.isFinite ? direct : null;
     try {
       final parser = _Parser(cleaned);
       final val = parser.parseExpression();
@@ -66,7 +66,11 @@ class _Parser {
       pos++;
     }
     if (start == pos) throw const FormatException('Expected number');
-    return double.parse(input.substring(start, pos));
+    final parsed = double.tryParse(input.substring(start, pos));
+    if (parsed == null || !parsed.isFinite) {
+      throw const FormatException('Invalid number');
+    }
+    return parsed;
   }
 }
 
@@ -95,7 +99,7 @@ class SiqueMathKeyboardBar extends StatelessWidget {
       selection: TextSelection.collapsed(offset: next.length),
     );
     final val = SiqueMathEvaluator.evaluate(next);
-    if (val != null && val > 0) {
+    if (val != null && val > 0 && val <= 100000) {
       onEvaluated(val);
     }
   }
@@ -110,7 +114,7 @@ class SiqueMathKeyboardBar extends StatelessWidget {
     final trimmed = controller.text.trim();
     if (trimmed.isEmpty) return;
     final val = SiqueMathEvaluator.evaluate(trimmed);
-    if (val != null && val > 0) {
+    if (val != null && val > 0 && val <= 100000) {
       AppHaptics.selectionClick();
       final formatted =
           val % 1 == 0 ? val.toInt().toString() : val.toStringAsFixed(1);

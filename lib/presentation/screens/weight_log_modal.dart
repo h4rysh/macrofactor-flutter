@@ -41,10 +41,13 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
   void initState() {
     super.initState();
     final now = ref.read(clockProvider)();
+    final today = DateTime(now.year, now.month, now.day);
+    final todayStr = DateFormat('yyyy-MM-dd').format(today);
     final selectedStr = ref.read(selectedDateProvider);
-    _selectedDate = selectedStr.isNotEmpty
+    final parsedSelected = DateTime.tryParse(selectedStr);
+    _selectedDate = (parsedSelected != null && !parsedSelected.isAfter(today))
         ? selectedStr
-        : DateFormat('yyyy-MM-dd').format(now);
+        : todayStr;
     _loadEntryForDate(_selectedDate);
   }
 
@@ -131,24 +134,24 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
           ? UnitFormatter.lbsToKg(parsedDisplayWeight)
           : parsedDisplayWeight;
       final note = _noteController.text.trim();
+      final navigator = Navigator.of(context);
+      final snackBg = context.sc.cardSurface;
       ref.read(weightLogsProvider.notifier).logWeight(
             _selectedDate,
             weightKg,
             note.isNotEmpty ? note : null,
           );
-      Navigator.of(context).pop();
+      navigator.pop();
 
       final unitLabel = useLbs ? 'lbs' : 'kg';
-      showSiqueSnackBar(
-        context,
-        'Logged $parsedDisplayWeight $unitLabel for $_selectedDate'
-            .replaceFirst(
-          '$parsedDisplayWeight',
-          parsedDisplayWeight.toStringAsFixed(1),
-        ),
-        aboveDock: true,
-        backgroundColor: context.sc.cardSurface,
-      );
+      if (navigator.context.mounted) {
+        showSiqueSnackBar(
+          navigator.context,
+          'Logged ${parsedDisplayWeight.toStringAsFixed(1)} $unitLabel for $_selectedDate',
+          aboveDock: true,
+          backgroundColor: snackBg,
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -165,26 +168,29 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
       final dateStr = DateFormat('yyyy-MM-dd').format(entry.date);
       final weightNotifier = ref.read(weightLogsProvider.notifier);
       final activeBlueText = context.sc.activeBlueText;
+      final navigator = Navigator.of(context);
       weightNotifier.deleteWeight(dateStr);
-      Navigator.of(context).pop();
+      navigator.pop();
 
-      showSiqueSnackBar(
-        context,
-        'Deleted weight log for $dateStr',
-        aboveDock: true,
-        duration: const Duration(seconds: 5),
-        action: SnackBarAction(
-          label: 'Undo',
-          textColor: activeBlueText,
-          onPressed: () {
-            weightNotifier.logWeight(
-              dateStr,
-              entry.weightKg,
-              entry.note,
-            );
-          },
-        ),
-      );
+      if (navigator.context.mounted) {
+        showSiqueSnackBar(
+          navigator.context,
+          'Deleted weight log for $dateStr',
+          aboveDock: true,
+          duration: const Duration(seconds: 5),
+          action: SnackBarAction(
+            label: 'Undo',
+            textColor: activeBlueText,
+            onPressed: () {
+              weightNotifier.logWeight(
+                dateStr,
+                entry.weightKg,
+                entry.note,
+              );
+            },
+          ),
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -218,7 +224,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
         ..removeWhere(
             (e) => DateFormat('yyyy-MM-dd').format(e.date) == _selectedDate)
         ..add(ScaleWeightEntry(
-          date: DateTime.tryParse(_selectedDate) ?? DateTime.now(),
+          date: DateTime.tryParse(_selectedDate) ?? ref.read(clockProvider)(),
           weightKg: parsedWeightKg,
         ));
 
@@ -250,6 +256,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
             bottom: viewInsets.bottom + 20,
           ),
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const ClampingScrollPhysics(),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -382,12 +389,13 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                                     FilteringTextInputFormatter.allow(
                                       RegExp(r'^\d*[\.,]?\d*'),
                                     ),
+                                    LengthLimitingTextInputFormatter(7),
                                   ],
                                   autofocus: false,
                                   onChanged: (_) => setState(() {}),
                                   style: TextStyle(
                                     fontSize: 32,
-                                    fontWeight: FontWeight.w900,
+                                    fontWeight: FontWeight.w700,
                                     color: sc.textPrimary,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures()
@@ -397,7 +405,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                                     hintText: '0.0',
                                     hintStyle: TextStyle(
                                       fontSize: 32,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w700,
                                       color: sc.textMuted,
                                     ),
                                     border: InputBorder.none,
@@ -550,6 +558,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                   controller: _noteController,
                   keyboardType: TextInputType.text,
                   textInputAction: TextInputAction.done,
+                  inputFormatters: [LengthLimitingTextInputFormatter(200)],
                   style: TextStyle(fontSize: 14, color: sc.textPrimary),
                   decoration: InputDecoration(
                     hintText: 'Note (optional)',

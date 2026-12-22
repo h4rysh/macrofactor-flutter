@@ -123,6 +123,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final AuthRepository _authRepo;
   final Ref? _ref;
 
+  DateTime _now() => _ref?.read(clockProvider)() ?? DateTime.now();
+
   /// Loads cached session from SQLite on app startup.
   static AuthState _loadInitialState(AppDatabase db) {
     try {
@@ -150,6 +152,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         await _ref
             ?.read(cloudSyncStateProvider.notifier)
             .hydrateForSignIn(currentUser.id);
+        if (!mounted) return;
         state = AuthAuthenticated(currentUser);
       }
     } on PlatformException catch (e, st) {
@@ -179,9 +182,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _ref
           ?.read(cloudSyncStateProvider.notifier)
           .hydrateForSignIn(user.id);
+      if (!mounted) return true;
       state = AuthAuthenticated(user);
       return true;
     } catch (e) {
+      if (!mounted) return false;
       final cleanMessage =
           e.toString().replaceFirst(RegExp(r'^(Exception|StateError):\s*'), '');
       state = AuthError(
@@ -219,9 +224,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
       _resetLocalUserSession();
       await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
       _ref?.read(cloudSyncStateProvider.notifier).resetState();
+      if (!mounted) return true;
       state = AuthUnauthenticated();
       return true;
     } catch (e) {
+      if (!mounted) return false;
       final cleanMessage = e.toString().replaceFirst(
           RegExp(r'^(Exception|ArgumentError|StateError):\s*'), '');
       state = AuthError(
@@ -318,8 +325,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       photoUrl: null,
       healthConnectEnabled: true,
       authProvider: AuthProviderType.google,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
+      createdAt: _now(),
+      updatedAt: _now(),
       isAuthenticated: true,
     );
     try {
@@ -362,7 +369,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       _resetLocalUserSession();
       await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
       _ref?.read(cloudSyncStateProvider.notifier).resetState();
-      state = AuthUnauthenticated();
+      if (mounted) {
+        state = AuthUnauthenticated();
+      }
     }
   }
 
@@ -373,7 +382,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (!current.isAuthenticated) {
       final updatedGuest = current.copyWith(
         healthConnectEnabled: enabled,
-        updatedAt: DateTime.now(),
+        updatedAt: _now(),
       );
       if (state is AuthUnauthenticated || !state.isAuthenticated) {
         state = AuthUnauthenticated(guestUser: updatedGuest);
@@ -382,7 +391,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
     final updated = current.copyWith(
       healthConnectEnabled: enabled,
-      updatedAt: DateTime.now(),
+      updatedAt: _now(),
     );
     try {
       _db.saveAccountSession(updated);
@@ -405,7 +414,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (!current.isAuthenticated) return;
     final updated = current.copyWith(
       lastHealthSyncTime: syncTime,
-      updatedAt: DateTime.now(),
+      updatedAt: _now(),
     );
     try {
       _db.saveAccountSession(updated);

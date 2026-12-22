@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 import '../../../domain/algorithms/coaching_engine.dart';
 import '../../../domain/models/macro_program.dart';
 import '../../../domain/models/user_profile.dart';
@@ -88,10 +90,15 @@ class _CollaborativeMacroEditorSheetState
     super.dispose();
   }
 
+  double? _parseNum(String text) {
+    final v = double.tryParse(text.trim().replaceAll(',', '.'));
+    return (v != null && v.isFinite) ? v : null;
+  }
+
   void _reconcileManualCaloriesFromMacros() {
-    final p = double.tryParse(_proteinCtrl.text) ?? 0;
-    final c = double.tryParse(_carbsCtrl.text) ?? 0;
-    final f = double.tryParse(_fatCtrl.text) ?? 0;
+    final p = _parseNum(_proteinCtrl.text) ?? 0;
+    final c = _parseNum(_carbsCtrl.text) ?? 0;
+    final f = _parseNum(_fatCtrl.text) ?? 0;
     final kcals = (p * 4.0) + (c * 4.0) + (f * 9.0);
     if (kcals > 0) {
       setState(() => _calCtrl.text = kcals.round().toString());
@@ -142,6 +149,8 @@ class _CollaborativeMacroEditorSheetState
               bottomInset + 18,
             ),
             child: SingleChildScrollView(
+              keyboardDismissBehavior:
+                  ScrollViewKeyboardDismissBehavior.onDrag,
               physics: const ClampingScrollPhysics(),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -213,13 +222,12 @@ class _CollaborativeMacroEditorSheetState
                     child: SiqueBouncy(
                       scaleDown: 0.96,
                       haptic: SiqueHaptic.none,
-                      onTap: () {
+                      onTap: () async {
                         if (isManual) {
-                          final calRaw = double.tryParse(_calCtrl.text.trim());
-                          final pRaw =
-                              double.tryParse(_proteinCtrl.text.trim());
-                          final cRaw = double.tryParse(_carbsCtrl.text.trim());
-                          final fRaw = double.tryParse(_fatCtrl.text.trim());
+                          final calRaw = _parseNum(_calCtrl.text);
+                          final pRaw = _parseNum(_proteinCtrl.text);
+                          final cRaw = _parseNum(_carbsCtrl.text);
+                          final fRaw = _parseNum(_fatCtrl.text);
                           if (calRaw == null ||
                               pRaw == null ||
                               cRaw == null ||
@@ -235,6 +243,34 @@ class _CollaborativeMacroEditorSheetState
                                   'Enter valid targets: 800–6500 kcal, >=30g P, >=15g F, >=0g C.';
                             });
                             return;
+                          }
+                          if (calRaw < profile.calorieFloor) {
+                            final confirmed = await showSiqueDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                backgroundColor: sc.cardSurface,
+                                title: const Text('Below Safety Floor'),
+                                content: Text(
+                                  '${calRaw.round()} kcal is below your configured safety floor (${profile.calorieFloor.round()} kcal). Save anyway?',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.of(ctx).pop(false),
+                                    child: const Text('Cancel'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.of(ctx).pop(true),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: sc.warning,
+                                    ),
+                                    child: const Text('Save Anyway'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirmed != true || !context.mounted) return;
                           }
                           if (_errorText != null) {
                             setState(() => _errorText = null);
@@ -258,7 +294,7 @@ class _CollaborativeMacroEditorSheetState
                                 workoutDays: _workoutDays,
                               );
                         }
-                        Navigator.of(context).pop();
+                        if (context.mounted) Navigator.of(context).pop();
                       },
                       child: Container(
                         constraints: const BoxConstraints(minHeight: 48),
@@ -486,20 +522,42 @@ class _CollaborativeMacroEditorSheetState
           label: 'Daily Calories (kcal)',
           color: sc.calories,
         ),
-        ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _calCtrl,
-          builder: (context, value, _) {
-            final cal = double.tryParse(value.text.trim()) ?? 0;
+        ListenableBuilder(
+          listenable: Listenable.merge(
+            [_calCtrl, _proteinCtrl, _carbsCtrl, _fatCtrl],
+          ),
+          builder: (context, _) {
+            final cal = _parseNum(_calCtrl.text) ?? 0;
+            final p = _parseNum(_proteinCtrl.text) ?? 0;
+            final c = _parseNum(_carbsCtrl.text) ?? 0;
+            final f = _parseNum(_fatCtrl.text) ?? 0;
+            final macroKcal = (p * 4.0) + (c * 4.0) + (f * 9.0);
+            final diff = (cal - macroKcal).abs();
+            final hasMismatch = cal > 0 &&
+                macroKcal > 0 &&
+                diff > 25 &&
+                (diff / macroKcal) > 0.20;
             final belowFloor = cal > 0 && cal < calorieFloor;
-            if (!belowFloor) return const SizedBox.shrink();
+            if (!belowFloor && !hasMismatch) return const SizedBox.shrink();
             return Semantics(
               container: true,
               liveRegion: true,
               child: Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  'Note: Below your configured safety floor (${calorieFloor.round()} kcal).',
-                  style: TextStyle(fontSize: 11, color: sc.warning),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (belowFloor)
+                      Text(
+                        'Note: Below your configured safety floor (${calorieFloor.round()} kcal).',
+                        style: TextStyle(fontSize: 11, color: sc.warning),
+                      ),
+                    if (hasMismatch)
+                      Text(
+                        'Macros add up to ~${macroKcal.round()} kcal (differs from ${cal.round()} kcal).',
+                        style: TextStyle(fontSize: 11, color: sc.warning),
+                      ),
+                  ],
                 ),
               ),
             );
@@ -566,7 +624,7 @@ class _MacroMini extends StatelessWidget {
           value,
           style: TextStyle(
             fontSize: 18,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             color: color,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
@@ -595,6 +653,10 @@ class _ManualField extends StatelessWidget {
     return TextField(
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: false),
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(4),
+      ],
       onChanged: onChanged,
       style: TextStyle(
         fontSize: 14,

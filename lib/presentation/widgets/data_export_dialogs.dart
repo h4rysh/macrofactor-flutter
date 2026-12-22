@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
@@ -54,40 +55,45 @@ Future<String?> showBackupPassphraseDialog(
         builder: (ctx, setDialogState) => AlertDialog(
           backgroundColor: context.sc.cardSurface,
           title: Text(title, style: TextStyle(color: context.sc.textPrimary)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                key: const Key('backup_passphrase_input'),
-                controller: passCtrl,
-                obscureText: true,
-                autofocus: true,
-                style: TextStyle(color: context.sc.textPrimary),
-                decoration: InputDecoration(
-                  labelText: hint,
-                  labelStyle: TextStyle(color: context.sc.textSecondary),
-                ),
-              ),
-              if (confirmPassword) ...[
-                const SizedBox(height: 10),
+          content: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 TextField(
-                  controller: confirmCtrl,
+                  key: const Key('backup_passphrase_input'),
+                  controller: passCtrl,
                   obscureText: true,
+                  autofocus: true,
+                  inputFormatters: [LengthLimitingTextInputFormatter(128)],
                   style: TextStyle(color: context.sc.textPrimary),
                   decoration: InputDecoration(
-                    labelText: 'Confirm passphrase',
+                    labelText: hint,
                     labelStyle: TextStyle(color: context.sc.textSecondary),
                   ),
                 ),
+                if (confirmPassword) ...[
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: confirmCtrl,
+                    obscureText: true,
+                    inputFormatters: [LengthLimitingTextInputFormatter(128)],
+                    style: TextStyle(color: context.sc.textPrimary),
+                    decoration: InputDecoration(
+                      labelText: 'Confirm passphrase',
+                      labelStyle: TextStyle(color: context.sc.textSecondary),
+                    ),
+                  ),
+                ],
+                if (errorMsg != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    errorMsg!,
+                    style: TextStyle(fontSize: 12, color: context.sc.calories),
+                  ),
+                ],
               ],
-              if (errorMsg != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  errorMsg!,
-                  style: TextStyle(fontSize: 12, color: context.sc.calories),
-                ),
-              ],
-            ],
+            ),
           ),
           actions: [
             TextButton(
@@ -147,15 +153,20 @@ void showBackupRestoreDialog(
         children: [
           Icon(Icons.restore_page_rounded, color: context.sc.activeBlue),
           const SizedBox(width: 8),
-          Text(
-            'Restore from Backup',
-            style: TextStyle(color: context.sc.textPrimary, fontSize: 18),
+          Expanded(
+            child: Text(
+              'Restore from Backup',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: context.sc.textPrimary, fontSize: 18),
+            ),
           ),
         ],
       ),
       content: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

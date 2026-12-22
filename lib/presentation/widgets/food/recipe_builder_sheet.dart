@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/recipe_models.dart';
@@ -57,135 +58,163 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
     final fCtrl = TextEditingController();
     String? validationError;
 
-    final confirmed = await showSiqueDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: context.sc.cardSurface,
-          title: Text(
-            'Create Quick Custom Recipe',
-            style: TextStyle(color: context.sc.textPrimary, fontSize: 17),
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameCtrl,
-                  autofocus: true,
-                  style: TextStyle(color: context.sc.textPrimary),
-                  decoration: InputDecoration(
-                    labelText: 'Recipe Name',
-                    hintText: 'e.g. Paneer Bhurji Bowl',
-                    labelStyle: TextStyle(color: context.sc.textSecondary),
+    try {
+      final confirmed = await showSiqueDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            backgroundColor: context.sc.cardSurface,
+            title: Text(
+              'Create Quick Custom Recipe',
+              style: TextStyle(color: context.sc.textPrimary, fontSize: 17),
+            ),
+            content: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: nameCtrl,
+                    autofocus: true,
+                    inputFormatters: [LengthLimitingTextInputFormatter(80)],
+                    style: TextStyle(color: context.sc.textPrimary),
+                    decoration: InputDecoration(
+                      labelText: 'Recipe Name',
+                      hintText: 'e.g. Paneer Bhurji Bowl',
+                      labelStyle: TextStyle(color: context.sc.textSecondary),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: servingsCtrl,
-                  keyboardType: TextInputType.number,
-                  style: TextStyle(
-                    color: context.sc.textPrimary,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: servingsCtrl,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(3),
+                    ],
+                    style: TextStyle(
+                      color: context.sc.textPrimary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'Total Servings',
+                      hintText: 'e.g. 2',
+                      labelStyle: TextStyle(color: context.sc.textSecondary),
+                    ),
                   ),
-                  decoration: InputDecoration(
-                    labelText: 'Total Servings',
-                    hintText: 'e.g. 2',
-                    labelStyle: TextStyle(color: context.sc.textSecondary),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: kcalCtrl,
-                        keyboardType: TextInputType.number,
-                        style: TextStyle(
-                          color: context.sc.textPrimary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                        decoration: InputDecoration(
-                          labelText: 'Batch kcal',
-                          hintText: 'e.g. 450',
-                          labelStyle:
-                              TextStyle(color: context.sc.textSecondary),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: kcalCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(7),
+                          ],
+                          style: TextStyle(
+                            color: context.sc.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          decoration: InputDecoration(
+                            labelText: 'Batch kcal',
+                            hintText: 'e.g. 450',
+                            labelStyle:
+                                TextStyle(color: context.sc.textSecondary),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: pCtrl,
-                        keyboardType: TextInputType.number,
-                        style: TextStyle(
-                          color: context.sc.textPrimary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                        decoration: InputDecoration(
-                          labelText: 'Protein (g)',
-                          hintText: 'e.g. 35',
-                          labelStyle:
-                              TextStyle(color: context.sc.textSecondary),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: cCtrl,
-                        keyboardType: TextInputType.number,
-                        style: TextStyle(
-                          color: context.sc.textPrimary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                        decoration: InputDecoration(
-                          labelText: 'Carbs (g)',
-                          hintText: 'e.g. 45',
-                          labelStyle:
-                              TextStyle(color: context.sc.textSecondary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: pCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(6),
+                          ],
+                          style: TextStyle(
+                            color: context.sc.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          decoration: InputDecoration(
+                            labelText: 'Protein (g)',
+                            hintText: 'e.g. 35',
+                            labelStyle:
+                                TextStyle(color: context.sc.textSecondary),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: fCtrl,
-                        keyboardType: TextInputType.number,
-                        style: TextStyle(
-                          color: context.sc.textPrimary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                        decoration: InputDecoration(
-                          labelText: 'Fat (g)',
-                          hintText: 'e.g. 12',
-                          labelStyle:
-                              TextStyle(color: context.sc.textSecondary),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  key: const Key('recipe_total_weight_field'),
-                  controller: totalWeightCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  style: TextStyle(
-                    color: context.sc.textPrimary,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                    ],
                   ),
-                  decoration: InputDecoration(
-                    labelText: 'Total Weight (g, optional)',
-                    hintText: 'Defaults to 250g × servings',
-                    labelStyle: TextStyle(color: context.sc.textSecondary),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: cCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(6),
+                          ],
+                          style: TextStyle(
+                            color: context.sc.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          decoration: InputDecoration(
+                            labelText: 'Carbs (g)',
+                            hintText: 'e.g. 45',
+                            labelStyle:
+                                TextStyle(color: context.sc.textSecondary),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: fCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(6),
+                          ],
+                          style: TextStyle(
+                            color: context.sc.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          decoration: InputDecoration(
+                            labelText: 'Fat (g)',
+                            hintText: 'e.g. 12',
+                            labelStyle:
+                                TextStyle(color: context.sc.textSecondary),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    key: const Key('recipe_total_weight_field'),
+                    controller: totalWeightCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [LengthLimitingTextInputFormatter(7)],
+                    style: TextStyle(
+                      color: context.sc.textPrimary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                    decoration: InputDecoration(
+                      labelText: 'Total Weight (g, optional)',
+                      hintText: 'Defaults to 250g × servings',
+                      labelStyle: TextStyle(color: context.sc.textSecondary),
+                    ),
+                  ),
                 if (validationError != null) ...[
                   const SizedBox(height: 10),
                   Align(
@@ -235,8 +264,8 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                 ];
                 for (final (label, raw) in macroFields) {
                   if (raw.isEmpty) continue;
-                  final parsed = double.tryParse(raw);
-                  if (parsed == null || parsed < 0) {
+                  final parsed = double.tryParse(raw.replaceAll(',', '.'));
+                  if (parsed == null || !parsed.isFinite || parsed < 0) {
                     setDialogState(
                       () => validationError =
                           '$label must be a non-negative number.',
@@ -246,8 +275,11 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                 }
                 final rawWeight = totalWeightCtrl.text.trim();
                 if (rawWeight.isNotEmpty) {
-                  final parsedWeight = double.tryParse(rawWeight);
-                  if (parsedWeight == null || parsedWeight <= 0) {
+                  final parsedWeight =
+                      double.tryParse(rawWeight.replaceAll(',', '.'));
+                  if (parsedWeight == null ||
+                      !parsedWeight.isFinite ||
+                      parsedWeight <= 0) {
                     setDialogState(
                       () => validationError =
                           'Total Weight must be a positive number.',
@@ -268,57 +300,64 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
       ),
     );
 
-    if (confirmed == true && nameCtrl.text.trim().isNotEmpty && mounted) {
-      final db = ref.read(databaseProvider);
-      final now = DateTime.now();
-      final id = 'rec_${now.millisecondsSinceEpoch}';
-      final servings =
-          (int.tryParse(servingsCtrl.text.trim()) ?? 1).clamp(1, 100);
-      final rawTotalWeight = double.tryParse(totalWeightCtrl.text.trim());
-      final totalWeightG = rawTotalWeight != null
-          ? rawTotalWeight.clamp(1.0, 50000.0)
-          : 250.0 * servings;
-      final kcal = double.tryParse(kcalCtrl.text.trim()) ?? 0.0;
-      final p = double.tryParse(pCtrl.text.trim()) ?? 0.0;
-      final c = double.tryParse(cCtrl.text.trim()) ?? 0.0;
-      final f = double.tryParse(fCtrl.text.trim()) ?? 0.0;
+      if (confirmed == true && nameCtrl.text.trim().isNotEmpty && mounted) {
+        final db = ref.read(databaseProvider);
+        final now = ref.read(clockProvider)();
+        final id = 'rec_${now.millisecondsSinceEpoch}';
+        final servings =
+            (int.tryParse(servingsCtrl.text.trim()) ?? 1).clamp(1, 100);
+        final rawTotalWeight = double.tryParse(
+          totalWeightCtrl.text.trim().replaceAll(',', '.'),
+        );
+        final totalWeightG = rawTotalWeight != null
+            ? rawTotalWeight.clamp(1.0, 50000.0)
+            : 250.0 * servings;
+        final kcal =
+            double.tryParse(kcalCtrl.text.trim().replaceAll(',', '.')) ?? 0.0;
+        final p =
+            double.tryParse(pCtrl.text.trim().replaceAll(',', '.')) ?? 0.0;
+        final c =
+            double.tryParse(cCtrl.text.trim().replaceAll(',', '.')) ?? 0.0;
+        final f =
+            double.tryParse(fCtrl.text.trim().replaceAll(',', '.')) ?? 0.0;
 
-      final recipe = CustomRecipe(
-        id: id,
-        userId: db.currentUserId,
-        name: nameCtrl.text.trim(),
-        servings: servings,
-        totalWeightG: totalWeightG,
-        createdAt: now,
-        updatedAt: now,
-        ingredients: [
-          RecipeIngredient(
-            id: '${id}_base',
-            recipeId: id,
-            foodId: -999,
-            foodName: '${nameCtrl.text.trim()} Base Mix',
-            servingQuantity: servings.toDouble(),
-            unitName: '1 Batch Unit',
-            gramWeight: totalWeightG,
-            calories: kcal,
-            protein: p,
-            carbs: c,
-            fat: f,
-            fiber: 2.0,
-          ),
-        ],
-      );
-      ref.read(customRecipesProvider.notifier).saveRecipe(recipe);
-      AppHaptics.successFeedback();
+        final recipe = CustomRecipe(
+          id: id,
+          userId: db.currentUserId,
+          name: nameCtrl.text.trim(),
+          servings: servings,
+          totalWeightG: totalWeightG,
+          createdAt: now,
+          updatedAt: now,
+          ingredients: [
+            RecipeIngredient(
+              id: '${id}_base',
+              recipeId: id,
+              foodId: -999,
+              foodName: '${nameCtrl.text.trim()} Base Mix',
+              servingQuantity: servings.toDouble(),
+              unitName: '1 Batch Unit',
+              gramWeight: totalWeightG,
+              calories: kcal,
+              protein: p,
+              carbs: c,
+              fat: f,
+              fiber: 2.0,
+            ),
+          ],
+        );
+        ref.read(customRecipesProvider.notifier).saveRecipe(recipe);
+        AppHaptics.successFeedback();
+      }
+    } finally {
+      nameCtrl.dispose();
+      servingsCtrl.dispose();
+      totalWeightCtrl.dispose();
+      kcalCtrl.dispose();
+      pCtrl.dispose();
+      cCtrl.dispose();
+      fCtrl.dispose();
     }
-
-    nameCtrl.dispose();
-    servingsCtrl.dispose();
-    totalWeightCtrl.dispose();
-    kcalCtrl.dispose();
-    pCtrl.dispose();
-    cCtrl.dispose();
-    fCtrl.dispose();
   }
 
   Future<void> _showLogRecipeOptions(CustomRecipe recipe) async {
@@ -629,17 +668,23 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
           title: Text('Edit Recipe',
               style: TextStyle(color: context.sc.textPrimary)),
           content: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: nameCtrl,
+                  inputFormatters: [LengthLimitingTextInputFormatter(80)],
                   decoration: const InputDecoration(labelText: 'Recipe Name'),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: servingsCtrl,
                   keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(3),
+                  ],
                   decoration: const InputDecoration(labelText: 'Servings'),
                 ),
                 const SizedBox(height: 10),
@@ -647,6 +692,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                   controller: cookedCtrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [LengthLimitingTextInputFormatter(7)],
                   decoration: const InputDecoration(
                     labelText: 'Total Cooked Weight (g, optional)',
                     hintText: 'Overrides raw ingredient weight',
@@ -668,13 +714,20 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
         ),
       );
       if (ok == true && mounted) {
+        final rawCooked = double.tryParse(
+          cookedCtrl.text.trim().replaceAll(',', '.'),
+        );
+        final safeCooked =
+            rawCooked != null && rawCooked.isFinite && rawCooked > 0
+                ? rawCooked.clamp(1.0, 50000.0)
+                : null;
         final updated = recipe.copyWith(
           name:
               nameCtrl.text.trim().isEmpty ? recipe.name : nameCtrl.text.trim(),
-          servings: (int.tryParse(servingsCtrl.text) ?? recipe.servings)
+          servings: (int.tryParse(servingsCtrl.text.trim()) ?? recipe.servings)
               .clamp(1, 100),
-          cookedWeightG: double.tryParse(cookedCtrl.text),
-          updatedAt: DateTime.now(),
+          cookedWeightG: safeCooked,
+          updatedAt: ref.read(clockProvider)(),
         );
         ref.read(customRecipesProvider.notifier).saveRecipe(updated);
       }

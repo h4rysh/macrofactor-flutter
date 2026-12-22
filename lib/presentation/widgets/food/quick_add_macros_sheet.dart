@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
@@ -73,11 +74,14 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
     super.dispose();
   }
 
+  double? _parseNum(String raw) =>
+      double.tryParse(raw.trim().replaceAll(',', '.'));
+
   void _recalcKcalIfAuto() {
     if (!_userEditedCalories) {
-      final p = double.tryParse(_protCtrl.text) ?? 0;
-      final c = double.tryParse(_carbCtrl.text) ?? 0;
-      final f = double.tryParse(_fatCtrl.text) ?? 0;
+      final p = _parseNum(_protCtrl.text) ?? 0;
+      final c = _parseNum(_carbCtrl.text) ?? 0;
+      final f = _parseNum(_fatCtrl.text) ?? 0;
       final est = (p * 4) + (c * 4) + (f * 9);
       if (est > 0) {
         _kcalCtrl.text = est.round().toString();
@@ -89,10 +93,10 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
   }
 
   String? get _macroMismatchWarning {
-    final p = double.tryParse(_protCtrl.text.trim()) ?? 0.0;
-    final c = double.tryParse(_carbCtrl.text.trim()) ?? 0.0;
-    final f = double.tryParse(_fatCtrl.text.trim()) ?? 0.0;
-    final kcal = double.tryParse(_kcalCtrl.text.trim());
+    final p = _parseNum(_protCtrl.text) ?? 0.0;
+    final c = _parseNum(_carbCtrl.text) ?? 0.0;
+    final f = _parseNum(_fatCtrl.text) ?? 0.0;
+    final kcal = _parseNum(_kcalCtrl.text);
     if (kcal == null || kcal <= 0 || p < 0 || c < 0 || f < 0) return null;
     final macroKcal = (p * 4) + (c * 4) + (f * 9);
     if (macroKcal <= 0) return null;
@@ -104,11 +108,10 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
   }
 
   void _submit() {
-    final p = double.tryParse(_protCtrl.text.trim()) ?? 0.0;
-    final c = double.tryParse(_carbCtrl.text.trim()) ?? 0.0;
-    final f = double.tryParse(_fatCtrl.text.trim()) ?? 0.0;
-    final kcal =
-        double.tryParse(_kcalCtrl.text.trim()) ?? ((p * 4) + (c * 4) + (f * 9));
+    final p = _parseNum(_protCtrl.text) ?? 0.0;
+    final c = _parseNum(_carbCtrl.text) ?? 0.0;
+    final f = _parseNum(_fatCtrl.text) ?? 0.0;
+    final kcal = _parseNum(_kcalCtrl.text) ?? ((p * 4) + (c * 4) + (f * 9));
     if (kcal < 0 || p < 0 || c < 0 || f < 0) {
       setState(() {
         _validationError = 'Calories and macros cannot be negative.';
@@ -182,6 +185,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.fromLTRB(20, 10, 20, bottom + 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -240,6 +244,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
               TextField(
                 key: const Key('quick_add_name_field'),
                 controller: _nameCtrl,
+                inputFormatters: [LengthLimitingTextInputFormatter(80)],
                 decoration: const InputDecoration(
                   labelText: 'Label (optional)',
                   hintText: 'e.g., Chicken Shawarma',
@@ -253,6 +258,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                       controller: _protCtrl,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [LengthLimitingTextInputFormatter(6)],
                       style: const TextStyle(
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
@@ -271,6 +277,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                       controller: _carbCtrl,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [LengthLimitingTextInputFormatter(6)],
                       style: const TextStyle(
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
@@ -289,6 +296,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                       controller: _fatCtrl,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [LengthLimitingTextInputFormatter(6)],
                       style: const TextStyle(
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
@@ -309,6 +317,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                 controller: _kcalCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [LengthLimitingTextInputFormatter(7)],
                 style: const TextStyle(
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),

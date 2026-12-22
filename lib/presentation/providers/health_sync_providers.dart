@@ -74,7 +74,7 @@ class HealthSyncState {
   /// Formatted last synced string (e.g. "Today at 2:30 PM" or "Never").
   String get formattedLastSync {
     if (lastSyncedAt == null) return 'Never';
-    final now = DateTime.now();
+    final now = clock.now();
     final difference = now.difference(lastSyncedAt!);
     if (difference.inMinutes < 1) return 'Just now';
     if (difference.inMinutes < 60) return '${difference.inMinutes}m ago';

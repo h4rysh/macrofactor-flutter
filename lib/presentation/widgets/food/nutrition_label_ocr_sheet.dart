@@ -1,4 +1,6 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:sique/domain/models/recipe_models.dart';
 import 'package:sique/domain/services/nutrition_label_ocr_parser.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
@@ -87,6 +89,7 @@ class _NutritionLabelOcrSheetState extends State<NutritionLabelOcrSheet> {
         child: Padding(
           padding: EdgeInsets.only(bottom: bottom),
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -118,6 +121,7 @@ class _NutritionLabelOcrSheetState extends State<NutritionLabelOcrSheet> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _nameCtrl,
+                  inputFormatters: [LengthLimitingTextInputFormatter(80)],
                   decoration: const InputDecoration(labelText: 'Product Name'),
                   onChanged: (_) => _parse(),
                 ),
@@ -177,7 +181,7 @@ class _NutritionLabelOcrSheetState extends State<NutritionLabelOcrSheet> {
                       ? null
                       : () {
                           final code = widget.barcode.isEmpty
-                              ? 'ocr_${DateTime.now().millisecondsSinceEpoch}'
+                              ? 'ocr_${clock.now().millisecondsSinceEpoch}'
                               : widget.barcode;
                           widget.onParsed(_preview!.toBarcodeProduct(code));
                           Navigator.of(context).pop();
