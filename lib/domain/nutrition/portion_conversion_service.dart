@@ -7,20 +7,160 @@ class PortionConversionService {
 
   static const double rawGrainCalorieMultiplier = 2.5;
 
-  /// Returns true when [food] represents a cooked grain or lentil entry
+  /// Default setting value that respects each food's natural database unit
+  /// (e.g., `1 Roti` for chapati, `1 Medium Banana` for banana, `1 Katori` for dal).
+  static const String defaultPortionSettingSmart = 'Smart (Food Default)';
+
+  static const List<String> _nonRawCompositeTokens = [
+    'raw ',
+    ' raw',
+    'dry ',
+    ' dry',
+    'halwa',
+    'vada',
+    'poli',
+    'khichdi',
+    'curd rice',
+    'fried rice',
+    'biryani',
+    'pulao',
+    'pulav',
+    'upma',
+    'masala',
+    'makhani',
+    'tadka',
+    'green beans',
+    'french beans',
+    'runner beans',
+    'salad',
+    'soup',
+    'curry',
+    'gravy',
+    'idli',
+    'dosa',
+    'chilla',
+    'cheela',
+    'tikki',
+    'pakora',
+    'chaat',
+    'kheer',
+    'payasam',
+    'pongal',
+    'bisibele',
+    'bisi bele',
+    'sambar',
+  ];
+
+  static const List<String> _scoopableTokens = [
+    'dal',
+    'dhal',
+    'lentil',
+    'curry',
+    'sabzi',
+    'sabji',
+    'gravy',
+    'masala',
+    'rice',
+    'khichdi',
+    'pulao',
+    'biryani',
+    'curd',
+    'dahi',
+    'yogurt',
+    'yoghurt',
+    'raita',
+    'soup',
+    'stew',
+    'porridge',
+    'oats',
+    'halwa',
+    'kheer',
+    'payasam',
+    'sambar',
+    'rasam',
+    'chutney',
+    'pongal',
+    'upma',
+    'poha',
+    'bhurji',
+    'chole',
+    'chana',
+    'rajma',
+    'kadhi',
+    'palak',
+    'matar',
+    'paneer',
+    'korma',
+    'kadai',
+    'makhani',
+    'sauce',
+    'milk',
+    'lassi',
+    'shake',
+    'smoothie',
+    'pudding',
+  ];
+
+  static const List<String> _nonScoopableTokens = [
+    'roti',
+    'chapati',
+    'phulka',
+    'paratha',
+    'naan',
+    'kulcha',
+    'dosa',
+    'idli',
+    'vada',
+    'samosa',
+    'puri',
+    'poori',
+    'bhatura',
+    'bhakri',
+    'thepla',
+    'bread',
+    'toast',
+    'bun',
+    'pav',
+    'biscuit',
+    'cookie',
+    'egg',
+    'banana',
+    'apple',
+    'mango',
+    'orange',
+    'pineapple',
+    'oil',
+    'ghee',
+    'butter',
+    'roll',
+    'wrap',
+    'sandwich',
+    'burger',
+    'gulab jamun',
+    'rasgulla',
+    'laddoo',
+    'laddu',
+    'barfi',
+  ];
+
+  static bool _isScoopableOrLiquid(FoodItem food) {
+    final hay = '${food.name} ${food.category}'.toLowerCase();
+    for (final tok in _nonScoopableTokens) {
+      if (hay.contains(tok)) return false;
+    }
+    for (final tok in _scoopableTokens) {
+      if (hay.contains(tok)) return true;
+    }
+    return false;
+  }
+
+  /// Returns true when [food] represents a plain cooked grain or lentil entry
   /// (< 220 kcal/100g) eligible for the 2.5x dry/raw weight toggle.
   static bool isEligibleForRawGrainToggle(FoodItem food) {
     if (food.caloriesPer100g >= 220) return false;
     final name = food.name.toLowerCase();
-    if (name.startsWith('raw ') ||
-        name.contains(' raw') ||
-        name.startsWith('dry ') ||
-        name.contains(' dry') ||
-        name.contains('halwa') ||
-        name.contains('vada') ||
-        name.contains('poli') ||
-        name.contains('khichdi')) {
-      return false;
+    for (final excluded in _nonRawCompositeTokens) {
+      if (name.contains(excluded)) return false;
     }
     return name.contains('rice') ||
         name.contains('dal') ||
@@ -54,6 +194,9 @@ class PortionConversionService {
   }
 
   /// Calculates nutrition for [food] with optional 2.5x raw grain adjustment.
+  ///
+  /// Any [oilModifier] delta is applied *after* raw-grain scaling so added
+  /// cooking oil is never multiplied by 2.5x.
   static NutritionalValues calculateAdjustedNutrition({
     required FoodItem food,
     required PortionUnit unit,
@@ -61,26 +204,39 @@ class PortionConversionService {
     required OilModifier oilModifier,
     required bool isRaw,
   }) {
-    final base = food.calculateNutrition(
+    if (isEligibleForRawGrainToggle(food) && isRaw) {
+      final baseNoOil = food.calculateNutrition(
+        quantity: quantity,
+        unit: unit,
+        oilModifier: OilModifier.standard,
+      );
+      final withOil = food.calculateNutrition(
+        quantity: quantity,
+        unit: unit,
+        oilModifier: oilModifier,
+      );
+      final oilDeltaKcal = withOil.calories - baseNoOil.calories;
+      final oilDeltaFat = withOil.fat - baseNoOil.fat;
+      return NutritionalValues(
+        calories:
+            (baseNoOil.calories * rawGrainCalorieMultiplier) + oilDeltaKcal,
+        protein: baseNoOil.protein * rawGrainCalorieMultiplier,
+        carbs: baseNoOil.carbs * rawGrainCalorieMultiplier,
+        fat: (baseNoOil.fat * rawGrainCalorieMultiplier) + oilDeltaFat,
+        fiber: baseNoOil.fiber * rawGrainCalorieMultiplier,
+        totalGrams: baseNoOil.totalGrams,
+      );
+    }
+    return food.calculateNutrition(
       quantity: quantity,
       unit: unit,
       oilModifier: oilModifier,
     );
-    if (isEligibleForRawGrainToggle(food) && isRaw) {
-      return NutritionalValues(
-        calories: base.calories * rawGrainCalorieMultiplier,
-        protein: base.protein * rawGrainCalorieMultiplier,
-        carbs: base.carbs * rawGrainCalorieMultiplier,
-        fat: base.fat * rawGrainCalorieMultiplier,
-        fiber: base.fiber * rawGrainCalorieMultiplier,
-        totalGrams: base.totalGrams,
-      );
-    }
-    return base;
   }
 
-  /// Augments [portionUnits] with standard Indian fallback units (Grams,
-  /// Katori, Ladle, and Roti Piece when applicable).
+  /// Augments [portionUnits] with Grams and category-appropriate Indian
+  /// fallback units (Katori/Ladle only for scoopable/liquid dishes, and
+  /// Roti Piece for flatbreads).
   static List<PortionUnit> buildEffectiveUnits(
     FoodItem food,
     List<PortionUnit> portionUnits,
@@ -97,21 +253,23 @@ class PortionConversionService {
         gramWeight: 1.0,
       ));
     }
-    if (!list.any((u) => u.unitName.toLowerCase().contains('katori'))) {
-      list.add(PortionUnit(
-        id: 0,
-        foodId: food.id,
-        unitName: 'Katori',
-        gramWeight: 150.0,
-      ));
-    }
-    if (!list.any((u) => u.unitName.toLowerCase().contains('ladle'))) {
-      list.add(PortionUnit(
-        id: 0,
-        foodId: food.id,
-        unitName: 'Ladle',
-        gramWeight: 60.0,
-      ));
+    if (_isScoopableOrLiquid(food)) {
+      if (!list.any((u) => u.unitName.toLowerCase().contains('katori'))) {
+        list.add(PortionUnit(
+          id: 0,
+          foodId: food.id,
+          unitName: 'Katori',
+          gramWeight: 150.0,
+        ));
+      }
+      if (!list.any((u) => u.unitName.toLowerCase().contains('ladle'))) {
+        list.add(PortionUnit(
+          id: 0,
+          foodId: food.id,
+          unitName: 'Ladle',
+          gramWeight: 60.0,
+        ));
+      }
     }
     final nameLower = food.name.toLowerCase();
     if (nameLower.contains('roti') ||
@@ -134,6 +292,9 @@ class PortionConversionService {
 
   /// Resolves the initial [PortionUnit] from explicit [initialUnit] or user
   /// [defaultPortionPreference].
+  ///
+  /// When [defaultPortionPreference] is `'Smart (Food Default)'` or unset,
+  /// respects the food's own `isDefault` database unit first.
   static PortionUnit resolveInitialUnit({
     required List<PortionUnit> effectiveUnits,
     PortionUnit? initialUnit,
@@ -146,17 +307,24 @@ class PortionConversionService {
       if (match.isNotEmpty) return match.first;
       return initialUnit;
     }
+    final naturalDefault = effectiveUnits.firstWhere(
+      (u) => u.isDefault,
+      orElse: () => effectiveUnits.first,
+    );
     final pref = defaultPortionPreference?.toLowerCase() ?? '';
+    if (pref.isEmpty || pref.contains('smart') || pref.contains('default')) {
+      return naturalDefault;
+    }
     if (pref.contains('katori')) {
       return effectiveUnits.firstWhere(
         (u) => u.unitName.toLowerCase().contains('katori'),
-        orElse: () => effectiveUnits.first,
+        orElse: () => naturalDefault,
       );
     }
     if (pref.contains('gram')) {
       return effectiveUnits.firstWhere(
         (u) => u.unitName.toLowerCase().contains('gram'),
-        orElse: () => effectiveUnits.first,
+        orElse: () => naturalDefault,
       );
     }
     if (pref.contains('roti') || pref.contains('piece')) {
@@ -165,11 +333,12 @@ class PortionConversionService {
           final n = u.unitName.toLowerCase();
           return n.contains('roti') ||
               n.contains('piece') ||
-              n.contains('idli');
+              n.contains('idli') ||
+              n.contains('dosa');
         },
-        orElse: () => effectiveUnits.first,
+        orElse: () => naturalDefault,
       );
     }
-    return effectiveUnits.first;
+    return naturalDefault;
   }
 }

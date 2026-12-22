@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -246,7 +245,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
       final db = ref.read(databaseProvider);
       final now = DateTime.now();
       final id = 'rec_${now.millisecondsSinceEpoch}';
-      final servings = math.max(1, int.tryParse(servingsCtrl.text.trim()) ?? 1);
+      final servings = (int.tryParse(servingsCtrl.text.trim()) ?? 1).clamp(1, 100);
       final kcal = double.tryParse(kcalCtrl.text.trim()) ?? 0.0;
       final p = double.tryParse(pCtrl.text.trim()) ?? 0.0;
       final c = double.tryParse(cCtrl.text.trim()) ?? 0.0;
@@ -354,7 +353,11 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                       IconButton(
                         tooltip: 'Increase servings',
                         icon: const Icon(Icons.add_circle_outline_rounded),
-                        onPressed: () => setSheetState(() => servings += 0.5),
+                        onPressed: () {
+                            if (servings < 50.0) {
+                              setSheetState(() => servings += 0.5);
+                            }
+                          },
                       ),
                     ],
                   ),
@@ -635,7 +638,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
         final updated = recipe.copyWith(
           name:
               nameCtrl.text.trim().isEmpty ? recipe.name : nameCtrl.text.trim(),
-          servings: int.tryParse(servingsCtrl.text) ?? recipe.servings,
+          servings: (int.tryParse(servingsCtrl.text) ?? recipe.servings).clamp(1, 100),
           cookedWeightG: double.tryParse(cookedCtrl.text),
           updatedAt: DateTime.now(),
         );

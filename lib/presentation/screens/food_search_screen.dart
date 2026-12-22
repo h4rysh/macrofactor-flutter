@@ -79,7 +79,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     final portionUnits = db.getPortionUnits(food.id);
     final defaultUnit = OilModifierDisplay.resolveDefaultUnit(
       portionUnits,
-      db.getSetting('default_portion_unit', 'Grams (g)'),
+      db.getSetting('default_portion_unit', 'Smart (Food Default)'),
       food.defaultPortionUnit,
     );
     final defaultOil = OilModifierDisplay.fromPreferenceSetting(
@@ -248,7 +248,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       initialMealType: widget.mealType,
       initialOilModifier: defaultOil,
       defaultPortionPreference:
-          db.getSetting('default_portion_unit', 'Grams (g)'),
+          db.getSetting('default_portion_unit', 'Smart (Food Default)'),
       isVegan: OilModifierDisplay.isVegan(profile.dietType),
       remainingCaloriesToday: macroTargets.targetCalories - summary.calories,
       onDetailedConfirm: ({
@@ -294,7 +294,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     final portionUnits = db.getPortionUnits(food.id);
     final defaultUnit = OilModifierDisplay.resolveDefaultUnit(
       portionUnits,
-      db.getSetting('default_portion_unit', 'Grams (g)'),
+      db.getSetting('default_portion_unit', 'Smart (Food Default)'),
       food.defaultPortionUnit,
     );
     final defaultOil = OilModifierDisplay.fromPreferenceSetting(

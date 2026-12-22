@@ -192,7 +192,12 @@ class ExpenditureReplayRunner {
 
     final parsedDates = allDateKeys.map(_parseDateKey).toList()..sort();
     final earliestDate = parsedDates.first;
-    final latestDate = parsedDates.last;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final rawLatest = parsedDates.last;
+    final latestDate = rawLatest.isAfter(today) && !earliestDate.isAfter(today)
+        ? today
+        : rawLatest;
 
     final currentWeight = _numFrom(
       profileMap,

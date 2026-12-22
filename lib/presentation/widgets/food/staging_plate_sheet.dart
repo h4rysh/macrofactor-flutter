@@ -112,7 +112,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
       initialUnit: item.portionUnit,
       initialOilModifier: item.oilModifier,
       defaultPortionPreference:
-          db.getSetting('default_portion_unit', 'Grams (g)'),
+          db.getSetting('default_portion_unit', 'Smart (Food Default)'),
       isVegan: OilModifierDisplay.isVegan(profile.dietType),
       remainingCaloriesToday: macroTargets.targetCalories - summary.calories,
       onDetailedConfirm: ({

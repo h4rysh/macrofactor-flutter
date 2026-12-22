@@ -173,12 +173,52 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
         defaultPortionPreference: widget.defaultPortionPreference,
       );
 
+  static const double _maxTotalGrams = 5000.0;
+
+  bool _isGramUnit(PortionUnit unit) =>
+      unit.unitName.toLowerCase().contains('gram') || unit.gramsPerUnit <= 1.0;
+
+  double _maxQuantityFor(PortionUnit unit) {
+    final g = unit.gramsPerUnit > 0 ? unit.gramsPerUnit : 1.0;
+    return (_maxTotalGrams / g).clamp(1.0, _maxTotalGrams);
+  }
+
+  double _clampQuantity(double q, PortionUnit unit) {
+    final bounded = q.clamp(0.01, _maxQuantityFor(unit));
+    return (bounded * 100).roundToDouble() / 100.0;
+  }
+
+  void _selectUnit(PortionUnit newUnit) {
+    final wasGrams = _isGramUnit(_selectedUnit);
+    final nowGrams = _isGramUnit(newUnit);
+    double nextQty = _quantity;
+    if (wasGrams && !nowGrams) {
+      nextQty = 1.0;
+    } else if (!wasGrams && nowGrams) {
+      nextQty = (_quantity * _selectedUnit.gramsPerUnit).roundToDouble();
+    }
+    final clamped = _clampQuantity(nextQty, newUnit);
+    setState(() {
+      _selectedUnit = newUnit;
+      _quantity = clamped;
+      _quantityController.text = _formatQuantity(_quantity);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     _selectedUnit = _resolveInitialUnit();
     _selectedMeal = widget.initialMealType;
-    _quantity = widget.initialQuantity > 0 ? widget.initialQuantity : 1.0;
+    final rawInitial =
+        widget.initialQuantity > 0 ? widget.initialQuantity : 1.0;
+    final smartInitial =
+        (widget.initialUnit == null &&
+                rawInitial == 1.0 &&
+                _isGramUnit(_selectedUnit))
+            ? 100.0
+            : rawInitial;
+    _quantity = _clampQuantity(smartInitial, _selectedUnit);
     _selectedOil = widget.initialOilModifier ?? OilModifier.standard;
     _loggedAt = widget.initialLoggedAt;
     _quantityController = TextEditingController(
@@ -196,7 +236,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
         if (parsed == null || parsed <= 0) {
           _quantityController.text = _formatQuantity(_quantity);
         } else {
-          _quantity = parsed;
+          _quantity = _clampQuantity(parsed, _selectedUnit);
           _quantityController.text = _formatQuantity(_quantity);
         }
       }
@@ -213,7 +253,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
   void _setQuantity(double newQ) {
     if (newQ > 0) {
       setState(() {
-        _quantity = (newQ * 100).roundToDouble() / 100.0;
+        _quantity = _clampQuantity(newQ, _selectedUnit);
         _quantityController.text = _formatQuantity(_quantity);
       });
     }
@@ -473,9 +513,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                         IndianServingChips(
                           selectedUnit: _selectedUnit,
                           availableUnits: _effectiveUnits,
-                          onUnitSelected: (unit) {
-                            setState(() => _selectedUnit = unit);
-                          },
+                          onUnitSelected: _selectUnit,
                         ),
 
                         // 1-Tap Preset Quantity Pills
@@ -494,15 +532,15 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                           selectedUnit: _selectedUnit,
                           effectiveUnits: _effectiveUnits,
                           onSetQuantity: _setQuantity,
-                          onParsedQuantity: (val) =>
-                              setState(() => _quantity = val),
-                          onUnitChanged: (u) =>
-                              setState(() => _selectedUnit = u),
+                          onParsedQuantity: (val) => setState(
+                            () => _quantity = _clampQuantity(val, _selectedUnit),
+                          ),
+                          onUnitChanged: _selectUnit,
                         ),
                         const SizedBox(height: 12),
                         SiqueMathKeyboardBar(
                           controller: _quantityController,
-                          onEvaluated: (val) => setState(() => _quantity = val),
+                          onEvaluated: (val) => _setQuantity(val),
                         ),
                         const SizedBox(height: 20),
                         Divider(color: context.sc.cardBorder),

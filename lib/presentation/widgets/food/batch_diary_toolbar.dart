@@ -25,11 +25,13 @@ class BatchDiaryToolbar extends ConsumerWidget {
 
   Future<void> _batchCopyToDate(BuildContext context, WidgetRef ref) async {
     final now = ref.read(clockProvider)();
+    final maxDate = DateTime(now.year, now.month, now.day)
+        .add(const Duration(days: 7));
     final picked = await showDatePicker(
       context: context,
       initialDate: now,
       firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
+      lastDate: maxDate,
     );
     if (picked == null || !context.mounted) return;
     final notifier = ref.read(dailyFoodLogsProvider.notifier);
@@ -78,11 +80,13 @@ class BatchDiaryToolbar extends ConsumerWidget {
 
   Future<void> _batchMoveToDate(BuildContext context, WidgetRef ref) async {
     final now = ref.read(clockProvider)();
+    final maxDate = DateTime(now.year, now.month, now.day)
+        .add(const Duration(days: 7));
     final picked = await showDatePicker(
       context: context,
       initialDate: now,
       firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
+      lastDate: maxDate,
     );
     if (picked == null || !context.mounted) return;
     final notifier = ref.read(dailyFoodLogsProvider.notifier);

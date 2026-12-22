@@ -102,11 +102,13 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
 
   Future<void> _pickDob() async {
     final now = DateTime.now();
+    final maxDob = DateTime(now.year - 13, now.month, now.day);
+    final safeInitial = _dob.isAfter(maxDob) ? maxDob : _dob;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _dob,
+      initialDate: safeInitial,
       firstDate: DateTime(1920),
-      lastDate: now,
+      lastDate: maxDob,
       builder: (context, child) {
         final baseTheme = Theme.of(context);
         return Theme(

@@ -134,7 +134,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
       initialUnit: entry.portionUnit,
       initialOilModifier: entry.oilModifier,
       defaultPortionPreference:
-          db.getSetting('default_portion_unit', 'Grams (g)'),
+          db.getSetting('default_portion_unit', 'Smart (Food Default)'),
       isVegan: OilModifierDisplay.isVegan(profile.dietType),
       remainingCaloriesToday:
           macroTargets.targetCalories - consumedToday + entry.effectiveCalories,

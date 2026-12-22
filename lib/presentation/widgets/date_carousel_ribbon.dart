@@ -78,9 +78,25 @@ class DateCarouselRibbon extends StatelessWidget {
                         AppHaptics.selectionClick();
                         final picked = await showDatePicker(
                           context: context,
-                          initialDate: selectedDate,
+                          initialDate: selectedDate.isAfter(
+                            DateTime(
+                              currentNow.year,
+                              currentNow.month,
+                              currentNow.day,
+                            ).add(const Duration(days: 7)),
+                          )
+                              ? DateTime(
+                                  currentNow.year,
+                                  currentNow.month,
+                                  currentNow.day,
+                                )
+                              : selectedDate,
                           firstDate: DateTime(2020),
-                          lastDate: DateTime(2030),
+                          lastDate: DateTime(
+                            currentNow.year,
+                            currentNow.month,
+                            currentNow.day,
+                          ).add(const Duration(days: 7)),
                           builder: (context, child) {
                             final sc = context.sc;
                             final baseTheme = Theme.of(context);

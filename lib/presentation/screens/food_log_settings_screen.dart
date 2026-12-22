@@ -24,7 +24,10 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
   void initState() {
     super.initState();
     final db = ref.read(databaseProvider);
-    _defaultPortionUnit = db.getSetting('default_portion_unit', 'Grams (g)');
+    _defaultPortionUnit = db.getSetting(
+      'default_portion_unit',
+      'Smart (Food Default)',
+    );
     _defaultOilModifier = OilModifierDisplay.canonicalSlugFromSetting(
       db.getSetting('default_oil_modifier', 'standard'),
     );
@@ -64,8 +67,6 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
               const SizedBox(height: 16),
               _buildTimelineDisplayCard(),
               const SizedBox(height: 16),
-              _buildHealthConnectSyncCard(),
-              const SizedBox(height: 16),
               _buildCultureContextCard(),
               const SizedBox(height: 32),
             ],
@@ -77,6 +78,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
 
   Widget _buildPortionUnitCard() {
     final units = [
+      'Smart (Food Default)',
       'Grams (g)',
       'Katori (Standard Bowl, 150ml)',
       'Standard Piece / Roti / Idli',
@@ -373,97 +375,6 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                 );
               },
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHealthConnectSyncCard() {
-    final syncState = ref.watch(healthConnectSyncProvider);
-
-    return Container(
-      key: const Key('settings_health_connect_card'),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.sc.cardSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.sc.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: context.sc.activeBlue.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.sync_rounded,
-                  color: context.sc.activeBlue,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Health Connect Sync',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: context.sc.textPrimary,
-                  ),
-                ),
-              ),
-              if (syncState.isSyncing)
-                SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(context.sc.activeBlue),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Sync workouts and scale weights on device.',
-            style: TextStyle(
-              fontSize: 12,
-              color: context.sc.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Icon(
-                syncState.isSyncing
-                    ? Icons.sync_rounded
-                    : Icons.autorenew_rounded,
-                size: 16,
-                color: context.sc.activeBlue,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  syncState.isSyncing
-                      ? 'Auto-syncing health data...'
-                      : 'Auto-syncs on app open • Last synced: ${syncState.formattedLastSync}',
-                  key: const Key('settings_last_sync_text'),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: context.sc.textMuted,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
           ),
         ],
       ),
