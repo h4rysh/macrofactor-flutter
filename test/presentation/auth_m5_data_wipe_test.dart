@@ -172,7 +172,7 @@ void main() {
       expect(find.text('Delete Account'), findsOneWidget);
       expect(
         find.textContaining(
-          'All local workout, nutrition, and weight data will be permanently wiped. This cannot be undone.',
+          'All local nutrition, weight, and body measurement data will be permanently wiped. This cannot be undone.',
         ),
         findsOneWidget,
       );

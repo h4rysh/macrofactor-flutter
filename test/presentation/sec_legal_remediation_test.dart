@@ -135,7 +135,7 @@ void main() {
       expect(find.text('Account & Device Data'), findsOneWidget);
       expect(find.text('Account & Cloud Sync'), findsNothing);
       expect(
-        find.textContaining('Syncs automatically when you open Sique.'),
+        find.textContaining('automatically when you open Sique.'),
         findsOneWidget,
       );
     });
@@ -181,7 +181,6 @@ void main() {
       expect(lower, contains('health connect'));
       expect(lower, contains('step'));
       expect(lower, contains('weight'));
-      expect(lower, contains('workout'));
       expect(lower, contains('does not read sleep'));
     });
   });

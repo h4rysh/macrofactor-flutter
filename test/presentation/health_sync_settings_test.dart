@@ -121,7 +121,7 @@ void main() {
 
       // Supported channels
       expect(find.text('Supported Channels'), findsOneWidget);
-      expect(find.text('Workouts & Exercises'), findsOneWidget);
+      expect(find.text('Workouts & Exercises'), findsNothing);
       expect(find.text('Scale Body Weight'), findsOneWidget);
       expect(find.text('Daily Steps'), findsOneWidget);
       expect(

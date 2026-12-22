@@ -625,7 +625,7 @@ void main() {
       await tester.pump();
 
       // Verify SnackBar appears
-      expect(find.text('Logged 1x Roti to Plate'), findsOneWidget);
+      expect(find.text('Logged 100g Roti to Plate'), findsOneWidget);
     });
   });
 }

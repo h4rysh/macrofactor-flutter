@@ -54,10 +54,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1,000 kcal'), findsOneWidget);
-    expect(find.text('1,200 kcal'), findsNothing);
+    expect(find.text('1,200 kcal'), findsOneWidget);
+    expect(find.text('1,000 kcal'), findsNothing);
     final slider = tester.widget<Slider>(find.byType(Slider));
-    expect(slider.min, 1000.0);
+    expect(slider.min, 1200.0);
   });
 
   testWidgets('SiqueMathKeyboardBar evaluates expression and emits haptics',
