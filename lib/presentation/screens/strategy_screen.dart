@@ -275,28 +275,6 @@ class StrategyScreen extends ConsumerWidget {
                   index: isFinalized ? 2 : 3,
                   child: const WeeklyChallengesSection(),
                 ),
-                const SizedBox(height: 16),
-
-                // Compact secondary settings trigger
-                OutlinedButton.icon(
-                  onPressed: () => _openStrategySettingsSheet(
-                    context,
-                    ref,
-                    program.mode,
-                    profile,
-                  ),
-                  icon: const Icon(Icons.tune_rounded, size: 18),
-                  label: const Text('Program & Goal Settings'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: sc.textPrimary,
-                    backgroundColor: sc.cardSurface,
-                    side: BorderSide(color: sc.cardBorder),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                    ),
-                  ),
-                ),
                 const SizedBox(height: 110),
               ],
             ),

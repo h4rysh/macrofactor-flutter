@@ -154,7 +154,7 @@ class MoreScreen extends ConsumerWidget {
                     context: context,
                     icon: Icons.info_outline_rounded,
                     title: 'About Sique',
-                    subtitle: 'v5.0.0 • Adaptive Nutrition',
+                    subtitle: 'v5.0.1 • Adaptive Nutrition',
                     destination: const AboutScreen(),
                   ),
                   Divider(

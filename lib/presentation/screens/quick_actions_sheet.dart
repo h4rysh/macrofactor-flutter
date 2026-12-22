@@ -188,7 +188,7 @@ class QuickActionsSheet extends StatelessWidget {
                               context: context,
                               icon: Icons.qr_code_scanner_rounded,
                               title: 'Scan Barcode',
-                              subtitle: 'Packaged & OCR',
+                              subtitle: 'Packaged foods',
                               color: context.sc.textPrimary,
                               onTap: () {
                                 final (_, loggedAt, _) =

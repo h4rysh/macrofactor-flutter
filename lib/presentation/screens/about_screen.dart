@@ -195,7 +195,7 @@ class AboutScreen extends StatelessWidget {
               border: Border.all(color: context.sc.cardBorder),
             ),
             child: Text(
-              'v5.0.0 • Adaptive Nutrition',
+              'v5.0.1 • Adaptive Nutrition',
               style: TextStyle(
                 fontSize: 11,
                 color: context.sc.textMuted,

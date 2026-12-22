@@ -138,51 +138,6 @@ class GoogleAccountCard extends ConsumerWidget {
             ),
             _buildCloudSyncRow(context, ref),
           ],
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Divider(color: context.sc.cardBorder, height: 1),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Health Connect Sync',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: context.sc.textPrimary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Auto-sync workouts & smart scale weights directly from device',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: context.sc.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Switch(
-                key: const Key('profile_health_connect_toggle'),
-                value: user.healthConnectEnabled,
-                activeTrackColor: context.sc.activeBlue,
-                onChanged: (val) => ref
-                    .read(authNotifierProvider.notifier)
-                    .setHealthConnectEnabled(val),
-              ),
-            ],
-          ),
         ],
       ),
     );
