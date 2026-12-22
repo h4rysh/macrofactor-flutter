@@ -74,16 +74,33 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
   }
 
   void _recalcKcalIfAuto() {
-    if (_userEditedCalories) return;
-    final p = double.tryParse(_protCtrl.text) ?? 0;
-    final c = double.tryParse(_carbCtrl.text) ?? 0;
-    final f = double.tryParse(_fatCtrl.text) ?? 0;
-    final est = (p * 4) + (c * 4) + (f * 9);
-    if (est > 0) {
-      _kcalCtrl.text = est.round().toString();
-    } else {
-      _kcalCtrl.clear();
+    if (!_userEditedCalories) {
+      final p = double.tryParse(_protCtrl.text) ?? 0;
+      final c = double.tryParse(_carbCtrl.text) ?? 0;
+      final f = double.tryParse(_fatCtrl.text) ?? 0;
+      final est = (p * 4) + (c * 4) + (f * 9);
+      if (est > 0) {
+        _kcalCtrl.text = est.round().toString();
+      } else {
+        _kcalCtrl.clear();
+      }
     }
+    setState(() {});
+  }
+
+  String? get _macroMismatchWarning {
+    final p = double.tryParse(_protCtrl.text.trim()) ?? 0.0;
+    final c = double.tryParse(_carbCtrl.text.trim()) ?? 0.0;
+    final f = double.tryParse(_fatCtrl.text.trim()) ?? 0.0;
+    final kcal = double.tryParse(_kcalCtrl.text.trim());
+    if (kcal == null || kcal <= 0 || p < 0 || c < 0 || f < 0) return null;
+    final macroKcal = (p * 4) + (c * 4) + (f * 9);
+    if (macroKcal <= 0) return null;
+    final diff = (kcal - macroKcal).abs();
+    if (diff > 25 && (diff / macroKcal) > 0.20) {
+      return 'Entered kcal differs from macros (~${macroKcal.round()} kcal). You can still log it.';
+    }
+    return null;
   }
 
   void _submit() {
@@ -297,9 +314,27 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                 ),
                 decoration: const InputDecoration(labelText: 'Calories (kcal)'),
                 onChanged: (val) {
-                  _userEditedCalories = val.trim().isNotEmpty;
+                  setState(() {
+                    _userEditedCalories = val.trim().isNotEmpty;
+                  });
                 },
               ),
+              if (_macroMismatchWarning case final warning?) ...[
+                const SizedBox(height: 8),
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: Text(
+                    warning,
+                    key: const Key('quick_add_macro_mismatch_warning'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: context.sc.warning,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _submit,

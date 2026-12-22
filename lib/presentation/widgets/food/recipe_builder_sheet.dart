@@ -51,6 +51,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
   Future<void> _openCreateRecipeDialog() async {
     final nameCtrl = TextEditingController();
     final servingsCtrl = TextEditingController();
+    final totalWeightCtrl = TextEditingController();
     final kcalCtrl = TextEditingController();
     final pCtrl = TextEditingController();
     final cCtrl = TextEditingController();
@@ -170,6 +171,22 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                TextField(
+                  key: const Key('recipe_total_weight_field'),
+                  controller: totalWeightCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  style: TextStyle(
+                    color: context.sc.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Total Weight (g, optional)',
+                    hintText: 'Defaults to 250g × servings',
+                    labelStyle: TextStyle(color: context.sc.textSecondary),
+                  ),
+                ),
                 if (validationError != null) ...[
                   const SizedBox(height: 10),
                   Align(
@@ -228,6 +245,17 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     return;
                   }
                 }
+                final rawWeight = totalWeightCtrl.text.trim();
+                if (rawWeight.isNotEmpty) {
+                  final parsedWeight = double.tryParse(rawWeight);
+                  if (parsedWeight == null || parsedWeight <= 0) {
+                    setDialogState(
+                      () => validationError =
+                          'Total Weight must be a positive number.',
+                    );
+                    return;
+                  }
+                }
                 Navigator.of(ctx).pop(true);
               },
               style: ElevatedButton.styleFrom(
@@ -245,7 +273,12 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
       final db = ref.read(databaseProvider);
       final now = DateTime.now();
       final id = 'rec_${now.millisecondsSinceEpoch}';
-      final servings = (int.tryParse(servingsCtrl.text.trim()) ?? 1).clamp(1, 100);
+      final servings =
+          (int.tryParse(servingsCtrl.text.trim()) ?? 1).clamp(1, 100);
+      final rawTotalWeight = double.tryParse(totalWeightCtrl.text.trim());
+      final totalWeightG = rawTotalWeight != null
+          ? rawTotalWeight.clamp(1.0, 50000.0)
+          : 250.0 * servings;
       final kcal = double.tryParse(kcalCtrl.text.trim()) ?? 0.0;
       final p = double.tryParse(pCtrl.text.trim()) ?? 0.0;
       final c = double.tryParse(cCtrl.text.trim()) ?? 0.0;
@@ -256,7 +289,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
         userId: db.currentUserId,
         name: nameCtrl.text.trim(),
         servings: servings,
-        totalWeightG: 250.0 * servings,
+        totalWeightG: totalWeightG,
         createdAt: now,
         updatedAt: now,
         ingredients: [
@@ -267,7 +300,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
             foodName: '${nameCtrl.text.trim()} Base Mix',
             servingQuantity: servings.toDouble(),
             unitName: '1 Batch Unit',
-            gramWeight: 250.0 * servings,
+            gramWeight: totalWeightG,
             calories: kcal,
             protein: p,
             carbs: c,
@@ -282,6 +315,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
 
     nameCtrl.dispose();
     servingsCtrl.dispose();
+    totalWeightCtrl.dispose();
     kcalCtrl.dispose();
     pCtrl.dispose();
     cCtrl.dispose();
