@@ -66,8 +66,6 @@ void main() {
               body: Center(
                 child: SiqueBouncy(
                   scaleDown: 0.92,
-                  minDwell: const Duration(milliseconds: 100),
-                  duration: const Duration(milliseconds: 100),
                   onTap: () {},
                   child: const Text('DwellTest'),
                 ),

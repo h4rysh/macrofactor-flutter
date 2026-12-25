@@ -4,7 +4,7 @@ import '../../domain/models/food_models.dart';
 import '../../domain/models/user_profile.dart';
 import '../providers/logging_streak_provider.dart';
 import '../theme/app_theme.dart';
-import 'animated_primitives.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'food/micronutrient_breakdown_sheet.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
@@ -126,11 +126,12 @@ class NutritionSummaryBanner extends ConsumerWidget {
             const SizedBox(height: 6),
 
             // Full-width rounded calorie progress bar
-            AnimatedMacroBar(
-              ratio: calorieProgress,
+            SiqueAnimatedBar(
+              fraction: calorieProgress,
               color:
                   isOverTarget ? context.sc.calmOverBudget : context.sc.accent,
-              height: 7.0,
+              trackColor: context.sc.cardElevated,
+              thickness: 7.0,
             ),
 
             const SizedBox(height: 14),
@@ -280,10 +281,11 @@ class NutritionSummaryBanner extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 4),
-        AnimatedMacroBar(
-          ratio: progress,
+        SiqueAnimatedBar(
+          fraction: progress,
           color: color,
-          height: 4.0,
+          trackColor: context.sc.cardElevated,
+          thickness: 4.0,
         ),
         const SizedBox(height: 4),
         FittedBox(

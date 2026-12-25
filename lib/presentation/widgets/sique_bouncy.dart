@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
@@ -28,10 +29,6 @@ class SiqueBouncy extends StatefulWidget {
     this.onLongPressEnd,
     this.onLongPressCancel,
     this.scaleDown = 0.98,
-    this.duration,
-    this.pressDownDuration = const Duration(milliseconds: 90),
-    this.releaseDuration = const Duration(milliseconds: 180),
-    this.curve = Curves.easeOutCubic,
     this.behavior = HitTestBehavior.opaque,
     this.enableHaptics = true,
     this.haptic,
@@ -41,7 +38,6 @@ class SiqueBouncy extends StatefulWidget {
     this.autofocus = false,
     this.focusBorderRadius,
     this.focusBorderColor,
-    this.minDwell = AppMotion.tactileDwell,
   });
 
   final Widget child;
@@ -51,10 +47,6 @@ class SiqueBouncy extends StatefulWidget {
   final GestureLongPressEndCallback? onLongPressEnd;
   final VoidCallback? onLongPressCancel;
   final double scaleDown;
-  final Duration? duration;
-  final Duration pressDownDuration;
-  final Duration releaseDuration;
-  final Curve curve;
   final HitTestBehavior behavior;
   final bool enableHaptics;
   final SiqueHaptic? haptic;
@@ -64,7 +56,6 @@ class SiqueBouncy extends StatefulWidget {
   final bool autofocus;
   final BorderRadius? focusBorderRadius;
   final Color? focusBorderColor;
-  final Duration minDwell;
 
   @override
   State<SiqueBouncy> createState() => _SiqueBouncyState();
@@ -76,6 +67,8 @@ class _SiqueBouncyState extends State<SiqueBouncy>
   bool _isFocused = false;
   bool _disableAnimations = false;
   bool _isLongPressActive = false;
+  Offset? _downPosition;
+  bool _cancelledByDrag = false;
 
   bool get _isInteractive =>
       widget.enabled &&
@@ -128,13 +121,24 @@ class _SiqueBouncyState extends State<SiqueBouncy>
     _controller.animateWith(simulation);
   }
 
-  void _handlePointerDown(PointerDownEvent _) {
+  void _handlePointerDown(PointerDownEvent event) {
     if (!_isInteractive) return;
+    _downPosition = event.position;
+    _cancelledByDrag = false;
     _animateTo(widget.scaleDown);
+  }
+
+  void _handlePointerMove(PointerMoveEvent event) {
+    if (!_isInteractive || _downPosition == null || _cancelledByDrag) return;
+    if ((event.position - _downPosition!).distance > kTouchSlop) {
+      _cancelledByDrag = true;
+      _animateTo(1.0);
+    }
   }
 
   void _handlePointerUpOrCancel(PointerEvent event) {
     if (!_isInteractive) return;
+    _downPosition = null;
     if (event is PointerCancelEvent && _isLongPressActive) {
       _isLongPressActive = false;
       widget.onLongPressCancel?.call();
@@ -143,6 +147,7 @@ class _SiqueBouncyState extends State<SiqueBouncy>
   }
 
   void _invokeTap() {
+    if (_cancelledByDrag) return;
     if (_resolvedHaptic != SiqueHaptic.none) {
       AppHaptics.trigger(_resolvedHaptic);
     }
@@ -204,6 +209,7 @@ class _SiqueBouncyState extends State<SiqueBouncy>
           child: Listener(
             behavior: widget.behavior,
             onPointerDown: isInteractive ? _handlePointerDown : null,
+            onPointerMove: isInteractive ? _handlePointerMove : null,
             onPointerUp: isInteractive ? _handlePointerUpOrCancel : null,
             onPointerCancel: isInteractive ? _handlePointerUpOrCancel : null,
             child: GestureDetector(
@@ -235,15 +241,17 @@ class _SiqueBouncyState extends State<SiqueBouncy>
                       widget.onLongPressCancel?.call();
                     }
                   : null,
-              child: AnimatedBuilder(
-                animation: _controller,
-                child: widget.child,
-                builder: (context, child) {
-                  return Transform.scale(
-                    scale: _controller.value,
-                    child: child,
-                  );
-                },
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  child: widget.child,
+                  builder: (context, child) {
+                    return Transform.scale(
+                      scale: _controller.value,
+                      child: child,
+                    );
+                  },
+                ),
               ),
             ),
           ),

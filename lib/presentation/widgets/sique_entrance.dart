@@ -13,8 +13,8 @@ class SiqueEntrance extends StatefulWidget {
     this.index = 0,
     this.interval = AppMotion.cardStagger,
     this.duration = AppMotion.cardReveal,
-    this.curve = AppMotion.stitchEaseOut,
-    this.offsetY = 14.0,
+    this.curve = AppMotion.easeOut,
+    this.offsetY = 12.0,
   });
 
   final Widget child;
@@ -47,15 +47,21 @@ class _SiqueEntranceState extends State<SiqueEntrance>
 
     _fadeAnimation?.dispose();
     _controller.duration = Duration(milliseconds: totalMs);
-    final curved = CurvedAnimation(
+    final fadeCurved = CurvedAnimation(
       parent: _controller,
-      curve: Interval(begin, 1.0, curve: widget.curve),
+      curve: Interval(begin, 1.0, curve: AppMotion.easeOut),
     );
-    _fadeAnimation = curved;
+    final slideCurved = widget.curve == AppMotion.easeOut
+        ? fadeCurved
+        : CurvedAnimation(
+            parent: _controller,
+            curve: Interval(begin, 1.0, curve: widget.curve),
+          );
+    _fadeAnimation = fadeCurved;
     _slideAnimation = Tween<Offset>(
       begin: Offset(0, widget.offsetY),
       end: Offset.zero,
-    ).animate(curved);
+    ).animate(slideCurved);
   }
 
   @override

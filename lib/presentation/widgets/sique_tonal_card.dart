@@ -32,6 +32,7 @@ class SiqueTonalCard extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.scaleDown = 0.982,
+    this.animateChanges = false,
   });
 
   final Widget child;
@@ -52,6 +53,7 @@ class SiqueTonalCard extends StatelessWidget {
   final FocusNode? focusNode;
   final bool autofocus;
   final double scaleDown;
+  final bool animateChanges;
 
   @override
   Widget build(BuildContext context) {
@@ -110,30 +112,38 @@ class SiqueTonalCard extends StatelessWidget {
           ),
         ];
 
-    final cardContent = AnimatedContainer(
-      duration: disableAnimations ? Duration.zero : AppMotion.micro,
-      curve: AppMotion.stitchEaseOut,
-      margin: margin,
-      decoration: BoxDecoration(
-        gradient: surfaceGradient,
+    final cardDecoration = BoxDecoration(
+      gradient: surfaceGradient,
+      borderRadius: effectiveRadius,
+      border: effectiveBorder,
+      boxShadow: effectiveShadows,
+    );
+    final cardInner = CustomPaint(
+      foregroundPainter: _TopSpecularRimPainter(
         borderRadius: effectiveRadius,
-        border: effectiveBorder,
-        boxShadow: effectiveShadows,
+        topColor: isLight
+            ? Colors.white.withValues(alpha: 0.75)
+            : sc.specularHighlightTop,
+        bottomColor: sc.specularHighlightBottom,
       ),
-      child: CustomPaint(
-        foregroundPainter: _TopSpecularRimPainter(
-          borderRadius: effectiveRadius,
-          topColor: isLight
-              ? Colors.white.withValues(alpha: 0.75)
-              : sc.specularHighlightTop,
-          bottomColor: sc.specularHighlightBottom,
-        ),
-        child: Padding(
-          padding: padding,
-          child: child,
-        ),
+      child: Padding(
+        padding: padding,
+        child: child,
       ),
     );
+    final cardContent = animateChanges && !disableAnimations
+        ? AnimatedContainer(
+            duration: AppMotion.micro,
+            curve: AppMotion.easeOut,
+            margin: margin,
+            decoration: cardDecoration,
+            child: cardInner,
+          )
+        : Container(
+            margin: margin,
+            decoration: cardDecoration,
+            child: cardInner,
+          );
 
     if (onTap != null || onLongPress != null) {
       return SiqueBouncy(

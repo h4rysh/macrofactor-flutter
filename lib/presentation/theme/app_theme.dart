@@ -404,7 +404,7 @@ class AppTheme {
           ),
           side: BorderSide(color: colors.cardBorder, width: 1),
         ),
-        clipBehavior: Clip.antiAliasWithSaveLayer,
+        clipBehavior: Clip.antiAlias,
       ),
 
       // Page Transitions Theme

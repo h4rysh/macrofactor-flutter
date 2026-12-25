@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 
 /// Ambient breathing indicator dot matching Stitch v2 `dotPulse` / `syncPulse`
@@ -236,14 +237,9 @@ class SiqueAnimatedBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final clamped = fraction.clamp(0.0, 1.0);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final effectiveDuration = disableAnimations
-        ? Duration.zero
-        : (duration ??
-            (axis == Axis.horizontal ? AppMotion.barFill : AppMotion.barGrow));
-    final effectiveCurve = curve ??
-        (axis == Axis.horizontal
-            ? AppMotion.stitchEaseOut
-            : AppMotion.stitchBarSpring);
+    final effectiveDuration =
+        disableAnimations ? Duration.zero : (duration ?? AppMotion.data);
+    final effectiveCurve = curve ?? AppMotion.easeOut;
     final radius = borderRadius ?? BorderRadius.circular(thickness);
 
     final bar = RepaintBoundary(
@@ -309,7 +305,7 @@ class SiqueAnimatedBar extends StatelessWidget {
   }
 }
 
-/// Spring pop badge matching `checkPop` / `pillPop` (`0.75 -> 1.12 -> 1.0`).
+/// Spring pop badge using `AppMotion.badgePop` (`SpringSimulation`).
 ///
 /// Replays its spring pop cleanly whenever [triggerKey] changes without
 /// requiring the caller to remount the widget.
@@ -319,7 +315,7 @@ class SiquePopBadge extends StatefulWidget {
     required this.child,
     this.triggerKey,
     this.animateOnMount = true,
-    this.duration = const Duration(milliseconds: 280),
+    this.duration = AppMotion.normal,
   });
 
   final Widget child;
@@ -334,24 +330,28 @@ class SiquePopBadge extends StatefulWidget {
 class _SiquePopBadgeState extends State<SiquePopBadge>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _scale;
+  bool _hasMounted = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
-    _scale = TweenSequence<double>([
-      TweenSequenceItem(
-        tween: Tween(begin: 0.75, end: 1.12)
-            .chain(CurveTween(curve: AppMotion.stitchEaseOut)),
-        weight: 55,
-      ),
-      TweenSequenceItem(
-        tween: Tween(begin: 1.12, end: 1.0)
-            .chain(CurveTween(curve: AppMotion.stitchEaseOut)),
-        weight: 45,
-      ),
-    ]).animate(_controller);
+    _controller = AnimationController(
+      vsync: this,
+      value: widget.animateOnMount ? 0.78 : 1.0,
+      lowerBound: 0.70,
+      upperBound: 1.25,
+    );
+  }
+
+  void _runSpringPop() {
+    final simulation = SpringSimulation(
+      AppMotion.badgePop,
+      0.78,
+      1.0,
+      0.0,
+      tolerance: AppMotion.springTolerance,
+    );
+    _controller.animateWith(simulation);
   }
 
   @override
@@ -359,21 +359,20 @@ class _SiquePopBadgeState extends State<SiquePopBadge>
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context) || !widget.animateOnMount) {
       _controller.value = 1.0;
-    } else if (!_controller.isAnimating && _controller.value == 0.0) {
-      _controller.forward();
+      _hasMounted = true;
+    } else if (!_hasMounted) {
+      _hasMounted = true;
+      _runSpringPop();
     }
   }
 
   @override
   void didUpdateWidget(covariant SiquePopBadge oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.duration != widget.duration) {
-      _controller.duration = widget.duration;
-    }
     if (oldWidget.triggerKey != widget.triggerKey &&
         widget.triggerKey != null &&
         !MediaQuery.disableAnimationsOf(context)) {
-      _controller.forward(from: 0.0);
+      _runSpringPop();
     }
   }
 
@@ -394,7 +393,7 @@ class _SiquePopBadgeState extends State<SiquePopBadge>
         child: widget.child,
         builder: (context, child) {
           return Transform.scale(
-            scale: _controller.isCompleted ? 1.0 : _scale.value,
+            scale: _controller.value,
             child: child,
           );
         },

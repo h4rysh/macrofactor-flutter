@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/sique_entrance.dart';
 
 void main() {
@@ -265,7 +266,7 @@ void main() {
     });
   });
 
-  group('AnimatedMacroBar Tests', () {
+  group('SiqueAnimatedBar Tests', () {
     testWidgets('interpolates bar width smoothly to target fraction',
         (tester) async {
       await tester.pumpWidget(
@@ -274,10 +275,11 @@ void main() {
             body: Center(
               child: SizedBox(
                 width: 200,
-                child: AnimatedMacroBar(
-                  ratio: 0.6,
+                child: SiqueAnimatedBar(
+                  fraction: 0.6,
                   color: Colors.green,
-                  duration: AppMotion.macroBar,
+                  trackColor: Colors.grey,
+                  duration: AppMotion.data,
                 ),
               ),
             ),
@@ -287,24 +289,18 @@ void main() {
 
       // Initial pump begins tween
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 325));
+      await tester.pump(const Duration(milliseconds: 200));
 
-      // After settling, the inner container has width = 200 * 0.6 = 120.0
+      // After settling, the fill box has width = 200 * 0.6 = 120.0
       await tester.pumpAndSettle();
 
-      final containerFinders = find.descendant(
-        of: find.byType(AnimatedMacroBar),
-        matching: find.byType(Container),
+      final boxFinders = find.descendant(
+        of: find.byType(SiqueAnimatedBar),
+        matching: find.byType(DecoratedBox),
       );
-      // There are 2 containers: the background track and the fill bar
-      expect(containerFinders, findsNWidgets(2));
+      expect(boxFinders, findsNWidgets(2));
 
-      final fillBarWidget = tester.widget<Container>(containerFinders.at(1));
-      final constraints = fillBarWidget.constraints;
-      expect(constraints?.maxWidth ?? fillBarWidget.decoration, isNotNull);
-
-      final renderBox =
-          tester.renderObject(containerFinders.at(1)) as RenderBox;
+      final renderBox = tester.renderObject(boxFinders.last) as RenderBox;
       expect(renderBox.size.width, closeTo(120.0, 0.5));
     });
 
@@ -319,9 +315,10 @@ void main() {
               body: Center(
                 child: SizedBox(
                   width: 200,
-                  child: AnimatedMacroBar(
-                    ratio: 0.75,
+                  child: SiqueAnimatedBar(
+                    fraction: 0.75,
                     color: Colors.blue,
+                    trackColor: Colors.grey,
                   ),
                 ),
               ),
@@ -333,14 +330,13 @@ void main() {
       // On first pump, width is rendered immediately at 200 * 0.75 = 150.0
       await tester.pump();
 
-      final containerFinders = find.descendant(
-        of: find.byType(AnimatedMacroBar),
-        matching: find.byType(Container),
+      final boxFinders = find.descendant(
+        of: find.byType(SiqueAnimatedBar),
+        matching: find.byType(DecoratedBox),
       );
-      expect(containerFinders, findsNWidgets(2));
+      expect(boxFinders, findsNWidgets(2));
 
-      final renderBox =
-          tester.renderObject(containerFinders.at(1)) as RenderBox;
+      final renderBox = tester.renderObject(boxFinders.last) as RenderBox;
       expect(renderBox.size.width, closeTo(150.0, 0.5));
     });
 
@@ -353,9 +349,10 @@ void main() {
               body: Center(
                 child: SizedBox(
                   width: 200,
-                  child: AnimatedMacroBar(
-                    ratio: 1.5, // over 1.0
+                  child: SiqueAnimatedBar(
+                    fraction: 1.5, // over 1.0
                     color: Colors.orange,
+                    trackColor: Colors.grey,
                   ),
                 ),
               ),
@@ -366,12 +363,11 @@ void main() {
 
       await tester.pump();
 
-      final containerFinders = find.descendant(
-        of: find.byType(AnimatedMacroBar),
-        matching: find.byType(Container),
+      final boxFinders = find.descendant(
+        of: find.byType(SiqueAnimatedBar),
+        matching: find.byType(DecoratedBox),
       );
-      final renderBox =
-          tester.renderObject(containerFinders.at(1)) as RenderBox;
+      final renderBox = tester.renderObject(boxFinders.last) as RenderBox;
       expect(renderBox.size.width, closeTo(200.0, 0.5));
     });
   });

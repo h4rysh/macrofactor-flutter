@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
+import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/sique_shimmer.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_entrance.dart';
@@ -22,8 +23,6 @@ void main() {
               body: Center(
                 child: SiqueBouncy(
                   scaleDown: 0.90,
-                  minDwell: const Duration(milliseconds: 100),
-                  duration: const Duration(milliseconds: 100),
                   onTap: () => tapCount++,
                   child: const SizedBox(
                     width: 80,
@@ -80,8 +79,6 @@ void main() {
               body: Center(
                 child: SiqueBouncy(
                   scaleDown: 0.85,
-                  minDwell: const Duration(milliseconds: 100),
-                  duration: const Duration(milliseconds: 100),
                   onTap: () {},
                   child: const Text('QuickTap25'),
                 ),
@@ -126,8 +123,6 @@ void main() {
               body: Center(
                 child: SiqueBouncy(
                   scaleDown: 0.90,
-                  minDwell: const Duration(milliseconds: 100),
-                  duration: const Duration(milliseconds: 100),
                   onTap: () {},
                   child: const Text('LongTap'),
                 ),
@@ -564,7 +559,7 @@ void main() {
       expect(opacityFinder, findsNothing);
     });
 
-    testWidgets('AnimatedMacroBar clamps out-of-bound ratios properly',
+    testWidgets('SiqueAnimatedBar clamps out-of-bound ratios properly',
         (tester) async {
       await tester.pumpWidget(
         const MediaQuery(
@@ -574,9 +569,10 @@ void main() {
               body: Center(
                 child: SizedBox(
                   width: 300,
-                  child: AnimatedMacroBar(
-                    ratio: -0.5,
+                  child: SiqueAnimatedBar(
+                    fraction: -0.5,
                     color: Colors.red,
+                    trackColor: Colors.grey,
                   ),
                 ),
               ),
@@ -586,11 +582,11 @@ void main() {
       );
 
       await tester.pump();
-      final containers = find.descendant(
-        of: find.byType(AnimatedMacroBar),
-        matching: find.byType(Container),
+      final fillBox = find.descendant(
+        of: find.byType(SiqueAnimatedBar),
+        matching: find.byType(DecoratedBox),
       );
-      final fillBar = tester.renderObject(containers.at(1)) as RenderBox;
+      final fillBar = tester.renderObject(fillBox.last) as RenderBox;
       expect(fillBar.size.width, closeTo(0.0, 0.1));
     });
   });
