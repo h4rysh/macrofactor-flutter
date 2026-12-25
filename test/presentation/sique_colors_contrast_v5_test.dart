@@ -65,8 +65,9 @@ void main() {
       }
     });
 
-    test('dockBackground uses ~80% alpha translucency in both themes', () {
-      expect(SiqueColors.light.dockBackground.a, closeTo(0.80, 0.02));
+    test('dockBackground uses Crisp Ceramic alpha translucency in both themes',
+        () {
+      expect(SiqueColors.light.dockBackground.a, closeTo(0.90, 0.02));
       expect(SiqueColors.dark.dockBackground.a, closeTo(0.80, 0.02));
     });
 

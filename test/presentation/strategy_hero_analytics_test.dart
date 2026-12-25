@@ -216,9 +216,9 @@ void main() {
       expect(find.textContaining('Fat Loss'), findsNothing);
       expect(find.textContaining('-0.5%/wk'), findsNothing);
 
-      // Live TDEE & confidence
+      // Live TDEE (confidence percentage removed in Task 4 declutter)
       expect(find.textContaining('kcal'), findsWidgets);
-      expect(find.textContaining('conf'), findsOneWidget);
+      expect(find.textContaining('conf'), findsNothing);
 
       // Excluded days indicator
       // Excluded-day pill removed in Stitch UI
