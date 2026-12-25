@@ -12,6 +12,7 @@ import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
+import 'package:sique/presentation/widgets/sique_weight_ruler.dart';
 
 /// Modal bottom sheet for logging scale weight with instant trend weight preview.
 class WeightLogModal extends ConsumerStatefulWidget {
@@ -464,6 +465,25 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 12),
+
+                // Precision Vernier Weight Dial
+                SiqueWeightRuler(
+                  value: (parsedWeight ??
+                          (useLbs ? UnitFormatter.kgToLbs(70.0) : 70.0))
+                      .clamp(
+                    useLbs ? 44.1 : 20.0,
+                    useLbs ? 771.6 : 350.0,
+                  ),
+                  minValue: useLbs ? 44.1 : 20.0,
+                  maxValue: useLbs ? 771.6 : 350.0,
+                  unitLabel: useLbs ? 'lb' : 'kg',
+                  onChanged: (nextValue) {
+                    setState(() {
+                      _weightController.text = nextValue.toStringAsFixed(1);
+                    });
+                  },
                 ),
                 const SizedBox(height: 12),
 
