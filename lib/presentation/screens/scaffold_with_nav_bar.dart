@@ -7,6 +7,7 @@ import '../providers/notification_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_lifecycle_sync_observer.dart';
 import '../widgets/sique_bouncy.dart';
+import '../widgets/sique_container_route.dart';
 import '../widgets/sique_sheet_depth_host.dart';
 import '../widgets/sique_snackbar_helper.dart';
 import 'dashboard_screen.dart';
@@ -37,6 +38,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
   int? _exitingIndex;
   int _tabDirection = 1;
   bool _quickActionsOpen = false;
+  final GlobalKey _fabKey = GlobalKey();
   late final AnimationController _tabController;
   late final CurvedAnimation _tabCurve;
   bool _disableAnimations = false;
@@ -129,8 +131,12 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
   Future<void> _openQuickActions(BuildContext context) async {
     if (_quickActionsOpen) return;
     setState(() => _quickActionsOpen = true);
+    final fabContext = _fabKey.currentContext;
+    final Offset? fabOrigin = fabContext == null
+        ? null
+        : SiqueContainerRoute.rectOf(fabContext)?.center;
     try {
-      await QuickActionsSheet.show(context);
+      await QuickActionsSheet.show(context, origin: fabOrigin);
     } finally {
       if (mounted) setState(() => _quickActionsOpen = false);
     }
@@ -254,46 +260,52 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                                               FoodSearchScreen.route(),
                                             );
                                           },
-                                          child: Container(
-                                            key: const Key('center_action_fab'),
-                                            width: 48,
-                                            height: 48,
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  context.sc.buttonBackground,
-                                              shape: BoxShape.circle,
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: context.sc.cardShadow,
-                                                  blurRadius: 12,
-                                                  offset: const Offset(0, 4),
-                                                ),
-                                              ],
-                                            ),
-                                            child: AnimatedScale(
-                                              scale: _quickActionsOpen
-                                                  ? 0.92
-                                                  : 1.0,
-                                              duration: MediaQuery
-                                                      .disableAnimationsOf(
-                                                          context)
-                                                  ? Duration.zero
-                                                  : AppMotion.fast,
-                                              curve: AppMotion.stitchSpring,
-                                              child: AnimatedRotation(
-                                                turns: _quickActionsOpen
-                                                    ? 0.125
-                                                    : 0.0,
+                                          child: KeyedSubtree(
+                                            key: _fabKey,
+                                            child: Container(
+                                              key: const Key(
+                                                  'center_action_fab'),
+                                              width: 48,
+                                              height: 48,
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    context.sc.buttonBackground,
+                                                shape: BoxShape.circle,
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color:
+                                                        context.sc.cardShadow,
+                                                    blurRadius: 12,
+                                                    offset: const Offset(0, 4),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: AnimatedScale(
+                                                scale: _quickActionsOpen
+                                                    ? 0.92
+                                                    : 1.0,
                                                 duration: MediaQuery
                                                         .disableAnimationsOf(
                                                             context)
                                                     ? Duration.zero
                                                     : AppMotion.fast,
                                                 curve: AppMotion.stitchSpring,
-                                                child: Icon(
-                                                  Icons.add_rounded,
-                                                  color: context.sc.buttonText,
-                                                  size: 28,
+                                                child: AnimatedRotation(
+                                                  turns: _quickActionsOpen
+                                                      ? 0.125
+                                                      : 0.0,
+                                                  duration: MediaQuery
+                                                          .disableAnimationsOf(
+                                                              context)
+                                                      ? Duration.zero
+                                                      : AppMotion.fast,
+                                                  curve: AppMotion.stitchSpring,
+                                                  child: Icon(
+                                                    Icons.add_rounded,
+                                                    color:
+                                                        context.sc.buttonText,
+                                                    size: 28,
+                                                  ),
                                                 ),
                                               ),
                                             ),

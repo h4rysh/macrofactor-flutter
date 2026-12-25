@@ -12,20 +12,133 @@ import 'food_search_screen.dart';
 import 'weight_log_modal.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
-import 'package:sique/presentation/widgets/sique_entrance.dart';
 
 /// Quick actions bottom sheet triggered by the center '+' navigation button.
 /// Refactored into a high-craft 2+3 obsidian bento grid layout.
-class QuickActionsSheet extends StatelessWidget {
-  const QuickActionsSheet({super.key});
+class QuickActionsSheet extends StatefulWidget {
+  const QuickActionsSheet({super.key, this.origin});
 
-  static Future<void> show(BuildContext context) {
+  final Offset? origin;
+
+  static Future<void> show(BuildContext context, {Offset? origin}) {
     return showSiqueSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       constraints: const BoxConstraints(maxWidth: 640),
-      builder: (_) => const QuickActionsSheet(),
+      builder: (_) => QuickActionsSheet(origin: origin),
+    );
+  }
+
+  @override
+  State<QuickActionsSheet> createState() => _QuickActionsSheetState();
+}
+
+class _QuickActionsSheetState extends State<QuickActionsSheet>
+    with SingleTickerProviderStateMixin {
+  static const int _tileCount = 6;
+  static const int _bloomDurationMs = 360;
+  static const int _staggerMs = 35;
+
+  late final AnimationController _bloomController;
+  late final List<CurvedAnimation> _opacityAnimations;
+  late final List<CurvedAnimation> _motionAnimations;
+  bool _hasStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _bloomController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: _bloomDurationMs),
+    );
+    _opacityAnimations = List<CurvedAnimation>.generate(_tileCount, (index) {
+      final start = (index * _staggerMs) / _bloomDurationMs;
+      final end = (start + 0.55).clamp(0.0, 1.0);
+      return CurvedAnimation(
+        parent: _bloomController,
+        curve: Interval(start, end, curve: AppMotion.easeOut),
+      );
+    });
+    _motionAnimations = List<CurvedAnimation>.generate(_tileCount, (index) {
+      final start = (index * _staggerMs) / _bloomDurationMs;
+      final end = (start + 0.55).clamp(0.0, 1.0);
+      return CurvedAnimation(
+        parent: _bloomController,
+        curve: Interval(start, end, curve: AppMotion.expressiveOvershoot),
+      );
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _hasStarted = true;
+      _bloomController.value = 1.0;
+      return;
+    }
+    if (_hasStarted) return;
+    _hasStarted = true;
+    _bloomController.forward();
+  }
+
+  @override
+  void dispose() {
+    for (final anim in _opacityAnimations) {
+      anim.dispose();
+    }
+    for (final anim in _motionAnimations) {
+      anim.dispose();
+    }
+    _bloomController.dispose();
+    super.dispose();
+  }
+
+  Widget _buildBloomTile({
+    required int index,
+    required double horizontalBias,
+    required Widget child,
+  }) {
+    final opacityAnim = _opacityAnimations[index];
+    final motionAnim = _motionAnimations[index];
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final origin = widget.origin;
+    final double dx;
+    final double dy;
+    if (origin == null) {
+      dx = horizontalBias * 8.0;
+      dy = 12.0;
+    } else {
+      final originShift = screenWidth > 0
+          ? ((origin.dx - screenWidth * 0.5) / (screenWidth * 0.5))
+                  .clamp(-1.0, 1.0) *
+              10.0
+          : 0.0;
+      dx = horizontalBias * 14.0 + originShift;
+      dy = 16.0;
+    }
+
+    return RepaintBoundary(
+      child: FadeTransition(
+        opacity: opacityAnim,
+        child: AnimatedBuilder(
+          animation: motionAnim,
+          child: child,
+          builder: (context, inner) {
+            final t = motionAnim.value;
+            final scale = 0.86 + 0.14 * t;
+            final offset = Offset(dx * (1.0 - t), dy * (1.0 - t));
+            return Transform.translate(
+              offset: offset,
+              child: Transform.scale(
+                scale: scale,
+                child: inner,
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -158,8 +271,9 @@ class QuickActionsSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: SiqueEntrance(
+                        child: _buildBloomTile(
                           index: 0,
+                          horizontalBias: 1.0,
                           child: _buildHeroBentoTile(
                             context: context,
                             icon: Icons.search_rounded,
@@ -184,8 +298,9 @@ class QuickActionsSheet extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: SiqueEntrance(
+                        child: _buildBloomTile(
                           index: 1,
+                          horizontalBias: -1.0,
                           child: _buildHeroBentoTile(
                             context: context,
                             icon: Icons.qr_code_scanner_rounded,
@@ -217,8 +332,9 @@ class QuickActionsSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: SiqueEntrance(
+                        child: _buildBloomTile(
                           index: 2,
+                          horizontalBias: 1.0,
                           child: _buildHeroBentoTile(
                             context: context,
                             icon: Icons.bolt_rounded,
@@ -246,8 +362,9 @@ class QuickActionsSheet extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: SiqueEntrance(
+                        child: _buildBloomTile(
                           index: 3,
+                          horizontalBias: -1.0,
                           child: _buildHeroBentoTile(
                             context: context,
                             icon: Icons.monitor_weight_outlined,
@@ -271,8 +388,9 @@ class QuickActionsSheet extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // 2 Full-Width Utility Rows
-                  SiqueEntrance(
+                  _buildBloomTile(
                     index: 4,
+                    horizontalBias: 0.0,
                     child: _buildActionListRow(
                       context: context,
                       icon: Icons.content_copy_rounded,
@@ -281,8 +399,9 @@ class QuickActionsSheet extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  SiqueEntrance(
+                  _buildBloomTile(
                     index: 5,
+                    horizontalBias: 0.0,
                     child: _buildActionListRow(
                       context: context,
                       icon: Icons.edit_note_rounded,
