@@ -399,72 +399,97 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                           // [ ≡ ]           < Today ▾ >           [ ☰ ]
                           // and 7-day circular ribbon (M 12, T 13, W 14...)
                           SliverToBoxAdapter(
-                            child: DateCarouselRibbon(
-                              selectedDate: selectedDate,
-                              now: now,
-                              loggedDates: loggedDateSet,
-                              onDateSelected: (date) {
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onHorizontalDragEnd: (details) {
+                                final vx = details.primaryVelocity ?? 0;
+                                if (vx.abs() < 320) return;
+                                final maxFuture = DateTime(
+                                  now.year,
+                                  now.month,
+                                  now.day + 7,
+                                );
+                                final deltaDays = vx < 0 ? 1 : -1;
+                                final nextDate = DateTime(
+                                  selectedDate.year,
+                                  selectedDate.month,
+                                  selectedDate.day + deltaDays,
+                                );
+                                if (nextDate.isAfter(maxFuture)) return;
+                                AppHaptics.detent();
                                 dismissSiqueSnackBars();
                                 ref.read(selectedDateProvider.notifier).state =
-                                    DateFormat('yyyy-MM-dd').format(date);
+                                    DateFormat('yyyy-MM-dd').format(nextDate);
                               },
-                              trailing: SiqueOriginMenuButton<String>(
-                                icon: Icon(
-                                  Icons.more_horiz_rounded,
-                                  size: 22,
-                                  color: _isMultiSelect
-                                      ? context.sc.accent
-                                      : context.sc.textSecondary,
-                                ),
-                                tooltip: 'Food Log Actions',
-                                onSelected: (value) {
-                                  if (value == 'quick_add') {
-                                    QuickAddMacrosSheet.show(
-                                      context,
-                                      date: selectedDate,
-                                      mealType: MealType.forHour(now.hour),
-                                      loggedAt: _selectedDateWithCurrentTime,
-                                    );
-                                  } else if (value == 'batch_select') {
-                                    setState(() {
-                                      _isMultiSelect = !_isMultiSelect;
-                                      _selectedIds.clear();
-                                    });
-                                  } else if (value == 'toggle_collapse') {
-                                    setState(
-                                        () => _isCollapsed = !_isCollapsed);
-                                  }
+                              child: DateCarouselRibbon(
+                                selectedDate: selectedDate,
+                                now: now,
+                                loggedDates: loggedDateSet,
+                                onDateSelected: (date) {
+                                  dismissSiqueSnackBars();
+                                  ref
+                                          .read(selectedDateProvider.notifier)
+                                          .state =
+                                      DateFormat('yyyy-MM-dd').format(date);
                                 },
-                                items: [
-                                  SiqueOriginMenuItem<String>(
-                                    value: 'quick_add',
-                                    label: 'Quick Add Macros',
-                                    icon: Icons.bolt_rounded,
-                                    iconColor: context.sc.calories,
-                                  ),
-                                  SiqueOriginMenuItem<String>(
-                                    value: 'batch_select',
-                                    label: _isMultiSelect
-                                        ? 'Exit Batch Select'
-                                        : 'Batch Select',
-                                    icon: _isMultiSelect
-                                        ? Icons.checklist_rtl_rounded
-                                        : Icons.checklist_rounded,
-                                    iconColor: _isMultiSelect
+                                trailing: SiqueOriginMenuButton<String>(
+                                  icon: Icon(
+                                    Icons.more_horiz_rounded,
+                                    size: 22,
+                                    color: _isMultiSelect
                                         ? context.sc.accent
                                         : context.sc.textSecondary,
                                   ),
-                                  SiqueOriginMenuItem<String>(
-                                    value: 'toggle_collapse',
-                                    label: _isCollapsed
-                                        ? 'Expand Timeline'
-                                        : 'Collapse Timeline',
-                                    icon: _isCollapsed
-                                        ? Icons.view_agenda_outlined
-                                        : Icons.format_list_bulleted_rounded,
-                                    iconColor: context.sc.textSecondary,
-                                  ),
-                                ],
+                                  tooltip: 'Food Log Actions',
+                                  onSelected: (value) {
+                                    if (value == 'quick_add') {
+                                      QuickAddMacrosSheet.show(
+                                        context,
+                                        date: selectedDate,
+                                        mealType: MealType.forHour(now.hour),
+                                        loggedAt: _selectedDateWithCurrentTime,
+                                      );
+                                    } else if (value == 'batch_select') {
+                                      setState(() {
+                                        _isMultiSelect = !_isMultiSelect;
+                                        _selectedIds.clear();
+                                      });
+                                    } else if (value == 'toggle_collapse') {
+                                      setState(
+                                          () => _isCollapsed = !_isCollapsed);
+                                    }
+                                  },
+                                  items: [
+                                    SiqueOriginMenuItem<String>(
+                                      value: 'quick_add',
+                                      label: 'Quick Add Macros',
+                                      icon: Icons.bolt_rounded,
+                                      iconColor: context.sc.calories,
+                                    ),
+                                    SiqueOriginMenuItem<String>(
+                                      value: 'batch_select',
+                                      label: _isMultiSelect
+                                          ? 'Exit Batch Select'
+                                          : 'Batch Select',
+                                      icon: _isMultiSelect
+                                          ? Icons.checklist_rtl_rounded
+                                          : Icons.checklist_rounded,
+                                      iconColor: _isMultiSelect
+                                          ? context.sc.accent
+                                          : context.sc.textSecondary,
+                                    ),
+                                    SiqueOriginMenuItem<String>(
+                                      value: 'toggle_collapse',
+                                      label: _isCollapsed
+                                          ? 'Expand Timeline'
+                                          : 'Collapse Timeline',
+                                      icon: _isCollapsed
+                                          ? Icons.view_agenda_outlined
+                                          : Icons.format_list_bulleted_rounded,
+                                      iconColor: context.sc.textSecondary,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

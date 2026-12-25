@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
+import 'package:sique/presentation/widgets/sique_rolling_digits.dart';
 import '../theme/app_theme.dart';
 import 'sique_entrance.dart';
 import 'sique_frosted_chrome.dart';
@@ -310,8 +312,10 @@ class FoodSearchSkeletonList extends StatelessWidget {
   }
 }
 
-/// Floating glassmorphic plate review bottom action bar.
-class PlateReviewBar extends StatelessWidget {
+/// Floating Dynamic-Island plate review bottom action bar with spring pulse
+/// on item-count increments, rolling calorie digits, and vertical swipe-up
+/// to expand the staging sheet.
+class PlateReviewBar extends StatefulWidget {
   const PlateReviewBar({
     super.key,
     required this.itemCount,
@@ -328,7 +332,56 @@ class PlateReviewBar extends StatelessWidget {
   final String buttonLabel;
 
   @override
+  State<PlateReviewBar> createState() => _PlateReviewBarState();
+}
+
+class _PlateReviewBarState extends State<PlateReviewBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      lowerBound: 0.94,
+      upperBound: 1.08,
+      value: 1.0,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant PlateReviewBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.itemCount > oldWidget.itemCount &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _pulseController.value = 1.045;
+      _pulseController.animateWith(
+        SpringSimulation(
+          AppMotion.badgePop,
+          _pulseController.value,
+          1.0,
+          0.0,
+          tolerance: AppMotion.springTolerance,
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final itemCount = widget.itemCount;
+    final totalCalories = widget.totalCalories;
+    final onExpand = widget.onExpand;
+    final onDone = widget.onDone;
+    final buttonLabel = widget.buttonLabel;
+
     return Positioned(
       left: 16,
       right: 16,
@@ -337,93 +390,105 @@ class PlateReviewBar extends StatelessWidget {
         duration: AppMotion.normal,
         curve: AppMotion.easeOut,
         offsetY: 20.0,
-        child: Semantics(
-          button: true,
-          label:
-              'Review Plate: $itemCount items, $totalCalories calories total',
-          child: SiqueFrostedChrome(
-            borderRadius: AppRadii.xlBorderRadius,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: InkWell(
-              onTap: onExpand,
-              borderRadius: AppRadii.xlBorderRadius,
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: context.sc.cardElevated,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.restaurant_menu_rounded,
-                      size: 18,
-                      color: context.sc.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SiqueNumberTick(
-                          valueKey: itemCount,
+        child: GestureDetector(
+          onVerticalDragEnd: onExpand == null
+              ? null
+              : (details) {
+                  if ((details.primaryVelocity ?? 0) < -180) {
+                    AppHaptics.lightImpact();
+                    onExpand();
+                  }
+                },
+          child: ScaleTransition(
+            scale: _pulseController,
+            child: Semantics(
+              button: true,
+              label:
+                  'Review Plate: $itemCount items, $totalCalories calories total',
+              child: SiqueFrostedChrome(
+                borderRadius: AppRadii.xlBorderRadius,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: InkWell(
+                  onTap: onExpand,
+                  borderRadius: AppRadii.xlBorderRadius,
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: context.sc.cardElevated,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.restaurant_menu_rounded,
+                          size: 18,
+                          color: context.sc.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SiqueNumberTick(
+                              valueKey: itemCount,
+                              child: Text(
+                                '$itemCount ${itemCount == 1 ? 'item' : 'items'} staged · Tap to edit',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.sc.textPrimary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
+                                ),
+                              ),
+                            ),
+                            SiqueRollingDigits(
+                              text: '$totalCalories kcal total',
+                              numericValue: totalCalories.toDouble(),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: context.sc.textSecondary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SiqueBouncy(
+                        scaleDown: 0.94,
+                        haptic: SiqueHaptic.none,
+                        onTap: onDone,
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.sc.buttonBackground,
+                            borderRadius: AppRadii.lgBorderRadius,
+                          ),
                           child: Text(
-                            '$itemCount ${itemCount == 1 ? 'item' : 'items'} staged · Tap to edit',
+                            buttonLabel,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: context.sc.textPrimary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
+                              color: context.sc.buttonText,
                             ),
                           ),
                         ),
-                        SiqueNumberTick(
-                          valueKey: totalCalories,
-                          child: Text(
-                            '$totalCalories kcal total',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: context.sc.textSecondary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  SiqueBouncy(
-                    scaleDown: 0.94,
-                    haptic: SiqueHaptic.none,
-                    onTap: onDone,
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.sc.buttonBackground,
-                        borderRadius: AppRadii.lgBorderRadius,
-                      ),
-                      child: Text(
-                        buttonLabel,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: context.sc.buttonText,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
