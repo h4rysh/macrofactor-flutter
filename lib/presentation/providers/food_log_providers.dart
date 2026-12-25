@@ -35,8 +35,10 @@ Map<int, DateTime> pruneAndRecordLoggedIds(
 
 /// Tracks recently logged entry IDs with their arrival timestamp for the
 /// one-shot timeline arrival highlight impulse.
-final lastLoggedEntryIdsProvider =
-    StateProvider<Map<int, DateTime>>((ref) => const {});
+final lastLoggedEntryIdsProvider = StateProvider<Map<int, DateTime>>((ref) {
+  ref.watch(userDataEpochProvider);
+  return const {};
+});
 
 /// Records newly logged entry [ids] into [lastLoggedEntryIdsProvider] after
 /// pruning expired timestamps using [clockProvider].
@@ -225,6 +227,9 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
   List<int> addEntriesBatch(List<FoodLogEntry> entries) {
     if (entries.isEmpty) return const [];
     final insertedIds = _db.foodDao.insertFoodLogsBatch(entries);
+    if (_ref != null && mounted) {
+      recordLoggedEntryIds(_ref, insertedIds);
+    }
     refresh();
     _notifyMutation();
     return insertedIds;

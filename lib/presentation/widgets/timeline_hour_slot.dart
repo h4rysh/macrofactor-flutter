@@ -269,6 +269,10 @@ class TimelineHourSlot extends StatelessWidget {
                                   color: context.sc.cardBorder,
                                 ),
                               Builder(
+                                key: ValueKey(
+                                  entries[i].id ??
+                                      '${entries[i].foodId}_${entries[i].loggedAt.microsecondsSinceEpoch}',
+                                ),
                                 builder: (context) {
                                   final entry = entries[i];
                                   final isSelected = isMultiSelect &&

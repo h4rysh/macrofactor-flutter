@@ -70,11 +70,28 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_arrivalStarted && widget.isFreshArrival) {
-      _arrivalStarted = true;
-      if (!MediaQuery.disableAnimationsOf(context)) {
-        _arrivalController.forward();
+    _startArrivalIfNeeded();
+  }
+
+  @override
+  void didUpdateWidget(covariant TimelineFoodCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.isFreshArrival) {
+      if (_arrivalStarted || _arrivalController.value != 0.0) {
+        _arrivalStarted = false;
+        _arrivalController.reset();
       }
+      return;
+    }
+    _startArrivalIfNeeded();
+  }
+
+  void _startArrivalIfNeeded() {
+    if (!_arrivalStarted &&
+        widget.isFreshArrival &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _arrivalStarted = true;
+      _arrivalController.forward();
     }
   }
 

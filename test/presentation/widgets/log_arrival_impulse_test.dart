@@ -4,11 +4,16 @@ import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/providers/food_log_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/timeline_food_card.dart';
+import 'package:sique/presentation/widgets/timeline_hour_slot.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  DailyFoodLogEntry makeEntry({int id = 42, String name = 'Dal Tadka'}) {
+  DailyFoodLogEntry makeEntry({
+    int id = 42,
+    String name = 'Dal Tadka',
+    DateTime? loggedAt,
+  }) {
     return DailyFoodLogEntry(
       id: id,
       date: '2026-12-25',
@@ -24,7 +29,7 @@ void main() {
       fat: 6.0,
       fiber: 4.0,
       oilModifier: OilModifier.standard,
-      loggedAt: DateTime(2026, 12, 25, 13, 15),
+      loggedAt: loggedAt ?? DateTime(2026, 12, 25, 13, 15),
       iconSvg: 'bowl',
     );
   }
@@ -164,6 +169,139 @@ void main() {
         await tester.pumpAndSettle();
         expect(completedCount, 0);
         expect(find.text('Dal Tadka'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'didUpdateWidget starts arrival when isFreshArrival turns true and settles at 1.0',
+      (tester) async {
+        var completedCount = 0;
+        final entry = makeEntry();
+
+        await tester.pumpWidget(
+          buildCard(
+            entry: entry,
+            isFreshArrival: false,
+            onArrivalHighlightComplete: () => completedCount++,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(completedCount, 0);
+
+        await tester.pumpWidget(
+          buildCard(
+            entry: entry,
+            isFreshArrival: true,
+            onArrivalHighlightComplete: () => completedCount++,
+          ),
+        );
+
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(completedCount, 0);
+
+        await tester.pump(const Duration(milliseconds: 280));
+        expect(completedCount, 1);
+
+        final transforms = tester.widgetList<Transform>(
+          find.descendant(
+            of: find.byType(TimelineFoodCard),
+            matching: find.byType(Transform),
+          ),
+        );
+        for (final t in transforms) {
+          expect(t.transform.getMaxScaleOnAxis(), closeTo(1.0, 0.001));
+        }
+
+        await tester.pumpWidget(
+          buildCard(
+            entry: entry,
+            isFreshArrival: false,
+            onArrivalHighlightComplete: () => completedCount++,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(completedCount, 1);
+      },
+    );
+  });
+
+  group('TimelineHourSlot keyed arrival rows', () {
+    testWidgets(
+      'inserting earlier entry before fresh TimelineFoodCard does not stick scale at 0.985 and completes exact fresh ID',
+      (tester) async {
+        final completedIds = <int>[];
+        final freshEntry = makeEntry(
+          id: 42,
+          name: 'Dal Tadka',
+          loggedAt: DateTime(2026, 12, 25, 13, 30),
+        );
+        final earlierEntry = makeEntry(
+          id: 41,
+          name: 'Cucumber Raita',
+          loggedAt: DateTime(2026, 12, 25, 13, 10),
+        );
+
+        Widget buildSlot(
+          List<DailyFoodLogEntry> entries,
+          Set<int> freshIds,
+        ) {
+          return MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(390, 844),
+                disableAnimations: false,
+              ),
+              child: Scaffold(
+                body: SingleChildScrollView(
+                  child: TimelineHourSlot(
+                    hour: 13,
+                    entries: entries,
+                    isCollapsed: false,
+                    freshEntryIds: freshIds,
+                    onArrivalHighlightComplete: completedIds.add,
+                    onAddTap: () {},
+                    onEntryTap: (_) {},
+                    onEntryDelete: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        await tester.pumpWidget(buildSlot([freshEntry], const {42}));
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(completedIds, isEmpty);
+
+        // Insert an earlier-timestamped entry in front of the active fresh card.
+        await tester.pumpWidget(
+          buildSlot([earlierEntry, freshEntry], const {42}),
+        );
+
+        await tester.pump(const Duration(milliseconds: 280));
+        expect(completedIds, [42]);
+
+        await tester.pumpAndSettle();
+        expect(completedIds, [42]);
+
+        final cards = find.byType(TimelineFoodCard);
+        expect(cards, findsNWidgets(2));
+        for (var i = 0; i < 2; i++) {
+          final transforms = tester.widgetList<Transform>(
+            find.descendant(
+              of: cards.at(i),
+              matching: find.byType(Transform),
+            ),
+          );
+          for (final t in transforms) {
+            expect(
+              t.transform.getMaxScaleOnAxis(),
+              closeTo(1.0, 0.001),
+              reason: 'Row $i must not remain stuck at 0.985 scale',
+            );
+          }
+        }
       },
     );
   });
