@@ -82,16 +82,16 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
   final Color dockBackground;
   final Color dockBorder;
 
-  /// Apple Health grouped light theme — Monochrome Ink + Vitality Coral-Red.
+  /// Crisp Ceramic / Porcelain light theme — Monochrome Ink + Vitality Coral-Red.
   static const SiqueColors light = SiqueColors(
-    background: Color(0xFFF2F2F7),
+    background: Color(0xFFECEEF2),
     surface: Color(0xFFFFFFFF),
     cardSurface: Color(0xFFFFFFFF),
-    cardElevated: Color(0xFFEBEBF0),
-    cardBorder: Color(0x14000000),
+    cardElevated: Color(0xFFF1F3F7),
+    cardBorder: Color(0xFFD2D6DF),
     specularHighlightTop: Color(0xFFFFFFFF),
-    specularHighlightBottom: Color(0x0A000000),
-    cardShadow: Color(0x14000000),
+    specularHighlightBottom: Color(0x12000000),
+    cardShadow: Color(0x10000000),
     textPrimary: Color(0xFF000000),
     textSecondary: Color(0xFF55555A),
     textMuted: Color(0xFF636368),
@@ -113,14 +113,14 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
     expenditure: Color(0xFFC4163C),
     trendWeight: Color(0xFF1C1C1E),
     calmOverBudget: Color(0xFF4F46E5),
-    chipBackground: Color(0xFFEBEBF0),
-    chipBorder: Color(0x18000000),
+    chipBackground: Color(0xFFE9ECF2),
+    chipBorder: Color(0xFFCFD4DF),
     neutralInfo: Color(0xFF3A3A3C),
     success: Color(0xFF166534),
     warning: Color(0xFF92400E),
     errorText: Color(0xFFB91C1C),
-    dockBackground: Color(0xCCFFFFFF),
-    dockBorder: Color(0x14000000),
+    dockBackground: Color(0xE6F8F9FB),
+    dockBorder: Color(0xFFD2D6DF),
   );
 
   /// Apple Health OLED dark theme — Monochrome Ink + Vitality Coral-Red.

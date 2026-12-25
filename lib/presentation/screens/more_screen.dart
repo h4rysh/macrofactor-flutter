@@ -14,6 +14,7 @@ import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import 'package:sique/presentation/widgets/profile_avatar_button.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_sliding_segment.dart';
+import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 
@@ -171,19 +172,17 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     required BuildContext context,
     required List<Widget> children,
   }) {
-    final sc = context.sc;
-    return Container(
-      decoration: BoxDecoration(
-        color: sc.cardSurface,
+    return SiqueTonalCard(
+      padding: EdgeInsets.zero,
+      borderRadius: AppRadii.lgBorderRadius,
+      child: ClipRRect(
         borderRadius: AppRadii.lgBorderRadius,
-        border: Border.all(color: sc.cardBorder, width: 0.8),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: children,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: children,
+          ),
         ),
       ),
     );

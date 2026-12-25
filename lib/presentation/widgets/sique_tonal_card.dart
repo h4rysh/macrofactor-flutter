@@ -66,7 +66,7 @@ class SiqueTonalCard extends StatelessWidget {
         (borderColor != null
             ? Border.all(color: borderColor!, width: 1.0)
             : (isLight
-                ? Border.all(color: sc.cardBorder, width: 0.7)
+                ? Border.all(color: sc.cardBorder, width: 1.0)
                 : Border.all(color: sc.cardBorder, width: 0.9)));
     final effectiveRadius = borderRadius ?? BorderRadius.circular(22);
 
@@ -75,9 +75,11 @@ class SiqueTonalCard extends StatelessWidget {
         ? LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
+            stops: const [0.0, 0.45, 1.0],
             colors: [
               effectiveBg,
-              Color.lerp(effectiveBg, sc.background, 0.25) ?? effectiveBg,
+              Color.lerp(effectiveBg, sc.cardElevated, 0.45) ?? effectiveBg,
+              sc.cardElevated,
             ],
           )
         : LinearGradient(
@@ -94,23 +96,37 @@ class SiqueTonalCard extends StatelessWidget {
           );
 
     final effectiveShadows = boxShadow ??
-        [
-          // Tight contact shadow directly beneath the card edge
-          BoxShadow(
-            color: isLight
-                ? sc.cardShadow.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.65),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-          // Deeper ambient elevation shadow for 3D lift
-          BoxShadow(
-            color: sc.cardShadow,
-            blurRadius: isLight ? 16 : 22,
-            spreadRadius: isLight ? 0 : -2,
-            offset: Offset(0, isLight ? 6 : 10),
-          ),
-        ];
+        (isLight
+            ? [
+                // Crisp tight porcelain contact shadow
+                const BoxShadow(
+                  color: Color(0x0D000000),
+                  blurRadius: 3,
+                  offset: Offset(0, 1.5),
+                ),
+                // Whisper-tight lift without muddy gray halo
+                const BoxShadow(
+                  color: Color(0x0C000000),
+                  blurRadius: 8,
+                  spreadRadius: -2,
+                  offset: Offset(0, 4),
+                ),
+              ]
+            : [
+                // Tight contact shadow directly beneath the card edge
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.65),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+                // Deeper ambient elevation shadow for 3D lift
+                BoxShadow(
+                  color: sc.cardShadow,
+                  blurRadius: 22,
+                  spreadRadius: -2,
+                  offset: const Offset(0, 10),
+                ),
+              ]);
 
     final cardDecoration = BoxDecoration(
       gradient: surfaceGradient,
@@ -122,7 +138,7 @@ class SiqueTonalCard extends StatelessWidget {
       foregroundPainter: _TopSpecularRimPainter(
         borderRadius: effectiveRadius,
         topColor: isLight
-            ? Colors.white.withValues(alpha: 0.75)
+            ? Colors.white.withValues(alpha: 0.92)
             : sc.specularHighlightTop,
         bottomColor: sc.specularHighlightBottom,
       ),

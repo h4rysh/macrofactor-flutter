@@ -442,6 +442,7 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
         : sc.cardSurface;
     final iconFg = isPrimaryHero ? sc.buttonForeground : color;
 
+    final isLight = Theme.of(context).brightness == Brightness.light;
     return Semantics(
       button: true,
       label: '$title. $subtitle',
@@ -450,11 +451,19 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isPrimaryHero ? sc.accent : sc.cardElevated,
+            color:
+                isPrimaryHero ? sc.accent : (isLight ? null : sc.cardElevated),
+            gradient: !isPrimaryHero && isLight
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [sc.cardSurface, sc.cardElevated],
+                  )
+                : null,
             borderRadius: AppRadii.lgBorderRadius,
             border: isPrimaryHero
                 ? null
-                : Border.all(color: sc.cardBorder, width: 0.8),
+                : Border.all(color: sc.cardBorder, width: isLight ? 1.0 : 0.8),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -500,6 +509,7 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
     required VoidCallback onTap,
   }) {
     final sc = context.sc;
+    final isLight = Theme.of(context).brightness == Brightness.light;
     return Semantics(
       button: true,
       label: title,
@@ -509,9 +519,17 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: sc.cardElevated,
+            color: isLight ? null : sc.cardElevated,
+            gradient: isLight
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [sc.cardSurface, sc.cardElevated],
+                  )
+                : null,
             borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: sc.cardBorder, width: 0.8),
+            border:
+                Border.all(color: sc.cardBorder, width: isLight ? 1.0 : 0.8),
           ),
           child: Row(
             children: [

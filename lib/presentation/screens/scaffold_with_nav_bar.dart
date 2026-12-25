@@ -175,18 +175,32 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                   margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadii.pill),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.55),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                      BoxShadow(
-                        color: context.sc.cardShadow,
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
+                    boxShadow: Theme.of(context).brightness == Brightness.light
+                        ? const [
+                            BoxShadow(
+                              color: Color(0x0F000000),
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
+                            BoxShadow(
+                              color: Color(0x0C000000),
+                              blurRadius: 12,
+                              spreadRadius: -2,
+                              offset: Offset(0, 6),
+                            ),
+                          ]
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.55),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                            BoxShadow(
+                              color: context.sc.cardShadow,
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
                   ),
                   child: RepaintBoundary(
                     child: ClipRRect(
