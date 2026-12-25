@@ -19,7 +19,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final db = ref.read(databaseProvider);
+    final db = ref.watch(databaseProvider);
     final dateStr = DateFormat('yyyy-MM-dd').format(date);
     final note = ref.watch(dayNoteProvider(dateStr));
     final repeats = ref.watch(pendingRepeatItemsProvider(dateStr));
@@ -208,7 +208,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
 
   void _pickRepeatFood(BuildContext context, WidgetRef ref, DateTime date) {
     final recent = ref.read(recentLoggedFoodsProvider);
-    final db = ref.read(databaseProvider);
+    final db = ref.watch(databaseProvider);
     showSiqueSheet<void>(
       context: context,
       backgroundColor: context.sc.cardSurface,

@@ -11,18 +11,16 @@ import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Physical Stats card displaying weight, height, and age metrics with quick edit dialogs.
-class PhysicalStatsCard extends StatelessWidget {
+class PhysicalStatsCard extends ConsumerWidget {
   const PhysicalStatsCard({
     super.key,
-    required this.ref,
     required this.profile,
   });
 
-  final WidgetRef ref;
   final UserProfile profile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final useLbs = ref.watch(useImperialUnitsProvider);
     final unit = UnitFormatter.weightUnit(useLbs: useLbs);
     final currentDisp = useLbs
@@ -63,7 +61,7 @@ class PhysicalStatsCard extends StatelessWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: InkWell(
-                  onTap: () => _showAgeSexDialog(context),
+                  onTap: () => _showAgeSexDialog(context, ref),
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
@@ -107,7 +105,7 @@ class PhysicalStatsCard extends StatelessWidget {
                   context: context,
                   label: 'Current Weight',
                   value: '${currentDisp.toStringAsFixed(1)} $unit',
-                  onTap: () => _showWeightDialog(context, useLbs: useLbs),
+                  onTap: () => _showWeightDialog(context, ref, useLbs: useLbs),
                 ),
               ),
               const SizedBox(width: 12),
@@ -116,7 +114,8 @@ class PhysicalStatsCard extends StatelessWidget {
                   context: context,
                   label: 'Target Weight',
                   value: '${targetDisp.toStringAsFixed(1)} $unit',
-                  onTap: () => _showTargetWeightDialog(context, useLbs: useLbs),
+                  onTap: () =>
+                      _showTargetWeightDialog(context, ref, useLbs: useLbs),
                 ),
               ),
               const SizedBox(width: 12),
@@ -128,7 +127,11 @@ class PhysicalStatsCard extends StatelessWidget {
                     profile.heightCm,
                     useImperial: useLbs,
                   ),
-                  onTap: () => _showHeightDialog(context, useImperial: useLbs),
+                  onTap: () => _showHeightDialog(
+                    context,
+                    ref,
+                    useImperial: useLbs,
+                  ),
                 ),
               ),
             ],
@@ -184,7 +187,8 @@ class PhysicalStatsCard extends StatelessWidget {
     );
   }
 
-  void _showWeightDialog(BuildContext context, {required bool useLbs}) {
+  void _showWeightDialog(BuildContext context, WidgetRef ref,
+      {required bool useLbs}) {
     final unit = UnitFormatter.weightUnit(useLbs: useLbs);
     final displayInit = useLbs
         ? UnitFormatter.kgToLbs(profile.currentWeightKg)
@@ -272,7 +276,8 @@ class PhysicalStatsCard extends StatelessWidget {
     );
   }
 
-  void _showTargetWeightDialog(BuildContext context, {required bool useLbs}) {
+  void _showTargetWeightDialog(BuildContext context, WidgetRef ref,
+      {required bool useLbs}) {
     final unit = UnitFormatter.weightUnit(useLbs: useLbs);
     final displayInit = useLbs
         ? UnitFormatter.kgToLbs(profile.targetWeightKg)
@@ -365,7 +370,8 @@ class PhysicalStatsCard extends StatelessWidget {
     );
   }
 
-  void _showHeightDialog(BuildContext context, {bool useImperial = false}) {
+  void _showHeightDialog(BuildContext context, WidgetRef ref,
+      {bool useImperial = false}) {
     final imperial = UnitFormatter.cmToFeetInches(profile.heightCm);
     String? errorText;
     showSiqueDialog<void>(
@@ -526,7 +532,7 @@ class PhysicalStatsCard extends StatelessWidget {
     );
   }
 
-  void _showAgeSexDialog(BuildContext context) {
+  void _showAgeSexDialog(BuildContext context, WidgetRef ref) {
     final profile = ref.read(userProfileProvider);
     var isMale = profile.isMale;
     String? errorText;

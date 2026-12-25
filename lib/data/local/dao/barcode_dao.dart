@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:sique/domain/models/recipe_models.dart';
 import 'package:sqlite3/common.dart';
 
@@ -59,7 +61,8 @@ class BarcodeDao {
         fatPer100g: (r['fat'] as num).toDouble(),
         fiberPer100g: (r['fiber'] as num).toDouble(),
         microsJson: r['micros_json'] as String?,
-        cachedAt: DateTime.tryParse(r['cached_at'] as String) ?? DateTime.now(),
+        cachedAt: DateTime.tryParse(r['cached_at']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
       );
     } finally {
       stmt.dispose();
@@ -220,7 +223,15 @@ class BarcodeDao {
       } finally {
         goalStmt.dispose();
       }
-    } on SqliteException catch (_) {
+    } on SqliteException catch (e, st) {
+      if (!e.message.contains('no such table')) {
+        developer.log(
+          'Failed to query micro_goals in BarcodeDao',
+          name: 'BarcodeDao',
+          error: e,
+          stackTrace: st,
+        );
+      }
       // micro_goals table may not exist on older pre-v7 fixtures
     }
 

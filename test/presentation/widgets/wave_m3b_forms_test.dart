@@ -41,8 +41,7 @@ void main() {
           theme: AppTheme.darkTheme,
           home: Scaffold(
             body: Consumer(
-              builder: (context, ref, _) => CalorieTargetCard(
-                ref: ref,
+              builder: (context, ref, _) => const CalorieTargetCard(
                 profile: profile,
                 expenditureKcal: 2000,
                 target: target,

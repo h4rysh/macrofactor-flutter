@@ -7,27 +7,24 @@ import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Card allowing selection between Fat Loss, Maintenance, and Muscle Gain,
 /// with real-time rate-of-change slider clamped by domain validator.
-class GoalSelectionCard extends StatefulWidget {
+class GoalSelectionCard extends ConsumerStatefulWidget {
   const GoalSelectionCard({
     super.key,
-    required this.ref,
     required this.profile,
   });
 
-  final WidgetRef ref;
   final UserProfile profile;
 
   @override
-  State<GoalSelectionCard> createState() => _GoalSelectionCardState();
+  ConsumerState<GoalSelectionCard> createState() => _GoalSelectionCardState();
 }
 
-class _GoalSelectionCardState extends State<GoalSelectionCard> {
+class _GoalSelectionCardState extends ConsumerState<GoalSelectionCard> {
   double? _draftRatePct;
 
   @override
   Widget build(BuildContext context) {
     final profile = widget.profile;
-    final ref = widget.ref;
     final displayRate = _draftRatePct ?? profile.weeklyRateOfChangePct;
     return Container(
       padding: const EdgeInsets.all(16),

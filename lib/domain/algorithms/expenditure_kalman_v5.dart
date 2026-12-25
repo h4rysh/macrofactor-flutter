@@ -247,7 +247,8 @@ class ExpenditureKalmanV5 {
     // intake uncertainty in stepQw) so incomplete logs never distort TDEE.
     // Intentional extended fasts with 0 kcal stay active with 0.0 intake.
     final double rollingMean = _computeRollingMeanIntake();
-    final double intakeKcal = input.loggedIntakeKcal ?? 0.0;
+    final double rawIntake = input.loggedIntakeKcal ?? 0.0;
+    final double intakeKcal = rawIntake.isFinite ? rawIntake : 0.0;
     final isIntentionalFastZeroIntake = effectiveIsLogged &&
         intakeKcal <= 0.0 &&
         (input.classification == DayIntakeClassification.intentionalFast ||
@@ -369,7 +370,9 @@ class ExpenditureKalmanV5 {
     required double workoutLoadKcal,
     required bool hasWorkout,
   }) {
-    _workoutLoadHistory21.add(math.max(0.0, workoutLoadKcal));
+    final safeWorkoutLoad =
+        workoutLoadKcal.isFinite ? math.max(0.0, workoutLoadKcal) : 0.0;
+    _workoutLoadHistory21.add(safeWorkoutLoad);
     if (_workoutLoadHistory21.length > 21) {
       _workoutLoadHistory21.removeAt(0);
     }

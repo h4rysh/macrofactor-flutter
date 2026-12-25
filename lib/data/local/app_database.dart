@@ -720,32 +720,36 @@ class AppDatabase {
             SELECT 1 FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid
           );
         ''');
+        db.execute('DELETE FROM portion_units WHERE food_id > 0;');
         db.execute('''
           INSERT INTO portion_units (
-            id, food_id, unit_name, gram_weight, is_default
+            food_id, unit_name, gram_weight, is_default
           )
-          SELECT id, food_id, unit_name, gram_weight, is_default
+          SELECT food_id, unit_name, gram_weight, is_default
           FROM master_cat.portion_units
-          WHERE food_id > 0
-          ON CONFLICT(id) DO UPDATE SET
-            food_id = excluded.food_id,
-            unit_name = excluded.unit_name,
-            gram_weight = excluded.gram_weight,
-            is_default = excluded.is_default
-          WHERE portion_units.food_id > 0;
+          WHERE food_id > 0;
         ''');
         db.execute('''
-          INSERT OR IGNORE INTO nutrient_definitions (
+          INSERT INTO nutrient_definitions (
             id, slug, display_name, category, unit,
             default_rda_male, default_rda_female, upper_tolerable_limit
           )
           SELECT
             id, slug, display_name, category, unit,
             default_rda_male, default_rda_female, upper_tolerable_limit
-          FROM master_cat.nutrient_definitions;
+          FROM master_cat.nutrient_definitions
+          ON CONFLICT(id) DO UPDATE SET
+            slug = excluded.slug,
+            display_name = excluded.display_name,
+            category = excluded.category,
+            unit = excluded.unit,
+            default_rda_male = excluded.default_rda_male,
+            default_rda_female = excluded.default_rda_female,
+            upper_tolerable_limit = excluded.upper_tolerable_limit;
         ''');
+        db.execute('DELETE FROM food_nutrients WHERE food_id > 0;');
         db.execute('''
-          INSERT OR REPLACE INTO food_nutrients (
+          INSERT INTO food_nutrients (
             food_id, nutrient_id, amount_per_100g
           )
           SELECT food_id, nutrient_id, amount_per_100g
@@ -753,14 +757,26 @@ class AppDatabase {
           WHERE food_id > 0;
         ''');
         db.execute('''
-          INSERT OR IGNORE INTO barcode_cache (
+          INSERT INTO barcode_cache (
             barcode, food_name, brand_name, serving_size_g, calories,
             protein, carbs, fat, fiber, micros_json, cached_at
           )
           SELECT
             barcode, food_name, brand_name, serving_size_g, calories,
             protein, carbs, fat, fiber, micros_json, cached_at
-          FROM master_cat.barcode_cache;
+          FROM master_cat.barcode_cache
+          ON CONFLICT(barcode) DO UPDATE SET
+            food_name = excluded.food_name,
+            brand_name = excluded.brand_name,
+            serving_size_g = excluded.serving_size_g,
+            calories = excluded.calories,
+            protein = excluded.protein,
+            carbs = excluded.carbs,
+            fat = excluded.fat,
+            fiber = excluded.fiber,
+            micros_json = excluded.micros_json,
+            cached_at = excluded.cached_at
+          WHERE excluded.cached_at >= barcode_cache.cached_at;
         ''');
         db.execute("INSERT INTO foods_fts(foods_fts) VALUES('rebuild');");
         _writeBundledCatalogVersion(db, currentCatalogVersion);

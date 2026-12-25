@@ -426,15 +426,19 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       scaleDown: 0.97,
                       haptic: SiqueHaptic.milestoneBloom,
                       onTap: () {
+                        final navigator = Navigator.of(context);
                         ref
                             .read(weeklyMacroProgramProvider.notifier)
                             .rolloverManualChallengesCheckIn(rec);
-                        Navigator.of(context).pop();
-                        showSiqueSnackBar(
-                          context,
-                          'Weekly challenges rolled over!',
-                          aboveDock: true,
-                        );
+                        navigator.pop();
+                        if (navigator.context.mounted) {
+                          showSiqueSnackBar(
+                            navigator.context,
+                            'Weekly challenges rolled over!',
+                            aboveDock: true,
+                            overlay: navigator.overlay,
+                          );
+                        }
                       },
                       child: Container(
                         height: 52,
@@ -462,15 +466,19 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       scaleDown: 0.97,
                       haptic: SiqueHaptic.light,
                       onTap: () {
+                        final navigator = Navigator.of(context);
                         ref
                             .read(weeklyMacroProgramProvider.notifier)
                             .skipManualChallengesCheckIn(rec);
-                        Navigator.of(context).pop();
-                        showSiqueSnackBar(
-                          context,
-                          'Weekly check-in skipped.',
-                          aboveDock: true,
-                        );
+                        navigator.pop();
+                        if (navigator.context.mounted) {
+                          showSiqueSnackBar(
+                            navigator.context,
+                            'Weekly check-in skipped.',
+                            aboveDock: true,
+                            overlay: navigator.overlay,
+                          );
+                        }
                       },
                       child: Container(
                         height: 48,
@@ -607,15 +615,19 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       scaleDown: 0.97,
                       haptic: SiqueHaptic.light,
                       onTap: () {
+                        final navigator = Navigator.of(context);
                         ref
                             .read(weeklyMacroProgramProvider.notifier)
                             .declineCheckInV2(rec);
-                        Navigator.of(context).pop();
-                        showSiqueSnackBar(
-                          context,
-                          'Current program targets retained.',
-                          aboveDock: true,
-                        );
+                        navigator.pop();
+                        if (navigator.context.mounted) {
+                          showSiqueSnackBar(
+                            navigator.context,
+                            'Current program targets retained.',
+                            aboveDock: true,
+                            overlay: navigator.overlay,
+                          );
+                        }
                       },
                       child: Container(
                         height: 48,

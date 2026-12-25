@@ -62,15 +62,21 @@ class CheckinHistorySheet extends ConsumerWidget {
     if (!context.mounted) return;
     if (reverted) {
       AppHaptics.warningFeedback();
-      if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
+      final navigator = Navigator.of(context);
+      final bg = sc.cardElevated;
+      if (navigator.canPop()) {
+        navigator.pop();
       }
-      showSiqueSnackBar(
-        context,
-        'Last check-in reverted.',
-        aboveDock: true,
-        backgroundColor: sc.cardElevated,
-      );
+      final navContext = navigator.context;
+      if (navContext.mounted) {
+        showSiqueSnackBar(
+          navContext,
+          'Last check-in reverted.',
+          aboveDock: true,
+          backgroundColor: bg,
+          overlay: navigator.overlay,
+        );
+      }
     }
   }
 

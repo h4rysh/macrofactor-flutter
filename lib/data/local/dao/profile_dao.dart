@@ -291,17 +291,6 @@ class ProfileDao {
         stackTrace: st,
       );
     }
-
-    try {
-      _db.execute('VACUUM;');
-    } catch (e, st) {
-      developer.log(
-        'VACUUM omitted or unsupported in current environment',
-        name: 'ProfileDao',
-        error: e,
-        stackTrace: st,
-      );
-    }
   }
 
   /// Wipes all user-generated data specifically for [targetUserId] within an atomic transaction (R-03).
@@ -331,21 +320,35 @@ class ProfileDao {
         recipeIngStmt.dispose();
       }
       _executeScopedDelete('custom_recipes', targetUserId);
-      final customPortionStmt = _db.prepare(
-        'DELETE FROM portion_units WHERE food_id IN (SELECT id FROM foods WHERE id < 0 AND created_by_user_id = ?);',
-      );
-      try {
-        customPortionStmt.execute([targetUserId]);
-      } finally {
-        customPortionStmt.dispose();
+      final hasFoods = _db
+          .select(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods';",
+          )
+          .isNotEmpty;
+      final hasPortionUnits = _db
+          .select(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'portion_units';",
+          )
+          .isNotEmpty;
+      if (hasFoods && hasPortionUnits) {
+        final customPortionStmt = _db.prepare(
+          'DELETE FROM portion_units WHERE food_id IN (SELECT id FROM foods WHERE created_by_user_id = ?);',
+        );
+        try {
+          customPortionStmt.execute([targetUserId]);
+        } finally {
+          customPortionStmt.dispose();
+        }
       }
-      final customFoodStmt = _db.prepare(
-        'DELETE FROM foods WHERE id < 0 AND created_by_user_id = ?;',
-      );
-      try {
-        customFoodStmt.execute([targetUserId]);
-      } finally {
-        customFoodStmt.dispose();
+      if (hasFoods) {
+        final customFoodStmt = _db.prepare(
+          'DELETE FROM foods WHERE created_by_user_id = ?;',
+        );
+        try {
+          customFoodStmt.execute([targetUserId]);
+        } finally {
+          customFoodStmt.dispose();
+        }
       }
       _executeScopedDelete('water_logs', targetUserId);
       _executeScopedDelete('fasting_sessions', targetUserId);
@@ -493,10 +496,10 @@ class ProfileDao {
     final uid = userId ?? effectiveUserId;
     try {
       final stmt = _db.prepare(
-        "UPDATE user_profile SET date_of_birth = ? WHERE id = ? AND (user_id = ? OR user_id = 'default_user');",
+        "UPDATE user_profile SET date_of_birth = ? WHERE id = ? AND (user_id = ? OR (id = ? AND user_id = 'default_user'));",
       );
       try {
-        stmt.execute([dateOfBirth, profileId, uid]);
+        stmt.execute([dateOfBirth, profileId, uid, uid]);
       } finally {
         stmt.dispose();
       }
@@ -516,11 +519,11 @@ class ProfileDao {
     final uid = userId ?? effectiveUserId;
     try {
       final stmt = _db.prepare(
-        "SELECT date_of_birth FROM user_profile WHERE id = ? AND (user_id = ? OR user_id = 'default_user') LIMIT 1;",
+        "SELECT date_of_birth FROM user_profile WHERE id = ? AND (user_id = ? OR (id = ? AND user_id = 'default_user')) LIMIT 1;",
       );
       final ResultSet result;
       try {
-        result = stmt.select([profileId, uid]);
+        result = stmt.select([profileId, uid, uid]);
       } finally {
         stmt.dispose();
       }

@@ -5,18 +5,16 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Card for selecting protein intake preference (Moderate, High, Extra High).
-class ProteinPreferenceCard extends StatelessWidget {
+class ProteinPreferenceCard extends ConsumerWidget {
   const ProteinPreferenceCard({
     super.key,
-    required this.ref,
     required this.profile,
   });
 
-  final WidgetRef ref;
   final UserProfile profile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

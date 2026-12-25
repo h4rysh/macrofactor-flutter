@@ -212,7 +212,7 @@ class WeeklyChallengeModel {
       targetValue: (row['target_value'] as num).toDouble(),
       currentValue: (row['current_value'] as num?)?.toDouble() ?? 0.0,
       unit: row['unit'] as String,
-      status: ChallengeStatus.fromString(row['status'] as String),
+      status: ChallengeStatus.fromString(row['status']?.toString() ?? ''),
       weekStartDate:
           DateTime.tryParse(row['week_start_date']?.toString() ?? '') ??
               DateTime.fromMillisecondsSinceEpoch(0),

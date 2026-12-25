@@ -295,23 +295,27 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                         AppHaptics.lightImpact();
                         final snapshot = List<StagedPlateItem>.of(items);
                         final accentColor = context.sc.activeBlueText;
+                        final navigator = Navigator.of(context);
                         notifier.clear();
-                        Navigator.of(context).pop();
-                        showSiqueSnackBar(
-                          context,
-                          'Cleared ${snapshot.length} staged item${snapshot.length == 1 ? '' : 's'}',
-                          aboveDock: true,
-                          duration: const Duration(seconds: 5),
-                          action: SnackBarAction(
-                            label: 'Undo',
-                            textColor: accentColor,
-                            onPressed: () {
-                              for (var i = 0; i < snapshot.length; i++) {
-                                notifier.restoreItem(snapshot[i], index: i);
-                              }
-                            },
-                          ),
-                        );
+                        navigator.pop();
+                        if (navigator.context.mounted) {
+                          showSiqueSnackBar(
+                            navigator.context,
+                            'Cleared ${snapshot.length} staged item${snapshot.length == 1 ? '' : 's'}',
+                            aboveDock: true,
+                            duration: const Duration(seconds: 5),
+                            overlay: navigator.overlay,
+                            action: SnackBarAction(
+                              label: 'Undo',
+                              textColor: accentColor,
+                              onPressed: () {
+                                for (var i = 0; i < snapshot.length; i++) {
+                                  notifier.restoreItem(snapshot[i], index: i);
+                                }
+                              },
+                            ),
+                          );
+                        }
                       },
                     ),
                 ],

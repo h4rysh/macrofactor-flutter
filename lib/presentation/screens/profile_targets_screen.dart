@@ -29,28 +29,30 @@ class ProfileTargetsScreen extends ConsumerWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            children: [
-              PhysicalStatsCard(ref: ref, profile: profile),
-              const SizedBox(height: 16),
-              GoalSelectionCard(ref: ref, profile: profile),
-              const SizedBox(height: 16),
-              CalorieTargetCard(
-                ref: ref,
-                profile: profile,
-                expenditureKcal: expenditureState.expenditureKcal,
-                target: macroTarget,
-              ),
-              const SizedBox(height: 16),
-              ProteinPreferenceCard(ref: ref, profile: profile),
-              const SizedBox(height: 16),
-              MacroDistributionCard(target: macroTarget),
-              const SizedBox(height: 32),
-            ],
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              children: [
+                PhysicalStatsCard(profile: profile),
+                const SizedBox(height: 16),
+                GoalSelectionCard(profile: profile),
+                const SizedBox(height: 16),
+                CalorieTargetCard(
+                  profile: profile,
+                  expenditureKcal: expenditureState.expenditureKcal,
+                  target: macroTarget,
+                ),
+                const SizedBox(height: 16),
+                ProteinPreferenceCard(profile: profile),
+                const SizedBox(height: 16),
+                MacroDistributionCard(target: macroTarget),
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
       ),

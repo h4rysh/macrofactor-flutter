@@ -156,6 +156,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showSiqueSnackBar(
   Widget? content,
   OverlayState? overlay,
 }) {
+  if (!context.mounted) return null;
   final accessibleNav = MediaQuery.accessibleNavigationOf(context);
   final baseDuration = duration ??
       (action != null || accessibleNav

@@ -116,7 +116,7 @@ class SettingsDao {
       final uid = userId ?? effectiveUserId;
       final escapedPrefix = '${_escapeLikePrefix(uid)}:%';
       final sql = uid == 'default_user'
-          ? "DELETE FROM app_settings WHERE key LIKE ? ESCAPE '\\' OR key NOT LIKE '%:%';"
+          ? "DELETE FROM app_settings WHERE (key LIKE ? ESCAPE '\\' OR key NOT LIKE '%:%') AND key NOT LIKE '%seed%' AND key NOT LIKE '%catalog%';"
           : "DELETE FROM app_settings WHERE key LIKE ? ESCAPE '\\';";
       final stmt = _db.prepare(sql);
       try {

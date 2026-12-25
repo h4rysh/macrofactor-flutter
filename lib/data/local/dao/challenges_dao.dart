@@ -653,6 +653,7 @@ class ChallengesDao {
     final now = referenceDate ?? DateTime.now();
     final sevenDaysAgo = DateTime(now.year, now.month, now.day - 7);
     final startDateStr = _formatLocalDate(sevenDaysAgo);
+    final endDateStr = _formatLocalDate(now);
 
     // 1. Coalesced food log analysis
     final foodStmt = _db.prepare('''
@@ -670,7 +671,7 @@ class ChallengesDao {
                     OR food_name LIKE '%spinach%' OR food_name LIKE '%broccoli%' OR food_name LIKE '%salad%' 
                     OR food_name LIKE '%fruit%' OR food_name LIKE '%vegetable%' THEN 1 ELSE 0 END) AS has_produce
         FROM food_logs
-        WHERE user_id = ? AND deleted_at IS NULL AND date >= ?
+        WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
         GROUP BY date
       );
     ''');
@@ -681,7 +682,8 @@ class ChallengesDao {
     int totalLoggedDays = 0;
 
     try {
-      final rows = foodStmt.select([proteinTargetG, uid, startDateStr]);
+      final rows =
+          foodStmt.select([proteinTargetG, uid, startDateStr, endDateStr]);
       if (rows.isNotEmpty) {
         final r = rows.first;
         proteinHitDays = (r['protein_hit_days'] as int?) ?? 0;
@@ -697,11 +699,11 @@ class ChallengesDao {
     final weightStmt = _db.prepare('''
       SELECT COUNT(*) AS weigh_ins
       FROM weight_logs
-      WHERE user_id = ? AND date >= ?;
+      WHERE user_id = ? AND date >= ? AND date <= ?;
     ''');
     int weighIns = 0;
     try {
-      final rows = weightStmt.select([uid, startDateStr]);
+      final rows = weightStmt.select([uid, startDateStr, endDateStr]);
       if (rows.isNotEmpty) {
         weighIns = (rows.first['weigh_ins'] as int?) ?? 0;
       }
@@ -715,13 +717,13 @@ class ChallengesDao {
       FROM (
         SELECT date, SUM(amount_ml) AS daily_water
         FROM water_logs
-        WHERE user_id = ? AND deleted_at IS NULL AND date >= ?
+        WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
         GROUP BY date
       );
     ''');
     int avgWater = 0;
     try {
-      final rows = waterStmt.select([uid, startDateStr]);
+      final rows = waterStmt.select([uid, startDateStr, endDateStr]);
       if (rows.isNotEmpty && rows.first['avg_water'] != null) {
         avgWater = (rows.first['avg_water'] as num).toInt();
       }

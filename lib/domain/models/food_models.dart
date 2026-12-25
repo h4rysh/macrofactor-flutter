@@ -215,7 +215,7 @@ class NutritionalValues {
     double protein = 0.0,
     double carbs = 0.0,
     double fat = 0.0,
-    this.fiber = 0.0,
+    double fiber = 0.0,
     this.totalGrams = 0.0,
     double? totalCalories,
     double? totalProtein,
@@ -225,7 +225,8 @@ class NutritionalValues {
   })  : calories = totalCalories ?? calories,
         protein = totalProtein ?? protein,
         carbs = totalCarbs ?? carbs,
-        fat = totalFat ?? fat;
+        fat = totalFat ?? fat,
+        fiber = totalFiber ?? fiber;
 
   final double calories;
   final double protein;

@@ -204,7 +204,13 @@ class FoodDao {
       }
       _freqCacheByUser[uid] = map;
       return map;
-    } on SqliteException {
+    } on SqliteException catch (e, st) {
+      developer.log(
+        'Failed to load food frequency cache',
+        name: 'FoodDao',
+        error: e,
+        stackTrace: st,
+      );
       return const {};
     } finally {
       stmt?.dispose();
@@ -315,7 +321,8 @@ class FoodDao {
       ORDER BY id ASC;
     ''');
     try {
-      return stmt.select([uid]).map(_mapFoodRow).toList();
+      final rows = stmt.select([uid]).map(_mapFoodRowShallow).toList();
+      return _attachPortionUnitsBatch(rows);
     } finally {
       stmt.dispose();
     }
@@ -960,30 +967,34 @@ class FoodDao {
   FoodLogEntry _mapFoodLogEntryRow(Row row) =>
       FoodDaoMappers.mapFoodLogEntryRow(row);
 
-  /// Inserts [entries] atomically inside a single SQLite transaction.
+  /// Inserts [entries] atomically inside a single SQLite transaction
+  /// when [manageTransaction] is true.
   List<int> insertFoodLogsBatch(
     List<FoodLogEntry> entries, {
     String? userId,
+    bool manageTransaction = true,
   }) {
     if (entries.isEmpty) return const [];
     final insertedIds = <int>[];
-    _db.execute('BEGIN TRANSACTION;');
+    if (manageTransaction) _db.execute('BEGIN TRANSACTION;');
     try {
       for (final entry in entries) {
         insertedIds.add(insertFoodLog(entry, userId: userId));
       }
-      _db.execute('COMMIT;');
+      if (manageTransaction) _db.execute('COMMIT;');
       return insertedIds;
     } catch (_) {
-      try {
-        _db.execute('ROLLBACK;');
-      } catch (rbErr, rbSt) {
-        developer.log(
-          'ROLLBACK failed in insertFoodLogsBatch',
-          name: 'FoodDao',
-          error: rbErr,
-          stackTrace: rbSt,
-        );
+      if (manageTransaction) {
+        try {
+          _db.execute('ROLLBACK;');
+        } catch (rbErr, rbSt) {
+          developer.log(
+            'ROLLBACK failed in insertFoodLogsBatch',
+            name: 'FoodDao',
+            error: rbErr,
+            stackTrace: rbSt,
+          );
+        }
       }
       rethrow;
     }

@@ -273,7 +273,6 @@ void main() {
                 builder: (context, ref, _) {
                   final profile = ref.watch(userProfileProvider);
                   return CalorieTargetCard(
-                    ref: ref,
                     profile: profile,
                     expenditureKcal: 2200,
                     target: target,

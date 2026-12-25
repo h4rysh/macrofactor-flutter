@@ -5,32 +5,29 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Card for customizing or resetting daily caloric targets.
-class CalorieTargetCard extends StatefulWidget {
+class CalorieTargetCard extends ConsumerStatefulWidget {
   const CalorieTargetCard({
     super.key,
-    required this.ref,
     required this.profile,
     required this.expenditureKcal,
     required this.target,
   });
 
-  final WidgetRef ref;
   final UserProfile profile;
   final double expenditureKcal;
   final MacroTarget target;
 
   @override
-  State<CalorieTargetCard> createState() => _CalorieTargetCardState();
+  ConsumerState<CalorieTargetCard> createState() => _CalorieTargetCardState();
 }
 
-class _CalorieTargetCardState extends State<CalorieTargetCard> {
+class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
   double? _draftCalories;
   bool _isDraggingSlider = false;
 
   @override
   Widget build(BuildContext context) {
     final profile = widget.profile;
-    final ref = widget.ref;
     final target = widget.target;
     final isCustom = profile.customCalories != null;
     final currentTarget = _draftCalories ?? target.calories;

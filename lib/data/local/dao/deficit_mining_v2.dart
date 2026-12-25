@@ -124,10 +124,10 @@ class DeficitMiningV2 {
     // 2. Weigh-ins & Water
     var weighIns = 0;
     final wStmt = db.prepare(
-      'SELECT COUNT(*) AS c FROM weight_logs WHERE user_id = ? AND date >= ?;',
+      'SELECT COUNT(*) AS c FROM weight_logs WHERE user_id = ? AND date >= ? AND date <= ?;',
     );
     try {
-      final rows = wStmt.select([userId, startDateStr]);
+      final rows = wStmt.select([userId, startDateStr, endDateStr]);
       if (rows.isNotEmpty) weighIns = (rows.first['c'] as int?) ?? 0;
     } finally {
       wStmt.dispose();
@@ -137,11 +137,11 @@ class DeficitMiningV2 {
     final waStmt = db.prepare('''
       SELECT AVG(d) AS avg_w FROM (
         SELECT SUM(amount_ml) AS d FROM water_logs
-        WHERE user_id = ? AND deleted_at IS NULL AND date >= ? GROUP BY date
+        WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ? GROUP BY date
       );
     ''');
     try {
-      final rows = waStmt.select([userId, startDateStr]);
+      final rows = waStmt.select([userId, startDateStr, endDateStr]);
       if (rows.isNotEmpty && rows.first['avg_w'] != null) {
         avgWater = (rows.first['avg_w'] as num).toInt();
       }
@@ -154,10 +154,10 @@ class DeficitMiningV2 {
     final woStmt = db.prepare('''
       SELECT COUNT(DISTINCT substr(start_time, 1, 10)) AS c
       FROM workout_sessions
-      WHERE user_id = ? AND substr(start_time, 1, 10) >= ? AND duration_minutes >= 20;
+      WHERE user_id = ? AND substr(start_time, 1, 10) >= ? AND substr(start_time, 1, 10) <= ? AND duration_minutes >= 20;
     ''');
     try {
-      final rows = woStmt.select([userId, startDateStr]);
+      final rows = woStmt.select([userId, startDateStr, endDateStr]);
       if (rows.isNotEmpty) workoutDays = (rows.first['c'] as int?) ?? 0;
     } finally {
       woStmt.dispose();
@@ -166,10 +166,10 @@ class DeficitMiningV2 {
     var extendedFasts = 0;
     final fStmt = db.prepare('''
       SELECT COUNT(*) AS c FROM fasting_sessions
-      WHERE user_id = ? AND substr(start_time, 1, 10) >= ? AND state = 'completed';
+      WHERE user_id = ? AND substr(start_time, 1, 10) >= ? AND substr(start_time, 1, 10) <= ? AND state = 'completed';
     ''');
     try {
-      final rows = fStmt.select([userId, startDateStr]);
+      final rows = fStmt.select([userId, startDateStr, endDateStr]);
       if (rows.isNotEmpty) extendedFasts = (rows.first['c'] as int?) ?? 0;
     } finally {
       fStmt.dispose();
@@ -177,10 +177,10 @@ class DeficitMiningV2 {
 
     var daysSinceMeas = 99;
     final mStmt = db.prepare(
-      'SELECT MAX(date) AS last_d FROM body_measurements WHERE user_id = ? AND waist_cm IS NOT NULL;',
+      'SELECT MAX(date) AS last_d FROM body_measurements WHERE user_id = ? AND date <= ? AND waist_cm IS NOT NULL;',
     );
     try {
-      final rows = mStmt.select([userId]);
+      final rows = mStmt.select([userId, endDateStr]);
       if (rows.isNotEmpty && rows.first['last_d'] != null) {
         final d = DateTime.tryParse(rows.first['last_d'] as String);
         if (d != null) daysSinceMeas = now.difference(d).inDays.clamp(0, 365);
@@ -206,12 +206,12 @@ class DeficitMiningV2 {
         FROM food_logs fl
         INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
         INNER JOIN nutrient_definitions nd ON fn.nutrient_id = nd.id
-        WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ?
+        WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
         GROUP BY nd.id;
       ''');
       try {
         var maxDeficit = 0.0;
-        for (final r in microStmt.select([userId, startDateStr])) {
+        for (final r in microStmt.select([userId, startDateStr, endDateStr])) {
           final id = (r['id'] as num).toInt();
           // Skip Sodium (4), Omega-6 (30), Saturated Fat (31), Cholesterol (32)
           if (const {4, 30, 31, 32}.contains(id)) continue;

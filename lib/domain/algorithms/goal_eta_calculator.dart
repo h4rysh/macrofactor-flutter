@@ -146,6 +146,8 @@ class GoalEtaCalculator {
         !goalWeightKg.isFinite ||
         !observedVelocityKgPerWeek.isFinite ||
         !expenditureKcal.isFinite ||
+        !expenditureVariance.isFinite ||
+        !targetRatePctPerWeek.isFinite ||
         trendWeightKg <= 0 ||
         goalWeightKg <= 0) {
       return const GoalEtaProjection();

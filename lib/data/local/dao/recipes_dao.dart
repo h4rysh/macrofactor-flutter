@@ -279,10 +279,10 @@ class RecipesDao {
       cookedWeightG: (row['cooked_weight_g'] as num?)?.toDouble(),
       prepInstructions: row['prep_instructions'] as String?,
       sourceUrl: row['source_url'] as String?,
-      createdAt:
-          DateTime.tryParse(row['created_at'] as String) ?? DateTime.now(),
-      updatedAt:
-          DateTime.tryParse(row['updated_at'] as String) ?? DateTime.now(),
+      createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.tryParse(row['updated_at']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
       ingredients: ingredients,
     );
   }

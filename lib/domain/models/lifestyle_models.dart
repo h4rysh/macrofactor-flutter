@@ -146,7 +146,7 @@ class FastingSession {
     return FastingSession(
       id: row['id'] as String,
       userId: row['user_id'] as String? ?? 'default_user',
-      protocol: FastingProtocol.fromString(row['protocol'] as String),
+      protocol: FastingProtocol.fromString(row['protocol']?.toString() ?? ''),
       startTime: DateTime.tryParse(row['start_time']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       targetEndTime:

@@ -141,6 +141,7 @@ class DatabaseSchema {
 
   static const String createWorkoutSessionsStartTimeIndex = '''
     CREATE INDEX IF NOT EXISTS idx_workout_sessions_start_time ON workout_sessions(start_time);
+    CREATE INDEX IF NOT EXISTS idx_workout_sessions_user_start ON workout_sessions(user_id, start_time);
   ''';
 
   static const String createWorkoutSessionsSourceIndex = '''
