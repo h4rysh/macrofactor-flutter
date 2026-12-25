@@ -20,6 +20,7 @@ Future<T?> showSiqueSheet<T>({
   void Function(Object token)? onTokenRegistered,
 }) {
   final disableAnimations = MediaQuery.disableAnimationsOf(context);
+  final localizations = MaterialLocalizations.of(context);
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   final route = ModalBottomSheetRoute<T>(
     builder: builder,
@@ -27,6 +28,11 @@ Future<T?> showSiqueSheet<T>({
       from: context,
       to: navigator.context,
     ),
+    barrierLabel: localizations.scrimLabel,
+    barrierOnTapHint: localizations.scrimOnTapHint(
+      localizations.bottomSheetLabel,
+    ),
+    modalBarrierColor: Theme.of(context).bottomSheetTheme.modalBarrierColor,
     isScrollControlled: isScrollControlled,
     isDismissible: isDismissible,
     enableDrag: enableDrag,
@@ -46,8 +52,8 @@ Future<T?> showSiqueSheet<T>({
     final depthController = SiqueSheetDepthScope.readOf(context);
     if (animation != null && depthController != null) {
       final token = depthController.register(animation);
-      onTokenRegistered?.call(token);
       route.completed.whenComplete(() => depthController.unregister(token));
+      onTokenRegistered?.call(token);
     }
   }
   return result;

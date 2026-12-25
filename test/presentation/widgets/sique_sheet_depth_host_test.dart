@@ -85,14 +85,29 @@ void main() {
           const BorderRadius.vertical(top: Radius.circular(24.0)),
         );
 
-        // Verify opaque dark backdrop ColoredBox(Colors.black)
-        final coloredBoxes =
-            tester.widgetList<ColoredBox>(find.byType(ColoredBox)).toList();
+        // Verify opaque dark backdrop ColoredBox(Colors.black) inside host
+        final coloredBoxes = tester
+            .widgetList<ColoredBox>(
+              find.descendant(
+                of: find.byType(SiqueSheetDepthHost),
+                matching: find.byType(ColoredBox),
+              ),
+            )
+            .toList();
         expect(
           coloredBoxes.any((b) => b.color == Colors.black),
           isTrue,
           reason: 'Expected opaque Colors.black backdrop in dark mode',
         );
+
+        // Verify modal barrier accessibility labels match showModalBottomSheet
+        final sheetRoute = ModalRoute.of(
+          tester.element(find.text('Sheet A')),
+        ) as ModalBottomSheetRoute<void>;
+        expect(sheetRoute.barrierLabel, isNotNull);
+        expect(sheetRoute.barrierLabel, isNotEmpty);
+        expect(sheetRoute.barrierOnTapHint, isNotNull);
+        expect(sheetRoute.barrierOnTapHint, isNotEmpty);
 
         // Close sheet and verify restoration
         Navigator.of(tester.element(find.text('Sheet A'))).pop();
@@ -125,8 +140,14 @@ void main() {
         await tester.tap(find.text('Open Light'));
         await tester.pumpAndSettle();
 
-        final lightBoxes =
-            tester.widgetList<ColoredBox>(find.byType(ColoredBox)).toList();
+        final lightBoxes = tester
+            .widgetList<ColoredBox>(
+              find.descendant(
+                of: find.byType(SiqueSheetDepthHost),
+                matching: find.byType(ColoredBox),
+              ),
+            )
+            .toList();
         expect(
           lightBoxes.any((b) => b.color == SiqueColors.light.background),
           isTrue,

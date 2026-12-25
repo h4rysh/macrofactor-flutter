@@ -120,11 +120,12 @@ class SiqueSheetDepthHost extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = SiqueSheetDepthScope.readOf(context);
-    if (controller == null || MediaQuery.disableAnimationsOf(context)) {
+    if (controller == null) {
       return child;
     }
     return _SiqueSheetDepthBody(
       controller: controller,
+      disableAnimations: MediaQuery.disableAnimationsOf(context),
       child: child,
     );
   }
@@ -133,10 +134,12 @@ class SiqueSheetDepthHost extends StatelessWidget {
 class _SiqueSheetDepthBody extends StatefulWidget {
   const _SiqueSheetDepthBody({
     required this.controller,
+    required this.disableAnimations,
     required this.child,
   });
 
   final SiqueSheetDepthController controller;
+  final bool disableAnimations;
   final Widget child;
 
   @override
@@ -154,7 +157,7 @@ class _SiqueSheetDepthBodyState extends State<_SiqueSheetDepthBody> {
       child: keyedChild,
       builder: (context, inner) {
         final p = widget.controller.progress.clamp(0.0, 1.0);
-        if (p <= 0.001) {
+        if (widget.disableAnimations || p <= 0.001) {
           return inner!;
         }
         final isDark = Theme.of(context).brightness == Brightness.dark;
