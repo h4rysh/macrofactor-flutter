@@ -163,14 +163,23 @@ class FastingDao {
   /// Retrieves fasting sessions whose local start date matches [dateStr] (`YYYY-MM-DD`).
   List<FastingSession> getFastsForDate(String dateStr, {String? userId}) {
     final uid = userId ?? effectiveUserId;
+    final target = DateTime.tryParse(dateStr);
+    if (target == null) return const [];
+    String fmt(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final prevStr = fmt(target.subtract(const Duration(days: 1)));
+    final nextStr = fmt(target.add(const Duration(days: 1)));
     final stmt = _db.prepare('''
       SELECT * FROM fasting_sessions
-      WHERE user_id = ? AND substr(start_time, 1, 10) = ?
+      WHERE user_id = ? AND substr(start_time, 1, 10) BETWEEN ? AND ?
       ORDER BY start_time ASC;
     ''');
     try {
-      final rows = stmt.select([uid, dateStr]);
-      return rows.map(FastingSession.fromRow).toList();
+      final rows = stmt.select([uid, prevStr, nextStr]);
+      return rows
+          .map(FastingSession.fromRow)
+          .where((s) => fmt(s.startTime.toLocal()) == dateStr)
+          .toList();
     } finally {
       stmt.dispose();
     }

@@ -127,7 +127,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
       if (sawAuthenticatedEvent &&
           session == null &&
-          state.isAuthenticated &&
+          !_explicitTransitionInProgress &&
+          state is AuthAuthenticated &&
           _authRepo.isConfigured) {
         _ref?.read(cloudSyncStateProvider.notifier).resetState();
         unawaited(_resetLocalUserSession());
@@ -140,6 +141,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final AuthRepository _authRepo;
   final Ref? _ref;
   StreamSubscription<UserAccount?>? _authSub;
+  bool _explicitTransitionInProgress = false;
 
   @override
   void dispose() {
@@ -155,6 +157,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final session = db.getAccountSession();
       if (session != null && session.isAuthenticated) {
         if (session.id.isNotEmpty && session.id != 'guest') {
+          db.migrateDefaultUserDataTo(session.id);
           db.setUserId(session.id);
         }
         return AuthAuthenticated(session);
@@ -176,8 +179,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final currentUser = await _authRepo.getCurrentUser();
       if (!mounted) return;
       if (currentUser != null) {
-        _db.setUserId(currentUser.id);
         _db.saveAccountSession(currentUser);
+        _db.migrateDefaultUserDataTo(currentUser.id);
+        _db.setUserId(currentUser.id);
         await _ref
             ?.read(cloudSyncStateProvider.notifier)
             .hydrateForSignIn(currentUser.id);
@@ -212,8 +216,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthLoading(user: previousUser);
     try {
       final user = await _authRepo.signInWithGoogle();
-      _db.setUserId(user.id);
       _db.saveAccountSession(user);
+      _db.migrateDefaultUserDataTo(user.id);
+      _db.setUserId(user.id);
       await _ref
           ?.read(cloudSyncStateProvider.notifier)
           .hydrateForSignIn(user.id);
@@ -236,6 +241,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// only after Firebase re-authentication succeeds, and wipes local session data.
   Future<bool> deleteAccount() async {
     final currentUser = state.user;
+    _explicitTransitionInProgress = true;
     state = AuthLoading(user: currentUser);
     _ref?.read(cloudSyncStateProvider.notifier).resetState();
     try {
@@ -272,6 +278,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
             cleanMessage.isEmpty ? 'Account deletion failed' : cleanMessage,
       );
       return false;
+    } finally {
+      _explicitTransitionInProgress = false;
     }
   }
 
@@ -383,8 +391,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       isAuthenticated: true,
     );
     try {
-      _db.setUserId(demoUser.id);
       _db.saveAccountSession(demoUser);
+      _db.setUserId(demoUser.id);
     } on Exception catch (e, st) {
       developer.log(
         'Failed to save demo athlete session to DB',
@@ -401,6 +409,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// home widget cache while preserving Firestore cloud data.
   Future<void> signOut() async {
     final currentUser = state.user;
+    _explicitTransitionInProgress = true;
     state = AuthLoading(user: currentUser);
     _ref?.read(cloudSyncStateProvider.notifier).resetState();
     try {
@@ -423,6 +432,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _resetLocalUserSession();
       await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
       _ref?.read(cloudSyncStateProvider.notifier).resetState();
+      _explicitTransitionInProgress = false;
       if (mounted) {
         state = AuthUnauthenticated();
       }

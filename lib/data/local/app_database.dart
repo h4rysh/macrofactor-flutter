@@ -137,6 +137,116 @@ class AppDatabase {
   /// Sets active tenant user id for multi-user session isolation.
   void setUserId(String userId) => currentUserId = userId;
 
+  /// One-time idempotent migration from legacy `'default_user'` tenant rows to
+  /// an authenticated [targetUserId] when upgrading from pre-tenant-scoped builds
+  /// or signing in from a fresh guest session.
+  ///
+  /// Only runs when [targetUserId] has no `user_profile` row and no
+  /// `onboarding_completed` setting yet, preventing cross-tenant leakage.
+  void migrateDefaultUserDataTo(String targetUserId) {
+    if (targetUserId.isEmpty ||
+        targetUserId == 'default_user' ||
+        targetUserId == 'guest') {
+      return;
+    }
+
+    const tenantTables = <String>[
+      'food_logs',
+      'weight_logs',
+      'user_profile',
+      'expenditure_history',
+      'workout_sessions',
+      'coaching_check_ins',
+      'day_completions',
+      'body_measurements',
+      'weekly_challenges',
+      'water_logs',
+      'fasting_sessions',
+      'custom_recipes',
+      'repeat_items',
+      'day_notes',
+      'micro_goals',
+      'daily_biometrics',
+    ];
+
+    final db = _db;
+    final hasTargetProfile = db.select(
+      'SELECT 1 FROM user_profile WHERE user_id = ? LIMIT 1;',
+      [targetUserId],
+    ).isNotEmpty;
+    final hasTargetOnboarding = db.select(
+      'SELECT 1 FROM app_settings WHERE key = ? LIMIT 1;',
+      ['$targetUserId:onboarding_completed'],
+    ).isNotEmpty;
+    if (hasTargetProfile || hasTargetOnboarding) return;
+
+    var hasDefaultData = false;
+    for (final table in tenantTables) {
+      final exists = db.select(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name = ?;",
+        [table],
+      ).isNotEmpty;
+      if (!exists) continue;
+      final row = db.select(
+        'SELECT 1 FROM $table WHERE user_id = ? LIMIT 1;',
+        ['default_user'],
+      );
+      if (row.isNotEmpty) {
+        hasDefaultData = true;
+        break;
+      }
+    }
+    final defaultSettings = db.select(
+      "SELECT key, value FROM app_settings WHERE key LIKE 'default_user:%';",
+    );
+    if (!hasDefaultData && defaultSettings.isEmpty) return;
+
+    db.execute('BEGIN TRANSACTION;');
+    try {
+      for (final table in tenantTables) {
+        final exists = db.select(
+          "SELECT 1 FROM sqlite_master WHERE type='table' AND name = ?;",
+          [table],
+        ).isNotEmpty;
+        if (!exists) continue;
+        final stmt = db.prepare(
+          'UPDATE OR IGNORE $table SET user_id = ? WHERE user_id = ?;',
+        );
+        try {
+          stmt.execute([targetUserId, 'default_user']);
+        } finally {
+          stmt.dispose();
+        }
+      }
+      final copySettingStmt = db.prepare('''
+        INSERT OR IGNORE INTO app_settings (key, value)
+        VALUES (?, ?);
+      ''');
+      try {
+        for (final row in defaultSettings) {
+          final key = row['key'] as String;
+          final rawKey = key.substring('default_user:'.length);
+          final value = row['value'] as String;
+          copySettingStmt.execute(['$targetUserId:$rawKey', value]);
+        }
+      } finally {
+        copySettingStmt.dispose();
+      }
+      db.execute('COMMIT;');
+    } catch (e, st) {
+      try {
+        db.execute('ROLLBACK;');
+      } catch (_) {}
+      developer.log(
+        'migrateDefaultUserDataTo failed for $targetUserId',
+        name: 'AppDatabase',
+        error: e,
+        stackTrace: st,
+      );
+      rethrow;
+    }
+  }
+
   /// Underlying raw sqlite3 database handle for low-level or test operations.
   Database get rawDb => _db;
 

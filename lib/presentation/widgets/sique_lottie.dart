@@ -65,6 +65,7 @@ class _SiqueLottieState extends State<SiqueLottie>
   AnimationController? _settledController;
   AnimationController? _cappedController;
   int _completedCycles = 0;
+  int _playbackGen = 0;
 
   AnimationController _ensureSettledController() {
     return _settledController ??= AnimationController(
@@ -83,14 +84,15 @@ class _SiqueLottieState extends State<SiqueLottie>
         (ctrl.isAnimating || _completedCycles >= limit)) {
       return;
     }
+    final gen = ++_playbackGen;
     ctrl.duration = comp.duration;
     if (created && notify && mounted) {
       setState(() {});
     }
     void runNext() {
-      if (!mounted || _completedCycles >= limit) return;
+      if (!mounted || gen != _playbackGen || _completedCycles >= limit) return;
       ctrl.forward(from: 0.0).whenComplete(() {
-        if (!mounted) return;
+        if (!mounted || gen != _playbackGen) return;
         _completedCycles++;
         if (_completedCycles < limit) {
           runNext();
@@ -109,7 +111,11 @@ class _SiqueLottieState extends State<SiqueLottie>
     final shouldAnimate = !disableAnimations && !isTestBinding;
     final useCapped =
         shouldAnimate && widget.repeat && widget.maxRepeats != null;
-    if (!useCapped) return;
+    if (!useCapped) {
+      _playbackGen++;
+      _cappedController?.stop();
+      return;
+    }
     final cached = SiqueLottie._cache[widget.assetPath];
     if (cached != null) {
       _configureCappedPlayback(cached, notify: false);

@@ -732,7 +732,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
             activeColor: context.sc.activeBlue,
             inactiveColor: context.sc.cardBorder,
             onChanged: (newVal) {
-              if ((newVal - _weightKg).abs() >= 0.5) {
+              if ((newVal - displayWeight).abs() >= 0.5) {
                 AppHaptics.detent();
               }
               setState(() {

@@ -212,7 +212,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
 
   void _pickRepeatFood(BuildContext context, WidgetRef ref, DateTime date) {
     final recent = ref.read(recentLoggedFoodsProvider);
-    final db = ref.watch(databaseProvider);
+    final db = ref.read(databaseProvider);
     showSiqueSheet<void>(
       context: context,
       backgroundColor: context.sc.cardSurface,

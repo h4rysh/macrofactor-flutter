@@ -328,7 +328,8 @@ class BackupExportRepository {
         if (restoredWaterDates.add(w.date)) {
           final parsedDate = DateTime.tryParse(w.date);
           if (parsedDate != null) {
-            db.waterDao.clearDayWater(parsedDate, userId: uid);
+            db.waterDao
+                .clearDayWater(parsedDate, userId: uid, hardDelete: true);
           }
         }
       }

@@ -176,10 +176,14 @@ class WaterDao {
     final uid = userId ?? effectiveUserId;
     final stmt = _db.prepare('''
       SELECT sync_uuid FROM water_logs
-      WHERE user_id = ? AND date = ? AND deleted_at IS NOT NULL AND sync_uuid IS NOT NULL;
+      WHERE user_id = ? AND date = ? AND deleted_at IS NOT NULL AND sync_uuid IS NOT NULL
+        AND sync_uuid NOT IN (
+          SELECT sync_uuid FROM water_logs
+          WHERE user_id = ? AND date = ? AND deleted_at IS NULL AND sync_uuid IS NOT NULL
+        );
     ''');
     try {
-      final rows = stmt.select([uid, dateStr]);
+      final rows = stmt.select([uid, dateStr, uid, dateStr]);
       return {
         for (final row in rows)
           if ((row['sync_uuid'] as String?)?.isNotEmpty == true)
