@@ -13,6 +13,7 @@ import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/screens/scaffold_with_nav_bar.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_carousel_depth.dart';
+import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 
 import 'cards/card_01_goal.dart';
 import 'cards/card_02_biometrics.dart';
@@ -332,7 +333,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     _nextStep();
   }
 
-  void _finishOnboarding() {
+  void _finishOnboarding({Offset? origin}) {
     _persistCurrentProfile(regenerateProgram: false);
     final profile = ref.read(userProfileProvider);
     final baselineTdee = _calculateBaselineTDEE();
@@ -356,10 +357,24 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     ref.read(userDataEpochProvider.notifier).state++;
     ref.read(cloudSyncStateProvider.notifier).syncRootState();
 
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const ScaffoldWithNavBar()),
-      (route) => false,
-    );
+    void navigate() {
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const ScaffoldWithNavBar()),
+        (route) => false,
+      );
+    }
+
+    final wipeHost = SiqueThemeWipeHost.maybeOf(context);
+    if (wipeHost != null) {
+      wipeHost.triggerReveal(
+        origin: origin,
+        edgeTintColor: context.sc.accent,
+        onCommit: navigate,
+      );
+    } else {
+      navigate();
+    }
   }
 
   @override
@@ -629,6 +644,8 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
               child: Card07SaveStrategy(
                 program: _ensureProgram(),
                 onFinish: _finishOnboarding,
+                onFinishWithOrigin: (origin) =>
+                    _finishOnboarding(origin: origin),
               ),
             ),
           ],

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_container_route.dart';
 import 'package:sique/presentation/widgets/sique_controls.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
@@ -21,10 +22,12 @@ class Card07SaveStrategy extends ConsumerStatefulWidget {
     super.key,
     required this.program,
     required this.onFinish,
+    this.onFinishWithOrigin,
   });
 
   final WeeklyMacroProgram program;
   final VoidCallback onFinish;
+  final ValueChanged<Offset?>? onFinishWithOrigin;
 
   @override
   ConsumerState<Card07SaveStrategy> createState() => _Card07SaveStrategyState();
@@ -39,11 +42,16 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
     _healthConnectEnabled = ref.read(healthConnectSyncProvider).hasPermissions;
   }
 
-  void _finishAndLaunch() {
+  void _finishAndLaunch([Offset? origin]) {
     final db = ref.read(databaseProvider);
     db.setSetting('onboarding_completed', 'true');
     db.setSetting('onboarding_step', '0');
-    widget.onFinish();
+    final onFinishWithOrigin = widget.onFinishWithOrigin;
+    if (onFinishWithOrigin != null) {
+      onFinishWithOrigin(origin);
+    } else {
+      widget.onFinish();
+    }
   }
 
   @override
@@ -435,16 +443,22 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
           child: SizedBox(
             width: double.infinity,
-            child: SiqueButton(
-              key: const Key('step_24_continue_btn'),
-              label: isAuthenticated
-                  ? 'Enter Sique Dashboard'
-                  : 'Sign in to Continue',
-              icon: isAuthenticated
-                  ? Icons.arrow_forward_rounded
-                  : Icons.lock_outline_rounded,
-              onPressed: isAuthenticated ? _finishAndLaunch : null,
-              haptic: SiqueHaptic.medium,
+            child: Builder(
+              builder: (btnCtx) => SiqueButton(
+                key: const Key('step_24_continue_btn'),
+                label: isAuthenticated
+                    ? 'Enter Sique Dashboard'
+                    : 'Sign in to Continue',
+                icon: isAuthenticated
+                    ? Icons.arrow_forward_rounded
+                    : Icons.lock_outline_rounded,
+                onPressed: isAuthenticated
+                    ? () => _finishAndLaunch(
+                          SiqueContainerRoute.rectOf(btnCtx)?.center,
+                        )
+                    : null,
+                haptic: SiqueHaptic.medium,
+              ),
             ),
           ),
         ),

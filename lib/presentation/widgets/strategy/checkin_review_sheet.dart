@@ -9,10 +9,13 @@ import '../sique_celebration.dart';
 import '../sique_lottie.dart';
 import 'checkin_review_sections.dart';
 import 'what_if_eta_simulator.dart';
+import 'package:sique/presentation/widgets/sique_container_route.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
+import 'package:sique/presentation/widgets/sique_sheet_depth_host.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:sique/presentation/widgets/sique_status_reveal.dart';
+import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 
 /// Modal sheet for reviewing weekly Bayesian coaching check-in recommendations.
 ///
@@ -491,59 +494,99 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       ),
                     ),
                   ] else ...[
-                    SiqueBouncy(
-                      scaleDown: 0.97,
-                      haptic: SiqueHaptic.milestoneBloom,
-                      onTap: () {
-                        ref
-                            .read(weeklyMacroProgramProvider.notifier)
-                            .applyCheckInV2(rec);
-                        final disableAnimations =
-                            MediaQuery.disableAnimationsOf(context);
-                        Navigator.of(context).pop();
-                        showSiqueSnackBar(
-                          context,
-                          'Strategy updated for the week',
-                          aboveDock: true,
-                          content: Row(
-                            children: [
-                              SizedBox(
-                                width: 28,
-                                height: 28,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    if (!disableAnimations)
-                                      const SiqueSparkleBurst(size: 28),
-                                    Icon(
-                                      Icons.check_circle_rounded,
-                                      color: sc.success,
-                                      size: 18,
+                    Builder(
+                      builder: (btnCtx) => SiqueBouncy(
+                        scaleDown: 0.97,
+                        haptic: SiqueHaptic.milestoneBloom,
+                        onTap: () {
+                          final origin =
+                              SiqueContainerRoute.rectOf(btnCtx)?.center;
+                          final rootContext =
+                              Navigator.of(context, rootNavigator: true)
+                                  .context;
+                          final modalRoute = ModalRoute.of(context);
+                          final navigator = Navigator.of(context);
+                          final depthController =
+                              SiqueSheetDepthScope.readOf(context);
+                          final disableAnimations =
+                              MediaQuery.disableAnimationsOf(context);
+                          final successColor = sc.success;
+                          final accentColor = sc.accent;
+                          final wipeHost = SiqueThemeWipeHost.maybeOf(context);
+
+                          void commit() {
+                            ref
+                                .read(weeklyMacroProgramProvider.notifier)
+                                .applyCheckInV2(rec);
+                            depthController?.resetAll();
+                            if (modalRoute != null &&
+                                modalRoute.isActive &&
+                                !modalRoute.isFirst) {
+                              navigator.removeRoute(modalRoute);
+                            } else if (navigator.canPop()) {
+                              navigator.pop();
+                            }
+                          }
+
+                          void showConfirmation() {
+                            if (!rootContext.mounted) return;
+                            showSiqueSnackBar(
+                              rootContext,
+                              'Strategy updated for the week',
+                              aboveDock: true,
+                              content: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 28,
+                                    height: 28,
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        if (!disableAnimations)
+                                          const SiqueSparkleBurst(size: 28),
+                                        Icon(
+                                          Icons.check_circle_rounded,
+                                          color: successColor,
+                                          size: 18,
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  const Text('Strategy updated for the week'),
+                                ],
                               ),
-                              const SizedBox(width: 10),
-                              const Text('Strategy updated for the week'),
-                            ],
+                            );
+                          }
+
+                          if (wipeHost != null) {
+                            wipeHost.triggerReveal(
+                              origin: origin,
+                              edgeTintColor: accentColor,
+                              onCommit: commit,
+                              onComplete: showConfirmation,
+                            );
+                          } else {
+                            commit();
+                            showConfirmation();
+                          }
+                        },
+                        child: Container(
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: sc.accent,
+                            borderRadius: BorderRadius.circular(AppRadii.pill),
                           ),
-                        );
-                      },
-                      child: Container(
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: sc.accent,
-                          borderRadius: BorderRadius.circular(AppRadii.pill),
-                        ),
-                        child: Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'Accept & Update Program',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: sc.buttonText,
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'Accept & Update Program',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: sc.buttonText,
+                                ),
                               ),
                             ),
                           ),
