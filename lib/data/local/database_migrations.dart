@@ -44,7 +44,13 @@ class DatabaseMigrations {
       return;
     }
 
-    // 3. Incremental migration ladder with transactional safety
+    // 3. Fresh-install fast-path (avoids running v1..v9 DDL/rebuilds 3x)
+    if (currentDbVersion == 0) {
+      _runStep(db, currentVersion, _applyFreshV10Schema);
+      return;
+    }
+
+    // 4. Incremental migration ladder with transactional safety (existing DBs)
     if (currentDbVersion < 1) {
       _runStep(db, 1, _applyVersion1);
     }
@@ -146,6 +152,24 @@ class DatabaseMigrations {
       );
       rethrow;
     }
+  }
+
+  /// Fresh-install schema fast-path creating the complete v10 schema in one transaction.
+  static void _applyFreshV10Schema(CommonDatabase db) {
+    for (final statement in DatabaseSchema.allCreateStatements) {
+      db.execute(statement);
+    }
+    // Match v4 index cleanup so fresh DBs stay identical to incremental v1->v10 DBs.
+    db.execute('DROP INDEX IF EXISTS idx_food_logs_date;');
+    db.execute('DROP INDEX IF EXISTS idx_weight_logs_date;');
+    db.execute('DROP INDEX IF EXISTS idx_day_completions_date;');
+    // Seed the 36 nutrient definitions (v6: 1-10, v7: 11-36) and ensure any
+    // v8/v9/v10 columns/indexes exist.
+    _applyVersion6(db);
+    _applyVersion7(db);
+    _applyVersion8(db);
+    _applyVersion9(db);
+    _applyVersion10(db);
   }
 
   static void _applyVersion1(CommonDatabase db) {

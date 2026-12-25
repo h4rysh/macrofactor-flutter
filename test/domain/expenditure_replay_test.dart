@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sique/domain/algorithms/expenditure_replay_runner.dart';
+import '../helpers/expenditure_replay_runner.dart';
 
 double _nextGaussian(math.Random rng) {
   final u1 = math.max(1e-12, rng.nextDouble());

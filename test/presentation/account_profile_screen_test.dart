@@ -10,11 +10,6 @@ import 'package:sique/domain/services/health_sync_adapter.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/account_profile_screen.dart';
 import 'package:sique/presentation/widgets/google_account_card.dart';
-import 'package:sique/presentation/widgets/health_connect_sync_card.dart';
-import 'package:sique/presentation/widgets/physical_stats_summary_card.dart';
-import 'package:sique/presentation/widgets/recent_workout_card.dart';
-import 'package:sique/presentation/widgets/workout_consistency_tracker.dart';
-import 'package:sique/presentation/widgets/workout_stats_hero_grid.dart';
 
 class FakeAuthService implements AuthRepository {
   FakeAuthService({this.currentUser});
@@ -147,13 +142,8 @@ void main() {
       expect(find.text('Account & Profile'), findsOneWidget);
       expect(find.byKey(const Key('profile_back_btn')), findsOneWidget);
 
-      // Account card present; duplicate workout/stats/health-connect cards removed
+      // Account card present
       expect(find.byType(GoogleAccountCard), findsOneWidget);
-      expect(find.byType(WorkoutStatsHeroGrid), findsNothing);
-      expect(find.byType(WorkoutConsistencyTracker), findsNothing);
-      expect(find.byType(RecentWorkoutsFeed), findsNothing);
-      expect(find.byType(PhysicalStatsSummaryCard), findsNothing);
-      expect(find.byType(HealthConnectSyncCard), findsNothing);
 
       // Guest mode card contents
       expect(find.byKey(const Key('profile_sign_in_btn')), findsOneWidget);

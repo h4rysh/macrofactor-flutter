@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:sique/domain/algorithms/expenditure_replay_runner.dart';
+import '../test/helpers/expenditure_replay_runner.dart';
 
 const String _usage = '''
 Usage:

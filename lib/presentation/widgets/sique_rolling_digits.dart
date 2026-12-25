@@ -130,6 +130,25 @@ class _SiqueRollingDigitsState extends State<SiqueRollingDigits>
     return code >= 48 && code <= 57;
   }
 
+  ({String prefix, String core, String suffix}) _splitAffixes(String s) {
+    var firstDigit = -1;
+    var lastDigit = -1;
+    for (var i = 0; i < s.length; i++) {
+      if (_isDigit(s[i])) {
+        if (firstDigit == -1) firstDigit = i;
+        lastDigit = i;
+      }
+    }
+    if (firstDigit == -1) {
+      return (prefix: '', core: s, suffix: '');
+    }
+    return (
+      prefix: s.substring(0, firstDigit),
+      core: s.substring(firstDigit, lastDigit + 1),
+      suffix: s.substring(lastDigit + 1),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final effectiveStyle = AppTypography.withTabularFigures(
@@ -142,12 +161,16 @@ class _SiqueRollingDigitsState extends State<SiqueRollingDigits>
 
     final curr = widget.text;
     final prev = _previousText;
+    final currParts = _splitAffixes(curr);
+    final prevParts = _splitAffixes(prev);
     final fontSize = effectiveStyle.fontSize ?? 16.0;
     final scaledFontSize = MediaQuery.textScalerOf(context).scale(fontSize);
     final lineHeight = scaledFontSize * (effectiveStyle.height ?? 1.18);
-    final maxLen = curr.length > prev.length ? curr.length : prev.length;
-    final prevPad = prev.padLeft(maxLen, ' ');
-    final currPad = curr.padLeft(maxLen, ' ');
+    final maxLen = currParts.core.length > prevParts.core.length
+        ? currParts.core.length
+        : prevParts.core.length;
+    final prevPad = prevParts.core.padLeft(maxLen, ' ');
+    final currPad = currParts.core.padLeft(maxLen, ' ');
 
     // Identify digit slots right-to-left for an 18ms stagger wave.
     var digitOrderFromRight = 0;
@@ -173,6 +196,8 @@ class _SiqueRollingDigitsState extends State<SiqueRollingDigits>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                if (currParts.prefix.isNotEmpty)
+                  Text(currParts.prefix, style: effectiveStyle),
                 for (var i = 0; i < maxLen; i++)
                   _buildSlot(
                     oldChar: prevPad[i],
@@ -182,6 +207,8 @@ class _SiqueRollingDigitsState extends State<SiqueRollingDigits>
                     delayMs: staggerByIndex[i],
                     totalMs: totalMs,
                   ),
+                if (currParts.suffix.isNotEmpty)
+                  Text(currParts.suffix, style: effectiveStyle),
               ],
             );
           },

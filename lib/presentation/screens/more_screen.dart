@@ -11,6 +11,7 @@ import 'package:sique/presentation/screens/profile_targets_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import 'package:sique/presentation/widgets/profile_avatar_button.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 
@@ -404,8 +405,10 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     return Semantics(
       button: true,
       hint: 'Opens account profile',
-      child: InkWell(
+      child: SiqueBouncy(
         key: const Key('more_account_card'),
+        scaleDown: 0.985,
+        haptic: SiqueHaptic.light,
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -477,7 +480,9 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     return Semantics(
       button: true,
       hint: 'Navigates to $title screen',
-      child: InkWell(
+      child: SiqueBouncy(
+        scaleDown: 0.985,
+        haptic: SiqueHaptic.light,
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(

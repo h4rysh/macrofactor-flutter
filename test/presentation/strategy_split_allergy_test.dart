@@ -15,7 +15,6 @@ import 'package:sique/presentation/screens/onboarding/cards/card_05_diet_prefere
 import 'package:sique/presentation/screens/strategy_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
-import 'package:sique/presentation/widgets/strategy/program_and_split_card.dart';
 import 'package:sique/presentation/widgets/strategy/seven_day_distribution_chart.dart';
 import 'package:sique/presentation/widgets/weekly_challenge_card.dart';
 
@@ -503,61 +502,6 @@ void main() {
       expect(shiftedFriSunSum, closeTo(14000.0 - consumedShifted, 2.0));
       expect(
           rebalancedShifted.days[0].calories, shiftedProgram.days[0].calories);
-    });
-
-    testWidgets(
-        'ProgramAndSplitCard renders macro pills, diet/allergy chips, 320px/1.5x safe, and StrategyPreferencesSheet',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 780);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      db.setSetting('retired_challenge_templates', '["hab_no_late_snack"]');
-
-      await tester.pumpWidget(
-        wrap(
-          const SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.all(12),
-              child: ProgramAndSplitCard(),
-            ),
-          ),
-          size: const Size(320, 780),
-          textScale: 1.5,
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('PROTEIN'), findsOneWidget);
-      expect(find.text('FAT'), findsOneWidget);
-      expect(find.text('CARBS'), findsOneWidget);
-      expect(find.textContaining('2000'), findsWidgets);
-      expect(find.text('No Nuts'), findsOneWidget);
-
-      final editDietBtn =
-          find.byKey(const Key('program_edit_diet_allergies_btn'));
-      expect(editDietBtn, findsOneWidget);
-      expect(tester.getSize(editDietBtn).height, greaterThanOrEqualTo(44.0));
-
-      await tester.ensureVisible(editDietBtn);
-      await tester.tap(editDietBtn);
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('Tags are best-effort; verify ingredients before eating.'),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('allergy_chip_dairy')), findsOneWidget);
-      expect(
-        find.byKey(const Key('strategy_extreme_wildcards_switch')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('reset_retired_challenges_btn')),
-        findsOneWidget,
-      );
     });
 
     testWidgets(

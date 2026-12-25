@@ -142,9 +142,21 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
 
     final entriesToCopy = <FoodLogEntry>[
       for (final src in sourceLogs)
-        src.copyWith(
+        FoodLogEntry(
           id: 0,
           date: _date,
+          mealType: src.mealType,
+          foodId: src.foodId,
+          foodName: src.foodName,
+          servingQuantity: src.servingQuantity,
+          unitName: src.unitName,
+          gramWeight: src.gramWeight,
+          calories: src.calories,
+          protein: src.protein,
+          carbs: src.carbs,
+          fat: src.fat,
+          fiber: src.fiber,
+          oilModifier: src.oilModifier,
           loggedAt: DateTime(
             targetYear,
             targetMonth,
@@ -153,9 +165,20 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
             src.loggedAt.minute,
             src.loggedAt.second,
           ),
+          iconSvg: src.iconSvg,
         ),
     ];
     final insertedIds = _db.foodDao.insertFoodLogsBatch(entriesToCopy);
+    refresh();
+    _notifyMutation();
+    return insertedIds;
+  }
+
+  /// Inserts [entries] atomically inside a single SQLite transaction and emits
+  /// one state refresh + mutation notification (used by batch Copy Yesterday).
+  List<int> addEntriesBatch(List<FoodLogEntry> entries) {
+    if (entries.isEmpty) return const [];
+    final insertedIds = _db.foodDao.insertFoodLogsBatch(entries);
     refresh();
     _notifyMutation();
     return insertedIds;
@@ -242,10 +265,7 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
   /// Batch-inserts multiple pre-built entries atomically so downstream Kalman
   /// and challenge providers recompute once instead of N times.
   void addEntries(List<FoodLogEntry> entries) {
-    if (entries.isEmpty) return;
-    _db.foodDao.insertFoodLogsBatch(entries);
-    refresh();
-    _notifyMutation();
+    addEntriesBatch(entries);
   }
 }
 

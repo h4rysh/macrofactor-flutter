@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/oil_modifier_display.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_secondary_controls.dart';
 
 /// Screen for configuring Food Log preferences and defaults.
 /// Automatically persists each configuration change directly to the database.
@@ -122,13 +124,14 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
           const SizedBox(height: 14),
           ...units.map((unit) {
             final isSelected = _defaultPortionUnit == unit;
-            return InkWell(
+            return SiqueBouncy(
+              scaleDown: 0.985,
+              haptic: SiqueHaptic.selection,
               onTap: () => _updateSetting(
                 'default_portion_unit',
                 unit,
                 () => _defaultPortionUnit = unit,
               ),
-              borderRadius: BorderRadius.circular(10),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
                 margin: const EdgeInsets.only(bottom: 6),
@@ -234,13 +237,14 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
           ...modifiers.map((mod) {
             final slug = OilModifierDisplay.canonicalSlugFromSetting(mod);
             final isSelected = _defaultOilModifier == slug;
-            return InkWell(
+            return SiqueBouncy(
+              scaleDown: 0.985,
+              haptic: SiqueHaptic.selection,
               onTap: () => _updateSetting(
                 'default_oil_modifier',
                 slug,
                 () => _defaultOilModifier = slug,
               ),
-              borderRadius: BorderRadius.circular(10),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
                 margin: const EdgeInsets.only(bottom: 6),
@@ -317,64 +321,58 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          Material(
-            type: MaterialType.transparency,
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                'Show Empty Hourly Slots',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: context.sc.textPrimary,
-                ),
+          SiqueSwitchRow(
+            padding: EdgeInsets.zero,
+            title: Text(
+              'Show Empty Hourly Slots',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: context.sc.textPrimary,
               ),
-              subtitle: Text(
-                'Show unused hours on the food timeline.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: context.sc.textSecondary,
-                ),
-              ),
-              value: _showEmptyHours,
-              onChanged: (val) {
-                _updateSetting(
-                  'show_empty_hours',
-                  val.toString(),
-                  () => _showEmptyHours = val,
-                );
-              },
             ),
+            subtitle: Text(
+              'Show unused hours on the food timeline.',
+              style: TextStyle(
+                fontSize: 12,
+                color: context.sc.textSecondary,
+              ),
+            ),
+            value: _showEmptyHours,
+            onChanged: (val) {
+              _updateSetting(
+                'show_empty_hours',
+                val.toString(),
+                () => _showEmptyHours = val,
+              );
+            },
           ),
           Divider(height: 16, color: context.sc.cardBorder),
-          Material(
-            type: MaterialType.transparency,
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                'Auto-Expand Meal Sections',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: context.sc.textPrimary,
-                ),
+          SiqueSwitchRow(
+            padding: EdgeInsets.zero,
+            title: Text(
+              'Auto-Expand Meal Sections',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: context.sc.textPrimary,
               ),
-              subtitle: Text(
-                'Keep meal sections open by default.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: context.sc.textSecondary,
-                ),
-              ),
-              value: _autoExpandMeals,
-              onChanged: (val) {
-                _updateSetting(
-                  'auto_expand_meals',
-                  val.toString(),
-                  () => _autoExpandMeals = val,
-                );
-              },
             ),
+            subtitle: Text(
+              'Keep meal sections open by default.',
+              style: TextStyle(
+                fontSize: 12,
+                color: context.sc.textSecondary,
+              ),
+            ),
+            value: _autoExpandMeals,
+            onChanged: (val) {
+              _updateSetting(
+                'auto_expand_meals',
+                val.toString(),
+                () => _autoExpandMeals = val,
+              );
+            },
           ),
         ],
       ),

@@ -224,31 +224,36 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     DateTime selectedDate,
     int hour,
   ) {
-    final insertedIds = <int>[];
-    for (final entry in yesterdayEntries) {
-      final newLoggedAt = DateTime(
-        selectedDate.year,
-        selectedDate.month,
-        selectedDate.day,
-        hour,
-        entry.loggedAt.minute,
-      );
-      final insertedId = ref.read(dailyFoodLogsProvider.notifier).addEntry(
-            food: entry.food,
-            portionUnit: PortionUnit(
-              id: 0,
-              foodId: entry.food.id,
-              unitName: entry.unitName,
-              gramsPerUnit: entry.gramWeight /
-                  (entry.servingQuantity > 0 ? entry.servingQuantity : 1.0),
-            ),
-            quantity: entry.servingQuantity,
-            mealType: MealType.forHour(hour),
-            oilModifier: entry.oilModifier,
-            loggedAt: newLoggedAt,
-          );
-      insertedIds.add(insertedId);
-    }
+    final targetDateStr = DateFormat('yyyy-MM-dd').format(selectedDate);
+    final entriesToCopy = <FoodLogEntry>[
+      for (final entry in yesterdayEntries)
+        FoodLogEntry(
+          id: 0,
+          date: targetDateStr,
+          mealType: MealType.forHour(hour),
+          foodId: entry.foodId,
+          foodName: entry.foodName,
+          servingQuantity: entry.servingQuantity,
+          unitName: entry.unitName,
+          gramWeight: entry.gramWeight,
+          calories: entry.calories,
+          protein: entry.protein,
+          carbs: entry.carbs,
+          fat: entry.fat,
+          fiber: entry.fiber,
+          oilModifier: entry.oilModifier,
+          loggedAt: DateTime(
+            selectedDate.year,
+            selectedDate.month,
+            selectedDate.day,
+            hour,
+            entry.loggedAt.minute,
+          ),
+          iconSvg: entry.iconSvg,
+        ),
+    ];
+    final insertedIds =
+        ref.read(dailyFoodLogsProvider.notifier).addEntriesBatch(entriesToCopy);
 
     final count = insertedIds.length;
     showSiqueSnackBar(
@@ -260,10 +265,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
         label: 'Undo',
         textColor: context.sc.activeBlueText,
         onPressed: () {
-          final notifier = ref.read(dailyFoodLogsProvider.notifier);
-          for (final id in insertedIds) {
-            notifier.removeEntry(id);
-          }
+          ref.read(dailyFoodLogsProvider.notifier).removeEntries(insertedIds);
         },
       ),
     );

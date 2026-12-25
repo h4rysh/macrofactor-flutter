@@ -4,6 +4,7 @@ import 'package:sique/domain/legal/legal_copy.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import 'package:sique/presentation/widgets/sique_logo_mark.dart';
+import 'package:sique/presentation/widgets/sique_secondary_controls.dart';
 
 /// Screen displaying app provenance, metabolic science, dataset citations, and architecture notes.
 class AboutScreen extends StatelessWidget {
@@ -100,7 +101,7 @@ class AboutScreen extends StatelessWidget {
           Semantics(
             link: true,
             label: 'Open Medical Disclaimer',
-            child: ListTile(
+            child: SiqueSettingsRow(
               key: const Key('about_medical_disclaimer_btn'),
               leading: Icon(Icons.health_and_safety_outlined,
                   color: context.sc.accent),
@@ -128,7 +129,7 @@ class AboutScreen extends StatelessWidget {
           Semantics(
             link: true,
             label: 'Open Privacy Policy',
-            child: ListTile(
+            child: SiqueSettingsRow(
               key: const Key('about_privacy_policy_btn'),
               leading:
                   Icon(Icons.privacy_tip_outlined, color: context.sc.accent),

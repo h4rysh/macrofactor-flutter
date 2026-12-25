@@ -7,6 +7,7 @@ import 'package:sique/data/local/dao/nutrient_explorer_dao.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_secondary_controls.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// 36-Biomarker Nutrient Explorer with 7d/14d/30d rolling averages,
@@ -65,8 +66,8 @@ class _NutrientExplorerScreenState
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       for (final d in [7, 14, 30])
-                        ChoiceChip(
-                          label: Text('${d}d'),
+                        SiquePillChip(
+                          label: '${d}d',
                           selected: _windowDays == d,
                           onSelected: (_) => setState(() => _windowDays = d),
                         ),
@@ -106,11 +107,8 @@ class _NutrientExplorerScreenState
                         ])
                           Padding(
                             padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(
-                                entry.$2,
-                                style: const TextStyle(fontSize: 12),
-                              ),
+                            child: SiquePillChip(
+                              label: entry.$2,
                               selected: _category == entry.$1,
                               onSelected: (_) =>
                                   setState(() => _category = entry.$1),
@@ -163,7 +161,7 @@ class _NutrientExplorerScreenState
       margin: const EdgeInsets.only(bottom: 10),
       shape:
           const RoundedRectangleBorder(borderRadius: AppRadii.lgBorderRadius),
-      child: ListTile(
+      child: SiqueSettingsRow(
         onTap: () => _showDetailSheet(context, db, item, now),
         title: Row(
           children: [

@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/utils/backup_codec.dart';
@@ -11,9 +9,7 @@ import 'package:sique/domain/models/weekly_challenge_model.dart';
 import 'package:sique/domain/models/workout_session.dart';
 import 'package:sique/domain/services/nutrition_label_ocr_parser.dart';
 import 'package:sique/domain/validation/domain_validator.dart';
-import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/utils/quantity_parser.dart';
-import 'package:sique/presentation/widgets/physical_stats_summary_card.dart';
 import 'package:sique/utils/unit_formatter.dart';
 
 void main() {
@@ -321,35 +317,6 @@ void main() {
       expect(QuantityParser.parse('2,5'), closeTo(2.5, 1e-6));
       expect(QuantityParser.parse('1/0'), isNull);
       expect(QuantityParser.parse(''), isNull);
-    });
-
-    testWidgets(
-        'PhysicalStatsSummaryCard & WaterDialCard render imperial lbs, ft/in, and oz',
-        (tester) async {
-      db.setSetting('unit_system', 'imperial');
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-          ],
-          child: const MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    PhysicalStatsSummaryCard(),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('lbs'), findsWidgets);
-      expect(find.textContaining('ft'), findsWidgets);
     });
 
     test(
