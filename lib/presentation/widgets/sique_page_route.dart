@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
+import 'package:sique/presentation/widgets/sique_sheet_depth_host.dart';
 
 /// Unified Sique route transition grammar replacing stock iOS Cupertino pushes.
 ///
@@ -14,7 +15,8 @@ class SiquePageRoute<T> extends PageRouteBuilder<T> {
   }) : super(
           transitionDuration: AppMotion.normal,
           reverseTransitionDuration: AppMotion.fast,
-          pageBuilder: (context, _, __) => builder(context),
+          pageBuilder: (context, _, __) =>
+              SiqueSheetDepthHost(child: builder(context)),
           transitionsBuilder: (context, animation, _, child) =>
               _buildHorizontalSlide(context, animation, child),
         );
@@ -26,7 +28,8 @@ class SiquePageRoute<T> extends PageRouteBuilder<T> {
           fullscreenDialog: true,
           transitionDuration: AppMotion.normal,
           reverseTransitionDuration: AppMotion.fast,
-          pageBuilder: (context, _, __) => builder(context),
+          pageBuilder: (context, _, __) =>
+              SiqueSheetDepthHost(child: builder(context)),
           transitionsBuilder: (context, animation, _, child) =>
               _buildVerticalRise(context, animation, child),
         );

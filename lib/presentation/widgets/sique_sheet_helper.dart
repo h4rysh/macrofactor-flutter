@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
+import 'package:sique/presentation/widgets/sique_sheet_depth_host.dart';
 
 /// Shared modal bottom sheet helper enforcing Sique's unified
-/// [AppMotion.sheetAnimationStyle] and safe-area defaults.
+/// [AppMotion.sheetAnimationStyle], safe-area defaults, and global 3D page
+/// depth recession via [SiqueSheetDepthScope].
 Future<T?> showSiqueSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -15,21 +17,38 @@ Future<T?> showSiqueSheet<T>({
   bool useRootNavigator = false,
   Clip? clipBehavior,
   BoxConstraints? constraints,
+  void Function(Object token)? onTokenRegistered,
 }) {
-  return showModalBottomSheet<T>(
-    context: context,
+  final disableAnimations = MediaQuery.disableAnimationsOf(context);
+  final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
+  final route = ModalBottomSheetRoute<T>(
     builder: builder,
-    backgroundColor: backgroundColor,
-    shape: shape,
+    capturedThemes: InheritedTheme.capture(
+      from: context,
+      to: navigator.context,
+    ),
     isScrollControlled: isScrollControlled,
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     useSafeArea: useSafeArea,
-    useRootNavigator: useRootNavigator,
+    backgroundColor: backgroundColor,
+    shape: shape,
     clipBehavior: clipBehavior,
     constraints: constraints,
-    sheetAnimationStyle: MediaQuery.disableAnimationsOf(context)
+    sheetAnimationStyle: disableAnimations
         ? AnimationStyle.noAnimation
         : AppMotion.sheetAnimationStyle,
   );
+
+  final result = navigator.push(route);
+  if (!disableAnimations) {
+    final animation = route.animation;
+    final depthController = SiqueSheetDepthScope.readOf(context);
+    if (animation != null && depthController != null) {
+      final token = depthController.register(animation);
+      onTokenRegistered?.call(token);
+      route.completed.whenComplete(() => depthController.unregister(token));
+    }
+  }
+  return result;
 }

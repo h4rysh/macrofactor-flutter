@@ -7,6 +7,7 @@ import '../providers/notification_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_lifecycle_sync_observer.dart';
 import '../widgets/sique_bouncy.dart';
+import '../widgets/sique_sheet_depth_host.dart';
 import '../widgets/sique_snackbar_helper.dart';
 import 'dashboard_screen.dart';
 import 'food_log_screen.dart';
@@ -149,146 +150,151 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
               _switchToTab(1);
             }
           },
-          child: Scaffold(
-            extendBody: true,
-            backgroundColor: context.sc.background,
-            body: Stack(
-              fit: StackFit.expand,
-              children: [
-                for (int i = 0; i < _screens.length; i++)
-                  _buildTabPage(context, index: i, child: _screens[i]),
-              ],
-            ),
-            bottomNavigationBar: SafeArea(
-              top: false,
-              bottom: true,
-              child: Container(
-                margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.55),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                    BoxShadow(
-                      color: context.sc.cardShadow,
-                      blurRadius: 24,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: RepaintBoundary(
-                  child: ClipRRect(
+          child: SiqueSheetDepthHost(
+            child: Scaffold(
+              extendBody: true,
+              backgroundColor: context.sc.background,
+              body: Stack(
+                fit: StackFit.expand,
+                children: [
+                  for (int i = 0; i < _screens.length; i++)
+                    _buildTabPage(context, index: i, child: _screens[i]),
+                ],
+              ),
+              bottomNavigationBar: SafeArea(
+                top: false,
+                bottom: true,
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(AppRadii.pill),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.sc.dockBackground,
-                          borderRadius: BorderRadius.circular(AppRadii.pill),
-                          border: Border.all(
-                            color: context.sc.dockBorder,
-                            width: 1,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.55),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                      BoxShadow(
+                        color: context.sc.cardShadow,
+                        blurRadius: 24,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: RepaintBoundary(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 6,
                           ),
-                        ),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 58),
-                          child: Row(
-                            children: [
-                              // 1. Dashboard Tab
-                              _buildNavItem(
-                                index: 0,
-                                icon: Icons.grid_view_outlined,
-                                selectedIcon: Icons.grid_view_rounded,
-                                label: 'Dashboard',
-                              ),
+                          decoration: BoxDecoration(
+                            color: context.sc.dockBackground,
+                            borderRadius: BorderRadius.circular(AppRadii.pill),
+                            border: Border.all(
+                              color: context.sc.dockBorder,
+                              width: 1,
+                            ),
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 58),
+                            child: Row(
+                              children: [
+                                // 1. Dashboard Tab
+                                _buildNavItem(
+                                  index: 0,
+                                  icon: Icons.grid_view_outlined,
+                                  selectedIcon: Icons.grid_view_rounded,
+                                  label: 'Dashboard',
+                                ),
 
-                              // 2. Log Tab
-                              _buildNavItem(
-                                index: 1,
-                                icon: Icons.restaurant_menu_rounded,
-                                selectedIcon: Icons.restaurant_rounded,
-                                label: 'Food Log',
-                              ),
+                                // 2. Log Tab
+                                _buildNavItem(
+                                  index: 1,
+                                  icon: Icons.restaurant_menu_rounded,
+                                  selectedIcon: Icons.restaurant_rounded,
+                                  label: 'Food Log',
+                                ),
 
-                              // 3. Center Floating Action Button (+)
-                              // Fixed 56dp slot so the 4 labeled tabs get generous width
-                              SizedBox(
-                                width: 56,
-                                child: Center(
-                                  heightFactor: 1.0,
-                                  child: Semantics(
-                                    button: true,
-                                    label: 'Open quick actions menu',
-                                    hint: 'Long press to search food directly',
-                                    onTap: () {
-                                      AppHaptics.mediumImpact();
-                                      _openQuickActions(context);
-                                    },
-                                    onLongPress: () {
-                                      AppHaptics.heavyImpact();
-                                      Navigator.push(
-                                        context,
-                                        FoodSearchScreen.route(),
-                                      );
-                                    },
-                                    child: ExcludeSemantics(
-                                      child: SiqueBouncy(
-                                        haptic: SiqueHaptic.medium,
-                                        scaleDown: 0.92,
-                                        onTap: () {
-                                          _openQuickActions(context);
-                                        },
-                                        onLongPress: () {
-                                          Navigator.push(
-                                            context,
-                                            FoodSearchScreen.route(),
-                                          );
-                                        },
-                                        child: Container(
-                                          key: const Key('center_action_fab'),
-                                          width: 48,
-                                          height: 48,
-                                          decoration: BoxDecoration(
-                                            color: context.sc.buttonBackground,
-                                            shape: BoxShape.circle,
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: context.sc.cardShadow,
-                                                blurRadius: 12,
-                                                offset: const Offset(0, 4),
-                                              ),
-                                            ],
-                                          ),
-                                          child: AnimatedScale(
-                                            scale:
-                                                _quickActionsOpen ? 0.92 : 1.0,
-                                            duration:
-                                                MediaQuery.disableAnimationsOf(
-                                                        context)
-                                                    ? Duration.zero
-                                                    : AppMotion.fast,
-                                            curve: AppMotion.stitchSpring,
-                                            child: AnimatedRotation(
-                                              turns: _quickActionsOpen
-                                                  ? 0.125
-                                                  : 0.0,
+                                // 3. Center Floating Action Button (+)
+                                // Fixed 56dp slot so the 4 labeled tabs get generous width
+                                SizedBox(
+                                  width: 56,
+                                  child: Center(
+                                    heightFactor: 1.0,
+                                    child: Semantics(
+                                      button: true,
+                                      label: 'Open quick actions menu',
+                                      hint:
+                                          'Long press to search food directly',
+                                      onTap: () {
+                                        AppHaptics.mediumImpact();
+                                        _openQuickActions(context);
+                                      },
+                                      onLongPress: () {
+                                        AppHaptics.heavyImpact();
+                                        Navigator.push(
+                                          context,
+                                          FoodSearchScreen.route(),
+                                        );
+                                      },
+                                      child: ExcludeSemantics(
+                                        child: SiqueBouncy(
+                                          haptic: SiqueHaptic.medium,
+                                          scaleDown: 0.92,
+                                          onTap: () {
+                                            _openQuickActions(context);
+                                          },
+                                          onLongPress: () {
+                                            Navigator.push(
+                                              context,
+                                              FoodSearchScreen.route(),
+                                            );
+                                          },
+                                          child: Container(
+                                            key: const Key('center_action_fab'),
+                                            width: 48,
+                                            height: 48,
+                                            decoration: BoxDecoration(
+                                              color:
+                                                  context.sc.buttonBackground,
+                                              shape: BoxShape.circle,
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: context.sc.cardShadow,
+                                                  blurRadius: 12,
+                                                  offset: const Offset(0, 4),
+                                                ),
+                                              ],
+                                            ),
+                                            child: AnimatedScale(
+                                              scale: _quickActionsOpen
+                                                  ? 0.92
+                                                  : 1.0,
                                               duration: MediaQuery
                                                       .disableAnimationsOf(
                                                           context)
                                                   ? Duration.zero
                                                   : AppMotion.fast,
                                               curve: AppMotion.stitchSpring,
-                                              child: Icon(
-                                                Icons.add_rounded,
-                                                color: context.sc.buttonText,
-                                                size: 28,
+                                              child: AnimatedRotation(
+                                                turns: _quickActionsOpen
+                                                    ? 0.125
+                                                    : 0.0,
+                                                duration: MediaQuery
+                                                        .disableAnimationsOf(
+                                                            context)
+                                                    ? Duration.zero
+                                                    : AppMotion.fast,
+                                                curve: AppMotion.stitchSpring,
+                                                child: Icon(
+                                                  Icons.add_rounded,
+                                                  color: context.sc.buttonText,
+                                                  size: 28,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -297,24 +303,24 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                                     ),
                                   ),
                                 ),
-                              ),
 
-                              // 4. Strategy Tab
-                              _buildNavItem(
-                                index: 2,
-                                icon: Icons.hub_outlined,
-                                selectedIcon: Icons.hub_rounded,
-                                label: 'Strategy',
-                              ),
+                                // 4. Strategy Tab
+                                _buildNavItem(
+                                  index: 2,
+                                  icon: Icons.hub_outlined,
+                                  selectedIcon: Icons.hub_rounded,
+                                  label: 'Strategy',
+                                ),
 
-                              // 5. More Tab
-                              _buildNavItem(
-                                index: 3,
-                                icon: Icons.more_horiz_outlined,
-                                selectedIcon: Icons.more_horiz_rounded,
-                                label: 'More',
-                              ),
-                            ],
+                                // 5. More Tab
+                                _buildNavItem(
+                                  index: 3,
+                                  icon: Icons.more_horiz_outlined,
+                                  selectedIcon: Icons.more_horiz_rounded,
+                                  label: 'More',
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

@@ -16,6 +16,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/onboarding_coordinator.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_lottie.dart';
+import 'package:sique/presentation/widgets/sique_sheet_depth_host.dart';
 import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 
 void _configureGlobalErrorBoundaries({bool enableCrashlytics = false}) {
@@ -377,6 +378,8 @@ class SiqueApp extends ConsumerStatefulWidget {
 }
 
 class _SiqueAppState extends ConsumerState<SiqueApp> {
+  final SiqueSheetDepthController _depthController =
+      SiqueSheetDepthController();
   bool _bannerDismissed = false;
 
   @override
@@ -387,94 +390,103 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
   }
 
   @override
+  void dispose() {
+    _depthController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
     return SiqueThemeWipeHost(
-      child: MaterialApp(
-        restorationScopeId: 'sique_app_root', // ISS-8-02
-        title: 'Sique',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: themeMode,
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [
-          Locale('en', 'IN'),
-          Locale('en', 'US'),
-          Locale('en', 'GB'),
-        ],
-        builder: (context, child) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
-          final overlayStyle = SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness:
-                isDark ? Brightness.light : Brightness.dark,
-            statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-            systemNavigationBarColor: Colors.transparent,
-            systemNavigationBarIconBrightness:
-                isDark ? Brightness.light : Brightness.dark,
-            systemNavigationBarDividerColor: Colors.transparent,
-            systemNavigationBarContrastEnforced: false,
-          );
-          final content = AnnotatedRegion<SystemUiOverlayStyle>(
-            value: overlayStyle,
-            child: MediaQuery.withClampedTextScaling(
-              minScaleFactor: 1.0,
-              maxScaleFactor: 2.0,
-              child: child!,
-            ),
-          );
-          if (!widget.isVolatileStorage || _bannerDismissed) {
-            return content;
-          }
-          return Column(
-            children: [
-              Material(
-                color: context.sc.warning,
-                child: SafeArea(
-                  bottom: false,
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: Row(
-                      children: [
-                        Icon(Icons.warning_amber_rounded,
-                            size: 16, color: context.sc.background),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Temporary storage active: logs will not persist after closing Sique.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: context.sc.background,
+      child: SiqueSheetDepthScope(
+        controller: _depthController,
+        child: MaterialApp(
+          restorationScopeId: 'sique_app_root', // ISS-8-02
+          title: 'Sique',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeMode,
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [
+            Locale('en', 'IN'),
+            Locale('en', 'US'),
+            Locale('en', 'GB'),
+          ],
+          builder: (context, child) {
+            final isDark = Theme.of(context).brightness == Brightness.dark;
+            final overlayStyle = SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness:
+                  isDark ? Brightness.light : Brightness.dark,
+              statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarIconBrightness:
+                  isDark ? Brightness.light : Brightness.dark,
+              systemNavigationBarDividerColor: Colors.transparent,
+              systemNavigationBarContrastEnforced: false,
+            );
+            final content = AnnotatedRegion<SystemUiOverlayStyle>(
+              value: overlayStyle,
+              child: MediaQuery.withClampedTextScaling(
+                minScaleFactor: 1.0,
+                maxScaleFactor: 2.0,
+                child: child!,
+              ),
+            );
+            if (!widget.isVolatileStorage || _bannerDismissed) {
+              return content;
+            }
+            return Column(
+              children: [
+                Material(
+                  color: context.sc.warning,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      child: Row(
+                        children: [
+                          Icon(Icons.warning_amber_rounded,
+                              size: 16, color: context.sc.background),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Temporary storage active: logs will not persist after closing Sique.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: context.sc.background,
+                              ),
                             ),
                           ),
-                        ),
-                        IconButton(
-                          tooltip: 'Dismiss storage warning',
-                          padding: EdgeInsets.zero,
-                          constraints:
-                              const BoxConstraints(minWidth: 48, minHeight: 48),
-                          icon: Icon(Icons.close_rounded,
-                              size: 18, color: context.sc.background),
-                          onPressed: () =>
-                              setState(() => _bannerDismissed = true),
-                        ),
-                      ],
+                          IconButton(
+                            tooltip: 'Dismiss storage warning',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                                minWidth: 48, minHeight: 48),
+                            icon: Icon(Icons.close_rounded,
+                                size: 18, color: context.sc.background),
+                            onPressed: () =>
+                                setState(() => _bannerDismissed = true),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Expanded(child: content),
-            ],
-          );
-        },
-        home: const OnboardingCoordinator(),
+                Expanded(child: content),
+              ],
+            );
+          },
+          home: const OnboardingCoordinator(),
+        ),
       ),
     );
   }
