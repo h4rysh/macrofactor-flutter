@@ -430,9 +430,8 @@ class StrategyScreen extends ConsumerWidget {
                   ref.read(userProfileProvider.notifier).updateProfile(
                         profile.copyWith(
                           isInDietBreak: enabled,
-                          reverseDietPacing: enabled
-                              ? 'none'
-                              : profile.reverseDietPacing,
+                          reverseDietPacing:
+                              enabled ? 'none' : profile.reverseDietPacing,
                         ),
                       );
                 },

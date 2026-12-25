@@ -101,7 +101,8 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[\d.,+\-*/ ]')),
+                      FilteringTextInputFormatter.allow(
+                          RegExp(r'[\d.,+\-*/ ]')),
                       LengthLimitingTextInputFormatter(12),
                     ],
                     decoration: const InputDecoration(
@@ -172,8 +173,8 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                 ),
                 items: effectiveUnits.map((u) {
                   final unitName = u.unitName;
-                  final isGramUnit =
-                      unitName.toLowerCase() == 'grams' || u.gramsPerUnit <= 1.0;
+                  final isGramUnit = unitName.toLowerCase() == 'grams' ||
+                      u.gramsPerUnit <= 1.0;
                   final hasInlineWeight = RegExp(
                     r'\(\s*\d+(?:\.\d+)?\s*(?:g|gm|gms|ml)\s*\)',
                     caseSensitive: false,

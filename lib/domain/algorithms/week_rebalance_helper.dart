@@ -206,6 +206,18 @@ class WeekRebalanceHelper {
     return null;
   }
 
+  /// Builds a deterministic signature for an already-rebalanced week state so
+  /// repeated taps cannot compound or re-trigger the rebalance pill until
+  /// logged intake or completed days actually change.
+  static String buildRebalanceSignature({
+    required DateTime weekMonday,
+    required int completedDaysCount,
+    required double consumedCaloriesSoFar,
+    required double excludedWildcardSavingsKcal,
+  }) {
+    return '${formatDate(weekMonday)}|$completedDaysCount|${consumedCaloriesSoFar.round()}|${excludedWildcardSavingsKcal.round()}';
+  }
+
   /// Computes Planned-vs-Logged metrics and rebalance eligibility for the ISO
   /// week containing [currentDate].
   static WeekRebalanceSummary compute({
@@ -214,14 +226,16 @@ class WeekRebalanceHelper {
     required Map<String, double> loggedCaloriesByDate,
     required Map<String, bool> dayCompletions,
     required Set<String> completedLowCalWildcardDates,
+    String? lastRebalancedSignature,
+    double? baselineDailyCalories,
   }) {
     final monday = mondayOfWeek(currentDate);
     final todayIndex = (currentDate.weekday - 1).clamp(0, 6);
 
     final dayEntries = <WeekDayPlanVsLogged>[];
     var excludedWildcardSavings = 0.0;
-    var effectiveDeviation = 0.0;
     var effectiveConsumedForEngine = 0.0;
+    var remainingPlannedKcal = 0.0;
     var completedCountForEngine = 0;
 
     final orderedDays = [...program.days]
@@ -262,13 +276,14 @@ class WeekRebalanceHelper {
             excludedWildcardSavings += wildcardSaved;
             effectiveConsumedForEngine += loggedKcal;
           } else {
-            effectiveDeviation += (loggedKcal - day.calories);
             effectiveConsumedForEngine += loggedKcal;
           }
         } else {
           // Unlogged past days must not dump phantom savings into remaining days.
           effectiveConsumedForEngine += day.calories;
         }
+      } else {
+        remainingPlannedKcal += day.calories;
       }
 
       dayEntries.add(
@@ -286,9 +301,28 @@ class WeekRebalanceHelper {
       );
     }
 
+    final totalWeeklyBudget = (baselineDailyCalories != null &&
+            baselineDailyCalories.isFinite &&
+            baselineDailyCalories > 0)
+        ? baselineDailyCalories * 7.0
+        : orderedDays.fold<double>(0.0, (sum, d) => sum + d.calories);
+    final effectiveDeviation = (effectiveConsumedForEngine +
+            excludedWildcardSavings +
+            remainingPlannedKcal) -
+        totalWeeklyBudget;
+
     final remainingDays = math.max(0, 7 - completedCountForEngine);
     final hasAnyRealDeviation =
         effectiveDeviation.abs() >= rebalanceTriggerThresholdKcal;
+    final currentSig = buildRebalanceSignature(
+      weekMonday: monday,
+      completedDaysCount: completedCountForEngine,
+      consumedCaloriesSoFar: effectiveConsumedForEngine,
+      excludedWildcardSavingsKcal: excludedWildcardSavings,
+    );
+    final alreadyRebalanced = lastRebalancedSignature != null &&
+        lastRebalancedSignature.isNotEmpty &&
+        lastRebalancedSignature == currentSig;
 
     return WeekRebalanceSummary(
       days: dayEntries,
@@ -297,7 +331,8 @@ class WeekRebalanceHelper {
       effectiveConsumedForEngine: effectiveConsumedForEngine,
       completedCountForEngine: completedCountForEngine,
       remainingDaysCount: remainingDays,
-      shouldShowRebalancePill: completedCountForEngine > 0 &&
+      shouldShowRebalancePill: !alreadyRebalanced &&
+          completedCountForEngine > 0 &&
           remainingDays >= 1 &&
           hasAnyRealDeviation,
     );

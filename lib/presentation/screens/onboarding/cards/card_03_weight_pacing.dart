@@ -174,8 +174,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
       children: [
         Expanded(
           child: ListView(
-            keyboardDismissBehavior:
-                ScrollViewKeyboardDismissBehavior.onDrag,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
               Text(

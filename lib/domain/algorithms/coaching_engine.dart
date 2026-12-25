@@ -89,6 +89,7 @@ class CoachingEngine {
     required double consumedCaloriesSoFar,
     required int completedDaysCount,
     double excludedWildcardSavingsKcal = 0.0,
+    double? baselineDailyCalories,
   }) {
     return WeeklyProgramBuilder.rebalanceRemainingWeek(
       currentProgram: currentProgram,
@@ -96,6 +97,7 @@ class CoachingEngine {
       consumedCaloriesSoFar: consumedCaloriesSoFar,
       completedDaysCount: completedDaysCount,
       excludedWildcardSavingsKcal: excludedWildcardSavingsKcal,
+      baselineDailyCalories: baselineDailyCalories,
     );
   }
 

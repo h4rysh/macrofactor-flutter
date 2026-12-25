@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "603143912752",
-    "project_id": "sique-app-harrish",
-    "storage_bucket": "sique-app-harrish.firebasestorage.app"
+    "project_number": "000000000000",
+    "project_id": "sique-app-example",
+    "storage_bucket": "sique-app-example.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:603143912752:android:28a6912f9de0e493209cf5",
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
         "android_client_info": {
           "package_name": "com.h4rysh.sique"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBn07a0BZqXpZU1Y2wlY6gNy4iP63e4L8o"
+          "current_key": "REPLACE_WITH_YOUR_FIREBASE_API_KEY"
         }
       ],
       "services": {

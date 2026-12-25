@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sique/domain/algorithms/week_rebalance_helper.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/ui_query_providers.dart';
@@ -91,9 +92,7 @@ class _SevenDayDistributionChartState
         if (d.loggedKcal > 0) d.loggedKcal,
       ],
     ];
-    final maxCal = allCalValues.fold<double>(0.0, max);
-    final minCal = allCalValues.fold<double>(9999.0, min);
-    final range = max(maxCal - minCal, 250.0);
+    final scaleMax = max(allCalValues.fold<double>(0.0, max), 1.0);
 
     final hasLoggedInWeek = summary.days.any((d) => d.loggedKcal > 0);
     final hasWildcardDay =
@@ -182,7 +181,7 @@ class _SevenDayDistributionChartState
                     '7-day calorie distribution chart. Drag horizontally or tap a day bar to inspect.',
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onHorizontalDragDown: (d) => _handleScrub(
+                  onHorizontalDragStart: (d) => _handleScrub(
                     context,
                     d.localPosition,
                     constraints.maxWidth,
@@ -204,15 +203,13 @@ class _SevenDayDistributionChartState
                         final isSelected = idx == selectedIdx;
                         final isWorkout = day.isWorkoutDay;
 
+                        final safeDayCalories =
+                            day.calories.isFinite ? day.calories : 0.0;
                         final plannedFactor =
-                            (0.35 + (0.65 * ((day.calories - minCal) / range)))
-                                .clamp(0.22, 1.0);
+                            (safeDayCalories / scaleMax).clamp(0.15, 1.0);
                         final loggedFactor = stats.loggedKcal <= 0
                             ? 0.0
-                            : (0.20 +
-                                    (0.80 *
-                                        ((stats.loggedKcal - minCal) / range)))
-                                .clamp(0.14, 1.0);
+                            : (stats.loggedKcal / scaleMax).clamp(0.06, 1.0);
                         final isOverBudget =
                             stats.loggedKcal > day.calories * 1.05;
                         final loggedColor = stats.isCompletedWildcardBonusDay
@@ -283,10 +280,12 @@ class _SevenDayDistributionChartState
                                                             plannedFactor))
                                                     .clamp(0.0, 1.0)
                                                 : 0.0;
+                                            final isFullFill = animLogged >=
+                                                (animPlanned * 0.94);
                                             return Stack(
                                               alignment: Alignment.bottomCenter,
                                               children: [
-                                                // Planned target bar (reference shell)
+                                                // Planned target bar (background shell)
                                                 FractionallySizedBox(
                                                   heightFactor: animPlanned
                                                       .clamp(0.04, 1.0),
@@ -316,38 +315,73 @@ class _SevenDayDistributionChartState
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               8),
-                                                      border: Border.all(
-                                                        color: isSelected
-                                                            ? sc.accent
-                                                            : hasLoggedInWeek
-                                                                ? sc.accent
-                                                                    .withValues(
-                                                                        alpha:
-                                                                            0.28)
-                                                                : Colors
-                                                                    .transparent,
-                                                        width: isSelected
-                                                            ? 1.5
-                                                            : 1.0,
-                                                      ),
                                                     ),
                                                   ),
                                                 ),
-                                                // Logged overlay bar
+                                                // Logged fill bar (full-width flush inside shell)
                                                 if (loggedFactor > 0)
                                                   FractionallySizedBox(
                                                     heightFactor: animLogged
                                                         .clamp(0.04, 1.0),
-                                                    widthFactor: 0.62,
-                                                    child: Container(
-                                                      decoration: BoxDecoration(
-                                                        color: loggedColor,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(6),
+                                                    widthFactor: 1.0,
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              1.0),
+                                                      child: Container(
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: loggedColor,
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .vertical(
+                                                            bottom: const Radius
+                                                                .circular(7),
+                                                            top:
+                                                                Radius.circular(
+                                                              isFullFill
+                                                                  ? 7
+                                                                  : 4,
+                                                            ),
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
+                                                // Crisp planned outline & selected border on top
+                                                IgnorePointer(
+                                                  child: FractionallySizedBox(
+                                                    heightFactor: animPlanned
+                                                        .clamp(0.04, 1.0),
+                                                    widthFactor: 1.0,
+                                                    child: AnimatedContainer(
+                                                      duration: MediaQuery
+                                                              .disableAnimationsOf(
+                                                                  context)
+                                                          ? Duration.zero
+                                                          : AppMotion.fast,
+                                                      decoration: BoxDecoration(
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(8),
+                                                        border: Border.all(
+                                                          color: isSelected
+                                                              ? sc.accent
+                                                              : hasLoggedInWeek
+                                                                  ? sc.accent
+                                                                      .withValues(
+                                                                          alpha:
+                                                                              0.32)
+                                                                  : Colors
+                                                                      .transparent,
+                                                          width: isSelected
+                                                              ? 1.5
+                                                              : 1.0,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
                                               ],
                                             );
                                           },
@@ -380,7 +414,9 @@ class _SevenDayDistributionChartState
                                             const SizedBox(width: 2),
                                           ],
                                           Text(
-                                            day.dayName.substring(0, 3),
+                                            day.dayName.length >= 3
+                                                ? day.dayName.substring(0, 3)
+                                                : day.dayName,
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: isSelected
@@ -532,6 +568,9 @@ class _SevenDayDistributionChartState
                       completedDaysCount: summary.completedCountForEngine,
                       excludedWildcardSavingsKcal:
                           summary.excludedWildcardSavingsKcal,
+                      weekMonday: WeekRebalanceHelper.mondayOfWeek(
+                        ref.read(clockProvider)(),
+                      ),
                     );
                 final updated = ref.read(weeklyMacroProgramProvider);
                 showSiqueSnackBar(

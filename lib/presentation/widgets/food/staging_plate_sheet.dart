@@ -453,14 +453,12 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                                               final rawUnit = item
                                                   .portionUnit.unitName
                                                   .trim();
-                                              final cleanedUnit =
-                                                  rawUnit.startsWith('1 ')
-                                                      ? rawUnit
-                                                          .substring(2)
-                                                          .trim()
-                                                      : rawUnit;
-                                              final qtyStr = item.quantity
-                                                  .toStringAsFixed(
+                                              final cleanedUnit = rawUnit
+                                                      .startsWith('1 ')
+                                                  ? rawUnit.substring(2).trim()
+                                                  : rawUnit;
+                                              final qtyStr =
+                                                  item.quantity.toStringAsFixed(
                                                 item.quantity ==
                                                         item.quantity
                                                             .roundToDouble()

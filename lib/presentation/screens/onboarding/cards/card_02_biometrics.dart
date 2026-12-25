@@ -141,8 +141,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
       children: [
         Expanded(
           child: ListView(
-            keyboardDismissBehavior:
-                ScrollViewKeyboardDismissBehavior.onDrag,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             children: [
               Text(
@@ -651,8 +650,10 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
   }
 
   void _updateHeightFromFtIn() {
-    final ft = double.tryParse(_feetController.text.replaceAll(',', '.')) ?? 5.0;
-    final inch = double.tryParse(_inchesController.text.replaceAll(',', '.')) ?? 0.0;
+    final ft =
+        double.tryParse(_feetController.text.replaceAll(',', '.')) ?? 5.0;
+    final inch =
+        double.tryParse(_inchesController.text.replaceAll(',', '.')) ?? 0.0;
     final totalInches = (ft * 12.0) + inch;
     final cm = (totalInches * 2.54).clamp(100.0, 250.0);
     setState(() => _heightCm = cm);

@@ -215,90 +215,90 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                       labelStyle: TextStyle(color: context.sc.textSecondary),
                     ),
                   ),
-                if (validationError != null) ...[
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Semantics(
-                      container: true,
-                      liveRegion: true,
-                      child: Text(
-                        validationError!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: context.sc.errorText,
+                  if (validationError != null) ...[
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Semantics(
+                        container: true,
+                        liveRegion: true,
+                        child: Text(
+                          validationError!,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: context.sc.errorText,
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (nameCtrl.text.trim().isEmpty) {
-                  setDialogState(
-                    () => validationError = 'Please enter a recipe name.',
-                  );
-                  return;
-                }
-                final s = int.tryParse(servingsCtrl.text.trim());
-                if (s == null || s < 1) {
-                  setDialogState(
-                    () => validationError = 'Servings must be at least 1.',
-                  );
-                  return;
-                }
-                final macroFields = [
-                  ('Calories', kcalCtrl.text.trim()),
-                  ('Protein', pCtrl.text.trim()),
-                  ('Carbs', cCtrl.text.trim()),
-                  ('Fat', fCtrl.text.trim()),
-                ];
-                for (final (label, raw) in macroFields) {
-                  if (raw.isEmpty) continue;
-                  final parsed = double.tryParse(raw.replaceAll(',', '.'));
-                  if (parsed == null || !parsed.isFinite || parsed < 0) {
-                    setDialogState(
-                      () => validationError =
-                          '$label must be a non-negative number.',
-                    );
-                    return;
-                  }
-                }
-                final rawWeight = totalWeightCtrl.text.trim();
-                if (rawWeight.isNotEmpty) {
-                  final parsedWeight =
-                      double.tryParse(rawWeight.replaceAll(',', '.'));
-                  if (parsedWeight == null ||
-                      !parsedWeight.isFinite ||
-                      parsedWeight <= 0) {
-                    setDialogState(
-                      () => validationError =
-                          'Total Weight must be a positive number.',
-                    );
-                    return;
-                  }
-                }
-                Navigator.of(ctx).pop(true);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.sc.accent,
-                foregroundColor: context.sc.buttonText,
               ),
-              child: const Text('Save'),
             ),
-          ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (nameCtrl.text.trim().isEmpty) {
+                    setDialogState(
+                      () => validationError = 'Please enter a recipe name.',
+                    );
+                    return;
+                  }
+                  final s = int.tryParse(servingsCtrl.text.trim());
+                  if (s == null || s < 1) {
+                    setDialogState(
+                      () => validationError = 'Servings must be at least 1.',
+                    );
+                    return;
+                  }
+                  final macroFields = [
+                    ('Calories', kcalCtrl.text.trim()),
+                    ('Protein', pCtrl.text.trim()),
+                    ('Carbs', cCtrl.text.trim()),
+                    ('Fat', fCtrl.text.trim()),
+                  ];
+                  for (final (label, raw) in macroFields) {
+                    if (raw.isEmpty) continue;
+                    final parsed = double.tryParse(raw.replaceAll(',', '.'));
+                    if (parsed == null || !parsed.isFinite || parsed < 0) {
+                      setDialogState(
+                        () => validationError =
+                            '$label must be a non-negative number.',
+                      );
+                      return;
+                    }
+                  }
+                  final rawWeight = totalWeightCtrl.text.trim();
+                  if (rawWeight.isNotEmpty) {
+                    final parsedWeight =
+                        double.tryParse(rawWeight.replaceAll(',', '.'));
+                    if (parsedWeight == null ||
+                        !parsedWeight.isFinite ||
+                        parsedWeight <= 0) {
+                      setDialogState(
+                        () => validationError =
+                            'Total Weight must be a positive number.',
+                      );
+                      return;
+                    }
+                  }
+                  Navigator.of(ctx).pop(true);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: context.sc.accent,
+                  foregroundColor: context.sc.buttonText,
+                ),
+                child: const Text('Save'),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
 
       if (confirmed == true && nameCtrl.text.trim().isNotEmpty && mounted) {
         final db = ref.read(databaseProvider);

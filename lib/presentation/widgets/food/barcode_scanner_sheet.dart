@@ -162,8 +162,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
           child: Padding(
             padding: EdgeInsets.fromLTRB(16, 10, 16, 16 + viewInsets.bottom),
             child: SingleChildScrollView(
-              keyboardDismissBehavior:
-                  ScrollViewKeyboardDismissBehavior.onDrag,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

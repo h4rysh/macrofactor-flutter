@@ -106,26 +106,26 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                   height: 1.4,
                 ),
               ),
-            if (_errorMessage != null) ...[
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: context.sc.errorText.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                      color: context.sc.errorText.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  _errorMessage!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: context.sc.errorText,
+              if (_errorMessage != null) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: context.sc.errorText.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                        color: context.sc.errorText.withValues(alpha: 0.4)),
+                  ),
+                  child: Text(
+                    _errorMessage!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: context.sc.errorText,
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
           ),
         ),
       ),

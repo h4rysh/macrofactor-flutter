@@ -493,8 +493,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
               bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
             ),
             child: SingleChildScrollView(
-              keyboardDismissBehavior:
-                  ScrollViewKeyboardDismissBehavior.onDrag,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

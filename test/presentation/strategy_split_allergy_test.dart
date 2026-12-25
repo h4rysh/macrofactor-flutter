@@ -291,6 +291,230 @@ void main() {
       expect(updatedProgram.dailyAverageCalories, closeTo(1900.0, 2.0));
     });
 
+    test(
+        'rebalance preserves completed past days and prevents phantom pill on +1 kcal edit or spot-on next day',
+        () {
+      final rebalanced = CoachingEngine.rebalanceRemainingWeek(
+        currentProgram: evenProgram,
+        profile: baseProfile,
+        consumedCaloriesSoFar: 3250.0, // Mon 750 (wildcard) + Tue 2500
+        completedDaysCount: 2,
+        excludedWildcardSavingsKcal: 1250.0,
+        baselineDailyCalories: 2000.0,
+      );
+
+      // Completed prefix (Mon, Tue) remains immutable at 2000 kcal.
+      expect(rebalanced.days[0].calories, 2000.0);
+      expect(rebalanced.days[1].calories, 2000.0);
+      // Remaining days (Wed-Sun) drop to 1900 kcal.
+      for (var i = 2; i < 7; i++) {
+        expect(rebalanced.days[i].calories, 1900.0);
+      }
+
+      // Immediately after rebalance, pill hides and wildcard savings do not drift.
+      final afterRebalance = WeekRebalanceHelper.compute(
+        program: rebalanced,
+        currentDate: wednesdayNow,
+        loggedCaloriesByDate: const {
+          '2026-05-18': 750.0,
+          '2026-05-19': 2500.0,
+        },
+        dayCompletions: const {'2026-05-18': true},
+        completedLowCalWildcardDates: const {'2026-05-18'},
+        baselineDailyCalories: 2000.0,
+      );
+      expect(afterRebalance.excludedWildcardSavingsKcal, closeTo(1250.0, 1.0));
+      expect(afterRebalance.effectiveDeviationKcal, closeTo(0.0, 1.0));
+      expect(afterRebalance.shouldShowRebalancePill, isFalse);
+
+      // Editing Tuesday by +1 kcal produces only +1 kcal deviation (no phantom +200/+583).
+      final afterMinorEdit = WeekRebalanceHelper.compute(
+        program: rebalanced,
+        currentDate: wednesdayNow,
+        loggedCaloriesByDate: const {
+          '2026-05-18': 750.0,
+          '2026-05-19': 2501.0,
+        },
+        dayCompletions: const {'2026-05-18': true},
+        completedLowCalWildcardDates: const {'2026-05-18'},
+        baselineDailyCalories: 2000.0,
+      );
+      expect(afterMinorEdit.effectiveDeviationKcal, closeTo(1.0, 1.0));
+      expect(afterMinorEdit.shouldShowRebalancePill, isFalse);
+
+      // Logging Wednesday spot-on at 1900 kcal keeps Thursday deviation at 0.
+      final thursdayNow = DateTime(2026, 5, 21, 10, 0);
+      final afterSpotOnWed = WeekRebalanceHelper.compute(
+        program: rebalanced,
+        currentDate: thursdayNow,
+        loggedCaloriesByDate: const {
+          '2026-05-18': 750.0,
+          '2026-05-19': 2500.0,
+          '2026-05-20': 1900.0,
+        },
+        dayCompletions: const {'2026-05-18': true},
+        completedLowCalWildcardDates: const {'2026-05-18'},
+        baselineDailyCalories: 2000.0,
+      );
+      expect(afterSpotOnWed.effectiveDeviationKcal, closeTo(0.0, 1.0));
+      expect(afterSpotOnWed.shouldShowRebalancePill, isFalse);
+    });
+
+    test(
+        'buildWeeklyProgram sanitizes extreme or NaN calorieFloor without ArgumentError',
+        () {
+      for (final badFloor in [7500.0, double.nan]) {
+        final profile = baseProfile.copyWith(calorieFloor: badFloor);
+        expect(
+          () => CoachingEngine.buildWeeklyProgram(
+            profile: profile,
+            expenditureKcal: 2500.0,
+            style: MacroProgramStyle.balanced,
+            allocationType: DayAllocationType.even,
+            workoutDays: const {1, 3, 5},
+            customDailyAverage: 2000.0,
+          ),
+          returnsNormally,
+        );
+      }
+    });
+
+    test(
+        'rebalanceRemainingWeek scales custom manual macros and respects 10000 kcal ceiling',
+        () {
+      final manualProfile = baseProfile.copyWith(
+        programMode: ProgramMode.manual,
+        customCalories: 7000.0,
+        customProteinGrams: 300.0,
+        customCarbsGrams: 950.0,
+        customFatGrams: 222.0,
+      );
+      final manualProgram = CoachingEngine.buildWeeklyProgram(
+        profile: manualProfile,
+        expenditureKcal: 7000.0,
+        style: MacroProgramStyle.balanced,
+        allocationType: DayAllocationType.even,
+        workoutDays: const {1, 3, 5},
+        customDailyAverage: 7000.0,
+      );
+      expect(manualProgram.dailyAverageCalories, 7000.0);
+
+      final rebalanced = CoachingEngine.rebalanceRemainingWeek(
+        currentProgram: manualProgram,
+        profile: manualProfile,
+        consumedCaloriesSoFar: 15000.0, // 2 days @ 7500 (+1000 over)
+        completedDaysCount: 2,
+        baselineDailyCalories: 7000.0,
+      );
+
+      // Completed days untouched; remaining days scaled to 6800 kcal (>6500 allowed in manual mode).
+      expect(rebalanced.days[0].calories, 7000.0);
+      expect(rebalanced.days[2].calories, closeTo(6800.0, 2.0));
+      final rem = rebalanced.days[2];
+      final macroKcal =
+          rem.proteinGrams * 4.0 + rem.carbsGrams * 4.0 + rem.fatGrams * 9.0;
+      expect(macroKcal, closeTo(6800.0, 30.0));
+    });
+
+    test(
+        'applyMidWeekRebalance stays anchored to stored baseline for Reverse Diet users',
+        () {
+      final reverseProfile = baseProfile.copyWith(
+        goalType: GoalType.maintenance,
+        reverseDietPacing: 'moderate',
+      );
+      final reverseProgram = CoachingEngine.buildWeeklyProgram(
+        profile: reverseProfile,
+        expenditureKcal: 1800.0,
+        style: MacroProgramStyle.balanced,
+        allocationType: DayAllocationType.even,
+        workoutDays: const {1, 3, 5},
+        customDailyAverage: 1800.0,
+      );
+      db.saveUserProfile(reverseProfile);
+      db.saveCoachingProgram(reverseProgram);
+      db.setSetting('rebalance_week_baseline_kcal', '1800');
+
+      final container = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          clockProvider.overrideWithValue(() => wednesdayNow),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      // Mon 1800 + Tue 2300 = 4100 (+500 over 3600 baseline).
+      // Even though expenditure might be higher than 1800, remaining 5 days anchor to 1800 -> 1700.
+      container.read(weeklyMacroProgramProvider.notifier).applyMidWeekRebalance(
+            consumedCaloriesSoFar: 4100.0,
+            completedDaysCount: 2,
+            weekMonday: DateTime(2026, 5, 18),
+          );
+
+      final updated = container.read(weeklyMacroProgramProvider);
+      expect(updated.dailyAverageCalories, closeTo(1700.0, 2.0));
+      expect(updated.days[0].calories, 1800.0);
+      expect(updated.days[2].calories, closeTo(1700.0, 2.0));
+    });
+
+    test(
+        'rebalanceRemainingWeek conserves exact remaining budget for weekendShift and shiftedWorkout',
+        () {
+      // weekendShift: Fri-Sun remaining after Thu +300 kcal overage.
+      final weekendProgram = CoachingEngine.buildWeeklyProgram(
+        profile: baseProfile,
+        expenditureKcal: 2550.0, // 2000 avg
+        style: MacroProgramStyle.balanced,
+        allocationType: DayAllocationType.weekendShift,
+        workoutDays: const {1, 3, 5},
+        customDailyAverage: 2000.0,
+      );
+      final monThuPlanned = weekendProgram.days
+          .take(4)
+          .fold<double>(0.0, (s, d) => s + d.calories);
+      final consumedWeekend = monThuPlanned + 300.0;
+      final rebalancedWeekend = CoachingEngine.rebalanceRemainingWeek(
+        currentProgram: weekendProgram,
+        profile: baseProfile,
+        consumedCaloriesSoFar: consumedWeekend,
+        completedDaysCount: 4,
+        baselineDailyCalories: 2000.0,
+      );
+      final friSunSum = rebalancedWeekend.days
+          .skip(4)
+          .fold<double>(0.0, (s, d) => s + d.calories);
+      expect(friSunSum, closeTo(14000.0 - consumedWeekend, 2.0));
+      expect(
+          rebalancedWeekend.days[0].calories, weekendProgram.days[0].calories);
+
+      // shiftedWorkout: {1, 2, 3, 4} Mon-Thu workout, Fri-Sun rest.
+      final shiftedProgram = CoachingEngine.buildWeeklyProgram(
+        profile: baseProfile,
+        expenditureKcal: 2550.0,
+        style: MacroProgramStyle.balanced,
+        allocationType: DayAllocationType.shiftedWorkout,
+        workoutDays: const {1, 2, 3, 4},
+        customDailyAverage: 2000.0,
+      );
+      final shiftedMonThu = shiftedProgram.days
+          .take(4)
+          .fold<double>(0.0, (s, d) => s + d.calories);
+      final consumedShifted = shiftedMonThu + 300.0;
+      final rebalancedShifted = CoachingEngine.rebalanceRemainingWeek(
+        currentProgram: shiftedProgram,
+        profile: baseProfile,
+        consumedCaloriesSoFar: consumedShifted,
+        completedDaysCount: 4,
+        baselineDailyCalories: 2000.0,
+      );
+      final shiftedFriSunSum = rebalancedShifted.days
+          .skip(4)
+          .fold<double>(0.0, (s, d) => s + d.calories);
+      expect(shiftedFriSunSum, closeTo(14000.0 - consumedShifted, 2.0));
+      expect(
+          rebalancedShifted.days[0].calories, shiftedProgram.days[0].calories);
+    });
+
     testWidgets(
         'ProgramAndSplitCard renders macro pills, diet/allergy chips, 320px/1.5x safe, and StrategyPreferencesSheet',
         (tester) async {

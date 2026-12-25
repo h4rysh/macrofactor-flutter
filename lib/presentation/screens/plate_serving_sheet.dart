@@ -288,15 +288,12 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     final carbsKcal = _effectiveCarbs * 4.0;
     final fatKcal = _effectiveFat * 9.0;
     final totalMacroKcal = proteinKcal + carbsKcal + fatKcal;
-    final proteinPct = totalMacroKcal > 0
-        ? ((proteinKcal / totalMacroKcal) * 100).round()
-        : 0;
-    final carbsPct = totalMacroKcal > 0
-        ? ((carbsKcal / totalMacroKcal) * 100).round()
-        : 0;
-    final fatPct = totalMacroKcal > 0
-        ? ((fatKcal / totalMacroKcal) * 100).round()
-        : 0;
+    final proteinPct =
+        totalMacroKcal > 0 ? ((proteinKcal / totalMacroKcal) * 100).round() : 0;
+    final carbsPct =
+        totalMacroKcal > 0 ? ((carbsKcal / totalMacroKcal) * 100).round() : 0;
+    final fatPct =
+        totalMacroKcal > 0 ? ((fatKcal / totalMacroKcal) * 100).round() : 0;
 
     // Target Impact percentages
     final targetCalPct = widget.macroTargets.targetCalories > 0

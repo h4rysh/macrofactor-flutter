@@ -8,6 +8,8 @@ import 'package:sique/data/utils/backup_codec.dart';
 import 'package:sique/domain/algorithms/challenge_generation_service.dart';
 import 'package:sique/domain/algorithms/coaching_engine.dart';
 import 'package:sique/domain/algorithms/macro_allocation_service.dart';
+import 'package:sique/domain/algorithms/week_rebalance_helper.dart';
+import 'package:sique/domain/algorithms/weekly_program_builder.dart';
 import 'package:sique/domain/models/check_in_v2_models.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/user_profile.dart';
@@ -30,10 +32,33 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
   final Ref _ref;
   bool _isRegenerating = false;
 
+  static bool _isProgramWithinSafeBounds(WeeklyMacroProgram program) {
+    if (program.days.length != 7) return false;
+    final isManual = program.mode == ProgramMode.manual;
+    final minBound = isManual ? 400.0 : 800.0;
+    final maxBound =
+        isManual ? 10000.0 : WeeklyProgramBuilder.maxRebalanceDailyKcal;
+    if (!program.dailyAverageCalories.isFinite ||
+        program.dailyAverageCalories < minBound ||
+        program.dailyAverageCalories > maxBound) {
+      return false;
+    }
+    for (final day in program.days) {
+      if (!day.calories.isFinite ||
+          day.calories < minBound ||
+          day.calories > maxBound) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   static WeeklyMacroProgram _loadInitial(Ref ref) {
     final db = ref.read(databaseProvider);
     final saved = db.getCoachingProgram();
-    if (saved != null) return saved;
+    if (saved != null && _isProgramWithinSafeBounds(saved)) {
+      return saved;
+    }
 
     final profile = ref.read(userProfileProvider);
     final expenditure = ref.read(expenditureStateProvider);
@@ -41,17 +66,38 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     final defaultProgram = CoachingEngine.buildWeeklyProgram(
       profile: profile,
       expenditureKcal: expenditure.expenditureKcal,
-      style: MacroProgramStyle.balanced,
-      allocationType: DayAllocationType.shiftedWorkout,
-      workoutDays: const {1, 3, 5}, // Mon, Wed, Fri
+      style: saved?.style ?? MacroProgramStyle.balanced,
+      allocationType: saved?.allocationType ?? DayAllocationType.shiftedWorkout,
+      workoutDays: saved?.workoutDays ?? const {1, 3, 5}, // Mon, Wed, Fri
+      programStartDate: saved?.createdAt,
+      lastCheckInDate: saved?.lastCheckInDate,
+      checkInDayOfWeek: saved?.checkInDayOfWeek ?? 1,
+      carbShareOverride: profile.programMode == ProgramMode.collaborative
+          ? saved?.carbShareOverride
+          : null,
     );
 
     db.saveCoachingProgram(defaultProgram);
+    db.setSetting('last_rebalance_week_signature', '');
+    db.setSetting(
+      'rebalance_week_baseline_kcal',
+      defaultProgram.dailyAverageCalories.round().toString(),
+    );
     return defaultProgram;
   }
 
-  void updateProgram(WeeklyMacroProgram newProgram) {
+  void updateProgram(
+    WeeklyMacroProgram newProgram, {
+    bool clearRebalanceSignature = true,
+  }) {
     final db = _ref.read(databaseProvider);
+    if (clearRebalanceSignature) {
+      db.setSetting('last_rebalance_week_signature', '');
+      db.setSetting(
+        'rebalance_week_baseline_kcal',
+        newProgram.dailyAverageCalories.round().toString(),
+      );
+    }
     db.saveCoachingProgram(newProgram);
     state = newProgram;
     _ref.read(cloudSyncStateProvider.notifier).syncRootState();
@@ -374,6 +420,11 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
       userId: uid,
     );
 
+    db.setSetting('last_rebalance_week_signature', '');
+    db.setSetting(
+      'rebalance_week_baseline_kcal',
+      nextProgram.dailyAverageCalories.round().toString(),
+    );
     state = nextProgram;
     if (nextProfile != null) {
       _ref.read(userProfileProvider.notifier).setProfileState(nextProfile);
@@ -465,6 +516,11 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
       userId: uid,
     );
 
+    db.setSetting('last_rebalance_week_signature', '');
+    db.setSetting(
+      'rebalance_week_baseline_kcal',
+      previousProgram.dailyAverageCalories.round().toString(),
+    );
     state = previousProgram;
     _ref.read(userProfileProvider.notifier).setProfileState(previousProfile);
     if (_ref.exists(weeklyChallengesProvider)) {
@@ -540,20 +596,60 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
 
   /// Rebalances the remaining days of the current week around actual logged intake,
   /// strictly excluding [excludedWildcardSavingsKcal] from completed bonus wildcards.
+  /// Anchors to the profile's un-rebalanced daily baseline so repeated taps cannot compound.
   void applyMidWeekRebalance({
     required double consumedCaloriesSoFar,
     required int completedDaysCount,
     double excludedWildcardSavingsKcal = 0.0,
+    DateTime? weekMonday,
   }) {
+    final db = _ref.read(databaseProvider);
     final profile = _ref.read(userProfileProvider);
+    final expenditure = _ref.read(expenditureStateProvider);
+    final storedBaseline = double.tryParse(
+      db.getSetting('rebalance_week_baseline_kcal', ''),
+    );
+    final double baselineDaily;
+    if (storedBaseline != null &&
+        storedBaseline.isFinite &&
+        storedBaseline > 0) {
+      baselineDaily = storedBaseline;
+    } else if (state.dailyAverageCalories.isFinite &&
+        state.dailyAverageCalories > 0) {
+      baselineDaily = state.dailyAverageCalories;
+      db.setSetting(
+        'rebalance_week_baseline_kcal',
+        baselineDaily.round().toString(),
+      );
+    } else {
+      baselineDaily = CoachingEngine.calculateDailyAverageCalories(
+        profile: profile,
+        expenditureKcal: expenditure.expenditureKcal,
+        previousAvgCalories: state.dailyAverageCalories,
+        applyReverseRamp: false,
+      );
+      db.setSetting(
+        'rebalance_week_baseline_kcal',
+        baselineDaily.round().toString(),
+      );
+    }
     final rebalanced = CoachingEngine.rebalanceRemainingWeek(
       currentProgram: state,
       profile: profile,
       consumedCaloriesSoFar: consumedCaloriesSoFar,
       completedDaysCount: completedDaysCount,
       excludedWildcardSavingsKcal: excludedWildcardSavingsKcal,
+      baselineDailyCalories: baselineDaily,
     );
-    updateProgram(rebalanced);
+    final now = _ref.read(clockProvider)();
+    final sig = WeekRebalanceHelper.buildRebalanceSignature(
+      weekMonday: weekMonday ?? WeekRebalanceHelper.mondayOfWeek(now),
+      completedDaysCount: completedDaysCount,
+      consumedCaloriesSoFar: consumedCaloriesSoFar,
+      excludedWildcardSavingsKcal: excludedWildcardSavingsKcal,
+    );
+    db.setSetting('last_rebalance_week_signature', sig);
+    updateProgram(rebalanced, clearRebalanceSignature: false);
   }
 }
 

@@ -253,18 +253,17 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                       final units = food.id > 0
                           ? db.getPortionUnits(food.id)
                           : const <PortionUnit>[];
-                      final naturalUnit = units
-                              .where((u) => u.isDefault)
-                              .firstOrNull ??
-                          units
-                              .where(
-                                (u) =>
-                                    !u.unitName
-                                        .toLowerCase()
-                                        .contains('gram') &&
-                                    u.gramsPerUnit > 1.0,
-                              )
-                              .firstOrNull;
+                      final naturalUnit =
+                          units.where((u) => u.isDefault).firstOrNull ??
+                              units
+                                  .where(
+                                    (u) =>
+                                        !u.unitName
+                                            .toLowerCase()
+                                            .contains('gram') &&
+                                        u.gramsPerUnit > 1.0,
+                                  )
+                                  .firstOrNull;
                       final isGramFallback = naturalUnit == null ||
                           naturalUnit.unitName.toLowerCase().contains('gram') ||
                           naturalUnit.gramsPerUnit <= 1.0;

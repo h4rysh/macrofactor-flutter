@@ -131,6 +131,7 @@ final sevenDayDistributionSummaryProvider =
     Provider<WeekRebalanceSummary>((ref) {
   ref.watch(userDataEpochProvider);
   ref.watch(foodLogsRevisionProvider);
+  ref.watch(strategySettingsRevisionProvider);
   final program = ref.watch(weeklyMacroProgramProvider);
   final db = ref.watch(databaseProvider);
   final now = ref.watch(clockProvider)();
@@ -148,12 +149,23 @@ final sevenDayDistributionSummaryProvider =
     weekMonday: weekMonday,
     loggedCaloriesByDate: loggedByDate,
   );
+  final lastRebalancedSignature =
+      db.getSetting('last_rebalance_week_signature', '');
+  final baselineRaw = double.tryParse(
+    db.getSetting('rebalance_week_baseline_kcal', ''),
+  );
+  final baselineDailyCalories =
+      (baselineRaw != null && baselineRaw.isFinite && baselineRaw > 0)
+          ? baselineRaw
+          : null;
   return WeekRebalanceHelper.compute(
     program: program,
     currentDate: now,
     loggedCaloriesByDate: loggedByDate,
     dayCompletions: dayCompletions,
     completedLowCalWildcardDates: wildcardDates,
+    lastRebalancedSignature: lastRebalancedSignature,
+    baselineDailyCalories: baselineDailyCalories,
   );
 });
 
