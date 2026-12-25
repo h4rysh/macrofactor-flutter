@@ -30,12 +30,12 @@ class MacroColorsExtension extends ThemeExtension<MacroColorsExtension> {
   /// Plural alias for [fat].
   Color get fats => fat;
 
-  /// Canonical light theme instance.
+  /// Canonical light theme instance (aligned with SiqueColors.light).
   static const light = MacroColorsExtension(
-    calories: Color(0xFFC2410C),
-    protein: Color(0xFFE11D48),
+    calories: Color(0xFFC4163C),
+    protein: Color(0xFF047857),
     carbs: Color(0xFF0369A1),
-    fat: Color(0xFF7C3AED),
+    fat: Color(0xFF92400E),
   );
 
   /// Canonical dark theme instance.

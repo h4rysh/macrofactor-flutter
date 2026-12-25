@@ -182,7 +182,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: context.sc.activeBlue,
+                  color: context.sc.activeBlueText,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -217,53 +217,74 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Current Weight',
-                            style: TextStyle(
-                                fontSize: 11, color: context.sc.textSecondary)),
-                        const SizedBox(height: 4),
-                        Text(
-                          UnitFormatter.formatWeight(
-                            widget.currentWeightKg,
-                            useLbs: widget.useImperialUnits,
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Current Weight',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  color: context.sc.textSecondary)),
+                          const SizedBox(height: 4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              UnitFormatter.formatWeight(
+                                widget.currentWeightKg,
+                                useLbs: widget.useImperialUnits,
+                              ),
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: context.sc.textPrimary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                              ),
+                            ),
                           ),
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: context.sc.textPrimary,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                    Icon(Icons.arrow_forward_rounded,
-                        color: context.sc.textMuted, size: 20),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text('Target Weight',
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Icon(Icons.arrow_forward_rounded,
+                          color: context.sc.textMuted, size: 20),
+                    ),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('Target Weight',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  color: context.sc.textSecondary)),
+                          const SizedBox(height: 4),
+                          Text(
+                            UnitFormatter.formatWeight(
+                              _targetWeightKg,
+                              useLbs: widget.useImperialUnits,
+                            ),
                             style: TextStyle(
-                                fontSize: 11, color: context.sc.textSecondary)),
-                        const SizedBox(height: 4),
-                        Text(
-                          UnitFormatter.formatWeight(
-                            _targetWeightKg,
-                            useLbs: widget.useImperialUnits,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: isFatLoss
+                                  ? context.sc.calories
+                                  : (isMaintenance
+                                      ? context.sc.expenditure
+                                      : context.sc.trendWeight),
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
+                            ),
                           ),
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: isFatLoss
-                                ? context.sc.calories
-                                : (isMaintenance
-                                    ? context.sc.expenditure
-                                    : context.sc.trendWeight),
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

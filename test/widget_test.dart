@@ -44,6 +44,7 @@ void main() {
         isAuthenticated: true,
       ),
     );
+    db.setUserId('usr_test');
     db.setSetting('onboarding_completed', 'true');
 
     await tester.pumpWidget(

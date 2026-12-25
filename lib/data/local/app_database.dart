@@ -738,6 +738,7 @@ class AppDatabase {
             id, slug, display_name, category, unit,
             default_rda_male, default_rda_female, upper_tolerable_limit
           FROM master_cat.nutrient_definitions
+          WHERE true
           ON CONFLICT(id) DO UPDATE SET
             slug = excluded.slug,
             display_name = excluded.display_name,
@@ -765,6 +766,7 @@ class AppDatabase {
             barcode, food_name, brand_name, serving_size_g, calories,
             protein, carbs, fat, fiber, micros_json, cached_at
           FROM master_cat.barcode_cache
+          WHERE true
           ON CONFLICT(barcode) DO UPDATE SET
             food_name = excluded.food_name,
             brand_name = excluded.brand_name,

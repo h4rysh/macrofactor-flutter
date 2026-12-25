@@ -108,7 +108,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: context.sc.activeBlue,
+                  color: context.sc.activeBlueText,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -168,7 +168,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
               ),
               const SizedBox(height: 22),
 
-              // Section 2: Weekly Workouts
+              // Section 2: Weekly Training
               Text('Weekly Training Frequency',
                   style: TextStyle(
                       fontSize: 13,
@@ -188,7 +188,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Weekly Workouts',
+                        Text('Weekly Training',
                             style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
@@ -201,7 +201,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: context.sc.activeBlue,
+                              color: context.sc.activeBlueText,
                             ),
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.end,
@@ -220,7 +220,7 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                           button: true,
                           selected: isSelected,
                           label:
-                              '$i ${i == 1 ? 'workout' : 'workouts'} per week',
+                              '$i training ${i == 1 ? 'day' : 'days'} per week',
                           excludeSemantics: true,
                           onTap: () {
                             AppHaptics.selectionClick();

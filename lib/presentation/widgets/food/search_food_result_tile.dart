@@ -163,7 +163,7 @@ class SearchFoodResultTile extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
-                                          color: context.sc.activeBlue,
+                                          color: context.sc.activeBlueText,
                                           fontFeatures: const [
                                             FontFeature.tabularFigures(),
                                           ],

@@ -31,10 +31,10 @@ void main() {
 
     test('Canonical light instance has Pure Paper macro tokens', () {
       const light = MacroColorsExtension.light;
-      expect(light.calories, const Color(0xFFC2410C));
-      expect(light.protein, const Color(0xFFE11D48));
+      expect(light.calories, const Color(0xFFC4163C));
+      expect(light.protein, const Color(0xFF047857));
       expect(light.carbs, const Color(0xFF0369A1));
-      expect(light.fat, const Color(0xFF7C3AED));
+      expect(light.fat, const Color(0xFF92400E));
       expect(light.fats, light.fat);
     });
 

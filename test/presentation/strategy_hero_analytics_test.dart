@@ -295,7 +295,7 @@ void main() {
       expect(find.byType(WhatIfEtaSimulator), findsOneWidget);
 
       // Training, fasting, and step telemetry present
-      expect(find.textContaining('Workouts'), findsWidgets);
+      expect(find.textContaining('Training'), findsWidgets);
       expect(find.textContaining('Fasting'), findsWidgets);
       expect(find.textContaining('Steps'), findsWidgets);
 

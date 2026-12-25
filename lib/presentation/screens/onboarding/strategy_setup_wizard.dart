@@ -732,7 +732,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
         if (_allocationType == DayAllocationType.shiftedWorkout) ...[
           const SizedBox(height: 20),
           Text(
-            'Select Workout Days (Energy Surplus)',
+            'Select Training Days (Energy Surplus)',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -751,7 +751,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
                 button: true,
                 selected: isWorkout,
                 label:
-                    "${day['name']}, ${isWorkout ? 'workout day' : 'rest day'}",
+                    "${day['name']}, ${isWorkout ? 'training day' : 'rest day'}",
                 child: GestureDetector(
                   onTap: () {
                     setState(() {

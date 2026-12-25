@@ -31,7 +31,7 @@ class Card01Goal extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: context.sc.activeBlue,
+                  color: context.sc.activeBlueText,
                   letterSpacing: 0.8,
                 ),
               ),

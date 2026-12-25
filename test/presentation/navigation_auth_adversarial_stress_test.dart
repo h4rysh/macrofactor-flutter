@@ -358,7 +358,10 @@ void main() {
         db.insertWeightLog('2026-10-18', 75.5, 'Pre-auth baseline weight');
 
         // Verify pre-conditions in DB
-        expect(db.getFoodLogsForDate('2026-10-18'), hasLength(1));
+        expect(
+          db.foodDao.getFoodLogsForDate('2026-10-18', userId: 'default_user'),
+          hasLength(1),
+        );
         expect(db.getAllWorkoutSessions(), hasLength(1));
         expect(db.getAllWeightLogs(), hasLength(1));
 
@@ -404,7 +407,10 @@ void main() {
         // User should still be authenticated and local data intact
         expect(find.text('Adversarial Athlete'), findsOneWidget);
         expect(authService.signOutCalls, 0);
-        expect(db.getFoodLogsForDate('2026-10-18'), hasLength(1));
+        expect(
+          db.foodDao.getFoodLogsForDate('2026-10-18', userId: 'default_user'),
+          hasLength(1),
+        );
 
         // 5. Test Sign Out Dialog - Confirm Sign Out (destructive single-user wipe)
         await tester.tap(find.byKey(const Key('profile_sign_out_btn')));

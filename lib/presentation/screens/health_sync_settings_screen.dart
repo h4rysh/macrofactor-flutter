@@ -43,21 +43,24 @@ class _HealthSyncSettingsScreenState
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            children: [
-              _buildStatusCard(sync),
-              const SizedBox(height: 14),
-              _buildSyncActionCard(sync),
-              const SizedBox(height: 14),
-              _buildChannelsCard(sync),
-              const SizedBox(height: 14),
-              _buildPrivacyCard(),
-              const SizedBox(height: 24),
-            ],
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              children: [
+                _buildStatusCard(sync),
+                const SizedBox(height: 14),
+                _buildSyncActionCard(sync),
+                const SizedBox(height: 14),
+                _buildChannelsCard(sync),
+                const SizedBox(height: 14),
+                _buildPrivacyCard(),
+                const SizedBox(height: 24),
+              ],
+            ),
           ),
         ),
       ),

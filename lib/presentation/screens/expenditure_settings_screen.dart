@@ -63,20 +63,23 @@ class _ExpenditureSettingsScreenState
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            physics: const ClampingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            children: [
-              _buildBaselineSettingCard(profile),
-              const SizedBox(height: 16),
-              _buildSensitivityCard(),
-              const SizedBox(height: 16),
-              _buildStepPriorCard(),
-              const SizedBox(height: 32),
-            ],
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              physics: const ClampingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              children: [
+                _buildBaselineSettingCard(profile),
+                const SizedBox(height: 16),
+                _buildSensitivityCard(),
+                const SizedBox(height: 16),
+                _buildStepPriorCard(),
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
       ),
@@ -380,8 +383,6 @@ class _ExpenditureSettingsScreenState
           Switch(
             key: const Key('exp_step_prior_switch'),
             value: _stepPriorEnabled,
-            activeThumbColor: Colors.white,
-            activeTrackColor: sc.accent,
             onChanged: _toggleStepPrior,
           ),
         ],

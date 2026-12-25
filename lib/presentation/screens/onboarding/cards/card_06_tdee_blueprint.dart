@@ -92,7 +92,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: context.sc.activeBlue,
+                  color: context.sc.activeBlueText,
                   letterSpacing: 0.8,
                 ),
               ),
@@ -145,7 +145,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
-                        color: context.sc.accent,
+                        color: context.sc.activeBlueText,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -363,7 +363,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                   Expanded(
                     child: _buildDistributionOption(
                       key: const Key('step_21_mode_shifted'),
-                      title: 'Workout Shifted',
+                      title: 'Training Shifted',
                       subtitle: 'More carbs on training days',
                       mode: 'shifted',
                     ),

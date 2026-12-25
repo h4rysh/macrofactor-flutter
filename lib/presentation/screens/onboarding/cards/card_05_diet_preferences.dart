@@ -87,7 +87,7 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: context.sc.activeBlue,
+                  color: context.sc.activeBlueText,
                   letterSpacing: 0.8,
                 ),
               ),

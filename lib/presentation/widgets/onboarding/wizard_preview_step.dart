@@ -66,19 +66,31 @@ class WizardPreviewStep extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Estimated Daily Burn',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: context.sc.textSecondary,
+                  Flexible(
+                    child: Text(
+                      'Estimated Daily Burn',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.sc.textSecondary,
+                      ),
                     ),
                   ),
-                  Text(
-                    '${tdee.toStringAsFixed(0)} kcal',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.expenditure,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        '${tdee.toStringAsFixed(0)} kcal',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: context.sc.expenditure,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -87,19 +99,31 @@ class WizardPreviewStep extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Daily Average Target',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: context.sc.textSecondary,
+                  Flexible(
+                    child: Text(
+                      'Daily Average Target',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.sc.textSecondary,
+                      ),
                     ),
                   ),
-                  Text(
-                    '${previewProgram.dailyAverageCalories.toStringAsFixed(0)} kcal',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.calories,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        '${previewProgram.dailyAverageCalories.toStringAsFixed(0)} kcal',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: context.sc.calories,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -124,7 +148,7 @@ class WizardPreviewStep extends StatelessWidget {
             Expanded(
               child: _buildDayTargetCard(
                 context: context,
-                title: 'Workout Days',
+                title: 'Training Days',
                 target: workoutDay,
                 isWorkout: true,
               ),
@@ -190,13 +214,18 @@ class WizardPreviewStep extends StatelessWidget {
                     isWorkout ? context.sc.calories : context.sc.textSecondary,
               ),
               const SizedBox(width: 6),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color:
-                      isWorkout ? context.sc.calories : context.sc.textPrimary,
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: isWorkout
+                        ? context.sc.calories
+                        : context.sc.textPrimary,
+                  ),
                 ),
               ),
             ],
@@ -208,14 +237,16 @@ class WizardPreviewStep extends StatelessWidget {
               fontSize: 20,
               fontWeight: FontWeight.w700,
               color: context.sc.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'P: ${target.proteinGrams.toStringAsFixed(0)}g | C: ${target.carbsGrams.toStringAsFixed(0)}g | F: ${target.fatGrams.toStringAsFixed(0)}g',
+            '${target.proteinGrams.toStringAsFixed(0)}g P · ${target.carbsGrams.toStringAsFixed(0)}g C · ${target.fatGrams.toStringAsFixed(0)}g F',
             style: TextStyle(
               fontSize: 12,
               color: context.sc.textSecondary,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

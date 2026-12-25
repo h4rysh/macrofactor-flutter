@@ -57,6 +57,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    db.setUserId('usr_test');
     db.setSetting('onboarding_completed', 'true');
     final now = DateTime(2026, 12, 12);
     db.saveAccountSession(

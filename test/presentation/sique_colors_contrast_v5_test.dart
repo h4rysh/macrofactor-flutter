@@ -65,6 +65,30 @@ void main() {
       }
     });
 
+    test('light-mode macro tokens meet WCAG AA >= 4.5:1 on surfaces', () {
+      const sc = SiqueColors.light;
+      final macros = {
+        'protein': sc.protein,
+        'carbs': sc.carbs,
+        'fat': sc.fat,
+      };
+      final surfaces = {
+        'cardSurface': sc.cardSurface,
+        'cardElevated': sc.cardElevated,
+        'chipBackground': sc.chipBackground,
+      };
+      for (final m in macros.entries) {
+        for (final s in surfaces.entries) {
+          final ratio = _contrastRatio(m.value, s.value);
+          expect(
+            ratio,
+            greaterThanOrEqualTo(4.5),
+            reason: 'Light ${m.key} on ${s.key}: ${ratio.toStringAsFixed(2)}:1',
+          );
+        }
+      }
+    });
+
     test('dockBackground uses Crisp Ceramic alpha translucency in both themes',
         () {
       expect(SiqueColors.light.dockBackground.a, closeTo(0.90, 0.02));

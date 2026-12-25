@@ -137,7 +137,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
-                        color: context.sc.activeBlue,
+                        color: context.sc.activeBlueText,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -361,7 +361,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                             border: Border.all(color: context.sc.cardBorder),
                           ),
                           child: Text(
-                            'Google Sign-In is unavailable in this build because Firebase Auth is not configured.',
+                            'Google Sign-In is unavailable in this build.',
                             style: TextStyle(
                               fontSize: 12,
                               color: context.sc.textSecondary,

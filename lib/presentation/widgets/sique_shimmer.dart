@@ -71,9 +71,7 @@ class _SiqueShimmerState extends State<SiqueShimmer>
         (Color.lerp(base, sc.textPrimary, isDark ? 0.08 : 0.35) ??
             sc.textPrimary);
 
-    final isTestBinding =
-        WidgetsBinding.instance.runtimeType.toString().contains('Test');
-    if (MediaQuery.disableAnimationsOf(context) || isTestBinding) {
+    if (MediaQuery.disableAnimationsOf(context)) {
       return Container(
         width: widget.width,
         height: widget.height,

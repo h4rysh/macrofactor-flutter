@@ -208,7 +208,7 @@ class GoogleAccountCard extends ConsumerWidget {
                         title: Text('Sign Out',
                             style: TextStyle(color: context.sc.textPrimary)),
                         content: Text(
-                          'Signing out clears the local cache on this device. Your Sique cloud data remains safely backed up in Firebase and will restore automatically when you sign back in.',
+                          'Signing out clears the local cache on this device. Your Sique cloud data remains safely backed up to your Sique cloud account and will restore automatically when you sign back in.',
                           style: TextStyle(color: context.sc.textSecondary),
                         ),
                         actions: [
@@ -312,7 +312,7 @@ class GoogleAccountCard extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Sign-in unavailable: Firebase not configured',
+                    'Google Sign-In is unavailable in this build.',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -331,7 +331,7 @@ class GoogleAccountCard extends ConsumerWidget {
                   if (!isConfigured) {
                     showSiqueSnackBar(
                       context,
-                      'Sign-in unavailable: Firebase not configured',
+                      'Google Sign-In is unavailable in this build.',
                       aboveDock: true,
                       content: Row(
                         children: [
@@ -343,7 +343,7 @@ class GoogleAccountCard extends ConsumerWidget {
                           const SizedBox(width: 8),
                           const Expanded(
                             child: Text(
-                              'Sign-in unavailable: Firebase not configured',
+                              'Google Sign-In is unavailable in this build.',
                             ),
                           ),
                         ],

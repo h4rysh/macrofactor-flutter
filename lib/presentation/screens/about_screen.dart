@@ -22,66 +22,69 @@ class AboutScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            children: [
-              _buildHeaderCard(context),
-              const SizedBox(height: 16),
-              Container(
-                decoration: BoxDecoration(
-                  color: context.sc.cardSurface,
-                  borderRadius: AppRadii.lgBorderRadius,
-                  border: Border.all(color: context.sc.cardBorder),
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              children: [
+                _buildHeaderCard(context),
+                const SizedBox(height: 16),
+                Container(
+                  decoration: BoxDecoration(
+                    color: context.sc.cardSurface,
+                    borderRadius: AppRadii.lgBorderRadius,
+                    border: Border.all(color: context.sc.cardBorder),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      _buildPillarRow(
+                        context: context,
+                        icon: Icons.biotech_rounded,
+                        title: 'Adaptive Nutrition Science',
+                        description:
+                            'Targets adapt from your real weight trends and food logs.',
+                      ),
+                      Divider(
+                          height: 1, indent: 52, color: context.sc.cardBorder),
+                      _buildPillarRow(
+                        context: context,
+                        icon: Icons.shield_rounded,
+                        title: 'Adherence-Neutral',
+                        description:
+                            'No food guilt. Off-plan days simply refine your burn.',
+                      ),
+                      Divider(
+                          height: 1, indent: 52, color: context.sc.cardBorder),
+                      _buildPillarRow(
+                        context: context,
+                        icon: Icons.restaurant_rounded,
+                        title: 'Verified Food Database',
+                        description:
+                            '${AppMetadata.catalogCountLabel} Indian & global foods (NIN IFCT 2017).',
+                      ),
+                      Divider(
+                          height: 1, indent: 52, color: context.sc.cardBorder),
+                      _buildPillarRow(
+                        context: context,
+                        icon: Icons.lock_outline_rounded,
+                        title: 'Local-First Privacy',
+                        description:
+                            'Stored on your device with optional private cloud sync and no ad tracking.',
+                      ),
+                    ],
+                  ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    _buildPillarRow(
-                      context: context,
-                      icon: Icons.biotech_rounded,
-                      title: 'Adaptive Nutrition Science',
-                      description:
-                          'Targets adapt from your real weight trends and food logs.',
-                    ),
-                    Divider(
-                        height: 1, indent: 52, color: context.sc.cardBorder),
-                    _buildPillarRow(
-                      context: context,
-                      icon: Icons.shield_rounded,
-                      title: 'Adherence-Neutral',
-                      description:
-                          'No food guilt. Off-plan days simply refine your burn.',
-                    ),
-                    Divider(
-                        height: 1, indent: 52, color: context.sc.cardBorder),
-                    _buildPillarRow(
-                      context: context,
-                      icon: Icons.restaurant_rounded,
-                      title: 'Verified Food Database',
-                      description:
-                          '${AppMetadata.catalogCountLabel} Indian & global foods (NIN IFCT 2017).',
-                    ),
-                    Divider(
-                        height: 1, indent: 52, color: context.sc.cardBorder),
-                    _buildPillarRow(
-                      context: context,
-                      icon: Icons.lock_outline_rounded,
-                      title: 'Local-First Privacy',
-                      description:
-                          'Logs stay on your device with zero tracking.',
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              _buildLegalSection(context),
-              const SizedBox(height: 20),
-              _buildFooterCard(context),
-              const SizedBox(height: 32),
-            ],
+                const SizedBox(height: 16),
+                _buildLegalSection(context),
+                const SizedBox(height: 20),
+                _buildFooterCard(context),
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
       ),

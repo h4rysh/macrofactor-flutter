@@ -137,7 +137,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                   _buildAttributionAndLegalRow(context),
                 ],
               ),
-              const SizedBox(height: 124),
+              SizedBox(height: 100 + MediaQuery.paddingOf(context).bottom),
             ],
           ),
         ),

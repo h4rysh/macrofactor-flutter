@@ -249,7 +249,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart>
                       onTap: () => _clearScrub(windowDays: w.$1),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
-                          minWidth: 44,
+                          minWidth: 48,
                           minHeight: 48,
                         ),
                         child: Center(

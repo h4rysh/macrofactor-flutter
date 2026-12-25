@@ -259,7 +259,7 @@ class PlateHeaderSummary extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: context.sc.activeBlue,
+                          color: context.sc.activeBlueText,
                         ),
                       ),
                     ),

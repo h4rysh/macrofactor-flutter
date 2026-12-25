@@ -98,7 +98,7 @@ class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
                       'Reset',
                       style: TextStyle(
                         fontSize: 12,
-                        color: context.sc.activeBlue,
+                        color: context.sc.activeBlueText,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

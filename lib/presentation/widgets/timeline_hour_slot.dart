@@ -218,7 +218,7 @@ class TimelineHourSlot extends StatelessWidget {
                                 onTap: () => onEntryTap(entry),
                                 child: ConstrainedBox(
                                   constraints: const BoxConstraints(
-                                    minWidth: 44,
+                                    minWidth: 48,
                                     minHeight: 48,
                                   ),
                                   child: Center(

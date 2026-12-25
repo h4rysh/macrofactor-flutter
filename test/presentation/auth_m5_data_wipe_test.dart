@@ -232,7 +232,8 @@ void main() {
       final googleContainer = ProviderContainer(
         overrides: [
           databaseProvider.overrideWithValue(appDb),
-          authRepositoryProvider.overrideWithValue(mockAuth),
+          authRepositoryProvider
+              .overrideWithValue(MockAuthService(initialUser: googleUser)),
         ],
       );
       addTearDown(googleContainer.dispose);

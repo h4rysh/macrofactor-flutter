@@ -341,7 +341,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'TRAINING, FASTING & STEP TELEMETRY',
+                        'TRAINING, FASTING & STEPS',
                         style: AppTypography.labelSmall.copyWith(
                           color: sc.textMuted,
                           letterSpacing: 0.8,
@@ -351,7 +351,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                       _TelemetryRow(
                         icon: Icons.fitness_center_rounded,
                         color: sc.accent,
-                        title: 'Workouts (7d)',
+                        title: 'Training (7d)',
                         value: weekWorkouts.isEmpty
                             ? '0 sessions'
                             : '${weekWorkouts.length} sessions · ${weekWorkoutKcal.round()} kcal',

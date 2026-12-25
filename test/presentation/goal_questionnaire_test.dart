@@ -15,6 +15,7 @@ void main() {
 
   setUp(() {
     db = AppDatabase.inMemory();
+    db.setUserId('usr_test');
     db.setSetting('onboarding_completed', 'true');
     final now = DateTime(2026, 12, 12);
     db.saveAccountSession(

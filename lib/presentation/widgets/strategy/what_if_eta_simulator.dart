@@ -126,7 +126,7 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
               Text(
                 '${pace.toStringAsFixed(2)}%/wk · ~$simWeeks wks',
                 style: AppTypography.labelMedium.copyWith(
-                  color: sc.accent,
+                  color: sc.activeBlueText,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),

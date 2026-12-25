@@ -56,22 +56,25 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            physics: const ClampingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            children: [
-              _buildPortionUnitCard(),
-              const SizedBox(height: 16),
-              _buildOilModifierCard(),
-              const SizedBox(height: 16),
-              _buildTimelineDisplayCard(),
-              const SizedBox(height: 16),
-              _buildCultureContextCard(),
-              const SizedBox(height: 32),
-            ],
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              physics: const ClampingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              children: [
+                _buildPortionUnitCard(),
+                const SizedBox(height: 16),
+                _buildOilModifierCard(),
+                const SizedBox(height: 16),
+                _buildTimelineDisplayCard(),
+                const SizedBox(height: 16),
+                _buildCultureContextCard(),
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
       ),

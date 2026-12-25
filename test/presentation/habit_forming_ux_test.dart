@@ -372,13 +372,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify Copy Yesterday button for 8 AM slot
+      // Verify Copy Yesterday button for 8 AM slot (scroll into view now that empty hour capsules are >=48dp)
       final copyButton = find.text('Copy Yesterday (2 items)');
-      expect(copyButton, findsOneWidget);
-
-      // Tap Copy Yesterday (scroll into view now that empty hour capsules are >=48dp)
-      await tester.ensureVisible(copyButton);
+      await tester.scrollUntilVisible(
+        copyButton,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
+      expect(copyButton, findsOneWidget);
       await tester.tap(copyButton);
       await tester.pumpAndSettle();
 

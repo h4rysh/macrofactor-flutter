@@ -148,7 +148,6 @@ class SiqueSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sc = context.sc;
     return MergeSemantics(
       child: Semantics(
         toggled: value,
@@ -183,8 +182,6 @@ class SiqueSwitchRow extends StatelessWidget {
                       child: Switch(
                         value: value,
                         onChanged: onChanged,
-                        activeThumbColor: Colors.white,
-                        activeTrackColor: sc.accent,
                       ),
                     ),
                   ),

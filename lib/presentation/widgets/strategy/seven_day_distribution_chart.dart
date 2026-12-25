@@ -546,7 +546,7 @@ class _SevenDayDistributionChartState
                       formatter: (v) => '${_formatWithCommas(v.round())} kcal',
                       style: AppTypography.titleMedium.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: sc.accent,
+                        color: sc.activeBlueText,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),

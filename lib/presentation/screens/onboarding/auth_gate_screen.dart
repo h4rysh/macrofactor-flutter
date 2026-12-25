@@ -170,7 +170,7 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Sign-in unavailable: Firebase not configured',
+                                'Google Sign-In is unavailable in this build.',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,

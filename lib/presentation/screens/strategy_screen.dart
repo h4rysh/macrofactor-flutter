@@ -333,7 +333,7 @@ class StrategyScreen extends ConsumerWidget {
                   index: isFinalized ? 2 : 3,
                   child: const WeeklyChallengesSection(),
                 ),
-                const SizedBox(height: 124),
+                SizedBox(height: 100 + MediaQuery.paddingOf(context).bottom),
               ],
             ),
           ),

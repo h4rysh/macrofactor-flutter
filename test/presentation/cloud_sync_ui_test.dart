@@ -20,15 +20,13 @@ void main() {
       rawDb = sqlite3.openInMemory();
       db = AppDatabase(rawDb);
       db.initUserTables();
-      mockAuth = MockAuthService();
-
-      db.saveAccountSession(
-        UserAccount.fromGoogle(
-          googleUserId: 'ui_cloud_user',
-          displayName: 'UI Athlete',
-          email: 'ui@sique.app',
-        ),
+      final user = UserAccount.fromGoogle(
+        googleUserId: 'ui_cloud_user',
+        displayName: 'UI Athlete',
+        email: 'ui@sique.app',
       );
+      mockAuth = MockAuthService(initialUser: user);
+      db.saveAccountSession(user);
     });
 
     tearDown(() {

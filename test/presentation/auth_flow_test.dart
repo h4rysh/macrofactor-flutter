@@ -112,7 +112,7 @@ void main() {
       // Banner should be visible
       expect(find.byKey(const Key('auth_gate_unconfigured_banner')),
           findsOneWidget);
-      expect(find.text('Sign-in unavailable: Firebase not configured'),
+      expect(find.text('Google Sign-In is unavailable in this build.'),
           findsOneWidget);
 
       // Guest Mode button removed in v4.3.0; Restore from Encrypted Backup remains available
