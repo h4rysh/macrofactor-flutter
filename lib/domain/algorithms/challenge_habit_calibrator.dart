@@ -405,6 +405,72 @@ class ChallengeHabitCalibrator {
           vars: {'n': '$n', 'target': '$n'},
         );
 
+      case 'dinner_protein_30g':
+        final threshold =
+            (spec.params['threshold'] as num?)?.toDouble() ?? 30.0;
+        final n = calibrateDays(
+          baselineShare: 0.4,
+          minDays: minDays,
+          maxDays: maxDays,
+        );
+        return (
+          targetMetric: 'dinner_protein_30g',
+          targetValue: n.toDouble(),
+          threshold: threshold,
+          severity:
+              ((1.0 - (avgP / safeProteinTarget)) * 0.80).clamp(0.2, 0.85),
+          familiarity: avgP > 0 ? 1.0 : 0.0,
+          vars: {'n': '$n', 'target': '${threshold.round()}'},
+        );
+
+      case 'balanced_dinner_40pct':
+        final maxPct = (spec.params['maxPct'] as num?)?.toDouble() ?? 40.0;
+        final n = calibrateDays(
+          baselineShare: 0.4,
+          minDays: minDays,
+          maxDays: maxDays,
+        );
+        return (
+          targetMetric: 'balanced_dinner_40pct',
+          targetValue: n.toDouble(),
+          threshold: maxPct,
+          severity: 0.45,
+          familiarity: loggedDays > 0 ? 1.0 : 0.0,
+          vars: {'n': '$n', 'target': '${maxPct.round()}'},
+        );
+
+      case 'daily_water_ml':
+        final targetMl =
+            (spec.params['threshold'] as num?)?.toDouble() ?? 2000.0;
+        final n = calibrateDays(
+          baselineShare: 0.4,
+          minDays: minDays,
+          maxDays: maxDays,
+        );
+        return (
+          targetMetric: 'daily_water_ml',
+          targetValue: n.toDouble(),
+          threshold: targetMl,
+          severity: 0.50,
+          familiarity: 1.0,
+          vars: {'n': '$n', 'target': '${targetMl.round()}'},
+        );
+
+      case 'zero_sugary_drinks':
+        final n = calibrateDays(
+          baselineShare: 0.5,
+          minDays: minDays,
+          maxDays: maxDays,
+        );
+        return (
+          targetMetric: 'zero_sugary_drinks',
+          targetValue: n.toDouble(),
+          threshold: 1.0,
+          severity: 0.42,
+          familiarity: loggedDays > 0 ? 1.0 : 0.0,
+          vars: {'n': '$n', 'target': '$n'},
+        );
+
       case 'full_body_measurement':
         final fixedCount =
             (spec.params['fixedCount'] as num?)?.toDouble() ?? 1.0;
@@ -455,6 +521,17 @@ class ChallengeHabitCalibrator {
         final surgeG = (safeProteinTarget * mult).round();
         extraPayload['proteinTargetG'] = surgeG;
         vars['target'] = '$surgeG';
+        break;
+      case 'protein_morning_early_night':
+        extraPayload['morningProteinG'] =
+            (spec.params['morningProteinG'] as num?)?.toDouble() ?? 25.0;
+        extraPayload['cutoffHour'] =
+            (spec.params['cutoffHour'] as num?)?.toInt() ?? 21;
+        break;
+      case 'water_3l_day':
+        final ml = (spec.params['threshold'] as num?)?.toDouble() ?? 3000.0;
+        extraPayload['threshold'] = ml;
+        vars['target'] = '${ml.round()}';
         break;
       case 'step_burst_day':
         final bestSteps = snapshot.steps.maxSteps7d ?? 8500;

@@ -331,7 +331,7 @@ void main() {
       );
       expect(
         deck.singleWhere((c) => c.isWildcard).templateId,
-        equals('wc_try_new_vegetable_day'),
+        equals('wc_hydration_peak_day'),
       );
     });
   });
@@ -1907,12 +1907,199 @@ void main() {
             );
             break;
 
+          case 'hab_anchor_dinner_protein':
+            verifySingleTemplate(
+              challenge: modelWith(
+                targetValue: 3.0,
+                payload: {'threshold': 30.0},
+              ),
+              seedPass: (db) {
+                for (var i = 0; i < 3; i++) {
+                  final d = weekStart.add(Duration(days: i));
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    mealType: MealType.dinner,
+                    protein: 35.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 20, 0),
+                  ));
+                }
+              },
+              seedFail: (db) {
+                for (var i = 0; i < 3; i++) {
+                  final d = weekStart.add(Duration(days: i));
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    mealType: MealType.dinner,
+                    protein: 15.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 20, 0),
+                  ));
+                }
+              },
+            );
+            break;
+
+          case 'hab_lighter_dinner':
+            verifySingleTemplate(
+              challenge: modelWith(
+                targetValue: 3.0,
+                payload: {'maxPct': 40.0},
+              ),
+              seedPass: (db) {
+                for (var i = 0; i < 3; i++) {
+                  final d = weekStart.add(Duration(days: i));
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    mealType: MealType.lunch,
+                    calories: 1200.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 13, 0),
+                  ));
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    mealType: MealType.dinner,
+                    calories: 500.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 19, 30),
+                  ));
+                }
+              },
+              seedFail: (db) {
+                for (var i = 0; i < 3; i++) {
+                  final d = weekStart.add(Duration(days: i));
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    mealType: MealType.lunch,
+                    calories: 600.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 13, 0),
+                  ));
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    mealType: MealType.dinner,
+                    calories: 1100.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 19, 30),
+                  ));
+                }
+              },
+            );
+            break;
+
+          case 'hab_daily_hydration':
+            verifySingleTemplate(
+              challenge: modelWith(
+                targetValue: 3.0,
+                payload: {'threshold': 2000.0},
+              ),
+              seedPass: (db) {
+                for (var i = 0; i < 3; i++) {
+                  final d = weekStart.add(Duration(days: i));
+                  db.waterDao.logWater(2200, date: d, loggedAt: d);
+                }
+              },
+              seedFail: (db) {
+                for (var i = 0; i < 3; i++) {
+                  final d = weekStart.add(Duration(days: i));
+                  db.waterDao.logWater(1000, date: d, loggedAt: d);
+                }
+              },
+            );
+            break;
+
+          case 'hab_zero_liquid_calories':
+            verifySingleTemplate(
+              challenge: modelWith(
+                targetValue: 3.0,
+              ),
+              seedPass: (db) {
+                for (var i = 0; i < 3; i++) {
+                  final d = weekStart.add(Duration(days: i));
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    foodName: 'Dal Tadka & Rice',
+                    calories: 700.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 13, 0),
+                  ));
+                }
+              },
+              seedFail: (db) {
+                for (var i = 0; i < 3; i++) {
+                  final d = weekStart.add(Duration(days: i));
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    foodName: 'Dal Tadka & Rice',
+                    calories: 600.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 13, 0),
+                  ));
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    foodName: 'Sweet Mango Juice',
+                    calories: 180.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 16, 0),
+                  ));
+                }
+              },
+            );
+            break;
+
+          case 'wc_protein_morning_early_night':
+            verifySingleTemplate(
+              challenge: modelWith(
+                targetValue: 1.0,
+                payload: {'morningProteinG': 25.0, 'cutoffHour': 21},
+              ),
+              seedPass: (db) {
+                final ds = _fmtDate(weekStart);
+                db.insertFoodLog(makeFoodLog(
+                  date: ds,
+                  mealType: MealType.breakfast,
+                  protein: 30.0,
+                  loggedAt: DateTime(2026, 5, 4, 9, 0),
+                ));
+                db.insertFoodLog(makeFoodLog(
+                  date: ds,
+                  mealType: MealType.dinner,
+                  protein: 25.0,
+                  loggedAt: DateTime(2026, 5, 4, 19, 30),
+                ));
+              },
+              seedFail: (db) {
+                final ds = _fmtDate(weekStart);
+                db.insertFoodLog(makeFoodLog(
+                  date: ds,
+                  mealType: MealType.breakfast,
+                  protein: 30.0,
+                  loggedAt: DateTime(2026, 5, 4, 9, 0),
+                ));
+                db.insertFoodLog(makeFoodLog(
+                  date: ds,
+                  mealType: MealType.snacks,
+                  protein: 10.0,
+                  loggedAt: DateTime(2026, 5, 4, 22, 15),
+                ));
+              },
+            );
+            break;
+
+          case 'wc_hydration_peak_day':
+            verifySingleTemplate(
+              challenge: modelWith(
+                targetValue: 1.0,
+                payload: {'threshold': 3000.0},
+              ),
+              seedPass: (db) {
+                db.waterDao
+                    .logWater(3200, date: weekStart, loggedAt: weekStart);
+              },
+              seedFail: (db) {
+                db.waterDao
+                    .logWater(1800, date: weekStart, loggedAt: weekStart);
+              },
+            );
+            break;
+
           default:
-            fail('Unhandled template ID in 57-template test: ${spec.id}');
+            fail('Unhandled template ID in 41-template test: ${spec.id}');
         }
       }
 
-      expect(verifiedTemplateIds.length, equals(57));
+      expect(verifiedTemplateIds.length, equals(41));
     });
 
     test(

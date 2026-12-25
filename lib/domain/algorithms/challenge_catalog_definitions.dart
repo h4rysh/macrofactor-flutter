@@ -2,8 +2,8 @@ import 'package:sique/domain/models/challenge_template_spec.dart';
 import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/models/weekly_challenge_model.dart';
 
-/// Declarative catalog of 57 weekly challenge templates (24 nutrient_gap,
-/// 21 habit, 12 wildcard).
+/// Declarative catalog of 41 curated diet-adaptive weekly challenge templates
+/// (11 nutrient_gap, 20 habit, 10 wildcard including 2 opt-in extreme).
 class ChallengeCatalogDefinitions {
   const ChallengeCatalogDefinitions._();
 
@@ -73,10 +73,10 @@ class ChallengeCatalogDefinitions {
     );
   }
 
-  /// Complete declarative catalog of 57 challenge templates.
+  /// Complete declarative catalog of 41 curated challenge templates.
   static final List<ChallengeTemplateSpec> all = List.unmodifiable([
     // =========================================================================
-    // A. Nutrient Gap Family (24 Templates)
+    // A. Nutrient Gap Family (11 Templates)
     // =========================================================================
     _nutrientTemplate(
       id: 'ng_iron',
@@ -130,78 +130,6 @@ class ChallengeCatalogDefinitions {
       nutrientId: 10,
     ),
     _nutrientTemplate(
-      id: 'ng_vitamin_a',
-      nutrientLabel: 'Vitamin A',
-      titleTemplate: 'Close Vitamin A Gap ({n}d)',
-      nutrientId: 11,
-    ),
-    _nutrientTemplate(
-      id: 'ng_vitamin_e',
-      nutrientLabel: 'Vitamin E',
-      titleTemplate: 'Vitamin E Recovery Intake ({n}d)',
-      nutrientId: 12,
-    ),
-    _nutrientTemplate(
-      id: 'ng_vitamin_k',
-      nutrientLabel: 'Vitamin K',
-      titleTemplate: 'Vitamin K Leafy Greens ({n}d)',
-      nutrientId: 13,
-    ),
-    _nutrientTemplate(
-      id: 'ng_vitamin_b1',
-      nutrientLabel: 'Thiamine (B1)',
-      titleTemplate: 'Thiamine (B1) Whole-Food Fix ({n}d)',
-      nutrientId: 14,
-    ),
-    _nutrientTemplate(
-      id: 'ng_vitamin_b2',
-      nutrientLabel: 'Riboflavin (B2)',
-      titleTemplate: 'Riboflavin (B2) Fix ({n}d)',
-      nutrientId: 15,
-    ),
-    _nutrientTemplate(
-      id: 'ng_vitamin_b3',
-      nutrientLabel: 'Niacin (B3)',
-      titleTemplate: 'Niacin (B3) Support ({n}d)',
-      nutrientId: 16,
-    ),
-    _nutrientTemplate(
-      id: 'ng_vitamin_b6',
-      nutrientLabel: 'Vitamin B6',
-      titleTemplate: 'Vitamin B6 Fix ({n}d)',
-      nutrientId: 18,
-    ),
-    _nutrientTemplate(
-      id: 'ng_choline',
-      nutrientLabel: 'Choline',
-      titleTemplate: 'Close Choline Gap ({n}d)',
-      nutrientId: 20,
-    ),
-    _nutrientTemplate(
-      id: 'ng_phosphorus',
-      nutrientLabel: 'Phosphorus',
-      titleTemplate: 'Phosphorus Density Fix ({n}d)',
-      nutrientId: 21,
-    ),
-    _nutrientTemplate(
-      id: 'ng_copper',
-      nutrientLabel: 'Copper',
-      titleTemplate: 'Copper Trace Mineral Fix ({n}d)',
-      nutrientId: 22,
-    ),
-    _nutrientTemplate(
-      id: 'ng_manganese',
-      nutrientLabel: 'Manganese',
-      titleTemplate: 'Manganese Whole-Grain Fix ({n}d)',
-      nutrientId: 23,
-    ),
-    _nutrientTemplate(
-      id: 'ng_selenium',
-      nutrientLabel: 'Selenium',
-      titleTemplate: 'Close Selenium Gap ({n}d)',
-      nutrientId: 24,
-    ),
-    _nutrientTemplate(
       id: 'ng_omega3_ala',
       nutrientLabel: 'Omega-3 (ALA)',
       titleTemplate: 'Plant Omega-3 (ALA) Fix ({n}d)',
@@ -218,13 +146,6 @@ class ChallengeCatalogDefinitions {
       defaultDays: 2,
       minDays: 2,
       maxDays: 3,
-    ),
-    _nutrientTemplate(
-      id: 'ng_essential_aminos',
-      nutrientLabel: 'Leucine & Lysine',
-      titleTemplate: 'Leucine & Lysine Floor ({n}d)',
-      nutrientId: 33,
-      secondaryNutrientId: 36,
     ),
     const ChallengeTemplateSpec(
       id: 'ng_protein_shortfall_food',
@@ -250,7 +171,7 @@ class ChallengeCatalogDefinitions {
     ),
 
     // =========================================================================
-    // B. Habit & Macro Family (21 Templates)
+    // B. Habit & Macro Family (20 Templates)
     // =========================================================================
     const ChallengeTemplateSpec(
       id: 'hab_protein_anchor',
@@ -320,20 +241,6 @@ class ChallengeCatalogDefinitions {
       legacyChallengeType: ChallengeType.scaleCadence,
     ),
     const ChallengeTemplateSpec(
-      id: 'hab_training_consistency',
-      family: ChallengeFamily.habit,
-      titleTemplate: '{n} Workouts (>=20 min)',
-      descriptionTemplate:
-          'Complete {n} planned workouts of 20+ minutes this week.',
-      ruleKind: ChallengeRuleKind.eventCount,
-      metric: 'workout_session_20m',
-      signalGroup: 'training',
-      params: {'minCount': 2, 'maxCount': 6},
-      dataNeeds: ChallengeDataNeeds(requiresWorkoutSchedule: true),
-      unit: 'sessions',
-      legacyChallengeType: ChallengeType.trainingConsistency,
-    ),
-    const ChallengeTemplateSpec(
       id: 'hab_night_cap_tamer',
       family: ChallengeFamily.habit,
       titleTemplate: 'Kitchen Closed After 9 PM',
@@ -355,20 +262,6 @@ class ChallengeCatalogDefinitions {
       ),
       unit: 'nights',
       legacyChallengeType: ChallengeType.nightCapTamer,
-    ),
-    const ChallengeTemplateSpec(
-      id: 'hab_waist_checkin',
-      family: ChallengeFamily.habit,
-      titleTemplate: '30-Sec Waist Check-In',
-      descriptionTemplate:
-          'Log 1 waist measurement this week to track body composition trends.',
-      ruleKind: ChallengeRuleKind.eventCount,
-      metric: 'waist_measurement',
-      signalGroup: 'measurement',
-      params: {'fixedCount': 1},
-      dataNeeds: ChallengeDataNeeds(minDaysSinceWaistLog: 7),
-      unit: 'log',
-      legacyChallengeType: ChallengeType.recompMeasure,
     ),
     const ChallengeTemplateSpec(
       id: 'hab_calorie_window',
@@ -507,48 +400,65 @@ class ChallengeCatalogDefinitions {
       legacyChallengeType: ChallengeType.proteinAnchor,
     ),
     const ChallengeTemplateSpec(
-      id: 'hab_steps_streak',
+      id: 'hab_anchor_dinner_protein',
       family: ChallengeFamily.habit,
-      titleTemplate: 'Daily Steps Streak ({steps})',
-      descriptionTemplate: 'Reach {steps} daily steps on {n} days this week.',
+      titleTemplate: 'Protein-Rich Dinner ({n}d)',
+      descriptionTemplate:
+          'Include at least {target}g protein at dinner on {n} days this week.',
       ruleKind: ChallengeRuleKind.daysHit,
-      metric: 'daily_steps',
-      signalGroup: 'steps',
-      params: {'maxSteps': 10000, 'defaultDays': 4},
-      dataNeeds: ChallengeDataNeeds(minStepDays7d: 5),
-      legacyChallengeType: ChallengeType.trainingConsistency,
+      metric: 'dinner_protein_30g',
+      signalGroup: 'dinner_protein',
+      params: {'threshold': 30.0, 'defaultDays': 4, 'minDays': 3, 'maxDays': 6},
+      dataNeeds: _foodLog3dNeeds,
+      legacyChallengeType: ChallengeType.proteinAnchor,
     ),
     const ChallengeTemplateSpec(
-      id: 'hab_workout_log_streak',
+      id: 'hab_lighter_dinner',
       family: ChallengeFamily.habit,
-      titleTemplate: 'Active Movement Days ({n}d)',
+      titleTemplate: 'Lighter Dinner Split ({n}d)',
       descriptionTemplate:
-          'Log an intentional movement or training session on {n} distinct days.',
-      ruleKind: ChallengeRuleKind.eventCount,
-      metric: 'distinct_workout_days',
-      signalGroup: 'training_days',
-      params: {'minCount': 2, 'maxCount': 6},
-      dataNeeds: ChallengeDataNeeds(requiresWorkoutLogs: true),
-      unit: 'days',
-      legacyChallengeType: ChallengeType.trainingConsistency,
+          'Keep dinner at or below 40% of your daily calories on {n} days.',
+      ruleKind: ChallengeRuleKind.daysHit,
+      metric: 'balanced_dinner_40pct',
+      signalGroup: 'dinner_balance',
+      params: {'maxPct': 40.0, 'defaultDays': 4, 'minDays': 3, 'maxDays': 6},
+      dataNeeds: _foodLog3dNeeds,
+      legacyChallengeType: ChallengeType.nightCapTamer,
     ),
     const ChallengeTemplateSpec(
-      id: 'hab_full_measurement_day',
+      id: 'hab_daily_hydration',
       family: ChallengeFamily.habit,
-      titleTemplate: 'Full Body Check-In',
+      titleTemplate: 'Daily Hydration ({n}d)',
       descriptionTemplate:
-          'Log all 6 body circumferences once this week for your monthly snapshot.',
-      ruleKind: ChallengeRuleKind.eventCount,
-      metric: 'full_body_measurement',
-      signalGroup: 'measurement_full',
-      params: {'fixedCount': 1},
-      dataNeeds: ChallengeDataNeeds(minDaysSinceFullMeasurement: 30),
-      unit: 'log',
-      legacyChallengeType: ChallengeType.recompMeasure,
+          'Log at least {target} ml of water on {n} days this week.',
+      ruleKind: ChallengeRuleKind.daysHit,
+      metric: 'daily_water_ml',
+      signalGroup: 'hydration',
+      params: {
+        'threshold': 2000.0,
+        'defaultDays': 4,
+        'minDays': 3,
+        'maxDays': 6
+      },
+      week1Anchor: true,
+      legacyChallengeType: ChallengeType.produceBooster,
+    ),
+    const ChallengeTemplateSpec(
+      id: 'hab_zero_liquid_calories',
+      family: ChallengeFamily.habit,
+      titleTemplate: 'Zero Sugary Drinks ({n}d)',
+      descriptionTemplate:
+          'Skip sweetened sodas, juices, and shakes on {n} logged days.',
+      ruleKind: ChallengeRuleKind.daysHit,
+      metric: 'zero_sugary_drinks',
+      signalGroup: 'liquid_calories',
+      params: {'defaultDays': 5, 'minDays': 3, 'maxDays': 6},
+      dataNeeds: _foodLog3dNeeds,
+      legacyChallengeType: ChallengeType.produceBooster,
     ),
 
     // =========================================================================
-    // C. Wildcard Family (12 Templates — Single-Day Window)
+    // C. Wildcard Family (10 Templates — 8 Standard + 2 Opt-In Extreme)
     // =========================================================================
     const ChallengeTemplateSpec(
       id: 'wc_zero_added_oil_day',
@@ -627,33 +537,34 @@ class ChallengeCatalogDefinitions {
       legacyChallengeType: ChallengeType.produceBooster,
     ),
     const ChallengeTemplateSpec(
-      id: 'wc_try_new_vegetable_day',
+      id: 'wc_protein_morning_early_night',
       family: ChallengeFamily.wildcard,
-      titleTemplate: 'Try a New Vegetable',
+      titleTemplate: 'Strong Morning, Early Night',
       descriptionTemplate:
-          'Log any fresh vegetable you have not logged in the past 30 days.',
+          'Hit 25g+ protein before 11 AM and finish eating before 9 PM on 1 day.',
       ruleKind: ChallengeRuleKind.singleDay,
-      metric: 'novel_vegetable_30d',
-      signalGroup: 'wildcard_novelty',
-      wildcardSubtype: 'novel_veg',
+      metric: 'protein_morning_early_night',
+      signalGroup: 'wildcard_rhythm',
+      wildcardSubtype: 'protein_rhythm',
+      params: {'morningProteinG': 25.0, 'cutoffHour': 21},
+      dataNeeds: ChallengeDataNeeds(minLoggedDays: 1, requiresTimestamps: true),
+      unit: 'day',
+      legacyChallengeType: ChallengeType.proteinAnchor,
+    ),
+    const ChallengeTemplateSpec(
+      id: 'wc_hydration_peak_day',
+      family: ChallengeFamily.wildcard,
+      titleTemplate: '3L Hydration Peak Day',
+      descriptionTemplate:
+          'Reach 3,000 ml of logged water on any 1 day this week.',
+      ruleKind: ChallengeRuleKind.singleDay,
+      metric: 'water_3l_day',
+      signalGroup: 'wildcard_hydration',
+      wildcardSubtype: 'hydration_peak',
+      params: {'threshold': 3000.0},
       week1Anchor: true,
       unit: 'day',
       legacyChallengeType: ChallengeType.produceBooster,
-    ),
-    const ChallengeTemplateSpec(
-      id: 'wc_step_burst_day',
-      family: ChallengeFamily.wildcard,
-      titleTemplate: 'Step Burst Day ({steps})',
-      descriptionTemplate: 'Reach {steps} steps on any single day this week.',
-      ruleKind: ChallengeRuleKind.singleDay,
-      metric: 'step_burst_day',
-      signalGroup: 'wildcard_steps',
-      wildcardSubtype: 'steps',
-      params: {'maxSteps': 12000},
-      dataNeeds: ChallengeDataNeeds(minStepDays7d: 5),
-      eligibleGoals: {GoalType.fatLoss},
-      unit: 'day',
-      legacyChallengeType: ChallengeType.trainingConsistency,
     ),
     const ChallengeTemplateSpec(
       id: 'wc_spike_800_kcal_day',
@@ -686,38 +597,6 @@ class ChallengeCatalogDefinitions {
       isExtreme: true,
       unit: 'fast',
       legacyChallengeType: ChallengeType.nightCapTamer,
-    ),
-    const ChallengeTemplateSpec(
-      id: 'wc_workout_carb_refuel_day',
-      family: ChallengeFamily.wildcard,
-      titleTemplate: 'Workout Carb Refuel Day',
-      descriptionTemplate:
-          'Fuel >={kcalTarget} kcal (115% target) on a scheduled training day.',
-      ruleKind: ChallengeRuleKind.singleDay,
-      metric: 'workout_carb_refuel_day',
-      signalGroup: 'wildcard_refuel',
-      wildcardSubtype: 'refuel',
-      params: {'kcalMultiplier': 1.15},
-      dataNeeds: ChallengeDataNeeds(requiresWorkoutSchedule: true),
-      eligibleGoals: {GoalType.maintenance, GoalType.muscleGain},
-      unit: 'day',
-      legacyChallengeType: ChallengeType.trainingConsistency,
-    ),
-    const ChallengeTemplateSpec(
-      id: 'wc_steps_10k_day',
-      family: ChallengeFamily.wildcard,
-      titleTemplate: '10k Recovery Walk Day',
-      descriptionTemplate:
-          'Reach 10,000 steps on any single recovery day this week.',
-      ruleKind: ChallengeRuleKind.singleDay,
-      metric: 'steps_10k_day',
-      signalGroup: 'wildcard_steps',
-      wildcardSubtype: 'steps',
-      params: {'stepsTarget': 10000},
-      dataNeeds: ChallengeDataNeeds(minStepDays7d: 5),
-      eligibleGoals: {GoalType.maintenance, GoalType.muscleGain},
-      unit: 'day',
-      legacyChallengeType: ChallengeType.trainingConsistency,
     ),
     const ChallengeTemplateSpec(
       id: 'wc_protein_first_feast_day',

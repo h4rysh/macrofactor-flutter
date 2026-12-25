@@ -640,6 +640,157 @@ class ChallengeRuleEvaluator {
           isAggregateValue: true,
         );
 
+      case 'dinner_protein_30g':
+        final threshold = (payload['threshold'] as num?)?.toDouble() ?? 30.0;
+        final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
+          db,
+          sql: '''
+            SELECT date,
+                   SUM(CASE WHEN LOWER(meal_type) = 'dinner' THEN protein ELSE 0.0 END) AS val
+            FROM food_logs
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
+            GROUP BY date
+            HAVING val >= ?
+            ORDER BY date ASC;
+          ''',
+          args: [userId, startStr, endStr, threshold - 1e-6],
+        );
+        return ChallengeEvalResult(
+          currentValue: hits.length.toDouble(),
+          hitDates: hits,
+        );
+
+      case 'balanced_dinner_40pct':
+        final maxPct = (payload['maxPct'] as num?)?.toDouble() ?? 40.0;
+        final maxRatio = maxPct / 100.0;
+        final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
+          db,
+          sql: '''
+            SELECT date,
+                   SUM(CASE WHEN LOWER(meal_type) = 'dinner' THEN calories ELSE 0.0 END) AS dinner_kcal,
+                   SUM(calories) AS val,
+                   COUNT(DISTINCT meal_type) AS slots
+            FROM food_logs
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
+            GROUP BY date
+            HAVING val >= 500.0
+               AND (date < ? OR slots >= 2)
+               AND dinner_kcal <= val * ? + 1e-6
+            ORDER BY date ASC;
+          ''',
+          args: [userId, startStr, endStr, todayStr, maxRatio],
+        );
+        return ChallengeEvalResult(
+          currentValue: hits.length.toDouble(),
+          hitDates: hits,
+        );
+
+      case 'daily_water_ml':
+        final threshold = (payload['threshold'] as num?)?.toDouble() ?? 2000.0;
+        final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
+          db,
+          sql: '''
+            SELECT date, SUM(amount_ml) AS val
+            FROM water_logs
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
+            GROUP BY date
+            HAVING val >= ?
+            ORDER BY date ASC;
+          ''',
+          args: [userId, startStr, endStr, threshold - 1e-6],
+        );
+        return ChallengeEvalResult(
+          currentValue: hits.length.toDouble(),
+          hitDates: hits,
+        );
+
+      case 'zero_sugary_drinks':
+        final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
+          db,
+          sql: '''
+            SELECT date, SUM(calories) AS val
+            FROM food_logs
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
+            GROUP BY date
+            HAVING val >= 500.0
+               AND SUM(CASE
+                 WHEN calories > 20.0 AND (
+                   LOWER(food_name) LIKE '%cola%' OR
+                   LOWER(food_name) LIKE '%soda%' OR
+                   LOWER(food_name) LIKE '%soft drink%' OR
+                   LOWER(food_name) LIKE '%cold drink%' OR
+                   LOWER(food_name) LIKE '%juice%' OR
+                   LOWER(food_name) LIKE '%energy drink%' OR
+                   LOWER(food_name) LIKE '%milkshake%' OR
+                   LOWER(food_name) LIKE '%sweet lassi%' OR
+                   LOWER(food_name) LIKE '%iced tea%' OR
+                   LOWER(food_name) LIKE '%squash%' OR
+                   LOWER(food_name) LIKE '%sharbat%' OR
+                   LOWER(food_name) LIKE '%mojito%' OR
+                   LOWER(food_name) LIKE '%thandai%' OR
+                   LOWER(food_name) LIKE '%badam milk%' OR
+                   LOWER(food_name) LIKE '%chocolate milk%'
+                 ) THEN 1 ELSE 0 END) = 0
+            ORDER BY date ASC;
+          ''',
+          args: [userId, startStr, endStr],
+        );
+        return ChallengeEvalResult(
+          currentValue: hits.length.toDouble(),
+          hitDates: hits,
+        );
+
+      case 'protein_morning_early_night':
+        final morningProteinG =
+            (payload['morningProteinG'] as num?)?.toDouble() ?? 25.0;
+        final cutoffHour = (payload['cutoffHour'] as num?)?.toInt() ?? 21;
+        final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
+          db,
+          sql: '''
+            SELECT date,
+                   SUM(CASE
+                     WHEN LOWER(meal_type) = 'breakfast'
+                       OR (substr(logged_at, 1, 10) = date
+                           AND CAST(substr(logged_at, 12, 2) AS INTEGER) < 11)
+                     THEN protein ELSE 0.0 END) AS val
+            FROM food_logs
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
+            GROUP BY date
+            HAVING val >= ?
+               AND SUM(CASE
+                 WHEN substr(logged_at, 1, 10) = date
+                   AND CAST(substr(logged_at, 12, 2) AS INTEGER) >= ?
+                 THEN 1 ELSE 0 END) = 0
+            ORDER BY date ASC;
+          ''',
+          args: [userId, startStr, endStr, morningProteinG - 1e-6, cutoffHour],
+        );
+        return ChallengeEvalResult(
+          currentValue: hits.isNotEmpty ? 1.0 : 0.0,
+          hitDates: hits,
+          isAggregateValue: true,
+        );
+
+      case 'water_3l_day':
+        final threshold = (payload['threshold'] as num?)?.toDouble() ?? 3000.0;
+        final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
+          db,
+          sql: '''
+            SELECT date, SUM(amount_ml) AS val
+            FROM water_logs
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
+            GROUP BY date
+            HAVING val >= ?
+            ORDER BY date ASC;
+          ''',
+          args: [userId, startStr, endStr, threshold - 1e-6],
+        );
+        return ChallengeEvalResult(
+          currentValue: hits.isNotEmpty ? 1.0 : 0.0,
+          hitDates: hits,
+          isAggregateValue: true,
+        );
+
       default:
         return const ChallengeEvalResult(currentValue: 0.0, hitDates: []);
     }
