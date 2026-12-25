@@ -43,7 +43,7 @@ class _SevenDayDistributionChartState
   void _selectDay(BuildContext context, int idx, List<DayMacroTarget> days) {
     if (idx < 0 || idx >= days.length) return;
     if (idx == _selectedDayIndex) return;
-    AppHaptics.selectionClick();
+    AppHaptics.detent();
     setState(() => _selectedDayIndex = idx);
     final day = days[idx];
     SemanticsService.sendAnnouncement(
@@ -229,127 +229,78 @@ class _SevenDayDistributionChartState
                               child: Padding(
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 3),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        '${day.calories.round()}',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: isSelected
-                                              ? FontWeight.w700
-                                              : FontWeight.w600,
-                                          color: isSelected
-                                              ? sc.accent
-                                              : sc.textSecondary,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures()
-                                          ],
+                                child: AnimatedScale(
+                                  scale: (isSelected &&
+                                          !MediaQuery.disableAnimationsOf(
+                                              context))
+                                      ? 1.06
+                                      : 1.0,
+                                  duration:
+                                      MediaQuery.disableAnimationsOf(context)
+                                          ? Duration.zero
+                                          : AppMotion.fast,
+                                  curve: AppMotion.expressiveOvershoot,
+                                  alignment: Alignment.bottomCenter,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          '${day.calories.round()}',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: isSelected
+                                                ? FontWeight.w700
+                                                : FontWeight.w600,
+                                            color: isSelected
+                                                ? sc.accent
+                                                : sc.textSecondary,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures()
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Expanded(
-                                      child: RepaintBoundary(
-                                        child: TweenAnimationBuilder<double>(
-                                          tween: Tween<double>(
-                                            begin:
+                                      const SizedBox(height: 6),
+                                      Expanded(
+                                        child: RepaintBoundary(
+                                          child: TweenAnimationBuilder<double>(
+                                            tween: Tween<double>(
+                                              begin: MediaQuery
+                                                      .disableAnimationsOf(
+                                                          context)
+                                                  ? plannedFactor
+                                                  : 0.08,
+                                              end: plannedFactor,
+                                            ),
+                                            duration:
                                                 MediaQuery.disableAnimationsOf(
                                                         context)
-                                                    ? plannedFactor
-                                                    : 0.08,
-                                            end: plannedFactor,
-                                          ),
-                                          duration:
-                                              MediaQuery.disableAnimationsOf(
-                                                      context)
-                                                  ? Duration.zero
-                                                  : const Duration(
-                                                          milliseconds: 280) +
-                                                      Duration(
-                                                        milliseconds: idx * 20,
-                                                      ),
-                                          curve: AppMotion.easeOut,
-                                          builder: (context, animPlanned, _) {
-                                            final animLogged = plannedFactor > 0
-                                                ? (loggedFactor *
-                                                        (animPlanned /
-                                                            plannedFactor))
-                                                    .clamp(0.0, 1.0)
-                                                : 0.0;
-                                            final isFullFill = animLogged >=
-                                                (animPlanned * 0.94);
-                                            return Stack(
-                                              alignment: Alignment.bottomCenter,
-                                              children: [
-                                                // Planned target bar (background shell)
-                                                FractionallySizedBox(
-                                                  heightFactor: animPlanned
-                                                      .clamp(0.04, 1.0),
-                                                  widthFactor: 1.0,
-                                                  child: AnimatedContainer(
-                                                    duration: MediaQuery
-                                                            .disableAnimationsOf(
-                                                                context)
-                                                        ? Duration.zero
-                                                        : AppMotion.fast,
-                                                    decoration: BoxDecoration(
-                                                      color: hasLoggedInWeek
-                                                          ? (isWorkout
-                                                              ? sc.accent
-                                                                  .withValues(
-                                                                      alpha:
-                                                                          0.16)
-                                                              : sc.cardElevated)
-                                                          : (isSelected
-                                                              ? sc.accent
-                                                              : isWorkout
-                                                                  ? sc.accent
-                                                                      .withValues(
-                                                                          alpha:
-                                                                              0.28)
-                                                                  : sc.cardElevated),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              8),
-                                                    ),
-                                                  ),
-                                                ),
-                                                // Logged fill bar (full-width flush inside shell)
-                                                if (loggedFactor > 0)
-                                                  FractionallySizedBox(
-                                                    heightFactor: animLogged
-                                                        .clamp(0.04, 1.0),
-                                                    widthFactor: 1.0,
-                                                    child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                              1.0),
-                                                      child: Container(
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color: loggedColor,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .vertical(
-                                                            bottom: const Radius
-                                                                .circular(7),
-                                                            top:
-                                                                Radius.circular(
-                                                              isFullFill
-                                                                  ? 7
-                                                                  : 4,
-                                                            ),
-                                                          ),
+                                                    ? Duration.zero
+                                                    : const Duration(
+                                                            milliseconds: 280) +
+                                                        Duration(
+                                                          milliseconds:
+                                                              idx * 20,
                                                         ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                // Crisp planned outline & selected border on top
-                                                IgnorePointer(
-                                                  child: FractionallySizedBox(
+                                            curve: AppMotion.easeOut,
+                                            builder: (context, animPlanned, _) {
+                                              final animLogged = plannedFactor >
+                                                      0
+                                                  ? (loggedFactor *
+                                                          (animPlanned /
+                                                              plannedFactor))
+                                                      .clamp(0.0, 1.0)
+                                                  : 0.0;
+                                              final isFullFill = animLogged >=
+                                                  (animPlanned * 0.94);
+                                              return Stack(
+                                                alignment:
+                                                    Alignment.bottomCenter,
+                                                children: [
+                                                  // Planned target bar (background shell)
+                                                  FractionallySizedBox(
                                                     heightFactor: animPlanned
                                                         .clamp(0.04, 1.0),
                                                     widthFactor: 1.0,
@@ -360,76 +311,145 @@ class _SevenDayDistributionChartState
                                                           ? Duration.zero
                                                           : AppMotion.fast,
                                                       decoration: BoxDecoration(
+                                                        color: hasLoggedInWeek
+                                                            ? (isWorkout
+                                                                ? sc.accent
+                                                                    .withValues(
+                                                                        alpha:
+                                                                            0.16)
+                                                                : sc
+                                                                    .cardElevated)
+                                                            : (isSelected
+                                                                ? sc.accent
+                                                                : isWorkout
+                                                                    ? sc.accent
+                                                                        .withValues(
+                                                                            alpha:
+                                                                                0.28)
+                                                                    : sc.cardElevated),
                                                         borderRadius:
                                                             BorderRadius
                                                                 .circular(8),
-                                                        border: Border.all(
-                                                          color: isSelected
-                                                              ? sc.accent
-                                                              : hasLoggedInWeek
-                                                                  ? sc.accent
-                                                                      .withValues(
-                                                                          alpha:
-                                                                              0.32)
-                                                                  : Colors
-                                                                      .transparent,
-                                                          width: isSelected
-                                                              ? 1.5
-                                                              : 1.0,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  // Logged fill bar (full-width flush inside shell)
+                                                  if (loggedFactor > 0)
+                                                    FractionallySizedBox(
+                                                      heightFactor: animLogged
+                                                          .clamp(0.04, 1.0),
+                                                      widthFactor: 1.0,
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(1.0),
+                                                        child: Container(
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            color: loggedColor,
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .vertical(
+                                                              bottom:
+                                                                  const Radius
+                                                                      .circular(
+                                                                      7),
+                                                              top: Radius
+                                                                  .circular(
+                                                                isFullFill
+                                                                    ? 7
+                                                                    : 4,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  // Crisp planned outline & selected border on top
+                                                  IgnorePointer(
+                                                    child: FractionallySizedBox(
+                                                      heightFactor: animPlanned
+                                                          .clamp(0.04, 1.0),
+                                                      widthFactor: 1.0,
+                                                      child: AnimatedContainer(
+                                                        duration: MediaQuery
+                                                                .disableAnimationsOf(
+                                                                    context)
+                                                            ? Duration.zero
+                                                            : AppMotion.fast,
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(8),
+                                                          border: Border.all(
+                                                            color: isSelected
+                                                                ? sc.accent
+                                                                : hasLoggedInWeek
+                                                                    ? sc.accent
+                                                                        .withValues(
+                                                                            alpha:
+                                                                                0.32)
+                                                                    : Colors
+                                                                        .transparent,
+                                                            width: isSelected
+                                                                ? 1.5
+                                                                : 1.0,
+                                                          ),
                                                         ),
                                                       ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
-                                            );
-                                          },
+                                                ],
+                                              );
+                                            },
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          if (stats
-                                              .isCompletedWildcardBonusDay) ...[
-                                            Icon(
-                                              Icons.bolt_rounded,
-                                              size: 10,
-                                              color: sc.expenditure,
-                                            ),
-                                          ] else if (isWorkout) ...[
-                                            Container(
-                                              width: 4,
-                                              height: 4,
-                                              decoration: BoxDecoration(
-                                                color: sc.accent,
-                                                shape: BoxShape.circle,
+                                      const SizedBox(height: 8),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            if (stats
+                                                .isCompletedWildcardBonusDay) ...[
+                                              Icon(
+                                                Icons.bolt_rounded,
+                                                size: 10,
+                                                color: sc.expenditure,
+                                              ),
+                                            ] else if (isWorkout) ...[
+                                              Container(
+                                                width: 4,
+                                                height: 4,
+                                                decoration: BoxDecoration(
+                                                  color: sc.accent,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 2),
+                                            ],
+                                            Text(
+                                              day.dayName.length >= 3
+                                                  ? day.dayName.substring(0, 3)
+                                                  : day.dayName,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: isSelected
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w600,
+                                                color: isSelected
+                                                    ? sc.textPrimary
+                                                    : sc.textSecondary,
                                               ),
                                             ),
-                                            const SizedBox(width: 2),
                                           ],
-                                          Text(
-                                            day.dayName.length >= 3
-                                                ? day.dayName.substring(0, 3)
-                                                : day.dayName,
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: isSelected
-                                                  ? FontWeight.w700
-                                                  : FontWeight.w600,
-                                              color: isSelected
-                                                  ? sc.textPrimary
-                                                  : sc.textSecondary,
-                                            ),
-                                          ),
-                                        ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

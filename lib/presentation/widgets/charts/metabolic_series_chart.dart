@@ -248,29 +248,87 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
         const SizedBox(height: 4),
         LayoutBuilder(
           builder: (context, constraints) {
+            final chartWidth = constraints.maxWidth;
+            final disableAnimations = MediaQuery.disableAnimationsOf(context);
+            final count = pts.length;
+            final ratio = (_scrubIndex != null && count > 1)
+                ? (_scrubIndex! / (count - 1)).clamp(0.0, 1.0)
+                : 0.0;
+            const calloutWidth = 108.0;
+            final double calloutLeft = (ratio * chartWidth - calloutWidth / 2)
+                .clamp(0.0, math.max(0.0, chartWidth - calloutWidth))
+                .toDouble();
+
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTapDown: (d) =>
-                  _updateScrub(d.localPosition, constraints.maxWidth, pts),
+              onTapDown: (d) => _updateScrub(d.localPosition, chartWidth, pts),
               onHorizontalDragUpdate: (d) =>
-                  _updateScrub(d.localPosition, constraints.maxWidth, pts),
-              child: RepaintBoundary(
-                child: SizedBox(
-                  height: widget.height,
-                  width: constraints.maxWidth,
-                  child: CustomPaint(
-                    painter: _SeriesPainter(
-                      points: pts,
-                      accentColor: widget.accentColor,
-                      minV: minV,
-                      maxV: maxV,
-                      mutedColor: sc.textMuted,
-                      secondaryColor: sc.textSecondary,
-                      scrubIndex: activeIdx,
-                      targetLineValue: widget.targetLineValue,
+                  _updateScrub(d.localPosition, chartWidth, pts),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  RepaintBoundary(
+                    child: SizedBox(
+                      height: widget.height,
+                      width: chartWidth,
+                      child: CustomPaint(
+                        painter: _SeriesPainter(
+                          points: pts,
+                          accentColor: widget.accentColor,
+                          minV: minV,
+                          maxV: maxV,
+                          mutedColor: sc.textMuted,
+                          secondaryColor: sc.textSecondary,
+                          scrubIndex: activeIdx,
+                          targetLineValue: widget.targetLineValue,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  if (_scrubIndex != null)
+                    AnimatedPositioned(
+                      duration:
+                          disableAnimations ? Duration.zero : AppMotion.micro,
+                      curve: AppMotion.easeOut,
+                      left: calloutLeft,
+                      top: 2,
+                      width: calloutWidth,
+                      child: IgnorePointer(
+                        child: Center(
+                          child: Container(
+                            key: const Key('chart_scrub_callout'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: sc.cardElevated,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadii.pill),
+                              border: Border.all(
+                                color:
+                                    widget.accentColor.withValues(alpha: 0.5),
+                                width: 0.9,
+                              ),
+                            ),
+                            child: Text(
+                              '${pts[_scrubIndex!].value.toStringAsFixed(widget.decimals)} ${widget.unitLabel}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: sc.textPrimary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             );
           },
@@ -443,6 +501,14 @@ class _SeriesPainter extends CustomPainter {
         Paint()
           ..color = accentColor.withValues(alpha: 0.5)
           ..strokeWidth = 1.0,
+      );
+      canvas.drawCircle(
+        Offset(hx, hy),
+        11.0,
+        Paint()
+          ..color = accentColor.withValues(alpha: 0.16)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
       );
     }
 

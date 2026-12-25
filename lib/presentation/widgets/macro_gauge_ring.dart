@@ -28,13 +28,16 @@ class MacroGaugeRing extends StatefulWidget {
   State<MacroGaugeRing> createState() => _MacroGaugeRingState();
 }
 
-class _MacroGaugeRingState extends State<MacroGaugeRing> {
+class _MacroGaugeRingState extends State<MacroGaugeRing>
+    with SingleTickerProviderStateMixin {
   late double _previousRatio;
+  double _sweepStartRatio = 0.0;
   bool _celebrationActive = false;
   int _celebrationSeed = 0;
   int _sweepToken = 0;
   Stopwatch? _sweepCooldown;
   bool _wasTickerEnabled = false;
+  late final AnimationController _tipPulseController;
 
   double _ratioFor(NutritionalValues consumed, MacroTarget targets) =>
       targets.calories > 0
@@ -45,6 +48,17 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
   void initState() {
     super.initState();
     _previousRatio = _ratioFor(widget.consumed, widget.targets);
+    _tipPulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+      value: 1.0,
+    );
+  }
+
+  @override
+  void dispose() {
+    _tipPulseController.dispose();
+    super.dispose();
   }
 
   @override
@@ -52,6 +66,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
       _wasTickerEnabled = true;
+      _tipPulseController.value = 1.0;
       return;
     }
     final tickerEnabled = TickerMode.valuesOf(context).enabled;
@@ -61,6 +76,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
       final watch = _sweepCooldown;
       if (watch == null || watch.elapsed >= AppMotion.replayCooldown) {
         _sweepCooldown = Stopwatch()..start();
+        _sweepStartRatio = 0.0;
         _sweepToken++;
       }
     }
@@ -74,9 +90,16 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
     final targetDropped = widget.targets.calories < oldWidget.targets.calories;
     if (scopeChanged || targetDropped) {
       _celebrationActive = false;
+      _sweepStartRatio = 0.0;
       _previousRatio = curr;
       return;
     }
+
+    if (curr > _previousRatio + 0.005 &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _tipPulseController.forward(from: 0.0);
+    }
+    _sweepStartRatio = _previousRatio;
 
     final crossedTarget = _previousRatio < 1.0 && curr >= 1.0 && curr <= 1.15;
     if (crossedTarget) {
@@ -151,7 +174,8 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                     TweenAnimationBuilder<double>(
                       key: ValueKey('gauge_sweep_$_sweepToken'),
                       tween: Tween<double>(
-                        begin: disableAnimations ? calorieRatio : 0.0,
+                        begin:
+                            disableAnimations ? calorieRatio : _sweepStartRatio,
                         end: calorieRatio,
                       ),
                       duration: sweepDuration,
@@ -159,16 +183,24 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                       builder: (context, animatedRatio, child) {
                         return ExcludeSemantics(
                           child: RepaintBoundary(
-                            child: CustomPaint(
-                              size: const Size(256, 132),
-                              painter: _AnimatedRingPainter(
-                                progress: animatedRatio.clamp(0.0, 1.5),
-                                trackColor: sc.cardElevated,
-                                progressColor: sc.accent,
-                                overflowColor: sc.calmOverBudget,
-                                isDark: Theme.of(context).brightness ==
-                                    Brightness.dark,
-                              ),
+                            child: AnimatedBuilder(
+                              animation: _tipPulseController,
+                              builder: (context, _) {
+                                return CustomPaint(
+                                  size: const Size(256, 132),
+                                  painter: _AnimatedRingPainter(
+                                    progress: animatedRatio.clamp(0.0, 1.5),
+                                    tipPulse: disableAnimations
+                                        ? 1.0
+                                        : _tipPulseController.value,
+                                    trackColor: sc.cardElevated,
+                                    progressColor: sc.accent,
+                                    overflowColor: sc.calmOverBudget,
+                                    isDark: Theme.of(context).brightness ==
+                                        Brightness.dark,
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         );
@@ -347,6 +379,7 @@ class _AnimatedMacroProgressItem extends StatelessWidget {
 class _AnimatedRingPainter extends CustomPainter {
   const _AnimatedRingPainter({
     required this.progress,
+    required this.tipPulse,
     required this.trackColor,
     required this.progressColor,
     required this.overflowColor,
@@ -354,6 +387,7 @@ class _AnimatedRingPainter extends CustomPainter {
   });
 
   final double progress;
+  final double tipPulse;
   final Color trackColor;
   final Color progressColor;
   final Color overflowColor;
@@ -444,6 +478,19 @@ class _AnimatedRingPainter extends CustomPainter {
           center.dx + math.cos(tipAngle) * radius,
           center.dy + math.sin(tipAngle) * radius,
         );
+        if (tipPulse > 0.0 && tipPulse < 1.0) {
+          final eased = AppMotion.easeOut.transform(tipPulse);
+          final pulseRadius = strokeWidth * (0.65 + 1.35 * eased);
+          final pulseAlpha = (1.0 - eased) * 0.45;
+          canvas.drawCircle(
+            tipOffset,
+            pulseRadius,
+            Paint()
+              ..color = endColor.withValues(alpha: pulseAlpha)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.0,
+          );
+        }
         canvas.drawCircle(
           tipOffset,
           strokeWidth * 0.85,
@@ -464,6 +511,7 @@ class _AnimatedRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_AnimatedRingPainter oldDelegate) =>
       oldDelegate.progress != progress ||
+      oldDelegate.tipPulse != tipPulse ||
       oldDelegate.trackColor != trackColor ||
       oldDelegate.progressColor != progressColor ||
       oldDelegate.overflowColor != overflowColor ||
