@@ -122,22 +122,21 @@ class DashboardScreen extends ConsumerWidget {
                                 : (syncState.hasPermissions
                                     ? 'Health Connect synced'
                                     : 'Health Connect not connected'),
-                            child:
-                                syncState.hasPermissions || syncState.isSyncing
-                                    ? SiquePulseDot(
-                                        size: 6,
-                                        color: syncState.isSyncing
-                                            ? sc.accentStrong
-                                            : sc.accent,
-                                      )
-                                    : Container(
-                                        width: 6,
-                                        height: 6,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: sc.textMuted,
-                                        ),
-                                      ),
+                            child: syncState.isSyncing
+                                ? SiquePulseDot(
+                                    size: 6,
+                                    color: sc.accentStrong,
+                                  )
+                                : Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: syncState.hasPermissions
+                                          ? sc.accent
+                                          : sc.textMuted,
+                                    ),
+                                  ),
                           ),
                         ],
                       ),
@@ -200,20 +199,6 @@ class DashboardScreen extends ConsumerWidget {
                               '${ref.watch(selectedDateProvider)}_${ref.watch(userDataEpochProvider)}',
                         ),
                       ),
-                      if ((macroTarget.calories > 0 &&
-                              dailyNutrition.calories >=
-                                  macroTarget.calories * 0.80) ||
-                          (macroTarget.proteinGrams > 0 &&
-                              dailyNutrition.protein >=
-                                  macroTarget.proteinGrams * 0.80)) ...[
-                        const SizedBox(height: 12),
-                        SiqueEndOfDayWrapCard(
-                          consumedCalories: dailyNutrition.calories,
-                          targetCalories: macroTarget.calories,
-                          consumedProtein: dailyNutrition.protein,
-                          targetProtein: macroTarget.proteinGrams,
-                        ),
-                      ],
                       const SizedBox(height: 14),
 
                       // Quick Action Strip — centered primary CTA (+ Log Food)
@@ -269,6 +254,28 @@ class DashboardScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
+                      ),
+                      AnimatedSize(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : AppMotion.inlineSize,
+                        curve: AppMotion.easeOut,
+                        child: (macroTarget.calories > 0 &&
+                                    dailyNutrition.calories >=
+                                        macroTarget.calories * 0.80) ||
+                                (macroTarget.proteinGrams > 0 &&
+                                    dailyNutrition.protein >=
+                                        macroTarget.proteinGrams * 0.80)
+                            ? Padding(
+                                padding: const EdgeInsets.only(top: 14),
+                                child: SiqueEndOfDayWrapCard(
+                                  consumedCalories: dailyNutrition.calories,
+                                  targetCalories: macroTarget.calories,
+                                  consumedProtein: dailyNutrition.protein,
+                                  targetProtein: macroTarget.proteinGrams,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
                       ),
                       const SizedBox(height: 20),
 

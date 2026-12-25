@@ -467,7 +467,7 @@ void main() {
             home: Scaffold(
               body: Center(
                 child: AnimatedCountText(
-                initialValue: 0.0,
+                  initialValue: 0.0,
                   value: 8500.0,
                 ),
               ),

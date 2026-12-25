@@ -14,6 +14,7 @@ import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
+import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
@@ -268,11 +269,12 @@ class _SevenDayDistributionChartState
                                               MediaQuery.disableAnimationsOf(
                                                       context)
                                                   ? Duration.zero
-                                                  : AppMotion.barGrow +
+                                                  : const Duration(
+                                                          milliseconds: 280) +
                                                       Duration(
-                                                        milliseconds: idx * 45,
+                                                        milliseconds: idx * 20,
                                                       ),
-                                          curve: AppMotion.stitchEaseOut,
+                                          curve: AppMotion.easeOut,
                                           builder: (context, animPlanned, _) {
                                             final animLogged = plannedFactor > 0
                                                 ? (loggedFactor *
@@ -539,8 +541,10 @@ class _SevenDayDistributionChartState
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
-                    child: Text(
-                      '${_formatWithCommas(selectedDay.calories.round())} kcal',
+                    child: AnimatedCountText(
+                      value: selectedDay.calories,
+                      duration: AppMotion.micro,
+                      formatter: (v) => '${_formatWithCommas(v.round())} kcal',
                       style: AppTypography.titleMedium.copyWith(
                         fontWeight: FontWeight.w700,
                         color: sc.accent,

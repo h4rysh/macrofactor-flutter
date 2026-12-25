@@ -186,11 +186,15 @@ class QuickActionsSheet extends StatelessWidget {
                           title: 'Scan Barcode',
                           subtitle: 'Packaged foods',
                           color: context.sc.textPrimary,
-                          onTap: () {
+                          onTap: () async {
                             final (_, loggedAt, _) =
                                 _resolveSelectedDateAndTime(context);
                             final nav = Navigator.of(context);
                             nav.pop();
+                            await Future<void>.delayed(
+                              const Duration(milliseconds: 120),
+                            );
+                            if (!nav.mounted) return;
                             BarcodeScannerSheet.show(
                               nav.context,
                               mealType: MealType.forHour(loggedAt.hour),
@@ -212,11 +216,15 @@ class QuickActionsSheet extends StatelessWidget {
                           title: 'Quick Add Macros',
                           subtitle: 'Calories & P/C/F',
                           color: context.sc.textPrimary,
-                          onTap: () {
+                          onTap: () async {
                             final (selectedDate, loggedAt, _) =
                                 _resolveSelectedDateAndTime(context);
                             final nav = Navigator.of(context);
                             nav.pop();
+                            await Future<void>.delayed(
+                              const Duration(milliseconds: 120),
+                            );
+                            if (!nav.mounted) return;
                             QuickAddMacrosSheet.show(
                               nav.context,
                               date: selectedDate,
@@ -234,9 +242,13 @@ class QuickActionsSheet extends StatelessWidget {
                           title: 'Log Scale Weight',
                           subtitle: 'Morning weigh-in',
                           color: context.sc.textPrimary,
-                          onTap: () {
+                          onTap: () async {
                             final nav = Navigator.of(context);
                             nav.pop();
+                            await Future<void>.delayed(
+                              const Duration(milliseconds: 120),
+                            );
+                            if (!nav.mounted) return;
                             WeightLogModal.show(nav.context);
                           },
                         ),

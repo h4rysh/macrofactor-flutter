@@ -561,6 +561,52 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                         shape: const StadiumBorder(),
                                       ),
                                     ),
+                                    const SizedBox(height: 12),
+                                    Wrap(
+                                      alignment: WrapAlignment.center,
+                                      spacing: 12,
+                                      runSpacing: 8,
+                                      children: [
+                                        if (yesterdayLogs.isNotEmpty)
+                                          TextButton.icon(
+                                            onPressed: () =>
+                                                _copyYesterdayEntries(
+                                              yesterdayLogs,
+                                              selectedDate,
+                                              now.hour,
+                                            ),
+                                            icon: const Icon(
+                                              Icons.content_copy_rounded,
+                                              size: 16,
+                                            ),
+                                            label: const Text('Copy yesterday'),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor:
+                                                  context.sc.textSecondary,
+                                            ),
+                                          ),
+                                        TextButton.icon(
+                                          onPressed: () =>
+                                              QuickAddMacrosSheet.show(
+                                            context,
+                                            date: selectedDate,
+                                            mealType:
+                                                MealType.forHour(now.hour),
+                                            loggedAt:
+                                                _selectedDateWithCurrentTime,
+                                          ),
+                                          icon: const Icon(
+                                            Icons.bolt_rounded,
+                                            size: 16,
+                                          ),
+                                          label: const Text('Quick add'),
+                                          style: TextButton.styleFrom(
+                                            foregroundColor:
+                                                context.sc.textSecondary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ),

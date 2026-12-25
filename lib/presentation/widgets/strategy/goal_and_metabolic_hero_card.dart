@@ -122,7 +122,14 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
-                  SiquePulseDot(color: sc.accent, size: 6.5),
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: sc.accent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(

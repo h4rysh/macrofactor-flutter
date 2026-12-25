@@ -63,9 +63,11 @@ class _SiqueShimmerState extends State<SiqueShimmer>
   Widget build(BuildContext context) {
     final sc = context.sc;
     final effectiveRadius = widget.borderRadius ?? AppRadii.pillShape;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final base = widget.baseColor ?? sc.cardElevated;
     final highlight = widget.highlightColor ??
-        (Color.lerp(base, sc.cardSurface, 0.55) ?? sc.cardSurface);
+        (Color.lerp(base, sc.textPrimary, isDark ? 0.08 : 0.35) ??
+            sc.textPrimary);
 
     if (MediaQuery.disableAnimationsOf(context)) {
       return Container(
@@ -109,7 +111,7 @@ class _SlidingGradientTransform extends GradientTransform {
   @override
   Matrix4? transform(Rect bounds, {TextDirection? textDirection}) {
     return Matrix4.translationValues(
-      bounds.width * (slidePercent * 2 - 1),
+      bounds.width * (slidePercent * 3 - 1.5),
       0.0,
       0.0,
     );

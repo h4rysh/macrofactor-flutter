@@ -422,13 +422,14 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
               tween: Tween<double>(begin: 2 / (_totalSteps + 1), end: progress),
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
-                  : const Duration(milliseconds: 320),
-              curve: Curves.easeOutCubic,
+                  : AppMotion.normal,
+              curve: AppMotion.easeOut,
               builder: (context, val, _) => LinearProgressIndicator(
                 value: val,
-                backgroundColor: context.sc.cardBorder,
+                borderRadius: BorderRadius.circular(999),
+                backgroundColor: context.sc.cardElevated,
                 valueColor:
-                    AlwaysStoppedAnimation<Color>(context.sc.activeBlue),
+                    AlwaysStoppedAnimation<Color>(context.sc.textPrimary),
                 minHeight: 3,
               ),
             ),
