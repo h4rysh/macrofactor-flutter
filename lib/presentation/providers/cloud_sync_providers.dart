@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database_coaching.dart';
 import 'package:sique/data/local/dao/diary_tools_dao.dart';
 import 'package:sique/data/repositories/firestore_user_repository.dart';
-import 'package:sique/data/utils/backup_codec.dart';
 import 'package:sique/domain/models/body_measurement_entry.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/lifestyle_models.dart';
@@ -15,6 +14,7 @@ import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/recipe_models.dart';
 import 'package:sique/domain/models/scale_weight_entry.dart';
 import 'package:sique/domain/models/weekly_challenge_model.dart';
+import 'package:sique/domain/models/workout_session.dart';
 import 'package:sique/presentation/providers/auth_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/food_log_providers.dart';
@@ -156,6 +156,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
         );
       }
     } catch (e, st) {
+      if (!mounted || epoch != _sessionEpoch) return;
       _handleSyncError('hydrateForSignIn', e, st);
     }
   }
@@ -191,6 +192,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
       }
       return true;
     } catch (e, st) {
+      if (!mounted || epoch != _sessionEpoch) return false;
       _handleSyncError('syncNow', e, st);
       return false;
     }
@@ -221,6 +223,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
       );
       if (mounted && epoch == _sessionEpoch) _markSynced();
     } catch (e, st) {
+      if (!mounted || epoch != _sessionEpoch) return;
       _handleSyncError('syncRootState', e, st);
     }
   }
@@ -251,10 +254,14 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
       final dayNotes = db.diaryToolsDao.getAllDayNotes();
       final bioList = db.biometricsDao.getStepsRange(dateStr, dateStr);
       final bio = bioList.isNotEmpty ? bioList.first : null;
-      final fasts = db.fastingDao
-          .getRecentFasts(limit: 100)
-          .where((f) => BackupCodec.formatLocalDate(f.startTime) == dateStr)
-          .toList(growable: false);
+      final fasts = db.fastingDao.getFastsForDate(dateStr);
+      final workouts = parsedDate != null
+          ? db.getWorkoutSessionsInRange(
+              DateTime(parsedDate.year, parsedDate.month, parsedDate.day),
+              DateTime(parsedDate.year, parsedDate.month, parsedDate.day, 23,
+                  59, 59, 999),
+            )
+          : const <WorkoutSession>[];
       await _cloudRepo.pushDailyBucket(
         uid: uid,
         dateStr: dateStr,
@@ -265,10 +272,11 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
         steps: bio?.steps,
         stepSource: bio?.stepSource,
         fastingSessions: fasts,
-        workouts: const [],
+        workouts: workouts,
       );
       if (mounted && epoch == _sessionEpoch) _markSynced();
     } catch (e, st) {
+      if (!mounted || epoch != _sessionEpoch) return;
       _handleSyncError('syncDailyBucket($dateStr)', e, st);
     }
   }

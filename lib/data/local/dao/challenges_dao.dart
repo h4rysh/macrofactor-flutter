@@ -287,16 +287,18 @@ class ChallengesDao {
 
   /// Retrieves past completed or dismissed challenges.
   List<WeeklyChallengeModel> getChallengeHistory({
-    int limit = 20,
+    int? limit = 20,
     String? userId,
   }) {
     final uid = userId ?? effectiveUserId;
-    final stmt = _db.prepare(
-      "SELECT * FROM weekly_challenges WHERE user_id = ? AND status != 'active' ORDER BY created_at DESC LIMIT ?;",
-    );
+    final sql = limit != null
+        ? "SELECT * FROM weekly_challenges WHERE user_id = ? AND status != 'active' ORDER BY created_at DESC LIMIT ?;"
+        : "SELECT * FROM weekly_challenges WHERE user_id = ? AND status != 'active' ORDER BY created_at DESC;";
+    final stmt = _db.prepare(sql);
 
     try {
-      final rows = stmt.select([uid, limit]);
+      final rows =
+          limit != null ? stmt.select([uid, limit]) : stmt.select([uid]);
       return rows.map(WeeklyChallengeModel.fromRow).toList();
     } finally {
       stmt.dispose();

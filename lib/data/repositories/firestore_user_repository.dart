@@ -185,7 +185,13 @@ class FirestoreUserRepository implements UserCloudRepository {
         }
       }
       return instance;
-    } catch (_) {
+    } catch (e, st) {
+      developer.log(
+        'FirebaseFirestore unavailable; cloud sync disabled for this call',
+        name: 'FirestoreUserRepository',
+        error: e,
+        stackTrace: st,
+      );
       return null;
     }
   }
@@ -628,7 +634,7 @@ class FirestoreUserRepository implements UserCloudRepository {
         b.date: b,
     };
     final fastsByDate = <String, List<FastingSession>>{};
-    for (final fast in db.fastingDao.getRecentFasts(limit: 500)) {
+    for (final fast in db.fastingDao.getRecentFasts(limit: null)) {
       final d = BackupCodec.formatLocalDate(fast.startTime);
       fastsByDate.putIfAbsent(d, () => []).add(fast);
     }
@@ -679,7 +685,7 @@ class FirestoreUserRepository implements UserCloudRepository {
     }
 
     for (final bm
-        in db.bodyMeasurementsDao.getRecentMeasurements(limit: 5000)) {
+        in db.bodyMeasurementsDao.getRecentMeasurements(limit: null)) {
       writes.add((
         ref: userRef.collection('body_measurements').doc(bm.id),
         data: {
@@ -699,7 +705,7 @@ class FirestoreUserRepository implements UserCloudRepository {
 
     final challenges = [
       ...db.challengesDao.getActiveChallenges(),
-      ...db.challengesDao.getChallengeHistory(limit: 500),
+      ...db.challengesDao.getChallengeHistory(limit: null),
     ];
     for (final ch in challenges) {
       writes.add((

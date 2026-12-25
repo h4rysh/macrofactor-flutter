@@ -80,17 +80,20 @@ class BodyMeasurementsDao {
   }
 
   /// Retrieves recent measurements chronologically descending (newest first).
+  /// Pass `limit: null` for all rows.
   List<BodyMeasurementEntry> getRecentMeasurements({
-    int limit = 90,
+    int? limit = 90,
     String? userId,
   }) {
     final uid = userId ?? effectiveUserId;
-    final stmt = _db.prepare(
-      'SELECT * FROM body_measurements WHERE user_id = ? ORDER BY date DESC LIMIT ?;',
-    );
+    final sql = limit != null
+        ? 'SELECT * FROM body_measurements WHERE user_id = ? ORDER BY date DESC LIMIT ?;'
+        : 'SELECT * FROM body_measurements WHERE user_id = ? ORDER BY date DESC;';
+    final stmt = _db.prepare(sql);
 
     try {
-      final rows = stmt.select([uid, limit]);
+      final rows =
+          limit != null ? stmt.select([uid, limit]) : stmt.select([uid]);
       return rows.map(BodyMeasurementEntry.fromRow).toList();
     } finally {
       stmt.dispose();

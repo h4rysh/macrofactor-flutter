@@ -266,11 +266,11 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   Future<void> _restoreFromBackupContent(String rawContent) async {
     if (_isProcessing) return;
     setState(() => _activeExportAction = 'restore');
-    const maxBackupBytes = 25 * 1024 * 1024;
+    const maxEnvelopeChars = BackupCrypto.maxEnvelopeChars;
     try {
-      if (rawContent.length > maxBackupBytes) {
+      if (rawContent.length > maxEnvelopeChars) {
         throw const FormatException(
-          'Backup payload exceeds the 25 MB safety limit.',
+          'Backup payload exceeds the 35 MB safety limit.',
         );
       }
       var jsonContent = rawContent;
@@ -345,7 +345,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   }
 
   Future<void> _pickAndRestoreFile() async {
-    const maxBackupBytes = 25 * 1024 * 1024;
+    const maxEnvelopeChars = BackupCrypto.maxEnvelopeChars;
     try {
       final result = await FilePicker.platform.pickFiles(type: FileType.any);
       final path = (result != null && result.files.isNotEmpty)
@@ -353,9 +353,9 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
           : null;
       if (path == null) return;
       final file = File(path);
-      if (await file.length() > maxBackupBytes) {
+      if (await file.length() > maxEnvelopeChars) {
         throw const FormatException(
-          'Selected backup file exceeds the 25 MB safety limit.',
+          'Selected backup file exceeds the 35 MB safety limit.',
         );
       }
       final content = await file.readAsString();

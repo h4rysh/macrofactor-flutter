@@ -403,14 +403,13 @@ void main() {
 
     setUp(() {
       db = AppDatabase.inMemory();
-      mockAuth = MockAuthService();
-      cloudRepo = _RecordingCloudRepository();
-
       final user = UserAccount.fromGoogle(
         googleUserId: 'uid_cloud_1',
         displayName: 'Cloud User',
         email: 'cloud@sique.app',
       );
+      mockAuth = MockAuthService(initialUser: user);
+      cloudRepo = _RecordingCloudRepository();
       db.saveAccountSession(user);
 
       container = ProviderContainer(

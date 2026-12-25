@@ -376,6 +376,10 @@ class FirestoreUserHydrator {
           // so offline taps survive pull-before-push hydration without duplication.
           final existingWater =
               db.waterDao.getWaterEntriesForDate(bucketDate, userId: dbUid);
+          final deletedWaterUuids = db.waterDao.getDeletedWaterSyncUuidsForDate(
+            dateStr,
+            userId: dbUid,
+          );
           final existingUuids = <String>{
             for (final w in existingWater)
               if (w.syncUuid != null && w.syncUuid!.isNotEmpty) w.syncUuid!,
@@ -399,6 +403,7 @@ class FirestoreUserHydrator {
                   ? DateTime.tryParse(item['updated_at'].toString())
                   : null;
               if (remoteUuid != null) {
+                if (deletedWaterUuids.contains(remoteUuid)) continue;
                 if (!existingUuids.add(remoteUuid)) continue;
                 db.waterDao.logWater(
                   amount,

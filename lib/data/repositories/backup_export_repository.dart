@@ -84,16 +84,18 @@ class BackupExportRepository {
     final expenditureHistory = db.expenditureDao.getExpenditureHistory();
     final coachingCheckIns = db.getCoachingCheckIns();
     final dayCompletions = db.expenditureDao.getDayCompletions();
-    final appSettings = Map<String, String>.from(db.getAllSettings())
-      ..remove('gemini_api_key');
+    final appSettings = <String, String>{
+      for (final entry in db.getAllSettings().entries)
+        if (isRestorableSettingKey(entry.key)) entry.key: entry.value,
+    };
     final bodyMeasurements =
-        db.bodyMeasurementsDao.getRecentMeasurements(limit: 5000);
+        db.bodyMeasurementsDao.getRecentMeasurements(limit: null);
     final weeklyChallenges = [
       ...db.challengesDao.getActiveChallenges(),
-      ...db.challengesDao.getChallengeHistory(limit: 500),
+      ...db.challengesDao.getChallengeHistory(limit: null),
     ];
     final waterLogs = db.waterDao.getAllWaterLogs();
-    final fastingSessions = db.fastingDao.getRecentFasts(limit: 500);
+    final fastingSessions = db.fastingDao.getRecentFasts(limit: null);
     final customRecipes = db.recipesDao.getAllRecipes();
     final repeatItems = db.diaryToolsDao.getAllRepeatItems();
     final dayNotes = db.diaryToolsDao.getAllDayNotes();

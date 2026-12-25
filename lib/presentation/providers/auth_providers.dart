@@ -117,11 +117,35 @@ final class AuthError extends AuthState {
 /// Notifier managing authentication lifecycle, offline session persistence, and credential providers.
 class AuthNotifier extends StateNotifier<AuthState> {
   AuthNotifier(this._db, this._authRepo, [this._ref])
-      : super(_loadInitialState(_db));
+      : super(_loadInitialState(_db)) {
+    var sawAuthenticatedEvent = false;
+    _authSub = _authRepo.authStateChanges.listen((session) {
+      if (!mounted) return;
+      if (session != null && session.isAuthenticated) {
+        sawAuthenticatedEvent = true;
+        return;
+      }
+      if (sawAuthenticatedEvent &&
+          session == null &&
+          state.isAuthenticated &&
+          _authRepo.isConfigured) {
+        _ref?.read(cloudSyncStateProvider.notifier).resetState();
+        unawaited(_resetLocalUserSession());
+        state = AuthUnauthenticated();
+      }
+    });
+  }
 
   final AppDatabase _db;
   final AuthRepository _authRepo;
   final Ref? _ref;
+  StreamSubscription<UserAccount?>? _authSub;
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
+  }
 
   DateTime _now() => _ref?.read(clockProvider)() ?? DateTime.now();
 
@@ -130,6 +154,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       final session = db.getAccountSession();
       if (session != null && session.isAuthenticated) {
+        if (session.id.isNotEmpty && session.id != 'guest') {
+          db.setUserId(session.id);
+        }
         return AuthAuthenticated(session);
       }
     } on Exception catch (e, st) {
@@ -147,13 +174,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> checkCurrentUser() async {
     try {
       final currentUser = await _authRepo.getCurrentUser();
+      if (!mounted) return;
       if (currentUser != null) {
+        _db.setUserId(currentUser.id);
         _db.saveAccountSession(currentUser);
         await _ref
             ?.read(cloudSyncStateProvider.notifier)
             .hydrateForSignIn(currentUser.id);
         if (!mounted) return;
         state = AuthAuthenticated(currentUser);
+      } else if (state.isAuthenticated && _authRepo.isConfigured) {
+        _ref?.read(cloudSyncStateProvider.notifier).resetState();
+        await _resetLocalUserSession();
+        if (!mounted) return;
+        state = AuthUnauthenticated();
       }
     } on PlatformException catch (e, st) {
       developer.log(
@@ -178,6 +212,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = AuthLoading(user: previousUser);
     try {
       final user = await _authRepo.signInWithGoogle();
+      _db.setUserId(user.id);
       _db.saveAccountSession(user);
       await _ref
           ?.read(cloudSyncStateProvider.notifier)
@@ -245,6 +280,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> _resetLocalUserSession() async {
     try {
       _db.clearAllData();
+      _db.setUserId('default_user');
     } on Exception catch (e, st) {
       developer.log(
         'Failed to clear SQLite user data during session reset',
@@ -316,8 +352,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
           await dir.delete(recursive: true);
         }
       }
-    } catch (_) {
+    } on MissingPluginException {
       // Safe no-op in headless unit tests without platform path_provider plugins
+    } catch (e, st) {
+      developer.log(
+        'Failed to wipe residual export files',
+        name: 'AuthNotifier',
+        error: e,
+        stackTrace: st,
+      );
     }
   }
 
@@ -340,6 +383,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       isAuthenticated: true,
     );
     try {
+      _db.setUserId(demoUser.id);
       _db.saveAccountSession(demoUser);
     } on Exception catch (e, st) {
       developer.log(

@@ -74,9 +74,21 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
       return status == HealthConnectSdkStatus.sdkAvailable;
     } on MissingPluginException {
       return false;
-    } on PlatformException {
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'Health Connect availability check failed',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return false;
-    } on Exception {
+    } on Exception catch (e, st) {
+      developer.log(
+        'Health Connect availability check error',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return false;
     }
   }
@@ -94,9 +106,21 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
       return hasPerm ?? false;
     } on MissingPluginException {
       return false;
-    } on PlatformException {
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'Health Connect permission check failed',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return false;
-    } on Exception {
+    } on Exception catch (e, st) {
+      developer.log(
+        'Health Connect permission check error',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return false;
     }
   }
@@ -114,9 +138,21 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
       return granted;
     } on MissingPluginException {
       return false;
-    } on PlatformException {
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'Health Connect permission request failed',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return false;
-    } on Exception {
+    } on Exception catch (e, st) {
+      developer.log(
+        'Health Connect permission request error',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return false;
     }
   }

@@ -103,7 +103,13 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       if (Firebase.apps.isEmpty) return null;
       return fb_auth.FirebaseAuth.instance;
-    } catch (_) {
+    } catch (e, st) {
+      developer.log(
+        'FirebaseAuth unavailable',
+        name: 'FirebaseAuthRepository',
+        error: e,
+        stackTrace: st,
+      );
       return null;
     }
   }
@@ -188,7 +194,14 @@ class FirebaseAuthRepository implements AuthRepository {
       if (auth == null && !_allowLegacyFallbackWithoutFirebase) {
         try {
           await _googleSignIn.signOut();
-        } catch (_) {}
+        } catch (e, st) {
+          developer.log(
+            'Google sign-out rollback failed',
+            name: 'FirebaseAuthRepository',
+            error: e,
+            stackTrace: st,
+          );
+        }
         throw StateError('Sign-in unavailable: Firebase not initialized');
       }
       final UserAccount user;
@@ -202,7 +215,14 @@ class FirebaseAuthRepository implements AuthRepository {
         if (fbUser == null) {
           try {
             await _googleSignIn.signOut();
-          } catch (_) {}
+          } catch (e, st) {
+            developer.log(
+              'Google sign-out rollback failed after null Firebase user',
+              name: 'FirebaseAuthRepository',
+              error: e,
+              stackTrace: st,
+            );
+          }
           throw StateError('Sign-in failed: Firebase returned no user session');
         }
         user = _mapFirebaseUser(fbUser, googleUserId: googleUser.id);

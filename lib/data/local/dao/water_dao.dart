@@ -169,18 +169,53 @@ class WaterDao {
     }
   }
 
-  /// Clears all water logs for a specific date (for undo / reset).
-  void clearDayWater(DateTime date, {String? userId}) {
+  /// Returns soft-deleted water sync UUIDs for [dateStr] so pull-before-push
+  /// hydration does not resurrect offline-deleted water logs.
+  Set<String> getDeletedWaterSyncUuidsForDate(String dateStr,
+      {String? userId}) {
+    final uid = userId ?? effectiveUserId;
+    final stmt = _db.prepare('''
+      SELECT sync_uuid FROM water_logs
+      WHERE user_id = ? AND date = ? AND deleted_at IS NOT NULL AND sync_uuid IS NOT NULL;
+    ''');
+    try {
+      final rows = stmt.select([uid, dateStr]);
+      return {
+        for (final row in rows)
+          if ((row['sync_uuid'] as String?)?.isNotEmpty == true)
+            row['sync_uuid'] as String,
+      };
+    } finally {
+      stmt.dispose();
+    }
+  }
+
+  /// Clears all water logs for a specific date (soft-deletes with tombstones by default).
+  void clearDayWater(DateTime date, {String? userId, bool hardDelete = false}) {
     final uid = userId ?? effectiveUserId;
     final dateStr =
         '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-    final stmt = _db.prepare('''
-      DELETE FROM water_logs WHERE user_id = ? AND date = ?;
-    ''');
+    if (hardDelete) {
+      final stmt = _db.prepare('''
+        DELETE FROM water_logs WHERE user_id = ? AND date = ?;
+      ''');
+      try {
+        stmt.execute([uid, dateStr]);
+      } finally {
+        stmt.dispose();
+      }
+      return;
+    }
 
+    final nowIso = DateTime.now().toUtc().toIso8601String();
+    final stmt = _db.prepare('''
+      UPDATE water_logs
+      SET deleted_at = ?, updated_at = ?
+      WHERE user_id = ? AND date = ? AND deleted_at IS NULL;
+    ''');
     try {
-      stmt.execute([uid, dateStr]);
+      stmt.execute([nowIso, nowIso, uid, dateStr]);
     } finally {
       stmt.dispose();
     }

@@ -160,17 +160,41 @@ class FastingDao {
     }
   }
 
-  /// Retrieves recent fasting sessions.
-  List<FastingSession> getRecentFasts({int limit = 14, String? userId}) {
+  /// Retrieves fasting sessions whose local start date matches [dateStr] (`YYYY-MM-DD`).
+  List<FastingSession> getFastsForDate(String dateStr, {String? userId}) {
     final uid = userId ?? effectiveUserId;
     final stmt = _db.prepare('''
       SELECT * FROM fasting_sessions
+      WHERE user_id = ? AND substr(start_time, 1, 10) = ?
+      ORDER BY start_time ASC;
+    ''');
+    try {
+      final rows = stmt.select([uid, dateStr]);
+      return rows.map(FastingSession.fromRow).toList();
+    } finally {
+      stmt.dispose();
+    }
+  }
+
+  /// Retrieves recent fasting sessions. Pass `limit: null` for all rows.
+  List<FastingSession> getRecentFasts({int? limit = 14, String? userId}) {
+    final uid = userId ?? effectiveUserId;
+    final sql = limit != null
+        ? '''
+      SELECT * FROM fasting_sessions
       WHERE user_id = ?
       ORDER BY start_time DESC LIMIT ?;
-    ''');
+    '''
+        : '''
+      SELECT * FROM fasting_sessions
+      WHERE user_id = ?
+      ORDER BY start_time DESC;
+    ''';
+    final stmt = _db.prepare(sql);
 
     try {
-      final rows = stmt.select([uid, limit]);
+      final rows =
+          limit != null ? stmt.select([uid, limit]) : stmt.select([uid]);
       return rows.map(FastingSession.fromRow).toList();
     } finally {
       stmt.dispose();

@@ -134,6 +134,37 @@ service cloud.firestore {
         || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
     }
 
+    function isValidOptionalUpdatedAt(data) {
+      return !('updatedAt' in data)
+        || data.updatedAt is timestamp
+        || (data.updatedAt is string && data.updatedAt.size() <= 64);
+    }
+
+    function isValidOptionalNullableBool(data, field) {
+      return !(field in data) || data[field] == null || data[field] is bool;
+    }
+
+    function isValidOptionalNullableTimestampOrString(data, field, maxLen) {
+      return !(field in data)
+        || data[field] == null
+        || data[field] is timestamp
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalNullableStringOrList(data, field, maxStrLen, maxListSize) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is string && data[field].size() <= maxStrLen)
+        || (data[field] is list && data[field].size() <= maxListSize);
+    }
+
+    function isValidOptionalNullableStringOrMap(data, field, maxStrLen, maxMapSize) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is string && data[field].size() <= maxStrLen)
+        || (data[field] is map && data[field].size() <= maxMapSize);
+    }
+
     // ===============================================================
     // Domain Validators (applied to both create and update)
     // ===============================================================
@@ -156,7 +187,8 @@ service cloud.firestore {
           && (!('days' in d.activeProgram) || isValidList(d.activeProgram.days, 7))
           && (!('workoutDays' in d.activeProgram) || isValidList(d.activeProgram.workoutDays, 7))
           && isValidOptionalNumber(d.activeProgram, 'dailyAverageCalories', 400, 15000)
-        ));
+        ))
+        && isValidOptionalUpdatedAt(d);
     }
 
     function isValidDailyLog(d, dateId) {
@@ -180,7 +212,8 @@ service cloud.firestore {
         && (!('dayComplete' in d) || d.dayComplete == null || d.dayComplete is bool)
         && isValidOptionalNullableString(d, 'dayNote', 4000)
         && (!('steps' in d) || d.steps == null || (d.steps is int && d.steps >= 0 && d.steps <= 200000))
-        && isValidOptionalNullableString(d, 'stepSource', 100);
+        && isValidOptionalNullableString(d, 'stepSource', 100)
+        && isValidOptionalUpdatedAt(d);
     }
 
     function isValidWeightLog(d, dateId) {
@@ -196,7 +229,8 @@ service cloud.firestore {
         && d.weightKg >= 20
         && d.weightKg <= 350
         && isValidOptionalNullableString(d, 'note', 1000)
-        && isValidOptionalNullableString(d, 'source', 100);
+        && isValidOptionalNullableString(d, 'source', 100)
+        && isValidOptionalUpdatedAt(d);
     }
 
     function isValidMicroGoal(d, docId) {
@@ -207,7 +241,8 @@ service cloud.firestore {
         && docId == string(d.nutrientId)
         && d.target is number
         && d.target > 0
-        && d.target <= 100000;
+        && d.target <= 100000
+        && isValidOptionalUpdatedAt(d);
     }
 
     function isValidBodyMeasurement(d, docId, uid) {
@@ -238,7 +273,10 @@ service cloud.firestore {
         && isValidOptionalNullableNumber(d, 'biceps_cm', 10, 300)
         && isValidOptionalNullableNumber(d, 'thigh_cm', 10, 300)
         && isValidOptionalNullableNumber(d, 'body_fat_pct', 2, 75)
-        && isValidOptionalNullableString(d, 'notes', 1000);
+        && isValidOptionalNullableString(d, 'source', 64)
+        && isValidOptionalNullableString(d, 'notes', 1000)
+        && isValidOptionalNullableTimestampOrString(d, 'logged_at', 64)
+        && isValidOptionalUpdatedAt(d);
     }
 
     function isValidCheckIn(d, docId) {
@@ -268,12 +306,21 @@ service cloud.firestore {
         && isValidOptionalNumber(d, 'previousCalories', 400, 15000)
         && isValidOptionalNumber(d, 'recommendedCalories', 400, 15000)
         && isValidOptionalNumber(d, 'expenditureKcal', 400, 15000)
+        && isValidOptionalNullableNumber(d, 'weightTrendKg', 10, 500)
+        && isValidOptionalNullableNumber(d, 'rawCalorieDelta', -5000, 5000)
+        && isValidOptionalNullableNumber(d, 'dampedCalorieDelta', -5000, 5000)
+        && isValidOptionalNullableBool(d, 'isAccepted')
+        && isValidOptionalNullableBool(d, 'wasClamped')
+        && isValidOptionalNullableBool(d, 'silentRecompDetected')
+        && isValidOptionalNullableTimestampOrString(d, 'checkInDate', 64)
+        && isValidOptionalNullableTimestampOrString(d, 'createdAt', 64)
         && isValidOptionalNullableString(d, 'statusNote', 4096)
         && isValidOptionalNullableString(d, 'signalSummaryJson', 4096)
         && isValidOptionalNullableString(d, 'appliedModificationsJson', 4096)
         && isValidOptionalNullableString(d, 'previousProgramJson', 4096)
         && isValidOptionalNullableString(d, 'previousProfileJson', 4096)
-        && isValidOptionalNullableString(d, 'previousChallengesJson', 16384);
+        && isValidOptionalNullableString(d, 'previousChallengesJson', 16384)
+        && isValidOptionalUpdatedAt(d);
     }
 
     function isValidWeeklyChallenge(d, docId, uid) {
@@ -303,8 +350,16 @@ service cloud.firestore {
         && d.id == docId
         && d.user_id is string && d.user_id == uid
         && d.target_value is number && d.target_value > 0 && d.target_value <= 100000
+        && isValidOptionalNullableNumber(d, 'current_value', 0, 100000)
+        && isValidOptionalNullableString(d, 'type', 64)
         && isValidOptionalString(d, 'title', 200)
-        && isValidOptionalString(d, 'description', 1000);
+        && isValidOptionalString(d, 'description', 1000)
+        && isValidOptionalNullableString(d, 'unit', 32)
+        && isValidOptionalNullableString(d, 'status', 32)
+        && isValidOptionalNullableString(d, 'template_id', 128)
+        && isValidOptionalNullableStringOrMap(d, 'rule_payload', 4096, 50)
+        && isValidOptionalNullableStringOrList(d, 'hint_food_ids', 1024, 50)
+        && isValidOptionalUpdatedAt(d);
     }
 
     function isValidCustomRecipe(d, docId, uid) {
@@ -327,7 +382,12 @@ service cloud.firestore {
         && d.user_id is string && d.user_id == uid
         && d.name is string && d.name.size() <= 200
         && d.servings is number && d.servings > 0 && d.servings <= 100
-        && (!('ingredients' in d) || isValidList(d.ingredients, 200));
+        && isValidOptionalNullableNumber(d, 'total_weight_g', 0, 50000)
+        && isValidOptionalNullableNumber(d, 'cooked_weight_g', 0, 50000)
+        && isValidOptionalNullableString(d, 'prep_instructions', 4000)
+        && isValidOptionalNullableString(d, 'source_url', 512)
+        && (!('ingredients' in d) || isValidList(d.ingredients, 200))
+        && isValidOptionalUpdatedAt(d);
     }
 
     function isValidCustomFood(d, docId) {
@@ -359,7 +419,19 @@ service cloud.firestore {
         && d.name is string && d.name.size() <= 200
         && d.caloriesPer100g is number
         && d.caloriesPer100g >= 0
-        && d.caloriesPer100g <= 1000;
+        && d.caloriesPer100g <= 1000
+        && isValidOptionalNullableNumber(d, 'proteinPer100g', 0, 1000)
+        && isValidOptionalNullableNumber(d, 'carbsPer100g', 0, 1000)
+        && isValidOptionalNullableNumber(d, 'fatPer100g', 0, 1000)
+        && isValidOptionalNullableNumber(d, 'fiberPer100g', 0, 1000)
+        && isValidOptionalNullableString(d, 'category', 128)
+        && isValidOptionalNullableString(d, 'region', 128)
+        && isValidOptionalNullableString(d, 'iconSvg', 128)
+        && isValidOptionalNullableString(d, 'source', 128)
+        && isValidOptionalNullableStringOrList(d, 'aliases', 1000, 30)
+        && isValidOptionalNullableStringOrList(d, 'diet_tags', 256, 50)
+        && isValidOptionalNullableStringOrList(d, 'allergen_tags', 256, 50)
+        && isValidOptionalUpdatedAt(d);
     }
 
     function isValidRepeatItem(d, docId, uid) {
@@ -387,10 +459,20 @@ service cloud.firestore {
         && d.id is string && d.id.size() > 0 && d.id.size() <= 200
         && d.id == docId
         && d.user_id is string && d.user_id == uid
+        && (!('food_id' in d) || d.food_id == null || d.food_id is number)
         && d.food_name is string && d.food_name.size() <= 200
+        && isValidOptionalNullableString(d, 'meal_type', 32)
+        && isValidOptionalNullableString(d, 'unit_name', 128)
+        && (!('serving_quantity' in d) || d.serving_quantity == null || (d.serving_quantity is number && d.serving_quantity > 0 && d.serving_quantity <= 1000))
+        && isValidOptionalNullableNumber(d, 'gram_weight', 0, 50000)
         && d.calories is number && d.calories >= 0 && d.calories <= 50000
+        && isValidOptionalNullableNumber(d, 'protein', 0, 10000)
+        && isValidOptionalNullableNumber(d, 'carbs', 0, 10000)
+        && isValidOptionalNullableNumber(d, 'fat', 0, 10000)
+        && isValidOptionalNullableNumber(d, 'fiber', 0, 10000)
         && d.hour is int && d.hour >= 0 && d.hour <= 23
-        && d.active_days_mask is int && d.active_days_mask >= 0 && d.active_days_mask <= 127;
+        && d.active_days_mask is int && d.active_days_mask >= 0 && d.active_days_mask <= 127
+        && isValidOptionalUpdatedAt(d);
     }
 
     // ===============================================================

@@ -1,4 +1,3 @@
-import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -43,23 +42,36 @@ if (!googleServicesFile.exists()) {
         releaseGoogleServicesFile.parentFile.mkdirs()
         googleServicesTemplate.copyTo(releaseGoogleServicesFile, overwrite = true)
     }
-} else if (isReleaseTaskRequested && !allowDummyReleaseConfig && googleServicesTemplate.exists()) {
-    val realContent = googleServicesFile.readText()
-    val templateContent = googleServicesTemplate.readText()
-    val placeholderProjectId = Regex(""""project_id"\s*:\s*"([^"]+)"""").find(templateContent)?.groupValues?.get(1)
-    val placeholderAppId = Regex(""""mobilesdk_app_id"\s*:\s*"([^"]+)"""").find(templateContent)?.groupValues?.get(1)
-    val realProjectId = Regex(""""project_id"\s*:\s*"([^"]+)"""").find(realContent)?.groupValues?.get(1)
-    val realAppId = Regex(""""mobilesdk_app_id"\s*:\s*"([^"]+)"""").find(realContent)?.groupValues?.get(1)
-    if (realProjectId.isNullOrBlank() ||
-        realAppId.isNullOrBlank() ||
-        realProjectId == placeholderProjectId ||
-        realAppId == placeholderAppId
-    ) {
+}
+
+// Validate google-services.json inside taskGraph.whenReady so umbrella tasks
+// like `./gradlew assemble` or `./gradlew build` cannot bypass the release guard.
+fun validateReleaseGoogleServices() {
+    if (allowDummyReleaseConfig) return
+    if (!googleServicesFile.exists()) {
         throw GradleException(
-            "Release build aborted: android/app/google-services.json contains placeholder " +
-                "values from google-services.json.example. Provide real Firebase credentials " +
-                "or pass -PallowDummyReleaseConfig=true for local smoke verification."
+            "Release build aborted: android/app/google-services.json is missing. " +
+                "Provide a real Firebase configuration or pass -PallowDummyReleaseConfig=true for local smoke verification."
         )
+    }
+    if (googleServicesTemplate.exists()) {
+        val realContent = googleServicesFile.readText()
+        val templateContent = googleServicesTemplate.readText()
+        val placeholderProjectId = Regex(""""project_id"\s*:\s*"([^"]+)"""").find(templateContent)?.groupValues?.get(1)
+        val placeholderAppId = Regex(""""mobilesdk_app_id"\s*:\s*"([^"]+)"""").find(templateContent)?.groupValues?.get(1)
+        val realProjectId = Regex(""""project_id"\s*:\s*"([^"]+)"""").find(realContent)?.groupValues?.get(1)
+        val realAppId = Regex(""""mobilesdk_app_id"\s*:\s*"([^"]+)"""").find(realContent)?.groupValues?.get(1)
+        if (realProjectId.isNullOrBlank() ||
+            realAppId.isNullOrBlank() ||
+            realProjectId == placeholderProjectId ||
+            realAppId == placeholderAppId
+        ) {
+            throw GradleException(
+                "Release build aborted: android/app/google-services.json contains placeholder " +
+                    "values from google-services.json.example. Provide real Firebase credentials " +
+                    "or pass -PallowDummyReleaseConfig=true for local smoke verification."
+            )
+        }
     }
 }
 
@@ -150,6 +162,9 @@ android {
 gradle.taskGraph.whenReady {
     val releaseTasks = listOf(":app:assembleRelease", ":app:bundleRelease", ":app:packageRelease")
     val hasReleaseTask = allTasks.any { task -> releaseTasks.any { task.path.contains(it) } }
+    if (hasReleaseTask) {
+        validateReleaseGoogleServices()
+    }
     if (hasReleaseTask && !hasReleaseSigning) {
         throw GradleException(
             "Release build aborted: Release signing configuration not found. " +
