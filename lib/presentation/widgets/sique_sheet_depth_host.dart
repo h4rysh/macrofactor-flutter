@@ -151,7 +151,7 @@ class _SiqueSheetDepthBodyState extends State<_SiqueSheetDepthBody> {
 
   @override
   Widget build(BuildContext context) {
-    final keyedChild = KeyedSubtree(key: _innerKey, child: widget.child);
+    final keyedChild = RepaintBoundary(key: _innerKey, child: widget.child);
     return ListenableBuilder(
       listenable: widget.controller,
       child: keyedChild,

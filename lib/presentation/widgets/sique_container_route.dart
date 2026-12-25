@@ -81,10 +81,7 @@ class SiqueContainerRoute<T> extends PageRouteBuilder<T> {
           child: child,
           builder: (context, inner) {
             final rawT = animation.value.clamp(0.0, 1.0);
-            final curve = animation.status == AnimationStatus.reverse
-                ? Curves.easeInOutCubic
-                : AppMotion.stitchEaseOut;
-            final t = curve.transform(rawT).clamp(0.0, 1.0);
+            final t = AppMotion.stitchEaseOut.transform(rawT).clamp(0.0, 1.0);
             final currentRect = Rect.lerp(sourceRect, targetRect, t)!;
             final currentRadius =
                 BorderRadius.lerp(clampedSourceRadius, BorderRadius.zero, t) ??
@@ -157,7 +154,7 @@ class SiqueContainerRoute<T> extends PageRouteBuilder<T> {
       builder: (context, inner) {
         final rawT = animation.value.clamp(0.0, 1.0);
         final curve = animation.status == AnimationStatus.reverse
-            ? Curves.easeInCubic
+            ? Curves.easeInCubic.flipped
             : AppMotion.stitchEaseOut;
         final t = curve.transform(rawT).clamp(0.0, 1.0);
         final dx = (1.0 - t) * 16.0;

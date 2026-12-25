@@ -106,6 +106,66 @@ void main() {
       }
     });
 
+    testWidgets('mid-flight pop reverses smoothly without snap discontinuity',
+        (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    SiqueContainerRoute<void>(
+                      sourceRect: const Rect.fromLTWH(40, 200, 120, 48),
+                      sourceBorderRadius: BorderRadius.circular(24),
+                      builder: (_) => const Scaffold(
+                        body: Center(child: Text('MidFlight Destination')),
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 170));
+
+      final positionedBeforePop = tester.widget<Positioned>(
+        find
+            .ancestor(
+              of: find.text('MidFlight Destination'),
+              matching: find.byType(Positioned),
+            )
+            .first,
+      );
+      final leftBeforePop = positionedBeforePop.left!;
+
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      navigator.pop();
+      await tester.pump();
+
+      final positionedAfterPop = tester.widget<Positioned>(
+        find
+            .ancestor(
+              of: find.text('MidFlight Destination'),
+              matching: find.byType(Positioned),
+            )
+            .first,
+      );
+      expect((positionedAfterPop.left! - leftBeforePop).abs(), lessThan(2.0));
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpAndSettle();
+      expect(find.text('MidFlight Destination'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('disableAnimations skips container morph', (tester) async {
       await tester.pumpWidget(
         MaterialApp(

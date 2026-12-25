@@ -117,6 +117,7 @@ void main() {
 
       expect(isTabSelected(tester, 'Dashboard'), isTrue);
       expect(find.byIcon(Icons.grid_view_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.grid_view_outlined), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
