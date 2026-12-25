@@ -383,6 +383,7 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
   void initState() {
     super.initState();
     unawaited(SiqueLottie.preloadAll());
+    unawaited(ref.read(notificationServiceProvider).initialize());
   }
 
   @override

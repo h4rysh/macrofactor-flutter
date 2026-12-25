@@ -12,6 +12,7 @@ export 'food_log_providers.dart';
 export 'health_sync_providers.dart';
 export 'lifestyle_providers.dart';
 export 'logging_streak_provider.dart';
+export 'notification_providers.dart';
 export 'profile_providers.dart';
 export 'strategy_providers.dart';
 export 'weight_providers.dart';

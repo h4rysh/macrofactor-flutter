@@ -7,6 +7,7 @@ import 'package:sique/presentation/screens/about_screen.dart';
 import 'package:sique/presentation/screens/account_profile_screen.dart';
 import 'package:sique/presentation/screens/expenditure_settings_screen.dart';
 import 'package:sique/presentation/screens/food_log_settings_screen.dart';
+import 'package:sique/presentation/screens/notifications_screen.dart';
 import 'package:sique/presentation/screens/profile_targets_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
@@ -38,6 +39,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     final targets = ref.watch(macroTargetProvider);
     final useLbs = ref.watch(useImperialUnitsProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final notifPrefs = ref.watch(notificationPreferencesProvider);
     final sc = context.sc;
 
     final weightDisplay = UnitFormatter.formatWeight(
@@ -104,6 +106,20 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     title: 'Expenditure & Weight Settings',
                     subtitle: 'Adaptation speed & trend smoothing',
                     destination: const ExpenditureSettingsScreen(),
+                  ),
+                  Divider(
+                    height: 1,
+                    indent: 52,
+                    color: sc.cardBorder,
+                  ),
+                  _buildSettingsRow(
+                    context: context,
+                    icon: Icons.notifications_none_rounded,
+                    title: 'Notifications',
+                    subtitle: notifPrefs.enabled
+                        ? '${notifPrefs.activeCount} active'
+                        : 'Off',
+                    destination: const NotificationsScreen(),
                   ),
                   Divider(
                     height: 1,

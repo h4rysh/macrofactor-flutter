@@ -6,6 +6,7 @@ import 'package:sique/domain/models/recipe_models.dart';
 import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/expenditure_providers.dart';
+import 'package:sique/presentation/providers/notification_providers.dart';
 import 'package:sique/presentation/providers/profile_providers.dart';
 
 /// Manages day completion status and exposes toggle / set / override capabilities.
@@ -31,6 +32,7 @@ class DayCompletionsNotifier extends StateNotifier<Map<String, bool>> {
     state = {...state, date: isComplete};
     _ref?.read(expenditureSyncServiceProvider).syncCurrent();
     _ref?.read(cloudSyncStateProvider.notifier).syncDailyBucket(date);
+    _ref?.read(notificationReconcilerProvider)();
   }
 
   /// Persists `day_completions[dateStr] = true` (1) for the active tenant,
@@ -69,6 +71,7 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
       _ref.read(foodLogsRevisionProvider.notifier).state++;
       _ref.read(expenditureSyncServiceProvider).syncCurrent();
       _ref.read(cloudSyncStateProvider.notifier).syncDailyBucket(_date);
+      _ref.read(notificationReconcilerProvider)();
     }
   }
 

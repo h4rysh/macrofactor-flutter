@@ -7,6 +7,7 @@ import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/expenditure_providers.dart';
+import 'package:sique/presentation/providers/notification_providers.dart';
 import 'package:sique/presentation/providers/profile_providers.dart';
 import 'package:sique/presentation/providers/strategy_providers.dart';
 
@@ -38,6 +39,7 @@ class WeightLogsNotifier extends StateNotifier<List<ScaleWeightEntry>> {
           .read(weeklyMacroProgramProvider.notifier)
           .regenerateFromProfile(updatedProfile);
       _ref.read(expenditureSyncServiceProvider).syncCurrent();
+      _ref.read(notificationReconcilerProvider)();
       final parsedDate = DateTime.tryParse(date);
       if (parsedDate != null) {
         _ref.read(cloudSyncStateProvider.notifier).syncWeightLog(
@@ -62,6 +64,7 @@ class WeightLogsNotifier extends StateNotifier<List<ScaleWeightEntry>> {
           .read(weeklyMacroProgramProvider.notifier)
           .regenerateFromProfile(updatedProfile);
       _ref.read(expenditureSyncServiceProvider).syncCurrent();
+      _ref.read(notificationReconcilerProvider)();
       _ref.read(cloudSyncStateProvider.notifier).deleteWeightLog(date);
     }
   }

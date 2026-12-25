@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:sique/data/local/app_database.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 
 /// Configurable app lifecycle observer that triggers quiet background
@@ -75,6 +76,7 @@ class _AppLifecycleSyncObserverState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _checkDateRollover();
+        ref.read(notificationReconcilerProvider)();
         unawaited(triggerSync(reason: 'launch'));
       }
     });
@@ -93,12 +95,31 @@ class _AppLifecycleSyncObserverState
     if (state == AppLifecycleState.resumed) {
       _startRolloverTimer();
       _checkDateRollover();
+      _reconcileBackgroundDayCompletion();
+      ref.read(notificationReconcilerProvider)();
       unawaited(triggerSync(reason: 'resume'));
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
       _rolloverTimer?.cancel();
       _rolloverTimer = null;
+    }
+  }
+
+  void _reconcileBackgroundDayCompletion() {
+    try {
+      final db = ref.read(databaseProvider);
+      final todayStr = DateFormat('yyyy-MM-dd').format(_currentTime);
+      final dbComplete = db.isDayComplete(todayStr);
+      final cachedComplete =
+          ref.read(dayCompletionsProvider)[todayStr] ?? false;
+      if (dbComplete != cachedComplete) {
+        ref
+            .read(dayCompletionsProvider.notifier)
+            .setDayComplete(todayStr, dbComplete);
+      }
+    } on UnimplementedError {
+      // Isolated widget tests without databaseProvider skip this check.
     }
   }
 

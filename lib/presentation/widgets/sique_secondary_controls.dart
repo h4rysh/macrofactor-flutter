@@ -149,11 +149,11 @@ class SiqueSwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sc = context.sc;
-    return Semantics(
-      toggled: value,
-      enabled: true,
-      onTap: () => onChanged(!value),
-      child: ExcludeSemantics(
+    return MergeSemantics(
+      child: Semantics(
+        toggled: value,
+        enabled: true,
+        onTap: () => onChanged(!value),
         child: SiqueBouncy(
           scaleDown: 0.988,
           haptic: SiqueHaptic.selection,
@@ -178,12 +178,14 @@ class SiqueSwitchRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  IgnorePointer(
-                    child: Switch(
-                      value: value,
-                      onChanged: onChanged,
-                      activeThumbColor: sc.buttonText,
-                      activeTrackColor: sc.accent,
+                  ExcludeSemantics(
+                    child: IgnorePointer(
+                      child: Switch(
+                        value: value,
+                        onChanged: onChanged,
+                        activeThumbColor: sc.buttonText,
+                        activeTrackColor: sc.accent,
+                      ),
                     ),
                   ),
                 ],

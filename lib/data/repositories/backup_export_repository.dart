@@ -7,6 +7,7 @@ import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/utils/backup_codec.dart';
 import 'package:sique/data/utils/csv_sanitizer.dart';
 import 'package:sique/domain/models/food_models.dart';
+import 'package:sique/domain/models/notification_preferences.dart';
 import 'package:sique/domain/models/user_profile.dart';
 
 /// Repository encapsulating backup encoding, atomic database restoration,
@@ -56,6 +57,9 @@ class BackupExportRepository {
       return false;
     }
     if (restorableSettingKeys.contains(normalized)) return true;
+    if (NotificationPreferences.allSettingKeys.contains(normalized)) {
+      return true;
+    }
     if (normalized.startsWith('day_note:') && normalized.length <= 32) {
       return true;
     }
