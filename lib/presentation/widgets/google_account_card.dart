@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/auth_providers.dart';
-import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_badge.dart';
@@ -130,13 +128,6 @@ class GoogleAccountCard extends ConsumerWidget {
             ),
           ],
           _buildAuthButton(context, ref, user, isLoading),
-          if (user.isAuthenticated) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Divider(color: context.sc.cardBorder, height: 1),
-            ),
-            _buildCloudSyncRow(context, ref),
-          ],
         ],
       ),
     );
@@ -414,104 +405,6 @@ class GoogleAccountCard extends ConsumerWidget {
               ],
             ),
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCloudSyncRow(BuildContext context, WidgetRef ref) {
-    final syncState = ref.watch(cloudSyncStateProvider);
-    final isSyncing = syncState.status == CloudSyncStatus.syncing;
-    final showTransientStatus = syncState.status == CloudSyncStatus.syncing ||
-        syncState.status == CloudSyncStatus.offline ||
-        syncState.status == CloudSyncStatus.error;
-    final statusLabel = switch (syncState.status) {
-      CloudSyncStatus.idle => '',
-      CloudSyncStatus.syncing => 'Syncing...',
-      CloudSyncStatus.synced => '',
-      CloudSyncStatus.offline => 'Offline',
-      CloudSyncStatus.error => 'Sync Error',
-    };
-    final statusColor = switch (syncState.status) {
-      CloudSyncStatus.idle => context.sc.textSecondary,
-      CloudSyncStatus.syncing => context.sc.activeBlue,
-      CloudSyncStatus.synced => context.sc.protein,
-      CloudSyncStatus.offline => context.sc.warning,
-      CloudSyncStatus.error => context.sc.calories,
-    };
-    final lastSyncedText = syncState.lastSyncedAt != null
-        ? 'Last synced ${DateFormat('MMM d, h:mm a').format(syncState.lastSyncedAt!)}'
-        : 'Backed up to your account';
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      'Cloud Sync',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: context.sc.textPrimary,
-                      ),
-                    ),
-                  ),
-                  if (showTransientStatus) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        statusLabel,
-                        key: const Key('cloud_sync_status_label'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: statusColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                syncState.errorMessage != null &&
-                        syncState.status == CloudSyncStatus.error
-                    ? syncState.errorMessage!
-                    : lastSyncedText,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: context.sc.textSecondary,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        TextButton.icon(
-          key: const Key('cloud_sync_now_btn'),
-          onPressed: isSyncing
-              ? null
-              : () => ref.read(cloudSyncStateProvider.notifier).syncNow(),
-          icon: isSyncing
-              ? const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.cloud_sync_rounded, size: 16),
-          label: const Text('Sync Now'),
         ),
       ],
     );

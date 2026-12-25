@@ -1,10 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sique/domain/algorithms/week_rebalance_helper.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/ui_query_providers.dart';
@@ -15,7 +13,6 @@ import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
 import 'package:sique/presentation/widgets/animated_primitives.dart';
-import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Interactive 7-day distribution bar chart showing Planned-vs-Logged daily
@@ -556,76 +553,6 @@ class _SevenDayDistributionChartState
               ],
             ),
           ),
-
-          if (summary.shouldShowRebalancePill) ...[
-            const SizedBox(height: AppSpacing.md),
-            SiqueBouncy(
-              key: const Key('rebalance_week_pill'),
-              haptic: SiqueHaptic.medium,
-              scaleDown: 0.97,
-              semanticLabel: 'Rebalance Week',
-              onTap: () {
-                ref
-                    .read(weeklyMacroProgramProvider.notifier)
-                    .applyMidWeekRebalance(
-                      consumedCaloriesSoFar: summary.effectiveConsumedForEngine,
-                      completedDaysCount: summary.completedCountForEngine,
-                      excludedWildcardSavingsKcal:
-                          summary.excludedWildcardSavingsKcal,
-                      weekMonday: WeekRebalanceHelper.mondayOfWeek(
-                        ref.read(clockProvider)(),
-                      ),
-                    );
-                final updated = ref.read(weeklyMacroProgramProvider);
-                showSiqueSnackBar(
-                  context,
-                  'Remaining days rebalanced to ${updated.dailyAverageCalories.round()} kcal/day',
-                  aboveDock: true,
-                );
-              },
-              child: Container(
-                width: double.infinity,
-                constraints: const BoxConstraints(minHeight: 48),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  color: sc.activeBlue.withValues(alpha: 0.14),
-                  borderRadius: AppRadii.pillBorderRadius,
-                  border: Border.all(
-                    color: sc.activeBlue.withValues(alpha: 0.45),
-                  ),
-                ),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xxs,
-                  children: [
-                    Icon(
-                      Icons.balance_rounded,
-                      size: 16,
-                      color: sc.activeBlueText,
-                    ),
-                    Text(
-                      'Rebalance Week',
-                      style: AppTypography.labelMedium.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: sc.activeBlueText,
-                      ),
-                    ),
-                    Text(
-                      '(${summary.effectiveDeviationKcal >= 0 ? '+' : ''}${summary.effectiveDeviationKcal.round()} kcal)',
-                      style: AppTypography.numericCaption.copyWith(
-                        color: sc.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
 
           const SizedBox(height: AppSpacing.md),
 

@@ -32,6 +32,9 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
   late double _previousRatio;
   bool _celebrationActive = false;
   int _celebrationSeed = 0;
+  int _sweepToken = 0;
+  DateTime? _lastSweepAt;
+  bool _wasTickerEnabled = false;
 
   double _ratioFor(NutritionalValues consumed, MacroTarget targets) =>
       targets.calories > 0
@@ -42,6 +45,26 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
   void initState() {
     super.initState();
     _previousRatio = _ratioFor(widget.consumed, widget.targets);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _wasTickerEnabled = true;
+      return;
+    }
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    final becameVisible = tickerEnabled && !_wasTickerEnabled;
+    _wasTickerEnabled = tickerEnabled;
+    if (becameVisible) {
+      final now = DateTime.now();
+      final last = _lastSweepAt;
+      if (last == null || now.difference(last) >= AppMotion.replayCooldown) {
+        _lastSweepAt = now;
+        _sweepToken++;
+      }
+    }
   }
 
   @override
@@ -127,6 +150,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                         ),
                       ),
                     TweenAnimationBuilder<double>(
+                      key: ValueKey('gauge_sweep_$_sweepToken'),
                       tween: Tween<double>(
                         begin: disableAnimations ? calorieRatio : 0.0,
                         end: calorieRatio,

@@ -14,7 +14,7 @@ class SiqueEntrance extends StatefulWidget {
     this.interval = AppMotion.cardStagger,
     this.duration = AppMotion.cardReveal,
     this.curve = AppMotion.easeOut,
-    this.offsetY = 12.0,
+    this.offsetY = 24.0,
   });
 
   final Widget child;
@@ -33,6 +33,7 @@ class _SiqueEntranceState extends State<SiqueEntrance>
   late AnimationController _controller;
   CurvedAnimation? _fadeAnimation;
   late Animation<Offset> _slideAnimation;
+  late Animation<double> _scaleAnimation;
   DateTime? _lastPlayedAt;
   bool _wasTickerEnabled = false;
 
@@ -60,6 +61,10 @@ class _SiqueEntranceState extends State<SiqueEntrance>
       begin: Offset(0, widget.offsetY),
       end: Offset.zero,
     ).animate(slideCurved);
+    _scaleAnimation = Tween<double>(
+      begin: 0.965,
+      end: 1.0,
+    ).animate(fadeCurved);
   }
 
   @override
@@ -129,7 +134,10 @@ class _SiqueEntranceState extends State<SiqueEntrance>
         opacity: fade,
         child: AnimatedBuilder(
           animation: _controller,
-          child: widget.child,
+          child: ScaleTransition(
+            scale: _scaleAnimation,
+            child: widget.child,
+          ),
           builder: (context, child) {
             return Transform.translate(
               offset: _slideAnimation.value,

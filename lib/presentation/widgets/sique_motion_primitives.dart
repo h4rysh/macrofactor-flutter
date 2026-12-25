@@ -207,9 +207,10 @@ class _SiqueNumberTickState extends State<SiqueNumberTick>
   }
 }
 
-/// Animated bar matching `AppMotion.barFill` (horizontal, 420ms) and
-/// `AppMotion.barGrow` (vertical, 480ms spring from bottom).
-class SiqueAnimatedBar extends StatelessWidget {
+/// Animated bar matching `AppMotion.barFill` (horizontal) and
+/// `AppMotion.barGrow` (vertical). Replays from `0.0` on tab re-entry after
+/// [AppMotion.replayCooldown] (`800ms`).
+class SiqueAnimatedBar extends StatefulWidget {
   const SiqueAnimatedBar({
     super.key,
     required this.fraction,
@@ -234,27 +235,58 @@ class SiqueAnimatedBar extends StatelessWidget {
   final String? semanticLabel;
 
   @override
+  State<SiqueAnimatedBar> createState() => _SiqueAnimatedBarState();
+}
+
+class _SiqueAnimatedBarState extends State<SiqueAnimatedBar> {
+  int _replayToken = 0;
+  DateTime? _lastReplayAt;
+  bool _wasTickerEnabled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _wasTickerEnabled = true;
+      return;
+    }
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    final becameVisible = tickerEnabled && !_wasTickerEnabled;
+    _wasTickerEnabled = tickerEnabled;
+    if (becameVisible) {
+      final now = DateTime.now();
+      final last = _lastReplayAt;
+      if (last == null || now.difference(last) >= AppMotion.replayCooldown) {
+        _lastReplayAt = now;
+        _replayToken++;
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final clamped = fraction.clamp(0.0, 1.0);
+    final clamped = widget.fraction.clamp(0.0, 1.0);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final effectiveDuration =
-        disableAnimations ? Duration.zero : (duration ?? AppMotion.data);
-    final effectiveCurve = curve ?? AppMotion.easeOut;
-    final radius = borderRadius ?? BorderRadius.circular(thickness);
+        disableAnimations ? Duration.zero : (widget.duration ?? AppMotion.data);
+    final effectiveCurve = widget.curve ?? AppMotion.easeOut;
+    final radius =
+        widget.borderRadius ?? BorderRadius.circular(widget.thickness);
 
     final bar = RepaintBoundary(
       child: TweenAnimationBuilder<double>(
+        key: ValueKey('sique_bar_$_replayToken'),
         tween: Tween(begin: disableAnimations ? clamped : 0.0, end: clamped),
         duration: effectiveDuration,
         curve: effectiveCurve,
         builder: (context, value, _) {
           final safeValue = value.clamp(0.0, 1.0);
-          if (axis == Axis.horizontal) {
+          if (widget.axis == Axis.horizontal) {
             return Container(
-              height: thickness,
+              height: widget.thickness,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: trackColor,
+                color: widget.trackColor,
                 borderRadius: radius,
               ),
               child: Align(
@@ -264,7 +296,7 @@ class SiqueAnimatedBar extends StatelessWidget {
                   heightFactor: 1.0,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: color,
+                      color: widget.color,
                       borderRadius: radius,
                     ),
                   ),
@@ -273,10 +305,10 @@ class SiqueAnimatedBar extends StatelessWidget {
             );
           }
           return Container(
-            width: thickness,
+            width: widget.thickness,
             height: double.infinity,
             decoration: BoxDecoration(
-              color: trackColor,
+              color: widget.trackColor,
               borderRadius: radius,
             ),
             child: Align(
@@ -286,7 +318,7 @@ class SiqueAnimatedBar extends StatelessWidget {
                 heightFactor: safeValue,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: color,
+                    color: widget.color,
                     borderRadius: radius,
                   ),
                 ),
@@ -298,7 +330,7 @@ class SiqueAnimatedBar extends StatelessWidget {
     );
 
     return Semantics(
-      label: semanticLabel,
+      label: widget.semanticLabel,
       value: '${(clamped * 100).round()}%',
       child: bar,
     );

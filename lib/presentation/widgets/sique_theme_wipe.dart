@@ -42,15 +42,16 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 340),
+      duration: const Duration(milliseconds: 420),
     );
     _progress = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeInOutCubic,
     );
     _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed ||
-          status == AnimationStatus.dismissed) {
+      // ONLY dispose on `completed` — calling `forward(from: 0.0)` from 1.0
+      // transiently triggers `dismissed` on frame 0 and would kill the wipe!
+      if (status == AnimationStatus.completed) {
         _lastWipeCompletedAt = DateTime.now();
         _disposeSnapshot();
       }
@@ -97,7 +98,7 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
       return;
     }
 
-    var renderObject = _boundaryKey.currentContext?.findRenderObject();
+    final renderObject = _boundaryKey.currentContext?.findRenderObject();
     if (renderObject is! RenderRepaintBoundary || !renderObject.hasSize) {
       onSwitchTheme();
       return;
@@ -106,26 +107,6 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
     _isCapturing = true;
     var switched = false;
     try {
-      if (renderObject.debugNeedsPaint) {
-        WidgetsBinding.instance.scheduleFrame();
-        await WidgetsBinding.instance.endOfFrame.timeout(
-          const Duration(milliseconds: 120),
-          onTimeout: () {},
-        );
-        if (!mounted) {
-          switched = true;
-          onSwitchTheme();
-          return;
-        }
-        renderObject = _boundaryKey.currentContext?.findRenderObject();
-        if (renderObject is! RenderRepaintBoundary ||
-            renderObject.debugNeedsPaint ||
-            !renderObject.hasSize) {
-          switched = true;
-          onSwitchTheme();
-          return;
-        }
-      }
       final view = View.of(context);
       final dpr = view.devicePixelRatio.clamp(1.0, 2.0);
       final captured = await renderObject.toImage(pixelRatio: dpr);

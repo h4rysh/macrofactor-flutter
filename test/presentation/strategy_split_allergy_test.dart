@@ -277,19 +277,8 @@ void main() {
       await tester.pumpAndSettle();
 
       final pillFinder = find.byKey(const Key('rebalance_week_pill'));
-      expect(pillFinder, findsOneWidget);
-      expect(find.text('Rebalance Week'), findsOneWidget);
-      expect(tester.getSize(pillFinder).height, greaterThanOrEqualTo(44.0));
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(SevenDayDistributionChart)),
-      );
-
-      await tester.tap(pillFinder);
-      await tester.pumpAndSettle();
-
-      final updatedProgram = container.read(weeklyMacroProgramProvider);
-      expect(updatedProgram.dailyAverageCalories, closeTo(1900.0, 2.0));
+      expect(pillFinder, findsNothing);
+      expect(find.text('Rebalance Week'), findsNothing);
     });
 
     test(

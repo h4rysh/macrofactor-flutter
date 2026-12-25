@@ -53,21 +53,12 @@ void main() {
       );
     }
 
-    testWidgets('shows Cloud Sync status and Sync Now updates status to Synced',
-        (tester) async {
+    testWidgets('hides Cloud Sync UI row on GoogleAccountCard', (tester) async {
       await tester.pumpWidget(buildSubject());
       await tester.pumpAndSettle();
 
-      expect(find.text('Cloud Sync'), findsOneWidget);
-      expect(find.text('Idle'), findsNothing);
-      final syncBtn = find.byKey(const Key('cloud_sync_now_btn'));
-      expect(syncBtn, findsOneWidget);
-
-      await tester.tap(syncBtn);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Synced'), findsNothing);
-      expect(find.textContaining('Last synced'), findsOneWidget);
+      expect(find.text('Cloud Sync'), findsNothing);
+      expect(find.byKey(const Key('cloud_sync_now_btn')), findsNothing);
     });
 
     testWidgets('Sign Out dialog explains local wipe and cloud preservation',

@@ -30,6 +30,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
   // Index 3: More
   int _currentIndex = 1;
   int? _exitingIndex;
+  int _tabDirection = 1;
   bool _quickActionsOpen = false;
   late final AnimationController _tabController;
   late final CurvedAnimation _tabCurve;
@@ -40,7 +41,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
     super.initState();
     _tabController = AnimationController(
       vsync: this,
-      duration: AppMotion.tabFade,
+      duration: AppMotion.normal,
       value: 1.0,
     )..addStatusListener((status) {
         if (status == AnimationStatus.completed &&
@@ -85,6 +86,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
     dismissSiqueSnackBars();
     ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
     setState(() {
+      _tabDirection = index > _currentIndex ? 1 : -1;
       _exitingIndex = _disableAnimations ? null : _currentIndex;
       _currentIndex = index;
     });
@@ -309,6 +311,27 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 ? _tabCurve
                 : Tween<double>(begin: 1.0, end: 0.0).animate(_tabCurve);
 
+    final Widget animatedChild = disableAnimations || (!isActive && !isExiting)
+        ? child
+        : AnimatedBuilder(
+            animation: _tabCurve,
+            child: child,
+            builder: (context, child) {
+              final t = _tabCurve.value;
+              final dx = isActive
+                  ? (1.0 - t) * 18.0 * _tabDirection
+                  : -t * 14.0 * _tabDirection;
+              final scale = isActive ? 0.985 + (0.015 * t) : 1.0 - (0.015 * t);
+              return Transform.translate(
+                offset: Offset(dx, 0),
+                child: Transform.scale(
+                  scale: scale,
+                  child: child,
+                ),
+              );
+            },
+          );
+
     return Offstage(
       offstage: shouldBeOffstage,
       child: ExcludeFocus(
@@ -321,7 +344,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
               opacity: opacity,
               child: TickerMode(
                 enabled: isActive,
-                child: child,
+                child: animatedChild,
               ),
             ),
           ),
@@ -380,9 +403,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AnimatedScale(
-                    scale: isSelected ? 1.08 : 1.0,
-                    duration: animDuration,
-                    curve: Curves.easeOutCubic,
+                    scale: isSelected ? 1.12 : 1.0,
+                    duration:
+                        disableAnimations ? Duration.zero : AppMotion.fast,
+                    curve: AppMotion.stitchSpring,
                     child: AnimatedSwitcher(
                       duration: animDuration,
                       switchInCurve: AppMotion.stitchEaseOut,

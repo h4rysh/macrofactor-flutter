@@ -31,7 +31,7 @@ class SiqueTonalCard extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
-    this.scaleDown = 0.982,
+    this.scaleDown = 0.972,
     this.animateChanges = false,
   });
 

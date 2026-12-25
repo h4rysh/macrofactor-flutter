@@ -59,11 +59,11 @@ class AppMotion {
   // Stitch v2 Choreography Durations
   // ===========================================================================
 
-  /// 240ms. Card reveal entrance duration (first-visit & tab re-entry).
-  static const Duration cardReveal = Duration(milliseconds: 240);
+  /// 340ms. Card reveal entrance duration (first-visit & tab re-entry).
+  static const Duration cardReveal = Duration(milliseconds: 340);
 
-  /// 35ms. Stagger interval between sibling card reveals.
-  static const Duration cardStagger = Duration(milliseconds: 35);
+  /// 55ms. Stagger interval between sibling card reveals.
+  static const Duration cardStagger = Duration(milliseconds: 55);
 
   /// 580ms. Semicircular calorie arc sweep duration.
   static const Duration arcDraw = Duration(milliseconds: 580);

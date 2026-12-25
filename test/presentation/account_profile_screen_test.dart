@@ -177,10 +177,10 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(initialUser: authedUser));
       await tester.pumpAndSettle();
 
-      // Display name, email, and Cloud Sync row
+      // Display name and email (Cloud Sync row intentionally removed)
       expect(find.text('Dev Sharma'), findsOneWidget);
       expect(find.text('dev.sharma@example.com'), findsOneWidget);
-      expect(find.text('Cloud Sync'), findsOneWidget);
+      expect(find.text('Cloud Sync'), findsNothing);
 
       // Sign out button should be visible
       expect(find.byKey(const Key('profile_sign_out_btn')), findsOneWidget);
