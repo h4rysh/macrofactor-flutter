@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.0.3] - 2026-12-25
+
+### 👤 Profile Hub Consolidation & UI Clarity
+- **Unified Account & Profile Hub:** Consolidated **Health Connect Sync**, **Cloud Sync**, **Data Export & Diagnostics**, and **Delete Account & Data** under `AccountProfileScreen`; streamlined `MoreScreen` to focus cleanly on App Settings.
+- **Signal Over Noise:** Trimmed redundant status pills (`SYNC ACTIVE`, `Connected`, `Idle`, `Synced`, `Preview only`) and verbose strategy metadata lines so primary metrics and actionable controls lead.
+- **Live QA & Screenshot Fixes:** Fixed onboarding `Known Burn Override` sync mismatch after Step 7 sign-in, equalized `Live Adaptive State` card heights, removed `CheckinReviewSheet` insight truncation, aligned adherence-neutral challenge labels (`Consistent Logging`), softened Light Mode hero gradients and `Known Burn Override` input, and added `1px` `cardBorder` hairlines to Dark Mode legal dialogs.
+
+### 🍛 Indian Food Intelligence & Catalog v3
+- **Popularity-Ranked Default Browse:** Replaced alphabetical empty-query sorting with curated everyday Indian staples boosted by each user's own logging frequency across the full catalog.
+- **Best-Match Indian Search Ranking:** Added canonical query-intent boosts (`coffee` → Filter Coffee, `tea` → Masala Chai, etc.) and synthetic variant clone demotion.
+- **Fried-Dish Calibration & Context-Aware `0 Oil`:** Calibrated `Chicken 65` (`290 kcal / 19.0g fat`) and `Fried Momos (Veg)` (`285 kcal / 15.5g fat`) in `foods_master.db` with `currentCatalogVersion = 3` macro sync; added explicit `applyZeroOilAirFry` deduction (`-80 kcal / -8.9g fat` per 100g, clamped `>= 0`) when selecting `0 Oil` on deep-fried dishes in `PlateServingSheet`.
+
+### ✨ Motion & Last 5% UX Craft
+- **800ms Unified Animation Cooldown:** Added `AppMotion.replayCooldown` so deliberate Dark/Light circular wipes (`SiqueThemeWipeHost`) and tab re-entry entrances (`SiqueEntrance`) replay crisply while rapid spam taps remain instant.
+- **Precision Micro-Details:** Added concentric corner radii (`AppRadii.concentricRadius`), corner-anchored origin-aware menus (`showSiqueOriginMenu`), 3-toast floating overlay stack with swipe-to-dismiss and dock clearance, carousel step depth (`SiqueCarouselPageItem`), in-place `NutritionSummaryBanner` energy-split expansion, unified routes, and zero-ripple touch with tactile springs.
+
+### 🛡️ Security, Resilience & Test Coverage
+- **Hardened Cloud & Tenant Isolation:** Tightened `firestore.rules`, disabled Firestore offline cache leak across accounts, enforced fail-closed auth & startup error boundaries, and verified mid-week rebalance energy conservation.
+- **Expanded Verification:** Added `break-ui`, UX micro-detail, domain classifier, and uncovered flow tests (**1,150 / 1,150 passing**, **80.9% line coverage**).
+
+---
+
 ## [5.0.2] - 2026-12-22
 
 ### ✨ UI Polish & 102-Fix Remediation Sweep
