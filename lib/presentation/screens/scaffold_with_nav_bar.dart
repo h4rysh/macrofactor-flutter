@@ -12,8 +12,7 @@ import 'quick_actions_sheet.dart';
 import 'strategy_screen.dart';
 
 /// Authentic Sique 5-destination Scaffold with Center Action Button.
-/// Matches `src/ui/scaffold_with_nav_bar/scaffold_with_nav_bar_view.dart`.
-/// Elevated with Apple Liquid Glass frosted dock, animated tab indicator pill,
+/// Elevated with frosted floating dock chrome, animated tab indicator pill,
 /// and responsive spring micro-interactions.
 class ScaffoldWithNavBar extends StatefulWidget {
   const ScaffoldWithNavBar({super.key});
@@ -84,7 +83,6 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
 
   void _switchToTab(int index) {
     dismissSiqueSnackBars();
-    ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
     setState(() {
       _tabDirection = index > _currentIndex ? 1 : -1;
       _exitingIndex = _disableAnimations ? null : _currentIndex;

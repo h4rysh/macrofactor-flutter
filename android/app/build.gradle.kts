@@ -68,9 +68,9 @@ val keystoreProperties = Properties()
 val rootKeyProps = rootProject.file("key.properties")
 val appKeyProps = file("key.properties")
 if (rootKeyProps.exists()) {
-    keystoreProperties.load(FileInputStream(rootKeyProps))
+    rootKeyProps.inputStream().use { keystoreProperties.load(it) }
 } else if (appKeyProps.exists()) {
-    keystoreProperties.load(FileInputStream(appKeyProps))
+    appKeyProps.inputStream().use { keystoreProperties.load(it) }
 }
 
 val releaseKeyAlias = keystoreProperties.getProperty("keyAlias") ?: System.getenv("KEY_ALIAS")

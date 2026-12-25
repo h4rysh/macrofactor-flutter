@@ -165,7 +165,7 @@ Monochrome neutral surfaces anchor both themes so Vitality Coral-Red acts as a s
 
 ## Typography
 
-**Display / Body / Numeric Font:** `Inter` (bundled locally in `assets/fonts/Inter-*.ttf`: weights `400`, `500`, `600`, `700`, `900`). Note: avoid `FontWeight.w800` until an ExtraBold asset is bundled; use `700` (Bold) or `900` (Black) for deterministic rendering.
+**Display / Body / Numeric Font:** `Inter` (bundled locally in `assets/fonts/Inter-*.ttf`: weights `400`, `500`, `600`, `700`). Avoid `FontWeight.w800` and `FontWeight.w900` — use `700` (Bold) for deterministic rendering across all Android devices.
 
 ### Hierarchy
 - **Numeric Display** (`700`, `36px`, `1.2` line-height, `-0.5px` tracking, `tnum`): Hero calorie readouts and primary check-in deltas.

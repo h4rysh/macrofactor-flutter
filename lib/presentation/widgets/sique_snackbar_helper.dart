@@ -386,10 +386,10 @@ class SiqueToastCard extends StatelessWidget {
     final textColor = backgroundColor != null
         ? (ThemeData.estimateBrightnessForColor(backgroundColor!) ==
                 Brightness.dark
-            ? Colors.white
-            : const Color(0xFF111115))
+            ? SiqueColors.dark.textPrimary
+            : SiqueColors.light.textPrimary)
         : sc.textPrimary;
-    final actionColor = action?.textColor ?? sc.accent;
+    final actionColor = action?.textColor ?? sc.activeBlueText;
 
     return Semantics(
       liveRegion: isLiveRegion,

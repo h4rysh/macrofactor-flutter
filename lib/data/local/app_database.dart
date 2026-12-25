@@ -87,7 +87,7 @@ class AppDatabase {
   }
 
   /// Current version of the bundled `assets/database/foods_master.db` catalog.
-  static const int currentCatalogVersion = 3;
+  static const int currentCatalogVersion = 4;
 
   /// Key in `app_settings` tracking the synced bundled catalog version.
   static const String bundledCatalogVersionKey = 'bundled_catalog_version';

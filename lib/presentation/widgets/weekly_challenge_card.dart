@@ -425,6 +425,8 @@ class _ChallengeRingTile extends StatelessWidget {
                                     : color.withValues(alpha: 0.72),
                                 sheenColor:
                                     sc.cardSurface.withValues(alpha: 0.45),
+                                isDark: Theme.of(context).brightness ==
+                                    Brightness.dark,
                               ),
                             ),
                           );
@@ -504,12 +506,14 @@ class _FitnessRingPainter extends CustomPainter {
     required this.trackColor,
     required this.progressColor,
     required this.sheenColor,
+    required this.isDark,
   });
 
   final double progress;
   final Color trackColor;
   final Color progressColor;
   final Color sheenColor;
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -558,7 +562,10 @@ class _FitnessRingPainter extends CustomPainter {
         canvas.drawCircle(
           tipOffset,
           strokeWidth * 0.25,
-          Paint()..color = Colors.white.withValues(alpha: 0.9),
+          Paint()
+            ..color = isDark
+                ? Colors.white.withValues(alpha: 0.9)
+                : progressColor.withValues(alpha: 0.95),
         );
       }
 
@@ -585,7 +592,8 @@ class _FitnessRingPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.trackColor != trackColor ||
       oldDelegate.progressColor != progressColor ||
-      oldDelegate.sheenColor != sheenColor;
+      oldDelegate.sheenColor != sheenColor ||
+      oldDelegate.isDark != isDark;
 }
 
 /// Card representing a single active behavioral, food-gap, or wildcard challenge.

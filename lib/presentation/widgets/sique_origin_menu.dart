@@ -212,7 +212,7 @@ class _OriginMenuRow<T> extends StatelessWidget {
       selected: item.isSelected,
       child: InkWell(
         splashFactory: NoSplash.splashFactory,
-        highlightColor: sc.cardBorder.withValues(alpha: 0.25),
+        highlightColor: sc.cardBorder,
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),

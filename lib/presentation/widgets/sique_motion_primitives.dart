@@ -240,7 +240,7 @@ class SiqueAnimatedBar extends StatefulWidget {
 
 class _SiqueAnimatedBarState extends State<SiqueAnimatedBar> {
   int _replayToken = 0;
-  DateTime? _lastReplayAt;
+  Stopwatch? _replayCooldown;
   bool _wasTickerEnabled = false;
 
   @override
@@ -254,10 +254,9 @@ class _SiqueAnimatedBarState extends State<SiqueAnimatedBar> {
     final becameVisible = tickerEnabled && !_wasTickerEnabled;
     _wasTickerEnabled = tickerEnabled;
     if (becameVisible) {
-      final now = DateTime.now();
-      final last = _lastReplayAt;
-      if (last == null || now.difference(last) >= AppMotion.replayCooldown) {
-        _lastReplayAt = now;
+      final watch = _replayCooldown;
+      if (watch == null || watch.elapsed >= AppMotion.replayCooldown) {
+        _replayCooldown = Stopwatch()..start();
         _replayToken++;
       }
     }
@@ -363,13 +362,11 @@ class SiquePopBadge extends StatefulWidget {
     required this.child,
     this.triggerKey,
     this.animateOnMount = true,
-    this.duration = AppMotion.normal,
   });
 
   final Widget child;
   final Object? triggerKey;
   final bool animateOnMount;
-  final Duration duration;
 
   @override
   State<SiquePopBadge> createState() => _SiquePopBadgeState();

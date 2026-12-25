@@ -262,7 +262,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Apple Sheet Grabber
+                // Sheet Grabber
                 const SiqueSheetGrabber(margin: EdgeInsets.only(bottom: 12)),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

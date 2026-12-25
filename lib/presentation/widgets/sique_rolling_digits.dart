@@ -35,7 +35,7 @@ class _SiqueRollingDigitsState extends State<SiqueRollingDigits>
   late double _previousValue;
   int _direction = 1;
   bool _wasTickerEnabled = false;
-  DateTime? _lastReplayAt;
+  Stopwatch? _replayCooldown;
 
   @override
   void initState() {
@@ -71,15 +71,14 @@ class _SiqueRollingDigitsState extends State<SiqueRollingDigits>
     final becameVisible = tickerEnabled && !_wasTickerEnabled;
     _wasTickerEnabled = tickerEnabled;
     if (becameVisible) {
-      final now = DateTime.now();
-      final last = _lastReplayAt;
-      if (last != null && now.difference(last) >= AppMotion.replayCooldown) {
-        _lastReplayAt = now;
+      final watch = _replayCooldown;
+      if (watch != null && watch.elapsed >= AppMotion.replayCooldown) {
+        _replayCooldown = Stopwatch()..start();
         _previousText = _nudgeDigits(widget.text);
         _direction = 1;
         _controller.forward(from: 0.0);
       } else {
-        _lastReplayAt ??= now;
+        _replayCooldown ??= Stopwatch()..start();
       }
     }
   }

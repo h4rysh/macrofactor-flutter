@@ -8,8 +8,8 @@ import 'package:sique/presentation/widgets/sique_celebration.dart';
 import 'package:sique/presentation/widgets/sique_rolling_digits.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
-/// Radial Calorie & Macro Gauge with Apple Liquid Glass aesthetic,
-/// animated radial sweep, smooth numeric odometers, and adherence-neutral feedback.
+/// Radial Calorie & Macro Gauge with Matte Obsidian / Pure Paper precision styling,
+/// animated radial sweep, smooth rolling digits, and adherence-neutral feedback.
 class MacroGaugeRing extends StatefulWidget {
   const MacroGaugeRing({
     super.key,
@@ -33,7 +33,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
   bool _celebrationActive = false;
   int _celebrationSeed = 0;
   int _sweepToken = 0;
-  DateTime? _lastSweepAt;
+  Stopwatch? _sweepCooldown;
   bool _wasTickerEnabled = false;
 
   double _ratioFor(NutritionalValues consumed, MacroTarget targets) =>
@@ -58,10 +58,9 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
     final becameVisible = tickerEnabled && !_wasTickerEnabled;
     _wasTickerEnabled = tickerEnabled;
     if (becameVisible) {
-      final now = DateTime.now();
-      final last = _lastSweepAt;
-      if (last == null || now.difference(last) >= AppMotion.replayCooldown) {
-        _lastSweepAt = now;
+      final watch = _sweepCooldown;
+      if (watch == null || watch.elapsed >= AppMotion.replayCooldown) {
+        _sweepCooldown = Stopwatch()..start();
         _sweepToken++;
       }
     }
@@ -167,6 +166,8 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                                 trackColor: sc.cardElevated,
                                 progressColor: sc.accent,
                                 overflowColor: sc.calmOverBudget,
+                                isDark: Theme.of(context).brightness ==
+                                    Brightness.dark,
                               ),
                             ),
                           ),
@@ -349,12 +350,14 @@ class _AnimatedRingPainter extends CustomPainter {
     required this.trackColor,
     required this.progressColor,
     required this.overflowColor,
+    required this.isDark,
   });
 
   final double progress;
   final Color trackColor;
   final Color progressColor;
   final Color overflowColor;
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -449,7 +452,10 @@ class _AnimatedRingPainter extends CustomPainter {
         canvas.drawCircle(
           tipOffset,
           strokeWidth * 0.28,
-          Paint()..color = Colors.white.withValues(alpha: 0.92),
+          Paint()
+            ..color = isDark
+                ? Colors.white.withValues(alpha: 0.92)
+                : endColor.withValues(alpha: 0.95),
         );
       }
     }
@@ -460,7 +466,8 @@ class _AnimatedRingPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.trackColor != trackColor ||
       oldDelegate.progressColor != progressColor ||
-      oldDelegate.overflowColor != overflowColor;
+      oldDelegate.overflowColor != overflowColor ||
+      oldDelegate.isDark != isDark;
 }
 
 String _formatWithCommas(int value) {

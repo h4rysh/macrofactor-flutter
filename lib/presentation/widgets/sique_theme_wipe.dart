@@ -9,7 +9,7 @@ import 'package:sique/presentation/theme/tokens/app_motion.dart';
 ///
 /// Captures the previous theme frame before switching, then reveals the new
 /// theme with a circular `ClipPath` expanding from the toggle's tap position
-/// over `340ms`. Falls back instantaneously when reduced motion is enabled or
+/// over `420ms`. Falls back instantaneously when reduced motion is enabled or
 /// when running inside headless widget tests.
 class SiqueThemeWipeHost extends StatefulWidget {
   const SiqueThemeWipeHost({
@@ -35,7 +35,7 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
   ui.Image? _snapshot;
   Offset? _origin;
   bool _isCapturing = false;
-  DateTime? _lastWipeCompletedAt;
+  Stopwatch? _cooldownWatch;
 
   @override
   void initState() {
@@ -52,7 +52,7 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
       // ONLY dispose on `completed` — calling `forward(from: 0.0)` from 1.0
       // transiently triggers `dismissed` on frame 0 and would kill the wipe!
       if (status == AnimationStatus.completed) {
-        _lastWipeCompletedAt = DateTime.now();
+        _cooldownWatch = Stopwatch()..start();
         _disposeSnapshot();
       }
     });
@@ -86,9 +86,9 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
     required Offset? origin,
     required VoidCallback onSwitchTheme,
   }) async {
-    final last = _lastWipeCompletedAt;
-    final inCooldown = last != null &&
-        DateTime.now().difference(last) < AppMotion.replayCooldown;
+    final watch = _cooldownWatch;
+    final inCooldown =
+        watch != null && watch.elapsed < AppMotion.replayCooldown;
     if (_isReducedMotion ||
         _isTestBinding ||
         _isCapturing ||
@@ -115,9 +115,11 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
         return;
       }
 
+      final localOrigin =
+          origin != null ? renderObject.globalToLocal(origin) : null;
       setState(() {
         _snapshot = captured;
-        _origin = origin;
+        _origin = localOrigin;
       });
 
       switched = true;

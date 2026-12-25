@@ -300,7 +300,6 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     ref.listen<String>(selectedDateProvider, (prev, next) {
       if (prev != next) {
         dismissSiqueSnackBars();
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
       }
     });
     ref.listen<NutritionalValues>(dailyNutritionSummaryProvider, (_, next) {
@@ -404,8 +403,6 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                               loggedDates: loggedDateSet,
                               onDateSelected: (date) {
                                 dismissSiqueSnackBars();
-                                ScaffoldMessenger.of(context)
-                                    .hideCurrentSnackBar();
                                 ref.read(selectedDateProvider.notifier).state =
                                     DateFormat('yyyy-MM-dd').format(date);
                               },
