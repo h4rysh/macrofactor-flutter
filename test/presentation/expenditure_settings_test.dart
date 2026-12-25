@@ -104,7 +104,7 @@ void main() {
 
     final standardState = container.read(expenditureStateProvider);
 
-    await tester.tap(find.text('Dynamic'));
+    await tester.tap(find.text('Fast'));
     await tester.pumpAndSettle();
 
     expect(db.getSetting('expenditure_sensitivity', ''), 'Dynamic');
@@ -116,7 +116,7 @@ void main() {
       greaterThan(standardState.expenditureKcal),
     );
 
-    await tester.tap(find.text('Conservative'));
+    await tester.tap(find.text('Slow'));
     await tester.pumpAndSettle();
 
     expect(db.getSetting('expenditure_sensitivity', ''), 'Conservative');
@@ -127,5 +127,12 @@ void main() {
       conservativeState.expenditureKcal,
       lessThan(standardState.expenditureKcal),
     );
+
+    expect(find.text('Expenditure Settings'), findsOneWidget);
+    expect(find.text('Starting Daily Burn'), findsOneWidget);
+    expect(find.text('Adaptation Pace'), findsOneWidget);
+    expect(find.text('Use Daily Step Count'), findsOneWidget);
+    expect(find.text('Live Adaptive State'), findsNothing);
+    expect(find.text('Adherence Neutrality Guarantee'), findsNothing);
   });
 }

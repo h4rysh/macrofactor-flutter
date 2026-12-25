@@ -142,12 +142,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(ExpenditureSettingsScreen), findsOneWidget);
-      expect(find.text('Live Adaptive State'), findsOneWidget);
-      expect(find.text('Baseline Expenditure Prior'), findsOneWidget);
-      expect(find.text('Adherence Neutrality Guarantee'), findsOneWidget);
+      expect(find.text('Starting Daily Burn'), findsOneWidget);
+      expect(find.text('Adaptation Pace'), findsOneWidget);
+      expect(find.text('Use Daily Step Count'), findsOneWidget);
 
-      // Tap sensitivity mode
-      await tester.tap(find.text('Conservative'));
+      // Tap sensitivity mode (plain-English label persists legacy key)
+      await tester.tap(find.text('Slow'));
       await tester.pumpAndSettle();
 
       expect(db.getSetting('expenditure_sensitivity', ''), 'Conservative');
