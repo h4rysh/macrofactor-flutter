@@ -37,7 +37,15 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
   int _sweepToken = 0;
   Stopwatch? _sweepCooldown;
   bool _wasTickerEnabled = false;
+  bool _showConsumed = false;
   late final AnimationController _tipPulseController;
+
+  void _toggleReadout() {
+    AppHaptics.selectionClick();
+    setState(() {
+      _showConsumed = !_showConsumed;
+    });
+  }
 
   double _ratioFor(NutritionalValues consumed, MacroTarget targets) =>
       targets.calories > 0
@@ -130,6 +138,25 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
     final remainingLabel = remainingCalories >= 0
         ? '$remainingCalories kcal left'
         : '${remainingCalories.abs()} kcal over';
+    final remainingPrimaryText = remainingCalories < 0
+        ? '+${_formatWithCommas(remainingCalories.abs())} over'
+        : '${_formatWithCommas(remainingCalories)} left';
+    final remainingSecondaryText = remainingCalories < 0
+        ? '${_formatWithCommas(remainingCalories.abs())} over'
+        : '${_formatWithCommas(remainingCalories)} left';
+    final primaryText =
+        _showConsumed ? '$consumedFormatted kcal' : remainingPrimaryText;
+    final primaryValue = _showConsumed
+        ? consumed.calories.roundToDouble()
+        : remainingCalories.toDouble();
+    final secondaryText =
+        _showConsumed ? remainingSecondaryText : '$consumedFormatted consumed';
+    final primaryColor = (_showConsumed || remainingCalories >= 0)
+        ? sc.textPrimary
+        : sc.calmOverBudget;
+    final readoutSemanticsLabel = _showConsumed
+        ? 'Consumed: $consumedFormatted kcal, $remainingSecondaryText'
+        : 'Remaining: $remainingPrimaryText, $consumedFormatted consumed';
     final semanticsLabel =
         'Daily Nutrition Gauge. Consumed: ${consumed.calories.round()} of ${targets.calories.round()} kcal, $remainingLabel.';
 
@@ -144,24 +171,18 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
         child: Column(
           children: [
             // Semicircular Arc Gauge with animated sweep & count-up odometer
-            Semantics(
-              container: true,
-              excludeSemantics: true,
-              label:
-                  '${consumed.calories.round()} of ${targets.calories.round()} kcal consumed, ${remainingCalories >= 0 ? "$remainingCalories left" : "${remainingCalories.abs()} over"}',
-              hint:
-                  'Targets are ranges, not strict limits. Fuel your body without judgment.',
-              child: SizedBox(
-                height: 140,
-                width: 256,
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  clipBehavior: Clip.none,
-                  children: [
-                    if (showCelebration)
-                      Positioned(
-                        top: -8,
-                        child: IgnorePointer(
+            SizedBox(
+              height: 140,
+              width: 256,
+              child: Stack(
+                alignment: Alignment.bottomCenter,
+                clipBehavior: Clip.none,
+                children: [
+                  if (showCelebration)
+                    Positioned(
+                      top: -8,
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
                           child: SiqueSparkleBurst(
                             key: ValueKey('gauge_sparkle_$_celebrationSeed'),
                             size: 136,
@@ -171,87 +192,123 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
                           ),
                         ),
                       ),
-                    TweenAnimationBuilder<double>(
-                      key: ValueKey('gauge_sweep_$_sweepToken'),
-                      tween: Tween<double>(
-                        begin:
-                            disableAnimations ? calorieRatio : _sweepStartRatio,
-                        end: calorieRatio,
+                    ),
+                  TweenAnimationBuilder<double>(
+                    key: ValueKey('gauge_sweep_$_sweepToken'),
+                    tween: Tween<double>(
+                      begin:
+                          disableAnimations ? calorieRatio : _sweepStartRatio,
+                      end: calorieRatio,
+                    ),
+                    duration: sweepDuration,
+                    curve: AppMotion.fluidPill,
+                    builder: (context, animatedRatio, child) {
+                      return ExcludeSemantics(
+                        child: RepaintBoundary(
+                          child: AnimatedBuilder(
+                            animation: _tipPulseController,
+                            builder: (context, _) {
+                              return CustomPaint(
+                                size: const Size(256, 132),
+                                painter: _AnimatedRingPainter(
+                                  progress: animatedRatio.clamp(0.0, 1.5),
+                                  tipPulse: disableAnimations
+                                      ? 1.0
+                                      : _tipPulseController.value,
+                                  trackColor: sc.cardElevated,
+                                  progressColor: sc.accent,
+                                  overflowColor: sc.calmOverBudget,
+                                  isDark: Theme.of(context).brightness ==
+                                      Brightness.dark,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  Tooltip(
+                    message:
+                        'Sique targets are ranges, not strict limits. Fuel your body without judgment.',
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: 32,
+                        right: 32,
+                        bottom: 6,
                       ),
-                      duration: sweepDuration,
-                      curve: AppMotion.fluidPill,
-                      builder: (context, animatedRatio, child) {
-                        return ExcludeSemantics(
-                          child: RepaintBoundary(
-                            child: AnimatedBuilder(
-                              animation: _tipPulseController,
-                              builder: (context, _) {
-                                return CustomPaint(
-                                  size: const Size(256, 132),
-                                  painter: _AnimatedRingPainter(
-                                    progress: animatedRatio.clamp(0.0, 1.5),
-                                    tipPulse: disableAnimations
-                                        ? 1.0
-                                        : _tipPulseController.value,
-                                    trackColor: sc.cardElevated,
-                                    progressColor: sc.accent,
-                                    overflowColor: sc.calmOverBudget,
-                                    isDark: Theme.of(context).brightness ==
-                                        Brightness.dark,
+                      child: Semantics(
+                        container: true,
+                        button: true,
+                        focusable: true,
+                        excludeSemantics: true,
+                        label: readoutSemanticsLabel,
+                        hint:
+                            'Double tap to switch between remaining and consumed calories',
+                        onTap: _toggleReadout,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          excludeFromSemantics: true,
+                          onTap: _toggleReadout,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: AnimatedSwitcher(
+                              duration: disableAnimations
+                                  ? Duration.zero
+                                  : AppMotion.fast,
+                              reverseDuration: disableAnimations
+                                  ? Duration.zero
+                                  : AppMotion.fast,
+                              switchInCurve: AppMotion.easeOut,
+                              switchOutCurve: AppMotion.easeOut,
+                              transitionBuilder: (child, animation) {
+                                final slide = Tween<Offset>(
+                                  begin: const Offset(0, 0.14),
+                                  end: Offset.zero,
+                                ).animate(animation);
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: SlideTransition(
+                                    position: slide,
+                                    child: child,
                                   ),
                                 );
                               },
+                              child: Column(
+                                key: ValueKey<bool>(_showConsumed),
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SiqueRollingDigits(
+                                    text: primaryText,
+                                    numericValue: primaryValue,
+                                    replayOnVisit: true,
+                                    style:
+                                        AppTypography.numericDisplay.copyWith(
+                                      fontSize: 36,
+                                      fontWeight: FontWeight.w700,
+                                      color: primaryColor,
+                                      letterSpacing: -1.0,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    secondaryText,
+                                    style: AppTypography.labelSmall.copyWith(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: sc.textSecondary,
+                                      letterSpacing: 0.1,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                    Tooltip(
-                      message:
-                          'Sique targets are ranges, not strict limits. Fuel your body without judgment.',
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          left: 32,
-                          right: 32,
-                          bottom: 6,
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SiqueRollingDigits(
-                                text: remainingCalories < 0
-                                    ? '+${_formatWithCommas(remainingCalories.abs())} over'
-                                    : '${_formatWithCommas(remainingCalories)} left',
-                                numericValue: remainingCalories.toDouble(),
-                                replayOnVisit: true,
-                                style: AppTypography.numericDisplay.copyWith(
-                                  fontSize: 36,
-                                  fontWeight: FontWeight.w700,
-                                  color: remainingCalories >= 0
-                                      ? sc.textPrimary
-                                      : sc.calmOverBudget,
-                                  letterSpacing: -1.0,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                '$consumedFormatted consumed',
-                                style: AppTypography.labelSmall.copyWith(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: sc.textSecondary,
-                                  letterSpacing: 0.1,
-                                ),
-                              ),
-                            ],
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 18),
@@ -461,17 +518,18 @@ class _AnimatedRingPainter extends CustomPainter {
       );
     }
 
+    final arcRect = Rect.fromCircle(center: center, radius: radius);
     final currentSweep = sweepAngle * clampedProgress;
     if (currentSweep > 0) {
       canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
+        arcRect,
         startAngle,
         currentSweep,
         false,
         progressPaint,
       );
 
-      // Luminous leading tip cap (layered translucent circles, zero blur)
+      // Luminous leading tip cap & specular arc sheen (zero blur / BoxShadow)
       if (currentSweep > 0.05) {
         final tipAngle = startAngle + currentSweep;
         final tipOffset = Offset(
@@ -480,6 +538,38 @@ class _AnimatedRingPainter extends CustomPainter {
         );
         if (tipPulse > 0.0 && tipPulse < 1.0) {
           final eased = AppMotion.easeOut.transform(tipPulse);
+          const bandHalf = 0.16;
+          final s0 = (eased - bandHalf).clamp(0.0, 1.0);
+          final s1 = eased.clamp(0.0, 1.0);
+          final s2 = (eased + bandHalf).clamp(0.0, 1.0);
+          final sheenAlpha = (isDark ? 0.34 : 0.42) *
+              math.sin(eased * math.pi).clamp(0.0, 1.0);
+          if (sheenAlpha > 0.001) {
+            final sheenPaint = Paint()
+              ..shader = SweepGradient(
+                startAngle: startAngle,
+                endAngle: tipAngle,
+                stops: [0.0, s0, s1, s2, 1.0],
+                colors: [
+                  Colors.white.withValues(alpha: 0.0),
+                  Colors.white.withValues(alpha: 0.0),
+                  Colors.white.withValues(alpha: sheenAlpha),
+                  Colors.white.withValues(alpha: 0.0),
+                  Colors.white.withValues(alpha: 0.0),
+                ],
+              ).createShader(arcRect)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = strokeWidth
+              ..strokeCap = StrokeCap.round;
+            canvas.drawArc(
+              arcRect,
+              startAngle,
+              currentSweep,
+              false,
+              sheenPaint,
+            );
+          }
+
           final pulseRadius = strokeWidth * (0.65 + 1.35 * eased);
           final pulseAlpha = (1.0 - eased) * 0.45;
           canvas.drawCircle(
