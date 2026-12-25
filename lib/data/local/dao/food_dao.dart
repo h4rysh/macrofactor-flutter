@@ -738,6 +738,19 @@ class FoodDao {
     }
   }
 
+  /// Returns total count of active food logs scoped to user_id without loading rows.
+  int countFoodLogs({String? userId}) {
+    final uid = userId ?? effectiveUserId;
+    final stmt = _db.prepare(
+      'SELECT COUNT(*) AS cnt FROM food_logs WHERE user_id = ? AND deleted_at IS NULL;',
+    );
+    try {
+      return (stmt.select([uid]).first['cnt'] as num).toInt();
+    } finally {
+      stmt.dispose();
+    }
+  }
+
   /// Returns total count of indexed foods.
   int getFoodCount() {
     try {

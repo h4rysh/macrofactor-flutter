@@ -272,6 +272,15 @@ class FirebaseAuthRepository implements AuthRepository {
           'Re-authentication canceled. Account was not deleted.',
         );
       }
+      final expectedEmail = fbUser.email?.trim().toLowerCase();
+      final selectedEmail = googleUser.email.trim().toLowerCase();
+      if (expectedEmail != null &&
+          expectedEmail.isNotEmpty &&
+          selectedEmail != expectedEmail) {
+        throw Exception(
+          'Please select the signed-in Google account (${fbUser.email}) to confirm deletion.',
+        );
+      }
       final googleAuth = await googleUser.authentication;
       final credential = fb_auth.GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,

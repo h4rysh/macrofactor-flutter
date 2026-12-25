@@ -139,12 +139,19 @@ class ProfileDao {
         age: row['age'] as int,
         dateOfBirth: row['date_of_birth'] as String?,
         isMale: (row['is_male'] as int) == 1,
-        goalType: GoalType.values.firstWhere((g) => g.name == row['goal_type']),
-        programMode:
-            ProgramMode.values.firstWhere((p) => p.name == row['program_mode']),
+        goalType: GoalType.values.firstWhere(
+          (g) => g.name == row['goal_type'],
+          orElse: () => GoalType.maintenance,
+        ),
+        programMode: ProgramMode.values.firstWhere(
+          (p) => p.name == row['program_mode'],
+          orElse: () => ProgramMode.coached,
+        ),
         weeklyRateOfChangePct: (row['weekly_rate'] as num).toDouble(),
-        proteinPreference: ProteinPreference.values
-            .firstWhere((p) => p.name == row['protein_preference']),
+        proteinPreference: ProteinPreference.values.firstWhere(
+          (p) => p.name == row['protein_preference'],
+          orElse: () => ProteinPreference.moderate,
+        ),
         calorieFloor: (row['calorie_floor'] as num).toDouble(),
         baselineExpenditureKcal:
             (row['baseline_expenditure'] as num).toDouble(),
@@ -205,7 +212,7 @@ class ProfileDao {
   /// Retrieves the active user account session, or null if unauthenticated.
   UserAccount? getAccountSession() {
     final stmt = _db.prepare(
-      'SELECT id, google_user_id, display_name, email, photo_url, health_connect_enabled, last_health_sync_time, created_at, updated_at, auth_provider FROM user_account_session LIMIT 1;',
+      'SELECT id, google_user_id, display_name, email, photo_url, health_connect_enabled, last_health_sync_time, created_at, updated_at, auth_provider FROM user_account_session ORDER BY updated_at DESC LIMIT 1;',
     );
     final ResultSet result;
     try {

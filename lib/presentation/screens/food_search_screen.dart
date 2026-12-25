@@ -227,11 +227,13 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         _searchResults = rankedResults;
         _isLoading = false;
       });
-      SemanticsService.sendAnnouncement(
-        View.of(context),
-        '${results.length} food items found for "$query"',
-        TextDirection.ltr,
-      );
+      if (query.trim().isNotEmpty) {
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          '${rankedResults.length} food items found for "$query"',
+          TextDirection.ltr,
+        );
+      }
     } catch (_) {
       if (!mounted || searchId != _searchSequence) return;
       setState(() {
@@ -671,8 +673,8 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                   behavior: HitTestBehavior.opaque,
                                   onTap: () => _quickLogFood(food),
                                   child: SizedBox(
-                                    width: 44,
-                                    height: 44,
+                                    width: 48,
+                                    height: 48,
                                     child: Center(
                                       child: Container(
                                         padding: const EdgeInsets.all(4),

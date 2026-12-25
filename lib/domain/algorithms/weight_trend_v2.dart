@@ -66,12 +66,13 @@ class WeightTrendPoint {
           noiseMaxKg == other.noiseMaxKg;
 
   @override
-  int get hashCode =>
-      date.hashCode ^
-      scaleWeightKg.hashCode ^
-      trendWeightKg.hashCode ^
-      noiseMinKg.hashCode ^
-      noiseMaxKg.hashCode;
+  int get hashCode => Object.hash(
+        date,
+        scaleWeightKg,
+        trendWeightKg,
+        noiseMinKg,
+        noiseMaxKg,
+      );
 }
 
 /// Projected future weight trend point based on energy balance.
@@ -153,7 +154,16 @@ class WeightTrendV2Series {
         currentTrend = entry.weightKg;
       } else {
         final prevDate = sorted[i - 1].date;
-        final deltaDays = entry.date.difference(prevDate).inDays.clamp(1, 30);
+        final deltaDays = DateTime.utc(
+          entry.date.year,
+          entry.date.month,
+          entry.date.day,
+        )
+            .difference(
+              DateTime.utc(prevDate.year, prevDate.month, prevDate.day),
+            )
+            .inDays
+            .clamp(1, 30);
         // Effective alpha accounting for irregular sample time: alpha_eff = 1 - (1 - alpha)^deltaDays
         final effectiveAlpha =
             1.0 - math.pow(1.0 - alpha.value, deltaDays).toDouble();
@@ -174,8 +184,20 @@ class WeightTrendV2Series {
           backTrend = forwardTrends.last;
         } else {
           final nextDate = sorted[i + 1].date;
-          final deltaDays =
-              nextDate.difference(sorted[i].date).inDays.clamp(1, 30);
+          final deltaDays = DateTime.utc(
+            nextDate.year,
+            nextDate.month,
+            nextDate.day,
+          )
+              .difference(
+                DateTime.utc(
+                  sorted[i].date.year,
+                  sorted[i].date.month,
+                  sorted[i].date.day,
+                ),
+              )
+              .inDays
+              .clamp(1, 30);
           final effectiveAlpha =
               1.0 - math.pow(1.0 - alpha.value, deltaDays).toDouble();
           backTrend = (effectiveAlpha * sorted[i].weightKg) +

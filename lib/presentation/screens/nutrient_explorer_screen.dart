@@ -289,14 +289,15 @@ class _NutrientExplorerScreenState
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: context.sc.textSecondary,
+                    color: sheetCtx.sc.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 6),
                 if (contributors.isEmpty)
                   Text(
                     'No logged foods with tracked data for this nutrient in this window.',
-                    style: TextStyle(color: context.sc.textMuted, fontSize: 12),
+                    style:
+                        TextStyle(color: sheetCtx.sc.textMuted, fontSize: 12),
                   )
                 else
                   for (final c in contributors)

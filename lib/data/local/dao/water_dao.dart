@@ -75,6 +75,32 @@ class WaterDao {
     }
   }
 
+  /// Deletes a single water entry by [id] scoped to tenant (soft-delete tombstone).
+  void deleteWaterLog(int id, {String? userId, bool hardDelete = false}) {
+    final uid = userId ?? effectiveUserId;
+    if (hardDelete) {
+      final stmt =
+          _db.prepare('DELETE FROM water_logs WHERE id = ? AND user_id = ?;');
+      try {
+        stmt.execute([id, uid]);
+      } finally {
+        stmt.dispose();
+      }
+      return;
+    }
+    final nowIso = DateTime.now().toUtc().toIso8601String();
+    final stmt = _db.prepare('''
+      UPDATE water_logs
+      SET deleted_at = ?, updated_at = ?
+      WHERE id = ? AND user_id = ?;
+    ''');
+    try {
+      stmt.execute([nowIso, nowIso, id, uid]);
+    } finally {
+      stmt.dispose();
+    }
+  }
+
   /// Calculates total water logged in ml for a given calendar date.
   int getDailyWaterMl(DateTime date, {String? userId}) {
     final uid = userId ?? effectiveUserId;

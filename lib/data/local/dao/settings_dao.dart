@@ -31,9 +31,13 @@ class SettingsDao {
       final stmt =
           _db.prepare('SELECT value FROM app_settings WHERE key = ? LIMIT 1;');
       try {
+        final effectiveUid = userId ?? effectiveUserId;
         var result = stmt.select([scopedKey]);
-        if (result.isEmpty && !key.contains(':')) {
-          // Fallback for legacy unscoped settings
+        if (result.isEmpty &&
+            effectiveUid == 'default_user' &&
+            !key.contains(':')) {
+          // Fallback for legacy unscoped settings only for default_user so
+          // device-global keys never leak across signed-in tenants.
           result = stmt.select([key]);
         }
         if (result.isEmpty) return defaultValue;
@@ -85,7 +89,7 @@ class SettingsDao {
         final v = row['value'] as String;
         if (k.startsWith(prefix)) {
           map[k.substring(prefix.length)] = v;
-        } else if (!k.contains(':')) {
+        } else if (uid == 'default_user' && !k.contains(':')) {
           map.putIfAbsent(k, () => v);
         }
       }

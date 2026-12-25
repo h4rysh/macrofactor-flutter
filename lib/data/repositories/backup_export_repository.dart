@@ -64,12 +64,12 @@ class BackupExportRepository {
     return false;
   }
 
-  /// Loads summary counts for the Data & Export overview card.
+  /// Loads summary counts for the Data & Export overview card via SQL COUNT(*).
   static ({int foodCatalogCount, int totalFoodLogs, int totalWeightLogs})
       loadStorageStats(AppDatabase db) {
     return (
       foodCatalogCount: db.getFoodCount(),
-      totalFoodLogs: db.getAllFoodLogs().length,
+      totalFoodLogs: db.foodDao.countFoodLogs(),
       totalWeightLogs: db.getAllWeightLogs().length,
     );
   }
@@ -155,8 +155,11 @@ class BackupExportRepository {
       'Date,MealType,FoodName,Grams,Calories,Protein_g,Carbs_g,Fat_g,Fiber_g',
     );
     for (final entry in logs) {
-      final safeDate =
-          CsvSanitizer.sanitize(BackupCodec.formatLocalDate(entry.loggedAt));
+      final safeDate = CsvSanitizer.sanitize(
+        entry.date.isNotEmpty
+            ? entry.date
+            : BackupCodec.formatLocalDate(entry.loggedAt),
+      );
       final safeMeal = CsvSanitizer.sanitize(entry.mealType.name);
       final safeName = CsvSanitizer.sanitize(entry.foodName);
       buffer.writeln(

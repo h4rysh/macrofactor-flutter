@@ -152,7 +152,10 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
         final value = point.value;
         if (value is! NumericHealthValue) continue;
 
-        final weightKg = value.numericValue.toDouble();
+        final rawWeight = value.numericValue.toDouble();
+        final weightKg = point.unit == HealthDataUnit.POUND
+            ? rawWeight * 0.45359237
+            : rawWeight;
         if (!weightKg.isFinite || weightKg < 20.0 || weightKg > 350.0) continue;
 
         final note =
@@ -239,7 +242,8 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
       for (final entry in dates.entries) {
         final dateKey = entry.key;
         final dayStart = entry.value;
-        final dayEnd = dayStart.add(const Duration(days: 1));
+        final dayEnd =
+            DateTime(dayStart.year, dayStart.month, dayStart.day + 1);
         final sourceMap = perDaySourceSteps[dateKey]!;
 
         var dominantSource = 'health_connect';
@@ -382,7 +386,13 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
         fatTotal: fat.clamp(0.0, 1000.0),
         fiber: fiber.clamp(0.0, 500.0),
       );
-    } catch (_) {
+    } catch (e, st) {
+      developer.log(
+        'writeNutritionSummary failed',
+        name: 'HealthConnectSyncAdapter',
+        error: e,
+        stackTrace: st,
+      );
       return false;
     }
   }

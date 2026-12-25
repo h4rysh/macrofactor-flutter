@@ -102,8 +102,13 @@ class OpenFoodFactsService {
       final carbs = _readNum(nutriments, 'carbohydrates_100g') ?? 0.0;
       final fat = _readNum(nutriments, 'fat_100g') ?? 0.0;
       final fiber = _readNum(nutriments, 'fiber_100g') ?? 0.0;
+      final energyKj = _readNum(nutriments, 'energy-kj_100g');
       final kcal = _readNum(nutriments, 'energy-kcal_100g') ??
+          (energyKj != null && energyKj > 0 ? energyKj / 4.184 : null) ??
           ((protein * 4.0) + (carbs * 4.0) + (fat * 9.0));
+      if (kcal <= 0 && protein <= 0 && carbs <= 0 && fat <= 0) {
+        return null;
+      }
 
       final servingG = _parseServingGrams(productMap['serving_quantity']);
       if (!kcal.isFinite ||

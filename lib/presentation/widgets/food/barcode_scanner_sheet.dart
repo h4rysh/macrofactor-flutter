@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -407,8 +408,10 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                   ],
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
-                    onPressed: () {
-                      NutritionLabelOcrSheet.show(
+                    onPressed: () async {
+                      await _scannerController.stop();
+                      if (!context.mounted) return;
+                      await NutritionLabelOcrSheet.show(
                         context,
                         barcode: _manualCodeCtrl.text.trim(),
                         onParsed: (product) {
@@ -427,6 +430,9 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                           });
                         },
                       );
+                      if (mounted && _resolvedProduct == null) {
+                        unawaited(_scannerController.start());
+                      }
                     },
                     icon: const Icon(Icons.document_scanner_outlined, size: 18),
                     label: const Text('Scan / Paste Nutrition Label (OCR)'),

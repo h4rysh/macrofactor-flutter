@@ -255,11 +255,6 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
           .getRecentFasts(limit: 100)
           .where((f) => BackupCodec.formatLocalDate(f.startTime) == dateStr)
           .toList(growable: false);
-      final workouts = db
-          .getAllWorkoutSessions()
-          .where((w) => BackupCodec.formatLocalDate(w.startTime) == dateStr)
-          .toList(growable: false);
-
       await _cloudRepo.pushDailyBucket(
         uid: uid,
         dateStr: dateStr,
@@ -270,7 +265,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
         steps: bio?.steps,
         stepSource: bio?.stepSource,
         fastingSessions: fasts,
-        workouts: workouts,
+        workouts: const [],
       );
       if (mounted && epoch == _sessionEpoch) _markSynced();
     } catch (e, st) {
@@ -435,10 +430,13 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
   }
 
   Future<void> _runWrite(String label, Future<void> Function() action) async {
+    final epoch = _sessionEpoch;
     try {
       await action();
+      if (!mounted || epoch != _sessionEpoch) return;
       _markSynced();
     } catch (e, st) {
+      if (!mounted || epoch != _sessionEpoch) return;
       _handleSyncError(label, e, st);
     }
   }

@@ -55,17 +55,21 @@ class _AppLifecycleSyncObserverState
   DateTime get _currentTime =>
       widget.clock != null ? widget.clock!() : ref.read(clockProvider)();
 
-  @override
-  void initState() {
-    super.initState();
-    _lastObservedToday = DateFormat('yyyy-MM-dd').format(_currentTime);
-    WidgetsBinding.instance.addObserver(this);
-
+  void _startRolloverTimer() {
+    _rolloverTimer?.cancel();
     _rolloverTimer = Timer.periodic(widget.periodicCheckInterval, (_) {
       if (mounted) {
         _checkDateRollover();
       }
     });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _lastObservedToday = DateFormat('yyyy-MM-dd').format(_currentTime);
+    WidgetsBinding.instance.addObserver(this);
+    _startRolloverTimer();
 
     // Initial launch auto-sync: triggered immediately after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -79,6 +83,7 @@ class _AppLifecycleSyncObserverState
   @override
   void dispose() {
     _rolloverTimer?.cancel();
+    _rolloverTimer = null;
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -86,8 +91,14 @@ class _AppLifecycleSyncObserverState
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _startRolloverTimer();
       _checkDateRollover();
       unawaited(triggerSync(reason: 'resume'));
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      _rolloverTimer?.cancel();
+      _rolloverTimer = null;
     }
   }
 
