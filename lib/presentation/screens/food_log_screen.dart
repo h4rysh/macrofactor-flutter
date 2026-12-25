@@ -328,6 +328,11 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     final allLogs = ref.watch(dailyFoodLogsProvider);
     final macroTargets = ref.watch(macroTargetProvider);
     final activeFastSession = ref.watch(fastingSessionProvider);
+    final freshLoggedMap = ref.watch(lastLoggedEntryIdsProvider);
+    final freshEntryIds = <int>{
+      for (final e in freshLoggedMap.entries)
+        if (now.difference(e.value) <= kFreshLogArrivalWindow) e.key,
+    };
 
     // Filter logs for selected date
     final dayLogs =
@@ -655,6 +660,20 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                     isFastingWindow: isFastingHour,
                                     isMultiSelect: _isMultiSelect,
                                     selectedIds: _selectedIds,
+                                    freshEntryIds: freshEntryIds,
+                                    onArrivalHighlightComplete: (id) {
+                                      if (!mounted) return;
+                                      final notifier = ref.read(
+                                          lastLoggedEntryIdsProvider.notifier);
+                                      if (!notifier.state.containsKey(id)) {
+                                        return;
+                                      }
+                                      final next =
+                                          Map<int, DateTime>.of(notifier.state)
+                                            ..remove(id);
+                                      notifier.state =
+                                          Map<int, DateTime>.unmodifiable(next);
+                                    },
                                     onAddTap: () => _onAddForHour(hour),
                                     onEntryTap: _onEntryTap,
                                     yesterdayEntries: hourYesterday,

@@ -22,6 +22,8 @@ class TimelineHourSlot extends StatelessWidget {
     this.isFastingWindow = false,
     this.isMultiSelect = false,
     this.selectedIds = const {},
+    this.freshEntryIds = const {},
+    this.onArrivalHighlightComplete,
   });
 
   final int hour;
@@ -34,6 +36,8 @@ class TimelineHourSlot extends StatelessWidget {
   final bool isFastingWindow;
   final bool isMultiSelect;
   final Set<int> selectedIds;
+  final Set<int> freshEntryIds;
+  final ValueChanged<int>? onArrivalHighlightComplete;
 
   /// Entries from the same hour slot on the previous day, used for Copy Yesterday.
   final List<DailyFoodLogEntry> yesterdayEntries;
@@ -273,6 +277,14 @@ class TimelineHourSlot extends StatelessWidget {
                                   final row = TimelineFoodCard(
                                     entry: entry,
                                     isGrouped: true,
+                                    isFreshArrival: entry.id != null &&
+                                        freshEntryIds.contains(entry.id),
+                                    onArrivalHighlightComplete: entry.id !=
+                                                null &&
+                                            onArrivalHighlightComplete != null
+                                        ? () => onArrivalHighlightComplete!(
+                                            entry.id!)
+                                        : null,
                                     onTap: () => onEntryTap(entry),
                                     onDelete: () => onEntryDelete(entry),
                                     onDuplicate: onEntryDuplicate != null

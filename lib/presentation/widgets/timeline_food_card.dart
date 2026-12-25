@@ -15,6 +15,8 @@ class TimelineFoodCard extends StatefulWidget {
     required this.onDelete,
     this.onDuplicate,
     this.isGrouped = false,
+    this.isFreshArrival = false,
+    this.onArrivalHighlightComplete,
   });
 
   final DailyFoodLogEntry entry;
@@ -26,16 +28,61 @@ class TimelineFoodCard extends StatefulWidget {
   /// (no outer card border, margin, or drop shadow — separated by dividers).
   final bool isGrouped;
 
+  /// When true, plays a one-shot 380ms scale settle and accent sheen sweep
+  /// on mount (skipped when animations are disabled).
+  final bool isFreshArrival;
+
+  /// Called once when the arrival highlight animation completes.
+  final VoidCallback? onArrivalHighlightComplete;
+
   @override
   State<TimelineFoodCard> createState() => _TimelineFoodCardState();
 }
 
-class _TimelineFoodCardState extends State<TimelineFoodCard> {
+class _TimelineFoodCardState extends State<TimelineFoodCard>
+    with SingleTickerProviderStateMixin {
   final ValueNotifier<_SwipeFeedbackState> _swipeState =
       ValueNotifier(const _SwipeFeedbackState(progress: 0.0, reached: false));
+  late final AnimationController _arrivalController;
+  late final CurvedAnimation _arrivalProgress;
+  bool _arrivalStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _arrivalController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+    );
+    _arrivalProgress = CurvedAnimation(
+      parent: _arrivalController,
+      curve: AppMotion.easeOut,
+    );
+    _arrivalController.addStatusListener(_handleArrivalStatus);
+  }
+
+  void _handleArrivalStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) {
+      widget.onArrivalHighlightComplete?.call();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_arrivalStarted && widget.isFreshArrival) {
+      _arrivalStarted = true;
+      if (!MediaQuery.disableAnimationsOf(context)) {
+        _arrivalController.forward();
+      }
+    }
+  }
 
   @override
   void dispose() {
+    _arrivalController.removeStatusListener(_handleArrivalStatus);
+    _arrivalProgress.dispose();
+    _arrivalController.dispose();
     _swipeState.dispose();
     super.dispose();
   }
@@ -125,6 +172,202 @@ class _TimelineFoodCardState extends State<TimelineFoodCard> {
     final timeStr =
         '${entry.loggedAt.hour % 12 == 0 ? 12 : entry.loggedAt.hour % 12}:${entry.loggedAt.minute.toString().padLeft(2, '0')} $period';
 
+    final cardContent = Container(
+      margin: isGrouped ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
+      padding: isGrouped
+          ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
+          : const EdgeInsets.all(12),
+      decoration: isGrouped
+          ? const BoxDecoration(color: Colors.transparent)
+          : BoxDecoration(
+              color: context.sc.cardSurface,
+              borderRadius: AppRadii.lgBorderRadius,
+              border: Border.all(color: context.sc.cardBorder, width: 1),
+              boxShadow: [
+                BoxShadow(
+                  color: context.sc.cardShadow,
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+      child: Row(
+        children: [
+          // Food Icon (concentric inner rounding inside card padding)
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: context.sc.cardElevated.withValues(alpha: 0.7),
+              borderRadius: AppRadii.concentricBorderRadius(
+                isGrouped ? AppRadii.xl : AppRadii.lg,
+                isGrouped
+                    ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
+                    : const EdgeInsets.all(12),
+                min: 8.0,
+              ),
+            ),
+            child: FoodSvgIcon(iconName: entry.food.iconName, size: 24),
+          ),
+          const SizedBox(width: 12),
+
+          // Title, timestamp & macro subtitle
+          Expanded(
+            child: AnimatedSize(
+              duration: disableAnimations ? Duration.zero : AppMotion.fast,
+              curve: AppMotion.easeOut,
+              alignment: Alignment.topLeft,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        timeStr,
+                        style: AppTypography.numericCaption.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: context.sc.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          entry.food.name,
+                          style: AppTypography.titleSmall.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: context.sc.textPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Builder(
+                    builder: (_) {
+                      final rawUnit = entry.portionUnit.unitName.trim();
+                      final cleanedUnit = rawUnit.startsWith('1 ')
+                          ? rawUnit.substring(2).trim()
+                          : rawUnit;
+                      final isWhole =
+                          entry.quantity == entry.quantity.roundToDouble();
+                      final qtyStr = isWhole
+                          ? entry.quantity.round().toString()
+                          : entry.quantity.toStringAsFixed(1);
+                      final servingText = '$qtyStr $cleanedUnit';
+                      return Semantics(
+                        label:
+                            '${entry.effectiveCalories.round()} calories, ${entry.effectiveProtein.toStringAsFixed(1)} grams protein, ${entry.effectiveCarbs.toStringAsFixed(1)} grams carbs, ${entry.effectiveFat.toStringAsFixed(1)} grams fat, $servingText',
+                        child: Text(
+                          '${entry.effectiveCalories.round()} kcal • ${entry.effectiveProtein.toStringAsFixed(1)}P • ${entry.effectiveCarbs.toStringAsFixed(1)}C • ${entry.effectiveFat.toStringAsFixed(1)}F • $servingText',
+                          style: AppTypography.numericCaption.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            color: context.sc.textSecondary,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Trailing ••• origin-aware menu
+          SiqueOriginMenuButton<String>(
+            tooltip: 'Food options',
+            icon: Icon(
+              Icons.more_horiz_rounded,
+              color: context.sc.textSecondary,
+              size: 20,
+            ),
+            onSelected: (value) {
+              if (value == 'edit') {
+                onTap();
+              } else if (value == 'duplicate') {
+                onDuplicate?.call();
+              } else if (value == 'delete') {
+                onDelete();
+              }
+            },
+            items: [
+              const SiqueOriginMenuItem<String>(
+                value: 'edit',
+                label: 'Edit',
+                icon: Icons.edit_outlined,
+              ),
+              if (onDuplicate != null)
+                const SiqueOriginMenuItem<String>(
+                  value: 'duplicate',
+                  label: 'Duplicate',
+                  icon: Icons.copy_rounded,
+                ),
+              const SiqueOriginMenuItem<String>(
+                value: 'delete',
+                label: 'Delete',
+                icon: Icons.delete_outline_rounded,
+                isDestructive: true,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final Widget interactiveCard = (widget.isFreshArrival && !disableAnimations)
+        ? AnimatedBuilder(
+            animation: _arrivalProgress,
+            child: cardContent,
+            builder: (context, child) {
+              final t = _arrivalProgress.value;
+              final scale = 0.985 + 0.015 * t;
+              final sheenAlpha = (1.0 - t) * 0.28;
+              final borderRadius =
+                  isGrouped ? BorderRadius.zero : AppRadii.lgBorderRadius;
+              return Transform.scale(
+                scale: scale,
+                child: Stack(
+                  children: [
+                    child!,
+                    if (sheenAlpha > 0.001)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: Padding(
+                            padding: isGrouped
+                                ? EdgeInsets.zero
+                                : const EdgeInsets.only(bottom: 8),
+                            child: ClipRRect(
+                              borderRadius: borderRadius,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment(-2.0 + 3.0 * t, 0.0),
+                                    end: Alignment(-1.0 + 3.0 * t, 0.0),
+                                    colors: [
+                                      context.sc.accent.withValues(alpha: 0.0),
+                                      context.sc.accent
+                                          .withValues(alpha: sheenAlpha),
+                                      context.sc.accent.withValues(alpha: 0.0),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          )
+        : cardContent;
+
     return Dismissible(
       key: ValueKey(
         entry.id ?? '${entry.foodId}_${entry.loggedAt.microsecondsSinceEpoch}',
@@ -180,156 +423,7 @@ class _TimelineFoodCardState extends State<TimelineFoodCard> {
           scaleDown: isGrouped ? 0.992 : 0.985,
           enableHaptics: false,
           onTap: onTap,
-          child: Container(
-            margin:
-                isGrouped ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
-            padding: isGrouped
-                ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
-                : const EdgeInsets.all(12),
-            decoration: isGrouped
-                ? const BoxDecoration(color: Colors.transparent)
-                : BoxDecoration(
-                    color: context.sc.cardSurface,
-                    borderRadius: AppRadii.lgBorderRadius,
-                    border: Border.all(color: context.sc.cardBorder, width: 1),
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.sc.cardShadow,
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-            child: Row(
-              children: [
-                // Food Icon (concentric inner rounding inside card padding)
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: context.sc.cardElevated.withValues(alpha: 0.7),
-                    borderRadius: AppRadii.concentricBorderRadius(
-                      isGrouped ? AppRadii.xl : AppRadii.lg,
-                      isGrouped
-                          ? const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 12)
-                          : const EdgeInsets.all(12),
-                      min: 8.0,
-                    ),
-                  ),
-                  child: FoodSvgIcon(iconName: entry.food.iconName, size: 24),
-                ),
-                const SizedBox(width: 12),
-
-                // Title, timestamp & macro subtitle
-                Expanded(
-                  child: AnimatedSize(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : AppMotion.fast,
-                    curve: AppMotion.easeOut,
-                    alignment: Alignment.topLeft,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              timeStr,
-                              style: AppTypography.numericCaption.copyWith(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: context.sc.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                entry.food.name,
-                                style: AppTypography.titleSmall.copyWith(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: context.sc.textPrimary,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 3),
-                        Builder(
-                          builder: (_) {
-                            final rawUnit = entry.portionUnit.unitName.trim();
-                            final cleanedUnit = rawUnit.startsWith('1 ')
-                                ? rawUnit.substring(2).trim()
-                                : rawUnit;
-                            final isWhole = entry.quantity ==
-                                entry.quantity.roundToDouble();
-                            final qtyStr = isWhole
-                                ? entry.quantity.round().toString()
-                                : entry.quantity.toStringAsFixed(1);
-                            final servingText = '$qtyStr $cleanedUnit';
-                            return Semantics(
-                              label:
-                                  '${entry.effectiveCalories.round()} calories, ${entry.effectiveProtein.toStringAsFixed(1)} grams protein, ${entry.effectiveCarbs.toStringAsFixed(1)} grams carbs, ${entry.effectiveFat.toStringAsFixed(1)} grams fat, $servingText',
-                              child: Text(
-                                '${entry.effectiveCalories.round()} kcal • ${entry.effectiveProtein.toStringAsFixed(1)}P • ${entry.effectiveCarbs.toStringAsFixed(1)}C • ${entry.effectiveFat.toStringAsFixed(1)}F • $servingText',
-                                style: AppTypography.numericCaption.copyWith(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w400,
-                                  color: context.sc.textSecondary,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // Trailing ••• origin-aware menu
-                SiqueOriginMenuButton<String>(
-                  tooltip: 'Food options',
-                  icon: Icon(
-                    Icons.more_horiz_rounded,
-                    color: context.sc.textSecondary,
-                    size: 20,
-                  ),
-                  onSelected: (value) {
-                    if (value == 'edit') {
-                      onTap();
-                    } else if (value == 'duplicate') {
-                      onDuplicate?.call();
-                    } else if (value == 'delete') {
-                      onDelete();
-                    }
-                  },
-                  items: [
-                    const SiqueOriginMenuItem<String>(
-                      value: 'edit',
-                      label: 'Edit',
-                      icon: Icons.edit_outlined,
-                    ),
-                    if (onDuplicate != null)
-                      const SiqueOriginMenuItem<String>(
-                        value: 'duplicate',
-                        label: 'Duplicate',
-                        icon: Icons.copy_rounded,
-                      ),
-                    const SiqueOriginMenuItem<String>(
-                      value: 'delete',
-                      label: 'Delete',
-                      icon: Icons.delete_outline_rounded,
-                      isDestructive: true,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          child: interactiveCard,
         ),
       ),
     );

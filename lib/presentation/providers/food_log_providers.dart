@@ -9,6 +9,43 @@ import 'package:sique/presentation/providers/expenditure_providers.dart';
 import 'package:sique/presentation/providers/notification_providers.dart';
 import 'package:sique/presentation/providers/profile_providers.dart';
 
+/// Window during which a newly logged food entry shows its arrival highlight.
+const Duration kFreshLogArrivalWindow = Duration(seconds: 6);
+
+/// Prunes entries older than [kFreshLogArrivalWindow] and records every
+/// positive ID in [ids] at [now], returning an unmodifiable map.
+Map<int, DateTime> pruneAndRecordLoggedIds(
+  Map<int, DateTime> current,
+  Iterable<int> ids,
+  DateTime now,
+) {
+  final next = <int, DateTime>{};
+  for (final entry in current.entries) {
+    if (now.difference(entry.value) <= kFreshLogArrivalWindow) {
+      next[entry.key] = entry.value;
+    }
+  }
+  for (final id in ids) {
+    if (id > 0) {
+      next[id] = now;
+    }
+  }
+  return Map<int, DateTime>.unmodifiable(next);
+}
+
+/// Tracks recently logged entry IDs with their arrival timestamp for the
+/// one-shot timeline arrival highlight impulse.
+final lastLoggedEntryIdsProvider =
+    StateProvider<Map<int, DateTime>>((ref) => const {});
+
+/// Records newly logged entry [ids] into [lastLoggedEntryIdsProvider] after
+/// pruning expired timestamps using [clockProvider].
+void recordLoggedEntryIds(Ref ref, Iterable<int> ids) {
+  final now = ref.read(clockProvider)();
+  final notifier = ref.read(lastLoggedEntryIdsProvider.notifier);
+  notifier.state = pruneAndRecordLoggedIds(notifier.state, ids, now);
+}
+
 /// Manages day completion status and exposes toggle / set / override capabilities.
 class DayCompletionsNotifier extends StateNotifier<Map<String, bool>> {
   DayCompletionsNotifier(this._db, [this._ref]) : super({}) {
@@ -82,6 +119,9 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
 
   int addFood(FoodLogEntry entry) {
     final id = _db.insertFoodLog(entry);
+    if (_ref != null && mounted) {
+      recordLoggedEntryIds(_ref, [id]);
+    }
     refresh();
     _notifyMutation();
     return id;
@@ -172,6 +212,9 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
         ),
     ];
     final insertedIds = _db.foodDao.insertFoodLogsBatch(entriesToCopy);
+    if (_ref != null && mounted) {
+      recordLoggedEntryIds(_ref, insertedIds);
+    }
     refresh();
     _notifyMutation();
     return insertedIds;
