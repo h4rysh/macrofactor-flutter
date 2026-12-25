@@ -231,5 +231,153 @@ void main() {
       expect(find.text('First meal logged today'), findsNothing);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+        'does not fire on Undo restoreEntry (0 -> 1 without lastLoggedEntryIdsProvider)',
+        (tester) async {
+      final fixedNow = DateTime(2026, 12, 25, 12, 0);
+      final container = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          clockProvider.overrideWithValue(() => fixedNow),
+          selectedDateProvider.overrideWith((ref) => '2026-12-25'),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const FoodLogScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final restoredEntry = FoodLogEntry(
+        id: 0,
+        date: '2026-12-25',
+        mealType: MealType.lunch,
+        foodId: 901,
+        foodName: 'Oats Porridge',
+        servingQuantity: 1,
+        unitName: 'bowl',
+        gramWeight: 200,
+        calories: 300,
+        protein: 10,
+        carbs: 54,
+        fat: 5,
+        fiber: 8,
+        oilModifier: OilModifier.standard,
+        loggedAt: fixedNow,
+      );
+      container
+          .read(dailyFoodLogsProvider.notifier)
+          .restoreEntry(restoredEntry);
+      await tester.pump();
+
+      expect(find.text('First meal logged today'), findsNothing);
+      expect(find.text('First meal logged'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'does not fire a second time after deleting and re-logging on the same date',
+        (tester) async {
+      final fixedNow = DateTime(2026, 12, 25, 12, 0);
+      final container = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          clockProvider.overrideWithValue(() => fixedNow),
+          selectedDateProvider.overrideWith((ref) => '2026-12-25'),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const FoodLogScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final notifier = container.read(dailyFoodLogsProvider.notifier);
+      final firstId = notifier.addEntry(
+        food: _sampleFood(),
+        portionUnit: _sampleUnit(),
+        quantity: 1,
+        mealType: MealType.lunch,
+        oilModifier: OilModifier.standard,
+        loggedAt: fixedNow,
+      );
+      await tester.pump();
+      expect(find.text('First meal logged today'), findsOneWidget);
+
+      dismissSiqueSnackBars();
+      await tester.pump();
+      expect(find.text('First meal logged today'), findsNothing);
+
+      notifier.removeEntry(firstId);
+      await tester.pump();
+
+      notifier.addEntry(
+        food: _sampleFood(),
+        portionUnit: _sampleUnit(),
+        quantity: 1,
+        mealType: MealType.dinner,
+        oilModifier: OilModifier.standard,
+        loggedAt: fixedNow.add(const Duration(hours: 6)),
+      );
+      await tester.pump();
+
+      expect(find.text('First meal logged today'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'shows non-today copy when logging first meal on a different date',
+        (tester) async {
+      final fixedNow = DateTime(2026, 12, 25, 12, 0);
+      final yesterday = DateTime(2026, 12, 24, 12, 0);
+      final container = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          clockProvider.overrideWithValue(() => fixedNow),
+          selectedDateProvider.overrideWith((ref) => '2026-12-24'),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const FoodLogScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      container.read(dailyFoodLogsProvider.notifier).addEntry(
+            food: _sampleFood(),
+            portionUnit: _sampleUnit(),
+            quantity: 1,
+            mealType: MealType.lunch,
+            oilModifier: OilModifier.standard,
+            loggedAt: yesterday,
+          );
+      await tester.pump();
+
+      expect(find.text('First meal logged'), findsOneWidget);
+      expect(find.text('First meal logged today'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

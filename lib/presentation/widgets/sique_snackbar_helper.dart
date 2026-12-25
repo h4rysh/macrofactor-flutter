@@ -49,14 +49,17 @@ class _SiqueToastStackManager {
     SnackBarAction? action,
     Color? backgroundColor,
     Widget? content,
+    OverlayState? overlay,
   }) {
-    final overlay = Overlay.maybeOf(context, rootOverlay: true);
-    if (overlay == null) return;
+    final effectiveOverlay = (overlay != null && overlay.mounted)
+        ? overlay
+        : Overlay.maybeOf(context, rootOverlay: true);
+    if (effectiveOverlay == null) return;
 
-    if (_overlayState != overlay || !overlay.mounted) {
+    if (_overlayState != effectiveOverlay || !effectiveOverlay.mounted) {
       _removeOverlayOnly();
       _entries.clear();
-      _overlayState = overlay;
+      _overlayState = effectiveOverlay;
     }
 
     final entry = _SiqueToastEntry(
@@ -83,7 +86,7 @@ class _SiqueToastStackManager {
           onOverlayDisposed: _handleOverlayDisposed,
         ),
       );
-      overlay.insert(_overlayEntry!);
+      effectiveOverlay.insert(_overlayEntry!);
     }
 
     _revision.value++;
@@ -151,6 +154,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showSiqueSnackBar(
   Duration? duration,
   Color? backgroundColor,
   Widget? content,
+  OverlayState? overlay,
 }) {
   final accessibleNav = MediaQuery.accessibleNavigationOf(context);
   final baseDuration = duration ??
@@ -162,8 +166,10 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showSiqueSnackBar(
           ? const Duration(seconds: 6)
           : baseDuration;
 
-  final overlay = Overlay.maybeOf(context, rootOverlay: true);
-  if (overlay != null) {
+  final effectiveOverlay = (overlay != null && overlay.mounted)
+      ? overlay
+      : Overlay.maybeOf(context, rootOverlay: true);
+  if (effectiveOverlay != null) {
     _SiqueToastStackManager.instance.show(
       context,
       message: message,
@@ -172,6 +178,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showSiqueSnackBar(
       action: action,
       backgroundColor: backgroundColor,
       content: content,
+      overlay: effectiveOverlay,
     );
     return null;
   }

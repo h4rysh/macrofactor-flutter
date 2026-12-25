@@ -10,6 +10,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/cards/card_07_save_strategy.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_sheet_depth_host.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 import 'package:sique/presentation/widgets/strategy/checkin_review_sheet.dart';
 
@@ -146,6 +147,7 @@ void main() {
   });
 
   tearDown(() {
+    resetSiqueToastStackForTesting();
     db.close();
   });
 
@@ -277,6 +279,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(CheckinReviewSheet), findsNothing);
+        expect(find.byType(SiqueToastCard), findsOneWidget);
         expect(find.text('Strategy updated for the week'), findsOneWidget);
         expect(depthController.progress, 0.0);
         expect(tester.takeException(), isNull);

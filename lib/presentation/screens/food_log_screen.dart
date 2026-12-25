@@ -65,6 +65,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
   late String _firstMealDateKey;
   late int _firstMealEpoch;
   int? _prevDayLogCount;
+  final Set<String> _celebratedFirstMealDates = <String>{};
   late double _lastCalories;
   late double _lastProtein;
 
@@ -315,6 +316,9 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     ref.listen<List<FoodLogEntry>>(dailyFoodLogsProvider, (prev, next) {
       final dateKey = ref.read(selectedDateProvider);
       final epoch = ref.read(userDataEpochProvider);
+      if (_firstMealEpoch != epoch) {
+        _celebratedFirstMealDates.clear();
+      }
       if (_firstMealDateKey != dateKey || _firstMealEpoch != epoch) {
         _firstMealDateKey = dateKey;
         _firstMealEpoch = epoch;
@@ -323,12 +327,25 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
       }
       final prevCount = _prevDayLogCount;
       _prevDayLogCount = next.length;
-      if (prevCount == 0 && next.isNotEmpty) {
+      if (prevCount == 0 &&
+          next.isNotEmpty &&
+          !_celebratedFirstMealDates.contains(dateKey)) {
+        final freshLoggedIds = ref.read(lastLoggedEntryIdsProvider);
+        final hasFreshLoggedEntry =
+            next.any((entry) => freshLoggedIds.containsKey(entry.id));
+        if (!hasFreshLoggedEntry) return;
+
+        _celebratedFirstMealDates.add(dateKey);
+        final now = ref.read(clockProvider)();
+        final selectedDate = DateTime.tryParse(dateKey) ?? now;
+        final message = _isSameDay(selectedDate, now)
+            ? 'First meal logged today'
+            : 'First meal logged';
         final sc = context.sc;
         unawaited(AppHaptics.milestoneBloom());
         showSiqueSnackBar(
           context,
-          'First meal logged today',
+          message,
           aboveDock: true,
           content: Row(
             mainAxisSize: MainAxisSize.min,
@@ -343,8 +360,8 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              const Flexible(
-                child: Text('First meal logged today'),
+              Flexible(
+                child: Text(message),
               ),
             ],
           ),

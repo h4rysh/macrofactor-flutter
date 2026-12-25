@@ -45,6 +45,7 @@ class OnboardingFlowScreen extends ConsumerStatefulWidget {
 class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   late final PageController _pageController;
   int _currentStep = 0;
+  bool _isFinishing = false;
   static const int _totalSteps = 7;
 
   // Onboarding Profile State
@@ -334,6 +335,8 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   }
 
   void _finishOnboarding({Offset? origin}) {
+    if (_isFinishing) return;
+    _isFinishing = true;
     _persistCurrentProfile(regenerateProgram: false);
     final profile = ref.read(userProfileProvider);
     final baselineTdee = _calculateBaselineTDEE();

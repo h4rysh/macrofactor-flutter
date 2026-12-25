@@ -38,6 +38,7 @@ class CheckinReviewSheet extends ConsumerStatefulWidget {
 
 class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
   late CheckInRecommendationV2 _frozenRec;
+  bool _isAccepting = false;
 
   @override
   void initState() {
@@ -499,11 +500,15 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                         scaleDown: 0.97,
                         haptic: SiqueHaptic.milestoneBloom,
                         onTap: () {
+                          if (_isAccepting) return;
+                          _isAccepting = true;
                           final origin =
                               SiqueContainerRoute.rectOf(btnCtx)?.center;
                           final rootContext =
                               Navigator.of(context, rootNavigator: true)
                                   .context;
+                          final rootOverlay =
+                              Overlay.maybeOf(context, rootOverlay: true);
                           final modalRoute = ModalRoute.of(context);
                           final navigator = Navigator.of(context);
                           final depthController =
@@ -515,6 +520,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                           final wipeHost = SiqueThemeWipeHost.maybeOf(context);
 
                           void commit() {
+                            if (!mounted) return;
                             ref
                                 .read(weeklyMacroProgramProvider.notifier)
                                 .applyCheckInV2(rec);
@@ -534,6 +540,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                               rootContext,
                               'Strategy updated for the week',
                               aboveDock: true,
+                              overlay: rootOverlay,
                               content: Row(
                                 children: [
                                   SizedBox(

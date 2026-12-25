@@ -97,14 +97,14 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
     Color? edgeTintColor,
     Duration duration = const Duration(milliseconds: 460),
   }) async {
+    if (_isCapturing) {
+      return;
+    }
+
     final watch = _cooldownWatch;
     final inCooldown =
         watch != null && watch.elapsed < AppMotion.replayCooldown;
-    if (_isReducedMotion ||
-        _isTestBinding ||
-        _isCapturing ||
-        _snapshot != null ||
-        inCooldown) {
+    if (_isReducedMotion || _isTestBinding || _snapshot != null || inCooldown) {
       onCommit();
       onComplete?.call();
       return;
@@ -118,7 +118,6 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
     }
 
     _isCapturing = true;
-    var committed = false;
     var completed = false;
     void fireComplete() {
       if (completed) return;
@@ -127,32 +126,46 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
       onComplete?.call();
     }
 
+    ui.Image? captured;
     try {
       final view = View.of(context);
       final dpr = view.devicePixelRatio.clamp(1.0, 2.0);
-      final captured = await renderObject.toImage(pixelRatio: dpr);
-      if (!mounted) {
-        captured.dispose();
-        return;
-      }
-
-      final localOrigin =
-          origin != null ? renderObject.globalToLocal(origin) : null;
-      _controller.duration = duration;
-      _pendingOnComplete = fireComplete;
-      setState(() {
-        _snapshot = captured;
-        _origin = localOrigin;
-        _edgeTintColor = edgeTintColor;
-      });
-
-      committed = true;
+      captured = await renderObject.toImage(pixelRatio: dpr);
+    } catch (_) {
+      _isCapturing = false;
       onCommit();
+      fireComplete();
+      return;
+    }
+
+    if (!mounted) {
+      captured.dispose();
+      _isCapturing = false;
+      return;
+    }
+
+    final localOrigin =
+        origin != null ? renderObject.globalToLocal(origin) : null;
+    _controller.duration = duration;
+    _pendingOnComplete = fireComplete;
+    setState(() {
+      _snapshot = captured;
+      _origin = localOrigin;
+      _edgeTintColor = edgeTintColor;
+    });
+
+    try {
+      onCommit();
+    } catch (_) {
+      _pendingOnComplete = null;
+      _disposeSnapshot();
+      _isCapturing = false;
+      rethrow;
+    }
+
+    try {
       await _controller.forward(from: 0.0);
     } catch (_) {
-      if (!committed) {
-        onCommit();
-      }
       _disposeSnapshot();
       fireComplete();
     } finally {
