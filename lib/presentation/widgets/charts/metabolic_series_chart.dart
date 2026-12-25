@@ -48,9 +48,47 @@ class MetabolicSeriesChart extends StatefulWidget {
   State<MetabolicSeriesChart> createState() => _MetabolicSeriesChartState();
 }
 
-class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
+class _MetabolicSeriesChartState extends State<MetabolicSeriesChart>
+    with SingleTickerProviderStateMixin {
   int _windowDays = 30;
   int? _scrubIndex;
+  late final AnimationController _scrubController;
+  double _scrubFromRatio = 0.0;
+  double _scrubTargetRatio = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrubController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 120),
+    );
+  }
+
+  @override
+  void dispose() {
+    _scrubController.dispose();
+    super.dispose();
+  }
+
+  double get _displayedScrubRatio {
+    final t = AppMotion.easeOut.transform(_scrubController.value);
+    return (_scrubFromRatio + (_scrubTargetRatio - _scrubFromRatio) * t)
+        .clamp(0.0, 1.0);
+  }
+
+  void _clearScrub({int? windowDays}) {
+    _scrubController.stop();
+    setState(() {
+      if (windowDays != null) {
+        _windowDays = windowDays;
+      }
+      _scrubIndex = null;
+      _scrubFromRatio = 0.0;
+      _scrubTargetRatio = 0.0;
+      _scrubController.value = 1.0;
+    });
+  }
 
   List<ChartSeriesPoint> get _visiblePoints {
     if (widget.points.length <= _windowDays || _windowDays <= 0) {
@@ -66,7 +104,22 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
     final idx = (ratio * (count - 1)).round().clamp(0, count - 1);
     if (idx != _scrubIndex) {
       AppHaptics.detent();
-      setState(() => _scrubIndex = idx);
+      final targetRatio = (idx / (count - 1)).clamp(0.0, 1.0);
+      final wasNull = _scrubIndex == null;
+      final disableAnimations = MediaQuery.disableAnimationsOf(context);
+      final currentRatio = _displayedScrubRatio;
+      setState(() {
+        _scrubIndex = idx;
+        if (wasNull || disableAnimations) {
+          _scrubFromRatio = targetRatio;
+          _scrubTargetRatio = targetRatio;
+          _scrubController.value = 1.0;
+        } else {
+          _scrubFromRatio = currentRatio;
+          _scrubTargetRatio = targetRatio;
+          _scrubController.forward(from: 0.0);
+        }
+      });
       final p = pts[idx];
       SemanticsService.sendAnnouncement(
         View.of(context),
@@ -122,7 +175,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
             Expanded(
               child: scrubbed != null
                   ? GestureDetector(
-                      onTap: () => setState(() => _scrubIndex = null),
+                      onTap: _clearScrub,
                       child: Row(
                         children: [
                           Flexible(
@@ -193,12 +246,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                     child: SiqueBouncy(
                       haptic: SiqueHaptic.selection,
                       scaleDown: 0.94,
-                      onTap: () {
-                        setState(() {
-                          _windowDays = w.$1;
-                          _scrubIndex = null;
-                        });
-                      },
+                      onTap: () => _clearScrub(windowDays: w.$1),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
                           minWidth: 44,
@@ -249,87 +297,96 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
         LayoutBuilder(
           builder: (context, constraints) {
             final chartWidth = constraints.maxWidth;
-            final disableAnimations = MediaQuery.disableAnimationsOf(context);
             final count = pts.length;
             final clampedScrubIdx = _scrubIndex?.clamp(0, count - 1);
-            final ratio = (clampedScrubIdx != null && count > 1)
-                ? (clampedScrubIdx / (count - 1)).clamp(0.0, 1.0)
-                : 0.0;
             const calloutWidth = 108.0;
-            final double calloutLeft = (ratio * chartWidth - calloutWidth / 2)
-                .clamp(0.0, math.max(0.0, chartWidth - calloutWidth))
-                .toDouble();
 
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (d) => _updateScrub(d.localPosition, chartWidth, pts),
-              onHorizontalDragUpdate: (d) =>
-                  _updateScrub(d.localPosition, chartWidth, pts),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  RepaintBoundary(
-                    child: SizedBox(
-                      height: widget.height,
-                      width: chartWidth,
-                      child: CustomPaint(
-                        painter: _SeriesPainter(
-                          points: pts,
-                          accentColor: widget.accentColor,
-                          minV: minV,
-                          maxV: maxV,
-                          mutedColor: sc.textMuted,
-                          secondaryColor: sc.textSecondary,
-                          scrubIndex: activeIdx,
-                          targetLineValue: widget.targetLineValue,
+            final Widget? calloutChild = clampedScrubIdx == null
+                ? null
+                : IgnorePointer(
+                    child: Center(
+                      child: Container(
+                        key: const Key('chart_scrub_callout'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
                         ),
-                      ),
-                    ),
-                  ),
-                  if (clampedScrubIdx != null)
-                    AnimatedPositioned(
-                      duration:
-                          disableAnimations ? Duration.zero : AppMotion.micro,
-                      curve: AppMotion.easeOut,
-                      left: calloutLeft,
-                      top: 2,
-                      width: calloutWidth,
-                      child: IgnorePointer(
-                        child: Center(
-                          child: Container(
-                            key: const Key('chart_scrub_callout'),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: sc.cardElevated,
-                              borderRadius:
-                                  BorderRadius.circular(AppRadii.pill),
-                              border: Border.all(
-                                color:
-                                    widget.accentColor.withValues(alpha: 0.5),
-                                width: 0.9,
-                              ),
-                            ),
-                            child: Text(
-                              '${pts[clampedScrubIdx].value.toStringAsFixed(widget.decimals)} ${widget.unitLabel}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: sc.textPrimary,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures()
-                                ],
-                              ),
-                            ),
+                        decoration: BoxDecoration(
+                          color: sc.cardElevated,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                          border: Border.all(
+                            color: widget.accentColor.withValues(alpha: 0.5),
+                            width: 0.9,
+                          ),
+                        ),
+                        child: Text(
+                          '${pts[clampedScrubIdx].value.toStringAsFixed(widget.decimals)} ${widget.unitLabel}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: sc.textPrimary,
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                ],
+                  );
+
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (d) => _updateScrub(d.localPosition, chartWidth, pts),
+              onHorizontalDragStart: (d) =>
+                  _updateScrub(d.localPosition, chartWidth, pts),
+              onHorizontalDragUpdate: (d) =>
+                  _updateScrub(d.localPosition, chartWidth, pts),
+              child: AnimatedBuilder(
+                animation: _scrubController,
+                child: calloutChild,
+                builder: (context, child) {
+                  final ratio =
+                      clampedScrubIdx != null ? _displayedScrubRatio : 0.0;
+                  final double calloutLeft =
+                      (ratio * chartWidth - calloutWidth / 2)
+                          .clamp(0.0, math.max(0.0, chartWidth - calloutWidth))
+                          .toDouble();
+
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      RepaintBoundary(
+                        child: SizedBox(
+                          height: widget.height,
+                          width: chartWidth,
+                          child: CustomPaint(
+                            painter: _SeriesPainter(
+                              points: pts,
+                              accentColor: widget.accentColor,
+                              minV: minV,
+                              maxV: maxV,
+                              mutedColor: sc.textMuted,
+                              secondaryColor: sc.textSecondary,
+                              scrubIndex: activeIdx,
+                              scrubRatio:
+                                  clampedScrubIdx != null ? ratio : null,
+                              targetLineValue: widget.targetLineValue,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (child != null)
+                        Positioned(
+                          left: calloutLeft,
+                          top: 2,
+                          width: calloutWidth,
+                          child: child,
+                        ),
+                    ],
+                  );
+                },
               ),
             );
           },
@@ -374,6 +431,7 @@ class _SeriesPainter extends CustomPainter {
     required this.mutedColor,
     required this.secondaryColor,
     this.scrubIndex,
+    this.scrubRatio,
     this.targetLineValue,
   });
 
@@ -384,6 +442,7 @@ class _SeriesPainter extends CustomPainter {
   final Color mutedColor;
   final Color secondaryColor;
   final int? scrubIndex;
+  final double? scrubRatio;
   final double? targetLineValue;
 
   @override
@@ -492,8 +551,23 @@ class _SeriesPainter extends CustomPainter {
 
     // 5. Draw active scrub cursor or latest endpoint indicator
     final highlightIdx = scrubIndex ?? (points.length - 1);
-    final hx = xAt(highlightIdx);
-    final hy = yAt(points[highlightIdx].value);
+    final double hx;
+    final double hy;
+    if (scrubIndex != null) {
+      final r =
+          (scrubRatio ?? (highlightIdx / (points.length - 1))).clamp(0.0, 1.0);
+      hx = r * size.width;
+      final scaled = r * (points.length - 1);
+      final low = scaled.floor().clamp(0, points.length - 1);
+      final high = scaled.ceil().clamp(0, points.length - 1);
+      final frac = scaled - low;
+      final interpValue =
+          points[low].value + (points[high].value - points[low].value) * frac;
+      hy = yAt(interpValue);
+    } else {
+      hx = xAt(highlightIdx);
+      hy = yAt(points[highlightIdx].value);
+    }
 
     if (scrubIndex != null) {
       canvas.drawLine(
@@ -534,5 +608,6 @@ class _SeriesPainter extends CustomPainter {
       old.mutedColor != mutedColor ||
       old.secondaryColor != secondaryColor ||
       old.scrubIndex != scrubIndex ||
+      old.scrubRatio != scrubRatio ||
       old.targetLineValue != targetLineValue;
 }
