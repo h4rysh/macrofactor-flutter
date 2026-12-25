@@ -519,11 +519,13 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                           final accentColor = sc.accent;
                           final wipeHost = SiqueThemeWipeHost.maybeOf(context);
 
+                          var didCommit = false;
                           void commit() {
                             if (!mounted) return;
                             ref
                                 .read(weeklyMacroProgramProvider.notifier)
                                 .applyCheckInV2(rec);
+                            didCommit = true;
                             depthController?.resetAll();
                             if (modalRoute != null &&
                                 modalRoute.isActive &&
@@ -535,7 +537,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                           }
 
                           void showConfirmation() {
-                            if (!rootContext.mounted) return;
+                            if (!didCommit || !rootContext.mounted) return;
                             showSiqueSnackBar(
                               rootContext,
                               'Strategy updated for the week',
