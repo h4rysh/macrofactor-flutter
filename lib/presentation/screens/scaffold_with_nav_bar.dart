@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_lifecycle_sync_observer.dart';
 import '../widgets/sique_bouncy.dart';
 import '../widgets/sique_container_route.dart';
+import '../widgets/sique_morph_icon.dart';
 import '../widgets/sique_sheet_depth_host.dart';
 import '../widgets/sique_snackbar_helper.dart';
 import 'dashboard_screen.dart';
@@ -406,6 +407,16 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
     );
   }
 
+  static ({double selectedScale, double rotationTurns}) _tabChoreography(
+    int index,
+  ) =>
+      switch (index) {
+        0 => (selectedScale: 1.08, rotationTurns: 0.0),
+        1 => (selectedScale: 1.06, rotationTurns: 0.011),
+        2 => (selectedScale: 1.06, rotationTurns: 0.033),
+        _ => (selectedScale: 1.06, rotationTurns: 0.0),
+      };
+
   Widget _buildNavItem({
     required int index,
     required IconData icon,
@@ -420,6 +431,8 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final animDuration = disableAnimations ? Duration.zero : AppMotion.micro;
+    final pillDuration = disableAnimations ? Duration.zero : AppMotion.fast;
+    final choreography = _tabChoreography(index);
 
     return Expanded(
       child: Semantics(
@@ -433,8 +446,8 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
             scaleDown: 0.97,
             onTap: () => _onTabSelected(index),
             child: AnimatedContainer(
-              duration: animDuration,
-              curve: AppMotion.stitchEaseOut,
+              duration: pillDuration,
+              curve: AppMotion.fluidPill,
               margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
               decoration: BoxDecoration(
@@ -457,24 +470,18 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 children: [
                   AnimatedSlide(
                     offset: Offset(0, isSelected ? -0.10 : 0.0),
-                    duration:
-                        disableAnimations ? Duration.zero : AppMotion.fast,
+                    duration: pillDuration,
                     curve: AppMotion.stitchSpring,
                     child: AnimatedScale(
-                      scale: isSelected ? 1.12 : 1.0,
-                      duration:
-                          disableAnimations ? Duration.zero : AppMotion.fast,
+                      scale: isSelected ? choreography.selectedScale : 1.0,
+                      duration: pillDuration,
                       curve: AppMotion.stitchSpring,
-                      child: AnimatedSwitcher(
+                      child: SiqueMorphIcon(
+                        icon: effectiveIcon,
+                        color: color,
+                        size: 20,
                         duration: animDuration,
-                        switchInCurve: AppMotion.stitchEaseOut,
-                        switchOutCurve: Curves.easeInCubic,
-                        child: Icon(
-                          effectiveIcon,
-                          key: ValueKey(effectiveIcon),
-                          color: color,
-                          size: 20,
-                        ),
+                        rotationTurns: choreography.rotationTurns,
                       ),
                     ),
                   ),
