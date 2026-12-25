@@ -12,6 +12,7 @@ import 'what_if_eta_simulator.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
+import 'package:sique/presentation/widgets/sique_status_reveal.dart';
 
 /// Modal sheet for reviewing weekly Bayesian coaching check-in recommendations.
 ///
@@ -111,8 +112,8 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
-                                rec.isManualMode
+                              SiqueStatusReveal(
+                                text: rec.isManualMode
                                     ? 'Manual mode review'
                                     : 'Based on recent trends',
                                 maxLines: 1,

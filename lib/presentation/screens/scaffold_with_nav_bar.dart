@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_lifecycle_sync_observer.dart';
 import '../widgets/sique_bouncy.dart';
+import '../widgets/sique_snackbar_helper.dart';
 import 'dashboard_screen.dart';
 import 'food_log_screen.dart';
 import 'food_search_screen.dart';
@@ -81,6 +82,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
   ];
 
   void _switchToTab(int index) {
+    dismissSiqueSnackBars();
     ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
     setState(() {
       _exitingIndex = _disableAnimations ? null : _currentIndex;

@@ -12,6 +12,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/screens/scaffold_with_nav_bar.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_carousel_depth.dart';
 
 import 'cards/card_01_goal.dart';
 import 'cards/card_02_biometrics.dart';
@@ -445,149 +446,177 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
           },
           children: [
             // Card 1: Goal Selection
-            Card01Goal(
-              selectedGoal: _goalType,
-              onGoalSelected: (goal) {
-                setState(() {
-                  _goalType = goal;
-                  if (goal == GoalType.maintenance) {
-                    _targetWeightKg = _currentWeightKg;
-                    _ratePct = 0.0;
-                  } else if (goal == GoalType.fatLoss) {
-                    _ratePct = -0.50;
-                    if (_targetWeightKg >= _currentWeightKg) {
-                      _targetWeightKg =
-                          (_currentWeightKg - 5.0).clamp(40.0, 300.0);
+            SiqueCarouselPageItem(
+              controller: _pageController,
+              index: 0,
+              child: Card01Goal(
+                selectedGoal: _goalType,
+                onGoalSelected: (goal) {
+                  setState(() {
+                    _goalType = goal;
+                    if (goal == GoalType.maintenance) {
+                      _targetWeightKg = _currentWeightKg;
+                      _ratePct = 0.0;
+                    } else if (goal == GoalType.fatLoss) {
+                      _ratePct = -0.50;
+                      if (_targetWeightKg >= _currentWeightKg) {
+                        _targetWeightKg =
+                            (_currentWeightKg - 5.0).clamp(40.0, 300.0);
+                      }
+                    } else if (goal == GoalType.muscleGain) {
+                      _ratePct = 0.25;
+                      if (_targetWeightKg <= _currentWeightKg) {
+                        _targetWeightKg =
+                            (_currentWeightKg + 3.0).clamp(40.0, 300.0);
+                      }
                     }
-                  } else if (goal == GoalType.muscleGain) {
-                    _ratePct = 0.25;
-                    if (_targetWeightKg <= _currentWeightKg) {
-                      _targetWeightKg =
-                          (_currentWeightKg + 3.0).clamp(40.0, 300.0);
-                    }
-                  }
-                });
-              },
-              onNext: _nextStep,
+                  });
+                },
+                onNext: _nextStep,
+              ),
             ),
 
             // Card 2: Biometrics
-            Card02Biometrics(
-              initialIsMale: _isMale,
-              initialAge: _age,
-              initialHeightCm: _heightCm,
-              initialWeightKg: _currentWeightKg,
-              onBiometricsChanged: ({
-                required isMale,
-                required age,
-                required heightCm,
-                required weightKg,
-              }) {
-                setState(() {
-                  _isMale = isMale;
-                  _age = age;
-                  _heightCm = heightCm;
-                  _currentWeightKg = weightKg;
-                });
-              },
-              onUseImperialChanged: (useImperial) {
-                ref
-                    .read(useImperialUnitsProvider.notifier)
-                    .setImperial(useImperial);
-              },
-              onNext: _nextStep,
+            SiqueCarouselPageItem(
+              controller: _pageController,
+              index: 1,
+              child: Card02Biometrics(
+                initialIsMale: _isMale,
+                initialAge: _age,
+                initialHeightCm: _heightCm,
+                initialWeightKg: _currentWeightKg,
+                onBiometricsChanged: ({
+                  required isMale,
+                  required age,
+                  required heightCm,
+                  required weightKg,
+                }) {
+                  setState(() {
+                    _isMale = isMale;
+                    _age = age;
+                    _heightCm = heightCm;
+                    _currentWeightKg = weightKg;
+                  });
+                },
+                onUseImperialChanged: (useImperial) {
+                  ref
+                      .read(useImperialUnitsProvider.notifier)
+                      .setImperial(useImperial);
+                },
+                onNext: _nextStep,
+              ),
             ),
 
             // Card 3: Weight Goal & Dynamic Rate Pacing
-            Card03WeightPacing(
-              goalType: _goalType,
-              currentWeightKg: _currentWeightKg,
-              heightCm: _heightCm,
-              initialTargetWeightKg: _targetWeightKg,
-              initialRatePct: _ratePct,
-              useImperialUnits: ref.watch(useImperialUnitsProvider),
-              onPacingChanged: ({
-                required targetWeightKg,
-                required ratePct,
-              }) {
-                setState(() {
-                  _targetWeightKg = targetWeightKg;
-                  _ratePct = ratePct;
-                });
-              },
-              onNext: _nextStep,
+            SiqueCarouselPageItem(
+              controller: _pageController,
+              index: 2,
+              child: Card03WeightPacing(
+                goalType: _goalType,
+                currentWeightKg: _currentWeightKg,
+                heightCm: _heightCm,
+                initialTargetWeightKg: _targetWeightKg,
+                initialRatePct: _ratePct,
+                useImperialUnits: ref.watch(useImperialUnitsProvider),
+                onPacingChanged: ({
+                  required targetWeightKg,
+                  required ratePct,
+                }) {
+                  setState(() {
+                    _targetWeightKg = targetWeightKg;
+                    _ratePct = ratePct;
+                  });
+                },
+                onNext: _nextStep,
+              ),
             ),
 
             // Card 4: Activity & Training
-            Card04ActivityTraining(
-              initialActivity: _dailyActivity,
-              initialWorkoutDays: _workoutDays,
-              onActivityTrainingChanged: ({
-                required dailyActivity,
-                required workoutDays,
-              }) {
-                setState(() {
-                  _dailyActivity = dailyActivity;
-                  _workoutDays = workoutDays;
-                });
-              },
-              onNext: _nextStep,
+            SiqueCarouselPageItem(
+              controller: _pageController,
+              index: 3,
+              child: Card04ActivityTraining(
+                initialActivity: _dailyActivity,
+                initialWorkoutDays: _workoutDays,
+                onActivityTrainingChanged: ({
+                  required dailyActivity,
+                  required workoutDays,
+                }) {
+                  setState(() {
+                    _dailyActivity = dailyActivity;
+                    _workoutDays = workoutDays;
+                  });
+                },
+                onNext: _nextStep,
+              ),
             ),
 
             // Card 5: Diet & Nutrition Preferences
-            Card05DietPreferences(
-              initialDietType: _dietType,
-              initialStaple: _staplePreference,
-              initialProteinPref: _proteinPref,
-              initialOilDefault: _oilDefault,
-              initialAllergies: _allergies,
-              currentWeightKg: _currentWeightKg,
-              onPreferencesChanged: ({
-                required dietType,
-                required staplePreference,
-                required proteinPreference,
-                required oilDefault,
-              }) {
-                setState(() {
-                  _dietType = dietType;
-                  _staplePreference = staplePreference;
-                  _proteinPref = proteinPreference;
-                  _oilDefault = oilDefault;
-                });
-              },
-              onAllergiesChanged: (allergies) {
-                setState(() => _allergies = allergies);
-              },
-              onNext: _nextStep,
+            SiqueCarouselPageItem(
+              controller: _pageController,
+              index: 4,
+              child: Card05DietPreferences(
+                initialDietType: _dietType,
+                initialStaple: _staplePreference,
+                initialProteinPref: _proteinPref,
+                initialOilDefault: _oilDefault,
+                initialAllergies: _allergies,
+                currentWeightKg: _currentWeightKg,
+                onPreferencesChanged: ({
+                  required dietType,
+                  required staplePreference,
+                  required proteinPreference,
+                  required oilDefault,
+                }) {
+                  setState(() {
+                    _dietType = dietType;
+                    _staplePreference = staplePreference;
+                    _proteinPref = proteinPreference;
+                    _oilDefault = oilDefault;
+                  });
+                },
+                onAllergiesChanged: (allergies) {
+                  setState(() => _allergies = allergies);
+                },
+                onNext: _nextStep,
+              ),
             ),
 
             // Card 6: Personalized TDEE & Macro Blueprint Reveal
-            Card06TdeeBlueprint(
-              tdeeKcal: tdee,
-              bmrKcal: bmr,
-              targetCalories: targetCals,
-              proteinGrams: proteinGrams,
-              carbsGrams: carbsGrams,
-              fatGrams: fatGrams,
-              initialOverrideKcal: _customTdeeOverride,
-              initialDistributionMode: _distributionMode,
-              workoutDays: _workoutDays,
-              onBlueprintChanged: ({
-                required customTdeeOverride,
-                required distributionMode,
-              }) {
-                setState(() {
-                  _customTdeeOverride = customTdeeOverride;
-                  _distributionMode = distributionMode;
-                });
-              },
-              onNext: _buildAndActivateProgram,
+            SiqueCarouselPageItem(
+              controller: _pageController,
+              index: 5,
+              child: Card06TdeeBlueprint(
+                tdeeKcal: tdee,
+                bmrKcal: bmr,
+                targetCalories: targetCals,
+                proteinGrams: proteinGrams,
+                carbsGrams: carbsGrams,
+                fatGrams: fatGrams,
+                initialOverrideKcal: _customTdeeOverride,
+                initialDistributionMode: _distributionMode,
+                workoutDays: _workoutDays,
+                onBlueprintChanged: ({
+                  required customTdeeOverride,
+                  required distributionMode,
+                }) {
+                  setState(() {
+                    _customTdeeOverride = customTdeeOverride;
+                    _distributionMode = distributionMode;
+                  });
+                },
+                onNext: _buildAndActivateProgram,
+              ),
             ),
 
             // Card 7: Save Your Strategy (Optional Google/Email Auth + Health Connect sync)
-            Card07SaveStrategy(
-              program: _ensureProgram(),
-              onFinish: _finishOnboarding,
+            SiqueCarouselPageItem(
+              controller: _pageController,
+              index: 6,
+              child: Card07SaveStrategy(
+                program: _ensureProgram(),
+                onFinish: _finishOnboarding,
+              ),
             ),
           ],
         ),

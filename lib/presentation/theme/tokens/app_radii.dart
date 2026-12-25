@@ -1,4 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+/// Convenience wrapper for [AppRadii.concentricRadius].
+double concentricRadius(
+  double outer,
+  EdgeInsets padding, {
+  double min = 4.0,
+}) =>
+    AppRadii.concentricRadius(outer, padding, min: min);
 
 /// Centralized corner radius tokens for the Sique Clean-Room Design System.
 ///
@@ -53,4 +63,31 @@ class AppRadii {
   static const BorderRadius topXlBorderRadius = BorderRadius.vertical(
     top: Radius.circular(xl),
   );
+
+  // ===========================================================================
+  // Concentric Corner Helpers
+  // ===========================================================================
+
+  /// Computes a concentric inner corner radius for a nested child inside a
+  /// rounded parent container (`inner = (outer - minInset).clamp(min, outer)`).
+  static double concentricRadius(
+    double outer,
+    EdgeInsets padding, {
+    double min = 4.0,
+  }) {
+    final inset = math.min(
+      math.min(padding.left, padding.right),
+      math.min(padding.top, padding.bottom),
+    );
+    final safeMin = math.min(min, outer);
+    return (outer - inset).clamp(safeMin, outer).toDouble();
+  }
+
+  /// Returns a [BorderRadius] derived from [concentricRadius].
+  static BorderRadius concentricBorderRadius(
+    double outer,
+    EdgeInsets padding, {
+    double min = 4.0,
+  }) =>
+      BorderRadius.circular(concentricRadius(outer, padding, min: min));
 }

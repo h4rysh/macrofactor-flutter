@@ -16,6 +16,7 @@ import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import 'package:sique/presentation/widgets/profile_avatar_button.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 
 /// Hub screen for the "More" bottom navigation destination.
 /// Grouped into Apple Health inset cards:
@@ -23,11 +24,18 @@ import 'package:sique/presentation/widgets/sique_bouncy.dart';
 /// 2. Coaching & Logging
 /// 3. Data & Integrations
 /// 4. Data Management & Legal
-class MoreScreen extends ConsumerWidget {
+class MoreScreen extends ConsumerStatefulWidget {
   const MoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MoreScreen> createState() => _MoreScreenState();
+}
+
+class _MoreScreenState extends ConsumerState<MoreScreen> {
+  Offset? _themeToggleOrigin;
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
     final profile = ref.watch(userProfileProvider);
     final targets = ref.watch(macroTargetProvider);
@@ -299,27 +307,42 @@ class MoreScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 12),
-          SegmentedButton<ThemeMode>(
-            key: const Key('more_appearance_segmented'),
-            segments: const [
-              ButtonSegment<ThemeMode>(
-                value: ThemeMode.system,
-                label: Text('System'),
-              ),
-              ButtonSegment<ThemeMode>(
-                value: ThemeMode.light,
-                label: Text('Light'),
-              ),
-              ButtonSegment<ThemeMode>(
-                value: ThemeMode.dark,
-                label: Text('Dark'),
-              ),
-            ],
-            selected: {themeMode},
-            onSelectionChanged: (sel) {
-              AppHaptics.selectionClick();
-              ref.read(themeModeProvider.notifier).setThemeMode(sel.first);
-            },
+          Listener(
+            onPointerDown: (event) => _themeToggleOrigin = event.position,
+            child: SegmentedButton<ThemeMode>(
+              key: const Key('more_appearance_segmented'),
+              segments: const [
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.system,
+                  label: Text('System'),
+                ),
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.light,
+                  label: Text('Light'),
+                ),
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.dark,
+                  label: Text('Dark'),
+                ),
+              ],
+              selected: {themeMode},
+              onSelectionChanged: (sel) {
+                AppHaptics.selectionClick();
+                final next = sel.first;
+                final origin = _themeToggleOrigin;
+                _themeToggleOrigin = null;
+                final wipeHost = SiqueThemeWipeHost.maybeOf(context);
+                if (wipeHost != null) {
+                  wipeHost.triggerWipe(
+                    origin: origin,
+                    onSwitchTheme: () =>
+                        ref.read(themeModeProvider.notifier).setThemeMode(next),
+                  );
+                } else {
+                  ref.read(themeModeProvider.notifier).setThemeMode(next);
+                }
+              },
+            ),
           ),
         ],
       ),

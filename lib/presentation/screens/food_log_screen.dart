@@ -18,6 +18,7 @@ import '../widgets/food/quick_add_macros_sheet.dart';
 import '../widgets/nutrition_summary_banner.dart';
 import '../widgets/sique_illustrations.dart';
 import '../widgets/sique_lottie.dart';
+import '../widgets/sique_origin_menu.dart';
 import '../widgets/timeline_hour_slot.dart';
 import 'food_search_screen.dart';
 import 'plate_serving_sheet.dart';
@@ -298,6 +299,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     });
     ref.listen<String>(selectedDateProvider, (prev, next) {
       if (prev != next) {
+        dismissSiqueSnackBars();
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
       }
     });
@@ -401,12 +403,13 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                               now: now,
                               loggedDates: loggedDateSet,
                               onDateSelected: (date) {
+                                dismissSiqueSnackBars();
                                 ScaffoldMessenger.of(context)
                                     .hideCurrentSnackBar();
                                 ref.read(selectedDateProvider.notifier).state =
                                     DateFormat('yyyy-MM-dd').format(date);
                               },
-                              trailing: PopupMenuButton<String>(
+                              trailing: SiqueOriginMenuButton<String>(
                                 icon: Icon(
                                   Icons.more_horiz_rounded,
                                   size: 22,
@@ -415,7 +418,6 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                       : context.sc.textSecondary,
                                 ),
                                 tooltip: 'Food Log Actions',
-                                color: context.sc.cardElevated,
                                 onSelected: (value) {
                                   if (value == 'quick_add') {
                                     QuickAddMacrosSheet.show(
@@ -434,57 +436,34 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                         () => _isCollapsed = !_isCollapsed);
                                   }
                                 },
-                                itemBuilder: (ctx) => [
-                                  PopupMenuItem<String>(
+                                items: [
+                                  SiqueOriginMenuItem<String>(
                                     value: 'quick_add',
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.bolt_rounded,
-                                            size: 20,
-                                            color: context.sc.calories),
-                                        const SizedBox(width: 12),
-                                        const Text('Quick Add Macros'),
-                                      ],
-                                    ),
+                                    label: 'Quick Add Macros',
+                                    icon: Icons.bolt_rounded,
+                                    iconColor: context.sc.calories,
                                   ),
-                                  PopupMenuItem<String>(
+                                  SiqueOriginMenuItem<String>(
                                     value: 'batch_select',
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          _isMultiSelect
-                                              ? Icons.checklist_rtl_rounded
-                                              : Icons.checklist_rounded,
-                                          size: 20,
-                                          color: _isMultiSelect
-                                              ? context.sc.accent
-                                              : context.sc.textSecondary,
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Text(_isMultiSelect
-                                            ? 'Exit Batch Select'
-                                            : 'Batch Select'),
-                                      ],
-                                    ),
+                                    label: _isMultiSelect
+                                        ? 'Exit Batch Select'
+                                        : 'Batch Select',
+                                    icon: _isMultiSelect
+                                        ? Icons.checklist_rtl_rounded
+                                        : Icons.checklist_rounded,
+                                    iconColor: _isMultiSelect
+                                        ? context.sc.accent
+                                        : context.sc.textSecondary,
                                   ),
-                                  PopupMenuItem<String>(
+                                  SiqueOriginMenuItem<String>(
                                     value: 'toggle_collapse',
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          _isCollapsed
-                                              ? Icons.view_agenda_outlined
-                                              : Icons
-                                                  .format_list_bulleted_rounded,
-                                          size: 20,
-                                          color: context.sc.textSecondary,
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Text(_isCollapsed
-                                            ? 'Expand Timeline'
-                                            : 'Collapse Timeline'),
-                                      ],
-                                    ),
+                                    label: _isCollapsed
+                                        ? 'Expand Timeline'
+                                        : 'Collapse Timeline',
+                                    icon: _isCollapsed
+                                        ? Icons.view_agenda_outlined
+                                        : Icons.format_list_bulleted_rounded,
+                                    iconColor: context.sc.textSecondary,
                                   ),
                                 ],
                               ),

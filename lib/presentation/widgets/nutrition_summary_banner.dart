@@ -13,7 +13,7 @@ import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 /// Authentic Sique Nutrition Summary Banner right below the Date Carousel.
 /// Shows consumed vs target for Calories, Protein (P), Carbs (C), and Fat (F).
 /// Adherence-neutral: displays weekly data coverage instead of streaks.
-class NutritionSummaryBanner extends ConsumerWidget {
+class NutritionSummaryBanner extends ConsumerStatefulWidget {
   const NutritionSummaryBanner({
     super.key,
     required this.consumed,
@@ -24,8 +24,33 @@ class NutritionSummaryBanner extends ConsumerWidget {
   final MacroTargets targets;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NutritionSummaryBanner> createState() =>
+      _NutritionSummaryBannerState();
+}
+
+class _NutritionSummaryBannerState
+    extends ConsumerState<NutritionSummaryBanner> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final consumed = widget.consumed;
+    final targets = widget.targets;
     final coverage = ref.watch(weeklyDataCoverageProvider);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
+    final totalMacroKcal = (consumed.totalProtein * 4.0) +
+        (consumed.totalCarbs * 4.0) +
+        (consumed.totalFat * 9.0);
+    final proteinPct = totalMacroKcal > 0
+        ? ((consumed.totalProtein * 4.0) / totalMacroKcal * 100).round()
+        : 0;
+    final carbsPct = totalMacroKcal > 0
+        ? ((consumed.totalCarbs * 4.0) / totalMacroKcal * 100).round()
+        : 0;
+    final fatPct = totalMacroKcal > 0
+        ? ((consumed.totalFat * 9.0) / totalMacroKcal * 100).round()
+        : 0;
 
     final proteinProgress = targets.targetProteinGrams > 0
         ? (consumed.totalProtein / targets.targetProteinGrams).clamp(0.0, 1.0)
@@ -55,14 +80,17 @@ class NutritionSummaryBanner extends ConsumerWidget {
         'Protein: ${consumed.totalProtein.round()}g of ${targets.targetProteinGrams.round()}g. '
         'Carbs: ${consumed.totalCarbs.round()}g of ${targets.targetCarbsGrams.round()}g. '
         'Fat: ${consumed.totalFat.round()}g of ${targets.targetFatGrams.round()}g. '
-        'Weekly data coverage: $coverage of 7 days logged.';
+        'Weekly data coverage: $coverage of 7 days logged. '
+        '${_expanded ? 'Expanded. Energy split: $proteinPct percent protein, $carbsPct percent carbs, $fatPct percent fat.' : 'Double tap for macro energy split.'}';
 
     return Semantics(
       label: semanticsLabel,
+      expanded: _expanded,
       container: true,
       child: SiqueTonalCard(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        onTap: () => setState(() => _expanded = !_expanded),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,6 +269,63 @@ class NutritionSummaryBanner extends ConsumerWidget {
                   },
                 ),
               ),
+            ),
+            AnimatedSize(
+              duration:
+                  disableAnimations ? Duration.zero : AppMotion.inlineSize,
+              curve: AppMotion.easeOut,
+              alignment: Alignment.topCenter,
+              child: _expanded
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: context.sc.cardElevated,
+                          borderRadius: AppRadii.concentricBorderRadius(
+                            22.0,
+                            const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
+                            min: 8.0,
+                          ),
+                          border: Border.all(
+                            color: context.sc.cardBorder,
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Logged ${_formatInt(consumed.totalCalories.round())} / ${_formatInt(targets.targetCalories.round())} kcal',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.numericCaption.copyWith(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: context.sc.textPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${proteinPct}P · ${carbsPct}C · ${fatPct}F',
+                              style: AppTypography.numericCaption.copyWith(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: context.sc.textSecondary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
             ),
           ],
         ),

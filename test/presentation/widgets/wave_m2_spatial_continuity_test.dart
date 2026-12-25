@@ -98,14 +98,15 @@ void main() {
 
     await tester.tap(find.text('Spam'));
     await tester.pump();
-    expect(find.text('One'), findsNothing);
-    expect(find.text('Two'), findsNothing);
+    expect(find.text('One'), findsOneWidget);
+    expect(find.text('Two'), findsOneWidget);
     expect(find.text('Three'), findsOneWidget);
-    final snack = tester.widget<SnackBar>(find.byType(SnackBar));
-    expect(
-      snack.margin,
-      const EdgeInsets.fromLTRB(16, 0, 16, kSiqueDockSnackBarBottomMargin),
+    final toast = tester.widget<SiqueToastCard>(
+      find.byType(SiqueToastCard).last,
     );
+    expect(toast.bottomMargin, kSiqueDockSnackBarBottomMargin);
+    dismissSiqueSnackBars();
+    await tester.pump();
   });
 
   testWidgets('BestMatchFoodCard wraps + badge in SiquePopBadge',

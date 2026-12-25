@@ -299,13 +299,14 @@ void main() {
     await tester.tap(find.text('Toast'));
     await tester.pump();
 
-    expect(find.text('First'), findsNothing);
+    expect(find.text('First'), findsOneWidget);
     expect(find.text('Second'), findsOneWidget);
-    final snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
-    expect(
-      snackBar.margin,
-      const EdgeInsets.fromLTRB(16, 0, 16, kSiqueDockSnackBarBottomMargin),
+    final toast = tester.widget<SiqueToastCard>(
+      find.byType(SiqueToastCard).last,
     );
+    expect(toast.bottomMargin, kSiqueDockSnackBarBottomMargin);
+    dismissSiqueSnackBars();
+    await tester.pump();
   });
 
   testWidgets('SiqueFrostedChrome handles both top and bottom borders safely',

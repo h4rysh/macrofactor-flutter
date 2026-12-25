@@ -14,6 +14,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/cards/card_05_diet_preferences.dart';
 import 'package:sique/presentation/screens/strategy_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:sique/presentation/widgets/strategy/program_and_split_card.dart';
 import 'package:sique/presentation/widgets/strategy/seven_day_distribution_chart.dart';
 import 'package:sique/presentation/widgets/weekly_challenge_card.dart';
@@ -810,6 +811,9 @@ void main() {
       expect(activeAfterSwap.any((c) => c.id == 'chk_iron_gap'), isFalse);
       expect(activeAfterSwap.where((c) => !c.isWildcard).length,
           greaterThanOrEqualTo(1));
+
+      dismissSiqueSnackBars();
+      await tester.pump();
 
       // Tap "Not for me" on wildcard card -> retires template & refills wildcard slot
       await tester

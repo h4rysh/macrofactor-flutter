@@ -106,7 +106,11 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
         ),
         decoration: BoxDecoration(
           color: sc.success.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: AppRadii.concentricBorderRadius(
+            AppRadii.xl,
+            const EdgeInsets.all(12),
+            min: 8.0,
+          ),
           border: Border.all(
             color: sc.success.withValues(alpha: 0.4),
           ),

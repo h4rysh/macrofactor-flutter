@@ -11,6 +11,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/onboarding/wizard_input_tiles.dart';
 import '../../widgets/onboarding/wizard_preview_step.dart';
 import '../scaffold_with_nav_bar.dart';
+import 'package:sique/presentation/widgets/sique_carousel_depth.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Interactive Strategy Setup Questionnaire Wizard configuring the user's 7-day program.
@@ -281,12 +282,36 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
                   physics: const NeverScrollableScrollPhysics(),
                   onPageChanged: (idx) => setState(() => _currentStep = idx),
                   children: [
-                    _buildStep0BodyMetrics(),
-                    _buildStep1GoalAndRate(),
-                    _buildStep2CoachingMode(),
-                    _buildStep3MacroStyle(),
-                    _buildStep4DayShifting(),
-                    _buildStep5ProgramPreview(),
+                    SiqueCarouselPageItem(
+                      controller: _pageController,
+                      index: 0,
+                      child: _buildStep0BodyMetrics(),
+                    ),
+                    SiqueCarouselPageItem(
+                      controller: _pageController,
+                      index: 1,
+                      child: _buildStep1GoalAndRate(),
+                    ),
+                    SiqueCarouselPageItem(
+                      controller: _pageController,
+                      index: 2,
+                      child: _buildStep2CoachingMode(),
+                    ),
+                    SiqueCarouselPageItem(
+                      controller: _pageController,
+                      index: 3,
+                      child: _buildStep3MacroStyle(),
+                    ),
+                    SiqueCarouselPageItem(
+                      controller: _pageController,
+                      index: 4,
+                      child: _buildStep4DayShifting(),
+                    ),
+                    SiqueCarouselPageItem(
+                      controller: _pageController,
+                      index: 5,
+                      child: _buildStep5ProgramPreview(),
+                    ),
                   ],
                 ),
               ),

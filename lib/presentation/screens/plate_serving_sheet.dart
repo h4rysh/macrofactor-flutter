@@ -11,6 +11,7 @@ import '../widgets/food/sique_math_keyboard.dart';
 import '../widgets/indian_serving_controls.dart';
 import '../widgets/plate_metric_dials.dart';
 import '../widgets/sique_frosted_chrome.dart';
+import 'package:sique/presentation/widgets/sique_origin_menu.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
@@ -390,34 +391,16 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                             Flexible(
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: PopupMenuButton<MealType>(
-                                  initialValue: _selectedMeal,
+                                child: SiqueOriginMenuButton<MealType>(
                                   tooltip: 'Select meal',
-                                  color: context.sc.cardElevated,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: AppRadii.lgBorderRadius,
-                                    side: BorderSide(
-                                        color: context.sc.cardBorder),
-                                  ),
                                   onSelected: (meal) {
-                                    AppHaptics.selectionClick();
                                     setState(() => _selectedMeal = meal);
                                   },
-                                  itemBuilder: (context) =>
-                                      MealType.values.map((meal) {
-                                    return PopupMenuItem(
+                                  items: MealType.values.map((meal) {
+                                    return SiqueOriginMenuItem<MealType>(
                                       value: meal,
-                                      child: Text(
-                                        meal.displayName,
-                                        style: TextStyle(
-                                          color: _selectedMeal == meal
-                                              ? context.sc.textPrimary
-                                              : context.sc.textSecondary,
-                                          fontWeight: _selectedMeal == meal
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                        ),
-                                      ),
+                                      label: meal.displayName,
+                                      isSelected: _selectedMeal == meal,
                                     );
                                   }).toList(),
                                   child: Semantics(

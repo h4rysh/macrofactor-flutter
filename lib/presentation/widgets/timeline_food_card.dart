@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import '../../domain/models/food_models.dart';
 import '../theme/app_theme.dart';
 import 'food_svg_icon.dart';
+import 'sique_origin_menu.dart';
 
 /// Food card inside the Sique timeline slot.
 class TimelineFoodCard extends StatelessWidget {
@@ -134,83 +135,101 @@ class TimelineFoodCard extends StatelessWidget {
                   ),
             child: Row(
               children: [
-                // Food Icon
-                FoodSvgIcon(iconName: entry.food.iconName, size: 28),
+                // Food Icon (concentric inner rounding inside card padding)
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: context.sc.cardElevated.withValues(alpha: 0.7),
+                    borderRadius: AppRadii.concentricBorderRadius(
+                      isGrouped ? AppRadii.xl : AppRadii.lg,
+                      isGrouped
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 12)
+                          : const EdgeInsets.all(12),
+                      min: 8.0,
+                    ),
+                  ),
+                  child: FoodSvgIcon(iconName: entry.food.iconName, size: 24),
+                ),
                 const SizedBox(width: 12),
 
                 // Title, timestamp & macro subtitle
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            timeStr,
-                            style: AppTypography.numericCaption.copyWith(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: context.sc.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              entry.food.name,
-                              style: AppTypography.titleSmall.copyWith(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: context.sc.textPrimary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Builder(
-                        builder: (_) {
-                          final rawUnit = entry.portionUnit.unitName.trim();
-                          final cleanedUnit = rawUnit.startsWith('1 ')
-                              ? rawUnit.substring(2).trim()
-                              : rawUnit;
-                          final isWhole =
-                              entry.quantity == entry.quantity.roundToDouble();
-                          final qtyStr = isWhole
-                              ? entry.quantity.round().toString()
-                              : entry.quantity.toStringAsFixed(1);
-                          final servingText = '$qtyStr $cleanedUnit';
-                          return Semantics(
-                            label:
-                                '${entry.effectiveCalories.round()} calories, ${entry.effectiveProtein.toStringAsFixed(1)} grams protein, ${entry.effectiveCarbs.toStringAsFixed(1)} grams carbs, ${entry.effectiveFat.toStringAsFixed(1)} grams fat, $servingText',
-                            child: Text(
-                              '${entry.effectiveCalories.round()} kcal • ${entry.effectiveProtein.toStringAsFixed(1)}P • ${entry.effectiveCarbs.toStringAsFixed(1)}C • ${entry.effectiveFat.toStringAsFixed(1)}F • $servingText',
+                  child: AnimatedSize(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : AppMotion.fast,
+                    curve: AppMotion.easeOut,
+                    alignment: Alignment.topLeft,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              timeStr,
                               style: AppTypography.numericCaption.copyWith(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
                                 color: context.sc.textSecondary,
                               ),
                             ),
-                          );
-                        },
-                      ),
-                    ],
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                entry.food.name,
+                                style: AppTypography.titleSmall.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.sc.textPrimary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Builder(
+                          builder: (_) {
+                            final rawUnit = entry.portionUnit.unitName.trim();
+                            final cleanedUnit = rawUnit.startsWith('1 ')
+                                ? rawUnit.substring(2).trim()
+                                : rawUnit;
+                            final isWhole = entry.quantity ==
+                                entry.quantity.roundToDouble();
+                            final qtyStr = isWhole
+                                ? entry.quantity.round().toString()
+                                : entry.quantity.toStringAsFixed(1);
+                            final servingText = '$qtyStr $cleanedUnit';
+                            return Semantics(
+                              label:
+                                  '${entry.effectiveCalories.round()} calories, ${entry.effectiveProtein.toStringAsFixed(1)} grams protein, ${entry.effectiveCarbs.toStringAsFixed(1)} grams carbs, ${entry.effectiveFat.toStringAsFixed(1)} grams fat, $servingText',
+                              child: Text(
+                                '${entry.effectiveCalories.round()} kcal • ${entry.effectiveProtein.toStringAsFixed(1)}P • ${entry.effectiveCarbs.toStringAsFixed(1)}C • ${entry.effectiveFat.toStringAsFixed(1)}F • $servingText',
+                                style: AppTypography.numericCaption.copyWith(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  color: context.sc.textSecondary,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
 
-                // Trailing ••• menu
-                PopupMenuButton<String>(
+                // Trailing ••• origin-aware menu
+                SiqueOriginMenuButton<String>(
                   tooltip: 'Food options',
                   icon: Icon(
                     Icons.more_horiz_rounded,
                     color: context.sc.textSecondary,
                     size: 20,
-                  ),
-                  color: context.sc.cardElevated,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: AppRadii.mdBorderRadius,
-                    side: BorderSide(color: context.sc.cardBorder),
                   ),
                   onSelected: (value) {
                     if (value == 'edit') {
@@ -221,28 +240,23 @@ class TimelineFoodCard extends StatelessWidget {
                       onDelete();
                     }
                   },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
+                  items: [
+                    const SiqueOriginMenuItem<String>(
                       value: 'edit',
-                      child: Text(
-                        'Edit',
-                        style: TextStyle(color: context.sc.textPrimary),
-                      ),
+                      label: 'Edit',
+                      icon: Icons.edit_outlined,
                     ),
                     if (onDuplicate != null)
-                      PopupMenuItem(
+                      const SiqueOriginMenuItem<String>(
                         value: 'duplicate',
-                        child: Text(
-                          'Duplicate',
-                          style: TextStyle(color: context.sc.textPrimary),
-                        ),
+                        label: 'Duplicate',
+                        icon: Icons.copy_rounded,
                       ),
-                    PopupMenuItem(
+                    const SiqueOriginMenuItem<String>(
                       value: 'delete',
-                      child: Text(
-                        'Delete',
-                        style: TextStyle(color: context.sc.errorText),
-                      ),
+                      label: 'Delete',
+                      icon: Icons.delete_outline_rounded,
+                      isDestructive: true,
                     ),
                   ],
                 ),
