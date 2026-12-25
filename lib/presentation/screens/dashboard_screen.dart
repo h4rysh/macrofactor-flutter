@@ -20,6 +20,7 @@ import 'package:sique/presentation/widgets/sique_celebration.dart';
 import 'package:sique/presentation/widgets/sique_container_route.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
+import 'package:sique/presentation/widgets/sique_pull_to_sync.dart';
 import 'package:sique/presentation/widgets/sique_rolling_digits.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
@@ -100,9 +101,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return Scaffold(
       backgroundColor: sc.background,
       body: SafeArea(
-        child: RefreshIndicator(
-          color: sc.accent,
-          backgroundColor: sc.cardElevated,
+        child: SiquePullToSync(
           onRefresh: () async {
             AppHaptics.lightImpact();
             await ref.read(healthConnectSyncProvider.notifier).syncNow();
