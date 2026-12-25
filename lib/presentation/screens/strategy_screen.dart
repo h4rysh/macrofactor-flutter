@@ -311,7 +311,7 @@ class StrategyScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 18),
                 ],
 
                 // 1. Goal & Metabolic Hero Card
@@ -319,21 +319,21 @@ class StrategyScreen extends ConsumerWidget {
                   index: isFinalized ? 0 : 1,
                   child: const GoalAndMetabolicHeroCard(),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
 
                 // 2. 7-Day Calorie Split
                 SiqueEntrance(
                   index: isFinalized ? 1 : 2,
                   child: const SevenDayDistributionChart(),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
 
                 // 3. Weekly Focus Challenges (2+1)
                 SiqueEntrance(
                   index: isFinalized ? 2 : 3,
                   child: const WeeklyChallengesSection(),
                 ),
-                const SizedBox(height: 110),
+                const SizedBox(height: 124),
               ],
             ),
           ),

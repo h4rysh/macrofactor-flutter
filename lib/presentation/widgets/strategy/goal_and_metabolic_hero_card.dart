@@ -44,7 +44,6 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final trendSeries = ref.watch(weightTrendSeriesProvider);
     final useImperial = ref.watch(useImperialUnitsProvider);
 
-    final confPct = (exp.confidence * 100).round();
     final trendKg =
         exp.trendWeightKg > 0 ? exp.trendWeightKg : profile.currentWeightKg;
     final startKg = trendSeries.isNotEmpty
@@ -261,14 +260,6 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                       height: 22,
                       strokeWidth: 1.8,
                       showAreaFill: true,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$confPct% conf',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: sc.accent,
-                        fontWeight: FontWeight.w700,
-                      ),
                     ),
                   ],
                 ),

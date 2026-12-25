@@ -489,26 +489,6 @@ class _SevenDayDistributionChartState
                               color: sc.textPrimary,
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: selectedDay.isWorkoutDay
-                                  ? sc.accentSoft
-                                  : sc.cardSurface,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              selectedDay.isWorkoutDay ? 'WORKOUT' : 'REST',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: selectedDay.isWorkoutDay
-                                    ? sc.activeBlueText
-                                    : sc.textSecondary,
-                              ),
-                            ),
-                          ),
                           if (selectedDayStats.isCompletedWildcardBonusDay)
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -574,32 +554,32 @@ class _SevenDayDistributionChartState
             ),
           ),
 
-          const SizedBox(height: AppSpacing.md),
+          if (summary.excludedWildcardSavingsKcal > 0) ...[
+            const SizedBox(height: AppSpacing.md),
 
-          // Energy Conservation Proof Note
-          Row(
-            children: [
-              Icon(
-                Icons.check_circle_outline_rounded,
-                size: 14,
-                color: sc.textSecondary,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  summary.excludedWildcardSavingsKcal > 0
-                      ? 'Wildcard savings (${summary.excludedWildcardSavingsKcal.round()} kcal) protected.'
-                      : '7-day total matches your weekly goal.',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySmall.copyWith(
-                    fontSize: 12,
-                    color: sc.textSecondary,
+            // Energy Conservation Proof Note (only shown when wildcard savings exist)
+            Row(
+              children: [
+                Icon(
+                  Icons.check_circle_outline_rounded,
+                  size: 14,
+                  color: sc.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Wildcard savings (${summary.excludedWildcardSavingsKcal.round()} kcal) protected.',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodySmall.copyWith(
+                      fontSize: 12,
+                      color: sc.textSecondary,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );

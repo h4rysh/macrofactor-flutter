@@ -125,25 +125,28 @@ class _WeeklyChallengesSectionState
               });
               return const SizedBox.shrink();
             }
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: Material(
-                  color: sc.background,
-                  borderRadius: AppRadii.cardLarge,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const SiqueSheetGrabber(
-                            margin: EdgeInsets.only(bottom: 8)),
-                        WeeklyChallengeCard(
-                          challenge: live,
-                          key: Key('weekly_challenge_${live.id}'),
-                        ),
-                      ],
-                    ),
+            return Container(
+              decoration: BoxDecoration(
+                color: sc.cardSurface,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border.all(color: sc.cardBorder, width: 1.0),
+              ),
+              child: SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SiqueSheetGrabber(
+                          margin: EdgeInsets.only(bottom: 12)),
+                      WeeklyChallengeCard(
+                        challenge: live,
+                        embedded: true,
+                        key: Key('weekly_challenge_${live.id}'),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -638,9 +641,11 @@ class WeeklyChallengeCard extends ConsumerWidget {
   const WeeklyChallengeCard({
     super.key,
     required this.challenge,
+    this.embedded = false,
   });
 
   final WeeklyChallengeModel challenge;
+  final bool embedded;
 
   IconData _iconForType(ChallengeType type) {
     if (challenge.isWildcard) return Icons.bolt_rounded;
@@ -700,155 +705,161 @@ class WeeklyChallengeCard extends ConsumerWidget {
 
     final inlineHints = ref.watch(challengeWholeFoodHintsProvider(challenge));
 
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isDone)
+              const SiqueTrophyRingIllustration(size: 36)
+            else
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: themeColor.withValues(alpha: 0.14),
+                  borderRadius: AppRadii.mdBorderRadius,
+                ),
+                child: Icon(iconData, size: 20, color: themeColor),
+              ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        challenge.title,
+                        style: AppTypography.titleSmall.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (challenge.isWildcard)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: sc.warning.withValues(alpha: 0.18),
+                            borderRadius: AppRadii.smBorderRadius,
+                            border: Border.all(
+                              color: sc.warning.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          child: Text(
+                            'WILDCARD',
+                            style: AppTypography.labelSmall.copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: sc.warning,
+                            ),
+                          ),
+                        ),
+                      if (isDone)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: themeColor.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.check_circle_rounded,
+                                size: 13,
+                                color: sc.textPrimary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'COMPLETED',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: sc.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    challenge.description,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: sc.textSecondary,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (inlineHints.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final hint in inlineHints)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: sc.cardElevated,
+                    borderRadius: AppRadii.smBorderRadius,
+                    border: Border.all(color: sc.cardBorder),
+                  ),
+                  child: Text(
+                    '${WholeFoodHintService.shortFoodName(hint.name)} · ${hint.badge}',
+                    style: AppTypography.labelSmall.copyWith(
+                      fontSize: 11,
+                      color: sc.textSecondary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 14),
+
+        // Progress Bar
+        SiqueAnimatedBar(
+          fraction: progress,
+          color: themeColor,
+          trackColor: sc.cardElevated,
+          thickness: 7,
+          borderRadius: BorderRadius.circular(6),
+          semanticLabel: '${challenge.title} progress',
+        ),
+        const SizedBox(height: 10),
+
+        // Progress Metric, 7-Day Dot Strip & Auto-Synced Actions
+        _buildFooterStrip(context, ref, db, profile, themeColor, isDone),
+      ],
+    );
+
+    if (embedded) {
+      return content;
+    }
+
     return SiqueTonalCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
       borderRadius: AppRadii.cardLarge,
       borderColor: isDone ? sc.success.withValues(alpha: 0.5) : sc.cardBorder,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (isDone)
-                const SiqueTrophyRingIllustration(size: 36)
-              else
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: themeColor.withValues(alpha: 0.14),
-                    borderRadius: AppRadii.mdBorderRadius,
-                  ),
-                  child: Icon(iconData, size: 20, color: themeColor),
-                ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          challenge.title,
-                          style: AppTypography.titleSmall.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (challenge.isWildcard)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: sc.warning.withValues(alpha: 0.18),
-                              borderRadius: AppRadii.smBorderRadius,
-                              border: Border.all(
-                                color: sc.warning.withValues(alpha: 0.45),
-                              ),
-                            ),
-                            child: Text(
-                              'WILDCARD',
-                              style: AppTypography.labelSmall.copyWith(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: sc.warning,
-                              ),
-                            ),
-                          ),
-                        if (isDone)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: themeColor.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.check_circle_rounded,
-                                  size: 13,
-                                  color: sc.textPrimary,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'COMPLETED',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: sc.textPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      challenge.description,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: sc.textSecondary,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (inlineHints.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final hint in inlineHints)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: sc.cardElevated,
-                      borderRadius: AppRadii.smBorderRadius,
-                      border: Border.all(color: sc.cardBorder),
-                    ),
-                    child: Text(
-                      '${WholeFoodHintService.shortFoodName(hint.name)} · ${hint.badge}',
-                      style: AppTypography.labelSmall.copyWith(
-                        fontSize: 11,
-                        color: sc.textSecondary,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 14),
-
-          // Progress Bar
-          SiqueAnimatedBar(
-            fraction: progress,
-            color: themeColor,
-            trackColor: sc.cardElevated,
-            thickness: 7,
-            borderRadius: BorderRadius.circular(6),
-            semanticLabel: '${challenge.title} progress',
-          ),
-          const SizedBox(height: 10),
-
-          // Progress Metric, 7-Day Dot Strip & Auto-Synced Actions
-          _buildFooterStrip(context, ref, db, profile, themeColor, isDone),
-        ],
-      ),
+      child: content,
     );
   }
 
