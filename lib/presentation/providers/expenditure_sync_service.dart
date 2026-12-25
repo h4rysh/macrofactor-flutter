@@ -50,6 +50,7 @@ class _WildcardOverlapWindow {
 /// ([syncCurrent] / [persistRecords]) so read-only Riverpod providers never
 /// mutate the database during evaluation.
 class ExpenditureSyncService {
+  static final _isoDateFormat = DateFormat('yyyy-MM-dd');
   const ExpenditureSyncService(this._db, this._readComputedRecords);
 
   final AppDatabase _db;
@@ -225,18 +226,17 @@ class ExpenditureSyncService {
       earliestDate = floorDate;
     }
 
+    final todayKey = _isoDateFormat.format(todayDate);
     final targetEndDate = (todayDate.difference(latestObsDate).inDays > 30 &&
-            !dailyLogSummaries
-                .containsKey(DateFormat('yyyy-MM-dd').format(todayDate)) &&
-            !weightsByDate
-                .containsKey(DateFormat('yyyy-MM-dd').format(todayDate)))
+            !dailyLogSummaries.containsKey(todayKey) &&
+            !weightsByDate.containsKey(todayKey))
         ? latestObsDate
         : (latestObsDate.isAfter(todayDate) ? latestObsDate : todayDate);
 
     final workoutLoadByDate = <String, double>{};
     final workoutDaysSet = <String>{};
     for (final w in db.getWorkoutSessionsInRange(earliestDate, targetEndDate)) {
-      final wStr = DateFormat('yyyy-MM-dd').format(w.startTime);
+      final wStr = _isoDateFormat.format(w.startTime);
       final kcal =
           w.caloriesBurned > 0 ? w.caloriesBurned : w.durationMinutes * 5.0;
       workoutLoadByDate[wStr] = (workoutLoadByDate[wStr] ?? 0.0) + kcal;
@@ -244,8 +244,8 @@ class ExpenditureSyncService {
     }
 
     final sodiumByDate = db.barcodeDao.getDailySodiumWithCoverage();
-    final earliestStr = DateFormat('yyyy-MM-dd').format(earliestDate);
-    final targetEndStr = DateFormat('yyyy-MM-dd').format(targetEndDate);
+    final earliestStr = _isoDateFormat.format(earliestDate);
+    final targetEndStr = _isoDateFormat.format(targetEndDate);
     final biometricsByDate = <String, DailyBiometricsEntry>{
       for (final entry
           in db.biometricsDao.getStepsRange(earliestStr, targetEndStr))
@@ -271,7 +271,7 @@ class ExpenditureSyncService {
 
     var iterDate = earliestDate;
     while (!iterDate.isAfter(targetEndDate)) {
-      final dStr = DateFormat('yyyy-MM-dd').format(iterDate);
+      final dStr = _isoDateFormat.format(iterDate);
       final isToday = iterDate.year == todayDate.year &&
           iterDate.month == todayDate.month &&
           iterDate.day == todayDate.day;
@@ -441,10 +441,10 @@ class ExpenditureSyncService {
       if (totalFastHours < DayIntakeClassifier.minExtendedFastHours) continue;
 
       final endDay = DateTime(end.year, end.month, end.day);
-      final endDayStr = DateFormat('yyyy-MM-dd').format(endDay);
+      final endDayStr = _isoDateFormat.format(endDay);
       extendedFastDates.add(endDayStr);
       extendedFastDates.add(
-        DateFormat('yyyy-MM-dd')
+        _isoDateFormat
             .format(DateTime(endDay.year, endDay.month, endDay.day + 1)),
       );
 
@@ -461,7 +461,7 @@ class ExpenditureSyncService {
         if (overlapEnd.isAfter(overlapStart)) {
           final overlapHours =
               overlapEnd.difference(overlapStart).inMinutes / 60.0;
-          final dStr = DateFormat('yyyy-MM-dd').format(cursor);
+          final dStr = _isoDateFormat.format(cursor);
           if (overlapHours >= 12.0 || dStr == endDayStr) {
             final prev = qualifyingFastHoursByDate[dStr] ?? 0.0;
             if (totalFastHours > prev) {
