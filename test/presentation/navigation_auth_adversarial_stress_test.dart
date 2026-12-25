@@ -17,7 +17,6 @@ import 'package:sique/presentation/screens/data_export_screen.dart';
 import 'package:sique/presentation/screens/expenditure_settings_screen.dart';
 import 'package:sique/presentation/screens/food_log_settings_screen.dart';
 import 'package:sique/presentation/screens/more_screen.dart';
-import 'package:sique/presentation/screens/profile_targets_screen.dart';
 import 'package:sique/presentation/screens/scaffold_with_nav_bar.dart';
 
 class ControllableAuthService implements AuthRepository {
@@ -516,13 +515,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // 1. Profile & Targets
-        await tester.tap(find.text('Profile & Targets'));
-        await tester.pumpAndSettle();
-        expect(find.byType(ProfileTargetsScreen), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-        await tester.pumpAndSettle();
-        expect(find.byType(MoreScreen), findsOneWidget);
+        // Profile & Targets moved to Strategy -> Settings
+        expect(find.text('Profile & Targets'), findsNothing);
 
         // 2. Food Log Settings
         await tester.tap(find.text('Food Log Settings'));
@@ -532,8 +526,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(MoreScreen), findsOneWidget);
 
-        // 3. Expenditure & Weight Settings
-        await tester.tap(find.text('Expenditure & Weight Settings'));
+        // 3. Expenditure Settings
+        await tester.tap(find.text('Expenditure Settings'));
         await tester.pumpAndSettle();
         expect(find.byType(ExpenditureSettingsScreen), findsOneWidget);
         await tester.tap(find.byIcon(Icons.arrow_back_rounded));
@@ -586,13 +580,8 @@ void main() {
         expect(find.text('Priya Sharma'), findsOneWidget);
         expect(find.text('priya.sharma@example.com'), findsOneWidget);
 
-        // 1. Profile & Targets
-        await tester.tap(find.text('Profile & Targets'));
-        await tester.pumpAndSettle();
-        expect(find.byType(ProfileTargetsScreen), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-        await tester.pumpAndSettle();
-        expect(find.byType(MoreScreen), findsOneWidget);
+        // Profile & Targets moved to Strategy -> Settings
+        expect(find.text('Profile & Targets'), findsNothing);
 
         // 2. Food Log Settings
         await tester.tap(find.text('Food Log Settings'));
@@ -602,8 +591,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(MoreScreen), findsOneWidget);
 
-        // 3. Expenditure & Weight Settings
-        await tester.tap(find.text('Expenditure & Weight Settings'));
+        // 3. Expenditure Settings
+        await tester.tap(find.text('Expenditure Settings'));
         await tester.pumpAndSettle();
         expect(find.byType(ExpenditureSettingsScreen), findsOneWidget);
         await tester.tap(find.byIcon(Icons.arrow_back_rounded));

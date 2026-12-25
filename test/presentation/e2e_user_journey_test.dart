@@ -139,8 +139,10 @@ void main() {
       await tester.tap(find.text('Dashboard'));
       await tester.pumpAndSettle();
 
-      // Tap "Log Weight" on Dashboard action pill
-      await tester.tap(find.text('Log Weight'));
+      // Tap Center '+' FAB -> Log Scale Weight
+      await tester.tap(find.byKey(const Key('center_action_fab')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Log Scale Weight'));
       await tester.pumpAndSettle();
 
       expect(find.byType(WeightLogModal), findsOneWidget);
@@ -173,8 +175,11 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      // Switch to "More" bottom navigation tab (index 3)
-      await tester.tap(find.text('More'));
+      // Switch to "Strategy" bottom navigation tab (index 2) -> Settings -> Profile & Targets
+      await tester.tap(find.text('Strategy'));
+      await tester.pumpAndSettle();
+      await tester
+          .tap(find.byKey(const Key('strategy_goal_questionnaire_btn')));
       await tester.pumpAndSettle();
 
       // Tap "Profile & Targets"

@@ -14,8 +14,10 @@ import '../widgets/strategy/strategy_preferences_sheet.dart';
 import '../widgets/body_measurements_sheet.dart';
 import '../widgets/weekly_challenge_card.dart';
 import 'onboarding/strategy_setup_wizard.dart';
+import 'profile_targets_screen.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_entrance.dart';
+import 'package:sique/presentation/widgets/sique_page_route.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
 /// Strategy & Coaching Screen with adherence-neutral adaptive targets,
@@ -95,6 +97,62 @@ class StrategyScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
+                  SiqueTonalCard(
+                    key: const Key('strategy_profile_targets_tile'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    borderRadius: AppRadii.lgBorderRadius,
+                    onTap: () {
+                      final nav = Navigator.of(context);
+                      Navigator.pop(sheetCtx);
+                      nav.push(
+                        SiquePageRoute.push(
+                          builder: (_) => const ProfileTargetsScreen(),
+                        ),
+                      );
+                    },
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.tune_rounded,
+                          color: sheetSc.accent,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Profile & Targets',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: sheetSc.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Stats, calorie goal & macro split',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: sheetSc.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: sheetSc.textMuted,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   _buildProgramModeCard(
                     consumerCtx,
                     sheetRef,

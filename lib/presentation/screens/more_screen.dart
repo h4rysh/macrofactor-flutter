@@ -8,14 +8,12 @@ import 'package:sique/presentation/screens/account_profile_screen.dart';
 import 'package:sique/presentation/screens/expenditure_settings_screen.dart';
 import 'package:sique/presentation/screens/food_log_settings_screen.dart';
 import 'package:sique/presentation/screens/notifications_screen.dart';
-import 'package:sique/presentation/screens/profile_targets_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import 'package:sique/presentation/widgets/profile_avatar_button.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_sliding_segment.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
-import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 
 /// Hub screen for the "More" bottom navigation destination.
@@ -37,19 +35,10 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
-    final profile = ref.watch(userProfileProvider);
-    final targets = ref.watch(macroTargetProvider);
     final useLbs = ref.watch(useImperialUnitsProvider);
     final themeMode = ref.watch(themeModeProvider);
     final notifPrefs = ref.watch(notificationPreferencesProvider);
     final sc = context.sc;
-
-    final weightDisplay = UnitFormatter.formatWeight(
-      profile.currentWeightKg,
-      useLbs: useLbs,
-    );
-    final profileSummary =
-        '$weightDisplay · ${targets.targetCalories.round()} kcal/day';
 
     return Scaffold(
       backgroundColor: sc.background,
@@ -62,24 +51,12 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             children: [
-              // 1. ACCOUNT & PROFILE
-              _buildSectionHeader(context, 'Account & Profile'),
+              // 1. ACCOUNT
+              _buildSectionHeader(context, 'Account'),
               _buildInsetGroup(
                 context: context,
                 children: [
                   _buildAccountRow(context, user),
-                  Divider(
-                    height: 1,
-                    indent: 52,
-                    color: sc.cardBorder,
-                  ),
-                  _buildSettingsRow(
-                    context: context,
-                    icon: Icons.account_circle_outlined,
-                    title: 'Profile & Targets',
-                    subtitle: profileSummary,
-                    destination: const ProfileTargetsScreen(),
-                  ),
                 ],
               ),
 
@@ -105,8 +82,8 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                   _buildSettingsRow(
                     context: context,
                     icon: Icons.monitor_weight_outlined,
-                    title: 'Expenditure & Weight Settings',
-                    subtitle: 'Adaptation speed & trend smoothing',
+                    title: 'Expenditure Settings',
+                    subtitle: 'Starting burn, adaptation pace & steps',
                     destination: const ExpenditureSettingsScreen(),
                   ),
                   Divider(

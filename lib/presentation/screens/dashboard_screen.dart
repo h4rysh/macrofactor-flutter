@@ -6,7 +6,6 @@ import '../../domain/models/food_models.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/expenditure_card.dart';
-import '../widgets/food/quick_add_macros_sheet.dart';
 import '../widgets/macro_gauge_ring.dart';
 import '../widgets/profile_avatar_button.dart';
 import '../widgets/strategy/metabolic_analytics_sheet.dart';
@@ -277,69 +276,32 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             ),
                             const SizedBox(height: 14),
 
-                            // Quick Action Strip — centered primary CTA (+ Log Food)
+                            // Primary CTA (+ Log Food) — Weight & Quick Add live in the center '+' FAB
                             SiqueEntrance(
                               index: 1,
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    flex: 4,
-                                    child: _buildActionPill(
-                                      context: context,
-                                      sc: sc,
-                                      icon: Icons.monitor_weight_outlined,
-                                      label: 'Log Weight',
-                                      onTap: () => WeightLogModal.show(context),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    flex: 5,
-                                    child: Builder(
-                                      builder: (btnCtx) => _buildActionPill(
-                                        context: context,
-                                        sc: sc,
-                                        icon: Icons.add_rounded,
-                                        label: 'Log Food',
-                                        isPrimary: true,
-                                        onTap: () {
-                                          Navigator.push(
-                                            context,
-                                            FoodSearchScreen.route(
-                                              mealType:
-                                                  MealType.forHour(now.hour),
-                                              initialLoggedAt:
-                                                  selectedDateWithTime,
-                                              sourceRect:
-                                                  SiqueContainerRoute.rectOf(
-                                                      btnCtx),
-                                              sourceBorderRadius:
-                                                  BorderRadius.circular(
-                                                      AppRadii.pill),
-                                              sourceColor: sc.buttonBackground,
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    flex: 4,
-                                    child: _buildActionPill(
-                                      context: context,
-                                      sc: sc,
-                                      icon: Icons.bolt_rounded,
-                                      label: 'Quick Add',
-                                      onTap: () => QuickAddMacrosSheet.show(
-                                        context,
-                                        date: selectedDate,
+                              child: Builder(
+                                builder: (btnCtx) => _buildActionPill(
+                                  context: context,
+                                  sc: sc,
+                                  icon: Icons.add_rounded,
+                                  label: 'Log Food',
+                                  isPrimary: true,
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      FoodSearchScreen.route(
                                         mealType: MealType.forHour(now.hour),
-                                        loggedAt: selectedDateWithTime,
+                                        initialLoggedAt: selectedDateWithTime,
+                                        sourceRect:
+                                            SiqueContainerRoute.rectOf(btnCtx),
+                                        sourceBorderRadius:
+                                            BorderRadius.circular(
+                                                AppRadii.pill),
+                                        sourceColor: sc.buttonBackground,
                                       ),
-                                    ),
-                                  ),
-                                ],
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                             AnimatedSize(

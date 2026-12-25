@@ -12,6 +12,7 @@ import 'package:sique/presentation/screens/expenditure_settings_screen.dart';
 import 'package:sique/presentation/screens/data_export_screen.dart';
 import 'package:sique/presentation/screens/about_screen.dart';
 import 'package:sique/presentation/screens/account_profile_screen.dart';
+import 'package:sique/presentation/screens/strategy_screen.dart';
 
 void main() {
   late AppDatabase db;
@@ -54,20 +55,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('More'), findsOneWidget);
-      expect(find.text('Profile & Targets'), findsOneWidget);
+      expect(find.text('Profile & Targets'), findsNothing);
       expect(find.text('Food Log Settings'), findsOneWidget);
-      expect(find.text('Expenditure & Weight Settings'), findsOneWidget);
+      expect(find.text('Expenditure Settings'), findsOneWidget);
       expect(find.text('Data Export & Diagnostics'), findsNothing);
       expect(find.text('About Sique'), findsOneWidget);
     });
 
     testWidgets(
-        'Tapping Profile & Targets navigates to ProfileTargetsScreen with instant auto-save',
+        'Tapping Profile & Targets inside Strategy Settings navigates to ProfileTargetsScreen with instant auto-save',
         (tester) async {
       configureViewport(tester);
-      await tester.pumpWidget(buildTestableWidget(const MoreScreen()));
+      await tester.pumpWidget(buildTestableWidget(const StrategyScreen()));
       await tester.pumpAndSettle();
 
+      await tester
+          .tap(find.byKey(const Key('strategy_goal_questionnaire_btn')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Profile & Targets'));
       await tester.pumpAndSettle();
 
@@ -87,7 +91,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.byType(MoreScreen), findsOneWidget);
+      expect(find.byType(StrategyScreen), findsOneWidget);
     });
 
     testWidgets(
@@ -134,7 +138,7 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(const MoreScreen()));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Expenditure & Weight Settings'));
+      await tester.tap(find.text('Expenditure Settings'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ExpenditureSettingsScreen), findsOneWidget);

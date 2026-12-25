@@ -72,9 +72,10 @@ void main() {
     expect(find.text('Weight Trend'), findsOneWidget);
     expect(find.text('Energy Balance'), findsOneWidget);
 
-    // Verify Quick Actions
+    // Verify single primary Quick Action CTA (Log Weight / Quick Add live in center '+' FAB)
     expect(find.text('Log Food'), findsOneWidget);
-    expect(find.text('Log Weight'), findsOneWidget);
+    expect(find.text('Log Weight'), findsNothing);
+    expect(find.text('Quick Add'), findsNothing);
   });
 
   testWidgets(
