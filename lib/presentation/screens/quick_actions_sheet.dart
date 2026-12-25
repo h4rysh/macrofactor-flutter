@@ -12,6 +12,7 @@ import 'food_search_screen.dart';
 import 'weight_log_modal.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
+import 'package:sique/presentation/widgets/sique_entrance.dart';
 
 /// Quick actions bottom sheet triggered by the center '+' navigation button.
 /// Refactored into a high-craft 2+3 obsidian bento grid layout.
@@ -157,50 +158,56 @@ class QuickActionsSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: _buildHeroBentoTile(
-                          context: context,
-                          icon: Icons.search_rounded,
-                          title: 'Search Food',
-                          subtitle: 'Meals & staples',
-                          color: context.sc.accent,
-                          isPrimaryHero: true,
-                          onTap: () {
-                            final (_, loggedAt, _) =
-                                _resolveSelectedDateAndTime(context);
-                            final nav = Navigator.of(context);
-                            nav.pop();
-                            nav.push(
-                              FoodSearchScreen.route(
-                                mealType: MealType.forHour(loggedAt.hour),
-                                initialLoggedAt: loggedAt,
-                              ),
-                            );
-                          },
+                        child: SiqueEntrance(
+                          index: 0,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.search_rounded,
+                            title: 'Search Food',
+                            subtitle: 'Meals & staples',
+                            color: context.sc.accent,
+                            isPrimaryHero: true,
+                            onTap: () {
+                              final (_, loggedAt, _) =
+                                  _resolveSelectedDateAndTime(context);
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              nav.push(
+                                FoodSearchScreen.route(
+                                  mealType: MealType.forHour(loggedAt.hour),
+                                  initialLoggedAt: loggedAt,
+                                ),
+                              );
+                            },
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildHeroBentoTile(
-                          context: context,
-                          icon: Icons.qr_code_scanner_rounded,
-                          title: 'Scan Barcode',
-                          subtitle: 'Packaged foods',
-                          color: context.sc.textPrimary,
-                          onTap: () async {
-                            final (_, loggedAt, _) =
-                                _resolveSelectedDateAndTime(context);
-                            final nav = Navigator.of(context);
-                            nav.pop();
-                            await Future<void>.delayed(
-                              const Duration(milliseconds: 120),
-                            );
-                            if (!nav.mounted) return;
-                            BarcodeScannerSheet.show(
-                              nav.context,
-                              mealType: MealType.forHour(loggedAt.hour),
-                              loggedAt: loggedAt,
-                            );
-                          },
+                        child: SiqueEntrance(
+                          index: 1,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.qr_code_scanner_rounded,
+                            title: 'Scan Barcode',
+                            subtitle: 'Packaged foods',
+                            color: context.sc.textPrimary,
+                            onTap: () async {
+                              final (_, loggedAt, _) =
+                                  _resolveSelectedDateAndTime(context);
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              await Future<void>.delayed(
+                                const Duration(milliseconds: 120),
+                              );
+                              if (!nav.mounted) return;
+                              BarcodeScannerSheet.show(
+                                nav.context,
+                                mealType: MealType.forHour(loggedAt.hour),
+                                loggedAt: loggedAt,
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ],
@@ -210,47 +217,53 @@ class QuickActionsSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: _buildHeroBentoTile(
-                          context: context,
-                          icon: Icons.bolt_rounded,
-                          title: 'Quick Add Macros',
-                          subtitle: 'Calories & P/C/F',
-                          color: context.sc.textPrimary,
-                          onTap: () async {
-                            final (selectedDate, loggedAt, _) =
-                                _resolveSelectedDateAndTime(context);
-                            final nav = Navigator.of(context);
-                            nav.pop();
-                            await Future<void>.delayed(
-                              const Duration(milliseconds: 120),
-                            );
-                            if (!nav.mounted) return;
-                            QuickAddMacrosSheet.show(
-                              nav.context,
-                              date: selectedDate,
-                              mealType: MealType.forHour(loggedAt.hour),
-                              loggedAt: loggedAt,
-                            );
-                          },
+                        child: SiqueEntrance(
+                          index: 2,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.bolt_rounded,
+                            title: 'Quick Add Macros',
+                            subtitle: 'Calories & P/C/F',
+                            color: context.sc.textPrimary,
+                            onTap: () async {
+                              final (selectedDate, loggedAt, _) =
+                                  _resolveSelectedDateAndTime(context);
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              await Future<void>.delayed(
+                                const Duration(milliseconds: 120),
+                              );
+                              if (!nav.mounted) return;
+                              QuickAddMacrosSheet.show(
+                                nav.context,
+                                date: selectedDate,
+                                mealType: MealType.forHour(loggedAt.hour),
+                                loggedAt: loggedAt,
+                              );
+                            },
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _buildHeroBentoTile(
-                          context: context,
-                          icon: Icons.monitor_weight_outlined,
-                          title: 'Log Scale Weight',
-                          subtitle: 'Morning weigh-in',
-                          color: context.sc.textPrimary,
-                          onTap: () async {
-                            final nav = Navigator.of(context);
-                            nav.pop();
-                            await Future<void>.delayed(
-                              const Duration(milliseconds: 120),
-                            );
-                            if (!nav.mounted) return;
-                            WeightLogModal.show(nav.context);
-                          },
+                        child: SiqueEntrance(
+                          index: 3,
+                          child: _buildHeroBentoTile(
+                            context: context,
+                            icon: Icons.monitor_weight_outlined,
+                            title: 'Log Scale Weight',
+                            subtitle: 'Morning weigh-in',
+                            color: context.sc.textPrimary,
+                            onTap: () async {
+                              final nav = Navigator.of(context);
+                              nav.pop();
+                              await Future<void>.delayed(
+                                const Duration(milliseconds: 120),
+                              );
+                              if (!nav.mounted) return;
+                              WeightLogModal.show(nav.context);
+                            },
+                          ),
                         ),
                       ),
                     ],
@@ -258,18 +271,24 @@ class QuickActionsSheet extends StatelessWidget {
                   const SizedBox(height: 12),
 
                   // 2 Full-Width Utility Rows
-                  _buildActionListRow(
-                    context: context,
-                    icon: Icons.content_copy_rounded,
-                    title: "Copy Yesterday's Meals",
-                    onTap: () => _handleCopyYesterday(context),
+                  SiqueEntrance(
+                    index: 4,
+                    child: _buildActionListRow(
+                      context: context,
+                      icon: Icons.content_copy_rounded,
+                      title: "Copy Yesterday's Meals",
+                      onTap: () => _handleCopyYesterday(context),
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  _buildActionListRow(
-                    context: context,
-                    icon: Icons.edit_note_rounded,
-                    title: 'Add Day Note',
-                    onTap: () => _handleDayNote(context),
+                  SiqueEntrance(
+                    index: 5,
+                    child: _buildActionListRow(
+                      context: context,
+                      icon: Icons.edit_note_rounded,
+                      title: 'Add Day Note',
+                      onTap: () => _handleDayNote(context),
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],

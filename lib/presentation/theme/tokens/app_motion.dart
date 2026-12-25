@@ -89,6 +89,12 @@ class AppMotion {
   /// 180ms. Tactile number tick scale bounce.
   static const Duration numberTick = Duration(milliseconds: 180);
 
+  /// 340ms. Rolling digit odometer transition duration.
+  static const Duration digitRoll = Duration(milliseconds: 340);
+
+  /// 280ms. Vector checkmark stroke-draw duration.
+  static const Duration checkmarkDraw = Duration(milliseconds: 280);
+
   /// 2400ms. Ambient breathing pulse dot cycle.
   static const Duration pulseCycle = Duration(milliseconds: 2400);
 
@@ -110,6 +116,12 @@ class AppMotion {
 
   /// Primary ease-out alias for cards, bars, rings, and arcs.
   static const Curve stitchEaseOut = easeOut;
+
+  /// Fluid pill & gauge sweep curve with subtle tactile overshoot.
+  static const Curve fluidPill = Cubic(0.25, 1.08, 0.35, 1.0);
+
+  /// Expressive overshoot curve for selection capsules and icon pops.
+  static const Curve expressiveOvershoot = Cubic(0.22, 1.15, 0.36, 1.0);
 
   /// Spring pop curve for icon micro-interactions (never on live text).
   static const Curve stitchSpring = Cubic(0.34, 1.56, 0.64, 1.0);
@@ -133,6 +145,13 @@ class AppMotion {
     mass: 1.0,
     stiffness: 420.0,
     damping: 26.5,
+  );
+
+  /// Lively elastic pop spring for celebratory badges and FAB reveals.
+  static const SpringDescription elasticPop = SpringDescription(
+    mass: 1.0,
+    stiffness: 360.0,
+    damping: 20.0,
   );
 
   /// Tight tolerance so `pumpAndSettle()` never stalls on microscopic spring tails.

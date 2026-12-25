@@ -1,5 +1,8 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/widgets/sique_celebration.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
+import 'package:sique/presentation/widgets/sique_rolling_digits.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/local/app_database.dart';
@@ -393,11 +396,11 @@ class _ChallengeRingTile extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     AnimatedScale(
-                      scale: isSelected ? 1.04 : 1.0,
+                      scale: isSelected ? 1.08 : 0.96,
                       duration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero
-                          : AppMotion.fast,
-                      curve: AppMotion.easeOut,
+                          : const Duration(milliseconds: 220),
+                      curve: AppMotion.stitchSpring,
                       child: TweenAnimationBuilder<double>(
                         tween: Tween<double>(
                           begin: MediaQuery.disableAnimationsOf(context)
@@ -431,10 +434,18 @@ class _ChallengeRingTile extends StatelessWidget {
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(icon, size: 16, color: color),
+                        if (done >= target && target > 0)
+                          SiqueAnimatedCheckmark(
+                            size: 18,
+                            color: color,
+                            strokeWidth: 2.3,
+                          )
+                        else
+                          Icon(icon, size: 16, color: color),
                         const SizedBox(height: 1),
-                        Text(
-                          '$done/$target',
+                        SiqueRollingDigits(
+                          text: '$done/$target',
+                          numericValue: done.toDouble(),
                           style: AppTypography.numericCaption.copyWith(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -455,6 +466,28 @@ class _ChallengeRingTile extends StatelessWidget {
                 style: AppTypography.labelSmall.copyWith(
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   color: isSelected ? sc.textPrimary : sc.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              AnimatedScale(
+                scale: isSelected ? 1.0 : 0.0,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppMotion.fast,
+                curve: AppMotion.stitchSpring,
+                child: AnimatedOpacity(
+                  opacity: isSelected ? 1.0 : 0.0,
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : AppMotion.micro,
+                  child: Container(
+                    width: 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -509,6 +542,25 @@ class _FitnessRingPainter extends CustomPainter {
         false,
         progressPaint,
       );
+
+      // Crisp leading tip highlight dot while sweeping toward completion.
+      if (progress > 0.04 && progress < 0.999) {
+        final tipAngle = startAngle + fullSweep * progress;
+        final tipOffset = Offset(
+          center.dx + math.cos(tipAngle) * radius,
+          center.dy + math.sin(tipAngle) * radius,
+        );
+        canvas.drawCircle(
+          tipOffset,
+          strokeWidth * 0.65,
+          Paint()..color = progressColor.withValues(alpha: 0.25),
+        );
+        canvas.drawCircle(
+          tipOffset,
+          strokeWidth * 0.25,
+          Paint()..color = Colors.white.withValues(alpha: 0.9),
+        );
+      }
 
       // Flat stroke-sheen sweep when ring reaches completion (no glow / blur).
       if (progress >= 0.999) {

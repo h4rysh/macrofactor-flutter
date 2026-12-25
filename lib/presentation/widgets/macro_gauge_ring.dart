@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../domain/models/food_models.dart';
 import '../../domain/models/user_profile.dart';
 import '../theme/app_theme.dart';
-import 'animated_primitives.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/sique_celebration.dart';
+import 'package:sique/presentation/widgets/sique_rolling_digits.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 
 /// Radial Calorie & Macro Gauge with Apple Liquid Glass aesthetic,
@@ -156,14 +156,14 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                         end: calorieRatio,
                       ),
                       duration: sweepDuration,
-                      curve: AppMotion.stitchEaseOut,
+                      curve: AppMotion.fluidPill,
                       builder: (context, animatedRatio, child) {
                         return ExcludeSemantics(
                           child: RepaintBoundary(
                             child: CustomPaint(
                               size: const Size(256, 132),
                               painter: _AnimatedRingPainter(
-                                progress: animatedRatio,
+                                progress: animatedRatio.clamp(0.0, 1.5),
                                 trackColor: sc.cardElevated,
                                 progressColor: sc.accent,
                                 overflowColor: sc.calmOverBudget,
@@ -187,11 +187,12 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              AnimatedCountText(
-                                value: remainingCalories.toDouble(),
-                                formatter: (v) => v < 0
-                                    ? '+${_formatWithCommas(v.abs().round())} over'
-                                    : '${_formatWithCommas(v.round())} left',
+                              SiqueRollingDigits(
+                                text: remainingCalories < 0
+                                    ? '+${_formatWithCommas(remainingCalories.abs())} over'
+                                    : '${_formatWithCommas(remainingCalories)} left',
+                                numericValue: remainingCalories.toDouble(),
+                                replayOnVisit: true,
                                 style: AppTypography.numericDisplay.copyWith(
                                   fontSize: 36,
                                   fontWeight: FontWeight.w700,
@@ -399,7 +400,31 @@ class _AnimatedRingPainter extends CustomPainter {
       trackPaint,
     );
 
-    final currentSweep = sweepAngle * progress.clamp(0.0, 1.0);
+    // Precision dial inner tick marks (9 ticks across 180 deg)
+    const tickCount = 9;
+    final tickInnerR = radius - 16.0;
+    final tickOuterR = radius - 11.5;
+    final clampedProgress = progress.clamp(0.0, 1.0);
+    for (var i = 0; i < tickCount; i++) {
+      final frac = i / (tickCount - 1);
+      final angle = startAngle + sweepAngle * frac;
+      final cosA = math.cos(angle);
+      final sinA = math.sin(angle);
+      final passed = clampedProgress >= frac && clampedProgress > 0.0;
+      final tickPaint = Paint()
+        ..color = passed
+            ? endColor.withValues(alpha: 0.58)
+            : trackColor.withValues(alpha: 0.9)
+        ..strokeWidth = (i == 0 || i == 4 || i == 8) ? 1.8 : 1.1
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(
+        Offset(center.dx + cosA * tickInnerR, center.dy + sinA * tickInnerR),
+        Offset(center.dx + cosA * tickOuterR, center.dy + sinA * tickOuterR),
+        tickPaint,
+      );
+    }
+
+    final currentSweep = sweepAngle * clampedProgress;
     if (currentSweep > 0) {
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
@@ -408,6 +433,25 @@ class _AnimatedRingPainter extends CustomPainter {
         false,
         progressPaint,
       );
+
+      // Luminous leading tip cap (layered translucent circles, zero blur)
+      if (currentSweep > 0.05) {
+        final tipAngle = startAngle + currentSweep;
+        final tipOffset = Offset(
+          center.dx + math.cos(tipAngle) * radius,
+          center.dy + math.sin(tipAngle) * radius,
+        );
+        canvas.drawCircle(
+          tipOffset,
+          strokeWidth * 0.85,
+          Paint()..color = endColor.withValues(alpha: 0.22),
+        );
+        canvas.drawCircle(
+          tipOffset,
+          strokeWidth * 0.28,
+          Paint()..color = Colors.white.withValues(alpha: 0.92),
+        );
+      }
     }
   }
 

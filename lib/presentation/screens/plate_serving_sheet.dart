@@ -13,6 +13,7 @@ import '../widgets/plate_metric_dials.dart';
 import '../widgets/sique_frosted_chrome.dart';
 import 'package:sique/presentation/widgets/sique_origin_menu.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_celebration.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
@@ -150,7 +151,11 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     }
     _isSubmitting = true;
     AppHaptics.mediumImpact();
+    final navContext = Navigator.of(context).context;
     Navigator.of(context).pop();
+    if (navContext.mounted) {
+      showSiqueLogCelebration(navContext, label: 'Added to Plate');
+    }
     widget.onMealChanged?.call(_selectedMeal);
     if (widget.onDetailedConfirm != null) {
       widget.onDetailedConfirm!(

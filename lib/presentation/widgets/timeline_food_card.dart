@@ -6,8 +6,8 @@ import '../theme/app_theme.dart';
 import 'food_svg_icon.dart';
 import 'sique_origin_menu.dart';
 
-/// Food card inside the Sique timeline slot.
-class TimelineFoodCard extends StatelessWidget {
+/// Food card inside the Sique timeline slot with magnetic swipe physics.
+class TimelineFoodCard extends StatefulWidget {
   const TimelineFoodCard({
     super.key,
     required this.entry,
@@ -27,7 +27,100 @@ class TimelineFoodCard extends StatelessWidget {
   final bool isGrouped;
 
   @override
+  State<TimelineFoodCard> createState() => _TimelineFoodCardState();
+}
+
+class _TimelineFoodCardState extends State<TimelineFoodCard> {
+  final ValueNotifier<_SwipeFeedbackState> _swipeState =
+      ValueNotifier(const _SwipeFeedbackState(progress: 0.0, reached: false));
+
+  @override
+  void dispose() {
+    _swipeState.dispose();
+    super.dispose();
+  }
+
+  Widget _buildSwipeBackground({
+    required BuildContext context,
+    required bool isDuplicate,
+    required Color baseColor,
+    required IconData icon,
+    required String label,
+    required bool disableAnimations,
+    required bool isGrouped,
+  }) {
+    return ValueListenableBuilder<_SwipeFeedbackState>(
+      valueListenable: _swipeState,
+      builder: (context, state, _) {
+        final p = state.progress.clamp(0.0, 1.0);
+        final alpha = disableAnimations ? 0.16 : (0.10 + 0.14 * p);
+        final dragScale = disableAnimations ? 1.0 : (0.78 + 0.34 * p);
+        final reachedPop =
+            disableAnimations ? 1.0 : (state.reached ? 1.14 : 1.0);
+        final iconWidget = Transform.scale(
+          scale: dragScale,
+          child: AnimatedScale(
+            scale: reachedPop,
+            duration: disableAnimations ? Duration.zero : AppMotion.micro,
+            curve: AppMotion.stitchSpring,
+            child: Icon(icon, color: baseColor, size: 20),
+          ),
+        );
+        return Container(
+          margin:
+              isGrouped ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
+          alignment: isDuplicate ? Alignment.centerLeft : Alignment.centerRight,
+          padding: EdgeInsets.only(
+            left: isDuplicate ? 20 : 0,
+            right: isDuplicate ? 0 : 20,
+          ),
+          decoration: BoxDecoration(
+            color: baseColor.withValues(alpha: alpha),
+            borderRadius:
+                isGrouped ? BorderRadius.zero : AppRadii.lgBorderRadius,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isDuplicate) ...[
+                iconWidget,
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: baseColor,
+                  ),
+                ),
+              ] else ...[
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: baseColor,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                iconWidget,
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final entry = widget.entry;
+    final onTap = widget.onTap;
+    final onDelete = widget.onDelete;
+    final onDuplicate = widget.onDuplicate;
+    final isGrouped = widget.isGrouped;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
     final period = entry.loggedAt.hour < 12 ? 'AM' : 'PM';
     final timeStr =
         '${entry.loggedAt.hour % 12 == 0 ? 12 : entry.loggedAt.hour % 12}:${entry.loggedAt.minute.toString().padLeft(2, '0')} $period';
@@ -49,65 +142,37 @@ class TimelineFoodCard extends StatelessWidget {
       onDismissed: (_) => onDelete(),
       onUpdate: (details) {
         if (details.reached && !details.previousReached) {
-          AppHaptics.selectionClick();
+          AppHaptics.mediumImpact();
         }
+        _swipeState.value = _SwipeFeedbackState(
+          progress: details.progress,
+          reached: details.reached,
+        );
       },
-      background: Container(
-        margin: isGrouped ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.only(left: 20),
-        decoration: BoxDecoration(
-          color: context.sc.activeBlue.withValues(alpha: 0.16),
-          borderRadius: isGrouped ? BorderRadius.zero : AppRadii.lgBorderRadius,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.copy_rounded,
-                color: context.sc.activeBlueText, size: 20),
-            const SizedBox(width: 8),
-            Text(
-              'Duplicate',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: context.sc.activeBlueText,
-              ),
-            ),
-          ],
-        ),
+      background: _buildSwipeBackground(
+        context: context,
+        isDuplicate: true,
+        baseColor: context.sc.activeBlueText,
+        icon: Icons.copy_rounded,
+        label: 'Duplicate',
+        disableAnimations: disableAnimations,
+        isGrouped: isGrouped,
       ),
-      secondaryBackground: Container(
-        margin: isGrouped ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        decoration: BoxDecoration(
-          color: context.sc.errorText.withValues(alpha: 0.16),
-          borderRadius: isGrouped ? BorderRadius.zero : AppRadii.lgBorderRadius,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Delete',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: context.sc.errorText,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Icon(Icons.delete_outline_rounded,
-                color: context.sc.errorText, size: 20),
-          ],
-        ),
+      secondaryBackground: _buildSwipeBackground(
+        context: context,
+        isDuplicate: false,
+        baseColor: context.sc.errorText,
+        icon: Icons.delete_outline_rounded,
+        label: 'Delete',
+        disableAnimations: disableAnimations,
+        isGrouped: isGrouped,
       ),
       child: Semantics(
         customSemanticsActions: {
           const CustomSemanticsAction(label: 'Delete food item'): onDelete,
           if (onDuplicate != null)
             const CustomSemanticsAction(label: 'Duplicate food item'):
-                onDuplicate!,
+                onDuplicate,
         },
         child: SiqueBouncy(
           scaleDown: isGrouped ? 0.992 : 0.985,
@@ -267,4 +332,15 @@ class TimelineFoodCard extends StatelessWidget {
       ),
     );
   }
+}
+
+@immutable
+class _SwipeFeedbackState {
+  const _SwipeFeedbackState({
+    required this.progress,
+    required this.reached,
+  });
+
+  final double progress;
+  final bool reached;
 }

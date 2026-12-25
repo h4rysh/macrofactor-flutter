@@ -269,7 +269,7 @@ class _SiqueAnimatedBarState extends State<SiqueAnimatedBar> {
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final effectiveDuration =
         disableAnimations ? Duration.zero : (widget.duration ?? AppMotion.data);
-    final effectiveCurve = widget.curve ?? AppMotion.easeOut;
+    final effectiveCurve = widget.curve ?? AppMotion.stitchEaseOut;
     final radius =
         widget.borderRadius ?? BorderRadius.circular(widget.thickness);
 
@@ -282,6 +282,7 @@ class _SiqueAnimatedBarState extends State<SiqueAnimatedBar> {
         builder: (context, value, _) {
           final safeValue = value.clamp(0.0, 1.0);
           if (widget.axis == Axis.horizontal) {
+            final showTipHighlight = safeValue > 0.04 && safeValue < 0.99;
             return Container(
               height: widget.thickness,
               width: double.infinity,
@@ -296,7 +297,22 @@ class _SiqueAnimatedBarState extends State<SiqueAnimatedBar> {
                   heightFactor: 1.0,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: widget.color,
+                      color: showTipHighlight ? null : widget.color,
+                      gradient: showTipHighlight
+                          ? LinearGradient(
+                              colors: [
+                                widget.color,
+                                widget.color,
+                                Color.lerp(
+                                      widget.color,
+                                      Colors.white,
+                                      0.42,
+                                    ) ??
+                                    widget.color,
+                              ],
+                              stops: const [0.0, 0.84, 1.0],
+                            )
+                          : null,
                       borderRadius: radius,
                     ),
                   ),

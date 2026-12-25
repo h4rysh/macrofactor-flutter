@@ -243,19 +243,28 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                                             ),
                                           ],
                                         ),
-                                        child: AnimatedRotation(
-                                          turns:
-                                              _quickActionsOpen ? 0.125 : 0.0,
+                                        child: AnimatedScale(
+                                          scale: _quickActionsOpen ? 0.92 : 1.0,
                                           duration:
                                               MediaQuery.disableAnimationsOf(
                                                       context)
                                                   ? Duration.zero
                                                   : AppMotion.fast,
                                           curve: AppMotion.stitchSpring,
-                                          child: Icon(
-                                            Icons.add_rounded,
-                                            color: context.sc.buttonText,
-                                            size: 28,
+                                          child: AnimatedRotation(
+                                            turns:
+                                                _quickActionsOpen ? 0.125 : 0.0,
+                                            duration:
+                                                MediaQuery.disableAnimationsOf(
+                                                        context)
+                                                    ? Duration.zero
+                                                    : AppMotion.fast,
+                                            curve: AppMotion.stitchSpring,
+                                            child: Icon(
+                                              Icons.add_rounded,
+                                              color: context.sc.buttonText,
+                                              size: 28,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -402,20 +411,26 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AnimatedScale(
-                    scale: isSelected ? 1.12 : 1.0,
+                  AnimatedSlide(
+                    offset: Offset(0, isSelected ? -0.10 : 0.0),
                     duration:
                         disableAnimations ? Duration.zero : AppMotion.fast,
                     curve: AppMotion.stitchSpring,
-                    child: AnimatedSwitcher(
-                      duration: animDuration,
-                      switchInCurve: AppMotion.stitchEaseOut,
-                      switchOutCurve: Curves.easeInCubic,
-                      child: Icon(
-                        effectiveIcon,
-                        key: ValueKey(effectiveIcon),
-                        color: color,
-                        size: 20,
+                    child: AnimatedScale(
+                      scale: isSelected ? 1.12 : 1.0,
+                      duration:
+                          disableAnimations ? Duration.zero : AppMotion.fast,
+                      curve: AppMotion.stitchSpring,
+                      child: AnimatedSwitcher(
+                        duration: animDuration,
+                        switchInCurve: AppMotion.stitchEaseOut,
+                        switchOutCurve: Curves.easeInCubic,
+                        child: Icon(
+                          effectiveIcon,
+                          key: ValueKey(effectiveIcon),
+                          color: color,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ),

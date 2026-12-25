@@ -22,6 +22,7 @@ import '../widgets/food_svg_icon.dart';
 import '../widgets/sique_empty_state.dart';
 import 'plate_serving_sheet.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_celebration.dart';
 
 enum FoodFilterType {
   all('All'),
@@ -130,6 +131,10 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     if (!mounted) return;
     if (count > 0) {
       AppHaptics.successFeedback();
+      showSiqueLogCelebration(
+        context,
+        label: 'Logged $count ${count == 1 ? 'item' : 'items'}',
+      );
       showSiqueSnackBar(
         context,
         'Logged $count staged ${count == 1 ? 'item' : 'items'}',
@@ -324,6 +329,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
           loggedAt: _resolvedLoggedAt,
         );
 
+    showSiqueLogCelebration(context, label: 'Logged');
     showSiqueSnackBar(
       context,
       'Logged ${isGramUnit ? '100g' : '1×'} ${food.name} to Plate',
@@ -509,39 +515,67 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                             });
                             _performSearch(_searchController.text);
                           },
-                          child: AnimatedContainer(
+                          child: AnimatedScale(
+                            scale: isSelected ? 1.05 : 1.0,
                             duration: MediaQuery.disableAnimationsOf(context)
                                 ? Duration.zero
-                                : AppMotion.micro,
-                            curve: AppMotion.easeOut,
-                            constraints: const BoxConstraints(minHeight: 48),
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? context.sc.buttonBackground
-                                  : context.sc.cardElevated,
-                              borderRadius: AppRadii.xlBorderRadius,
-                              border: Border.all(
+                                : AppMotion.fast,
+                            curve: AppMotion.stitchSpring,
+                            child: AnimatedContainer(
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : AppMotion.micro,
+                              curve: AppMotion.easeOut,
+                              constraints: const BoxConstraints(minHeight: 48),
+                              alignment: Alignment.center,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
                                 color: isSelected
                                     ? context.sc.buttonBackground
-                                    : context.sc.cardBorder,
-                                width: isSelected ? 1.2 : 0.8,
+                                    : context.sc.cardElevated,
+                                borderRadius: AppRadii.xlBorderRadius,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? context.sc.buttonBackground
+                                      : context.sc.cardBorder,
+                                  width: isSelected ? 1.2 : 0.8,
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              filter.displayName,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isSelected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: isSelected
-                                    ? context.sc.buttonText
-                                    : context.sc.textSecondary,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AnimatedContainer(
+                                    duration:
+                                        MediaQuery.disableAnimationsOf(context)
+                                            ? Duration.zero
+                                            : AppMotion.fast,
+                                    curve: AppMotion.easeOut,
+                                    width: isSelected ? 6 : 0,
+                                    height: 6,
+                                    margin: EdgeInsets.only(
+                                      right: isSelected ? 6 : 0,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: context.sc.accent,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  Text(
+                                    filter.displayName,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: isSelected
+                                          ? context.sc.buttonText
+                                          : context.sc.textSecondary,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
