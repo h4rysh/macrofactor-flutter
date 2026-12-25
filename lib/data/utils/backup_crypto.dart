@@ -24,9 +24,11 @@ class BackupCrypto {
   static const int minIterations = 10000;
   static const int maxIterations = 1000000;
   static const int minPasswordLength = 8;
+  static const int maxEnvelopeChars = 35 * 1024 * 1024;
 
   /// Returns true when [rawContent] is an AES-256-GCM Sique backup envelope.
   static bool isEncryptedEnvelope(String rawContent) {
+    if (rawContent.length > maxEnvelopeChars) return false;
     final trimmed = rawContent.trim();
     if (!trimmed.startsWith('{')) return false;
     try {
@@ -108,62 +110,68 @@ class BackupCrypto {
     if (password.isEmpty) {
       throw const BackupCryptoException('Passphrase cannot be empty.');
     }
-
-    final Map<String, dynamic> envelope;
-    try {
-      final decoded = jsonDecode(envelopeJson.trim());
-      if (decoded is! Map<String, dynamic> ||
-          decoded['format'] != envelopeFormat) {
-        throw const BackupCryptoException(
-          'Unrecognized encrypted backup format.',
-        );
-      }
-      envelope = decoded;
-    } on BackupCryptoException {
-      rethrow;
-    } catch (_) {
+    if (envelopeJson.length > maxEnvelopeChars) {
       throw const BackupCryptoException(
-        'Encrypted backup file contains invalid JSON.',
+        'Encrypted backup file exceeds the maximum allowed size.',
       );
     }
 
     try {
-      final rawVersion = envelope['version'];
-      final version = rawVersion is int ? rawVersion : null;
-      if (version != currentEnvelopeVersion) {
-        throw const BackupCryptoException(
-          'Unsupported encrypted backup envelope version.',
-        );
-      }
-      if (envelope['kdf'] != 'pbkdf2-hmac-sha256' ||
-          envelope['cipher'] != 'aes-256-gcm') {
-        throw const BackupCryptoException(
-          'Unsupported backup encryption algorithm.',
-        );
-      }
-      final rawIterations = envelope['iterations'];
-      if (rawIterations is! int) {
-        throw const BackupCryptoException(
-            'Missing or invalid KDF iteration count.');
-      }
-      final iterations = rawIterations;
-      if (iterations < minIterations || iterations > maxIterations) {
-        throw const BackupCryptoException(
-          'Encrypted backup KDF iteration count out of allowed range.',
-        );
-      }
-
-      final salt = base64Decode(envelope['salt'] as String);
-      final nonce = base64Decode(envelope['nonce'] as String);
-      final cipherText = base64Decode(envelope['ciphertext'] as String);
-      final macBytes = base64Decode(envelope['mac'] as String);
-      if (salt.length != 16 || nonce.length != 12 || macBytes.length != 16) {
-        throw const BackupCryptoException(
-          'Malformed cryptographic parameters in encrypted backup.',
-        );
-      }
-
       final clearBytes = await Isolate.run(() async {
+        final Map<String, dynamic> envelope;
+        try {
+          final decoded = jsonDecode(envelopeJson.trim());
+          if (decoded is! Map<String, dynamic> ||
+              decoded['format'] != envelopeFormat) {
+            throw const BackupCryptoException(
+              'Unrecognized encrypted backup format.',
+            );
+          }
+          envelope = decoded;
+        } on BackupCryptoException {
+          rethrow;
+        } catch (_) {
+          throw const BackupCryptoException(
+            'Encrypted backup file contains invalid JSON.',
+          );
+        }
+
+        final rawVersion = envelope['version'];
+        final version = rawVersion is int ? rawVersion : null;
+        if (version != currentEnvelopeVersion) {
+          throw const BackupCryptoException(
+            'Unsupported encrypted backup envelope version.',
+          );
+        }
+        if (envelope['kdf'] != 'pbkdf2-hmac-sha256' ||
+            envelope['cipher'] != 'aes-256-gcm') {
+          throw const BackupCryptoException(
+            'Unsupported backup encryption algorithm.',
+          );
+        }
+        final rawIterations = envelope['iterations'];
+        if (rawIterations is! int) {
+          throw const BackupCryptoException(
+            'Missing or invalid KDF iteration count.',
+          );
+        }
+        final iterations = rawIterations;
+        if (iterations < minIterations || iterations > maxIterations) {
+          throw const BackupCryptoException(
+            'Encrypted backup KDF iteration count out of allowed range.',
+          );
+        }
+
+        final salt = base64Decode(envelope['salt'] as String);
+        final nonce = base64Decode(envelope['nonce'] as String);
+        final cipherText = base64Decode(envelope['ciphertext'] as String);
+        final macBytes = base64Decode(envelope['mac'] as String);
+        if (salt.length != 16 || nonce.length != 12 || macBytes.length != 16) {
+          throw const BackupCryptoException(
+            'Malformed cryptographic parameters in encrypted backup.',
+          );
+        }
+
         final kdf = Pbkdf2.hmacSha256(iterations: iterations, bits: 256);
         final derivedKey = await kdf.deriveKeyFromPassword(
           password: password,

@@ -8,7 +8,7 @@
 ![Analysis](https://img.shields.io/badge/Analysis-0%20Issues-brightgreen?style=for-the-badge&logo=dart&logoColor=white)
 ![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20Riverpod%202-purple?style=for-the-badge)
 ![Storage](https://img.shields.io/badge/Storage-SQLite%20v8%20WAL%20(Local--First)-orange?style=for-the-badge&logo=sqlite&logoColor=white)
-![Release](https://img.shields.io/badge/Release-v5.0.0-blue?style=for-the-badge)
+![Release](https://img.shields.io/badge/Release-v5.0.2-blue?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
 <br/>
@@ -17,7 +17,7 @@
 
 <br/>
 
-[📥 **Download Latest Release (v5.0.0 APK)**](https://github.com/h4rysh/macrofactor-flutter/releases/latest) • [📖 **Algorithmic Specs**](docs/ALGORITHMS.md) • [🏛️ **Architecture Specs**](docs/ARCHITECTURE.md) • [🔒 **Privacy Statement**](docs/PRIVACY.md)
+[📥 **Download Latest Release (v5.0.2 APK)**](https://github.com/h4rysh/macrofactor-flutter/releases/latest) • [📖 **Algorithmic Specs**](docs/ALGORITHMS.md) • [🏛️ **Architecture Specs**](docs/ARCHITECTURE.md) • [🔒 **Privacy Statement**](docs/PRIVACY.md)
 
 </div>
 
@@ -229,14 +229,14 @@ Sique features an authentic, offline Indian staple nutrition database (`assets/d
 
 ---
 
-## 🔒 100% On-Device Data Sovereignty
+## 🔒 Local-First Privacy & Owner-Scoped Sync
 
-Sique treats privacy as an absolute right, not an afterthought:
+Sique treats privacy as a core architectural constraint:
 
 1. **Local-First SQLite Database**: All meal logs, scale weights, and profile configurations are persisted in local SQLite with Write-Ahead Logging (WAL) and foreign key constraints.
-2. **Zero Health Data in Cloud**: Personal health logs, body weights, and metabolic history are **never** synced to external cloud databases.
-3. **Provider-Aware Identity**: Authentication operations utilize standard Google Sign-In and Firebase Authentication isolated behind an abstract `AuthRepository`.
-4. **Complete Local Erasure**: Triggering "Delete Account / Wipe All Data" resets all user tables (`food_logs`, `weight_logs`, `coaching_programs`, `day_completions`, `user_account_session`, `app_settings`), resets `sqlite_sequence`, wipes `SharedPreferences`, and invalidates in-memory state. The food catalog is preserved for immediate guest access.
+2. **Owner-Scoped Cloud Sync**: When signed in with Google, records sync to your private `users/{uid}` Cloud Firestore subtree enforced by owner-only `firestore.rules`. Firestore on-disk persistence is disabled so SQLite remains the sole local cache.
+3. **Provider-Aware Identity**: Authentication operations utilize Google Sign-In and Firebase Authentication isolated behind an abstract `AuthRepository`.
+4. **Complete Erasure**: Triggering "Delete Account / Wipe All Data" deletes your `users/{uid}` Firestore data, Firebase Auth user, all local SQLite user tables, export temp files, and home-widget macros.
 
 ---
 

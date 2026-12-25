@@ -109,7 +109,59 @@ Future<void> _sweepStaleExportTempFiles() async {
   }
 }
 
-void main() async {
+Future<AppDatabase?> _openDatabase(void Function(Object error)? onError) async {
+  try {
+    return await AppDatabase.open();
+  } catch (e, st) {
+    onError?.call(e);
+    developer.log(
+      'AppDatabase.open failed during application startup; attempting recovery',
+      name: 'Startup',
+      error: e,
+      stackTrace: st,
+    );
+    try {
+      return AppDatabase.inMemory();
+    } catch (inMemErr, inMemSt) {
+      developer.log(
+        'In-memory fallback database failed to initialize',
+        name: 'Startup',
+        error: inMemErr,
+        stackTrace: inMemSt,
+      );
+      return null;
+    }
+  }
+}
+
+class _SiqueProviderObserver extends ProviderObserver {
+  const _SiqueProviderObserver();
+
+  @override
+  void providerDidFail(
+    ProviderBase<Object?> provider,
+    Object error,
+    StackTrace stackTrace,
+    ProviderContainer container,
+  ) {
+    developer.log(
+      'Provider ${provider.name ?? provider.runtimeType} failed',
+      name: 'ProviderObserver',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    if (!kDebugMode && Firebase.apps.isNotEmpty) {
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stackTrace,
+        reason: 'providerDidFail:${provider.name ?? provider.runtimeType}',
+        fatal: false,
+      );
+    }
+  }
+}
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _configureGlobalErrorBoundaries();
   unawaited(_sweepStaleExportTempFiles());
@@ -147,44 +199,46 @@ void main() async {
     ),
   );
 
-  AppDatabase? db;
   Object? startupError;
 
   // Startup try/catch guard for AppDatabase.open() (ISS-8-01)
-  try {
-    db = await AppDatabase.open();
-  } catch (e, st) {
-    startupError = e;
-    developer.log(
-      'AppDatabase.open failed during application startup; attempting recovery',
-      name: 'Startup',
-      error: e,
-      stackTrace: st,
-    );
-    try {
-      db = AppDatabase.inMemory();
-    } catch (inMemErr, inMemSt) {
-      developer.log(
-        'In-memory fallback database failed to initialize',
-        name: 'Startup',
-        error: inMemErr,
-        stackTrace: inMemSt,
-      );
-      db = null;
-    }
-  }
+  final db = await _openDatabase((e) => startupError = e);
 
   // Safe error UI fallback when database fails fatally
   if (db == null) {
     runApp(DatabaseErrorFallbackApp(
       error: startupError,
-      onRetry: () => main(),
+      onRetry: () async {
+        Object? retryError;
+        final retryDb = await _openDatabase((e) => retryError = e);
+        if (retryDb != null) {
+          runApp(
+            ProviderScope(
+              observers: const [_SiqueProviderObserver()],
+              overrides: [
+                databaseProvider.overrideWithValue(retryDb),
+              ],
+              child: SiqueApp(
+                isVolatileStorage: retryDb.isInMemory,
+              ),
+            ),
+          );
+          return true;
+        }
+        developer.log(
+          'Database retry failed',
+          name: 'Startup',
+          error: retryError,
+        );
+        return false;
+      },
     ));
     return;
   }
 
   runApp(
     ProviderScope(
+      observers: const [_SiqueProviderObserver()],
       overrides: [
         databaseProvider.overrideWithValue(db),
       ],
@@ -204,7 +258,7 @@ class DatabaseErrorFallbackApp extends StatefulWidget {
   });
 
   final Object? error;
-  final VoidCallback? onRetry;
+  final Future<bool> Function()? onRetry;
 
   @override
   State<DatabaseErrorFallbackApp> createState() =>
@@ -214,10 +268,13 @@ class DatabaseErrorFallbackApp extends StatefulWidget {
 class _DatabaseErrorFallbackAppState extends State<DatabaseErrorFallbackApp> {
   bool _isRetrying = false;
 
-  void _handleRetry() {
+  Future<void> _handleRetry() async {
     if (_isRetrying || widget.onRetry == null) return;
     setState(() => _isRetrying = true);
-    widget.onRetry!();
+    final succeeded = await widget.onRetry!();
+    if (!succeeded && mounted) {
+      setState(() => _isRetrying = false);
+    }
   }
 
   @override
@@ -355,7 +412,6 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
         Locale('en', 'GB'),
       ],
       builder: (context, child) {
-        final mediaQuery = MediaQuery.of(context);
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final overlayStyle = SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
@@ -369,13 +425,9 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
         );
         final content = AnnotatedRegion<SystemUiOverlayStyle>(
           value: overlayStyle,
-          child: MediaQuery(
-            data: mediaQuery.copyWith(
-              textScaler: mediaQuery.textScaler.clamp(
-                minScaleFactor: 1.0,
-                maxScaleFactor: 2.0,
-              ),
-            ),
+          child: MediaQuery.withClampedTextScaling(
+            minScaleFactor: 1.0,
+            maxScaleFactor: 2.0,
             child: child!,
           ),
         );

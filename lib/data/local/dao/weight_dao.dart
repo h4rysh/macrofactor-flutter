@@ -80,7 +80,7 @@ class WeightDao {
       }
     } catch (e, st) {
       developer.log(
-        '_syncUserProfileWeight note for user $uid',
+        '_syncUserProfileWeight note',
         name: 'WeightDao',
         error: e,
         stackTrace: st,

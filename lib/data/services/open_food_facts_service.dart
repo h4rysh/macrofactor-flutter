@@ -144,7 +144,7 @@ class OpenFoodFactsService {
       return product;
     } on TimeoutException catch (e) {
       developer.log(
-        'OpenFoodFacts lookup timed out for $normalized',
+        'OpenFoodFacts lookup timed out',
         name: 'OpenFoodFactsService',
         error: e,
       );

@@ -89,6 +89,7 @@ void main() {
     repo = FirebaseAuthRepository(
       db: db,
       googleSignIn: googleSignIn,
+      allowLegacyFallbackWithoutFirebase: true,
     );
   });
 

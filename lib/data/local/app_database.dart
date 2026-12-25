@@ -373,6 +373,21 @@ class AppDatabase {
       getDailyFoodLogSummaries() =>
           foodDao.getDailyFoodLogSummaries(userId: _currentUserId);
 
+  Map<
+      String,
+      ({
+        double calories,
+        double protein,
+        int mealSlotCount,
+        int foodEntryCount,
+      })> getDailyFoodLogSummariesInRange(
+          String startDate, String endDate) =>
+      foodDao.getDailyFoodLogSummariesInRange(
+        startDate,
+        endDate,
+        userId: _currentUserId,
+      );
+
   int getFoodCount() => foodDao.getFoodCount();
 
   // ==========================================

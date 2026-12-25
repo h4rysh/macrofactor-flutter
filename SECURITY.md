@@ -6,23 +6,23 @@ We actively maintain and provide security updates for the current major release 
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 2.0.x   | :white_check_mark: |
-| < 2.0.0 | :x:                |
+| 5.0.x   | :white_check_mark: |
+| < 5.0.0 | :x:                |
 
 ---
 
-## 🔒 Data Sovereignty & Local Storage Architecture
+## 🔒 Data Sovereignty & Storage Architecture
 
-Sique is designed with an uncompromising local-first security architecture:
+Sique is designed with a local-first security architecture and optional owner-scoped cloud sync:
 
-1. **Zero Cloud Ingestion of Personal Health Data**:
-   - All nutritional intake records, body weight readings, and metabolic expenditure state estimations are strictly stored in local SQLite database files on the user's physical device.
-   - The application does not transmit or back up personal health logs to any external cloud database.
+1. **Local-First SQLite + Owner-Scoped Cloud Firestore Sync**:
+   - All nutritional intake records, body weight readings, and metabolic expenditure state estimations are stored in local SQLite database files on the user's device.
+   - When signed in with Google, records are synced to the user's private `users/{uid}` Cloud Firestore subtree protected by strict owner-only security rules (`firestore.rules`). Firestore on-disk caching is disabled so SQLite remains the sole local cache.
+   - Release builds report crash diagnostics via Firebase Crashlytics.
 2. **Provider-Aware Authentication**:
-   - Identity verification is managed via standard OAuth (Google Sign-In) and Firebase Authentication through an abstract `AuthRepository`.
-   - The user's account session token is cached locally in SQLite.
-3. **Complete Local Data Wipe**:
-   - Executing "Delete Account / Wipe All Data" triggers immediate purging of all local SQLite user tables (`food_logs`, `weight_logs`, `day_completions`, `user_account_session`, `app_settings`), resets `sqlite_sequence`, wipes `SharedPreferences`, and invalidates in-memory Riverpod provider state. The food catalog is preserved for subsequent guest sessions.
+   - Identity verification is managed via Google Sign-In and Firebase Authentication through an abstract `AuthRepository`.
+3. **Complete Cloud & Local Data Wipe**:
+   - Executing "Delete Account / Wipe All Data" deletes the user's `users/{uid}` Cloud Firestore subtree, deletes the Firebase Auth account, purges all local SQLite user tables, wipes `SharedPreferences`, clears residual export files and home-widget macros, and invalidates in-memory Riverpod provider state. The bundled food catalog is preserved.
 
 ---
 

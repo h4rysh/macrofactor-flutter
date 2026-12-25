@@ -17,8 +17,11 @@ class FirebaseAuthRepository implements AuthRepository {
     fb_auth.FirebaseAuth? firebaseAuth,
     GoogleSignIn? googleSignIn,
     this.isConfigured = true,
+    bool allowLegacyFallbackWithoutFirebase = false,
   })  : _db = db,
         _injectedFirebaseAuth = firebaseAuth,
+        _allowLegacyFallbackWithoutFirebase =
+            allowLegacyFallbackWithoutFirebase,
         _googleSignIn = googleSignIn ??
             GoogleSignIn(
               scopes: const ['email', 'profile'],
@@ -39,6 +42,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
   final AppDatabase _db;
   final fb_auth.FirebaseAuth? _injectedFirebaseAuth;
+  final bool _allowLegacyFallbackWithoutFirebase;
   final GoogleSignIn _googleSignIn;
   final StreamController<UserAccount?> _authStateController =
       StreamController<UserAccount?>.broadcast();
@@ -129,32 +133,43 @@ class FirebaseAuthRepository implements AuthRepository {
 
       final googleAuth = await googleUser.authentication;
       final auth = _firebaseAuth;
-      fb_auth.User? fbUser;
+      if (auth == null && !_allowLegacyFallbackWithoutFirebase) {
+        try {
+          await _googleSignIn.signOut();
+        } catch (_) {}
+        throw StateError('Sign-in unavailable: Firebase not initialized');
+      }
+      final UserAccount user;
       if (auth != null) {
         final credential = fb_auth.GoogleAuthProvider.credential(
           accessToken: googleAuth.accessToken,
           idToken: googleAuth.idToken,
         );
         final userCredential = await auth.signInWithCredential(credential);
-        fbUser = userCredential.user;
+        final fbUser = userCredential.user;
+        if (fbUser == null) {
+          try {
+            await _googleSignIn.signOut();
+          } catch (_) {}
+          throw StateError('Sign-in failed: Firebase returned no user session');
+        }
+        user = _mapFirebaseUser(fbUser, googleUserId: googleUser.id);
+      } else {
+        final now = DateTime.now();
+        user = UserAccount(
+          id: googleUser.id,
+          googleUserId: googleUser.id,
+          displayName: (googleUser.displayName?.trim().isNotEmpty == true)
+              ? googleUser.displayName!.trim()
+              : 'Google Athlete',
+          email: googleUser.email,
+          photoUrl: googleUser.photoUrl,
+          authProvider: AuthProviderType.google,
+          createdAt: now,
+          updatedAt: now,
+          isAuthenticated: true,
+        );
       }
-
-      final now = DateTime.now();
-      final user = fbUser != null
-          ? _mapFirebaseUser(fbUser, googleUserId: googleUser.id)
-          : UserAccount(
-              id: googleUser.id,
-              googleUserId: googleUser.id,
-              displayName: (googleUser.displayName?.trim().isNotEmpty == true)
-                  ? googleUser.displayName!.trim()
-                  : 'Google Athlete',
-              email: googleUser.email,
-              photoUrl: googleUser.photoUrl,
-              authProvider: AuthProviderType.google,
-              createdAt: now,
-              updatedAt: now,
-              isAuthenticated: true,
-            );
 
       _db.saveAccountSession(user);
       _currentCachedUser = user;

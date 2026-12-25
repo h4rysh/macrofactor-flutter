@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.0.2] - 2026-12-22
+
+### ✨ UI Polish & 102-Fix Remediation Sweep
+- **Tactile 3D Card Depth & Layout Polish:** Lifted dark canvas (`#09090B`), added top-lit surface gradients, 2-layer drop shadows, and specular rim highlights to `SiqueTonalCard`; tightened bottom dock pill spacing; centered `+ Log Food` hero CTA; unified meal/hour food rows into grouped cards.
+- **Nutrition & Catalog Integrity:** Gated oil/ghee modifier off beverages, fruits, nuts, and Indian sweets; fixed true `4P/4C/9F` macro percentages and canonical `P · C · F` ordering; fixed `100g` gram defaults and `foods_master.db` icon/category consistency (`4,413` foods).
+- **Lifecycle & Input Hardening:** Fixed popped-context snackbar calls, added controller disposal guards and decimal-comma normalization with finite bounds, migrated `DateTime.now()` to `clockProvider`, unified `DayNoteSheet`, and added drag-to-dismiss keyboard behavior across input sheets.
+
+---
+
+## [5.0.1] - 2026-12-20
+
+### 🎨 Pure Paper & Obsidian UI & Motion Polish
+- Shipped dual-theme Pure Paper & Obsidian palette, spring-based micro-interactions, Lottie micro-celebrations, accessibility contrast fixes, and deep static audit remediation across `lib/` and `test/`.
+
+---
+
 ## [4.4.0] - 2026-12-12
 
 ### ☁️ Cloud Firestore User Data, Security Rules & Crashlytics

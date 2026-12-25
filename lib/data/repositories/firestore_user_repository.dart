@@ -167,7 +167,10 @@ class FirestoreUserRepository implements UserCloudRepository {
       final instance = FirebaseFirestore.instance;
       if (!_persistenceConfigured) {
         _persistenceConfigured = true;
-        instance.settings = const Settings(persistenceEnabled: true);
+        // Disable Firestore on-disk cache: SQLite is the app's offline cache,
+        // so disabling disk persistence ensures signed-out/deleted users leave
+        // zero health documents cached on disk.
+        instance.settings = const Settings(persistenceEnabled: false);
       }
       return instance;
     } catch (_) {
@@ -755,12 +758,11 @@ class FirestoreUserRepository implements UserCloudRepository {
 
   @override
   Future<void> clearLocalPersistence() async {
-    // Do NOT call fs.terminate() on the default FirebaseFirestore.instance:
-    // signing back in during the same process would throw "client already terminated".
-    // Local tenant isolation is handled by SQLite ProfileDao.clearUserData() and
-    // Firestore auth-token scoping.
+    // Disk persistence is disabled (SQLite is the sole local offline cache),
+    // so there is no Firestore disk cache to purge and no need to terminate()
+    // the shared FirebaseFirestore.instance.
     developer.log(
-      'Skipped Firestore terminate/clearPersistence for safe same-process reuse',
+      'Firestore disk persistence disabled; local cache managed by SQLite',
       name: 'FirestoreUserRepository',
     );
   }

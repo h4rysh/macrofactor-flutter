@@ -331,7 +331,9 @@ class FoodDao {
         allergen_tags = NULL,
         tags_verified = 0,
         is_single_ingredient = 0,
-        created_by_user_id = COALESCE(excluded.created_by_user_id, foods.created_by_user_id);
+        created_by_user_id = COALESCE(excluded.created_by_user_id, foods.created_by_user_id)
+      WHERE foods.created_by_user_id IS NULL
+         OR foods.created_by_user_id = excluded.created_by_user_id;
     ''');
     try {
       stmt.execute([
@@ -640,6 +642,56 @@ class FoodDao {
       final map = <String, double>{};
       for (final row in result) {
         map[row['date'] as String] = (row['total_cals'] as num).toDouble();
+      }
+      return map;
+    } finally {
+      stmt.dispose();
+    }
+  }
+
+  /// Returns daily logged calories, protein, distinct meal slot count, and entry count
+  /// mapped by date string 'YYYY-MM-DD' strictly within `[startDate .. endDate]`
+  /// scoped to user_id.
+  Map<
+      String,
+      ({
+        double calories,
+        double protein,
+        int mealSlotCount,
+        int foodEntryCount,
+      })> getDailyFoodLogSummariesInRange(
+    String startDate,
+    String endDate, {
+    String? userId,
+  }) {
+    final uid = userId ?? effectiveUserId;
+    final stmt = _db.prepare('''
+      SELECT date,
+             SUM(calories) as total_cals,
+             SUM(protein) as total_protein,
+             COUNT(DISTINCT LOWER(meal_type)) as meal_slots,
+             COUNT(*) as entry_count
+      FROM food_logs
+      WHERE user_id = ? AND date BETWEEN ? AND ?
+      GROUP BY date;
+    ''');
+    try {
+      final result = stmt.select([uid, startDate, endDate]);
+      final map = <String,
+          ({
+        double calories,
+        double protein,
+        int mealSlotCount,
+        int foodEntryCount,
+      })>{};
+      for (final row in result) {
+        final date = row['date'] as String;
+        map[date] = (
+          calories: (row['total_cals'] as num?)?.toDouble() ?? 0.0,
+          protein: (row['total_protein'] as num?)?.toDouble() ?? 0.0,
+          mealSlotCount: (row['meal_slots'] as num?)?.toInt() ?? 0,
+          foodEntryCount: (row['entry_count'] as num?)?.toInt() ?? 0,
+        );
       }
       return map;
     } finally {

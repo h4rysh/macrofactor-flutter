@@ -221,7 +221,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         await authRepo.deleteAccount();
         await wipeCloudData();
       }
-      _resetLocalUserSession();
+      await _resetLocalUserSession();
       await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
       _ref?.read(cloudSyncStateProvider.notifier).resetState();
       if (!mounted) return true;
@@ -242,7 +242,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   /// Clears all local user data, resets every user-scoped Riverpod provider,
   /// deletes residual export files, and clears the Android home widget.
-  void _resetLocalUserSession() {
+  Future<void> _resetLocalUserSession() async {
     try {
       _db.clearAllData();
     } on Exception catch (e, st) {
@@ -254,8 +254,18 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
     }
     _invalidateUserDataProviders();
-    unawaited(_wipeExportResidualFiles());
-    unawaited(HomeWidgetSyncService.clearMacros());
+    try {
+      await Future.wait([
+        _wipeExportResidualFiles(),
+        HomeWidgetSyncService.clearMacros(),
+      ]).timeout(const Duration(milliseconds: 500));
+    } on TimeoutException catch (e) {
+      developer.log(
+        'Session cleanup timed out; continuing reset',
+        name: 'AuthNotifier',
+        error: e,
+      );
+    }
   }
 
   void _invalidateUserDataProviders() {
@@ -366,7 +376,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         stackTrace: st,
       );
     } finally {
-      _resetLocalUserSession();
+      await _resetLocalUserSession();
       await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
       _ref?.read(cloudSyncStateProvider.notifier).resetState();
       if (mounted) {

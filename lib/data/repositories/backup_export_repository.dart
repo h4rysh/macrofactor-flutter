@@ -190,13 +190,21 @@ class BackupExportRepository {
       // so user backups can NEVER overwrite bundled catalog rows (id > 0),
       // wrap int64 bounds, or forge verified catalog/tag status.
       const minSafeCustomId = -1000000000;
-      final existingCustom = db.foodDao.getCustomFoods();
-      var nextSafeNegativeId = existingCustom.fold<int>(
-            0,
-            (minId, f) =>
-                (f.id >= minSafeCustomId && f.id < minId) ? f.id : minId,
-          ) -
-          1;
+      final existingRows = db.rawDb.select(
+        'SELECT id, uuid, created_by_user_id FROM foods WHERE id < 0;',
+      );
+      final ownerById = <int, String?>{};
+      final uuidById = <int, String>{};
+      var nextSafeNegativeId = -1;
+      for (final r in existingRows) {
+        final id = (r['id'] as num?)?.toInt();
+        if (id == null) continue;
+        ownerById[id] = r['created_by_user_id'] as String?;
+        uuidById[id] = (r['uuid'] as String?) ?? '';
+        if (id >= minSafeCustomId && id <= nextSafeNegativeId) {
+          nextSafeNegativeId = id - 1;
+        }
+      }
       for (final cf in decoded.customFoods) {
         if (cf.id < 0 &&
             cf.id >= minSafeCustomId &&
@@ -206,14 +214,26 @@ class BackupExportRepository {
       }
       final remappedFoodIds = <int, int>{};
       for (final cf in decoded.customFoods) {
-        final needsRemap = cf.id >= 0 || cf.id < minSafeCustomId;
+        final existingOwner = ownerById[cf.id];
+        final existingUuid = uuidById[cf.id];
+        final hasCollision = cf.id < 0 &&
+            ownerById.containsKey(cf.id) &&
+            ((existingOwner != null && existingOwner != uid) ||
+                (existingUuid != null &&
+                    existingUuid.isNotEmpty &&
+                    cf.uuid.isNotEmpty &&
+                    existingUuid != cf.uuid));
+        final needsRemap =
+            cf.id >= 0 || cf.id < minSafeCustomId || hasCollision;
         final assignedId = needsRemap ? nextSafeNegativeId-- : cf.id;
         if (needsRemap) {
           remappedFoodIds[cf.id] = assignedId;
         }
+        ownerById[assignedId] = uid;
         final safeUuid = cf.uuid.startsWith('custom_')
             ? cf.uuid
             : 'custom_restored_${assignedId.abs()}';
+        uuidById[assignedId] = safeUuid;
         db.foodDao.insertFood(
           FoodItem(
             id: assignedId,
@@ -235,6 +255,7 @@ class BackupExportRepository {
             tagsVerified: 0,
             isSingleIngredient: 0,
           ),
+          userId: uid,
         );
       }
 

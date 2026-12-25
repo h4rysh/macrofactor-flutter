@@ -138,11 +138,16 @@ final sevenDayDistributionSummaryProvider =
   final dayCompletions = ref.watch(dayCompletionsProvider);
   final challenges = ref.watch(weeklyChallengesProvider);
 
-  final dailySummaries = db.getDailyFoodLogSummaries();
+  final weekMonday = WeekRebalanceHelper.mondayOfWeek(now);
+  final weekEnd =
+      DateTime(weekMonday.year, weekMonday.month, weekMonday.day + 6);
+  final dailySummaries = db.getDailyFoodLogSummariesInRange(
+    WeekRebalanceHelper.formatDate(weekMonday),
+    WeekRebalanceHelper.formatDate(weekEnd),
+  );
   final loggedByDate = <String, double>{
     for (final entry in dailySummaries.entries) entry.key: entry.value.calories,
   };
-  final weekMonday = WeekRebalanceHelper.mondayOfWeek(now);
   final wildcardDates = WeekRebalanceHelper.findCompletedLowCalWildcardDates(
     db,
     challenges,

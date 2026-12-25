@@ -184,6 +184,7 @@ void main() {
     authService = FirebaseAuthRepository(
       db: authDb,
       googleSignIn: googleSignIn,
+      allowLegacyFallbackWithoutFirebase: true,
     );
   });
 
@@ -485,6 +486,7 @@ void main() {
       authService = FirebaseAuthRepository(
         db: authDb,
         googleSignIn: googleSignIn,
+        allowLegacyFallbackWithoutFirebase: true,
       );
     });
 
@@ -581,6 +583,7 @@ void main() {
         final localAuthRepo = FirebaseAuthRepository(
           db: localDb,
           googleSignIn: localGoogleSignIn,
+          allowLegacyFallbackWithoutFirebase: true,
         );
         try {
           final user = await localAuthRepo.signInWithGoogle();

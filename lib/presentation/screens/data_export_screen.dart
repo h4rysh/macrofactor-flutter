@@ -293,15 +293,11 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
 
       final decoded = await BackupCodec.decodeAndValidateAsync(jsonContent);
       if (!mounted) return;
-      final activeUser = ref.read(currentUserProvider);
-      final activeUserId = activeUser.isAuthenticated &&
-              activeUser.googleUserId.trim().isNotEmpty
-          ? activeUser.googleUserId.trim()
-          : null;
+      final db = ref.read(databaseProvider);
       BackupExportRepository.restoreBackupIntoDatabase(
-        ref.read(databaseProvider),
+        db,
         decoded,
-        userId: activeUserId,
+        userId: db.currentUserId,
       );
 
       _invalidateUserProviders();
@@ -445,7 +441,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
                 color: context.sc.calories,
                 title: 'Full Backup & Recovery (.sique.enc / .json)',
                 subtitle: 'Encrypted or plaintext snapshot of all app data.',
-                badgeText: 'Complete schema snapshot (v9)',
+                badgeText: 'Complete schema snapshot (v8)',
                 primaryButtonLabel: 'Export Backup',
                 primaryButtonIcon: Icons.download_rounded,
                 isLoading: _activeExportAction == 'backup',

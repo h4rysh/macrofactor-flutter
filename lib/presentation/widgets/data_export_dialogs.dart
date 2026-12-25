@@ -109,7 +109,7 @@ Future<String?> showBackupPassphraseDialog(
                   );
                   return;
                 }
-                if (confirmPassword && p.length < 8) {
+                if (confirmPassword && p.trim().length < 8) {
                   setDialogState(
                     () =>
                         errorMsg = 'Passphrase must be at least 8 characters.',
