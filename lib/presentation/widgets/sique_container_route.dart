@@ -65,10 +65,10 @@ class SiqueContainerRoute<T> extends PageRouteBuilder<T> {
       return _buildFallbackSlide(animation, child);
     }
 
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: AppMotion.stitchEaseOut,
-      reverseCurve: Curves.easeInOutCubic,
+    final maxRadius = sourceRect.shortestSide / 2.0;
+    final clampedSourceRadius = _clampBorderRadius(
+      sourceBorderRadius,
+      maxRadius,
     );
     final fillColor = sourceColor ?? context.sc.cardSurface;
 
@@ -77,13 +77,17 @@ class SiqueContainerRoute<T> extends PageRouteBuilder<T> {
         final size = constraints.biggest;
         final targetRect = Offset.zero & size;
         return AnimatedBuilder(
-          animation: curved,
+          animation: animation,
           child: child,
           builder: (context, inner) {
-            final t = curved.value.clamp(0.0, 1.0);
+            final rawT = animation.value.clamp(0.0, 1.0);
+            final curve = animation.status == AnimationStatus.reverse
+                ? Curves.easeInOutCubic
+                : AppMotion.stitchEaseOut;
+            final t = curve.transform(rawT).clamp(0.0, 1.0);
             final currentRect = Rect.lerp(sourceRect, targetRect, t)!;
             final currentRadius =
-                BorderRadius.lerp(sourceBorderRadius, BorderRadius.zero, t) ??
+                BorderRadius.lerp(clampedSourceRadius, BorderRadius.zero, t) ??
                     BorderRadius.zero;
             final childOpacity = (t / 0.5).clamp(0.0, 1.0);
             final scrimAlpha = 0.24 * t;
@@ -127,25 +131,41 @@ class SiqueContainerRoute<T> extends PageRouteBuilder<T> {
     );
   }
 
+  static BorderRadius _clampBorderRadius(
+    BorderRadius radius,
+    double maxRadius,
+  ) {
+    Radius clamp(Radius r) => Radius.elliptical(
+          r.x.clamp(0.0, maxRadius),
+          r.y.clamp(0.0, maxRadius),
+        );
+    return BorderRadius.only(
+      topLeft: clamp(radius.topLeft),
+      topRight: clamp(radius.topRight),
+      bottomLeft: clamp(radius.bottomLeft),
+      bottomRight: clamp(radius.bottomRight),
+    );
+  }
+
   static Widget _buildFallbackSlide(
     Animation<double> animation,
     Widget child,
   ) {
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: AppMotion.stitchEaseOut,
-      reverseCurve: Curves.easeInCubic,
-    );
-    return FadeTransition(
-      opacity: curved,
-      child: AnimatedBuilder(
-        animation: curved,
-        child: child,
-        builder: (context, inner) {
-          final dx = (1.0 - curved.value) * 16.0;
-          return Transform.translate(offset: Offset(dx, 0), child: inner);
-        },
-      ),
+    return AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, inner) {
+        final rawT = animation.value.clamp(0.0, 1.0);
+        final curve = animation.status == AnimationStatus.reverse
+            ? Curves.easeInCubic
+            : AppMotion.stitchEaseOut;
+        final t = curve.transform(rawT).clamp(0.0, 1.0);
+        final dx = (1.0 - t) * 16.0;
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(offset: Offset(dx, 0), child: inner),
+        );
+      },
     );
   }
 }

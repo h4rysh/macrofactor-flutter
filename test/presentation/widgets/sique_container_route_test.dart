@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/data/local/app_database.dart';
+import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_container_route.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/strategy/metabolic_analytics_sheet.dart';
+import 'package:sique/presentation/widgets/weight_trend_card.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -216,6 +218,92 @@ void main() {
 
       expect(find.byType(SiqueSheetGrabber), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'renders cleanly at 320px width and 2.0x text scale with zero overflow',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            clockProvider.overrideWithValue(() => now),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: const TextScaler.linear(2.0),
+              ),
+              child: child!,
+            ),
+            home: const MetabolicAnalyticsSheet(isFullScreen: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+      expect(find.text('Based on weight & intake trend'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('WeightTrendCard compact tap routing', () {
+    testWidgets(
+        'calls onAnalyticsTap when weight exists and onLogWeightTap when empty',
+        (tester) async {
+      var logWeightCalls = 0;
+      var analyticsCalls = 0;
+      final point = WeightTrendPoint(
+        date: DateTime(2026, 4, 15),
+        scaleWeightKg: 74.2,
+        trendWeightKg: 74.0,
+        noiseMinKg: 73.5,
+        noiseMaxKg: 74.5,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: Scaffold(
+            body: WeightTrendCard(
+              latestTrendPoint: point,
+              trendSeries: [point],
+              compact: true,
+              onLogWeightTap: () => logWeightCalls++,
+              onAnalyticsTap: () => analyticsCalls++,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(WeightTrendCard));
+      await tester.pump();
+      expect(analyticsCalls, 1);
+      expect(logWeightCalls, 0);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: Scaffold(
+            body: WeightTrendCard(
+              latestTrendPoint: null,
+              compact: true,
+              onLogWeightTap: () => logWeightCalls++,
+              onAnalyticsTap: () => analyticsCalls++,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(WeightTrendCard));
+      await tester.pump();
+      expect(analyticsCalls, 1);
+      expect(logWeightCalls, 1);
     });
   });
 }

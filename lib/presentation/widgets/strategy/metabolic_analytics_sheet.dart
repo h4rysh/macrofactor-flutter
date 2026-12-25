@@ -181,6 +181,15 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (isFullScreen) ...[
+                  Text(
+                    'Based on weight & intake trend',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: sc.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 // 1. Expenditure Trend Series Chart
                 SiqueTonalCard(
                   child: Column(
@@ -400,24 +409,13 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
               color: sc.textPrimary,
             ),
           ),
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Metabolic Analytics',
-                style: AppTypography.titleMedium.copyWith(
-                  color: sc.textPrimary,
-                ),
-              ),
-              Text(
-                'Based on weight & intake trend',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySmall.copyWith(
-                  color: sc.textSecondary,
-                ),
-              ),
-            ],
+          title: Text(
+            'Metabolic Analytics',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.titleMedium.copyWith(
+              color: sc.textPrimary,
+            ),
           ),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(1),
