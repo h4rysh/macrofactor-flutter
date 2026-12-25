@@ -159,7 +159,9 @@ void main() {
 
       challenges = container.read(weeklyChallengesProvider);
       final proteinChallenge = challenges
-          .where((c) => c.type == ChallengeType.proteinAnchor)
+          .where((c) =>
+              c.templateId == 'hab_protein_anchor' ||
+              c.templateId == 'hab_protein_volume')
           .toList();
       if (proteinChallenge.isNotEmpty) {
         expect(proteinChallenge.first.currentValue, greaterThanOrEqualTo(1.0));

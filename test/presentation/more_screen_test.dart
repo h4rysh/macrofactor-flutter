@@ -132,7 +132,7 @@ void main() {
     });
 
     testWidgets(
-        'Tapping Expenditure & Weight navigates to ExpenditureSettingsScreen',
+        'Tapping Expenditure Settings navigates to ExpenditureSettingsScreen',
         (tester) async {
       configureViewport(tester);
       await tester.pumpWidget(buildTestableWidget(const MoreScreen()));

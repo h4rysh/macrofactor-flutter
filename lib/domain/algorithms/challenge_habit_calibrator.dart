@@ -439,21 +439,21 @@ class ChallengeHabitCalibrator {
           vars: {'n': '$n', 'target': '${maxPct.round()}'},
         );
 
-      case 'daily_water_ml':
-        final targetMl =
-            (spec.params['threshold'] as num?)?.toDouble() ?? 2000.0;
+      case 'balanced_breakfast_meal':
+        final minProteinG =
+            (spec.params['minProteinG'] as num?)?.toDouble() ?? 20.0;
         final n = calibrateDays(
           baselineShare: 0.4,
           minDays: minDays,
           maxDays: maxDays,
         );
         return (
-          targetMetric: 'daily_water_ml',
+          targetMetric: 'balanced_breakfast_meal',
           targetValue: n.toDouble(),
-          threshold: targetMl,
+          threshold: minProteinG,
           severity: 0.50,
-          familiarity: 1.0,
-          vars: {'n': '$n', 'target': '${targetMl.round()}'},
+          familiarity: loggedDays > 0 ? 1.0 : 0.0,
+          vars: {'n': '$n', 'target': '${minProteinG.round()}'},
         );
 
       case 'zero_sugary_drinks':
@@ -528,10 +528,9 @@ class ChallengeHabitCalibrator {
         extraPayload['cutoffHour'] =
             (spec.params['cutoffHour'] as num?)?.toInt() ?? 21;
         break;
-      case 'water_3l_day':
-        final ml = (spec.params['threshold'] as num?)?.toDouble() ?? 3000.0;
-        extraPayload['threshold'] = ml;
-        vars['target'] = '${ml.round()}';
+      case 'three_logged_meals_day':
+        extraPayload['minProteinPerMealG'] =
+            (spec.params['minProteinPerMealG'] as num?)?.toDouble() ?? 15.0;
         break;
       case 'step_burst_day':
         final bestSteps = snapshot.steps.maxSteps7d ?? 8500;

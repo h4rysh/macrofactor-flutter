@@ -125,28 +125,32 @@ class _WeeklyChallengesSectionState
               });
               return const SizedBox.shrink();
             }
-            return Container(
-              decoration: BoxDecoration(
-                color: sc.cardSurface,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border.all(color: sc.cardBorder, width: 1.0),
-              ),
-              child: SafeArea(
-                top: false,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SiqueSheetGrabber(
-                          margin: EdgeInsets.only(bottom: 12)),
-                      WeeklyChallengeCard(
-                        challenge: live,
-                        embedded: true,
-                        key: Key('weekly_challenge_${live.id}'),
-                      ),
-                    ],
+            return ClipRRect(
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(24)),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: sc.cardSurface,
+                  border: Border(
+                    top: BorderSide(color: sc.cardBorder, width: 1.0),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SiqueSheetGrabber(
+                            margin: EdgeInsets.only(bottom: 12)),
+                        WeeklyChallengeCard(
+                          challenge: live,
+                          embedded: true,
+                          key: Key('weekly_challenge_${live.id}'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

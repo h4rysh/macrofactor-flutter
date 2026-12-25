@@ -236,7 +236,7 @@ class _ExpenditureSettingsScreenState
           // Interactive Sensitivity Curve Preview
           Semantics(
             label:
-                'Adaptive responsiveness curve for $_sensitivityMode sensitivity mode',
+                'Adaptive responsiveness curve for ${_sensitivityMode == 'Conservative' ? 'Slow' : (_sensitivityMode == 'Dynamic' ? 'Fast' : 'Balanced')} adaptation pace',
             child: Container(
               height: 90,
               width: double.infinity,

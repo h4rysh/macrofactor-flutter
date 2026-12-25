@@ -296,12 +296,22 @@ void main() {
       expect(epaDha.eligibleDiets, equals({'non_veg', 'standard'}));
     });
 
-    test('Legacy hydrationHero enum value is removed while decoding safely',
+    test(
+        'Hydration is completely removed from enum, catalog, and legacy decode',
         () {
       expect(
         ChallengeType.values.any((t) => t.name == 'hydrationHero'),
         isFalse,
       );
+
+      for (final spec in ChallengeCatalogDefinitions.all) {
+        final combined =
+            '${spec.id} ${spec.titleTemplate} ${spec.descriptionTemplate}'
+                .toLowerCase();
+        expect(combined.contains('hydration'), isFalse);
+        expect(combined.contains('drink water'), isFalse);
+        expect(combined.contains('2.5l'), isFalse);
+      }
 
       // Legacy archived backup row with hydrationHero must decode cleanly
       final legacyMap = <String, dynamic>{

@@ -331,7 +331,7 @@ void main() {
       );
       expect(
         deck.singleWhere((c) => c.isWildcard).templateId,
-        equals('wc_hydration_peak_day'),
+        equals('wc_three_whole_meals_day'),
       );
     });
   });
@@ -1981,22 +1981,34 @@ void main() {
             );
             break;
 
-          case 'hab_daily_hydration':
+          case 'hab_balanced_breakfast':
             verifySingleTemplate(
               challenge: modelWith(
                 targetValue: 3.0,
-                payload: {'threshold': 2000.0},
+                payload: {'minProteinG': 20.0, 'minFiberG': 5.0},
               ),
               seedPass: (db) {
                 for (var i = 0; i < 3; i++) {
                   final d = weekStart.add(Duration(days: i));
-                  db.waterDao.logWater(2200, date: d, loggedAt: d);
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    mealType: MealType.breakfast,
+                    protein: 24.0,
+                    fiber: 6.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 8, 30),
+                  ));
                 }
               },
               seedFail: (db) {
                 for (var i = 0; i < 3; i++) {
                   final d = weekStart.add(Duration(days: i));
-                  db.waterDao.logWater(1000, date: d, loggedAt: d);
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    mealType: MealType.breakfast,
+                    protein: 24.0,
+                    fiber: 2.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 8, 30),
+                  ));
                 }
               },
             );
@@ -2013,8 +2025,21 @@ void main() {
                   db.insertFoodLog(makeFoodLog(
                     date: _fmtDate(d),
                     foodName: 'Dal Tadka & Rice',
-                    calories: 700.0,
+                    calories: 500.0,
                     loggedAt: DateTime(d.year, d.month, d.day, 13, 0),
+                  ));
+                  // Verify real catalog false-positive foods do NOT fail the day.
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    foodName: 'Dark Chocolate (70%+)',
+                    calories: 150.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 16, 0),
+                  ));
+                  db.insertFoodLog(makeFoodLog(
+                    date: _fmtDate(d),
+                    foodName: 'Chayote Squash Curry (Chow Chow)',
+                    calories: 70.0,
+                    loggedAt: DateTime(d.year, d.month, d.day, 19, 0),
                   ));
                 }
               },
@@ -2077,19 +2102,47 @@ void main() {
             );
             break;
 
-          case 'wc_hydration_peak_day':
+          case 'wc_three_whole_meals_day':
             verifySingleTemplate(
               challenge: modelWith(
                 targetValue: 1.0,
-                payload: {'threshold': 3000.0},
+                payload: {'minProteinPerMealG': 15.0},
               ),
               seedPass: (db) {
-                db.waterDao
-                    .logWater(3200, date: weekStart, loggedAt: weekStart);
+                final ds = _fmtDate(weekStart);
+                db.insertFoodLog(makeFoodLog(
+                  date: ds,
+                  mealType: MealType.breakfast,
+                  protein: 20.0,
+                  loggedAt: DateTime(2026, 5, 4, 8, 30),
+                ));
+                db.insertFoodLog(makeFoodLog(
+                  date: ds,
+                  mealType: MealType.lunch,
+                  protein: 25.0,
+                  loggedAt: DateTime(2026, 5, 4, 13, 0),
+                ));
+                db.insertFoodLog(makeFoodLog(
+                  date: ds,
+                  mealType: MealType.dinner,
+                  protein: 22.0,
+                  loggedAt: DateTime(2026, 5, 4, 19, 30),
+                ));
               },
               seedFail: (db) {
-                db.waterDao
-                    .logWater(1800, date: weekStart, loggedAt: weekStart);
+                final ds = _fmtDate(weekStart);
+                db.insertFoodLog(makeFoodLog(
+                  date: ds,
+                  mealType: MealType.breakfast,
+                  protein: 20.0,
+                  loggedAt: DateTime(2026, 5, 4, 8, 30),
+                ));
+                db.insertFoodLog(makeFoodLog(
+                  date: ds,
+                  mealType: MealType.lunch,
+                  protein: 25.0,
+                  loggedAt: DateTime(2026, 5, 4, 13, 0),
+                ));
               },
             );
             break;

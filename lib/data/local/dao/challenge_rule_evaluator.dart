@@ -669,12 +669,13 @@ class ChallengeRuleEvaluator {
             SELECT date,
                    SUM(CASE WHEN LOWER(meal_type) = 'dinner' THEN calories ELSE 0.0 END) AS dinner_kcal,
                    SUM(calories) AS val,
-                   COUNT(DISTINCT meal_type) AS slots
+                   COUNT(DISTINCT LOWER(meal_type)) AS slots
             FROM food_logs
-            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ? AND date < ?
             GROUP BY date
             HAVING val >= 500.0
-               AND (date < ? OR slots >= 2)
+               AND slots >= 2
+               AND dinner_kcal > 0.0
                AND dinner_kcal <= val * ? + 1e-6
             ORDER BY date ASC;
           ''',
@@ -685,19 +686,29 @@ class ChallengeRuleEvaluator {
           hitDates: hits,
         );
 
-      case 'daily_water_ml':
-        final threshold = (payload['threshold'] as num?)?.toDouble() ?? 2000.0;
+      case 'balanced_breakfast_meal':
+        final minProteinG =
+            (payload['minProteinG'] as num?)?.toDouble() ?? 20.0;
+        final minFiberG = (payload['minFiberG'] as num?)?.toDouble() ?? 5.0;
         final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
           db,
           sql: '''
-            SELECT date, SUM(amount_ml) AS val
-            FROM water_logs
+            SELECT date,
+                   SUM(CASE WHEN LOWER(meal_type) = 'breakfast' THEN protein ELSE 0.0 END) AS val,
+                   SUM(CASE WHEN LOWER(meal_type) = 'breakfast' THEN fiber ELSE 0.0 END) AS bf_fiber
+            FROM food_logs
             WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
             GROUP BY date
-            HAVING val >= ?
+            HAVING val >= ? AND bf_fiber >= ?
             ORDER BY date ASC;
           ''',
-          args: [userId, startStr, endStr, threshold - 1e-6],
+          args: [
+            userId,
+            startStr,
+            endStr,
+            minProteinG - 1e-6,
+            minFiberG - 1e-6
+          ],
         );
         return ChallengeEvalResult(
           currentValue: hits.length.toDouble(),
@@ -705,36 +716,43 @@ class ChallengeRuleEvaluator {
         );
 
       case 'zero_sugary_drinks':
-        final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
-          db,
-          sql: '''
-            SELECT date, SUM(calories) AS val
-            FROM food_logs
-            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
-            GROUP BY date
-            HAVING val >= 500.0
-               AND SUM(CASE
-                 WHEN calories > 20.0 AND (
-                   LOWER(food_name) LIKE '%cola%' OR
-                   LOWER(food_name) LIKE '%soda%' OR
-                   LOWER(food_name) LIKE '%soft drink%' OR
-                   LOWER(food_name) LIKE '%cold drink%' OR
-                   LOWER(food_name) LIKE '%juice%' OR
-                   LOWER(food_name) LIKE '%energy drink%' OR
-                   LOWER(food_name) LIKE '%milkshake%' OR
-                   LOWER(food_name) LIKE '%sweet lassi%' OR
-                   LOWER(food_name) LIKE '%iced tea%' OR
-                   LOWER(food_name) LIKE '%squash%' OR
-                   LOWER(food_name) LIKE '%sharbat%' OR
-                   LOWER(food_name) LIKE '%mojito%' OR
-                   LOWER(food_name) LIKE '%thandai%' OR
-                   LOWER(food_name) LIKE '%badam milk%' OR
-                   LOWER(food_name) LIKE '%chocolate milk%'
-                 ) THEN 1 ELSE 0 END) = 0
-            ORDER BY date ASC;
-          ''',
-          args: [userId, startStr, endStr],
+        final excludedRx = RegExp(
+          r'\b(sugar[\s-]?free|zero[\s-]?sugar|no[\s-]?sugar|diet|unsweetened|curry|sabzi|subzi|chayote|chow\s*chow)\b',
+          caseSensitive: false,
         );
+        final sugaryDrinkRx = RegExp(
+          r'\b(cola|pepsi|coca[\s-]?cola|thums\s*up|sprite|fanta|limca|mirinda|soda|soft\s*drink|cold\s*drink|energy\s*drink|fruit\s*juice|mango\s*juice|orange\s*juice|apple\s*juice|juice|milkshake|shake|sweet\s*lassi|mango\s*lassi|iced\s*tea|lemon\s*squash|mango\s*squash|orange\s*squash|sharbat|rooh\s*afza|mojito|thandai|badam\s*milk|chocolate\s*milk|cold\s*coffee)\b',
+          caseSensitive: false,
+        );
+        final totalsByDate = <String, double>{};
+        final failedDates = <String>{};
+        final stmt = db.prepare('''
+          SELECT date, food_name, calories
+          FROM food_logs
+          WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ? AND date < ?
+          ORDER BY date ASC;
+        ''');
+        try {
+          for (final row in stmt.select([userId, startStr, endStr, todayStr])) {
+            final d = row['date'] as String?;
+            if (d == null) continue;
+            final kcal = (row['calories'] as num?)?.toDouble() ?? 0.0;
+            final foodName = (row['food_name'] as String?) ?? '';
+            totalsByDate[d] = (totalsByDate[d] ?? 0.0) + kcal;
+            if (kcal > 20.0 &&
+                !excludedRx.hasMatch(foodName) &&
+                sugaryDrinkRx.hasMatch(foodName)) {
+              failedDates.add(d);
+            }
+          }
+        } finally {
+          stmt.dispose();
+        }
+        final hits = <(String, double)>[
+          for (final entry in totalsByDate.entries)
+            if (entry.value >= 500.0 && !failedDates.contains(entry.key))
+              (entry.key, entry.value),
+        ];
         return ChallengeEvalResult(
           currentValue: hits.length.toDouble(),
           hitDates: hits,
@@ -754,7 +772,7 @@ class ChallengeRuleEvaluator {
                            AND CAST(substr(logged_at, 12, 2) AS INTEGER) < 11)
                      THEN protein ELSE 0.0 END) AS val
             FROM food_logs
-            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ? AND date < ?
             GROUP BY date
             HAVING val >= ?
                AND SUM(CASE
@@ -763,7 +781,14 @@ class ChallengeRuleEvaluator {
                  THEN 1 ELSE 0 END) = 0
             ORDER BY date ASC;
           ''',
-          args: [userId, startStr, endStr, morningProteinG - 1e-6, cutoffHour],
+          args: [
+            userId,
+            startStr,
+            endStr,
+            todayStr,
+            morningProteinG - 1e-6,
+            cutoffHour,
+          ],
         );
         return ChallengeEvalResult(
           currentValue: hits.isNotEmpty ? 1.0 : 0.0,
@@ -771,19 +796,29 @@ class ChallengeRuleEvaluator {
           isAggregateValue: true,
         );
 
-      case 'water_3l_day':
-        final threshold = (payload['threshold'] as num?)?.toDouble() ?? 3000.0;
+      case 'three_logged_meals_day':
+        final minProteinPerMealG =
+            (payload['minProteinPerMealG'] as num?)?.toDouble() ?? 15.0;
         final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
           db,
           sql: '''
-            SELECT date, SUM(amount_ml) AS val
-            FROM water_logs
+            SELECT date, SUM(protein) AS val
+            FROM food_logs
             WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
             GROUP BY date
-            HAVING val >= ?
+            HAVING SUM(CASE WHEN LOWER(meal_type) = 'breakfast' THEN protein ELSE 0.0 END) >= ?
+               AND SUM(CASE WHEN LOWER(meal_type) = 'lunch' THEN protein ELSE 0.0 END) >= ?
+               AND SUM(CASE WHEN LOWER(meal_type) = 'dinner' THEN protein ELSE 0.0 END) >= ?
             ORDER BY date ASC;
           ''',
-          args: [userId, startStr, endStr, threshold - 1e-6],
+          args: [
+            userId,
+            startStr,
+            endStr,
+            minProteinPerMealG - 1e-6,
+            minProteinPerMealG - 1e-6,
+            minProteinPerMealG - 1e-6,
+          ],
         );
         return ChallengeEvalResult(
           currentValue: hits.isNotEmpty ? 1.0 : 0.0,
