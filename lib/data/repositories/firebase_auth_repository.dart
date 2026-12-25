@@ -31,8 +31,8 @@ class FirebaseAuthRepository implements AuthRepository {
     final cached = _db.getAccountSession();
     if (cached != null && cached.isAuthenticated) {
       _currentCachedUser = cached;
-      _authStateController.add(cached);
     }
+    _attachIdTokenListener();
   }
 
   static const String _serverClientId = String.fromEnvironment(
@@ -46,8 +46,57 @@ class FirebaseAuthRepository implements AuthRepository {
   final GoogleSignIn _googleSignIn;
   final StreamController<UserAccount?> _authStateController =
       StreamController<UserAccount?>.broadcast();
+  StreamSubscription<fb_auth.User?>? _idTokenSub;
+  bool _isDisposed = false;
 
   UserAccount? _currentCachedUser;
+
+  void _attachIdTokenListener() {
+    final auth = _firebaseAuth;
+    if (auth == null) return;
+    try {
+      _idTokenSub = auth.idTokenChanges().listen(
+        (fbUser) {
+          if (_isDisposed) return;
+          if (fbUser == null && _currentCachedUser != null) {
+            developer.log(
+              'Firebase idTokenChanges reported signed-out user; reconciling local session',
+              name: 'FirebaseAuthRepository',
+            );
+            _currentCachedUser = null;
+            _db.clearAccountSession();
+            _emit(null);
+          } else if (fbUser != null &&
+              _currentCachedUser != null &&
+              fbUser.uid != _currentCachedUser!.id) {
+            developer.log(
+              'Firebase idTokenChanges reported user swap; reconciling local session',
+              name: 'FirebaseAuthRepository',
+            );
+            final mapped = _mapFirebaseUser(fbUser);
+            _currentCachedUser = mapped;
+            _db.saveAccountSession(mapped);
+            _emit(mapped);
+          }
+        },
+        onError: (Object err, StackTrace st) {
+          developer.log(
+            'idTokenChanges stream error',
+            name: 'FirebaseAuthRepository',
+            error: err,
+            stackTrace: st,
+          );
+        },
+      );
+    } catch (e, st) {
+      developer.log(
+        'Failed to subscribe to Firebase idTokenChanges',
+        name: 'FirebaseAuthRepository',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
 
   fb_auth.FirebaseAuth? get _firebaseAuth {
     if (_injectedFirebaseAuth != null) return _injectedFirebaseAuth;
@@ -63,7 +112,10 @@ class FirebaseAuthRepository implements AuthRepository {
   final bool isConfigured;
 
   @override
-  Stream<UserAccount?> get authStateChanges => _authStateController.stream;
+  Stream<UserAccount?> get authStateChanges async* {
+    yield _currentCachedUser;
+    yield* _authStateController.stream;
+  }
 
   void _emit(UserAccount? account) {
     if (!_authStateController.isClosed) {
@@ -187,9 +239,7 @@ class FirebaseAuthRepository implements AuthRepository {
       final msg = e.message ?? '';
       final code = e.code;
       if (code == '10' ||
-          code.contains('10') ||
-          msg.contains('10') ||
-          msg.contains('DEVELOPER_ERROR')) {
+          RegExp(r'\b(ApiException:\s*10|DEVELOPER_ERROR)\b').hasMatch(msg)) {
         throw Exception(
           'Google Sign-In is unavailable for this build signature. '
           'Please verify your app signing configuration.',
@@ -302,6 +352,13 @@ class FirebaseAuthRepository implements AuthRepository {
     _emit(null);
   }
 
-  /// Releases the broadcast stream controller when the provider is disposed.
-  Future<void> dispose() => _authStateController.close();
+  /// Releases the ID token subscription and broadcast stream controller when disposed.
+  Future<void> dispose() async {
+    _isDisposed = true;
+    await _idTokenSub?.cancel();
+    _idTokenSub = null;
+    if (!_authStateController.isClosed) {
+      await _authStateController.close();
+    }
+  }
 }

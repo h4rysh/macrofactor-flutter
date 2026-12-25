@@ -74,13 +74,14 @@ class NutritionLabelOcrParser {
         ) ??
         100.0;
 
+    const optUnit = r'(?:[ \t]{0,6}\((?:kcal|kj|g|mg|mcg|µg)\))?';
     final energyMatch = RegExp(
-      r'(?:energy|calories?)[ \t]{0,16}(?:[:\-][ \t]{0,16})?(\d+(?:[.,]\d+)?)[ \t]{0,4}(kcal|cal|kj)?',
+      r'(?:energy|calories?)(?:[ \t]{0,6}\((kcal|cal|kj)\))?[ \t]{0,16}(?:[:\-][ \t]{0,16})?(\d+(?:[.,]\d+)?)[ \t]{0,4}(kcal|cal|kj)?',
     ).firstMatch(lower);
     final rawEnergy = energyMatch != null
-        ? double.tryParse(energyMatch.group(1)!.replaceAll(',', '.'))
+        ? double.tryParse(energyMatch.group(2)!.replaceAll(',', '.'))
         : null;
-    final energyUnit = energyMatch?.group(2);
+    final energyUnit = energyMatch?.group(3) ?? energyMatch?.group(1);
     final kcal = rawEnergy == null
         ? null
         : (energyUnit == 'kj' ? rawEnergy / 4.184 : rawEnergy);
@@ -88,33 +89,40 @@ class NutritionLabelOcrParser {
     final protein = _extractNumber(
       lower,
       RegExp(
-          r'protein[ \t]{0,16}(?:[:\-][ \t]{0,16})?(\d+(?:[.,]\d+)?)[ \t]{0,4}g?'),
+          'protein$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?'),
     );
     final carbs = _extractNumber(
       lower,
       RegExp(
-          r'(?:total[ \t]{1,8})?carb(?:ohydrate)?s?[ \t]{0,16}(?:[:\-][ \t]{0,16})?(\d+(?:[.,]\d+)?)[ \t]{0,4}g?'),
+          '(?:total[ \\t]{1,8})?carb(?:ohydrate)?s?$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?'),
     );
+    // Match explicit "Total Fat" first so Saturated/Trans/Mono/Poly fat never overwrite it.
     final fat = _extractNumber(
-      lower,
-      RegExp(
-          r'(?:total[ \t]{1,8})?fat[ \t]{0,16}(?:[:\-][ \t]{0,16})?(\d+(?:[.,]\d+)?)[ \t]{0,4}g?'),
-    );
+          lower,
+          RegExp(
+              'total[ \\t]{1,8}fat$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?'),
+        ) ??
+        _extractNumber(
+          lower,
+          RegExp(
+              '(?<!saturated[ \\t])(?<!trans[ \\t])(?<!monounsaturated[ \\t])(?<!polyunsaturated[ \\t])(?<!mono[ \\t])(?<!poly[ \\t])\\bfat$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?'),
+        );
     final fiber = _extractNumber(
           lower,
           RegExp(
-              r'(?:dietary[ \t]{1,8})?fib(?:er|re)[ \t]{0,16}(?:[:\-][ \t]{0,16})?(\d+(?:[.,]\d+)?)[ \t]{0,4}g?'),
+              '(?:dietary[ \\t]{1,8})?fib(?:er|re)$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?'),
         ) ??
         0.0;
     final sodiumMatch = RegExp(
-      r'sodium[ \t]{0,16}(?:[:\-][ \t]{0,16})?(\d+(?:[.,]\d+)?)[ \t]{0,4}(mg|g)?',
+      r'sodium(?:[ \t]{0,6}\((mg|g)\))?[ \t]{0,16}(?:[:\-][ \t]{0,16})?(\d+(?:[.,]\d+)?)[ \t]{0,4}(mg|g)?',
     ).firstMatch(lower);
     final rawSodium = sodiumMatch != null
-        ? double.tryParse(sodiumMatch.group(1)!.replaceAll(',', '.'))
+        ? double.tryParse(sodiumMatch.group(2)!.replaceAll(',', '.'))
         : null;
+    final sodiumUnit = sodiumMatch?.group(3) ?? sodiumMatch?.group(1);
     final sodium = rawSodium == null
         ? null
-        : (sodiumMatch?.group(2) == 'g' ? rawSodium * 1000.0 : rawSodium);
+        : (sodiumUnit == 'g' ? rawSodium * 1000.0 : rawSodium);
 
     if (kcal == null && protein == null && carbs == null && fat == null) {
       return null;

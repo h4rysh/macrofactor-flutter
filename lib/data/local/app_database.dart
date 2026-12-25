@@ -452,9 +452,15 @@ class AppDatabase {
 
   void clearAccountSession() => profileDao.clearAccountSession();
 
-  void clearAllData() => profileDao.clearAllData();
+  void clearAllData() {
+    foodDao.invalidateFrequencyCache();
+    profileDao.clearAllData();
+  }
 
-  void clearUserData(String userId) => profileDao.clearUserData(userId);
+  void clearUserData(String userId) {
+    foodDao.invalidateFrequencyCache(userId);
+    profileDao.clearUserData(userId);
+  }
 
   // ==========================================
   // Workout Sessions Forwarding Methods
@@ -533,7 +539,18 @@ class AppDatabase {
         final data = await rootBundle.load('assets/database/foods_master.db');
         final bytes =
             data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-        await file.writeAsBytes(bytes, flush: false);
+        final tmpFile = File(
+          '$dbPath.${DateTime.now().microsecondsSinceEpoch}.tmp',
+        );
+        try {
+          await tmpFile.writeAsBytes(bytes, flush: true);
+          await tmpFile.rename(dbPath);
+        } catch (_) {
+          if (await tmpFile.exists()) {
+            await tmpFile.delete();
+          }
+          rethrow;
+        }
       }
 
       final rawDb = sqlite3.open(dbPath);
@@ -636,7 +653,8 @@ class AppDatabase {
             id, uuid, name, category, region, calories, protein, carbs,
             fat, fiber, icon_svg, source, aliases, is_verified,
             diet_tags, allergen_tags, tags_verified, is_single_ingredient
-          FROM master_cat.foods;
+          FROM master_cat.foods
+          WHERE id > 0;
         ''');
         // Back-propagate catalog metadata, region, icons, aliases, visibility,
         // and verified tags ONLY onto matching bundled catalog rows (id + uuid)
@@ -644,6 +662,10 @@ class AppDatabase {
         db.execute('''
           UPDATE foods
           SET
+            name = COALESCE(
+              (SELECT m.name FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              name
+            ),
             category = COALESCE(
               (SELECT m.category FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
               category
@@ -664,9 +686,21 @@ class AppDatabase {
               (SELECT m.calories FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
               calories
             ),
+            protein = COALESCE(
+              (SELECT m.protein FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              protein
+            ),
+            carbs = COALESCE(
+              (SELECT m.carbs FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              carbs
+            ),
             fat = COALESCE(
               (SELECT m.fat FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
               fat
+            ),
+            fiber = COALESCE(
+              (SELECT m.fiber FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              fiber
             ),
             is_verified = COALESCE(
               (SELECT m.is_verified FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
@@ -682,16 +716,23 @@ class AppDatabase {
               (SELECT m.is_single_ingredient FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
               is_single_ingredient
             )
-          WHERE EXISTS (
+          WHERE foods.id > 0 AND foods.created_by_user_id IS NULL AND EXISTS (
             SELECT 1 FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid
           );
         ''');
         db.execute('''
-          INSERT OR IGNORE INTO portion_units (
+          INSERT INTO portion_units (
             id, food_id, unit_name, gram_weight, is_default
           )
           SELECT id, food_id, unit_name, gram_weight, is_default
-          FROM master_cat.portion_units;
+          FROM master_cat.portion_units
+          WHERE food_id > 0
+          ON CONFLICT(id) DO UPDATE SET
+            food_id = excluded.food_id,
+            unit_name = excluded.unit_name,
+            gram_weight = excluded.gram_weight,
+            is_default = excluded.is_default
+          WHERE portion_units.food_id > 0;
         ''');
         db.execute('''
           INSERT OR IGNORE INTO nutrient_definitions (
@@ -704,11 +745,12 @@ class AppDatabase {
           FROM master_cat.nutrient_definitions;
         ''');
         db.execute('''
-          INSERT OR IGNORE INTO food_nutrients (
+          INSERT OR REPLACE INTO food_nutrients (
             food_id, nutrient_id, amount_per_100g
           )
           SELECT food_id, nutrient_id, amount_per_100g
-          FROM master_cat.food_nutrients;
+          FROM master_cat.food_nutrients
+          WHERE food_id > 0;
         ''');
         db.execute('''
           INSERT OR IGNORE INTO barcode_cache (

@@ -369,8 +369,8 @@ void main() {
       final encrypted = await BackupCrypto.encryptBackup(
         plaintextJson: encoded,
         password: 'sique-strong-passphrase',
-        iterations:
-            10000, // Minimum safe KDF floor while keeping unit tests fast
+        iterations: BackupCrypto
+            .minEncryptIterations, // Minimum safe KDF floor for v2 envelopes
       );
       expect(BackupCrypto.isEncryptedEnvelope(encrypted), isTrue);
 

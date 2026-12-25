@@ -132,10 +132,13 @@ class ExpenditureKalmanV5 {
   double _lastMuStepKcal = 0.0;
   double _lastQeStepExtra = 0.0;
   bool _isPaused = false;
+  bool _lastIsComplete = true;
   DateTime? _lastDate;
 
-  ExpenditureState get currentState =>
-      _buildState(_lastDate ?? DateTime.now(), isComplete: true);
+  ExpenditureState get currentState => _buildState(
+        _lastDate ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+        isComplete: _lastIsComplete,
+      );
 
   double get expenditureKcal => _expenditureKcal;
   double get weightKg => _weightKg;
@@ -174,34 +177,42 @@ class ExpenditureKalmanV5 {
   /// Processes a single calendar day observation sequentially.
   ExpenditureState processDay(DailyExpenditureInputV5 input) {
     _lastDate = input.date;
+    _lastIsComplete = input.isDayComplete;
 
-    // 1. Cold start bootstrap if weight uninitialized
+    // 1. Cold start bootstrap if weight uninitialized (skip measurement update
+    //    on the same observation so posterior variance stays at rBase).
     final incomingWeight = input.scaleWeightKg;
+    var didBootstrapWeight = false;
     if (_weightKg == 0.0 &&
         incomingWeight != null &&
         incomingWeight.isFinite &&
         incomingWeight > 0.0) {
       _weightKg = incomingWeight;
       _pWW = rBase;
+      didBootstrapWeight = true;
     }
 
-    // 2. Trailing 7-day adherence window update (partial logs treated as unlogged)
+    // 2. Trailing 7-day adherence window update (complete days only so morning
+    //    weigh-ins before breakfast never prematurely pause the filter).
     final isPartial = input.isPartialLog ||
         input.classification == DayIntakeClassification.partialLogSuspect;
     final effectiveIsLogged = !isPartial && input.isLogged;
-    _trailingAdherence7.add(effectiveIsLogged);
-    if (_trailingAdherence7.length > 7) {
-      _trailingAdherence7.removeAt(0);
+    if (input.isDayComplete) {
+      _trailingAdherence7.add(effectiveIsLogged);
+      if (_trailingAdherence7.length > 7) {
+        _trailingAdherence7.removeAt(0);
+      }
+      final unloggedCount7 =
+          _trailingAdherence7.where((logged) => !logged).length;
+      _isPaused = unloggedCount7 > pauseThresholdDays;
     }
-    final unloggedCount7 =
-        _trailingAdherence7.where((logged) => !logged).length;
-    _isPaused = unloggedCount7 > pauseThresholdDays;
 
-    // 3. Compute heteroscedastic observation noise R_t
+    // 3. Compute heteroscedastic observation noise R_t (lag-1 sodium)
     final effectiveR = _computeHeteroscedasticR(input);
 
-    // 4. Measurement update step (Scale weight observation)
-    if (incomingWeight != null &&
+    // 4. Measurement update step (Scale weight observation, skipping bootstrap day)
+    if (!didBootstrapWeight &&
+        incomingWeight != null &&
         incomingWeight.isFinite &&
         incomingWeight > 0.0 &&
         _weightKg > 0.0) {
@@ -379,34 +390,28 @@ class ExpenditureKalmanV5 {
 
   double _computeHeteroscedasticR(DailyExpenditureInputV5 input) {
     var mSodium = 1.0;
+    // Use lag-1 sodium (yesterday's intake) because dietary sodium water
+    // retention manifests on the following morning's weigh-in.
+    final prevNa = _prevSodiumMg;
     final curNa = input.sodiumMg;
-    final effNa = math.max(curNa ?? 0.0, 0.7 * (_prevSodiumMg ?? 0.0));
-    final List<double> effectiveHistory;
-    if (input.isDayComplete) {
-      if (curNa != null && curNa > 0) {
-        _sodiumHistory14.add(curNa);
-        if (_sodiumHistory14.length > 14) _sodiumHistory14.removeAt(0);
-      }
-      effectiveHistory = _sodiumHistory14;
-    } else {
-      effectiveHistory = (curNa != null && curNa > 0)
-          ? [..._sodiumHistory14, curNa]
-          : _sodiumHistory14;
-    }
-    if (effNa > 0) {
+    if (prevNa != null && prevNa > 0) {
       final double naThreshold;
-      if (effectiveHistory.length >= 5) {
-        final sorted = List<double>.from(effectiveHistory)..sort();
+      if (_sodiumHistory14.length >= 5) {
+        final sorted = List<double>.from(_sodiumHistory14)..sort();
         final median = sorted[sorted.length ~/ 2];
         naThreshold = math.max(median * 1.4, 2800.0);
       } else {
         naThreshold = 3200.0;
       }
-      if (effNa > naThreshold) {
+      if (prevNa > naThreshold) {
         mSodium = 1.60;
       }
     }
     if (input.isDayComplete) {
+      if (curNa != null && curNa > 0) {
+        _sodiumHistory14.add(curNa);
+        if (_sodiumHistory14.length > 14) _sodiumHistory14.removeAt(0);
+      }
       _prevSodiumMg = curNa;
     }
 

@@ -123,6 +123,17 @@ service cloud.firestore {
         || (data[field] is string && data[field].size() <= maxLen);
     }
 
+    function isValidOptionalNullableNumber(data, field, minVal, maxVal) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data)
+        || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
     // ===============================================================
     // Domain Validators (applied to both create and update)
     // ===============================================================
@@ -139,7 +150,13 @@ service cloud.firestore {
         && (!('onboardingCompleted' in d) || d.onboardingCompleted is bool)
         && (!('settings' in d) || (d.settings is map && d.settings.size() <= 200))
         && (!('profile' in d) || (d.profile is map && d.profile.size() <= 50))
-        && (!('activeProgram' in d) || (d.activeProgram is map && d.activeProgram.size() <= 50));
+        && (!('activeProgram' in d) || (
+          d.activeProgram is map
+          && d.activeProgram.size() <= 50
+          && (!('days' in d.activeProgram) || isValidList(d.activeProgram.days, 7))
+          && (!('workoutDays' in d.activeProgram) || isValidList(d.activeProgram.workoutDays, 7))
+          && isValidOptionalNumber(d.activeProgram, 'dailyAverageCalories', 400, 15000)
+        ));
     }
 
     function isValidDailyLog(d, dateId) {
@@ -193,7 +210,7 @@ service cloud.firestore {
         && d.target <= 100000;
     }
 
-    function isValidBodyMeasurement(d, docId) {
+    function isValidBodyMeasurement(d, docId, uid) {
       return d.keys().hasOnly([
           'id',
           'user_id',
@@ -212,7 +229,15 @@ service cloud.firestore {
         ])
         && d.id is string && d.id.size() > 0 && d.id.size() <= 200
         && d.id == docId
-        && d.date is string && d.date.size() > 0 && d.date.size() <= 40
+        && d.user_id is string && d.user_id == uid
+        && d.date is string && isValidDateDoc(d.date)
+        && isValidOptionalNullableNumber(d, 'waist_cm', 10, 300)
+        && isValidOptionalNullableNumber(d, 'hips_cm', 10, 300)
+        && isValidOptionalNullableNumber(d, 'chest_cm', 10, 300)
+        && isValidOptionalNullableNumber(d, 'neck_cm', 10, 300)
+        && isValidOptionalNullableNumber(d, 'biceps_cm', 10, 300)
+        && isValidOptionalNullableNumber(d, 'thigh_cm', 10, 300)
+        && isValidOptionalNullableNumber(d, 'body_fat_pct', 2, 75)
         && isValidOptionalNullableString(d, 'notes', 1000);
     }
 
@@ -239,10 +264,19 @@ service cloud.firestore {
           'updatedAt'
         ])
         && d.id is string && d.id.size() > 0 && d.id.size() <= 200
-        && d.id == docId;
+        && d.id == docId
+        && isValidOptionalNumber(d, 'previousCalories', 400, 15000)
+        && isValidOptionalNumber(d, 'recommendedCalories', 400, 15000)
+        && isValidOptionalNumber(d, 'expenditureKcal', 400, 15000)
+        && isValidOptionalNullableString(d, 'statusNote', 4096)
+        && isValidOptionalNullableString(d, 'signalSummaryJson', 4096)
+        && isValidOptionalNullableString(d, 'appliedModificationsJson', 4096)
+        && isValidOptionalNullableString(d, 'previousProgramJson', 4096)
+        && isValidOptionalNullableString(d, 'previousProfileJson', 4096)
+        && isValidOptionalNullableString(d, 'previousChallengesJson', 16384);
     }
 
-    function isValidWeeklyChallenge(d, docId) {
+    function isValidWeeklyChallenge(d, docId, uid) {
       return d.keys().hasOnly([
           'id',
           'user_id',
@@ -267,11 +301,13 @@ service cloud.firestore {
         ])
         && d.id is string && d.id.size() > 0 && d.id.size() <= 200
         && d.id == docId
+        && d.user_id is string && d.user_id == uid
+        && d.target_value is number && d.target_value > 0 && d.target_value <= 100000
         && isValidOptionalString(d, 'title', 200)
         && isValidOptionalString(d, 'description', 1000);
     }
 
-    function isValidCustomRecipe(d, docId) {
+    function isValidCustomRecipe(d, docId, uid) {
       return d.keys().hasOnly([
           'id',
           'user_id',
@@ -288,7 +324,9 @@ service cloud.firestore {
         ])
         && d.id is string && d.id.size() > 0 && d.id.size() <= 200
         && d.id == docId
+        && d.user_id is string && d.user_id == uid
         && d.name is string && d.name.size() <= 200
+        && d.servings is number && d.servings > 0 && d.servings <= 100
         && (!('ingredients' in d) || isValidList(d.ingredients, 200));
     }
 
@@ -324,7 +362,7 @@ service cloud.firestore {
         && d.caloriesPer100g <= 1000;
     }
 
-    function isValidRepeatItem(d, docId) {
+    function isValidRepeatItem(d, docId, uid) {
       return d.keys().hasOnly([
           'id',
           'user_id',
@@ -348,7 +386,11 @@ service cloud.firestore {
         ])
         && d.id is string && d.id.size() > 0 && d.id.size() <= 200
         && d.id == docId
-        && d.food_name is string && d.food_name.size() <= 200;
+        && d.user_id is string && d.user_id == uid
+        && d.food_name is string && d.food_name.size() <= 200
+        && d.calories is number && d.calories >= 0 && d.calories <= 50000
+        && d.hour is int && d.hour >= 0 && d.hour <= 23
+        && d.active_days_mask is int && d.active_days_mask >= 0 && d.active_days_mask <= 127;
     }
 
     // ===============================================================
@@ -384,7 +426,7 @@ service cloud.firestore {
 
       match /body_measurements/{docId} {
         allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && isValidBodyMeasurement(request.resource.data, docId);
+        allow create, update: if isOwner(uid) && isValidBodyMeasurement(request.resource.data, docId, uid);
       }
 
       match /check_ins/{docId} {
@@ -394,12 +436,12 @@ service cloud.firestore {
 
       match /weekly_challenges/{docId} {
         allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && isValidWeeklyChallenge(request.resource.data, docId);
+        allow create, update: if isOwner(uid) && isValidWeeklyChallenge(request.resource.data, docId, uid);
       }
 
       match /custom_recipes/{docId} {
         allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && isValidCustomRecipe(request.resource.data, docId);
+        allow create, update: if isOwner(uid) && isValidCustomRecipe(request.resource.data, docId, uid);
       }
 
       match /custom_foods/{docId} {
@@ -409,7 +451,7 @@ service cloud.firestore {
 
       match /repeat_items/{docId} {
         allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && isValidRepeatItem(request.resource.data, docId);
+        allow create, update: if isOwner(uid) && isValidRepeatItem(request.resource.data, docId, uid);
       }
     }
 

@@ -345,7 +345,11 @@ class FirestoreUserRepository implements UserCloudRepository {
     final fs = _firestore;
     if (fs == null) return;
     await _userDoc(fs, uid).collection('body_measurements').doc(entry.id).set(
-      {...entry.toMap(), 'updatedAt': FieldValue.serverTimestamp()},
+      {
+        ...entry.toMap(),
+        'user_id': uid,
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
       SetOptions(merge: true),
     );
   }
@@ -394,7 +398,11 @@ class FirestoreUserRepository implements UserCloudRepository {
         .collection('weekly_challenges')
         .doc(challenge.id)
         .set(
-      {...challenge.toMap(), 'updatedAt': FieldValue.serverTimestamp()},
+      {
+        ...challenge.toMap(),
+        'user_id': uid,
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
       SetOptions(merge: true),
     );
   }
@@ -419,6 +427,7 @@ class FirestoreUserRepository implements UserCloudRepository {
     await _userDoc(fs, uid).collection('custom_recipes').doc(recipe.id).set(
       {
         ...BackupCodec.recipeToMap(recipe),
+        'user_id': uid,
         'updatedAt': FieldValue.serverTimestamp(),
       },
       SetOptions(merge: true),
@@ -477,6 +486,7 @@ class FirestoreUserRepository implements UserCloudRepository {
     await _userDoc(fs, uid).collection('repeat_items').doc(item.id).set(
       {
         ...BackupCodec.repeatItemToMap(item),
+        'user_id': uid,
         'updatedAt': FieldValue.serverTimestamp(),
       },
       SetOptions(merge: true),
@@ -672,7 +682,11 @@ class FirestoreUserRepository implements UserCloudRepository {
         in db.bodyMeasurementsDao.getRecentMeasurements(limit: 5000)) {
       writes.add((
         ref: userRef.collection('body_measurements').doc(bm.id),
-        data: {...bm.toMap(), 'updatedAt': FieldValue.serverTimestamp()},
+        data: {
+          ...bm.toMap(),
+          'user_id': uid,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
       ));
     }
 
@@ -690,7 +704,11 @@ class FirestoreUserRepository implements UserCloudRepository {
     for (final ch in challenges) {
       writes.add((
         ref: userRef.collection('weekly_challenges').doc(ch.id),
-        data: {...ch.toMap(), 'updatedAt': FieldValue.serverTimestamp()},
+        data: {
+          ...ch.toMap(),
+          'user_id': uid,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
       ));
     }
 
@@ -699,6 +717,7 @@ class FirestoreUserRepository implements UserCloudRepository {
         ref: userRef.collection('custom_recipes').doc(rec.id),
         data: {
           ...BackupCodec.recipeToMap(rec),
+          'user_id': uid,
           'updatedAt': FieldValue.serverTimestamp(),
         },
       ));
@@ -719,6 +738,7 @@ class FirestoreUserRepository implements UserCloudRepository {
         ref: userRef.collection('repeat_items').doc(rep.id),
         data: {
           ...BackupCodec.repeatItemToMap(rep),
+          'user_id': uid,
           'updatedAt': FieldValue.serverTimestamp(),
         },
       ));

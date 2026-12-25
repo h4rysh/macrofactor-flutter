@@ -46,7 +46,6 @@ class CoachingEngine {
       weightKg: weightKg,
       style: style,
       proteinPref: proteinPref,
-      isWorkoutDay: isWorkoutDay,
       carbShareOverride: carbShareOverride,
     );
   }

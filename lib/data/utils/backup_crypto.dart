@@ -19,12 +19,24 @@ class BackupCrypto {
   const BackupCrypto._();
 
   static const String envelopeFormat = 'sique_encrypted_backup';
-  static const int currentEnvelopeVersion = 1;
-  static const int defaultIterations = 100000;
+  static const int currentEnvelopeVersion = 2;
+  static const int legacyEnvelopeVersion = 1;
+  static const int defaultIterations = 600000;
+  static const int minEncryptIterations = 200000;
   static const int minIterations = 10000;
   static const int maxIterations = 1000000;
   static const int minPasswordLength = 8;
   static const int maxEnvelopeChars = 35 * 1024 * 1024;
+
+  static List<int> _buildAad({
+    required String format,
+    required int version,
+    required String kdf,
+    required int iterations,
+    required String saltB64,
+    required String nonceB64,
+  }) =>
+      utf8.encode('$format|$version|$kdf|$iterations|$saltB64|$nonceB64');
 
   /// Returns true when [rawContent] is an AES-256-GCM Sique backup envelope.
   static bool isEncryptedEnvelope(String rawContent) {
@@ -49,19 +61,20 @@ class BackupCrypto {
     return Isolate.run(() => isEncryptedEnvelope(rawContent));
   }
 
-  /// Encrypts [plaintextJson] using PBKDF2-HMAC-SHA256 (100,000 iterations)
-  /// and authenticated AES-256-GCM, returning a portable JSON envelope.
+  /// Encrypts [plaintextJson] using PBKDF2-HMAC-SHA256 (600,000 iterations default)
+  /// and authenticated AES-256-GCM with header AAD binding (v2 envelope).
   static Future<String> encryptBackup({
     required String plaintextJson,
     required String password,
     int iterations = defaultIterations,
   }) async {
-    if (password.trim().length < minPasswordLength) {
+    final normalizedPassword = password.trim();
+    if (normalizedPassword.length < minPasswordLength) {
       throw const BackupCryptoException(
         'Backup passphrase must be at least $minPasswordLength non-space characters.',
       );
     }
-    if (iterations < minIterations || iterations > maxIterations) {
+    if (iterations < minEncryptIterations || iterations > maxIterations) {
       throw const BackupCryptoException(
         'PBKDF2 iteration count out of safe bounds.',
       );
@@ -73,16 +86,27 @@ class BackupCrypto {
     return Isolate.run(() async {
       final kdf = Pbkdf2.hmacSha256(iterations: iterations, bits: 256);
       final derivedKey = await kdf.deriveKeyFromPassword(
-        password: password,
+        password: normalizedPassword,
         nonce: salt,
       );
 
       final cipher = AesGcm.with256bits();
       final nonce = cipher.newNonce();
+      final saltB64 = base64Encode(salt);
+      final nonceB64 = base64Encode(nonce);
+      final aad = _buildAad(
+        format: envelopeFormat,
+        version: currentEnvelopeVersion,
+        kdf: 'pbkdf2-hmac-sha256',
+        iterations: iterations,
+        saltB64: saltB64,
+        nonceB64: nonceB64,
+      );
       final secretBox = await cipher.encrypt(
         utf8.encode(plaintextJson),
         secretKey: derivedKey,
         nonce: nonce,
+        aad: aad,
       );
 
       final envelope = <String, dynamic>{
@@ -91,8 +115,8 @@ class BackupCrypto {
         'kdf': 'pbkdf2-hmac-sha256',
         'iterations': iterations,
         'cipher': 'aes-256-gcm',
-        'salt': base64Encode(salt),
-        'nonce': base64Encode(secretBox.nonce),
+        'salt': saltB64,
+        'nonce': nonceB64,
         'ciphertext': base64Encode(secretBox.cipherText),
         'mac': base64Encode(secretBox.mac.bytes),
       };
@@ -107,7 +131,8 @@ class BackupCrypto {
     required String envelopeJson,
     required String password,
   }) async {
-    if (password.isEmpty) {
+    final normalizedPassword = password.trim();
+    if (normalizedPassword.isEmpty) {
       throw const BackupCryptoException('Passphrase cannot be empty.');
     }
     if (envelopeJson.length > maxEnvelopeChars) {
@@ -138,7 +163,8 @@ class BackupCrypto {
 
         final rawVersion = envelope['version'];
         final version = rawVersion is int ? rawVersion : null;
-        if (version != currentEnvelopeVersion) {
+        if (version != currentEnvelopeVersion &&
+            version != legacyEnvelopeVersion) {
           throw const BackupCryptoException(
             'Unsupported encrypted backup envelope version.',
           );
@@ -156,14 +182,19 @@ class BackupCrypto {
           );
         }
         final iterations = rawIterations;
-        if (iterations < minIterations || iterations > maxIterations) {
+        final requiredMin = version == currentEnvelopeVersion
+            ? minEncryptIterations
+            : minIterations;
+        if (iterations < requiredMin || iterations > maxIterations) {
           throw const BackupCryptoException(
             'Encrypted backup KDF iteration count out of allowed range.',
           );
         }
 
-        final salt = base64Decode(envelope['salt'] as String);
-        final nonce = base64Decode(envelope['nonce'] as String);
+        final saltB64 = envelope['salt'] as String;
+        final nonceB64 = envelope['nonce'] as String;
+        final salt = base64Decode(saltB64);
+        final nonce = base64Decode(nonceB64);
         final cipherText = base64Decode(envelope['ciphertext'] as String);
         final macBytes = base64Decode(envelope['mac'] as String);
         if (salt.length != 16 || nonce.length != 12 || macBytes.length != 16) {
@@ -174,14 +205,26 @@ class BackupCrypto {
 
         final kdf = Pbkdf2.hmacSha256(iterations: iterations, bits: 256);
         final derivedKey = await kdf.deriveKeyFromPassword(
-          password: password,
+          password:
+              version == legacyEnvelopeVersion ? password : normalizedPassword,
           nonce: salt,
         );
 
         final cipher = AesGcm.with256bits();
+        final aad = version == currentEnvelopeVersion
+            ? _buildAad(
+                format: envelopeFormat,
+                version: version!,
+                kdf: 'pbkdf2-hmac-sha256',
+                iterations: iterations,
+                saltB64: saltB64,
+                nonceB64: nonceB64,
+              )
+            : const <int>[];
         return cipher.decrypt(
           SecretBox(cipherText, nonce: nonce, mac: Mac(macBytes)),
           secretKey: derivedKey,
+          aad: aad,
         );
       });
       return utf8.decode(clearBytes);

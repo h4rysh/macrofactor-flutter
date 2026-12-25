@@ -36,6 +36,15 @@ class FoodDao {
   final String? dbPath;
   String userId;
   String Function()? _userIdProvider;
+  final Map<String, Map<int, int>> _freqCacheByUser = {};
+
+  void invalidateFrequencyCache([String? userId]) {
+    if (userId != null) {
+      _freqCacheByUser.remove(userId);
+    } else {
+      _freqCacheByUser.clear();
+    }
+  }
 
   set userIdProvider(String Function()? provider) => _userIdProvider = provider;
 
@@ -177,6 +186,8 @@ class FoodDao {
   }
 
   Map<int, int> _loadUserFoodFrequencyMap(String uid) {
+    final cached = _freqCacheByUser[uid];
+    if (cached != null) return cached;
     CommonPreparedStatement? stmt;
     try {
       final prepared = _db.prepare(
@@ -191,6 +202,7 @@ class FoodDao {
           map[fid] = cnt;
         }
       }
+      _freqCacheByUser[uid] = map;
       return map;
     } on SqliteException {
       return const {};
@@ -493,6 +505,7 @@ class FoodDao {
         syncUuid,
         updatedAt,
       ]);
+      _freqCacheByUser.remove(uid);
       return _db.lastInsertRowId;
     } finally {
       stmt.dispose();
@@ -548,6 +561,7 @@ class FoodDao {
         id,
         uid,
       ]);
+      _freqCacheByUser.remove(uid);
     } finally {
       stmt.dispose();
     }
@@ -614,6 +628,7 @@ class FoodDao {
         syncUuid,
         updatedAt,
       ]);
+      _freqCacheByUser.remove(uid);
       return entry.id!;
     } finally {
       stmt.dispose();
@@ -645,6 +660,7 @@ class FoodDao {
           _db.prepare('DELETE FROM food_logs WHERE id = ? AND user_id = ?;');
       try {
         stmt.execute([id, uid]);
+        _freqCacheByUser.remove(uid);
       } finally {
         stmt.dispose();
       }
@@ -658,6 +674,7 @@ class FoodDao {
     ''');
     try {
       stmt.execute([nowIso, nowIso, id, uid]);
+      _freqCacheByUser.remove(uid);
     } finally {
       stmt.dispose();
     }

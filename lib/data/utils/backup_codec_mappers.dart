@@ -166,7 +166,7 @@ class _BackupSecondaryMappers {
       servings: BackupCodec._clampFinite(
         m['servings'] as num?,
         1.0,
-        1000.0,
+        100.0,
         fallback: 1.0,
       ).round(),
       totalWeightG: BackupCodec._clampOptionalFinite(

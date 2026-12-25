@@ -8,22 +8,24 @@ import 'package:sique/domain/models/user_profile.dart';
 class MacroAllocationService {
   const MacroAllocationService._();
 
+  static const double ketoCarbCapGrams = 35.0;
+  static const double lowCarbCapGrams = 120.0;
+
   /// Calculates baseline daily average calories for a user profile and Bayesian expenditure.
-  /// Honors Manual custom calories, active Diet Breaks (1.0x TDEE maintenance),
-  /// and Reverse Diet weekly ramp pacing when climbing back toward expenditure.
+  /// Honors Manual custom calories (clamped to physiological [calorieFloor]),
+  /// active Diet Breaks (1.0x TDEE maintenance), and Reverse Diet weekly ramp pacing.
   static double calculateDailyAverageCalories({
     required UserProfile profile,
     required double expenditureKcal,
     double? previousAvgCalories,
     bool applyReverseRamp = true,
   }) {
-    if (profile.customCalories != null && profile.customCalories!.isFinite) {
-      return profile.customCalories!.clamp(400.0, 10000.0).roundToDouble();
-    }
-
     final safeFloor = profile.calorieFloor.isFinite
         ? profile.calorieFloor.clamp(800.0, 6500.0)
         : 1200.0;
+    if (profile.customCalories != null && profile.customCalories!.isFinite) {
+      return profile.customCalories!.clamp(safeFloor, 10000.0).roundToDouble();
+    }
     final safeExp = expenditureKcal.isFinite && expenditureKcal > 0
         ? expenditureKcal
         : 2000.0;
@@ -79,7 +81,6 @@ class MacroAllocationService {
     required double weightKg,
     required MacroProgramStyle style,
     required ProteinPreference proteinPref,
-    bool isWorkoutDay = false,
     double? carbShareOverride,
   }) {
     double proteinGrams;
@@ -117,15 +118,17 @@ class MacroAllocationService {
           fatGrams = ((calories * 0.18) / 9.0).roundToDouble();
         case MacroProgramStyle.lowCarb:
           proteinGrams = (proteinPref.gramsPerKg * weightKg).roundToDouble();
-          carbsGrams =
-              ((calories * 0.20) / 4.0).clamp(40.0, 140.0).roundToDouble();
+          carbsGrams = ((calories * 0.20) / 4.0)
+              .clamp(40.0, lowCarbCapGrams)
+              .roundToDouble();
           final remForFat =
               calories - (proteinGrams * 4.0) - (carbsGrams * 4.0);
           fatGrams = (remForFat / 9.0).roundToDouble();
         case MacroProgramStyle.keto:
           proteinGrams = (proteinPref.gramsPerKg * weightKg).roundToDouble();
-          carbsGrams =
-              (calories * 0.05 / 4.0).clamp(25.0, 45.0).roundToDouble();
+          carbsGrams = (calories * 0.05 / 4.0)
+              .clamp(20.0, ketoCarbCapGrams)
+              .roundToDouble();
           final remForFat =
               calories - (proteinGrams * 4.0) - (carbsGrams * 4.0);
           fatGrams = (remForFat / 9.0).roundToDouble();
@@ -140,7 +143,8 @@ class MacroAllocationService {
     if (carbShareOverride == null &&
         (style == MacroProgramStyle.keto ||
             style == MacroProgramStyle.lowCarb)) {
-      final carbCap = style == MacroProgramStyle.keto ? 35.0 : 120.0;
+      final carbCap =
+          style == MacroProgramStyle.keto ? ketoCarbCapGrams : lowCarbCapGrams;
       carbsGrams = carbsGrams.clamp(0.0, carbCap);
       final minProteinCals = minProteinGrams * 4.0;
       final minFatCals = minFatGrams * 9.0;
@@ -205,8 +209,16 @@ class MacroAllocationService {
     var f = fatGrams.clamp(20.0, 1000.0).roundToDouble();
     var c = carbsGrams.clamp(0.0, 2000.0).roundToDouble();
 
-    // Reconcile integer macro targets so that |4P + 9F + 4C - calories| <= 2.0 kcal
-    final maxCarb = style == MacroProgramStyle.keto ? 35.0 : 2000.0;
+    // Bounded exact residual minimization so |4P + 9F + 4C - calories| is minimized
+    // without oscillating when keto hits the carb cap.
+    final maxCarb = style == MacroProgramStyle.keto
+        ? ketoCarbCapGrams
+        : (style == MacroProgramStyle.lowCarb && carbShareOverride == null
+            ? lowCarbCapGrams
+            : 2000.0);
+    double evalErr(double pp, double ff, double cc) =>
+        (targetCals - ((pp * 4.0) + (ff * 9.0) + (cc * 4.0))).abs();
+
     var residual = targetCals - ((p * 4.0) + (f * 9.0) + (c * 4.0));
     if (residual.abs() > 2.0) {
       final carbAdjustment = (residual / 4.0).roundToDouble();
@@ -221,29 +233,32 @@ class MacroAllocationService {
       }
     }
 
-    int guardIterations = 0;
-    while (((p * 4.0) + (f * 9.0) + (c * 4.0) - targetCals).abs() > 2.0 &&
-        guardIterations < 20) {
-      guardIterations++;
-      final diff = targetCals - ((p * 4.0) + (f * 9.0) + (c * 4.0));
-      if (diff > 2.0) {
-        if (style == MacroProgramStyle.keto && c >= 35.0) {
-          f += 1.0;
-        } else {
-          c += 1.0;
+    var bestP = p;
+    var bestF = f;
+    var bestC = c;
+    var bestErr = evalErr(p, f, c);
+    if (bestErr > 2.0) {
+      for (final dp in const [0, -1, 1]) {
+        for (final df in const [0, -1, 1]) {
+          for (final dc in const [0, -1, 1, -2, 2]) {
+            final np = (p + dp).clamp(30.0, 1000.0);
+            final nf = (f + df).clamp(20.0, 1000.0);
+            final nc = (c + dc).clamp(0.0, maxCarb);
+            final err = evalErr(np, nf, nc);
+            if (err < bestErr) {
+              bestErr = err;
+              bestP = np;
+              bestF = nf;
+              bestC = nc;
+            }
+          }
         }
-      } else if (diff < -2.0) {
-        if (c >= 1.0) {
-          c -= 1.0;
-        } else if (f > 20.0) {
-          f -= 1.0;
-        } else if (p > 30.0) {
-          p -= 1.0;
-        } else {
-          break;
-        }
+        if (bestErr <= 2.0) break;
       }
     }
+    p = bestP;
+    f = bestF;
+    c = bestC;
 
     return MacroTarget(
       calories: targetCals,

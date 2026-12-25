@@ -184,7 +184,6 @@ class WeeklyProgramBuilder {
           weightKg: profile.currentWeightKg,
           style: style,
           proteinPref: profile.proteinPreference,
-          isWorkoutDay: isWorkout,
           carbShareOverride: carbShareOverride,
         );
       }
@@ -408,7 +407,6 @@ class WeeklyProgramBuilder {
           weightKg: profile.currentWeightKg,
           style: currentProgram.style,
           proteinPref: profile.proteinPreference,
-          isWorkoutDay: baseDay.isWorkoutDay,
           carbShareOverride: collabOverride,
         );
         mergedDays.add(
