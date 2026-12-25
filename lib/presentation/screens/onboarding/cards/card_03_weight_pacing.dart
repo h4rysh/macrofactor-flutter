@@ -322,7 +322,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                             final parsed = double.tryParse(
                                 val.trim().replaceAll(',', '.'));
                             final maxDisplay =
-                                widget.useImperialUnits ? 1100.0 : 500.0;
+                                widget.useImperialUnits ? 771.6 : 350.0;
                             if (parsed != null &&
                                 parsed.isFinite &&
                                 parsed > 0 &&

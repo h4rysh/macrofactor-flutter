@@ -76,7 +76,7 @@ class CustomRecipesNotifier extends StateNotifier<List<CustomRecipe>> {
 
     for (final ing in recipe.ingredients) {
       final safeGrams = ing.gramWeight > 0 ? ing.gramWeight : 100.0;
-      final catalogFood = ing.foodId > 0 ? db.getFoodById(ing.foodId) : null;
+      final catalogFood = ing.foodId != 0 ? db.getFoodById(ing.foodId) : null;
       final per100Factor = 100.0 / safeGrams;
 
       final food = catalogFood ??

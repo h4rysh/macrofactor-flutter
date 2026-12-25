@@ -350,7 +350,7 @@ class CoachingDataAggregator {
              f.category AS food_category
       FROM food_logs fl
       LEFT JOIN foods f ON f.id = fl.food_id
-      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+      WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
       ORDER BY fl.date ASC, fl.logged_at ASC, fl.id ASC;
     '''
         : '''
@@ -359,7 +359,7 @@ class CoachingDataAggregator {
              fl.oil_modifier, fl.logged_at,
              NULL AS food_category
       FROM food_logs fl
-      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+      WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
       ORDER BY fl.date ASC, fl.logged_at ASC, fl.id ASC;
     ''';
     final stmt = _db.rawDb.prepare(sql);
@@ -441,13 +441,13 @@ class CoachingDataAggregator {
       SELECT fl.food_id AS fid, COUNT(*) AS cnt, MAX(f.category) AS cat
       FROM food_logs fl
       LEFT JOIN foods f ON f.id = fl.food_id
-      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+      WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
       GROUP BY fl.food_id;
     '''
         : '''
       SELECT fl.food_id AS fid, COUNT(*) AS cnt, NULL AS cat
       FROM food_logs fl
-      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+      WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
       GROUP BY fl.food_id;
     ''';
     final stmt = _db.rawDb.prepare(sql);

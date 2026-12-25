@@ -82,7 +82,7 @@ void main() {
 
       expect(
         rawDb.select('PRAGMA user_version;').first.values.first,
-        equals(9),
+        equals(10),
       );
       final cols = rawDb
           .select("PRAGMA table_info('foods');")

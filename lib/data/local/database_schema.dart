@@ -20,7 +20,10 @@ class DatabaseSchema {
       fiber REAL NOT NULL,
       oil_modifier TEXT NOT NULL,
       logged_at TEXT NOT NULL,
-      icon_svg TEXT NOT NULL
+      icon_svg TEXT NOT NULL,
+      sync_uuid TEXT,
+      updated_at TEXT,
+      deleted_at TEXT
     );
   ''';
 
@@ -30,6 +33,14 @@ class DatabaseSchema {
 
   static const String createFoodLogsUserDateIndex = '''
     CREATE INDEX IF NOT EXISTS idx_food_logs_user_date ON food_logs(user_id, date, logged_at);
+  ''';
+
+  static const String createFoodLogsUserFoodIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_food_logs_user_food ON food_logs(user_id, food_id);
+  ''';
+
+  static const String createFoodLogsSyncUuidIndex = '''
+    CREATE INDEX IF NOT EXISTS idx_food_logs_sync_uuid ON food_logs(user_id, sync_uuid);
   ''';
 
   static const String createWeightLogsTable = '''
@@ -266,7 +277,10 @@ class DatabaseSchema {
       user_id TEXT NOT NULL DEFAULT 'default_user',
       date TEXT NOT NULL,
       amount_ml INTEGER NOT NULL,
-      logged_at TEXT NOT NULL
+      logged_at TEXT NOT NULL,
+      sync_uuid TEXT,
+      updated_at TEXT,
+      deleted_at TEXT
     );
   ''';
 

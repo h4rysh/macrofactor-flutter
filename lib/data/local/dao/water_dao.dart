@@ -1,5 +1,21 @@
+import 'dart:math' as math;
+
 import 'package:sique/domain/models/lifestyle_models.dart';
 import 'package:sqlite3/common.dart';
+
+final math.Random _waterUuidRng = math.Random.secure();
+
+String _generateWaterSyncUuidV4() {
+  final bytes = List<int>.generate(16, (_) => _waterUuidRng.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  String hex(int b) => b.toRadixString(16).padLeft(2, '0');
+  return '${hex(bytes[0])}${hex(bytes[1])}${hex(bytes[2])}${hex(bytes[3])}-'
+      '${hex(bytes[4])}${hex(bytes[5])}-'
+      '${hex(bytes[6])}${hex(bytes[7])}-'
+      '${hex(bytes[8])}${hex(bytes[9])}-'
+      '${hex(bytes[10])}${hex(bytes[11])}${hex(bytes[12])}${hex(bytes[13])}${hex(bytes[14])}${hex(bytes[15])}';
+}
 
 /// Data Access Object managing hydration tracking with multi-tenant data scoping.
 class WaterDao {
@@ -25,6 +41,8 @@ class WaterDao {
     DateTime? date,
     DateTime? loggedAt,
     String? userId,
+    String? syncUuid,
+    DateTime? updatedAt,
   }) {
     if (amountMl <= 0 || amountMl > 10000) return;
     final uid = userId ?? effectiveUserId;
@@ -32,14 +50,26 @@ class WaterDao {
     final effectiveDate = date ?? now;
     final dateStr =
         '${effectiveDate.year.toString().padLeft(4, '0')}-${effectiveDate.month.toString().padLeft(2, '0')}-${effectiveDate.day.toString().padLeft(2, '0')}';
+    final effectiveUuid = (syncUuid != null && syncUuid.isNotEmpty)
+        ? syncUuid
+        : _generateWaterSyncUuidV4();
+    final effectiveUpdatedAt =
+        (updatedAt ?? DateTime.now().toUtc()).toUtc().toIso8601String();
 
     final stmt = _db.prepare('''
-      INSERT INTO water_logs (user_id, date, amount_ml, logged_at)
-      VALUES (?, ?, ?, ?);
+      INSERT INTO water_logs (user_id, date, amount_ml, logged_at, sync_uuid, updated_at, deleted_at)
+      VALUES (?, ?, ?, ?, ?, ?, NULL);
     ''');
 
     try {
-      stmt.execute([uid, dateStr, amountMl, now.toIso8601String()]);
+      stmt.execute([
+        uid,
+        dateStr,
+        amountMl,
+        now.toIso8601String(),
+        effectiveUuid,
+        effectiveUpdatedAt,
+      ]);
     } finally {
       stmt.dispose();
     }
@@ -54,7 +84,7 @@ class WaterDao {
     final stmt = _db.prepare('''
       SELECT SUM(amount_ml) AS total_ml
       FROM water_logs
-      WHERE user_id = ? AND date = ?;
+      WHERE user_id = ? AND date = ? AND deleted_at IS NULL;
     ''');
 
     try {
@@ -74,7 +104,7 @@ class WaterDao {
 
     final stmt = _db.prepare('''
       SELECT * FROM water_logs
-      WHERE user_id = ? AND date = ?
+      WHERE user_id = ? AND date = ? AND deleted_at IS NULL
       ORDER BY logged_at ASC;
     ''');
 
@@ -92,13 +122,13 @@ class WaterDao {
     final sql = limit != null && limit > 0
         ? '''
           SELECT * FROM water_logs
-          WHERE user_id = ?
+          WHERE user_id = ? AND deleted_at IS NULL
           ORDER BY date DESC, logged_at DESC
           LIMIT ?;
         '''
         : '''
           SELECT * FROM water_logs
-          WHERE user_id = ?
+          WHERE user_id = ? AND deleted_at IS NULL
           ORDER BY date ASC, logged_at ASC;
         ''';
     final stmt = _db.prepare(sql);

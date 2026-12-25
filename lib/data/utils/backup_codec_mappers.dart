@@ -72,10 +72,12 @@ class _BackupSecondaryMappers {
       source: m['source'] as String? ?? 'Custom',
       aliases: m['aliases'] as String? ?? '',
       isVerified: m['isVerified'] as bool? ?? false,
-      dietTags: m['diet_tags'] as String?,
-      allergenTags: m['allergen_tags'] as String?,
-      tagsVerified: (m['tags_verified'] as num?)?.toInt() ?? 0,
-      isSingleIngredient: (m['is_single_ingredient'] as num?)?.toInt() ?? 0,
+      dietTags: m['diet_tags'] is String ? m['diet_tags'] as String : null,
+      allergenTags:
+          m['allergen_tags'] is String ? m['allergen_tags'] as String : null,
+      tagsVerified: 0,
+      isSingleIngredient:
+          ((m['is_single_ingredient'] as num?)?.toInt() ?? 0) == 1 ? 1 : 0,
     );
   }
 
@@ -86,6 +88,13 @@ class _BackupSecondaryMappers {
             .round(),
         loggedAt: DateTime.tryParse(m['logged_at']?.toString() ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
+        syncUuid:
+            m['sync_uuid'] is String && (m['sync_uuid'] as String).isNotEmpty
+                ? m['sync_uuid'] as String
+                : null,
+        updatedAt: m['updated_at'] != null
+            ? DateTime.tryParse(m['updated_at'].toString())
+            : null,
       );
 
   static Map<String, dynamic> fastingSessionToMap(FastingSession f) => {

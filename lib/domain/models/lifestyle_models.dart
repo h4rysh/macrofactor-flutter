@@ -10,6 +10,8 @@ class WaterLog {
     required this.date,
     required this.amountMl,
     required this.loggedAt,
+    this.syncUuid,
+    this.updatedAt,
   });
 
   final int? id;
@@ -17,8 +19,13 @@ class WaterLog {
   final String date; // YYYY-MM-DD
   final int amountMl;
   final DateTime loggedAt;
+  final String? syncUuid;
+  final DateTime? updatedAt;
 
   factory WaterLog.fromRow(Row row) {
+    final rawSyncUuid = row.containsKey('sync_uuid') ? row['sync_uuid'] : null;
+    final rawUpdatedAt =
+        row.containsKey('updated_at') ? row['updated_at'] : null;
     return WaterLog(
       id: row['id'] as int?,
       userId: row['user_id'] as String? ?? 'default_user',
@@ -26,6 +33,11 @@ class WaterLog {
       amountMl: row['amount_ml'] as int,
       loggedAt: DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
+      syncUuid:
+          rawSyncUuid is String && rawSyncUuid.isNotEmpty ? rawSyncUuid : null,
+      updatedAt: rawUpdatedAt != null
+          ? DateTime.tryParse(rawUpdatedAt.toString())
+          : null,
     );
   }
 
@@ -34,6 +46,8 @@ class WaterLog {
         'date': date,
         'amount_ml': amountMl,
         'logged_at': loggedAt.toIso8601String(),
+        if (syncUuid != null) 'sync_uuid': syncUuid,
+        if (updatedAt != null) 'updated_at': updatedAt!.toIso8601String(),
       };
 }
 

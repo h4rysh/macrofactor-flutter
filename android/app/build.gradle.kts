@@ -10,8 +10,11 @@ plugins {
 }
 
 // Populate google-services.json from template ONLY for non-release builds
-// unless -PallowDummyReleaseConfig=true is explicitly passed for local smoke checks.
+// inside src/debug/ (gitignored) so the working tree android/app/google-services.json
+// can never be silently polluted with placeholder credentials.
 val googleServicesFile = file("google-services.json")
+val debugGoogleServicesFile = file("src/debug/google-services.json")
+val releaseGoogleServicesFile = file("src/release/google-services.json")
 val googleServicesTemplate = file("google-services.json.example")
 val isReleaseTaskRequested = gradle.startParameter.taskNames.any {
     it.contains("Release", ignoreCase = true)
@@ -19,13 +22,43 @@ val isReleaseTaskRequested = gradle.startParameter.taskNames.any {
 val allowDummyReleaseConfig =
     (project.findProperty("allowDummyReleaseConfig") as? String)?.toBoolean() == true
 
+if (googleServicesFile.exists() || !allowDummyReleaseConfig) {
+    if (releaseGoogleServicesFile.exists()) {
+        releaseGoogleServicesFile.delete()
+    }
+}
+
 if (!googleServicesFile.exists()) {
-    if ((!isReleaseTaskRequested || allowDummyReleaseConfig) && googleServicesTemplate.exists()) {
-        googleServicesTemplate.copyTo(googleServicesFile)
-    } else if (isReleaseTaskRequested) {
+    if (!isReleaseTaskRequested && googleServicesTemplate.exists()) {
+        debugGoogleServicesFile.parentFile.mkdirs()
+        if (!debugGoogleServicesFile.exists()) {
+            googleServicesTemplate.copyTo(debugGoogleServicesFile)
+        }
+    } else if (isReleaseTaskRequested && !allowDummyReleaseConfig) {
         throw GradleException(
             "Release build aborted: android/app/google-services.json is missing. " +
                 "Provide a real Firebase configuration or pass -PallowDummyReleaseConfig=true for local smoke verification."
+        )
+    } else if (isReleaseTaskRequested && allowDummyReleaseConfig && googleServicesTemplate.exists()) {
+        releaseGoogleServicesFile.parentFile.mkdirs()
+        googleServicesTemplate.copyTo(releaseGoogleServicesFile, overwrite = true)
+    }
+} else if (isReleaseTaskRequested && !allowDummyReleaseConfig && googleServicesTemplate.exists()) {
+    val realContent = googleServicesFile.readText()
+    val templateContent = googleServicesTemplate.readText()
+    val placeholderProjectId = Regex(""""project_id"\s*:\s*"([^"]+)"""").find(templateContent)?.groupValues?.get(1)
+    val placeholderAppId = Regex(""""mobilesdk_app_id"\s*:\s*"([^"]+)"""").find(templateContent)?.groupValues?.get(1)
+    val realProjectId = Regex(""""project_id"\s*:\s*"([^"]+)"""").find(realContent)?.groupValues?.get(1)
+    val realAppId = Regex(""""mobilesdk_app_id"\s*:\s*"([^"]+)"""").find(realContent)?.groupValues?.get(1)
+    if (realProjectId.isNullOrBlank() ||
+        realAppId.isNullOrBlank() ||
+        realProjectId == placeholderProjectId ||
+        realAppId == placeholderAppId
+    ) {
+        throw GradleException(
+            "Release build aborted: android/app/google-services.json contains placeholder " +
+                "values from google-services.json.example. Provide real Firebase credentials " +
+                "or pass -PallowDummyReleaseConfig=true for local smoke verification."
         )
     }
 }

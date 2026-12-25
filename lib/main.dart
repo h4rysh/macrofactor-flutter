@@ -54,37 +54,40 @@ void _configureGlobalErrorBoundaries({bool enableCrashlytics = false}) {
         WidgetsBinding.instance.platformDispatcher.platformBrightness ==
             Brightness.light;
     final sc = isLight ? SiqueColors.light : SiqueColors.dark;
-    return Material(
-      color: sc.background,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: sc.cardSurface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: sc.cardBorder),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  color: sc.textSecondary,
-                  size: 28,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'Something went wrong displaying this section.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: sc.textPrimary,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Material(
+        color: sc.background,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: sc.cardSurface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: sc.cardBorder),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    color: sc.textSecondary,
+                    size: 28,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  Text(
+                    'Something went wrong displaying this section.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: sc.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -116,22 +119,12 @@ Future<AppDatabase?> _openDatabase(void Function(Object error)? onError) async {
   } catch (e, st) {
     onError?.call(e);
     developer.log(
-      'AppDatabase.open failed during application startup; attempting recovery',
+      'AppDatabase.open failed during application startup; surfacing error UI',
       name: 'Startup',
       error: e,
       stackTrace: st,
     );
-    try {
-      return AppDatabase.inMemory();
-    } catch (inMemErr, inMemSt) {
-      developer.log(
-        'In-memory fallback database failed to initialize',
-        name: 'Startup',
-        error: inMemErr,
-        stackTrace: inMemSt,
-      );
-      return null;
-    }
+    return null;
   }
 }
 

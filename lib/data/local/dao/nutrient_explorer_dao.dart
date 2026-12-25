@@ -61,7 +61,7 @@ class NutrientExplorerDao {
     var totalKcal = 0.0;
     final dayStmt = db.prepare('''
       SELECT COUNT(DISTINCT date) AS d, COALESCE(SUM(calories), 0.0) AS k
-      FROM food_logs WHERE user_id = ? AND date >= ? AND date <= ?;
+      FROM food_logs WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?;
     ''');
     try {
       final rows = dayStmt.select([userId, startStr, endStr]);
@@ -95,7 +95,7 @@ class NutrientExplorerDao {
              SUM(fl.calories) AS cov
       FROM food_logs fl
       INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
-      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+      WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
       GROUP BY fn.nutrient_id;
     ''');
     try {
@@ -167,7 +167,7 @@ class NutrientExplorerDao {
              SUM((fl.gram_weight / 100.0) * fn.amount_per_100g) AS amt
       FROM food_logs fl
       INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
-      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ? AND fn.nutrient_id = ?
+      WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ? AND fn.nutrient_id = ?
       GROUP BY fl.food_id, fl.food_name
       ORDER BY amt DESC LIMIT 5;
     ''');

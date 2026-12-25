@@ -100,7 +100,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
     final current =
         double.tryParse(_weightController.text.replaceAll(',', '.')) ??
             defaultDisplay;
-    final maxVal = useLbs ? 1100.0 : 500.0;
+    final maxVal = useLbs ? 771.6 : 350.0;
     final minVal = useLbs ? 44.1 : 20.0;
     final updated = (current + delta).clamp(minVal, maxVal);
     setState(() {
@@ -185,6 +185,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                 dateStr,
                 entry.weightKg,
                 entry.note,
+                source: entry.source,
               );
             },
           ),
@@ -218,7 +219,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
     double? previewTrendWeight;
     if (parsedWeightKg != null &&
         parsedWeightKg >= 20.0 &&
-        parsedWeightKg <= 500.0) {
+        parsedWeightKg <= 350.0) {
       final simulatedList = List<ScaleWeightEntry>.from(existingWeights)
         ..removeWhere(
             (e) => DateFormat('yyyy-MM-dd').format(e.date) == _selectedDate)
@@ -591,15 +592,15 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                 const SizedBox(height: 20),
 
                 if (parsedWeightKg != null &&
-                    (parsedWeightKg < 20.0 || parsedWeightKg > 500.0)) ...[
+                    (parsedWeightKg < 20.0 || parsedWeightKg > 350.0)) ...[
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Semantics(
                       liveRegion: true,
                       child: Text(
                         useLbs
-                            ? 'Enter a weight between 44.1 and 1,102.3 lbs.'
-                            : 'Enter a weight between 20.0 and 500.0 kg.',
+                            ? 'Enter a weight between 44.1 and 771.6 lbs.'
+                            : 'Enter a weight between 20.0 and 350.0 kg.',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -617,7 +618,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     onPressed: (parsedWeight != null &&
                             parsedWeightKg != null &&
                             parsedWeightKg >= 20.0 &&
-                            parsedWeightKg <= 500.0 &&
+                            parsedWeightKg <= 350.0 &&
                             !_isSubmitting)
                         ? () => _handleSave(parsedWeight, useLbs: useLbs)
                         : null,

@@ -40,7 +40,7 @@ class CoachingMicronutrientLoader {
              SUM(fl.calories) AS cov
       FROM food_logs fl
       INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
-      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ? AND fn.nutrient_id = 4
+      WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ? AND fn.nutrient_id = 4
       GROUP BY fl.date;
     ''');
     final out = <String, ({double amountMg, double coveredKcal})>{};
@@ -76,7 +76,7 @@ class CoachingMicronutrientLoader {
              SUM(fl.calories) AS cov
       FROM food_logs fl
       INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
-      WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+      WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
       GROUP BY fn.nutrient_id;
     ''');
     try {

@@ -250,10 +250,10 @@ class BackupExportRepository {
             source: cf.source,
             aliases: cf.aliases,
             isVerified: false,
-            dietTags: null,
-            allergenTags: null,
+            dietTags: cf.dietTags,
+            allergenTags: cf.allergenTags,
             tagsVerified: 0,
-            isSingleIngredient: 0,
+            isSingleIngredient: cf.isSingleIngredient == 1 ? 1 : 0,
           ),
           userId: uid,
         );
@@ -331,6 +331,8 @@ class BackupExportRepository {
           date: DateTime.tryParse(w.date),
           userId: uid,
           loggedAt: w.loggedAt,
+          syncUuid: w.syncUuid,
+          updatedAt: w.updatedAt,
         );
       }
 
@@ -339,15 +341,26 @@ class BackupExportRepository {
       }
 
       for (final rec in decoded.customRecipes) {
+        final remappedIngredients = rec.ingredients
+            .map(
+              (ing) => ing.copyWith(
+                foodId: remappedFoodIds[ing.foodId] ?? ing.foodId,
+              ),
+            )
+            .toList(growable: false);
         db.recipesDao.upsertRecipe(
-          rec,
+          rec.copyWith(ingredients: remappedIngredients),
           userId: uid,
           manageTransaction: false,
         );
       }
 
       for (final rep in decoded.repeatItems) {
-        db.diaryToolsDao.upsertRepeatItem(rep, userId: uid);
+        final mappedFoodId = remappedFoodIds[rep.foodId];
+        db.diaryToolsDao.upsertRepeatItem(
+          mappedFoodId != null ? rep.copyWith(foodId: mappedFoodId) : rep,
+          userId: uid,
+        );
       }
 
       for (final entry in decoded.dayNotes.entries) {

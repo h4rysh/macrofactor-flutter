@@ -47,6 +47,31 @@ class RepeatItemRecord {
     return (activeDaysMask & bit) != 0;
   }
 
+  RepeatItemRecord copyWith({
+    int? foodId,
+  }) {
+    return RepeatItemRecord(
+      id: id,
+      userId: userId,
+      foodId: foodId ?? this.foodId,
+      foodName: foodName,
+      mealType: mealType,
+      hour: hour,
+      servingQuantity: servingQuantity,
+      unitName: unitName,
+      gramWeight: gramWeight,
+      calories: calories,
+      protein: protein,
+      carbs: carbs,
+      fat: fat,
+      fiber: fiber,
+      activeDaysMask: activeDaysMask,
+      isActive: isActive,
+      lastLoggedDate: lastLoggedDate,
+      createdAt: createdAt,
+    );
+  }
+
   factory RepeatItemRecord.fromRow(Row row) {
     return RepeatItemRecord(
       id: row['id'] as String,

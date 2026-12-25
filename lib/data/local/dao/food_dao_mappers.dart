@@ -53,6 +53,9 @@ class FoodDaoMappers {
   }
 
   static FoodLogEntry mapFoodLogEntryRow(Row row) {
+    final rawSyncUuid = row.containsKey('sync_uuid') ? row['sync_uuid'] : null;
+    final rawUpdatedAt =
+        row.containsKey('updated_at') ? row['updated_at'] : null;
     return FoodLogEntry(
       id: row['id'] as int,
       date: row['date'] as String,
@@ -77,6 +80,11 @@ class FoodDaoMappers {
       loggedAt: DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       iconSvg: row['icon_svg'] as String,
+      syncUuid:
+          rawSyncUuid is String && rawSyncUuid.isNotEmpty ? rawSyncUuid : null,
+      updatedAt: rawUpdatedAt != null
+          ? DateTime.tryParse(rawUpdatedAt.toString())
+          : null,
     );
   }
 }

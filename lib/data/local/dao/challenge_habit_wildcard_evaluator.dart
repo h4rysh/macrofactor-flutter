@@ -35,7 +35,7 @@ class ChallengeHabitWildcardEvaluator {
       db,
       sql: '''
         SELECT date, SUM($column) AS val FROM food_logs
-        WHERE user_id = ? AND date >= ? AND date <= ?
+        WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
         GROUP BY date HAVING SUM($column) >= ? ORDER BY date ASC;
       ''',
       args: [userId, startStr, endStr, minValue - 1e-6],
@@ -75,7 +75,7 @@ class ChallengeHabitWildcardEvaluator {
     final explicitMap = loadExplicitCompletions(db, userId, startStr, endStr);
     final stmt = db.prepare('''
       SELECT date, SUM(calories) AS kcal, COUNT(DISTINCT meal_type) AS slots
-      FROM food_logs WHERE user_id = ? AND date >= ? AND date <= ?
+      FROM food_logs WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
       GROUP BY date ORDER BY date ASC;
     ''');
     final hits = <(String, double)>[];
@@ -113,7 +113,7 @@ class ChallengeHabitWildcardEvaluator {
     final kcalByDate = <String, ({double kcal, int slots})>{};
     final stmt = db.prepare('''
       SELECT date, SUM(calories) AS kcal, COUNT(DISTINCT meal_type) AS slots
-      FROM food_logs WHERE user_id = ? AND date >= ? AND date <= ? GROUP BY date;
+      FROM food_logs WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ? GROUP BY date;
     ''');
     try {
       for (final r in stmt.select([userId, startStr, endStr])) {
@@ -155,7 +155,7 @@ class ChallengeHabitWildcardEvaluator {
       db,
       sql: '''
         SELECT date, SUM(calories) AS val FROM food_logs
-        WHERE user_id = ? AND date >= ? AND date <= ?
+        WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
         GROUP BY date HAVING COUNT(*) > 0 ORDER BY date ASC;
       ''',
       args: [userId, startStr, endStr],
@@ -195,7 +195,7 @@ class ChallengeHabitWildcardEvaluator {
           SELECT date,
                  CASE WHEN LOWER(meal_type) IN ('snack', 'snacks') THEN 'snacks'
                       ELSE LOWER(meal_type) END AS norm_meal
-          FROM food_logs WHERE user_id = ? AND date >= ? AND date <= ?
+          FROM food_logs WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
           GROUP BY date, norm_meal HAVING SUM($macroColumn) >= ?
         )
         GROUP BY date HAVING COUNT(*) >= ? ORDER BY date ASC;
@@ -214,7 +214,7 @@ class ChallengeHabitWildcardEvaluator {
   }) {
     final stmt = db.prepare('''
       SELECT date, LOWER(TRIM(oil_modifier)) AS oil, calories
-      FROM food_logs WHERE user_id = ? AND date >= ? AND date <= ? ORDER BY date ASC;
+      FROM food_logs WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ? ORDER BY date ASC;
     ''');
     final byDate = <String, ({double kcal, bool allAllowed})>{};
     try {
@@ -254,7 +254,7 @@ class ChallengeHabitWildcardEvaluator {
         : startStr;
     final stmt = db.prepare('''
       SELECT date, SUM(calories) AS kcal FROM food_logs
-      WHERE user_id = ? AND date >= ? AND date <= ?
+      WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
       GROUP BY date HAVING SUM(calories) > 0 ORDER BY date ASC;
     ''');
     final wkdyWeek = <double>[];
@@ -392,7 +392,7 @@ class ChallengeHabitWildcardEvaluator {
   }) {
     final stmt = db.prepare('''
       SELECT date, LOWER(meal_type) AS meal_type, protein, logged_at
-      FROM food_logs WHERE user_id = ? AND date >= ? AND date <= ?
+      FROM food_logs WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
       ORDER BY date ASC, logged_at ASC, id ASC;
     ''');
     final byDate =

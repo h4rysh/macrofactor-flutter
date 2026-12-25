@@ -527,6 +527,8 @@ class BackupCodec {
         'oilModifier': e.oilModifier.displayName,
         'loggedAt': e.loggedAt.toIso8601String(),
         'iconSvg': e.iconSvg,
+        if (e.syncUuid != null) 'syncUuid': e.syncUuid,
+        if (e.updatedAt != null) 'updatedAt': e.updatedAt!.toIso8601String(),
       };
 
   static FoodLogEntry foodLogFromMap(Map<String, dynamic> map) {
@@ -565,6 +567,13 @@ class BackupCodec {
       loggedAt: DateTime.tryParse(map['loggedAt']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       iconSvg: map['iconSvg'] as String? ?? 'i1.svg',
+      syncUuid:
+          map['syncUuid'] is String && (map['syncUuid'] as String).isNotEmpty
+              ? map['syncUuid'] as String
+              : null,
+      updatedAt: map['updatedAt'] != null
+          ? DateTime.tryParse(map['updatedAt'].toString())
+          : null,
     );
   }
 

@@ -92,7 +92,7 @@ class DeficitMiningV2 {
               AND CAST(substr(logged_at, 12, 2) AS INTEGER) >= 21
             THEN 1 ELSE 0 END) AS late_snacks
         FROM food_logs
-        WHERE user_id = ? AND date >= ? AND date <= ?
+        WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
         GROUP BY date
       );
     ''');
@@ -137,7 +137,7 @@ class DeficitMiningV2 {
     final waStmt = db.prepare('''
       SELECT AVG(d) AS avg_w FROM (
         SELECT SUM(amount_ml) AS d FROM water_logs
-        WHERE user_id = ? AND date >= ? GROUP BY date
+        WHERE user_id = ? AND deleted_at IS NULL AND date >= ? GROUP BY date
       );
     ''');
     try {
@@ -206,7 +206,7 @@ class DeficitMiningV2 {
         FROM food_logs fl
         INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
         INNER JOIN nutrient_definitions nd ON fn.nutrient_id = nd.id
-        WHERE fl.user_id = ? AND fl.date >= ?
+        WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ?
         GROUP BY nd.id;
       ''');
       try {

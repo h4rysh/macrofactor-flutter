@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health/health.dart';
 import 'package:sique/data/services/health_connect_sync_adapter.dart';
-import 'package:sique/domain/models/workout_session.dart';
 
 /// Test double extending [Health] to stub native Google Health Connect behavior.
 class FakeHealth extends Health {
@@ -251,166 +250,17 @@ void main() {
     });
   });
 
-  group('HealthConnectSyncAdapter Workout Ingestion & Hevy Parsing', () {
-    final now = DateTime(2026, 10, 17, 10, 0);
-    final startTime = now.subtract(const Duration(hours: 1));
-
-    test('returns empty when permissions are missing', () async {
-      final fakeHealth = FakeHealth(mockHasPermissions: false);
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
-
-      final workouts = await adapter.fetchWorkouts(
-        startTime: startTime,
-        endTime: now,
-      );
-      expect(workouts, isEmpty);
-    });
-
-    test('correctly detects and parses Hevy workouts by sourceName', () async {
-      final hevyPoint = createSampleWorkoutPoint(
-        uuid: 'hevy-session-001',
-        sourceName: 'Hevy',
-        sourceId: 'com.hevy.app',
-        from: DateTime(2026, 10, 17, 8, 0),
-        to: DateTime(2026, 10, 17, 9, 15),
-        workoutTitle: 'Chest and Triceps Hypertrophy',
-        burnedCalories: 420,
-      );
-
-      final fakeHealth = FakeHealth(
-        mockHasPermissions: true,
-        mockDataPoints: [hevyPoint],
-      );
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
-
-      final workouts = await adapter.fetchWorkouts(
-        startTime: DateTime(2026, 10, 17, 0, 0),
-        endTime: DateTime(2026, 10, 17, 23, 59),
-      );
-
-      expect(workouts.length, equals(1));
-      final workout = workouts.first;
-      expect(workout.id, equals('hevy-session-001'));
-      expect(workout.source, equals(WorkoutSource.hevy));
-      expect(workout.title, equals('Chest and Triceps Hypertrophy'));
-      expect(workout.durationMinutes, equals(75));
-      expect(workout.caloriesBurned, equals(420.0));
-    });
-
-    test(
-        'handles Hevy title without redundant prefix when title already starts with Hevy',
+  group('HealthConnectSyncAdapter Workout Removal (Play Store Compliance)', () {
+    test('fetchWorkouts always returns empty after READ_EXERCISE removal',
         () async {
-      final hevyPoint = createSampleWorkoutPoint(
-        uuid: 'hevy-session-002',
-        sourceName: 'hevy_tracker',
-        sourceId: 'com.hevy',
-        from: DateTime(2026, 10, 17, 7, 0),
-        to: DateTime(2026, 10, 17, 8, 0),
-        workoutTitle: 'Hevy Leg Day',
-        burnedCalories: 510,
-      );
-
-      final fakeHealth = FakeHealth(
-        mockHasPermissions: true,
-        mockDataPoints: [hevyPoint],
-      );
+      final fakeHealth = FakeHealth();
       final adapter = HealthConnectSyncAdapter(
         health: fakeHealth,
         isAndroidOverride: true,
       );
-
+      final now = DateTime.now();
       final workouts = await adapter.fetchWorkouts(
-        startTime: DateTime(2026, 10, 17, 0, 0),
-        endTime: DateTime(2026, 10, 17, 23, 59),
-      );
-
-      expect(workouts.first.title, equals('Hevy Leg Day'));
-      expect(workouts.first.source, equals(WorkoutSource.hevy));
-    });
-
-    test(
-        'detects Hevy via metadata source attribute when sourceName is generic',
-        () async {
-      final hevyPoint = createSampleWorkoutPoint(
-        uuid: 'hevy-session-003',
-        sourceName: 'Health Connect Sync',
-        sourceId: 'android.healthconnect',
-        from: DateTime(2026, 10, 16, 18, 0),
-        to: DateTime(2026, 10, 16, 19, 0),
-        activityType: HealthWorkoutActivityType.OTHER,
-        workoutTitle: null,
-        metadata: {'source': 'hevy'},
-      );
-
-      final fakeHealth = FakeHealth(
-        mockHasPermissions: true,
-        mockDataPoints: [hevyPoint],
-      );
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
-
-      final workouts = await adapter.fetchWorkouts(
-        startTime: DateTime(2026, 10, 16, 0, 0),
-        endTime: DateTime(2026, 10, 16, 23, 59),
-      );
-
-      expect(workouts.first.source, equals(WorkoutSource.hevy));
-      expect(workouts.first.title, equals('Workout Session'));
-    });
-
-    test('maps non-Hevy third-party workouts to WorkoutSource.healthConnect',
-        () async {
-      final stravaPoint = createSampleWorkoutPoint(
-        uuid: 'strava-run-001',
-        sourceName: 'Strava',
-        sourceId: 'com.strava',
-        from: DateTime(2026, 10, 17, 6, 0),
-        to: DateTime(2026, 10, 17, 6, 45),
-        workoutTitle: 'Morning 5K Tempo Run',
-        burnedCalories: 380,
-      );
-
-      final fakeHealth = FakeHealth(
-        mockHasPermissions: true,
-        mockDataPoints: [stravaPoint],
-      );
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
-
-      final workouts = await adapter.fetchWorkouts(
-        startTime: DateTime(2026, 10, 17, 0, 0),
-        endTime: DateTime(2026, 10, 17, 23, 59),
-      );
-
-      expect(workouts.length, equals(1));
-      expect(workouts.first.source, equals(WorkoutSource.healthConnect));
-      expect(workouts.first.title, equals('Morning 5K Tempo Run'));
-      expect(workouts.first.durationMinutes, equals(45));
-      expect(workouts.first.caloriesBurned, equals(380.0));
-    });
-
-    test('handles exceptions during workout retrieval gracefully', () async {
-      final fakeHealth = FakeHealth(
-        mockHasPermissions: true,
-        shouldThrow: true,
-      );
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
-
-      final workouts = await adapter.fetchWorkouts(
-        startTime: startTime,
+        startTime: now.subtract(const Duration(days: 7)),
         endTime: now,
       );
       expect(workouts, isEmpty);
@@ -481,8 +331,10 @@ void main() {
     });
   });
 
-  group('HealthConnectSyncAdapter Sleep Removal & Daily Steps Range', () {
-    test('permissions exclude SLEEP_SESSION and include WORKOUT, WEIGHT, STEPS',
+  group('HealthConnectSyncAdapter Sleep & Workout Removal & Daily Steps Range',
+      () {
+    test(
+        'permissions exclude SLEEP_SESSION and WORKOUT and include WEIGHT, STEPS',
         () async {
       final fakeHealth = FakeHealth();
       final adapter = HealthConnectSyncAdapter(
@@ -497,8 +349,11 @@ void main() {
       );
       expect(
         fakeHealth.lastHasPermissionsTypes,
+        isNot(contains(HealthDataType.WORKOUT)),
+      );
+      expect(
+        fakeHealth.lastHasPermissionsTypes,
         containsAll([
-          HealthDataType.WORKOUT,
           HealthDataType.WEIGHT,
           HealthDataType.STEPS,
         ]),
@@ -511,8 +366,11 @@ void main() {
       );
       expect(
         fakeHealth.lastRequestAuthTypes,
+        isNot(contains(HealthDataType.WORKOUT)),
+      );
+      expect(
+        fakeHealth.lastRequestAuthTypes,
         containsAll([
-          HealthDataType.WORKOUT,
           HealthDataType.WEIGHT,
           HealthDataType.STEPS,
         ]),

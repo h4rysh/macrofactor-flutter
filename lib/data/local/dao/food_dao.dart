@@ -1,11 +1,26 @@
 import 'dart:developer' as developer;
 import 'dart:isolate';
+import 'dart:math' as math;
 import 'package:sique/data/local/dao/food_dao_mappers.dart';
 import 'package:sique/data/local/dao/food_search_filter_sql.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/nutrition/food_search_ranker.dart';
 import 'package:sqlite3/common.dart';
 import 'package:sqlite3/sqlite3.dart';
+
+final math.Random _uuidRng = math.Random.secure();
+
+String _generateSyncUuidV4() {
+  final bytes = List<int>.generate(16, (_) => _uuidRng.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  String hex(int b) => b.toRadixString(16).padLeft(2, '0');
+  return '${hex(bytes[0])}${hex(bytes[1])}${hex(bytes[2])}${hex(bytes[3])}-'
+      '${hex(bytes[4])}${hex(bytes[5])}-'
+      '${hex(bytes[6])}${hex(bytes[7])}-'
+      '${hex(bytes[8])}${hex(bytes[9])}-'
+      '${hex(bytes[10])}${hex(bytes[11])}${hex(bytes[12])}${hex(bytes[13])}${hex(bytes[14])}${hex(bytes[15])}';
+}
 
 /// Data Access Object managing foods catalog, portion units, full-text search, and multi-tenant food logs.
 class FoodDao {
@@ -165,7 +180,7 @@ class FoodDao {
     CommonPreparedStatement? stmt;
     try {
       final prepared = _db.prepare(
-        'SELECT food_id, COUNT(*) AS cnt FROM food_logs WHERE user_id = ? GROUP BY food_id;',
+        'SELECT food_id, COUNT(*) AS cnt FROM food_logs WHERE user_id = ? AND deleted_at IS NULL GROUP BY food_id;',
       );
       stmt = prepared;
       final map = <int, int>{};
@@ -185,7 +200,7 @@ class FoodDao {
   }
 
   /// Searches foods using SQLite FTS5 with operator escaping and rank ordering, falling back to LIKE.
-  /// Guarantees prepared statement disposal in try/finally (ISS-8-04).
+  /// Ranks and slices candidates BEFORE batch-loading `portion_units` to avoid N+1 SQLite storms.
   List<FoodItem> searchFoods(String query, {int limit = 30, String? userId}) {
     final uid = userId ?? effectiveUserId;
     final safeLimit = limit < 1 ? 1 : limit;
@@ -198,11 +213,11 @@ class FoodDao {
       try {
         final result = stmt.select([uid]);
         final ranked = FoodSearchRanker.rank(
-          result.map(_mapFoodRow).toList(),
+          result.map(_mapFoodRowShallow).toList(),
           '',
           frequencyMap: freqMap,
         );
-        return ranked.take(safeLimit).toList();
+        return _attachPortionUnitsBatch(ranked.take(safeLimit).toList());
       } finally {
         stmt.dispose();
       }
@@ -223,11 +238,11 @@ class FoodDao {
           final result = ftsStmt.select([ftsQuery, uid, candidateLimit]);
           if (result.isNotEmpty) {
             final ranked = FoodSearchRanker.rank(
-              result.map(_mapFoodRow).toList(),
+              result.map(_mapFoodRowShallow).toList(),
               query,
               frequencyMap: freqMap,
             );
-            return ranked.take(safeLimit).toList();
+            return _attachPortionUnitsBatch(ranked.take(safeLimit).toList());
           }
         } finally {
           ftsStmt.dispose();
@@ -261,7 +276,9 @@ class FoodDao {
     try {
       final fallbackResult = fallbackStmt
           .select([uid, likePattern, likePattern, likePattern, safeLimit]);
-      return fallbackResult.map(_mapFoodRow).toList();
+      return _attachPortionUnitsBatch(
+        fallbackResult.map(_mapFoodRowShallow).toList(),
+      );
     } finally {
       fallbackStmt.dispose();
     }
@@ -292,11 +309,14 @@ class FoodDao {
     }
   }
 
-  /// Gets a specific food item by its ID with portion units.
-  FoodItem? getFoodById(int id) {
-    final stmt = _db.prepare('SELECT * FROM foods WHERE id = ? LIMIT 1;');
+  /// Gets a specific food item by its ID with portion units, scoped to tenant for custom foods.
+  FoodItem? getFoodById(int id, {String? userId}) {
+    final uid = userId ?? effectiveUserId;
+    final stmt = _db.prepare(
+      'SELECT * FROM foods WHERE id = ? AND (id > 0 OR created_by_user_id IS NULL OR created_by_user_id = ?) LIMIT 1;',
+    );
     try {
-      final result = stmt.select([id]);
+      final result = stmt.select([id, uid]);
       if (result.isEmpty) return null;
       return _mapFoodRow(result.first);
     } finally {
@@ -333,11 +353,8 @@ class FoodDao {
     'Recipe Estimate',
   };
 
-  /// Inserts a FoodItem into the database and updates FTS index.
+  /// Inserts a FoodItem into the database and preserves dietary/allergen tags.
   ///
-  /// Custom/user-added foods explicitly persist `diet_tags = NULL`,
-  /// `allergen_tags = NULL`, `tags_verified = 0`, and `is_single_ingredient = 0`
-  /// so unknown semantics are preserved for strict diet/allergen filtering.
   /// Custom foods (`id < 0` or non-catalog source) record [created_by_user_id]
   /// for multi-tenant isolation during account switching and `clearUserData()`.
   void insertFood(FoodItem food, {String? userId}) {
@@ -349,7 +366,7 @@ class FoodDao {
         fat, fiber, icon_svg, source, aliases, is_verified,
         diet_tags, allergen_tags, tags_verified, is_single_ingredient,
         created_by_user_id
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 0, 0, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         name = excluded.name,
         category = excluded.category,
@@ -363,10 +380,10 @@ class FoodDao {
         source = excluded.source,
         aliases = excluded.aliases,
         is_verified = excluded.is_verified,
-        diet_tags = NULL,
-        allergen_tags = NULL,
-        tags_verified = 0,
-        is_single_ingredient = 0,
+        diet_tags = excluded.diet_tags,
+        allergen_tags = excluded.allergen_tags,
+        tags_verified = excluded.tags_verified,
+        is_single_ingredient = excluded.is_single_ingredient,
         created_by_user_id = COALESCE(excluded.created_by_user_id, foods.created_by_user_id)
       WHERE foods.created_by_user_id IS NULL
          OR foods.created_by_user_id = excluded.created_by_user_id;
@@ -387,6 +404,10 @@ class FoodDao {
         food.source,
         food.aliases,
         food.isVerified ? 1 : 0,
+        food.dietTags,
+        food.allergenTags,
+        isCustom ? 0 : (food.tagsVerified == 1 ? 1 : 0),
+        food.isSingleIngredient == 1 ? 1 : 0,
         ownerUid,
       ]);
     } finally {
@@ -439,12 +460,17 @@ class FoodDao {
   /// Logs a food entry scoped to user_id.
   int insertFoodLog(FoodLogEntry entry, {String? userId}) {
     final uid = userId ?? effectiveUserId;
+    final syncUuid = (entry.syncUuid != null && entry.syncUuid!.isNotEmpty)
+        ? entry.syncUuid!
+        : _generateSyncUuidV4();
+    final updatedAt =
+        (entry.updatedAt ?? DateTime.now().toUtc()).toUtc().toIso8601String();
     final stmt = _db.prepare('''
       INSERT INTO food_logs (
         user_id, date, meal_type, food_id, food_name, serving_quantity,
         unit_name, gram_weight, calories, protein, carbs,
-        fat, fiber, oil_modifier, logged_at, icon_svg
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        fat, fiber, oil_modifier, logged_at, icon_svg, sync_uuid, updated_at, deleted_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL);
     ''');
     try {
       stmt.execute([
@@ -464,6 +490,8 @@ class FoodDao {
         entry.oilModifier.name,
         entry.loggedAt.toIso8601String(),
         entry.iconSvg,
+        syncUuid,
+        updatedAt,
       ]);
       return _db.lastInsertRowId;
     } finally {
@@ -478,6 +506,7 @@ class FoodDao {
       throw ArgumentError('Cannot update a FoodLogEntry without an id.');
     }
     final uid = userId ?? effectiveUserId;
+    final nowIso = DateTime.now().toUtc().toIso8601String();
     final stmt = _db.prepare('''
       UPDATE food_logs SET
         date = ?,
@@ -494,7 +523,8 @@ class FoodDao {
         fiber = ?,
         oil_modifier = ?,
         logged_at = ?,
-        icon_svg = ?
+        icon_svg = ?,
+        updated_at = ?
       WHERE id = ? AND user_id = ?;
     ''');
     try {
@@ -514,6 +544,7 @@ class FoodDao {
         entry.oilModifier.name,
         entry.loggedAt.toIso8601String(),
         entry.iconSvg,
+        nowIso,
         id,
         uid,
       ]);
@@ -533,8 +564,8 @@ class FoodDao {
       INSERT INTO food_logs (
         id, user_id, date, meal_type, food_id, food_name, serving_quantity,
         unit_name, gram_weight, calories, protein, carbs,
-        fat, fiber, oil_modifier, logged_at, icon_svg
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        fat, fiber, oil_modifier, logged_at, icon_svg, sync_uuid, updated_at, deleted_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
       ON CONFLICT(id) DO UPDATE SET
         date = excluded.date,
         meal_type = excluded.meal_type,
@@ -550,10 +581,18 @@ class FoodDao {
         fiber = excluded.fiber,
         oil_modifier = excluded.oil_modifier,
         logged_at = excluded.logged_at,
-        icon_svg = excluded.icon_svg
+        icon_svg = excluded.icon_svg,
+        sync_uuid = COALESCE(excluded.sync_uuid, food_logs.sync_uuid),
+        updated_at = excluded.updated_at,
+        deleted_at = NULL
       WHERE food_logs.user_id = excluded.user_id;
     ''');
     try {
+      final syncUuid = (entry.syncUuid != null && entry.syncUuid!.isNotEmpty)
+          ? entry.syncUuid!
+          : _generateSyncUuidV4();
+      final updatedAt =
+          (entry.updatedAt ?? DateTime.now().toUtc()).toUtc().toIso8601String();
       stmt.execute([
         entry.id,
         uid,
@@ -572,6 +611,8 @@ class FoodDao {
         entry.oilModifier.name,
         entry.loggedAt.toIso8601String(),
         entry.iconSvg,
+        syncUuid,
+        updatedAt,
       ]);
       return entry.id!;
     } finally {
@@ -583,7 +624,9 @@ class FoodDao {
   List<FoodLogEntry> getFoodLogsForDate(String date, {String? userId}) {
     final uid = userId ?? effectiveUserId;
     final stmt = _db.prepare('''
-      SELECT * FROM food_logs WHERE user_id = ? AND date = ? ORDER BY logged_at ASC, id ASC;
+      SELECT * FROM food_logs
+      WHERE user_id = ? AND date = ? AND deleted_at IS NULL
+      ORDER BY logged_at ASC, id ASC;
     ''');
     try {
       final result = stmt.select([uid, date]);
@@ -593,13 +636,47 @@ class FoodDao {
     }
   }
 
-  /// Deletes a food log entry by id.
-  void deleteFoodLog(int id, {String? userId}) {
+  /// Soft-deletes a food log entry by id (records `deleted_at` tombstone)
+  /// so offline deletions do not resurrect on cloud hydration.
+  void deleteFoodLog(int id, {String? userId, bool hardDelete = false}) {
     final uid = userId ?? effectiveUserId;
-    final stmt =
-        _db.prepare('DELETE FROM food_logs WHERE id = ? AND user_id = ?;');
+    if (hardDelete) {
+      final stmt =
+          _db.prepare('DELETE FROM food_logs WHERE id = ? AND user_id = ?;');
+      try {
+        stmt.execute([id, uid]);
+      } finally {
+        stmt.dispose();
+      }
+      return;
+    }
+    final nowIso = DateTime.now().toUtc().toIso8601String();
+    final stmt = _db.prepare('''
+      UPDATE food_logs
+      SET deleted_at = ?, updated_at = ?
+      WHERE id = ? AND user_id = ?;
+    ''');
     try {
-      stmt.execute([id, uid]);
+      stmt.execute([nowIso, nowIso, id, uid]);
+    } finally {
+      stmt.dispose();
+    }
+  }
+
+  /// Returns `sync_uuid` tombstones for soft-deleted food logs on [date].
+  Set<String> getDeletedFoodLogSyncUuidsForDate(String date, {String? userId}) {
+    final uid = userId ?? effectiveUserId;
+    final stmt = _db.prepare('''
+      SELECT sync_uuid FROM food_logs
+      WHERE user_id = ? AND date = ? AND deleted_at IS NOT NULL AND sync_uuid IS NOT NULL;
+    ''');
+    try {
+      final result = <String>{};
+      for (final row in stmt.select([uid, date])) {
+        final u = row['sync_uuid'] as String?;
+        if (u != null && u.isNotEmpty) result.add(u);
+      }
+      return result;
     } finally {
       stmt.dispose();
     }
@@ -614,16 +691,17 @@ class FoodDao {
       INNER JOIN (
         SELECT food_id, MAX(logged_at) AS last_logged
         FROM food_logs
-        WHERE user_id = ?
+        WHERE user_id = ? AND deleted_at IS NULL
         GROUP BY food_id
         ORDER BY last_logged DESC
         LIMIT ?
       ) recent ON f.id = recent.food_id
+      WHERE f.created_by_user_id IS NULL OR f.created_by_user_id = ?
       ORDER BY recent.last_logged DESC;
     ''');
     try {
-      final result = stmt.select([uid, limit]);
-      return result.map(_mapFoodRow).toList();
+      final result = stmt.select([uid, limit, uid]);
+      return _attachPortionUnitsBatch(result.map(_mapFoodRowShallow).toList());
     } finally {
       stmt.dispose();
     }
@@ -633,7 +711,7 @@ class FoodDao {
   List<FoodLogEntry> getAllFoodLogs({String? userId}) {
     final uid = userId ?? effectiveUserId;
     final stmt = _db.prepare('''
-      SELECT * FROM food_logs WHERE user_id = ? ORDER BY date DESC, logged_at DESC;
+      SELECT * FROM food_logs WHERE user_id = ? AND deleted_at IS NULL ORDER BY date DESC, logged_at DESC;
     ''');
     try {
       final result = stmt.select([uid]);
@@ -670,7 +748,7 @@ class FoodDao {
     final stmt = _db.prepare('''
       SELECT date, SUM(calories) as total_cals
       FROM food_logs
-      WHERE user_id = ?
+      WHERE user_id = ? AND deleted_at IS NULL
       GROUP BY date;
     ''');
     try {
@@ -708,7 +786,7 @@ class FoodDao {
              COUNT(DISTINCT LOWER(meal_type)) as meal_slots,
              COUNT(*) as entry_count
       FROM food_logs
-      WHERE user_id = ? AND date BETWEEN ? AND ?
+      WHERE user_id = ? AND deleted_at IS NULL AND date BETWEEN ? AND ?
       GROUP BY date;
     ''');
     try {
@@ -753,7 +831,7 @@ class FoodDao {
              COUNT(DISTINCT LOWER(meal_type)) as meal_slots,
              COUNT(*) as entry_count
       FROM food_logs
-      WHERE user_id = ?
+      WHERE user_id = ? AND deleted_at IS NULL
       GROUP BY date;
     ''');
     try {
@@ -783,6 +861,71 @@ class FoodDao {
         row,
         loadPortionUnits: getPortionUnitsForFood,
       );
+
+  FoodItem _mapFoodRowShallow(Row row) => FoodDaoMappers.mapFoodRow(
+        row,
+        loadPortionUnits: (_) => const [],
+      );
+
+  /// Batch-loads `portion_units` for all [foods] in chunked `IN (...)` queries
+  /// (eliminating per-row N+1 SQLite queries during search and browse).
+  List<FoodItem> _attachPortionUnitsBatch(List<FoodItem> foods) {
+    if (foods.isEmpty) return foods;
+    const chunkSize = 200;
+    final unitsByFoodId = <int, List<PortionUnit>>{};
+    final ids = foods.map((f) => f.id).toSet().toList(growable: false);
+
+    for (var i = 0; i < ids.length; i += chunkSize) {
+      final end = (i + chunkSize < ids.length) ? i + chunkSize : ids.length;
+      final chunk = ids.sublist(i, end);
+      final placeholders = List.filled(chunk.length, '?').join(',');
+      final stmt = _db.prepare(
+        'SELECT * FROM portion_units WHERE food_id IN ($placeholders) ORDER BY is_default DESC, id ASC;',
+      );
+      try {
+        for (final row in stmt.select(chunk)) {
+          final fid = row['food_id'] as int;
+          unitsByFoodId.putIfAbsent(fid, () => []).add(
+                PortionUnit(
+                  id: row['id'] as int,
+                  foodId: fid,
+                  unitName: row['unit_name'] as String,
+                  gramWeight: (row['gram_weight'] as num).toDouble(),
+                  isDefault: (row['is_default'] as int) == 1,
+                ),
+              );
+        }
+      } finally {
+        stmt.dispose();
+      }
+    }
+
+    return foods
+        .map(
+          (f) => FoodItem(
+            id: f.id,
+            uuid: f.uuid,
+            name: f.name,
+            category: f.category,
+            region: f.region,
+            caloriesPer100g: f.caloriesPer100g,
+            proteinPer100g: f.proteinPer100g,
+            carbsPer100g: f.carbsPer100g,
+            fatPer100g: f.fatPer100g,
+            fiberPer100g: f.fiberPer100g,
+            iconSvg: f.iconSvg,
+            source: f.source,
+            aliases: f.aliases,
+            portionUnits: unitsByFoodId[f.id] ?? const [],
+            isVerified: f.isVerified,
+            dietTags: f.dietTags,
+            allergenTags: f.allergenTags,
+            tagsVerified: f.tagsVerified,
+            isSingleIngredient: f.isSingleIngredient,
+          ),
+        )
+        .toList(growable: false);
+  }
 
   FoodLogEntry _mapFoodLogEntryRow(Row row) =>
       FoodDaoMappers.mapFoodLogEntryRow(row);
@@ -869,11 +1012,11 @@ class FoodDao {
       );
       try {
         final ranked = FoodSearchRanker.rank(
-          stmt.select([uid]).map(_mapFoodRow).toList(),
+          stmt.select([uid]).map(_mapFoodRowShallow).toList(),
           '',
           frequencyMap: freqMap,
         );
-        return ranked.take(safeLimit).toList();
+        return _attachPortionUnitsBatch(ranked.take(safeLimit).toList());
       } finally {
         stmt.dispose();
       }
@@ -898,11 +1041,11 @@ class FoodDao {
           final rows = ftsStmt.select([sanitized, uid, candidateLimit]);
           if (rows.isNotEmpty) {
             final ranked = FoodSearchRanker.rank(
-              rows.map(_mapFoodRow).toList(),
+              rows.map(_mapFoodRowShallow).toList(),
               trimmed,
               frequencyMap: freqMap,
             );
-            return ranked.take(safeLimit).toList();
+            return _attachPortionUnitsBatch(ranked.take(safeLimit).toList());
           }
         } finally {
           ftsStmt.dispose();
@@ -946,7 +1089,9 @@ class FoodDao {
       LIMIT ?;
     ''');
     try {
-      return stmt.select(args).map(_mapFoodRow).toList();
+      return _attachPortionUnitsBatch(
+        stmt.select(args).map(_mapFoodRowShallow).toList(),
+      );
     } finally {
       stmt.dispose();
     }

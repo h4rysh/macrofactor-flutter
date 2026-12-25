@@ -104,7 +104,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                       final g = r.gramWeight > 0 ? r.gramWeight : 100.0;
                       final factor = 100.0 / g;
                       final catalogFood =
-                          r.foodId > 0 ? db.getFoodById(r.foodId) : null;
+                          r.foodId != 0 ? db.getFoodById(r.foodId) : null;
                       final resolvedIcon = catalogFood?.iconSvg ?? 'i2.svg';
                       final virtualFood = FoodItem(
                         id: r.foodId,

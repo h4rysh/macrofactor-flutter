@@ -170,7 +170,19 @@ class FirestoreUserRepository implements UserCloudRepository {
         // Disable Firestore on-disk cache: SQLite is the app's offline cache,
         // so disabling disk persistence ensures signed-out/deleted users leave
         // zero health documents cached on disk.
-        instance.settings = const Settings(persistenceEnabled: false);
+        try {
+          instance.settings = const Settings(persistenceEnabled: false);
+        } catch (e, st) {
+          // Firestore throws IllegalStateException if settings were already
+          // locked earlier in the isolate; log and keep returning instance so
+          // cloud sync stays operational.
+          developer.log(
+            'Firestore settings already locked; continuing with existing instance',
+            name: 'FirestoreUserRepository',
+            error: e,
+            stackTrace: st,
+          );
+        }
       }
       return instance;
     } catch (_) {

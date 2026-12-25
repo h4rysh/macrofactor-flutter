@@ -240,11 +240,11 @@ class PhysicalStatsCard extends StatelessWidget {
                     final valKg = raw == null
                         ? null
                         : (useLbs ? UnitFormatter.lbsToKg(raw) : raw);
-                    if (valKg == null || valKg < 20.0 || valKg > 500.0) {
+                    if (valKg == null || valKg < 20.0 || valKg > 350.0) {
                       setDialogState(() {
                         errorText = useLbs
-                            ? 'Enter a weight between 44.1 and 1,102.3 lbs'
-                            : 'Enter a weight between 20.0 and 500.0 kg';
+                            ? 'Enter a weight between 44.1 and 771.6 lbs'
+                            : 'Enter a weight between 20.0 and 350.0 kg';
                       });
                       return;
                     }

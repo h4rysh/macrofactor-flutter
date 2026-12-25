@@ -36,7 +36,7 @@ class ChallengeNutrientEvaluator {
                    SUM((fl.gram_weight / 100.0) * fn.amount_per_100g) AS amt
             FROM food_logs fl
             INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
-            WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+            WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
               AND fn.nutrient_id IN (?, ?)
             GROUP BY fl.date;
           ''') : db.prepare('''
@@ -44,7 +44,7 @@ class ChallengeNutrientEvaluator {
                    SUM((fl.gram_weight / 100.0) * fn.amount_per_100g) AS amt
             FROM food_logs fl
             INNER JOIN food_nutrients fn ON fl.food_id = fn.food_id
-            WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+            WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
               AND fn.nutrient_id = ?
             GROUP BY fl.date;
           ''');
@@ -102,7 +102,7 @@ class ChallengeNutrientEvaluator {
     final stmt = db.prepare('''
       SELECT date, SUM(protein) AS prot
       FROM food_logs
-      WHERE user_id = ? AND date >= ? AND date <= ?
+      WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
       GROUP BY date;
     ''');
     try {
@@ -179,7 +179,7 @@ class ChallengeNutrientEvaluator {
     final stmt = db.prepare('''
       SELECT date, food_id, serving_quantity, unit_name, gram_weight
       FROM food_logs
-      WHERE user_id = ? AND date >= ? AND date <= ?
+      WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
         AND food_id IN ($placeholders);
     ''');
     final servingsByDateFood = <String, Map<int, double>>{};

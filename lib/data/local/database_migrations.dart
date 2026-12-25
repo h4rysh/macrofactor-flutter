@@ -8,7 +8,7 @@ import 'database_schema.dart';
 class DatabaseMigrations {
   const DatabaseMigrations._();
 
-  static const int currentVersion = 9;
+  static const int currentVersion = 10;
   static const int busyTimeoutMs = 5000;
 
   /// Applies necessary schema migrations and performance pragmas to the database.
@@ -80,6 +80,10 @@ class DatabaseMigrations {
     if (currentDbVersion < 9) {
       _runStep(db, 9, _applyVersion9);
     }
+
+    if (currentDbVersion < 10) {
+      _runStep(db, 10, _applyVersion10);
+    }
   }
 
   /// Public test-friendly hook for running an isolated migration step.
@@ -103,6 +107,8 @@ class DatabaseMigrations {
         _runStep(db, 8, _applyVersion8);
       case 9:
         _runStep(db, 9, _applyVersion9);
+      case 10:
+        _runStep(db, 10, _applyVersion10);
       default:
         throw ArgumentError('Unknown migration target version: $targetVersion');
     }
@@ -647,6 +653,38 @@ class DatabaseMigrations {
       db.execute(
         'CREATE INDEX IF NOT EXISTS idx_foods_created_by_user ON foods(created_by_user_id);',
       );
+    }
+  }
+
+  static void _applyVersion10(CommonDatabase db) {
+    // Add client-generated sync UUIDs, LWW updated_at timestamps, and soft-delete
+    // tombstones to food_logs and water_logs, plus food frequency & sync indexes.
+    final foodLogCols = _getTableColumns(db, 'food_logs');
+    if (foodLogCols.isNotEmpty) {
+      if (!foodLogCols.contains('sync_uuid')) {
+        db.execute('ALTER TABLE food_logs ADD COLUMN sync_uuid TEXT;');
+      }
+      if (!foodLogCols.contains('updated_at')) {
+        db.execute('ALTER TABLE food_logs ADD COLUMN updated_at TEXT;');
+      }
+      if (!foodLogCols.contains('deleted_at')) {
+        db.execute('ALTER TABLE food_logs ADD COLUMN deleted_at TEXT;');
+      }
+      db.execute(DatabaseSchema.createFoodLogsUserFoodIndex);
+      db.execute(DatabaseSchema.createFoodLogsSyncUuidIndex);
+    }
+
+    final waterLogCols = _getTableColumns(db, 'water_logs');
+    if (waterLogCols.isNotEmpty) {
+      if (!waterLogCols.contains('sync_uuid')) {
+        db.execute('ALTER TABLE water_logs ADD COLUMN sync_uuid TEXT;');
+      }
+      if (!waterLogCols.contains('updated_at')) {
+        db.execute('ALTER TABLE water_logs ADD COLUMN updated_at TEXT;');
+      }
+      if (!waterLogCols.contains('deleted_at')) {
+        db.execute('ALTER TABLE water_logs ADD COLUMN deleted_at TEXT;');
+      }
     }
   }
 

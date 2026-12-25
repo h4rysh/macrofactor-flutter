@@ -158,9 +158,12 @@ void main() {
         manifest,
         isNot(contains('android.permission.health.READ_SLEEP')),
       );
+      expect(
+        manifest,
+        isNot(contains('android.permission.health.READ_EXERCISE')),
+      );
       expect(manifest, contains('android.permission.health.READ_WEIGHT'));
       expect(manifest, contains('android.permission.health.READ_STEPS'));
-      expect(manifest, contains('android.permission.health.READ_EXERCISE'));
     });
 
     test('docs/PRIVACY.md discloses Workouts, Weight, Steps and excludes Sleep',

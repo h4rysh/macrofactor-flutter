@@ -23,8 +23,13 @@ class WeightLogsNotifier extends StateNotifier<List<ScaleWeightEntry>> {
     state = _db.getAllWeightLogs();
   }
 
-  void logWeight(String date, double weightKg, String? note) {
-    _db.insertWeightLog(date, weightKg, note);
+  void logWeight(
+    String date,
+    double weightKg,
+    String? note, {
+    String source = 'manual',
+  }) {
+    _db.insertWeightLog(date, weightKg, note, source: source);
     refresh();
     if (_ref != null) {
       _ref.invalidate(userProfileProvider);
@@ -37,7 +42,11 @@ class WeightLogsNotifier extends StateNotifier<List<ScaleWeightEntry>> {
       if (parsedDate != null) {
         _ref.read(cloudSyncStateProvider.notifier).syncWeightLog(
               ScaleWeightEntry(
-                  date: parsedDate, weightKg: weightKg, note: note),
+                date: parsedDate,
+                weightKg: weightKg,
+                note: note,
+                source: source,
+              ),
             );
       }
     }

@@ -107,8 +107,16 @@ class FirestoreUserHydrator {
 
       for (final m in snapshot.customRecipes) {
         if (m['id'] is String && m['name'] is String) {
+          final recipe = BackupCodec.recipeFromMap(m);
+          final remappedIngredients = recipe.ingredients
+              .map(
+                (ing) => ing.copyWith(
+                  foodId: remappedFoodIds[ing.foodId] ?? ing.foodId,
+                ),
+              )
+              .toList(growable: false);
           db.recipesDao.upsertRecipe(
-            BackupCodec.recipeFromMap(m),
+            recipe.copyWith(ingredients: remappedIngredients),
             userId: dbUid,
             manageTransaction: false,
           );
@@ -117,8 +125,10 @@ class FirestoreUserHydrator {
 
       for (final m in snapshot.repeatItems) {
         if (m['id'] is String && m['food_name'] is String) {
+          final item = BackupCodec.repeatItemFromMap(m);
+          final mappedFoodId = remappedFoodIds[item.foodId];
           db.diaryToolsDao.upsertRepeatItem(
-            BackupCodec.repeatItemFromMap(m),
+            mappedFoodId != null ? item.copyWith(foodId: mappedFoodId) : item,
             userId: dbUid,
           );
         }
@@ -238,10 +248,10 @@ class FirestoreUserHydrator {
           source: cf.source,
           aliases: cf.aliases,
           isVerified: false,
-          dietTags: null,
-          allergenTags: null,
+          dietTags: cf.dietTags,
+          allergenTags: cf.allergenTags,
           tagsVerified: 0,
-          isSingleIngredient: 0,
+          isSingleIngredient: cf.isSingleIngredient == 1 ? 1 : 0,
         ),
         userId: userId,
       );
@@ -307,10 +317,17 @@ class FirestoreUserHydrator {
 
       final rawFoodLogs = bucket['foodLogs'];
       if (rawFoodLogs is List) {
-        // Merge remote food logs into local rows by deterministic composite key
-        // so unsynced offline entries survive pull-before-push hydration.
+        // Merge remote food logs by sync_uuid (falling back to legacy composite
+        // key for pre-v10 cloud docs) and suppress locally deleted tombstones
+        // so offline deletes never resurrect on pull-before-push hydration.
         final existing = db.foodDao.getFoodLogsForDate(dateStr, userId: dbUid);
-        final existingKeys = <String>{
+        final deletedUuids = db.foodDao
+            .getDeletedFoodLogSyncUuidsForDate(dateStr, userId: dbUid);
+        final existingByUuid = <String, FoodLogEntry>{
+          for (final e in existing)
+            if (e.syncUuid != null && e.syncUuid!.isNotEmpty) e.syncUuid!: e,
+        };
+        final existingLegacyKeys = <String>{
           for (final e in existing)
             '${e.foodId}|${e.loggedAt.toUtc().toIso8601String()}|${e.gramWeight.toStringAsFixed(2)}',
         };
@@ -320,9 +337,31 @@ class FirestoreUserHydrator {
             final remapped = remappedFoodIds[entry.foodId];
             final effectiveEntry =
                 remapped != null ? entry.copyWith(foodId: remapped) : entry;
+            final uuid = effectiveEntry.syncUuid;
+            if (uuid != null && uuid.isNotEmpty) {
+              if (deletedUuids.contains(uuid)) continue;
+              final localMatch = existingByUuid[uuid];
+              if (localMatch != null) {
+                final remoteUpdated = effectiveEntry.updatedAt;
+                final localUpdated = localMatch.updatedAt;
+                if (remoteUpdated != null &&
+                    (localUpdated == null ||
+                        remoteUpdated.isAfter(localUpdated)) &&
+                    localMatch.id != null) {
+                  db.foodDao.restoreFoodLog(
+                    effectiveEntry.copyWith(id: localMatch.id),
+                    userId: dbUid,
+                  );
+                }
+                continue;
+              }
+              existingByUuid[uuid] = effectiveEntry;
+              db.foodDao.insertFoodLog(effectiveEntry, userId: dbUid);
+              continue;
+            }
             final key =
                 '${effectiveEntry.foodId}|${effectiveEntry.loggedAt.toUtc().toIso8601String()}|${effectiveEntry.gramWeight.toStringAsFixed(2)}';
-            if (existingKeys.add(key)) {
+            if (existingLegacyKeys.add(key)) {
               db.foodDao.insertFoodLog(effectiveEntry, userId: dbUid);
             }
           }
@@ -333,9 +372,14 @@ class FirestoreUserHydrator {
       if (rawWaterLogs is List) {
         final bucketDate = DateTime.tryParse(dateStr);
         if (bucketDate != null) {
-          // Merge remote water logs by (loggedAt, amountMl) so offline taps survive.
+          // Merge remote water logs by sync_uuid (falling back to (loggedAt, amountMl))
+          // so offline taps survive pull-before-push hydration without duplication.
           final existingWater =
               db.waterDao.getWaterEntriesForDate(bucketDate, userId: dbUid);
+          final existingUuids = <String>{
+            for (final w in existingWater)
+              if (w.syncUuid != null && w.syncUuid!.isNotEmpty) w.syncUuid!,
+          };
           final existingKeys = <String>{
             for (final w in existingWater)
               '${w.loggedAt.toUtc().toIso8601String()}|${w.amountMl}',
@@ -347,6 +391,25 @@ class FirestoreUserHydrator {
               final loggedAt =
                   DateTime.tryParse(item['logged_at']?.toString() ?? '') ??
                       bucketDate;
+              final remoteUuid = item['sync_uuid'] is String &&
+                      (item['sync_uuid'] as String).isNotEmpty
+                  ? item['sync_uuid'] as String
+                  : null;
+              final remoteUpdated = item['updated_at'] != null
+                  ? DateTime.tryParse(item['updated_at'].toString())
+                  : null;
+              if (remoteUuid != null) {
+                if (!existingUuids.add(remoteUuid)) continue;
+                db.waterDao.logWater(
+                  amount,
+                  date: bucketDate,
+                  loggedAt: loggedAt,
+                  userId: dbUid,
+                  syncUuid: remoteUuid,
+                  updatedAt: remoteUpdated,
+                );
+                continue;
+              }
               final key = '${loggedAt.toUtc().toIso8601String()}|$amount';
               if (existingKeys.add(key)) {
                 db.waterDao.logWater(

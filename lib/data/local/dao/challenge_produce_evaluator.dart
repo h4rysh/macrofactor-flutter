@@ -115,13 +115,13 @@ class ChallengeProduceEvaluator {
                    fl.gram_weight, f.category AS food_category
             FROM food_logs fl
             LEFT JOIN foods f ON f.id = fl.food_id
-            WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?;
+            WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?;
           '''
         : '''
             SELECT date, food_name, serving_quantity, unit_name,
                    gram_weight, NULL AS food_category
             FROM food_logs
-            WHERE user_id = ? AND date >= ? AND date <= ?;
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?;
           ''';
     final servingsByDate = <String, double>{};
     final stmt = db.prepare(sql);
@@ -161,13 +161,13 @@ class ChallengeProduceEvaluator {
             SELECT fl.date, fl.food_name, f.category AS food_category
             FROM food_logs fl
             LEFT JOIN foods f ON f.id = fl.food_id
-            WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+            WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
             ORDER BY fl.date ASC;
           '''
         : '''
             SELECT date, food_name, NULL AS food_category
             FROM food_logs
-            WHERE user_id = ? AND date >= ? AND date <= ?
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
             ORDER BY date ASC;
           ''';
     final distinctNames = <String>{};
@@ -210,12 +210,12 @@ class ChallengeProduceEvaluator {
             SELECT fl.date, fl.food_name, f.category AS food_category
             FROM food_logs fl
             LEFT JOIN foods f ON f.id = fl.food_id
-            WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?;
+            WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?;
           '''
         : '''
             SELECT date, food_name, NULL AS food_category
             FROM food_logs
-            WHERE user_id = ? AND date >= ? AND date <= ?;
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?;
           ''';
     final byDate = <String, Set<String>>{};
     final stmt = db.prepare(sql);
@@ -255,13 +255,13 @@ class ChallengeProduceEvaluator {
             SELECT fl.date, fl.food_id, fl.food_name, f.category AS food_category
             FROM food_logs fl
             LEFT JOIN foods f ON f.id = fl.food_id
-            WHERE fl.user_id = ? AND fl.date >= ? AND fl.date <= ?
+            WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
             ORDER BY fl.date ASC;
           '''
         : '''
             SELECT date, food_id, food_name, NULL AS food_category
             FROM food_logs
-            WHERE user_id = ? AND date >= ? AND date <= ?
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
             ORDER BY date ASC;
           ''';
     final priorFoodIds = <int>{};

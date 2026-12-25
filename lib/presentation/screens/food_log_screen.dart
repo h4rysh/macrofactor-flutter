@@ -115,7 +115,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     }
     final db = ref.read(databaseProvider);
     final profile = ref.read(userProfileProvider);
-    final rawFood = entry.foodId > 0 ? db.getFoodById(entry.foodId) : null;
+    final rawFood = entry.foodId != 0 ? db.getFoodById(entry.foodId) : null;
     final sheetFood = rawFood ?? entry.food;
     final portionUnits =
         rawFood != null ? db.getPortionUnits(rawFood.id) : [entry.portionUnit];

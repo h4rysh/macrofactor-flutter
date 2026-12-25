@@ -26,13 +26,11 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
   bool _isConfigured = false;
 
   static const List<HealthDataType> _syncedTypes = [
-    HealthDataType.WORKOUT,
     HealthDataType.WEIGHT,
     HealthDataType.STEPS,
   ];
 
   static const List<HealthDataAccess> _readPermissions = [
-    HealthDataAccess.READ,
     HealthDataAccess.READ,
     HealthDataAccess.READ,
   ];
@@ -128,69 +126,9 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
     required DateTime startTime,
     required DateTime endTime,
   }) async {
-    if (!_isAndroid) return const [];
-
-    try {
-      await _ensureConfigured();
-      final dataPoints = await _health.getHealthDataFromTypes(
-        types: const [HealthDataType.WORKOUT],
-        startTime: startTime,
-        endTime: endTime,
-      );
-
-      final workouts = <WorkoutSession>[];
-      for (final point in dataPoints) {
-        if (point.type != HealthDataType.WORKOUT) continue;
-
-        final isHevy = _detectHevySource(point);
-        final title = _formatWorkoutTitle(point, isHevy: isHevy);
-        final duration =
-            _calculateDurationMinutes(point.dateFrom, point.dateTo);
-        final calories = _extractCaloriesBurned(point);
-        final id = point.uuid.isNotEmpty
-            ? point.uuid
-            : 'hc_workout_${point.dateFrom.millisecondsSinceEpoch}';
-
-        final rawNotes = point.metadata?['notes'];
-        final safeNotes = rawNotes is String && rawNotes.trim().isNotEmpty
-            ? (rawNotes.trim().length > 500
-                ? rawNotes.trim().substring(0, 500)
-                : rawNotes.trim())
-            : null;
-        workouts.add(
-          WorkoutSession(
-            id: id,
-            source: isHevy ? WorkoutSource.hevy : WorkoutSource.healthConnect,
-            title: title,
-            startTime: point.dateFrom,
-            endTime: point.dateTo,
-            durationMinutes: duration,
-            caloriesBurned: calories,
-            notes: safeNotes,
-            createdAt: point.dateFrom,
-          ),
-        );
-      }
-      return workouts;
-    } on MissingPluginException {
-      return const [];
-    } on PlatformException catch (e, st) {
-      developer.log(
-        'PlatformException in fetchWorkouts',
-        name: 'HealthConnectSyncAdapter',
-        error: e,
-        stackTrace: st,
-      );
-      return const [];
-    } on Exception catch (e, st) {
-      developer.log(
-        'Exception in fetchWorkouts',
-        name: 'HealthConnectSyncAdapter',
-        error: e,
-        stackTrace: st,
-      );
-      return const [];
-    }
+    // Workout tracking has been removed from Sique; READ_EXERCISE is no longer
+    // declared or requested to comply with Google Play Health Connect policy.
+    return const [];
   }
 
   @override
@@ -249,62 +187,6 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
       );
       return const [];
     }
-  }
-
-  bool _detectHevySource(HealthDataPoint point) {
-    final sourceName = point.sourceName.toLowerCase();
-    final sourceId = point.sourceId.toLowerCase();
-    final rawMeta = point.metadata?['source'];
-    final metaSource = rawMeta is String ? rawMeta.toLowerCase() : '';
-    return sourceName.contains('hevy') ||
-        sourceId.contains('hevy') ||
-        metaSource.contains('hevy');
-  }
-
-  int _calculateDurationMinutes(DateTime start, DateTime end) {
-    final diff = end.difference(start).inMinutes;
-    return diff > 0 ? diff.clamp(1, 10000000) : 1;
-  }
-
-  double _extractCaloriesBurned(HealthDataPoint point) {
-    final value = point.value;
-    if (value is WorkoutHealthValue) {
-      final burned = value.totalEnergyBurned?.toDouble();
-      if (burned != null && burned.isFinite && burned > 0) {
-        return burned.clamp(0.0, 15000.0);
-      }
-    }
-    final summaryBurned = point.workoutSummary?.totalEnergyBurned.toDouble();
-    if (summaryBurned != null && summaryBurned.isFinite && summaryBurned > 0) {
-      return summaryBurned.clamp(0.0, 15000.0);
-    }
-
-    return 0.0;
-  }
-
-  String _formatWorkoutTitle(HealthDataPoint point, {required bool isHevy}) {
-    final rawTitle = point.metadata?['title'];
-    if (rawTitle is String && rawTitle.trim().isNotEmpty) {
-      return rawTitle.trim();
-    }
-
-    final value = point.value;
-    if (value is WorkoutHealthValue) {
-      final activityName = value.workoutActivityType.name;
-      final formatted = activityName
-          .split('_')
-          .map((word) => word.isEmpty
-              ? ''
-              : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
-          .join(' ');
-      if (formatted.isNotEmpty &&
-          formatted != 'Other' &&
-          formatted != 'Unknown') {
-        return formatted;
-      }
-    }
-
-    return 'Workout Session';
   }
 
   @override

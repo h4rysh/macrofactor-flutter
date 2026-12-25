@@ -99,7 +99,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
     final profile = ref.read(userProfileProvider);
     final macroTargets = ref.read(macroTargetProvider);
     final summary = ref.read(dailyNutritionSummaryProvider);
-    final rawFood = item.food.id > 0 ? db.getFoodById(item.food.id) : null;
+    final rawFood = item.food.id != 0 ? db.getFoodById(item.food.id) : null;
     final sheetFood = rawFood ?? item.food;
     final portionUnits =
         rawFood != null ? db.getPortionUnits(rawFood.id) : [item.portionUnit];

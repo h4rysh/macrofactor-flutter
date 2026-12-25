@@ -305,6 +305,8 @@ class FoodLogEntry {
     required this.oilModifier,
     required this.loggedAt,
     this.iconSvg = 'i1.svg',
+    this.syncUuid,
+    this.updatedAt,
   });
 
   final int? id;
@@ -323,6 +325,8 @@ class FoodLogEntry {
   final OilModifier oilModifier;
   final DateTime loggedAt;
   final String iconSvg;
+  final String? syncUuid;
+  final DateTime? updatedAt;
 
   FoodLogEntry copyWith({
     int? id,
@@ -341,6 +345,8 @@ class FoodLogEntry {
     OilModifier? oilModifier,
     DateTime? loggedAt,
     String? iconSvg,
+    String? syncUuid,
+    DateTime? updatedAt,
   }) {
     return FoodLogEntry(
       id: id ?? this.id,
@@ -359,6 +365,8 @@ class FoodLogEntry {
       oilModifier: oilModifier ?? this.oilModifier,
       loggedAt: loggedAt ?? this.loggedAt,
       iconSvg: iconSvg ?? this.iconSvg,
+      syncUuid: syncUuid ?? this.syncUuid,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 

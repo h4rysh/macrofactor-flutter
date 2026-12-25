@@ -98,7 +98,7 @@ class ChallengeRuleEvaluator {
       case 'total_protein_g':
         final stmt = db.prepare('''
           SELECT COALESCE(SUM(protein), 0.0) AS total_protein
-          FROM food_logs WHERE user_id = ? AND date >= ? AND date <= ?;
+          FROM food_logs WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?;
         ''');
         var total = 0.0;
         try {
@@ -208,7 +208,7 @@ class ChallengeRuleEvaluator {
           db,
           sql: '''
             SELECT date, COUNT(*) AS val FROM food_logs
-            WHERE user_id = ? AND date >= ? AND date <= ? AND date < ?
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ? AND date < ?
             GROUP BY date
             HAVING SUM(CASE
               WHEN LOWER(meal_type) IN ('snack', 'snacks')
@@ -327,7 +327,7 @@ class ChallengeRuleEvaluator {
                      WHEN substr(logged_at, 1, 10) = date
                        AND CAST(substr(logged_at, 12, 2) AS INTEGER) < ?
                      THEN protein ELSE 0.0 END) AS val
-            FROM food_logs WHERE user_id = ? AND date >= ? AND date <= ?
+            FROM food_logs WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
             GROUP BY date HAVING val >= ? ORDER BY date ASC;
           ''',
           args: [cutoffHour, userId, startStr, endStr, gramsThreshold - 1e-6],
@@ -466,7 +466,7 @@ class ChallengeRuleEvaluator {
           db,
           sql: '''
             SELECT date, SUM(calories) AS val FROM food_logs
-            WHERE user_id = ? AND date >= ? AND date <= ?
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
             GROUP BY date
             HAVING SUM(calories) >= ? AND SUM(calories) <= ?
                AND SUM(protein) >= ? AND SUM(fiber) >= ?
@@ -555,7 +555,7 @@ class ChallengeRuleEvaluator {
           db,
           sql: '''
             SELECT date, SUM(calories) AS val FROM food_logs
-            WHERE user_id = ? AND date >= ? AND date <= ?
+            WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
             GROUP BY date
             HAVING SUM(calories) >= ? AND SUM(calories) <= ?
                AND SUM(protein) >= ?

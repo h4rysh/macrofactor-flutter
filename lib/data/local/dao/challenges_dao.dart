@@ -668,7 +668,7 @@ class ChallengesDao {
                     OR food_name LIKE '%spinach%' OR food_name LIKE '%broccoli%' OR food_name LIKE '%salad%' 
                     OR food_name LIKE '%fruit%' OR food_name LIKE '%vegetable%' THEN 1 ELSE 0 END) AS has_produce
         FROM food_logs
-        WHERE user_id = ? AND date >= ?
+        WHERE user_id = ? AND deleted_at IS NULL AND date >= ?
         GROUP BY date
       );
     ''');
@@ -713,7 +713,7 @@ class ChallengesDao {
       FROM (
         SELECT date, SUM(amount_ml) AS daily_water
         FROM water_logs
-        WHERE user_id = ? AND date >= ?
+        WHERE user_id = ? AND deleted_at IS NULL AND date >= ?
         GROUP BY date
       );
     ''');
@@ -760,7 +760,7 @@ class ChallengesDao {
       final startStr = _formatLocalDate(start);
       final stmt = _db.prepare('''
         SELECT date FROM food_logs
-        WHERE user_id = ? AND date >= ? AND date <= ?
+        WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
         GROUP BY date HAVING SUM(protein) >= ?;
       ''');
       try {
