@@ -11,6 +11,7 @@ class SiqueLottie extends StatefulWidget {
     required this.assetPath,
     required this.size,
     this.repeat = false,
+    this.maxRepeats,
     this.semanticLabel,
     this.fallback,
   });
@@ -49,6 +50,7 @@ class SiqueLottie extends StatefulWidget {
   final String assetPath;
   final double size;
   final bool repeat;
+  final int? maxRepeats;
   final String? semanticLabel;
   final Widget? fallback;
 
@@ -59,6 +61,8 @@ class SiqueLottie extends StatefulWidget {
 class _SiqueLottieState extends State<SiqueLottie>
     with SingleTickerProviderStateMixin {
   AnimationController? _settledController;
+  AnimationController? _cappedController;
+  int _completedCycles = 0;
 
   AnimationController _ensureSettledController() {
     return _settledController ??= AnimationController(
@@ -68,9 +72,33 @@ class _SiqueLottieState extends State<SiqueLottie>
     );
   }
 
+  void _configureCappedPlayback(LottieComposition comp) {
+    final limit = widget.maxRepeats;
+    if (limit == null) return;
+    final ctrl = _cappedController ??= AnimationController(vsync: this);
+    if (ctrl.duration == comp.duration &&
+        (ctrl.isAnimating || _completedCycles >= limit)) {
+      return;
+    }
+    ctrl.duration = comp.duration;
+    void runNext() {
+      if (!mounted || _completedCycles >= limit) return;
+      ctrl.forward(from: 0.0).whenComplete(() {
+        if (!mounted) return;
+        _completedCycles++;
+        if (_completedCycles < limit) {
+          runNext();
+        }
+      });
+    }
+
+    runNext();
+  }
+
   @override
   void dispose() {
     _settledController?.dispose();
+    _cappedController?.dispose();
     super.dispose();
   }
 
@@ -81,7 +109,9 @@ class _SiqueLottieState extends State<SiqueLottie>
     final isTestBinding =
         WidgetsBinding.instance.runtimeType.toString().contains('Test');
     final shouldAnimate = !disableAnimations && !isTestBinding;
-    final shouldRepeat = widget.repeat && shouldAnimate;
+    final useCapped =
+        shouldAnimate && widget.repeat && widget.maxRepeats != null;
+    final shouldRepeat = widget.repeat && shouldAnimate && !useCapped;
 
     Widget content;
     if (!shouldAnimate && widget.fallback != null) {
@@ -95,30 +125,34 @@ class _SiqueLottieState extends State<SiqueLottie>
 
       final settledCtrl = (!shouldAnimate && !widget.repeat)
           ? _ensureSettledController()
-          : null;
+          : (useCapped ? _cappedController : null);
       final cached = SiqueLottie._cache[widget.assetPath];
+      if (useCapped && cached != null) {
+        _configureCappedPlayback(cached);
+      }
       final Widget anim = cached != null
           ? Lottie(
               composition: cached,
-              controller: settledCtrl,
+              controller: useCapped ? _cappedController : settledCtrl,
               width: widget.size,
               height: widget.size,
               fit: BoxFit.contain,
-              animate: shouldAnimate,
+              animate: shouldAnimate && !useCapped,
               repeat: shouldRepeat,
               addRepaintBoundary: false,
               delegates: delegates,
             )
           : Lottie.asset(
               widget.assetPath,
-              controller: settledCtrl,
+              controller: useCapped ? _cappedController : settledCtrl,
               width: widget.size,
               height: widget.size,
               fit: BoxFit.contain,
-              animate: shouldAnimate,
+              animate: shouldAnimate && !useCapped,
               repeat: shouldRepeat,
               addRepaintBoundary: false,
               delegates: delegates,
+              onLoaded: useCapped ? _configureCappedPlayback : null,
               errorBuilder: (_, __, ___) =>
                   widget.fallback ??
                   SizedBox(width: widget.size, height: widget.size),

@@ -29,14 +29,13 @@ class SiqueEntrance extends StatefulWidget {
 }
 
 class _SiqueEntranceState extends State<SiqueEntrance>
-    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   CurvedAnimation? _fadeAnimation;
   late Animation<Offset> _slideAnimation;
   bool _hasPlayed = false;
 
-  @override
-  bool get wantKeepAlive => true;
+  Object get _storageKey => 'sique_entrance_${widget.key ?? widget.index}';
 
   void _configureAnimations() {
     final clampedIndex = widget.index.clamp(0, 6);
@@ -92,9 +91,20 @@ class _SiqueEntranceState extends State<SiqueEntrance>
       return;
     }
 
+    final storedPlayed = PageStorage.maybeOf(context)
+            ?.readState(context, identifier: _storageKey) ==
+        true;
+    if (storedPlayed) {
+      _hasPlayed = true;
+      _controller.value = 1.0;
+      return;
+    }
+
     final tickerEnabled = TickerMode.valuesOf(context).enabled;
     if (tickerEnabled && !_hasPlayed) {
       _hasPlayed = true;
+      PageStorage.maybeOf(context)
+          ?.writeState(context, true, identifier: _storageKey);
       _controller.forward(from: 0.0);
     }
   }
@@ -108,7 +118,6 @@ class _SiqueEntranceState extends State<SiqueEntrance>
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
     if (MediaQuery.disableAnimationsOf(context)) {
       return widget.child;
     }

@@ -1,6 +1,6 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sique/presentation/widgets/sique_page_route.dart';
 import 'package:sique/presentation/theme/extensions/macro_colors.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_colors.dart';
@@ -142,11 +142,11 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
       scaffoldBackgroundColor: colors.background,
       primaryColor: colors.accent,
-      splashFactory: InkRipple.splashFactory,
-      splashColor: colors.textPrimary.withValues(alpha: 0.05),
-      highlightColor: colors.textPrimary.withValues(alpha: 0.06),
       fontFamily: AppTypography.fontFamily,
       colorScheme: colorScheme,
 
@@ -411,10 +411,10 @@ class AppTheme {
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.linux: ZoomPageTransitionsBuilder(),
-          TargetPlatform.windows: ZoomPageTransitionsBuilder(),
+          TargetPlatform.iOS: SiquePageTransitionsBuilder(),
+          TargetPlatform.macOS: SiquePageTransitionsBuilder(),
+          TargetPlatform.linux: SiquePageTransitionsBuilder(),
+          TargetPlatform.windows: SiquePageTransitionsBuilder(),
         },
       ),
 

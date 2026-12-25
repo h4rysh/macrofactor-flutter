@@ -6,7 +6,7 @@ import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 /// Signature Sique Horizontal Date Carousel Ribbon.
 /// Renders the `< Today >` header and the circular day badges.
-class DateCarouselRibbon extends StatelessWidget {
+class DateCarouselRibbon extends StatefulWidget {
   const DateCarouselRibbon({
     super.key,
     required this.selectedDate,
@@ -23,6 +23,31 @@ class DateCarouselRibbon extends StatelessWidget {
   final Widget? trailing;
   final DateTime? now;
   final Set<String> loggedDates;
+
+  @override
+  State<DateCarouselRibbon> createState() => _DateCarouselRibbonState();
+}
+
+class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
+  int _direction = 1;
+
+  @override
+  void didUpdateWidget(covariant DateCarouselRibbon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldDay = DateTime(
+      oldWidget.selectedDate.year,
+      oldWidget.selectedDate.month,
+      oldWidget.selectedDate.day,
+    );
+    final newDay = DateTime(
+      widget.selectedDate.year,
+      widget.selectedDate.month,
+      widget.selectedDate.day,
+    );
+    if (newDay != oldDay) {
+      _direction = newDay.isAfter(oldDay) ? 1 : -1;
+    }
+  }
 
   bool _isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
@@ -45,6 +70,11 @@ class DateCarouselRibbon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final selectedDate = widget.selectedDate;
+    final onDateSelected = widget.onDateSelected;
+    final trailing = widget.trailing;
+    final now = widget.now;
+    final loggedDates = widget.loggedDates;
     final currentNow = now ?? clock.now();
 
     // Generate a 7-day window centered around selectedDate (calendar math is DST-safe)
@@ -125,15 +155,29 @@ class DateCarouselRibbon extends StatelessWidget {
                             AnimatedSwitcher(
                               duration: MediaQuery.disableAnimationsOf(context)
                                   ? Duration.zero
-                                  : const Duration(milliseconds: 220),
+                                  : AppMotion.fast,
+                              layoutBuilder: (currentChild, previousChildren) =>
+                                  Stack(
+                                alignment: Alignment.centerLeft,
+                                children: [
+                                  ...previousChildren,
+                                  if (currentChild != null) currentChild,
+                                ],
+                              ),
                               transitionBuilder: (child, animation) =>
                                   FadeTransition(
-                                opacity: animation,
+                                opacity: CurvedAnimation(
+                                  parent: animation,
+                                  curve: AppMotion.easeOut,
+                                ),
                                 child: SlideTransition(
                                   position: Tween<Offset>(
-                                    begin: const Offset(0.0, 0.15),
+                                    begin: Offset(0.08 * _direction, 0.0),
                                     end: Offset.zero,
-                                  ).animate(animation),
+                                  ).animate(CurvedAnimation(
+                                    parent: animation,
+                                    curve: AppMotion.easeOut,
+                                  )),
                                   child: child,
                                 ),
                               ),

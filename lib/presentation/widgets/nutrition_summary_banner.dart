@@ -5,6 +5,7 @@ import '../../domain/models/user_profile.dart';
 import '../providers/logging_streak_provider.dart';
 import '../theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
+import 'animated_primitives.dart';
 import 'food/micronutrient_breakdown_sheet.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
@@ -44,9 +45,6 @@ class NutritionSummaryBanner extends ConsumerWidget {
         : 0.0;
     final calorieTextColor =
         isOverTarget ? context.sc.calmOverBudget : context.sc.textPrimary;
-    final calorieHeadline = isOverTarget
-        ? '${_formatInt(remainingCalories.abs())} over'
-        : '${_formatInt(remainingCalories)} left';
 
     final remainingPhrase = isOverTarget
         ? '${remainingCalories.abs()} calories over'
@@ -78,8 +76,15 @@ class NutritionSummaryBanner extends ConsumerWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      calorieHeadline,
+                    child: AnimatedCountText(
+                      value: remainingCalories.toDouble(),
+                      duration: AppMotion.data,
+                      formatter: (v) {
+                        final r = v.round();
+                        return r < 0
+                            ? '${_formatInt(r.abs())} over'
+                            : '${_formatInt(r)} left';
+                      },
                       style: AppTypography.numericMedium.copyWith(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
@@ -291,8 +296,10 @@ class NutritionSummaryBanner extends ConsumerWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(
-            '$consumed/${target}g',
+          child: AnimatedCountText(
+            value: consumed.toDouble(),
+            duration: AppMotion.data,
+            formatter: (v) => '${v.round()}/${target}g',
             style: AppTypography.numericCaption.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w700,

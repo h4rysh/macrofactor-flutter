@@ -519,6 +519,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                       assetPath: SiqueLottie.emptyPlatePulse,
                                       size: 72,
                                       repeat: true,
+                                      maxRepeats: 2,
                                       fallback:
                                           SiquePlateIllustration(size: 72),
                                     ),

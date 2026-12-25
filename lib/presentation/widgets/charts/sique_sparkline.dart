@@ -8,7 +8,7 @@ import 'package:sique/presentation/theme/tokens/app_motion.dart';
 /// (`900ms`, `stitchEaseOut`) and optional endpoint dot.
 ///
 /// Respects [MediaQuery.disableAnimationsOf].
-class SiqueSparkline extends StatelessWidget {
+class SiqueSparkline extends StatefulWidget {
   const SiqueSparkline({
     super.key,
     required this.values,
@@ -29,28 +29,126 @@ class SiqueSparkline extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        disableAnimations ? Duration.zero : AppMotion.sparklineDraw;
+  State<SiqueSparkline> createState() => _SiqueSparklineState();
+}
 
+class _SiqueSparklineState extends State<SiqueSparkline>
+    with TickerProviderStateMixin {
+  late final AnimationController _revealController;
+  late final AnimationController _morphController;
+  late final Animation<double> _revealCurve;
+  late final Animation<double> _morphCurve;
+  List<double> _fromValues = const [];
+  List<double> _toValues = const [];
+  bool _hasRevealed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fromValues = widget.values;
+    _toValues = widget.values;
+    _revealController = AnimationController(
+      vsync: this,
+      duration: AppMotion.sparklineDraw,
+    );
+    _revealCurve = CurvedAnimation(
+      parent: _revealController,
+      curve: AppMotion.easeOut,
+    );
+    _morphController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+      value: 1.0,
+    );
+    _morphCurve = CurvedAnimation(
+      parent: _morphController,
+      curve: AppMotion.easeInOut,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _hasRevealed = true;
+      _revealController.value = 1.0;
+      _morphController.value = 1.0;
+    } else if (!_hasRevealed) {
+      _hasRevealed = true;
+      _revealController.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant SiqueSparkline oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(oldWidget.values, widget.values)) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _fromValues = widget.values;
+        _toValues = widget.values;
+        _morphController.value = 1.0;
+      } else {
+        _fromValues =
+            _interpolateValues(_fromValues, _toValues, _morphCurve.value);
+        _toValues = widget.values;
+        _morphController.forward(from: 0.0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _revealController.dispose();
+    _morphController.dispose();
+    super.dispose();
+  }
+
+  static List<double> _resample(List<double> source, int targetCount) {
+    if (source.isEmpty) return List<double>.filled(targetCount, 0.0);
+    if (source.length == 1) return List<double>.filled(targetCount, source[0]);
+    if (source.length == targetCount) return source;
+    return List<double>.generate(targetCount, (i) {
+      final pos = (i / (targetCount - 1)) * (source.length - 1);
+      final lo = pos.floor();
+      final hi = pos.ceil();
+      final t = pos - lo;
+      return source[lo] + (source[hi] - source[lo]) * t;
+    });
+  }
+
+  static List<double> _interpolateValues(
+    List<double> from,
+    List<double> to,
+    double t,
+  ) {
+    if (t >= 0.999 || to.isEmpty) return to;
+    if (from.isEmpty) return to;
+    final count = math.max(from.length, to.length);
+    final a = _resample(from, count);
+    final b = _resample(to, count);
+    return List<double>.generate(count, (i) => a[i] + (b[i] - a[i]) * t);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final chart = SizedBox(
-      height: height,
+      height: widget.height,
       width: double.infinity,
       child: RepaintBoundary(
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: disableAnimations ? 1.0 : 0.0, end: 1.0),
-          duration: duration,
-          curve: AppMotion.stitchEaseOut,
-          builder: (context, progress, _) {
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_revealController, _morphController]),
+          builder: (context, _) {
+            final currentValues = _morphController.isCompleted
+                ? _toValues
+                : _interpolateValues(_fromValues, _toValues, _morphCurve.value);
             return CustomPaint(
               painter: _SiqueSparklinePainter(
-                values: values,
-                color: color,
-                strokeWidth: strokeWidth,
-                progress: progress,
-                showEndDot: showEndDot,
-                showAreaFill: showAreaFill,
+                values: currentValues,
+                color: widget.color,
+                strokeWidth: widget.strokeWidth,
+                progress: _revealCurve.value,
+                showEndDot: widget.showEndDot,
+                showAreaFill: widget.showAreaFill,
               ),
             );
           },
@@ -58,9 +156,9 @@ class SiqueSparkline extends StatelessWidget {
       ),
     );
 
-    if (semanticLabel != null) {
+    if (widget.semanticLabel != null) {
       return Semantics(
-        label: semanticLabel,
+        label: widget.semanticLabel,
         child: ExcludeSemantics(child: chart),
       );
     }
@@ -131,43 +229,47 @@ class _SiqueSparklinePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    final metrics = path.computeMetrics().toList();
-    if (metrics.isEmpty) return;
-    final metric = metrics.first;
-    final drawLen = metric.length * progress.clamp(0.0, 1.0);
-    final extracted = metric.extractPath(0.0, drawLen);
+    final clampedProgress = progress.clamp(0.0, 1.0);
+    final Path extracted;
+    Offset? endPoint;
+    if (clampedProgress >= 0.999) {
+      extracted = path;
+      endPoint = pts.last;
+    } else {
+      final metrics = path.computeMetrics().toList();
+      if (metrics.isEmpty) return;
+      final metric = metrics.first;
+      final drawLen = metric.length * clampedProgress;
+      extracted = metric.extractPath(0.0, drawLen);
+      endPoint =
+          drawLen > 0 ? metric.getTangentForOffset(drawLen)?.position : null;
+    }
 
-    if (showAreaFill && drawLen > 0) {
-      final lastTangent = metric.getTangentForOffset(drawLen);
-      if (lastTangent != null) {
-        final area = Path.from(extracted)
-          ..lineTo(lastTangent.position.dx, size.height)
-          ..lineTo(pts.first.dx, size.height)
-          ..close();
-        final fillPaint = Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              color.withValues(alpha: 0.16),
-              color.withValues(alpha: 0.0),
-            ],
-          ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-        canvas.drawPath(area, fillPaint);
-      }
+    if (showAreaFill && endPoint != null) {
+      final area = Path.from(extracted)
+        ..lineTo(endPoint.dx, size.height)
+        ..lineTo(pts.first.dx, size.height)
+        ..close();
+      final fillPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            color.withValues(alpha: 0.16),
+            color.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+      canvas.drawPath(area, fillPaint);
     }
 
     canvas.drawPath(extracted, linePaint);
 
-    if (showEndDot && drawLen > 0) {
-      final tangent = metric.getTangentForOffset(drawLen);
-      if (tangent != null) {
-        canvas.drawCircle(
-          tangent.position,
-          strokeWidth + 1.4,
-          Paint()..color = color,
-        );
-      }
+    if (showEndDot && endPoint != null) {
+      canvas.drawCircle(
+        endPoint,
+        strokeWidth + 1.4,
+        Paint()..color = color,
+      );
     }
   }
 

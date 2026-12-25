@@ -17,8 +17,11 @@ class BarcodeReticleOverlay extends StatefulWidget {
 }
 
 class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _controller;
+  late final Animation<double> _scanCurve;
+  late final AnimationController _lockController;
+  late final Animation<double> _lockCurve;
 
   @override
   void initState() {
@@ -26,6 +29,19 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1800),
+    );
+    _scanCurve = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOutSine,
+    );
+    _lockController = AnimationController(
+      vsync: this,
+      duration: AppMotion.fast,
+      value: widget.detected ? 1.0 : 0.0,
+    );
+    _lockCurve = CurvedAnimation(
+      parent: _lockController,
+      curve: AppMotion.easeOut,
     );
   }
 
@@ -41,6 +57,9 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
     } else if (!_controller.isAnimating) {
       _controller.repeat(reverse: true);
     }
+    if (disableAnimations || isTestBinding) {
+      _lockController.value = widget.detected ? 1.0 : 0.0;
+    }
   }
 
   @override
@@ -50,11 +69,22 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
       final disableAnimations = MediaQuery.disableAnimationsOf(context);
       final isTestBinding =
           WidgetsBinding.instance.runtimeType.toString().contains('Test');
-      if (widget.detected || disableAnimations || isTestBinding) {
+      if (widget.detected) {
         _controller.stop();
         _controller.value = 0.5;
+        AppHaptics.successFeedback();
+        if (disableAnimations || isTestBinding) {
+          _lockController.value = 1.0;
+        } else {
+          _lockController.forward();
+        }
       } else {
-        _controller.repeat(reverse: true);
+        if (disableAnimations || isTestBinding) {
+          _lockController.value = 0.0;
+        } else {
+          _lockController.reverse();
+          _controller.repeat(reverse: true);
+        }
       }
     }
   }
@@ -62,6 +92,7 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
   @override
   void dispose() {
     _controller.dispose();
+    _lockController.dispose();
     super.dispose();
   }
 
@@ -69,21 +100,26 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
   Widget build(BuildContext context) {
     final sc = context.sc;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final activeColor = widget.detected ? sc.success : sc.accent;
     return ExcludeSemantics(
       child: IgnorePointer(
         child: RepaintBoundary(
           child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) => CustomPaint(
-              painter: _BarcodeReticlePainter(
-                scanT: _controller.value,
-                bracketColor: activeColor,
-                lineColor: activeColor.withValues(alpha: 0.78),
-                showScanLine: !disableAnimations && !widget.detected,
-              ),
-              size: Size.infinite,
-            ),
+            animation: Listenable.merge([_controller, _lockController]),
+            builder: (context, _) {
+              final lockT = _lockCurve.value;
+              final activeColor =
+                  Color.lerp(sc.accent, sc.success, lockT) ?? sc.accent;
+              return CustomPaint(
+                painter: _BarcodeReticlePainter(
+                  scanT: _scanCurve.value,
+                  lockT: lockT,
+                  bracketColor: activeColor,
+                  lineColor: activeColor.withValues(alpha: 0.85),
+                  showScanLine: !disableAnimations && !widget.detected,
+                ),
+                size: Size.infinite,
+              );
+            },
           ),
         ),
       ),
@@ -94,20 +130,23 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
 class _BarcodeReticlePainter extends CustomPainter {
   const _BarcodeReticlePainter({
     required this.scanT,
+    required this.lockT,
     required this.bracketColor,
     required this.lineColor,
     required this.showScanLine,
   });
 
   final double scanT;
+  final double lockT;
   final Color bracketColor;
   final Color lineColor;
   final bool showScanLine;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final padX = size.width * 0.14;
-    final padY = size.height * 0.16;
+    final inset = 4.0 * lockT;
+    final padX = size.width * 0.14 + inset;
+    final padY = size.height * 0.16 + inset;
     final rect = Rect.fromLTRB(
       padX,
       padY,
@@ -145,6 +184,19 @@ class _BarcodeReticlePainter extends CustomPainter {
 
     if (showScanLine) {
       final y = rect.top + 8 + (rect.height - 16) * scanT;
+      final glowRect = Rect.fromLTRB(rect.left + 8, y - 16, rect.right - 8, y);
+      canvas.drawRect(
+        glowRect,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              lineColor.withValues(alpha: 0.0),
+              lineColor.withValues(alpha: 0.22),
+            ],
+          ).createShader(glowRect),
+      );
       final linePaint = Paint()
         ..color = lineColor
         ..strokeWidth = 2.0

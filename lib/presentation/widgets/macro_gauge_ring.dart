@@ -164,11 +164,10 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               AnimatedCountText(
-                                value: remainingCalories.abs().toDouble(),
-                                formatter: (v) => _formatWithCommas(v.round()),
-                                prefix: remainingCalories >= 0 ? '' : '+',
-                                suffix:
-                                    remainingCalories >= 0 ? ' left' : ' over',
+                                value: remainingCalories.toDouble(),
+                                formatter: (v) => v < 0
+                                    ? '+${_formatWithCommas(v.abs().round())} over'
+                                    : '${_formatWithCommas(v.round())} left',
                                 style: AppTypography.numericDisplay.copyWith(
                                   fontSize: 36,
                                   fontWeight: FontWeight.w700,
@@ -211,7 +210,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing> {
                     label: 'Protein',
                     consumedGrams: consumed.protein,
                     targetGrams: targets.proteinGrams,
-                    color: sc.accent,
+                    color: sc.protein,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -344,14 +343,21 @@ class _AnimatedRingPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
+    // Smoothly blend arc gradient into calmOverBudget across 0.98..1.05.
+    final overT = ((progress - 0.98) / 0.07).clamp(0.0, 1.0);
+    final startColor = Color.lerp(
+          progressColor.withValues(alpha: 0.85),
+          overflowColor,
+          overT,
+        ) ??
+        progressColor;
+    final endColor =
+        Color.lerp(progressColor, overflowColor, overT) ?? progressColor;
     final progressPaint = Paint()
       ..shader = SweepGradient(
         startAngle: math.pi,
         endAngle: math.pi * 2,
-        colors: [
-          progressColor.withValues(alpha: 0.85),
-          progressColor,
-        ],
+        colors: [startColor, endColor],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
@@ -369,23 +375,14 @@ class _AnimatedRingPainter extends CustomPainter {
       trackPaint,
     );
 
-    // Draw progress arc (capped at a full semicircle in overflowColor when over target)
-    final isOver = progress > 1.0;
     final currentSweep = sweepAngle * progress.clamp(0.0, 1.0);
     if (currentSweep > 0) {
-      final paint = isOver
-          ? (Paint()
-            ..color = overflowColor
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = strokeWidth
-            ..strokeCap = StrokeCap.round)
-          : progressPaint;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         startAngle,
         currentSweep,
         false,
-        paint,
+        progressPaint,
       );
     }
   }

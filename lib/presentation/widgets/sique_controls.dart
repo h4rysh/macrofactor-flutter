@@ -63,8 +63,8 @@ class SiqueButton extends StatelessWidget {
     } else {
       switch (variant) {
         case SiqueButtonVariant.primary:
-          bg = isInteractive ? sc.calories : sc.cardElevated;
-          fg = isInteractive ? sc.buttonText : sc.textMuted;
+          bg = isInteractive ? sc.buttonBackground : sc.cardElevated;
+          fg = isInteractive ? sc.buttonForeground : sc.textMuted;
           break;
         case SiqueButtonVariant.secondary:
           bg = sc.cardElevated;
