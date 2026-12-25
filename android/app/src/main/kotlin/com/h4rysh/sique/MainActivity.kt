@@ -40,5 +40,22 @@ class MainActivity : FlutterFragmentActivity() {
                 result.notImplemented()
             }
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.h4rysh.sique/haptics"
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "play") {
+                val args = call.arguments as? Map<*, *>
+                val pattern = args?.get("pattern") as? String
+                if (pattern.isNullOrBlank()) {
+                    result.error("INVALID_ARGUMENTS", "Expected non-empty pattern", null)
+                    return@setMethodCallHandler
+                }
+                result.success(SiqueHapticEngine.play(this, pattern))
+            } else {
+                result.notImplemented()
+            }
+        }
     }
 }

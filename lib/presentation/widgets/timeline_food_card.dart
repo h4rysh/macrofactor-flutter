@@ -142,7 +142,9 @@ class _TimelineFoodCardState extends State<TimelineFoodCard> {
       onDismissed: (_) => onDelete(),
       onUpdate: (details) {
         if (details.reached && !details.previousReached) {
-          AppHaptics.mediumImpact();
+          AppHaptics.thresholdSnap();
+        } else if (!details.reached && details.previousReached) {
+          AppHaptics.detent();
         }
         _swipeState.value = _SwipeFeedbackState(
           progress: details.progress,

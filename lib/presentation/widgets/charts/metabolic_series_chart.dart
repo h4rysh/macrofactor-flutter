@@ -65,7 +65,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
     final ratio = (localPos.dx / width).clamp(0.0, 1.0);
     final idx = (ratio * (count - 1)).round().clamp(0, count - 1);
     if (idx != _scrubIndex) {
-      AppHaptics.selectionClick();
+      AppHaptics.detent();
       setState(() => _scrubIndex = idx);
       final p = pts[idx];
       SemanticsService.sendAnnouncement(

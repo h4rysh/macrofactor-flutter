@@ -420,7 +420,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                   else if (rec.isManualMode) ...[
                     SiqueBouncy(
                       scaleDown: 0.97,
-                      haptic: SiqueHaptic.medium,
+                      haptic: SiqueHaptic.milestoneBloom,
                       onTap: () {
                         ref
                             .read(weeklyMacroProgramProvider.notifier)
@@ -493,7 +493,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                   ] else ...[
                     SiqueBouncy(
                       scaleDown: 0.97,
-                      haptic: SiqueHaptic.medium,
+                      haptic: SiqueHaptic.milestoneBloom,
                       onTap: () {
                         ref
                             .read(weeklyMacroProgramProvider.notifier)

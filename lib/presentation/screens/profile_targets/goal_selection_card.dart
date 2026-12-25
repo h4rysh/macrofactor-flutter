@@ -173,13 +173,14 @@ class _GoalSelectionCardState extends State<GoalSelectionCard> {
                 onChanged: profile.goalType == GoalType.maintenance
                     ? null
                     : (val) {
-                        setState(
-                          () =>
-                              _draftRatePct = DomainValidator.clampRateOfChange(
-                            val,
-                            profile.goalType,
-                          ),
+                        final clamped = DomainValidator.clampRateOfChange(
+                          val,
+                          profile.goalType,
                         );
+                        if (_draftRatePct != clamped) {
+                          AppHaptics.detent();
+                        }
+                        setState(() => _draftRatePct = clamped);
                       },
                 onChangeEnd: profile.goalType == GoalType.maintenance
                     ? null

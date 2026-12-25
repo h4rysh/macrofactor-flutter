@@ -47,6 +47,8 @@ class WeeklyChallengesSection extends ConsumerStatefulWidget {
 class _WeeklyChallengesSectionState
     extends ConsumerState<WeeklyChallengesSection> {
   int _selectedIndex = 0;
+  String? _prevDeckKey;
+  bool? _prevAllCompleted;
 
   Color _ringColor(SiqueColors sc, WeeklyChallengeModel c) {
     if (c.isWildcard) return sc.textPrimary;
@@ -157,10 +159,22 @@ class _WeeklyChallengesSectionState
     final challenges = ref.watch(weeklyChallengesProvider);
 
     if (challenges.isEmpty) {
+      _prevDeckKey = null;
+      _prevAllCompleted = null;
       return const SizedBox.shrink();
     }
 
     final visible = challenges.take(3).toList();
+    final deckKey = visible.map((c) => c.id).join('|');
+    final allCompleted = visible.length == 3 &&
+        visible.every((c) => c.currentValue >= c.targetValue);
+    if (_prevDeckKey == deckKey && _prevAllCompleted == false && allCompleted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) AppHaptics.milestoneBloom();
+      });
+    }
+    _prevDeckKey = deckKey;
+    _prevAllCompleted = allCompleted;
     final safeIdx = _selectedIndex.clamp(0, visible.length - 1);
     final selected = visible[safeIdx];
     final totalDone =

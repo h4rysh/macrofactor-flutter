@@ -86,7 +86,10 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
     if (_dispatchedGoalKey == key) return;
     _dispatchedGoalKey = key;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onGoalMilestoneReached?.call();
+      if (mounted) {
+        AppHaptics.milestoneBloom();
+        widget.onGoalMilestoneReached?.call();
+      }
     });
   }
 

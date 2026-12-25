@@ -94,7 +94,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
   }
 
   void _adjustWeight(double delta) {
-    AppHaptics.lightImpact();
+    AppHaptics.detent();
     final useLbs = ref.read(useImperialUnitsProvider);
     final defaultDisplay = useLbs ? UnitFormatter.kgToLbs(70.0) : 70.0;
     final current =

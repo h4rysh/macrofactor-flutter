@@ -169,7 +169,11 @@ class _CalorieTargetCardState extends State<CalorieTargetCard> {
                       semanticFormatterCallback: (v) =>
                           '${v.round()} calories per day',
                       onChanged: (val) {
-                        setState(() => _draftCalories = val.roundToDouble());
+                        final rounded = val.roundToDouble();
+                        if (_draftCalories != rounded) {
+                          AppHaptics.detent();
+                        }
+                        setState(() => _draftCalories = rounded);
                       },
                       onChangeEnd: (val) {
                         final committed = val.roundToDouble();

@@ -272,7 +272,11 @@ class _ExpenditureSettingsScreenState
               max: 5000.0,
               divisions: 160,
               onChanged: (val) {
-                setState(() => _draftBaselineKcal = val.roundToDouble());
+                final rounded = val.roundToDouble();
+                if (_draftBaselineKcal != rounded) {
+                  AppHaptics.detent();
+                }
+                setState(() => _draftBaselineKcal = rounded);
               },
               onChangeEnd: (val) {
                 final committed = val.roundToDouble();
