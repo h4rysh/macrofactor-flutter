@@ -41,7 +41,10 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
   late int _lastHapticTenth;
 
   bool _isExternalSync = false;
-  bool _isSnapping = false;
+  int _snapToken = 0;
+  int? _activeSnapToken;
+
+  bool get _isSnapping => _activeSnapToken != null;
 
   int get _totalSteps => (_maxTenths - _minTenths).clamp(0, 100000);
 
@@ -85,7 +88,8 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
   void _syncToTenth(int tenth) {
     _lastReportedTenth = tenth;
     _lastHapticTenth = tenth;
-    _isSnapping = false;
+    _snapToken++;
+    _activeSnapToken = null;
 
     if (!_scrollController.hasClients) {
       return;
@@ -112,9 +116,11 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
 
   bool _crossedWholeUnit(int previousTenth, int currentTenth) {
     if (previousTenth == currentTenth) return false;
-    final prevWhole = previousTenth ~/ 10;
-    final currWhole = currentTenth ~/ 10;
-    return prevWhole != currWhole;
+    if (currentTenth % 10 == 0) return true;
+    final low = previousTenth < currentTenth ? previousTenth : currentTenth;
+    final high = previousTenth < currentTenth ? currentTenth : previousTenth;
+    final firstMultipleAboveLow = ((low ~/ 10) + 1) * 10;
+    return firstMultipleAboveLow < high;
   }
 
   void _handleScrollUpdate(double offset) {
@@ -161,6 +167,8 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
     }
 
     if (MediaQuery.disableAnimationsOf(context)) {
+      _snapToken++;
+      _activeSnapToken = null;
       _isExternalSync = true;
       try {
         _scrollController.jumpTo(targetOffset);
@@ -170,7 +178,8 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
       return;
     }
 
-    _isSnapping = true;
+    final token = ++_snapToken;
+    _activeSnapToken = token;
     _scrollController
         .animateTo(
       targetOffset,
@@ -178,8 +187,8 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
       curve: AppMotion.easeOut,
     )
         .whenComplete(() {
-      if (mounted) {
-        _isSnapping = false;
+      if (mounted && _activeSnapToken == token) {
+        _activeSnapToken = null;
       }
     });
   }
@@ -204,6 +213,8 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
     if (!_scrollController.hasClients) return;
     final targetOffset = _offsetForTenth(nextTenth);
     if (MediaQuery.disableAnimationsOf(context)) {
+      _snapToken++;
+      _activeSnapToken = null;
       _isExternalSync = true;
       try {
         _scrollController.jumpTo(targetOffset);
@@ -211,7 +222,8 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
         _isExternalSync = false;
       }
     } else {
-      _isSnapping = true;
+      final token = ++_snapToken;
+      _activeSnapToken = token;
       _scrollController
           .animateTo(
         targetOffset,
@@ -219,8 +231,8 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
         curve: AppMotion.easeOut,
       )
           .whenComplete(() {
-        if (mounted) {
-          _isSnapping = false;
+        if (mounted && _activeSnapToken == token) {
+          _activeSnapToken = null;
         }
       });
     }
@@ -397,6 +409,9 @@ class _WeightRulerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || size.height <= 0 || totalSteps < 0) return;
 
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+
     final offset =
         scrollController.hasClients ? scrollController.offset : initialOffset;
     final halfWidth = viewportWidth / 2;
@@ -473,6 +488,9 @@ class _WeightRulerPainter extends CustomPainter {
         );
       }
     }
+
+    textPainter.dispose();
+    canvas.restore();
   }
 
   @override

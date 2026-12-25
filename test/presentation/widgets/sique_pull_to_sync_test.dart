@@ -234,4 +234,77 @@ void main() {
         tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
     expect(opacityAfter, 0.0);
   });
+
+  testWidgets('disposing while onRefresh is pending completes with zero error',
+      (tester) async {
+    final completer = Completer<void>();
+
+    await tester.pumpWidget(
+      buildHarness(
+        triggerDistance: 72.0,
+        onRefresh: () => completer.future,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.byKey(const Key('vertical_list')),
+      const Offset(0, 120),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // Dispose the widget while onRefresh() is still awaiting.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+
+    completer.complete();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'ballistic OverscrollNotification with null dragDetails does NOT trigger pull or onRefresh',
+      (tester) async {
+    final haptics = <String>[];
+    AppHaptics.testHook = haptics.add;
+
+    int refreshCount = 0;
+    await tester.pumpWidget(
+      buildHarness(
+        triggerDistance: 72.0,
+        onRefresh: () async => refreshCount++,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final listContext = tester.element(find.byKey(const Key('vertical_list')));
+    final metrics = FixedScrollMetrics(
+      minScrollExtent: 0.0,
+      maxScrollExtent: 400.0,
+      pixels: 0.0,
+      viewportDimension: 600.0,
+      axisDirection: AxisDirection.down,
+      devicePixelRatio: 1.0,
+    );
+
+    OverscrollNotification(
+      metrics: metrics,
+      context: listContext,
+      overscroll: -120.0,
+      velocity: -1200.0,
+    ).dispatch(listContext);
+    ScrollEndNotification(
+      metrics: metrics,
+      context: listContext,
+    ).dispatch(listContext);
+    await tester.pumpAndSettle();
+
+    expect(refreshCount, 0);
+    expect(haptics, isNot(contains('thresholdSnap')));
+    final opacity =
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+    expect(opacity, 0.0);
+  });
 }

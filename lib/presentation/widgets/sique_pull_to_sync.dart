@@ -49,6 +49,17 @@ class _SiquePullToSyncState extends State<SiquePullToSync>
       : (_pullDistance / widget.triggerDistance).clamp(0.0, 1.0);
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context) &&
+        _spinController.isAnimating) {
+      _spinController
+        ..stop()
+        ..reset();
+    }
+  }
+
+  @override
   void dispose() {
     _spinController.dispose();
     super.dispose();
@@ -91,10 +102,10 @@ class _SiquePullToSyncState extends State<SiquePullToSync>
     try {
       await widget.onRefresh();
     } finally {
-      _spinController
-        ..stop()
-        ..reset();
       if (mounted) {
+        _spinController
+          ..stop()
+          ..reset();
         setState(() {
           _isRefreshing = false;
           _pullDistance = 0.0;
@@ -114,11 +125,13 @@ class _SiquePullToSyncState extends State<SiquePullToSync>
     if (notification is ScrollStartNotification) {
       _isDragging = notification.dragDetails != null;
     } else if (notification is OverscrollNotification) {
-      if (notification.overscroll < 0) {
-        _isDragging = notification.dragDetails != null || _isDragging;
-        _updatePullDistance(_pullDistance - notification.overscroll);
-      } else if (notification.dragDetails != null && _pullDistance > 0) {
-        _updatePullDistance(_pullDistance - notification.overscroll);
+      if (notification.dragDetails != null) {
+        if (notification.overscroll < 0) {
+          _isDragging = true;
+          _updatePullDistance(_pullDistance - notification.overscroll);
+        } else if (_pullDistance > 0) {
+          _updatePullDistance(_pullDistance - notification.overscroll);
+        }
       }
     } else if (notification is ScrollUpdateNotification) {
       final metrics = notification.metrics;

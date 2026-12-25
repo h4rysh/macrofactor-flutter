@@ -103,7 +103,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       body: SafeArea(
         child: SiquePullToSync(
           onRefresh: () async {
-            AppHaptics.lightImpact();
             await ref.read(healthConnectSyncProvider.notifier).syncNow();
             if (!context.mounted) return;
             final after = ref.read(healthConnectSyncProvider);

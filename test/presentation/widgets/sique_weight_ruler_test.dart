@@ -235,4 +235,45 @@ void main() {
     expect(remainder == 0 || (12.0 - remainder).abs() < 0.01, isTrue);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'overlapping rapid onIncrease taps settle cleanly at final target value',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      double current = 70.0;
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) {
+            return buildHarness(
+              value: current,
+              onChanged: (val) => setState(() => current = val),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final node = tester.getSemantics(find.byType(SiqueWeightRuler));
+      final semanticsOwner = node.owner!;
+
+      // Fire 3 rapid overlapping increase actions before animations settle.
+      semanticsOwner.performAction(node.id, SemanticsAction.increase);
+      await tester.pump(const Duration(milliseconds: 20));
+      semanticsOwner.performAction(node.id, SemanticsAction.increase);
+      await tester.pump(const Duration(milliseconds: 20));
+      semanticsOwner.performAction(node.id, SemanticsAction.increase);
+      await tester.pumpAndSettle();
+
+      expect(current, closeTo(70.3, 0.001));
+      final scrollable = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
+      // (70.3 - 20.0) * 10 * 12.0 = 6036.0
+      expect(scrollable.controller!.offset, closeTo(6036.0, 0.01));
+      expect(tester.takeException(), isNull);
+    } finally {
+      handle.dispose();
+    }
+  });
 }
