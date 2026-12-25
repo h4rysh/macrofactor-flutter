@@ -24,10 +24,8 @@ class WizardSelectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SiqueTonalCard(
-      onTap: () {
-        AppHaptics.selectionClick();
-        onTap();
-      },
+      haptic: SiqueHaptic.selection,
+      onTap: onTap,
       backgroundColor: selected
           ? accentColor.withValues(alpha: 0.12)
           : context.sc.cardSurface,

@@ -405,7 +405,6 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                 child: SiqueTonalCard(
                   key: const Key('onboarding_card_5_continue_btn'),
                   onTap: () {
-                    AppHaptics.lightImpact();
                     _notifyUpdate();
                     widget.onNext();
                   },
@@ -485,8 +484,8 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
     final isSelected = _proteinPref == pref;
 
     return SiqueBouncy(
+      haptic: SiqueHaptic.selection,
       onTap: () {
-        AppHaptics.selectionClick();
         setState(() => _proteinPref = pref);
         _notifyUpdate();
       },
@@ -561,8 +560,8 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
       label: '$title. $subtitle',
       child: SiqueBouncy(
         scaleDown: 0.95,
+        haptic: SiqueHaptic.selection,
         onTap: () {
-          AppHaptics.selectionClick();
           setState(() => _oilDefault = slug);
           _notifyUpdate();
         },

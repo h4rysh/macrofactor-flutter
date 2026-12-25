@@ -230,6 +230,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                           value: _hasOverride,
                           activeTrackColor: context.sc.activeBlue,
                           onChanged: (val) {
+                            AppHaptics.selectionClick();
                             setState(() {
                               _hasOverride = val;
                               if (!val) _customTdee = null;
@@ -466,7 +467,6 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                   onTap: (_disclaimerAccepted &&
                           (!_hasOverride || _customTdee != null))
                       ? () {
-                          AppHaptics.lightImpact();
                           _notifyUpdate();
                           widget.onNext();
                         }

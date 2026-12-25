@@ -140,13 +140,10 @@ class TimelineHourSlot extends StatelessWidget {
                 label: 'Add food at ${_formatHour(hour)}',
                 child: SiqueBouncy(
                   scaleDown: 0.92,
-                  onTap: () {
-                    AppHaptics.lightImpact();
-                    onAddTap();
-                  },
+                  onTap: onAddTap,
                   child: SizedBox(
-                    width: 44,
-                    height: 44,
+                    width: 48,
+                    height: 48,
                     child: Center(
                       child: Container(
                         width: 34,

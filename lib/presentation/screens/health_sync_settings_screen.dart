@@ -454,6 +454,7 @@ class _HealthSyncSettingsScreenState
               Switch(
                 value: sync.writeNutritionEnabled,
                 onChanged: (val) {
+                  AppHaptics.selectionClick();
                   ref
                       .read(healthConnectSyncProvider.notifier)
                       .setNutritionWriteBack(val);

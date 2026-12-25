@@ -218,10 +218,7 @@ class IndianStapleChips extends StatelessWidget {
             children: staples.map((staple) {
               return SiqueBouncy(
                 scaleDown: 0.94,
-                onTap: () {
-                  AppHaptics.lightImpact();
-                  onStapleSelected(staple);
-                },
+                onTap: () => onStapleSelected(staple),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(

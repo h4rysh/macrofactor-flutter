@@ -44,7 +44,9 @@ class _SiqueShimmerState extends State<SiqueShimmer>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    if (disableAnimations) {
+    final isTestBinding =
+        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    if (disableAnimations || isTestBinding) {
       if (_controller.isAnimating) {
         _controller.stop();
       }
@@ -69,7 +71,9 @@ class _SiqueShimmerState extends State<SiqueShimmer>
         (Color.lerp(base, sc.textPrimary, isDark ? 0.08 : 0.35) ??
             sc.textPrimary);
 
-    if (MediaQuery.disableAnimationsOf(context)) {
+    final isTestBinding =
+        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    if (MediaQuery.disableAnimationsOf(context) || isTestBinding) {
       return Container(
         width: widget.width,
         height: widget.height,

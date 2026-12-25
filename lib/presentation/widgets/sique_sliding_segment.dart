@@ -57,10 +57,8 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
+    _controller = AnimationController.unbounded(
       vsync: this,
-      lowerBound: -0.35,
-      upperBound: _maxIndex + 0.35,
       value: _selectedIndex.toDouble(),
     );
   }
@@ -177,25 +175,27 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
                   height: widget.height - pad * 2,
                   child: Stack(
                     children: [
-                      AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, _) {
-                          final dx =
-                              _controller.value.clamp(-0.08, _maxIndex + 0.08) *
-                                  thumbWidth;
-                          return Transform.translate(
-                            offset: Offset(dx, 0),
-                            child: Container(
-                              width: thumbWidth,
-                              height: double.infinity,
-                              decoration: BoxDecoration(
-                                color: sc.buttonBackground,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadii.pill),
+                      RepaintBoundary(
+                        child: AnimatedBuilder(
+                          animation: _controller,
+                          builder: (context, _) {
+                            final dx = _controller.value
+                                    .clamp(-0.08, _maxIndex + 0.08) *
+                                thumbWidth;
+                            return Transform.translate(
+                              offset: Offset(dx, 0),
+                              child: Container(
+                                width: thumbWidth,
+                                height: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: sc.buttonBackground,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadii.pill),
+                                ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
                       Row(
                         children: [

@@ -32,6 +32,7 @@ class _SiqueEntranceState extends State<SiqueEntrance>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   CurvedAnimation? _fadeAnimation;
+  CurvedAnimation? _slideAnimationCurve;
   late Animation<Offset> _slideAnimation;
   late Animation<double> _scaleAnimation;
   DateTime? _lastPlayedAt;
@@ -45,22 +46,24 @@ class _SiqueEntranceState extends State<SiqueEntrance>
     final begin = (delayMs / totalMs).clamp(0.0, 0.99);
 
     _fadeAnimation?.dispose();
+    _slideAnimationCurve?.dispose();
     _controller.duration = Duration(milliseconds: totalMs);
     final fadeCurved = CurvedAnimation(
       parent: _controller,
       curve: Interval(begin, 1.0, curve: AppMotion.easeOut),
     );
-    final slideCurved = widget.curve == AppMotion.easeOut
-        ? fadeCurved
+    final CurvedAnimation? ownSlideCurved = widget.curve == AppMotion.easeOut
+        ? null
         : CurvedAnimation(
             parent: _controller,
             curve: Interval(begin, 1.0, curve: widget.curve),
           );
     _fadeAnimation = fadeCurved;
+    _slideAnimationCurve = ownSlideCurved;
     _slideAnimation = Tween<Offset>(
       begin: Offset(0, widget.offsetY),
       end: Offset.zero,
-    ).animate(slideCurved);
+    ).animate(ownSlideCurved ?? fadeCurved);
     _scaleAnimation = Tween<double>(
       begin: 0.965,
       end: 1.0,
@@ -116,6 +119,7 @@ class _SiqueEntranceState extends State<SiqueEntrance>
   @override
   void dispose() {
     _fadeAnimation?.dispose();
+    _slideAnimationCurve?.dispose();
     _controller.dispose();
     super.dispose();
   }

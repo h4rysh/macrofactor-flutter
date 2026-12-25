@@ -40,10 +40,8 @@ class SiquePageRoute<T> extends PageRouteBuilder<T> {
     Widget child,
   ) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: AppMotion.easeOut,
-      reverseCurve: Curves.easeInCubic,
+    final curved = animation.drive(
+      CurveTween(curve: AppMotion.easeOut),
     );
     return FadeTransition(
       opacity: curved,
@@ -64,10 +62,8 @@ class SiquePageRoute<T> extends PageRouteBuilder<T> {
     Widget child,
   ) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: AppMotion.easeOut,
-      reverseCurve: Curves.easeInCubic,
+    final curved = animation.drive(
+      CurveTween(curve: AppMotion.easeOut),
     );
     return FadeTransition(
       opacity: curved,

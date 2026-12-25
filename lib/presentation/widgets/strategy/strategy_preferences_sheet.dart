@@ -113,10 +113,8 @@ class _AllergyChip extends StatelessWidget {
     final sc = context.sc;
     return SiqueBouncy(
       semanticLabel: '$label allergy exclusion',
-      onTap: () {
-        AppHaptics.selectionClick();
-        onTap();
-      },
+      haptic: SiqueHaptic.selection,
+      onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(minHeight: 48),
         padding: const EdgeInsets.symmetric(

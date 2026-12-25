@@ -216,10 +216,7 @@ class AnthropometricsCard extends ConsumerWidget {
           SiqueBouncy(
             scaleDown: 0.96,
             semanticLabel: 'Log Circumference & Body Fat',
-            onTap: () {
-              AppHaptics.lightImpact();
-              _openMeasurementsSheet(context);
-            },
+            onTap: () => _openMeasurementsSheet(context),
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
               padding: const EdgeInsets.symmetric(vertical: 10),

@@ -127,9 +127,12 @@ class NotificationsScreen extends ConsumerWidget {
               child: Switch(
                 key: switchKey,
                 value: mealEnabled,
-                activeThumbColor: Colors.white,
-                activeTrackColor: sc.accent,
-                onChanged: sectionEnabled ? onToggle : null,
+                onChanged: sectionEnabled
+                    ? (val) {
+                        AppHaptics.selectionClick();
+                        onToggle(val);
+                      }
+                    : null,
               ),
             ),
           ],

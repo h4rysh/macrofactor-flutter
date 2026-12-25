@@ -43,6 +43,14 @@ class _SiqueSparkleBurstState extends State<SiqueSparkleBurst>
   }
 
   @override
+  void didUpdateWidget(covariant SiqueSparkleBurst oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration) {
+      _controller.duration = widget.duration;
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -603,6 +611,14 @@ class _SiqueCelebrationConfettiState extends State<SiqueCelebrationConfetti>
       vsync: this,
       duration: widget.duration,
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant SiqueCelebrationConfetti oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration) {
+      _controller.duration = widget.duration;
+    }
   }
 
   @override

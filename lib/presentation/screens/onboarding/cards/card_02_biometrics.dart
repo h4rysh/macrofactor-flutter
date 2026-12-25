@@ -373,7 +373,6 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               key: const Key('onboarding_card_2_continue_btn'),
               onTap: _isAdult
                   ? () {
-                      AppHaptics.lightImpact();
                       _notifyUpdate();
                       widget.onNext();
                     }
@@ -733,6 +732,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
             activeColor: context.sc.activeBlue,
             inactiveColor: context.sc.cardBorder,
             onChanged: (newVal) {
+              if ((newVal - _weightKg).abs() >= 0.5) {
+                AppHaptics.detent();
+              }
               setState(() {
                 _weightKg =
                     _weightInKg ? newVal : UnitFormatter.lbsToKg(newVal);

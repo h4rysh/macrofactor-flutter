@@ -266,6 +266,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                           value: _healthConnectEnabled,
                           activeTrackColor: context.sc.activeBlue,
                           onChanged: (val) async {
+                            AppHaptics.selectionClick();
                             setState(() => _healthConnectEnabled = val);
                             ref
                                 .read(authNotifierProvider.notifier)

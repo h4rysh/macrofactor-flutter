@@ -36,8 +36,8 @@ class _SiqueSparklineState extends State<SiqueSparkline>
     with TickerProviderStateMixin {
   late final AnimationController _revealController;
   late final AnimationController _morphController;
-  late final Animation<double> _revealCurve;
-  late final Animation<double> _morphCurve;
+  late final CurvedAnimation _revealCurve;
+  late final CurvedAnimation _morphCurve;
   List<double> _fromValues = const [];
   List<double> _toValues = const [];
   bool _hasRevealed = false;
@@ -98,6 +98,8 @@ class _SiqueSparklineState extends State<SiqueSparkline>
 
   @override
   void dispose() {
+    _revealCurve.dispose();
+    _morphCurve.dispose();
     _revealController.dispose();
     _morphController.dispose();
     super.dispose();

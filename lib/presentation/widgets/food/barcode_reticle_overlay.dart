@@ -19,9 +19,9 @@ class BarcodeReticleOverlay extends StatefulWidget {
 class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
     with TickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _scanCurve;
+  late final CurvedAnimation _scanCurve;
   late final AnimationController _lockController;
-  late final Animation<double> _lockCurve;
+  late final CurvedAnimation _lockCurve;
 
   @override
   void initState() {
@@ -91,6 +91,8 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
 
   @override
   void dispose() {
+    _scanCurve.dispose();
+    _lockCurve.dispose();
     _controller.dispose();
     _lockController.dispose();
     super.dispose();

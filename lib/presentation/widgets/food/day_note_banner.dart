@@ -46,7 +46,10 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                   ),
                   backgroundColor: context.sc.cardSurface,
                   side: BorderSide(color: context.sc.cardBorder),
-                  onPressed: () => _pickRepeatFood(context, ref, date),
+                  onPressed: () {
+                    AppHaptics.selectionClick();
+                    _pickRepeatFood(context, ref, date);
+                  },
                 ),
                 for (final r in repeats) ...[
                   const SizedBox(width: 8),
@@ -65,6 +68,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                     side: BorderSide(
                         color: context.sc.activeBlue.withValues(alpha: 0.4)),
                     onDeleted: () async {
+                      AppHaptics.selectionClick();
                       final confirmed = await showSiqueDialog<bool>(
                         context: context,
                         builder: (ctx) => AlertDialog(

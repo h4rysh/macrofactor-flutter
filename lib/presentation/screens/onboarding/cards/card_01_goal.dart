@@ -94,10 +94,7 @@ class Card01Goal extends StatelessWidget {
             child: SiqueTonalCard(
               key: const Key('onboarding_card_1_continue_btn'),
               semanticLabel: 'Continue to biometrics',
-              onTap: () {
-                AppHaptics.lightImpact();
-                onNext();
-              },
+              onTap: onNext,
               backgroundColor: context.sc.buttonBackground,
               borderRadius: BorderRadius.circular(AppRadii.lg),
               padding: const EdgeInsets.symmetric(vertical: 16),

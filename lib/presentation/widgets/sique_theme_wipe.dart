@@ -212,35 +212,37 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
         ),
         if (snapshot != null)
           IgnorePointer(
-            child: AnimatedBuilder(
-              animation: _progress,
-              builder: (context, child) {
-                return Stack(
-                  fit: StackFit.expand,
-                  textDirection: TextDirection.ltr,
-                  alignment: Alignment.topLeft,
-                  children: [
-                    ClipPath(
-                      clipper: _CircularRevealCutoutClipper(
-                        origin: _origin,
-                        progress: _progress.value,
-                      ),
-                      child: child,
-                    ),
-                    if (edgeTintColor != null)
-                      CustomPaint(
-                        painter: _CircularRevealRingPainter(
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _progress,
+                builder: (context, child) {
+                  return Stack(
+                    fit: StackFit.expand,
+                    textDirection: TextDirection.ltr,
+                    alignment: Alignment.topLeft,
+                    children: [
+                      ClipPath(
+                        clipper: _CircularRevealCutoutClipper(
                           origin: _origin,
                           progress: _progress.value,
-                          color: edgeTintColor,
                         ),
+                        child: child,
                       ),
-                  ],
-                );
-              },
-              child: RawImage(
-                image: snapshot,
-                fit: BoxFit.cover,
+                      if (edgeTintColor != null)
+                        CustomPaint(
+                          painter: _CircularRevealRingPainter(
+                            origin: _origin,
+                            progress: _progress.value,
+                            color: edgeTintColor,
+                          ),
+                        ),
+                    ],
+                  );
+                },
+                child: RawImage(
+                  image: snapshot,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
           ),

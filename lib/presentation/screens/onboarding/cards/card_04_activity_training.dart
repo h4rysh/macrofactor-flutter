@@ -361,7 +361,6 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
             child: SiqueTonalCard(
               key: const Key('onboarding_card_4_continue_btn'),
               onTap: () {
-                AppHaptics.lightImpact();
                 _notifyUpdate();
                 widget.onNext();
               },

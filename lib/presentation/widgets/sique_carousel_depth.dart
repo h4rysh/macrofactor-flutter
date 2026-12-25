@@ -23,25 +23,27 @@ class SiqueCarouselPageItem extends StatelessWidget {
       return child;
     }
 
-    return AnimatedBuilder(
-      animation: controller,
-      child: child,
-      builder: (context, child) {
-        final double page =
-            controller.hasClients && controller.position.hasContentDimensions
-                ? (controller.page ?? controller.initialPage.toDouble())
-                : controller.initialPage.toDouble();
-        final dist = (page - index).abs().clamp(0.0, 1.0);
-        final scale = 1.0 - (0.04 * dist);
-        final opacity = 1.0 - (0.18 * dist);
-        return Opacity(
-          opacity: opacity,
-          child: Transform.scale(
-            scale: scale,
-            child: child,
-          ),
-        );
-      },
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: controller,
+        child: child,
+        builder: (context, child) {
+          final double page =
+              controller.hasClients && controller.position.hasContentDimensions
+                  ? (controller.page ?? controller.initialPage.toDouble())
+                  : controller.initialPage.toDouble();
+          final dist = (page - index).abs().clamp(0.0, 1.0);
+          final scale = 1.0 - (0.04 * dist);
+          final opacity = 1.0 - (0.18 * dist);
+          return Opacity(
+            opacity: opacity,
+            child: Transform.scale(
+              scale: scale,
+              child: child,
+            ),
+          );
+        },
+      ),
     );
   }
 }

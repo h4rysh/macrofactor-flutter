@@ -660,7 +660,6 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
               key: const Key('step_15_continue_btn'),
               onTap: _isValid
                   ? () {
-                      AppHaptics.lightImpact();
                       _notifyUpdate();
                       widget.onNext();
                     }
@@ -699,8 +698,8 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
 
     return Expanded(
       child: SiqueBouncy(
+        haptic: SiqueHaptic.selection,
         onTap: () {
-          AppHaptics.selectionClick();
           setState(() => _ratePct = rate);
           _notifyUpdate();
         },

@@ -75,6 +75,14 @@ class _SiquePulseDotState extends State<SiquePulseDot>
   }
 
   @override
+  void didUpdateWidget(covariant SiquePulseDot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration) {
+      _controller.duration = widget.duration;
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
