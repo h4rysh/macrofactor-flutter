@@ -11,6 +11,8 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/plate_staging_provider.dart';
 import 'package:sique/presentation/screens/plate_serving_sheet.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/animated_primitives.dart';
+import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
@@ -328,22 +330,26 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                   children: [
                     _MacroStat(
                       label: 'Calories',
-                      value: '$totalCals',
+                      numericValue: totalCals.toDouble(),
+                      formatter: (v) => '${v.round()}',
                       color: context.sc.calories,
                     ),
                     _MacroStat(
                       label: 'Protein',
-                      value: '${totalP.toStringAsFixed(1)}g',
+                      numericValue: totalP,
+                      formatter: (v) => '${v.toStringAsFixed(1)}g',
                       color: context.sc.protein,
                     ),
                     _MacroStat(
                       label: 'Carbs',
-                      value: '${totalC.toStringAsFixed(1)}g',
+                      numericValue: totalC,
+                      formatter: (v) => '${v.toStringAsFixed(1)}g',
                       color: context.sc.carbs,
                     ),
                     _MacroStat(
                       label: 'Fat',
-                      value: '${totalF.toStringAsFixed(1)}g',
+                      numericValue: totalF,
+                      formatter: (v) => '${v.toStringAsFixed(1)}g',
                       color: context.sc.fat,
                     ),
                   ],
@@ -480,43 +486,64 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                                     ),
                                   ),
                                 ),
-                                IconButton(
-                                  tooltip: 'Decrease quantity',
-                                  icon: Icon(
-                                    Icons.remove_circle_outline_rounded,
-                                    size: 20,
-                                    color: context.sc.textSecondary,
+                                Tooltip(
+                                  message: 'Decrease quantity',
+                                  child: Semantics(
+                                    button: true,
+                                    label: 'Decrease quantity',
+                                    child: SiqueBouncy(
+                                      scaleDown: 0.90,
+                                      haptic: SiqueHaptic.light,
+                                      onTap: () {
+                                        final nextQty = item.quantity - step;
+                                        if (nextQty <= 0) {
+                                          final removedItem = item;
+                                          final removedIndex = index;
+                                          notifier.removeItem(item.id);
+                                          _recordRemovedForUndo(
+                                            removedItem,
+                                            removedIndex,
+                                          );
+                                        } else {
+                                          notifier.updateQuantity(
+                                            item.id,
+                                            nextQty,
+                                          );
+                                        }
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(10),
+                                        child: Icon(
+                                          Icons.remove_circle_outline_rounded,
+                                          size: 20,
+                                          color: context.sc.textSecondary,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  onPressed: () {
-                                    AppHaptics.lightImpact();
-                                    final nextQty = item.quantity - step;
-                                    if (nextQty <= 0) {
-                                      final removedItem = item;
-                                      final removedIndex = index;
-                                      notifier.removeItem(item.id);
-                                      _recordRemovedForUndo(
-                                        removedItem,
-                                        removedIndex,
-                                      );
-                                    } else {
-                                      notifier.updateQuantity(item.id, nextQty);
-                                    }
-                                  },
                                 ),
-                                IconButton(
-                                  tooltip: 'Increase quantity',
-                                  icon: Icon(
-                                    Icons.add_circle_outline_rounded,
-                                    size: 20,
-                                    color: context.sc.activeBlue,
+                                Tooltip(
+                                  message: 'Increase quantity',
+                                  child: Semantics(
+                                    button: true,
+                                    label: 'Increase quantity',
+                                    child: SiqueBouncy(
+                                      scaleDown: 0.90,
+                                      haptic: SiqueHaptic.light,
+                                      onTap: () => notifier.updateQuantity(
+                                        item.id,
+                                        item.quantity + step,
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(10),
+                                        child: Icon(
+                                          Icons.add_circle_outline_rounded,
+                                          size: 20,
+                                          color: context.sc.activeBlue,
+                                        ),
+                                      ),
+                                    ),
                                   ),
-                                  onPressed: () {
-                                    AppHaptics.lightImpact();
-                                    notifier.updateQuantity(
-                                      item.id,
-                                      item.quantity + step,
-                                    );
-                                  },
                                 ),
                               ],
                             ),
@@ -618,12 +645,14 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
 class _MacroStat extends StatelessWidget {
   const _MacroStat({
     required this.label,
-    required this.value,
+    required this.numericValue,
+    required this.formatter,
     required this.color,
   });
 
   final String label;
-  final String value;
+  final double numericValue;
+  final String Function(double) formatter;
   final Color color;
 
   @override
@@ -631,8 +660,10 @@ class _MacroStat extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          value,
+        AnimatedCountText(
+          value: numericValue,
+          duration: AppMotion.micro,
+          formatter: formatter,
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,

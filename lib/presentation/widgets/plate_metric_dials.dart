@@ -94,15 +94,12 @@ class PlateTargetDial extends StatelessWidget {
                   child: RepaintBoundary(
                     child: TweenAnimationBuilder<double>(
                       tween: Tween<double>(
-                        begin: MediaQuery.disableAnimationsOf(context)
-                            ? (percentage / 100).clamp(0.0, 1.0)
-                            : 0.0,
                         end: (percentage / 100).clamp(0.0, 1.0),
                       ),
                       duration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero
-                          : AppMotion.barFill,
-                      curve: AppMotion.stitchEaseOut,
+                          : AppMotion.fast,
+                      curve: AppMotion.easeOut,
                       builder: (context, value, _) {
                         return CircularProgressIndicator(
                           value: value,
@@ -277,8 +274,8 @@ class PlateOilModifierSelector extends StatelessWidget {
                     child: AnimatedContainer(
                       duration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero
-                          : AppMotion.normal,
-                      curve: Curves.easeOutCubic,
+                          : AppMotion.micro,
+                      curve: AppMotion.easeOut,
                       constraints: const BoxConstraints(minHeight: 48),
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(

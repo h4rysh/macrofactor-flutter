@@ -18,20 +18,22 @@ class SiqueLogoMark extends StatefulWidget {
     this.size = 56.0,
     this.animated = false,
     this.showContainer = true,
+    this.settleAfterCycles = 1,
   });
 
   final double size;
   final bool animated;
   final bool showContainer;
+  final int? settleAfterCycles;
 
   @override
   State<SiqueLogoMark> createState() => _SiqueLogoMarkState();
 }
 
 class _SiqueLogoMarkState extends State<SiqueLogoMark>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   AnimationController? _orbitController;
-  AnimationController? _pulseController;
+  int _completedCycles = 0;
 
   @override
   void initState() {
@@ -46,16 +48,34 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
       vsync: this,
       duration: AppMotion.orbitCycle,
     );
-    _pulseController ??= AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2800),
-    );
+  }
+
+  void _startHarmonicLoop() {
+    final ctrl = _orbitController;
+    if (ctrl == null) return;
+    final limit = widget.settleAfterCycles;
+    if (limit == null) {
+      if (!ctrl.isAnimating) ctrl.repeat();
+      return;
+    }
+    if (ctrl.isAnimating || _completedCycles >= limit) return;
+    void runNext() {
+      if (!mounted || _completedCycles >= limit) return;
+      ctrl.forward(from: 0.0).whenComplete(() {
+        if (!mounted) return;
+        _completedCycles++;
+        if (_completedCycles < limit) {
+          runNext();
+        }
+      });
+    }
+
+    runNext();
   }
 
   void _syncAnimationState() {
     if (!widget.animated) {
       _orbitController?.stop();
-      _pulseController?.stop();
       return;
     }
     final inWidgetTest =
@@ -63,17 +83,10 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
     final disable = MediaQuery.disableAnimationsOf(context) || inWidgetTest;
     if (disable) {
       _orbitController?.stop();
-      _pulseController?.stop();
       _orbitController?.value = 0.0;
-      _pulseController?.value = 0.0;
     } else {
       _initControllers();
-      if (!_orbitController!.isAnimating) {
-        _orbitController!.repeat();
-      }
-      if (!_pulseController!.isAnimating) {
-        _pulseController!.repeat(reverse: true);
-      }
+      _startHarmonicLoop();
     }
   }
 
@@ -97,7 +110,6 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
   @override
   void dispose() {
     _orbitController?.dispose();
-    _pulseController?.dispose();
     super.dispose();
   }
 
@@ -127,18 +139,15 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
     final Widget mark;
     if (widget.animated &&
         _orbitController != null &&
-        _pulseController != null &&
         !MediaQuery.disableAnimationsOf(context)) {
       mark = RepaintBoundary(
         child: AnimatedBuilder(
-          animation: Listenable.merge([_orbitController!, _pulseController!]),
+          animation: _orbitController!,
           builder: (context, _) {
-            final orbitAngle = _orbitController!.value * math.pi * 2;
-            final dotScale = 1.0 +
-                0.16 *
-                    Curves.easeInOut.transform(
-                      _pulseController!.value,
-                    );
+            final t = _orbitController!.value;
+            final orbitAngle = t * math.pi * 2;
+            // Exact 4:1 harmonic pulse (3s cycle inside 12s orbit) derived from one clock.
+            final dotScale = 1.0 + 0.08 * (1.0 - math.cos(t * 4 * math.pi * 2));
             return buildPainter(orbitAngle, dotScale);
           },
         ),

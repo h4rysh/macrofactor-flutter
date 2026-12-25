@@ -406,6 +406,7 @@ void main() {
           home: Scaffold(
             body: Center(
               child: AnimatedCountText(
+                initialValue: 0.0,
                 value: 2000.0,
                 duration: Duration(milliseconds: 600),
               ),
@@ -437,6 +438,7 @@ void main() {
           home: Scaffold(
             body: Center(
               child: AnimatedCountText(
+                initialValue: 0.0,
                 value: 500.0,
                 prefix: '\$',
                 suffix: ' USD',
@@ -465,6 +467,7 @@ void main() {
             home: Scaffold(
               body: Center(
                 child: AnimatedCountText(
+                initialValue: 0.0,
                   value: 8500.0,
                 ),
               ),

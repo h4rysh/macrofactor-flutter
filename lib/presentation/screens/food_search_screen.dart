@@ -507,7 +507,11 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                             });
                             _performSearch(_searchController.text);
                           },
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : AppMotion.micro,
+                            curve: AppMotion.easeOut,
                             constraints: const BoxConstraints(minHeight: 48),
                             alignment: Alignment.center,
                             padding: const EdgeInsets.symmetric(

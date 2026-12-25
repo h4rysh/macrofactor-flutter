@@ -115,14 +115,17 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SiqueEntrance(index: 0, child: heroTitle),
+                  heroTitle,
                   const SizedBox(height: 12),
-                  SiqueEntrance(index: 1, child: heroSubtitle),
+                  heroSubtitle,
                   const SizedBox(height: 32),
 
                   // Feature 1
                   SiqueEntrance(
-                    index: 2,
+                    index: 0,
+                    interval: const Duration(milliseconds: 45),
+                    duration: AppMotion.normal,
+                    curve: AppMotion.easeOut,
                     child: _FeatureTile(
                       icon: Icons.favorite_border_rounded,
                       iconColor: context.sc.accent,
@@ -134,7 +137,10 @@ class WelcomeScreen extends StatelessWidget {
 
                   // Feature 2
                   SiqueEntrance(
-                    index: 3,
+                    index: 1,
+                    interval: const Duration(milliseconds: 45),
+                    duration: AppMotion.normal,
+                    curve: AppMotion.easeOut,
                     child: _FeatureTile(
                       icon: Icons.trending_up_rounded,
                       iconColor: context.sc.accent,
@@ -146,7 +152,10 @@ class WelcomeScreen extends StatelessWidget {
 
                   // Feature 3
                   SiqueEntrance(
-                    index: 4,
+                    index: 2,
+                    interval: const Duration(milliseconds: 45),
+                    duration: AppMotion.normal,
+                    curve: AppMotion.easeOut,
                     child: _FeatureTile(
                       icon: Icons.tune_rounded,
                       iconColor: context.sc.accent,

@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_page_route.dart';
 
 double _relativeLuminance(Color color) {
   double linearize(double c) =>
@@ -87,11 +87,11 @@ void main() {
         expect(theme.bottomNavigationBarTheme.selectedItemColor, sc.accent);
         expect(
           theme.pageTransitionsTheme.builders[TargetPlatform.iOS],
-          isA<CupertinoPageTransitionsBuilder>(),
+          isA<SiquePageTransitionsBuilder>(),
         );
         expect(
           theme.pageTransitionsTheme.builders[TargetPlatform.macOS],
-          isA<CupertinoPageTransitionsBuilder>(),
+          isA<SiquePageTransitionsBuilder>(),
         );
       }
     });

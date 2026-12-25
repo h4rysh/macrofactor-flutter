@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
-import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
+import 'package:sique/presentation/widgets/animated_primitives.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -109,7 +109,6 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
   }
 
   void _toggleContextChip(String tag) {
-    AppHaptics.selectionClick();
     final current = _noteController.text;
     if (current.contains(tag)) {
       final updated = current
@@ -482,14 +481,21 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     ),
                     child: Row(
                       children: [
-                        SiquePulseDot(
-                          color: sc.accent,
-                          size: 8,
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: sc.accent,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
-                            'Trend weight: ${previewTrendWeight.toStringAsFixed(1)} ${useLbs ? 'lbs' : 'kg'}',
+                          child: AnimatedCountText(
+                            value: previewTrendWeight,
+                            duration: AppMotion.micro,
+                            formatter: (v) =>
+                                'Trend weight: ${v.toStringAsFixed(1)} ${useLbs ? 'lbs' : 'kg'}',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -518,8 +524,13 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                       label: chip,
                       child: SiqueBouncy(
                         scaleDown: 0.94,
+                        haptic: SiqueHaptic.selection,
                         onTap: () => _toggleContextChip(chip),
-                        child: Container(
+                        child: AnimatedContainer(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : AppMotion.micro,
+                          curve: AppMotion.easeOut,
                           constraints: const BoxConstraints(minHeight: 48),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 10),
