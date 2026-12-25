@@ -87,7 +87,7 @@ class AppDatabase {
   }
 
   /// Current version of the bundled `assets/database/foods_master.db` catalog.
-  static const int currentCatalogVersion = 2;
+  static const int currentCatalogVersion = 3;
 
   /// Key in `app_settings` tracking the synced bundled catalog version.
   static const String bundledCatalogVersionKey = 'bundled_catalog_version';
@@ -659,6 +659,14 @@ class AppDatabase {
             aliases = COALESCE(
               (SELECT m.aliases FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
               aliases
+            ),
+            calories = COALESCE(
+              (SELECT m.calories FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              calories
+            ),
+            fat = COALESCE(
+              (SELECT m.fat FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),
+              fat
             ),
             is_verified = COALESCE(
               (SELECT m.is_verified FROM master_cat.foods m WHERE m.id = foods.id AND m.uuid = foods.uuid),

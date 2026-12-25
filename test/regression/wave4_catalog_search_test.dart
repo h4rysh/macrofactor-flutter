@@ -168,10 +168,13 @@ void main() {
           }
         }
 
-        // Empty-query browse sorts by is_verified DESC, name ASC and excludes hidden clones.
+        // Empty-query browse ranks popular Indian staples first (no synthetic clones).
         final emptyBrowse = appDb.foodDao.searchFoodsFiltered('', limit: 25);
         expect(emptyBrowse, isNotEmpty);
-        expect(emptyBrowse.first.isVerified, isTrue);
+        expect(
+          emptyBrowse.any((f) => f.name.toLowerCase().contains('masala chai')),
+          isTrue,
+        );
 
         // Street Food and Indo-Chinese filter pills return clean matching results.
         final streetResults = appDb.foodDao.searchFoodsFiltered(

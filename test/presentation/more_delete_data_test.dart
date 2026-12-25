@@ -108,7 +108,15 @@ void main() {
       await tester.pumpWidget(buildTestWidget(user: testUser));
       await tester.pumpAndSettle();
 
-      final deleteTile = find.byKey(const Key('more_delete_data_tile'));
+      await tester.tap(find.byKey(const Key('more_account_card')));
+      await tester.pumpAndSettle();
+
+      final deleteTile = find.byKey(const Key('profile_delete_account_btn'));
+      await tester.scrollUntilVisible(
+        deleteTile,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(deleteTile, findsOneWidget);
 
       await tester.tap(deleteTile);

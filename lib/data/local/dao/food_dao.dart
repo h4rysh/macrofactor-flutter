@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'package:sique/data/local/dao/food_dao_mappers.dart';
 import 'package:sique/data/local/dao/food_search_filter_sql.dart';
 import 'package:sique/domain/models/food_models.dart';
+import 'package:sique/domain/nutrition/food_search_ranker.dart';
 import 'package:sqlite3/common.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -160,19 +161,48 @@ class FoodDao {
     }
   }
 
+  Map<int, int> _loadUserFoodFrequencyMap(String uid) {
+    CommonPreparedStatement? stmt;
+    try {
+      final prepared = _db.prepare(
+        'SELECT food_id, COUNT(*) AS cnt FROM food_logs WHERE user_id = ? GROUP BY food_id;',
+      );
+      stmt = prepared;
+      final map = <int, int>{};
+      for (final row in prepared.select([uid])) {
+        final fid = row['food_id'] as int?;
+        final cnt = row['cnt'] as int?;
+        if (fid != null && cnt != null && cnt > 0) {
+          map[fid] = cnt;
+        }
+      }
+      return map;
+    } on SqliteException {
+      return const {};
+    } finally {
+      stmt?.dispose();
+    }
+  }
+
   /// Searches foods using SQLite FTS5 with operator escaping and rank ordering, falling back to LIKE.
   /// Guarantees prepared statement disposal in try/finally (ISS-8-04).
   List<FoodItem> searchFoods(String query, {int limit = 30, String? userId}) {
     final uid = userId ?? effectiveUserId;
     final safeLimit = limit < 1 ? 1 : limit;
+    final freqMap = _loadUserFoodFrequencyMap(uid);
     final ftsQuery = sanitizeFts5Query(query);
     if (ftsQuery.isEmpty && query.trim().isEmpty) {
       final stmt = _db.prepare(
-        'SELECT * FROM foods WHERE is_verified >= 0 AND (created_by_user_id IS NULL OR created_by_user_id = ?) ORDER BY is_verified DESC, name ASC LIMIT ?;',
+        'SELECT * FROM foods WHERE is_verified >= 0 AND (created_by_user_id IS NULL OR created_by_user_id = ?);',
       );
       try {
-        final result = stmt.select([uid, safeLimit]);
-        return result.map(_mapFoodRow).toList();
+        final result = stmt.select([uid]);
+        final ranked = FoodSearchRanker.rank(
+          result.map(_mapFoodRow).toList(),
+          '',
+          frequencyMap: freqMap,
+        );
+        return ranked.take(safeLimit).toList();
       } finally {
         stmt.dispose();
       }
@@ -180,18 +210,24 @@ class FoodDao {
 
     if (ftsQuery.isNotEmpty) {
       try {
+        final candidateLimit = safeLimit < 120 ? 120 : safeLimit;
         final ftsStmt = _db.prepare('''
           SELECT f.* FROM foods f
           JOIN foods_fts fts ON f.id = fts.rowid
           WHERE foods_fts MATCH ? AND f.is_verified >= 0
             AND (f.created_by_user_id IS NULL OR f.created_by_user_id = ?)
-          ORDER BY fts.rank, f.is_verified DESC, f.name ASC
+          ORDER BY fts.rank, f.is_verified DESC, f.id ASC
           LIMIT ?;
         ''');
         try {
-          final result = ftsStmt.select([ftsQuery, uid, safeLimit]);
+          final result = ftsStmt.select([ftsQuery, uid, candidateLimit]);
           if (result.isNotEmpty) {
-            return result.map(_mapFoodRow).toList();
+            final ranked = FoodSearchRanker.rank(
+              result.map(_mapFoodRow).toList(),
+              query,
+              frequencyMap: freqMap,
+            );
+            return ranked.take(safeLimit).toList();
           }
         } finally {
           ftsStmt.dispose();
@@ -825,13 +861,19 @@ class FoodDao {
     final uid = userId ?? effectiveUserId;
     final safeLimit = limit.clamp(1, 200);
     final trimmed = query.trim();
+    final freqMap = _loadUserFoodFrequencyMap(uid);
     if (trimmed.isEmpty) {
       final predicate = FoodSearchFilterSql.buildFilterPredicate(filterKey, '');
       final stmt = _db.prepare(
-        'SELECT * FROM foods WHERE is_verified >= 0 AND (created_by_user_id IS NULL OR created_by_user_id = ?) AND ($predicate) ORDER BY is_verified DESC, name ASC LIMIT ?;',
+        'SELECT * FROM foods WHERE is_verified >= 0 AND (created_by_user_id IS NULL OR created_by_user_id = ?) AND ($predicate);',
       );
       try {
-        return stmt.select([uid, safeLimit]).map(_mapFoodRow).toList();
+        final ranked = FoodSearchRanker.rank(
+          stmt.select([uid]).map(_mapFoodRow).toList(),
+          '',
+          frequencyMap: freqMap,
+        );
+        return ranked.take(safeLimit).toList();
       } finally {
         stmt.dispose();
       }
@@ -842,19 +884,25 @@ class FoodDao {
       final ftsPredicate =
           FoodSearchFilterSql.buildFilterPredicate(filterKey, 'f');
       try {
+        final candidateLimit = safeLimit < 150 ? 150 : safeLimit;
         final ftsStmt = _db.prepare('''
           SELECT f.* FROM foods f
           INNER JOIN foods_fts ON f.id = foods_fts.rowid
           WHERE foods_fts MATCH ? AND f.is_verified >= 0
             AND (f.created_by_user_id IS NULL OR f.created_by_user_id = ?)
             AND ($ftsPredicate)
-          ORDER BY bm25(foods_fts) ASC, f.is_verified DESC, f.name ASC
+          ORDER BY bm25(foods_fts) ASC, f.is_verified DESC, f.id ASC
           LIMIT ?;
         ''');
         try {
-          final rows = ftsStmt.select([sanitized, uid, safeLimit]);
+          final rows = ftsStmt.select([sanitized, uid, candidateLimit]);
           if (rows.isNotEmpty) {
-            return rows.map(_mapFoodRow).toList();
+            final ranked = FoodSearchRanker.rank(
+              rows.map(_mapFoodRow).toList(),
+              trimmed,
+              frequencyMap: freqMap,
+            );
+            return ranked.take(safeLimit).toList();
           }
         } finally {
           ftsStmt.dispose();

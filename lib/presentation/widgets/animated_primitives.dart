@@ -14,6 +14,7 @@ class AnimatedCountText extends StatefulWidget {
     this.suffix = '',
     this.duration = AppMotion.normal,
     this.curve = AppMotion.easeOut,
+    this.replayOnVisit = false,
   });
 
   final double value;
@@ -24,6 +25,7 @@ class AnimatedCountText extends StatefulWidget {
   final String suffix;
   final Duration duration;
   final Curve curve;
+  final bool replayOnVisit;
 
   @override
   State<AnimatedCountText> createState() => _AnimatedCountTextState();
@@ -32,12 +34,38 @@ class AnimatedCountText extends StatefulWidget {
 class _AnimatedCountTextState extends State<AnimatedCountText> {
   late double _fromValue;
   late double _currentAnimatedValue;
+  DateTime? _lastVisitReplayAt;
+  bool _wasTickerEnabled = false;
+  int _replayToken = 0;
 
   @override
   void initState() {
     super.initState();
     _fromValue = widget.initialValue ?? widget.value;
     _currentAnimatedValue = _fromValue;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!widget.replayOnVisit || MediaQuery.disableAnimationsOf(context)) {
+      _wasTickerEnabled = true;
+      return;
+    }
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    final becameVisible = tickerEnabled && !_wasTickerEnabled;
+    _wasTickerEnabled = tickerEnabled;
+    if (becameVisible && widget.value != 0) {
+      final now = DateTime.now();
+      final last = _lastVisitReplayAt;
+      if (last != null && now.difference(last) >= AppMotion.replayCooldown) {
+        _fromValue = widget.value.abs() > 10 ? widget.value * 0.85 : 0.0;
+        _replayToken++;
+        _lastVisitReplayAt = now;
+      } else {
+        _lastVisitReplayAt ??= now;
+      }
+    }
   }
 
   @override
@@ -67,6 +95,7 @@ class _AnimatedCountTextState extends State<AnimatedCountText> {
     }
 
     return TweenAnimationBuilder<double>(
+      key: ValueKey(_replayToken),
       tween: Tween<double>(begin: _fromValue, end: widget.value),
       duration: widget.duration,
       curve: widget.curve,

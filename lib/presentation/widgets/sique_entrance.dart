@@ -33,9 +33,8 @@ class _SiqueEntranceState extends State<SiqueEntrance>
   late AnimationController _controller;
   CurvedAnimation? _fadeAnimation;
   late Animation<Offset> _slideAnimation;
-  bool _hasPlayed = false;
-
-  Object get _storageKey => 'sique_entrance_${widget.key ?? widget.index}';
+  DateTime? _lastPlayedAt;
+  bool _wasTickerEnabled = false;
 
   void _configureAnimations() {
     final clampedIndex = widget.index.clamp(0, 6);
@@ -86,26 +85,26 @@ class _SiqueEntranceState extends State<SiqueEntrance>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _hasPlayed = true;
       _controller.value = 1.0;
-      return;
-    }
-
-    final storedPlayed = PageStorage.maybeOf(context)
-            ?.readState(context, identifier: _storageKey) ==
-        true;
-    if (storedPlayed) {
-      _hasPlayed = true;
-      _controller.value = 1.0;
+      _wasTickerEnabled = true;
       return;
     }
 
     final tickerEnabled = TickerMode.valuesOf(context).enabled;
-    if (tickerEnabled && !_hasPlayed) {
-      _hasPlayed = true;
-      PageStorage.maybeOf(context)
-          ?.writeState(context, true, identifier: _storageKey);
-      _controller.forward(from: 0.0);
+    final becameVisible = tickerEnabled && !_wasTickerEnabled;
+    _wasTickerEnabled = tickerEnabled;
+
+    if (becameVisible) {
+      final now = DateTime.now();
+      final last = _lastPlayedAt;
+      final canReplay =
+          last == null || now.difference(last) >= AppMotion.replayCooldown;
+      if (canReplay) {
+        _lastPlayedAt = now;
+        _controller.forward(from: 0.0);
+      } else {
+        _controller.value = 1.0;
+      }
     }
   }
 

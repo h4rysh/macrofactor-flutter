@@ -63,17 +63,6 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
       GoalType.maintenance => sc.textPrimary,
     };
 
-    final rateLabel = profile.goalType == GoalType.maintenance
-        ? 'Maintain'
-        : '${profile.weeklyRateOfChangePct > 0 ? '+' : ''}${profile.weeklyRateOfChangePct.toStringAsFixed(1)}%/wk';
-    final modeShortLabel = switch (program.mode) {
-      ProgramMode.coached => 'Coached',
-      ProgramMode.collaborative => 'Collab',
-      ProgramMode.manual => 'Manual',
-    };
-    final heroMetadataLine =
-        '${profile.goalType.displayName} · $rateLabel · $modeShortLabel';
-
     final days = program.days;
     final avgKcal = days.isNotEmpty
         ? (program.weeklyTotalCalories / days.length).round()
@@ -119,26 +108,6 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                     style: AppTypography.titleSmall.copyWith(
                       fontWeight: FontWeight.w700,
                       color: sc.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: sc.accent,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      heroMetadataLine,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: sc.textSecondary,
-                      ),
                     ),
                   ),
                 ],

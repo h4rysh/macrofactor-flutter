@@ -215,7 +215,9 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       }
       if (!mounted || searchId != _searchSequence) return;
 
-      final rankedResults = FoodSearchRanker.rank(results, effectiveRankQuery);
+      final rankedResults = effectiveRankQuery == query
+          ? results
+          : FoodSearchRanker.rank(results, effectiveRankQuery);
       setState(() {
         _searchResults = rankedResults;
         _isLoading = false;

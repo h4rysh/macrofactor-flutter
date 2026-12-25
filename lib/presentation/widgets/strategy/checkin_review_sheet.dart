@@ -364,8 +364,6 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                           const SizedBox(height: 6),
                           Text(
                             rec.metabolicInsight,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 13,
                               color: sc.textPrimary,

@@ -196,6 +196,8 @@ void main() {
       await tester.pumpWidget(createHarness(child: const MoreScreen()));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('more_account_card')));
+      await tester.pumpAndSettle();
       expect(find.text('Health Connect Sync'), findsOneWidget);
       await tester.tap(find.text('Health Connect Sync'));
       await tester.pumpAndSettle();

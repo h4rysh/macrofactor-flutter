@@ -353,7 +353,7 @@ class CheckInProposedChallengesCard extends StatelessWidget {
                         ? Icons.bolt_rounded
                         : Icons.emoji_events_rounded,
                     size: 15,
-                    color: c.isWildcard ? sc.calories : sc.carbs,
+                    color: c.isWildcard ? sc.accent : sc.textSecondary,
                   ),
                   const SizedBox(width: 8),
                   Expanded(

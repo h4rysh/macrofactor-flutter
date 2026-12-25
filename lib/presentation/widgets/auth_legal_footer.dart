@@ -12,8 +12,10 @@ class AuthLegalFooter extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.sc.cardSurface,
-        shape:
-            const RoundedRectangleBorder(borderRadius: AppRadii.lgBorderRadius),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadii.lgBorderRadius,
+          side: BorderSide(color: context.sc.cardBorder, width: 1.0),
+        ),
         title: Text(
           LegalCopy.privacyPolicyTitle,
           style: TextStyle(
@@ -52,8 +54,10 @@ class AuthLegalFooter extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: context.sc.cardSurface,
-        shape:
-            const RoundedRectangleBorder(borderRadius: AppRadii.lgBorderRadius),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadii.lgBorderRadius,
+          side: BorderSide(color: context.sc.cardBorder, width: 1.0),
+        ),
         title: Text(
           LegalCopy.medicalDisclaimerTitle,
           style: TextStyle(

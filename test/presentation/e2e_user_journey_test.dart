@@ -292,8 +292,11 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      // Navigate to More -> Data Export & Diagnostics
+      // Navigate to More -> Account & Profile -> Data Export & Diagnostics
       await tester.tap(find.text('More'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('more_account_card')));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Data Export & Diagnostics'));

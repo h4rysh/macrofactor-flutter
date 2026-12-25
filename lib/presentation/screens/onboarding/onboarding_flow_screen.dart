@@ -334,14 +334,27 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
 
   void _finishOnboarding() {
     _persistCurrentProfile(regenerateProgram: false);
-    final program = _ensureProgram();
+    final profile = ref.read(userProfileProvider);
+    final baselineTdee = _calculateBaselineTDEE();
+    final program = CoachingEngine.buildWeeklyProgram(
+      profile: profile,
+      expenditureKcal: baselineTdee,
+      style: _programStyle,
+      allocationType: _distributionMode == 'shifted'
+          ? DayAllocationType.shiftedWorkout
+          : DayAllocationType.even,
+      workoutDays: _workoutDays,
+    );
     final db = ref.read(databaseProvider);
-    ref.read(weeklyMacroProgramProvider.notifier).updateProgram(program);
     db.saveCoachingProgram(program);
     db.setSetting('strategy_program_finalized', 'true');
-    ref.read(strategySettingsRevisionProvider.notifier).state++;
     db.setSetting('onboarding_completed', 'true');
     db.setSetting('onboarding_step', '0');
+    ref.read(weeklyMacroProgramProvider.notifier).updateProgram(program);
+    ref.read(expenditureSettingsRevisionProvider.notifier).state++;
+    ref.read(strategySettingsRevisionProvider.notifier).state++;
+    ref.read(userDataEpochProvider.notifier).state++;
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
 
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const ScaffoldWithNavBar()),

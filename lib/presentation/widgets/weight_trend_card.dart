@@ -181,7 +181,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
       final hasWeight = latestTrendPoint != null;
       final weightText = latestTrendPoint != null
           ? _toDisplay(latestTrendPoint.trendWeightKg).toStringAsFixed(1)
-          : '—';
+          : '–';
       return Semantics(
         label: semanticsLabel,
         container: true,

@@ -212,8 +212,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Goal rate & summary
-      expect(find.textContaining('Fat Loss'), findsOneWidget);
-      expect(find.textContaining('-0.5%/wk'), findsOneWidget);
+      expect(find.text('Your Week'), findsOneWidget);
+      expect(find.textContaining('Fat Loss'), findsNothing);
+      expect(find.textContaining('-0.5%/wk'), findsNothing);
 
       // Live TDEE & confidence
       expect(find.textContaining('kcal'), findsWidgets);
@@ -442,7 +443,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Maintenance · Maintain'), findsOneWidget);
+      expect(find.text('Your Week'), findsOneWidget);
+      expect(find.textContaining('Maintenance · Maintain'), findsNothing);
       expect(find.byType(WhatIfEtaSimulator), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

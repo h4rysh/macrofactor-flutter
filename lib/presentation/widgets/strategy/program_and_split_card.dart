@@ -94,8 +94,8 @@ class ProgramAndSplitCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${program.mode == ProgramMode.coached ? 'Coached' : program.mode.displayName} · ${program.style.displayName} · $deficitText',
-                  maxLines: 2,
+                  deficitText,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodyMedium.copyWith(
                     color: sc.textSecondary,

@@ -5,17 +5,13 @@ import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/about_screen.dart';
 import 'package:sique/presentation/screens/account_profile_screen.dart';
-import 'package:sique/presentation/screens/auth/delete_account_dialog.dart';
-import 'package:sique/presentation/screens/data_export_screen.dart';
 import 'package:sique/presentation/screens/expenditure_settings_screen.dart';
 import 'package:sique/presentation/screens/food_log_settings_screen.dart';
-import 'package:sique/presentation/screens/health_sync_settings_screen.dart';
 import 'package:sique/presentation/screens/profile_targets_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import 'package:sique/presentation/widgets/profile_avatar_button.dart';
 import 'package:sique/utils/unit_formatter.dart';
-import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 
 /// Hub screen for the "More" bottom navigation destination.
@@ -125,37 +121,8 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
 
               const SizedBox(height: 20),
 
-              // 3. DATA & INTEGRATIONS
-              _buildSectionHeader(context, 'Data & Integrations'),
-              _buildInsetGroup(
-                context: context,
-                children: [
-                  _buildSettingsRow(
-                    context: context,
-                    icon: Icons.sync_rounded,
-                    title: 'Health Connect Sync',
-                    subtitle: 'Weights, steps & nutrition',
-                    destination: const HealthSyncSettingsScreen(),
-                  ),
-                  Divider(
-                    height: 1,
-                    indent: 52,
-                    color: sc.cardBorder,
-                  ),
-                  _buildSettingsRow(
-                    context: context,
-                    icon: Icons.download_rounded,
-                    title: 'Data Export & Diagnostics',
-                    subtitle: 'JSON, CSV & encrypted backups',
-                    destination: const DataExportScreen(),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              // 4. DATA MANAGEMENT & LEGAL
-              _buildSectionHeader(context, 'Data Management & Legal'),
+              // 3. ABOUT & LEGAL
+              _buildSectionHeader(context, 'About & Legal'),
               _buildInsetGroup(
                 context: context,
                 children: [
@@ -174,8 +141,6 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                   _buildAttributionAndLegalRow(context),
                 ],
               ),
-              const SizedBox(height: 14),
-              _buildDeleteDataTile(context, user),
               const SizedBox(height: 110),
             ],
           ),
@@ -426,66 +391,6 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     );
   }
 
-  Widget _buildDeleteDataTile(BuildContext context, UserAccount? user) {
-    final sc = context.sc;
-    return SiqueBouncy(
-      key: const Key('more_delete_data_tile'),
-      onTap: () {
-        DeleteAccountDialog.show(
-          context,
-          user: user ?? UserAccount.guest,
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: sc.errorText.withValues(alpha: 0.08),
-          borderRadius: AppRadii.lgBorderRadius,
-          border: Border.all(
-            color: sc.errorText.withValues(alpha: 0.3),
-            width: 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.delete_forever_rounded, color: sc.errorText, size: 22),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Delete All My Data',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: sc.errorText,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Wipe local data and reset account',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: sc.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 14,
-              color: sc.errorText,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildAccountRow(BuildContext context, UserAccount? user) {
     final sc = context.sc;
     final isSignedIn = user != null && user.isAuthenticated;
@@ -534,28 +439,6 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (isSignedIn && user.healthConnectEnabled) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: sc.accentSoft,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              'SYNC ACTIVE',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: sc.activeBlueText,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                     const SizedBox(height: 2),

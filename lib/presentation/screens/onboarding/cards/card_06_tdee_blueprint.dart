@@ -122,7 +122,11 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      context.sc.accentSoft,
+                      context.sc.accent.withValues(
+                        alpha: Theme.of(context).brightness == Brightness.light
+                            ? 0.06
+                            : 0.14,
+                      ),
                       context.sc.cardSurface,
                     ],
                     begin: Alignment.topCenter,
@@ -130,7 +134,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                   ),
                   borderRadius: AppRadii.xlBorderRadius,
                   border: Border.all(
-                    color: context.sc.accent.withValues(alpha: 0.35),
+                    color: context.sc.accent.withValues(alpha: 0.25),
                   ),
                 ),
                 child: Column(
@@ -237,6 +241,18 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                     ),
                     if (_hasOverride) ...[
                       const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Enter known expenditure (kcal/day)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: context.sc.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
                       TextField(
                         key: const Key('step_13_override_input'),
                         controller: _overrideController,
@@ -251,9 +267,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                             color: context.sc.textPrimary,
                             fontFeatures: const [FontFeature.tabularFigures()]),
                         decoration: InputDecoration(
-                          labelText: 'Enter known expenditure (kcal/day)',
-                          labelStyle: TextStyle(
-                              fontSize: 12, color: context.sc.textSecondary),
+                          hintText: 'e.g. 2400',
                           errorText: (_hasOverride &&
                                   _overrideController.text.isNotEmpty &&
                                   _customTdee == null)

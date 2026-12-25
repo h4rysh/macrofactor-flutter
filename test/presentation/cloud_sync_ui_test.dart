@@ -59,14 +59,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Cloud Sync'), findsOneWidget);
-      expect(find.text('Idle'), findsOneWidget);
+      expect(find.text('Idle'), findsNothing);
       final syncBtn = find.byKey(const Key('cloud_sync_now_btn'));
       expect(syncBtn, findsOneWidget);
 
       await tester.tap(syncBtn);
       await tester.pumpAndSettle();
 
-      expect(find.text('Synced'), findsOneWidget);
+      expect(find.text('Synced'), findsNothing);
+      expect(find.textContaining('Last synced'), findsOneWidget);
     });
 
     testWidgets('Sign Out dialog explains local wipe and cloud preservation',

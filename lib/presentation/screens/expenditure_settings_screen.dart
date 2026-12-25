@@ -112,97 +112,100 @@ class _ExpenditureSettingsScreenState
             ),
           ),
           const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: sc.cardElevated,
-                    borderRadius: AppRadii.mdBorderRadius,
-                    border: Border.all(color: sc.expenditure.withAlpha(50)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Expenditure',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: sc.expenditure,
-                          fontWeight: FontWeight.w600,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: sc.cardElevated,
+                      borderRadius: AppRadii.mdBorderRadius,
+                      border: Border.all(color: sc.expenditure.withAlpha(50)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Expenditure',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: sc.expenditure,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${expenditureKcal.toStringAsFixed(0)} kcal',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: sc.textPrimary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                        const SizedBox(height: 4),
+                        Text(
+                          '${expenditureKcal.toStringAsFixed(0)} kcal',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: sc.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Adaptive Expenditure Estimate',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: sc.textMuted,
+                        const SizedBox(height: 2),
+                        Text(
+                          'Adaptive Expenditure Estimate',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: sc.textMuted,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: sc.cardElevated,
-                    borderRadius: AppRadii.mdBorderRadius,
-                    border: Border.all(color: sc.trendWeight.withAlpha(50)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Trend Weight',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: sc.trendWeight,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        trendWeightKg != null
-                            ? UnitFormatter.formatWeight(
-                                trendWeightKg,
-                                useLbs: ref.watch(useImperialUnitsProvider),
-                              )
-                            : 'No logs yet',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: sc.textPrimary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Balanced Trend',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: sc.textMuted,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: sc.cardElevated,
+                      borderRadius: AppRadii.mdBorderRadius,
+                      border: Border.all(color: sc.trendWeight.withAlpha(50)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Trend Weight',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: sc.trendWeight,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          trendWeightKg != null
+                              ? UnitFormatter.formatWeight(
+                                  trendWeightKg,
+                                  useLbs: ref.watch(useImperialUnitsProvider),
+                                )
+                              : 'No logs yet',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: sc.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Balanced Trend',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: sc.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

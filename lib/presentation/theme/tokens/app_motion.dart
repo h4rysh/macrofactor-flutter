@@ -26,6 +26,10 @@ class AppMotion {
   /// 120ms. Fast, crisp bottom dock tab crossfade transition.
   static const Duration tabFade = Duration(milliseconds: 120);
 
+  /// 800ms. Minimum cooldown between replayed entrance, counter, and theme
+  /// wipe animations so deliberate actions animate while rapid spam stays instant.
+  static const Duration replayCooldown = Duration(milliseconds: 800);
+
   /// 220ms. Inline error banners, conditional rows, and AnimatedSize transitions.
   static const Duration inlineSize = Duration(milliseconds: 220);
 

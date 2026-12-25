@@ -8,7 +8,6 @@ import 'package:sique/presentation/providers/profile_providers.dart';
 import 'package:sique/presentation/providers/weight_providers.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
-import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
@@ -64,7 +63,6 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
                     letterSpacing: 0.8,
                   ),
                 ),
-                const _PreviewOnlyBadge(),
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -118,20 +116,12 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    'WHAT-IF ETA SIMULATOR',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: sc.textMuted,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                  const _PreviewOnlyBadge(),
-                ],
+              Text(
+                'WHAT-IF ETA SIMULATOR',
+                style: AppTypography.labelSmall.copyWith(
+                  color: sc.textMuted,
+                  letterSpacing: 0.8,
+                ),
               ),
               Text(
                 '${pace.toStringAsFixed(2)}%/wk · ~$simWeeks wks',
@@ -178,30 +168,6 @@ class _WhatIfEtaSimulatorState extends ConsumerState<WhatIfEtaSimulator> {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PreviewOnlyBadge extends StatelessWidget {
-  const _PreviewOnlyBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    final sc = context.sc;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: sc.cardSurface,
-        borderRadius: AppRadii.smBorderRadius,
-        border: Border.all(color: sc.cardBorder),
-      ),
-      child: Text(
-        'Preview only',
-        style: AppTypography.labelSmall.copyWith(
-          fontSize: 11,
-          color: sc.textSecondary,
-        ),
       ),
     );
   }

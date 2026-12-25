@@ -612,11 +612,15 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(MoreScreen), findsOneWidget);
 
-        // 4. Data Export & Diagnostics
+        // 4. Account & Profile -> Data Export & Diagnostics
+        await tester.tap(find.byKey(const Key('more_account_card')));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Data Export & Diagnostics'));
         await tester.pumpAndSettle();
         expect(find.byType(DataExportScreen), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('profile_back_btn')));
         await tester.pumpAndSettle();
         expect(find.byType(MoreScreen), findsOneWidget);
 
@@ -678,11 +682,15 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(MoreScreen), findsOneWidget);
 
-        // 4. Data Export & Diagnostics
+        // 4. Account & Profile -> Data Export & Diagnostics
+        await tester.tap(find.byKey(const Key('more_account_card')));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Data Export & Diagnostics'));
         await tester.pumpAndSettle();
         expect(find.byType(DataExportScreen), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('profile_back_btn')));
         await tester.pumpAndSettle();
         expect(find.byType(MoreScreen), findsOneWidget);
 

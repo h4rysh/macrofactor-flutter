@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:sique/presentation/theme/tokens/app_motion.dart';
 
 /// Hosts a [RepaintBoundary] snapshot reveal when toggling Light ↔ Dark mode.
 ///
@@ -34,6 +35,7 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
   ui.Image? _snapshot;
   Offset? _origin;
   bool _isCapturing = false;
+  DateTime? _lastWipeCompletedAt;
 
   @override
   void initState() {
@@ -49,6 +51,7 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed ||
           status == AnimationStatus.dismissed) {
+        _lastWipeCompletedAt = DateTime.now();
         _disposeSnapshot();
       }
     });
@@ -76,22 +79,26 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
       WidgetsBinding.instance.runtimeType.toString().contains('Test');
 
   /// Triggers a circular theme wipe from [origin] (global coordinates).
+  /// Uses [AppMotion.replayCooldown] (800ms) so deliberate toggles always
+  /// animate while rapid repeated taps swap immediately without frame lag.
   Future<void> triggerWipe({
     required Offset? origin,
     required VoidCallback onSwitchTheme,
   }) async {
+    final last = _lastWipeCompletedAt;
+    final inCooldown = last != null &&
+        DateTime.now().difference(last) < AppMotion.replayCooldown;
     if (_isReducedMotion ||
         _isTestBinding ||
         _isCapturing ||
-        _snapshot != null) {
+        _snapshot != null ||
+        inCooldown) {
       onSwitchTheme();
       return;
     }
 
-    final renderObject = _boundaryKey.currentContext?.findRenderObject();
-    if (renderObject is! RenderRepaintBoundary ||
-        renderObject.debugNeedsPaint ||
-        !renderObject.hasSize) {
+    var renderObject = _boundaryKey.currentContext?.findRenderObject();
+    if (renderObject is! RenderRepaintBoundary || !renderObject.hasSize) {
       onSwitchTheme();
       return;
     }
@@ -99,6 +106,26 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
     _isCapturing = true;
     var switched = false;
     try {
+      if (renderObject.debugNeedsPaint) {
+        WidgetsBinding.instance.scheduleFrame();
+        await WidgetsBinding.instance.endOfFrame.timeout(
+          const Duration(milliseconds: 120),
+          onTimeout: () {},
+        );
+        if (!mounted) {
+          switched = true;
+          onSwitchTheme();
+          return;
+        }
+        renderObject = _boundaryKey.currentContext?.findRenderObject();
+        if (renderObject is! RenderRepaintBoundary ||
+            renderObject.debugNeedsPaint ||
+            !renderObject.hasSize) {
+          switched = true;
+          onSwitchTheme();
+          return;
+        }
+      }
       final view = View.of(context);
       final dpr = view.devicePixelRatio.clamp(1.0, 2.0);
       final captured = await renderObject.toImage(pixelRatio: dpr);

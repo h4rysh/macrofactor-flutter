@@ -105,7 +105,11 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      context.sc.activeBlue.withValues(alpha: 0.12),
+                      context.sc.activeBlue.withValues(
+                        alpha: Theme.of(context).brightness == Brightness.light
+                            ? 0.06
+                            : 0.12,
+                      ),
                       context.sc.cardSurface,
                     ],
                     begin: Alignment.topCenter,
@@ -113,7 +117,7 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                   ),
                   borderRadius: AppRadii.xlBorderRadius,
                   border: Border.all(
-                    color: context.sc.activeBlue.withValues(alpha: 0.35),
+                    color: context.sc.activeBlue.withValues(alpha: 0.25),
                     width: 1,
                   ),
                 ),

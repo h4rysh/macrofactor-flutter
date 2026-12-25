@@ -399,7 +399,7 @@ class ChallengeCatalogDefinitions {
     const ChallengeTemplateSpec(
       id: 'hab_logging_streak',
       family: ChallengeFamily.habit,
-      titleTemplate: 'Steady Logging Streak ({n}d)',
+      titleTemplate: 'Consistent Logging ({n}d)',
       descriptionTemplate:
           'Log food on {n} consecutive days this week to build momentum.',
       ruleKind: ChallengeRuleKind.daysHit,

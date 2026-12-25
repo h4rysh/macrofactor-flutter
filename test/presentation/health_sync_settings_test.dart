@@ -109,7 +109,7 @@ void main() {
       // Status card
       expect(find.byKey(const Key('health_sync_status_card')), findsOneWidget);
       expect(find.text('Google Health Connect'), findsOneWidget);
-      expect(find.text('Connected'), findsOneWidget);
+      expect(find.text('Connected'), findsNothing);
 
       // Auto-sync status card
       expect(find.byKey(const Key('health_sync_manual_card')), findsOneWidget);

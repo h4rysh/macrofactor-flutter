@@ -272,6 +272,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
         quantity: _quantity,
         oilModifier: _selectedOil,
         isRaw: _isRaw,
+        applyZeroOilAirFry: _selectedOil == OilModifier.standard,
       );
 
   double get _effectiveCalories => math.max(0.0, _nutrition.calories);

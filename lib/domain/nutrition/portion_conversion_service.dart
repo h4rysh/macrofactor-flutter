@@ -195,10 +195,42 @@ class PortionConversionService {
     caseSensitive: false,
   );
 
+  /// Matches deep-fried dishes where selecting the `0 Oil` / `None (0 kcal)`
+  /// modifier models air-frying / zero-added-oil preparation (excluding dishes
+  /// that are already steamed, air-fried, baked, grilled, boiled, or tandoori).
+  static final RegExp _deepFriedPattern = RegExp(
+    r'\b('
+    r'chicken\s*65|gobi\s*65|paneer\s*65|fish\s*65|fried\s+momos?|'
+    r'samosa|pakora|pakoda|bhajji|bhajiya|bonda|medu\s+vada|vada|'
+    r'puri|poori|bhatura|french\s+fries|kachori|manchurian|spring\s+roll|'
+    r'deep[\s-]*fried|fried\s+chicken|crispy\s+chicken|crispy\s+corn'
+    r')\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _nonFriedExcludePattern = RegExp(
+    r'\b(air[\s-]*fried|steamed|tandoori|grilled|baked|boiled|kadhi\s+pakora)\b',
+    caseSensitive: false,
+  );
+
+  /// Per-100g oil subtraction applied when `OilModifier.standard` (`0 Oil`) is
+  /// selected on a deep-fried dish to represent air-frying / zero added oil.
+  static const double deepFriedZeroOilKcalPer100g = 80.0;
+  static const double deepFriedZeroOilFatPer100g = 8.9;
+
+  /// Returns true when [food] is a deep-fried dish whose base DB calories
+  /// include frying oil (making `0 Oil` represent air-fried preparation).
+  static bool isDeepFriedDish(FoodItem food) {
+    final name = food.name;
+    if (_nonFriedExcludePattern.hasMatch(name)) return false;
+    return _deepFriedPattern.hasMatch(name);
+  }
+
   /// Returns true when [food] is a cooked dish where an added cooking oil /
   /// ghee modifier makes culinary sense. Excludes beverages, whole fruits,
   /// supplements, nuts/seeds, pure fats/oils, dairy/curd, dips, and snacks.
   static bool isEligibleForOilModifier(FoodItem food) {
+    if (isDeepFriedDish(food)) return true;
     final cat = food.category.toLowerCase();
     for (final excluded in _nonOilCategories) {
       if (cat.contains(excluded)) return false;
@@ -255,6 +287,7 @@ class PortionConversionService {
     required double quantity,
     required OilModifier oilModifier,
     required bool isRaw,
+    bool applyZeroOilAirFry = false,
   }) {
     if (isEligibleForRawGrainToggle(food) && isRaw) {
       final baseNoOil = food.calculateNutrition(
@@ -283,6 +316,7 @@ class PortionConversionService {
       quantity: quantity,
       unit: unit,
       oilModifier: oilModifier,
+      applyZeroOilAirFry: applyZeroOilAirFry,
     );
   }
 

@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+
+import '../nutrition/portion_conversion_service.dart';
 import 'package:flutter/foundation.dart';
 
 /// Portion unit for a food item (e.g. "Standard Piece (40g)", "Katori (150g)", "Grams").
@@ -101,11 +103,17 @@ class FoodItem {
   }
 
   /// Calculates nutritional values for a given quantity of a portion unit and oil modifier.
+  ///
+  /// Set [applyZeroOilAirFry] to `true` only when the user explicitly chooses
+  /// `0 Oil` / `None (0 kcal)` on a deep-fried dish in the serving sheet so
+  /// search previews, barcode scans, recipes, and batch copy/move keep the
+  /// exact database baseline without double-subtracting.
   NutritionalValues calculateNutrition({
     required double quantity,
     required PortionUnit unit,
     OilModifier oilModifier = OilModifier.standard,
     double? oilGrams,
+    bool applyZeroOilAirFry = false,
   }) {
     final safeQty = quantity.isFinite ? math.max(0.0, quantity) : 0.0;
     final unitWeight = (unit.gramWeight.isFinite && unit.gramWeight > 0)
@@ -136,6 +144,14 @@ class FoodItem {
       final clampedOil = oilGrams.isFinite ? math.max(0.0, oilGrams) : 0.0;
       addedFat = clampedOil * oilScale;
       addedCalories = addedFat * 9.0;
+    } else if (applyZeroOilAirFry &&
+        oilModifier == OilModifier.standard &&
+        PortionConversionService.isDeepFriedDish(this)) {
+      // Context-aware 0 Oil: on deep-fried dishes, 0 Oil represents air-fried
+      // preparation by subtracting frying oil per 100g (clamped >= 0).
+      addedFat = -PortionConversionService.deepFriedZeroOilFatPer100g * ratio;
+      addedCalories =
+          -PortionConversionService.deepFriedZeroOilKcalPer100g * ratio;
     } else {
       addedFat = oilModifier.additionalFatGrams * oilScale;
       addedCalories = oilModifier.additionalCalories * oilScale;

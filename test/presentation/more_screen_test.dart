@@ -57,7 +57,7 @@ void main() {
       expect(find.text('Profile & Targets'), findsOneWidget);
       expect(find.text('Food Log Settings'), findsOneWidget);
       expect(find.text('Expenditure & Weight Settings'), findsOneWidget);
-      expect(find.text('Data Export & Diagnostics'), findsOneWidget);
+      expect(find.text('Data Export & Diagnostics'), findsNothing);
       expect(find.text('About Sique'), findsOneWidget);
     });
 
@@ -162,6 +162,8 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(const MoreScreen()));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('more_account_card')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Data Export & Diagnostics'));
       await tester.pumpAndSettle();
 
@@ -182,8 +184,10 @@ void main() {
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
 
-      // Tap back
+      // Tap back from DataExportScreen -> AccountProfileScreen -> MoreScreen
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profile_back_btn')));
       await tester.pumpAndSettle();
 
       expect(find.byType(MoreScreen), findsOneWidget);
@@ -300,7 +304,7 @@ void main() {
       expect(find.byKey(const Key('more_account_card')), findsOneWidget);
       expect(find.text('Sarah Connor'), findsOneWidget);
       expect(find.text('sarah@example.com'), findsOneWidget);
-      expect(find.text('SYNC ACTIVE'), findsOneWidget);
+      expect(find.text('SYNC ACTIVE'), findsNothing);
       expect(
         find.text('Sign in with Google to sync data'),
         findsNothing,

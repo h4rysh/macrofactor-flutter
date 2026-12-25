@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/presentation/providers/auth_providers.dart';
 import 'package:sique/presentation/providers/cloud_sync_providers.dart';
-import 'package:sique/presentation/screens/auth/delete_account_dialog.dart';
 import 'package:sique/presentation/screens/onboarding/welcome_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_badge.dart';
@@ -296,23 +295,6 @@ class GoogleAccountCard extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Center(
-            child: TextButton(
-              key: const Key('profile_delete_account_btn'),
-              onPressed: isLoading
-                  ? null
-                  : () => DeleteAccountDialog.show(context, user: user),
-              child: Text(
-                'Delete Account',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: context.sc.textSecondary,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ),
-          ),
         ],
       );
     }
@@ -440,10 +422,13 @@ class GoogleAccountCard extends ConsumerWidget {
   Widget _buildCloudSyncRow(BuildContext context, WidgetRef ref) {
     final syncState = ref.watch(cloudSyncStateProvider);
     final isSyncing = syncState.status == CloudSyncStatus.syncing;
+    final showTransientStatus = syncState.status == CloudSyncStatus.syncing ||
+        syncState.status == CloudSyncStatus.offline ||
+        syncState.status == CloudSyncStatus.error;
     final statusLabel = switch (syncState.status) {
-      CloudSyncStatus.idle => 'Idle',
+      CloudSyncStatus.idle => '',
       CloudSyncStatus.syncing => 'Syncing...',
-      CloudSyncStatus.synced => 'Synced',
+      CloudSyncStatus.synced => '',
       CloudSyncStatus.offline => 'Offline',
       CloudSyncStatus.error => 'Sync Error',
     };
@@ -456,7 +441,7 @@ class GoogleAccountCard extends ConsumerWidget {
     };
     final lastSyncedText = syncState.lastSyncedAt != null
         ? 'Last synced ${DateFormat('MMM d, h:mm a').format(syncState.lastSyncedAt!)}'
-        : 'Cloud backup active';
+        : 'Backed up to your account';
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -479,20 +464,22 @@ class GoogleAccountCard extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      statusLabel,
-                      key: const Key('cloud_sync_status_label'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: statusColor,
+                  if (showTransientStatus) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        statusLabel,
+                        key: const Key('cloud_sync_status_label'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: statusColor,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               const SizedBox(height: 2),
@@ -543,7 +530,7 @@ class GoogleAccountCard extends ConsumerWidget {
       key: const Key('profile_auth_provider_badge'),
       label: 'Google Account',
       color: context.sc.activeBlue,
-      icon: Icons.g_mobiledata_rounded,
+      icon: Icons.verified_user_outlined,
     );
   }
 }
