@@ -183,7 +183,7 @@ class SiqueSwitchRow extends StatelessWidget {
                       child: Switch(
                         value: value,
                         onChanged: onChanged,
-                        activeThumbColor: sc.buttonText,
+                        activeThumbColor: Colors.white,
                         activeTrackColor: sc.accent,
                       ),
                     ),

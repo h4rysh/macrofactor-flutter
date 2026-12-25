@@ -147,7 +147,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     if (_isSubmitting) return;
     final latestParsed = _parseQuantity(_quantityController.text);
     if (latestParsed != null && latestParsed > 0) {
-      _quantity = latestParsed;
+      _quantity = _clampQuantity(latestParsed, _selectedUnit);
     }
     _isSubmitting = true;
     AppHaptics.mediumImpact();
@@ -184,13 +184,15 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
       );
 
   static const double _maxTotalGrams = 5000.0;
+  static const double _maxUnitServings = 100.0;
 
   bool _isGramUnit(PortionUnit unit) =>
       unit.unitName.toLowerCase().contains('gram') || unit.gramsPerUnit <= 1.0;
 
   double _maxQuantityFor(PortionUnit unit) {
+    if (_isGramUnit(unit)) return _maxTotalGrams;
     final g = unit.gramsPerUnit > 0 ? unit.gramsPerUnit : 1.0;
-    return (_maxTotalGrams / g).clamp(1.0, _maxTotalGrams);
+    return (_maxTotalGrams / g).clamp(1.0, _maxUnitServings);
   }
 
   double _clampQuantity(double q, PortionUnit unit) {

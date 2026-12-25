@@ -354,7 +354,7 @@ class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return colors.buttonText;
+            return Colors.white;
           }
           return colors.textSecondary;
         }),

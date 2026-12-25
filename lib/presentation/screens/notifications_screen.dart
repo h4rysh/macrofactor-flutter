@@ -40,6 +40,104 @@ class NotificationsScreen extends ConsumerWidget {
     onPicked(NotificationPreferences.timeOfDayToMinutes(picked));
   }
 
+  Widget _buildMealReminderRow({
+    required BuildContext context,
+    required Key switchKey,
+    required String title,
+    required bool mealEnabled,
+    required bool sectionEnabled,
+    required int minutes,
+    required bool inQuietHours,
+    required ValueChanged<bool> onToggle,
+    required ValueChanged<int> onPicked,
+  }) {
+    final sc = context.sc;
+    final active = sectionEnabled && mealEnabled;
+    return Opacity(
+      opacity: sectionEnabled ? 1.0 : 0.45,
+      child: SiqueSettingsRow(
+        title: Text(
+          title,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: sc.textPrimary,
+          ),
+        ),
+        subtitle: Text(
+          inQuietHours && mealEnabled
+              ? 'Inside quiet hours — shifts to end of quiet window'
+              : (mealEnabled ? 'Enabled' : 'Paused'),
+          style: TextStyle(
+            fontSize: 12,
+            color:
+                (inQuietHours && mealEnabled) ? sc.warning : sc.textSecondary,
+          ),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Opacity(
+              opacity: active ? 1.0 : 0.45,
+              child: Semantics(
+                button: true,
+                label:
+                    '$title reminder time, ${_formatMinutes(context, minutes)}',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: active
+                      ? () => _pickTime(
+                            context: context,
+                            initialMinutes: minutes,
+                            onPicked: onPicked,
+                          )
+                      : null,
+                  child: ConstrainedBox(
+                    constraints:
+                        const BoxConstraints(minWidth: 48, minHeight: 48),
+                    child: Center(
+                      widthFactor: 1.0,
+                      heightFactor: 1.0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: sc.cardElevated,
+                          borderRadius: AppRadii.smBorderRadius,
+                          border: Border.all(color: sc.cardBorder, width: 0.8),
+                        ),
+                        child: Text(
+                          _formatMinutes(context, minutes),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: sc.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Semantics(
+              label: '$title reminder',
+              child: Switch(
+                key: switchKey,
+                value: mealEnabled,
+                activeThumbColor: Colors.white,
+                activeTrackColor: sc.accent,
+                onChanged: sectionEnabled ? onToggle : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildTimeRow({
     required BuildContext context,
     required String title,
@@ -237,42 +335,45 @@ class NotificationsScreen extends ConsumerWidget {
                             notifier.update(prefs.copyWith(mealsEnabled: v)),
                       ),
                       Divider(height: 1, indent: 16, color: sc.cardBorder),
-                      _buildTimeRow(
+                      _buildMealReminderRow(
                         context: context,
+                        switchKey: const Key('notif_breakfast_switch'),
                         title: 'Breakfast',
-                        subtitle: prefs.breakfastEnabled ? 'Enabled' : 'Paused',
+                        mealEnabled: prefs.breakfastEnabled,
+                        sectionEnabled: prefs.enabled && prefs.mealsEnabled,
                         minutes: prefs.breakfastMinutes,
-                        enabled: prefs.enabled &&
-                            prefs.mealsEnabled &&
-                            prefs.breakfastEnabled,
                         inQuietHours:
                             prefs.isInQuietHours(prefs.breakfastMinutes),
+                        onToggle: (v) => notifier
+                            .update(prefs.copyWith(breakfastEnabled: v)),
                         onPicked: (m) => notifier
                             .update(prefs.copyWith(breakfastMinutes: m)),
                       ),
                       Divider(height: 1, indent: 16, color: sc.cardBorder),
-                      _buildTimeRow(
+                      _buildMealReminderRow(
                         context: context,
+                        switchKey: const Key('notif_lunch_switch'),
                         title: 'Lunch',
-                        subtitle: prefs.lunchEnabled ? 'Enabled' : 'Paused',
+                        mealEnabled: prefs.lunchEnabled,
+                        sectionEnabled: prefs.enabled && prefs.mealsEnabled,
                         minutes: prefs.lunchMinutes,
-                        enabled: prefs.enabled &&
-                            prefs.mealsEnabled &&
-                            prefs.lunchEnabled,
                         inQuietHours: prefs.isInQuietHours(prefs.lunchMinutes),
+                        onToggle: (v) =>
+                            notifier.update(prefs.copyWith(lunchEnabled: v)),
                         onPicked: (m) =>
                             notifier.update(prefs.copyWith(lunchMinutes: m)),
                       ),
                       Divider(height: 1, indent: 16, color: sc.cardBorder),
-                      _buildTimeRow(
+                      _buildMealReminderRow(
                         context: context,
+                        switchKey: const Key('notif_dinner_switch'),
                         title: 'Dinner',
-                        subtitle: prefs.dinnerEnabled ? 'Enabled' : 'Paused',
+                        mealEnabled: prefs.dinnerEnabled,
+                        sectionEnabled: prefs.enabled && prefs.mealsEnabled,
                         minutes: prefs.dinnerMinutes,
-                        enabled: prefs.enabled &&
-                            prefs.mealsEnabled &&
-                            prefs.dinnerEnabled,
                         inQuietHours: prefs.isInQuietHours(prefs.dinnerMinutes),
+                        onToggle: (v) =>
+                            notifier.update(prefs.copyWith(dinnerEnabled: v)),
                         onPicked: (m) =>
                             notifier.update(prefs.copyWith(dinnerMinutes: m)),
                       ),

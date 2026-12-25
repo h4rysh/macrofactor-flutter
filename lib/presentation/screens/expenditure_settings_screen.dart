@@ -491,6 +491,8 @@ class _ExpenditureSettingsScreenState
           Switch(
             key: const Key('exp_step_prior_switch'),
             value: _stepPriorEnabled,
+            activeThumbColor: Colors.white,
+            activeTrackColor: sc.accent,
             onChanged: _toggleStepPrior,
           ),
         ],

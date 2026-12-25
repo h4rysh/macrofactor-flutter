@@ -316,7 +316,7 @@ final recentLoggedFoodsProvider = Provider<List<FoodItem>>((ref) {
   ref.watch(foodLogsRevisionProvider);
   final db = ref.watch(databaseProvider);
 
-  final result = db.getRecentFoods(limit: 10);
+  final result = List<FoodItem>.of(db.getRecentFoods(limit: 10));
   final seenIds = result.map((f) => f.id).toSet();
 
   // Fallback to top catalog staples if fewer than 5 items have been logged

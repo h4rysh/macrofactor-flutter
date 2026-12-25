@@ -82,7 +82,7 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 58,
+                width: 72,
                 child: Semantics(
                   label: 'Serving quantity',
                   hint: 'Enter quantity or serving amount',
@@ -109,7 +109,7 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                       isDense: true,
                       hintText: 'Qty',
                       contentPadding:
-                          EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                          EdgeInsets.symmetric(vertical: 4, horizontal: 6),
                       border: InputBorder.none,
                     ),
                     onChanged: (val) {

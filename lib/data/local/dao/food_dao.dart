@@ -900,7 +900,7 @@ class FoodDao {
   /// Batch-loads `portion_units` for all [foods] in chunked `IN (...)` queries
   /// (eliminating per-row N+1 SQLite queries during search and browse).
   List<FoodItem> _attachPortionUnitsBatch(List<FoodItem> foods) {
-    if (foods.isEmpty) return foods;
+    if (foods.isEmpty) return <FoodItem>[];
     const chunkSize = 200;
     final unitsByFoodId = <int, List<PortionUnit>>{};
     final ids = foods.map((f) => f.id).toSet().toList(growable: false);
