@@ -23,6 +23,7 @@ import '../widgets/sique_empty_state.dart';
 import 'plate_serving_sheet.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_celebration.dart';
+import 'package:sique/presentation/widgets/sique_container_route.dart';
 
 enum FoodFilterType {
   all('All'),
@@ -49,11 +50,18 @@ class FoodSearchScreen extends ConsumerStatefulWidget {
   final MealType mealType;
   final DateTime? initialLoggedAt;
 
-  static MaterialPageRoute<void> route({
+  static Route<void> route({
     MealType mealType = MealType.lunch,
     DateTime? initialLoggedAt,
+    Rect? sourceRect,
+    BorderRadius? sourceBorderRadius,
+    Color? sourceColor,
   }) {
-    return MaterialPageRoute(
+    return SiqueContainerRoute<void>(
+      sourceRect: sourceRect,
+      sourceBorderRadius:
+          sourceBorderRadius ?? const BorderRadius.all(Radius.circular(16)),
+      sourceColor: sourceColor,
       builder: (_) => FoodSearchScreen(
         mealType: mealType,
         initialLoggedAt: initialLoggedAt,

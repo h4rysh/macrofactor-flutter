@@ -25,6 +25,7 @@ class WeightTrendCard extends StatefulWidget {
     this.compact = false,
     this.goalMilestoneCelebrated = false,
     this.onGoalMilestoneReached,
+    this.onAnalyticsTap,
   });
 
   static final DateFormat _shortDateFmt = DateFormat('MMM d');
@@ -38,6 +39,7 @@ class WeightTrendCard extends StatefulWidget {
   final bool compact;
   final bool goalMilestoneCelebrated;
   final VoidCallback? onGoalMilestoneReached;
+  final VoidCallback? onAnalyticsTap;
 
   @override
   State<WeightTrendCard> createState() => _WeightTrendCardState();
@@ -189,7 +191,9 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
         label: semanticsLabel,
         container: true,
         child: SiqueTonalCard(
-          onTap: onLogWeightTap,
+          onTap: (hasWeight && widget.onAnalyticsTap != null)
+              ? widget.onAnalyticsTap
+              : onLogWeightTap,
           padding: const EdgeInsets.all(16.0),
           borderRadius: AppRadii.cardLarge,
           backgroundColor: sc.cardSurface,

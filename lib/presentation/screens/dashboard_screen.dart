@@ -17,6 +17,7 @@ import 'weight_log_modal.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_entrance.dart';
 import 'package:sique/presentation/widgets/sique_celebration.dart';
+import 'package:sique/presentation/widgets/sique_container_route.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/sique_rolling_digits.dart';
@@ -233,18 +234,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             width: 48,
                             height: 48,
                             child: Center(
-                              child: ProfileAvatarButton(
-                                key: const Key('dashboard_profile_avatar_btn'),
-                                user: currentUser,
-                                size: 36,
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          const AccountProfileScreen(),
-                                    ),
-                                  );
-                                },
+                              child: Builder(
+                                builder: (avatarCtx) => ProfileAvatarButton(
+                                  key:
+                                      const Key('dashboard_profile_avatar_btn'),
+                                  user: currentUser,
+                                  size: 36,
+                                  onTap: () {
+                                    Navigator.of(context).push(
+                                      SiqueContainerRoute<void>(
+                                        sourceRect: SiqueContainerRoute.rectOf(
+                                            avatarCtx),
+                                        sourceBorderRadius:
+                                            BorderRadius.circular(24),
+                                        sourceColor: sc.cardElevated,
+                                        builder: (_) =>
+                                            const AccountProfileScreen(),
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                           ),
@@ -288,23 +297,32 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     flex: 5,
-                                    child: _buildActionPill(
-                                      context: context,
-                                      sc: sc,
-                                      icon: Icons.add_rounded,
-                                      label: 'Log Food',
-                                      isPrimary: true,
-                                      onTap: () {
-                                        Navigator.push(
-                                          context,
-                                          FoodSearchScreen.route(
-                                            mealType:
-                                                MealType.forHour(now.hour),
-                                            initialLoggedAt:
-                                                selectedDateWithTime,
-                                          ),
-                                        );
-                                      },
+                                    child: Builder(
+                                      builder: (btnCtx) => _buildActionPill(
+                                        context: context,
+                                        sc: sc,
+                                        icon: Icons.add_rounded,
+                                        label: 'Log Food',
+                                        isPrimary: true,
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            FoodSearchScreen.route(
+                                              mealType:
+                                                  MealType.forHour(now.hour),
+                                              initialLoggedAt:
+                                                  selectedDateWithTime,
+                                              sourceRect:
+                                                  SiqueContainerRoute.rectOf(
+                                                      btnCtx),
+                                              sourceBorderRadius:
+                                                  BorderRadius.circular(
+                                                      AppRadii.pill),
+                                              sourceColor: sc.buttonBackground,
+                                            ),
+                                          );
+                                        },
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -359,12 +377,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 final stackCards = textScale >= 1.5 ||
                                     constraints.maxWidth < 360;
 
-                                final expenditureCard = DynamicExpenditureCard(
-                                  expenditureState: expenditureState,
-                                  historySeries: expenditureSeries,
-                                  compact: true,
-                                  onTap: () =>
-                                      MetabolicAnalyticsSheet.show(context),
+                                final expenditureCard = Builder(
+                                  builder: (cardCtx) => DynamicExpenditureCard(
+                                    expenditureState: expenditureState,
+                                    historySeries: expenditureSeries,
+                                    compact: true,
+                                    onTap: () => Navigator.of(context).push(
+                                      MetabolicAnalyticsSheet.route(
+                                        sourceRect:
+                                            SiqueContainerRoute.rectOf(cardCtx),
+                                        sourceBorderRadius: AppRadii.cardLarge,
+                                        sourceColor: sc.cardSurface,
+                                      ),
+                                    ),
+                                  ),
                                 );
                                 final db = ref.watch(databaseProvider);
                                 final epoch = ref.watch(userDataEpochProvider);
@@ -374,26 +400,38 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                         .getSetting(goalKey, 'false',
                                             userId: db.currentUserId) ==
                                     'true';
-                                final weightCard = WeightTrendCard(
-                                  key:
-                                      ValueKey('weight_card_${epoch}_$goalKey'),
-                                  latestTrendPoint: latestTrendPoint,
-                                  trendSeries: weightSeries,
-                                  targetWeightKg: profile.targetWeightKg,
-                                  weeklyRatePct: profile.weeklyRateOfChangePct,
-                                  useLbs: useLbs,
-                                  compact: true,
-                                  goalMilestoneCelebrated:
-                                      goalMilestoneCelebrated,
-                                  onGoalMilestoneReached: () {
-                                    db.settingsDao.setSetting(
-                                      goalKey,
-                                      'true',
-                                      userId: db.currentUserId,
-                                    );
-                                  },
-                                  onLogWeightTap: () =>
-                                      WeightLogModal.show(context),
+                                final weightCard = Builder(
+                                  builder: (cardCtx) => WeightTrendCard(
+                                    key: ValueKey(
+                                        'weight_card_${epoch}_$goalKey'),
+                                    latestTrendPoint: latestTrendPoint,
+                                    trendSeries: weightSeries,
+                                    targetWeightKg: profile.targetWeightKg,
+                                    weeklyRatePct:
+                                        profile.weeklyRateOfChangePct,
+                                    useLbs: useLbs,
+                                    compact: true,
+                                    goalMilestoneCelebrated:
+                                        goalMilestoneCelebrated,
+                                    onGoalMilestoneReached: () {
+                                      db.settingsDao.setSetting(
+                                        goalKey,
+                                        'true',
+                                        userId: db.currentUserId,
+                                      );
+                                    },
+                                    onLogWeightTap: () =>
+                                        WeightLogModal.show(context),
+                                    onAnalyticsTap: () =>
+                                        Navigator.of(context).push(
+                                      MetabolicAnalyticsSheet.route(
+                                        sourceRect:
+                                            SiqueContainerRoute.rectOf(cardCtx),
+                                        sourceBorderRadius: AppRadii.cardLarge,
+                                        sourceColor: sc.cardSurface,
+                                      ),
+                                    ),
+                                  ),
                                 );
 
                                 if (stackCards) {
