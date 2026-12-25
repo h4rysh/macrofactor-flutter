@@ -45,6 +45,12 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
   late final List<CurvedAnimation> _motionAnimations;
   bool _hasStarted = false;
 
+  Interval _intervalFor(int index, Curve curve) {
+    final start = (index * _staggerMs) / _bloomDurationMs;
+    final end = (start + 0.55).clamp(0.0, 1.0);
+    return Interval(start, end, curve: curve);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -52,22 +58,20 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
       vsync: this,
       duration: const Duration(milliseconds: _bloomDurationMs),
     );
-    _opacityAnimations = List<CurvedAnimation>.generate(_tileCount, (index) {
-      final start = (index * _staggerMs) / _bloomDurationMs;
-      final end = (start + 0.55).clamp(0.0, 1.0);
-      return CurvedAnimation(
+    _opacityAnimations = List<CurvedAnimation>.generate(
+      _tileCount,
+      (index) => CurvedAnimation(
         parent: _bloomController,
-        curve: Interval(start, end, curve: AppMotion.easeOut),
-      );
-    });
-    _motionAnimations = List<CurvedAnimation>.generate(_tileCount, (index) {
-      final start = (index * _staggerMs) / _bloomDurationMs;
-      final end = (start + 0.55).clamp(0.0, 1.0);
-      return CurvedAnimation(
+        curve: _intervalFor(index, AppMotion.easeOut),
+      ),
+    );
+    _motionAnimations = List<CurvedAnimation>.generate(
+      _tileCount,
+      (index) => CurvedAnimation(
         parent: _bloomController,
-        curve: Interval(start, end, curve: AppMotion.expressiveOvershoot),
-      );
-    });
+        curve: _intervalFor(index, AppMotion.expressiveOvershoot),
+      ),
+    );
   }
 
   @override

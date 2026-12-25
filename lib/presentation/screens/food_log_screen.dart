@@ -46,8 +46,12 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
             'true';
     _isCollapsed = !autoExpand;
     final initialSummary = ref.read(dailyNutritionSummaryProvider);
+    final initialLogs = ref.read(dailyFoodLogsProvider);
     _hapticDateKey = ref.read(selectedDateProvider);
     _hapticEpoch = ref.read(userDataEpochProvider);
+    _firstMealDateKey = _hapticDateKey;
+    _firstMealEpoch = _hapticEpoch;
+    _prevDayLogCount = initialLogs.length;
     _lastCalories = initialSummary.calories;
     _lastProtein = initialSummary.protein;
   }
@@ -58,6 +62,9 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
   bool _proteinHapticFired = false;
   late String _hapticDateKey;
   late int _hapticEpoch;
+  late String _firstMealDateKey;
+  late int _firstMealEpoch;
+  int? _prevDayLogCount;
   late double _lastCalories;
   late double _lastProtein;
 
@@ -303,6 +310,45 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     ref.listen<String>(selectedDateProvider, (prev, next) {
       if (prev != next) {
         dismissSiqueSnackBars();
+      }
+    });
+    ref.listen<List<FoodLogEntry>>(dailyFoodLogsProvider, (prev, next) {
+      final dateKey = ref.read(selectedDateProvider);
+      final epoch = ref.read(userDataEpochProvider);
+      if (_firstMealDateKey != dateKey || _firstMealEpoch != epoch) {
+        _firstMealDateKey = dateKey;
+        _firstMealEpoch = epoch;
+        _prevDayLogCount = next.length;
+        return;
+      }
+      final prevCount = _prevDayLogCount;
+      _prevDayLogCount = next.length;
+      if (prevCount == 0 && next.isNotEmpty) {
+        final sc = context.sc;
+        unawaited(AppHaptics.milestoneBloom());
+        showSiqueSnackBar(
+          context,
+          'First meal logged today',
+          aboveDock: true,
+          content: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SiqueLottie(
+                assetPath: SiqueLottie.firstMealSpark,
+                size: 32,
+                fallback: Icon(
+                  Icons.auto_awesome_rounded,
+                  color: sc.accent,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Flexible(
+                child: Text('First meal logged today'),
+              ),
+            ],
+          ),
+        );
       }
     });
     ref.listen<NutritionalValues>(dailyNutritionSummaryProvider, (_, next) {

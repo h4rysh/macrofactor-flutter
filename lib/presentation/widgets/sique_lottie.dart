@@ -18,12 +18,14 @@ class SiqueLottie extends StatefulWidget {
 
   static const String checkinCalibrated =
       'assets/lottie/checkin_calibrated.json';
+  static const String firstMealSpark = 'assets/lottie/first_meal_spark.json';
   static const String goalMilestoneTrophy =
       'assets/lottie/goal_milestone_trophy.json';
   static const String emptyPlatePulse = 'assets/lottie/empty_plate_pulse.json';
 
   static const List<String> allAssets = [
     checkinCalibrated,
+    firstMealSpark,
     goalMilestoneTrophy,
     emptyPlatePulse,
   ];
@@ -189,6 +191,15 @@ class _SiqueLottieState extends State<SiqueLottie>
                 value: sc.success),
             ValueDelegate.strokeColor(const ['calibrated_check', '**'],
                 value: sc.buttonText),
+          ],
+        ),
+      SiqueLottie.firstMealSpark => LottieDelegates(
+          values: [
+            ValueDelegate.color(const ['spark_star', '**'], value: sc.accent),
+            ValueDelegate.strokeColor(const ['spark_rays', '**'],
+                value: sc.accentStrong),
+            ValueDelegate.strokeColor(const ['spark_ring', '**'],
+                value: sc.accent),
           ],
         ),
       SiqueLottie.goalMilestoneTrophy => LottieDelegates(

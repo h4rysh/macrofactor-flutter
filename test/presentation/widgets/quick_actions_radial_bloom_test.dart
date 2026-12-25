@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/quick_actions_sheet.dart';
+import 'package:sique/presentation/screens/scaffold_with_nav_bar.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
 void main() {
@@ -193,6 +194,33 @@ void main() {
         expect(find.text(label), findsOneWidget);
         expect(resolveTileOpacity(tester, label), closeTo(1.0, 0.001));
       }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'ScaffoldWithNavBar center FAB tap opens QuickActionsSheet with non-null origin',
+        (tester) async {
+      db.setSetting('onboarding_completed', 'true');
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const ScaffoldWithNavBar(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Open quick actions menu'));
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<QuickActionsSheet>(
+        find.byType(QuickActionsSheet),
+      );
+      expect(sheet.origin, isNotNull);
       expect(tester.takeException(), isNull);
     });
   });
