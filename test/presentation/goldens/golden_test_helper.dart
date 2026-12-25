@@ -16,7 +16,6 @@ Future<void> loadAppFonts() async {
     'assets/fonts/Inter-Medium.ttf',
     'assets/fonts/Inter-SemiBold.ttf',
     'assets/fonts/Inter-Bold.ttf',
-    'assets/fonts/Inter-Black.ttf',
   ];
 
   for (final path in fontPaths) {

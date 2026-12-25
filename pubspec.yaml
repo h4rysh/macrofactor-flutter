@@ -2,7 +2,7 @@ name: sique
 description: "Sique: Adherence-neutral nutritional coaching with metabolic expenditure modeling."
 publish_to: 'none'
 
-version: 5.0.1+47
+version: 5.0.2+48
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -61,7 +61,6 @@ flutter:
     - assets/fonts/Inter-Medium.ttf
     - assets/fonts/Inter-SemiBold.ttf
     - assets/fonts/Inter-Bold.ttf
-    - assets/fonts/Inter-Black.ttf
     - assets/foods/
     - assets/database/
     - assets/lottie/
@@ -77,5 +76,3 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Inter-Black.ttf
-          weight: 900
