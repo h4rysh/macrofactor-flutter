@@ -179,6 +179,17 @@ void main() {
         await tester.tap(find.text('Toggle Theme'));
         await tester.pumpAndSettle();
 
+        final hostStacks = tester.widgetList<Stack>(
+          find.descendant(
+            of: find.byType(SiqueThemeWipeHost),
+            matching: find.byType(Stack),
+          ),
+        );
+        expect(hostStacks, isNotEmpty);
+        final rootStack = hostStacks.first;
+        expect(rootStack.textDirection, TextDirection.ltr);
+        expect(rootStack.alignment, Alignment.topLeft);
+
         expect(switched, isTrue);
         expect(tester.takeException(), isNull);
       },

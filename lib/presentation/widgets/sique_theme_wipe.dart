@@ -217,6 +217,8 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
               builder: (context, child) {
                 return Stack(
                   fit: StackFit.expand,
+                  textDirection: TextDirection.ltr,
+                  alignment: Alignment.topLeft,
                   children: [
                     ClipPath(
                       clipper: _CircularRevealCutoutClipper(
