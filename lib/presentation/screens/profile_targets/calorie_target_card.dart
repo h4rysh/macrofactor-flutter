@@ -25,6 +25,7 @@ class CalorieTargetCard extends StatefulWidget {
 
 class _CalorieTargetCardState extends State<CalorieTargetCard> {
   double? _draftCalories;
+  bool _isDraggingSlider = false;
 
   @override
   Widget build(BuildContext context) {
@@ -152,15 +153,28 @@ class _CalorieTargetCardState extends State<CalorieTargetCard> {
                   ((maxKcal - minKcal) / 25.0).round().clamp(1, 200);
               String fmtKcal(double v) =>
                   '${v.round().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} kcal';
+              final disableAnimations = MediaQuery.disableAnimationsOf(context);
               return Column(
                 children: [
-                  SliderTheme(
-                    data: SliderTheme.of(context).copyWith(
-                      activeTrackColor: context.sc.calories,
-                      inactiveTrackColor: context.sc.cardBorder,
-                      thumbColor: context.sc.calories,
-                      trackHeight: 4,
-                    ),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(end: _isDraggingSlider ? 11.5 : 9.5),
+                    duration:
+                        disableAnimations ? Duration.zero : AppMotion.micro,
+                    curve: AppMotion.easeOut,
+                    builder: (context, radius, child) {
+                      return SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          activeTrackColor: context.sc.calories,
+                          inactiveTrackColor: context.sc.cardBorder,
+                          thumbColor: context.sc.calories,
+                          trackHeight: 4,
+                          thumbShape: RoundSliderThumbShape(
+                            enabledThumbRadius: radius,
+                          ),
+                        ),
+                        child: child!,
+                      );
+                    },
                     child: Slider(
                       value: currentTarget.clamp(minKcal, maxKcal),
                       min: minKcal,
@@ -168,6 +182,11 @@ class _CalorieTargetCardState extends State<CalorieTargetCard> {
                       divisions: divisions,
                       semanticFormatterCallback: (v) =>
                           '${v.round()} calories per day',
+                      onChangeStart: (_) {
+                        if (!_isDraggingSlider) {
+                          setState(() => _isDraggingSlider = true);
+                        }
+                      },
                       onChanged: (val) {
                         final rounded = val.roundToDouble();
                         if (_draftCalories != rounded) {
@@ -178,7 +197,10 @@ class _CalorieTargetCardState extends State<CalorieTargetCard> {
                       onChangeEnd: (val) {
                         final committed = val.roundToDouble();
                         AppHaptics.selectionClick();
-                        setState(() => _draftCalories = null);
+                        setState(() {
+                          _draftCalories = null;
+                          _isDraggingSlider = false;
+                        });
                         ref.read(userProfileProvider.notifier).updateProfile(
                               profile.copyWith(
                                 programMode: ProgramMode.manual,

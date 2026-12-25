@@ -77,6 +77,7 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
     final now = widget.now;
     final loggedDates = widget.loggedDates;
     final currentNow = now ?? clock.now();
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     // Generate a 7-day window centered around selectedDate (calendar math is DST-safe)
     final days = List.generate(7, (i) {
@@ -154,7 +155,7 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             AnimatedSwitcher(
-                              duration: MediaQuery.disableAnimationsOf(context)
+                              duration: disableAnimations
                                   ? Duration.zero
                                   : AppMotion.fast,
                               layoutBuilder: (currentChild, previousChildren) =>
@@ -256,7 +257,7 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                 ),
               ),
               AnimatedSwitcher(
-                duration: MediaQuery.disableAnimationsOf(context)
+                duration: disableAnimations
                     ? Duration.zero
                     : const Duration(milliseconds: 200),
                 switchInCurve: AppMotion.stitchEaseOut,
@@ -291,10 +292,8 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                     final dayLabel =
                         DateFormat('E').format(day); // 'Mon', 'Tue'...
                     final dayNumber = day.day.toString();
-                    final disableAnimations =
-                        MediaQuery.disableAnimationsOf(context);
                     final targetScale = isSelected
-                        ? 1.0
+                        ? 1.04
                         : (1.0 - distance * 0.02).clamp(0.92, 1.0);
                     final targetOpacity = isSelected
                         ? 1.0
@@ -321,13 +320,13 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                               duration: disableAnimations
                                   ? Duration.zero
                                   : AppMotion.micro,
-                              curve: AppMotion.easeOut,
+                              curve: AppMotion.fluidPill,
                               scale: disableAnimations ? 1.0 : targetScale,
                               child: AnimatedContainer(
                                 duration: disableAnimations
                                     ? Duration.zero
                                     : AppMotion.micro,
-                                curve: AppMotion.stitchEaseOut,
+                                curve: AppMotion.fluidPill,
                                 margin:
                                     const EdgeInsets.symmetric(horizontal: 2),
                                 constraints:

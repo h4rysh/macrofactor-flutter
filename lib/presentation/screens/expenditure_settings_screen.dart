@@ -19,6 +19,7 @@ class _ExpenditureSettingsScreenState
   late String _sensitivityMode;
   late bool _stepPriorEnabled;
   double? _draftBaselineKcal;
+  bool _isDraggingSlider = false;
 
   @override
   void initState() {
@@ -215,6 +216,7 @@ class _ExpenditureSettingsScreenState
   Widget _buildBaselineSettingCard(UserProfile profile) {
     final sc = context.sc;
     final baseline = profile.baselineExpenditureKcal;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -259,18 +261,34 @@ class _ExpenditureSettingsScreenState
             ),
           ),
           const SizedBox(height: 12),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: sc.expenditure,
-              inactiveTrackColor: sc.cardBorder,
-              thumbColor: sc.expenditure,
-              trackHeight: 4,
-            ),
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: _isDraggingSlider ? 11.5 : 9.5),
+            duration: disableAnimations ? Duration.zero : AppMotion.micro,
+            curve: AppMotion.easeOut,
+            builder: (context, radius, child) {
+              return SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  activeTrackColor: sc.expenditure,
+                  inactiveTrackColor: sc.cardBorder,
+                  thumbColor: sc.expenditure,
+                  trackHeight: 4,
+                  thumbShape: RoundSliderThumbShape(
+                    enabledThumbRadius: radius,
+                  ),
+                ),
+                child: child!,
+              );
+            },
             child: Slider(
               value: (_draftBaselineKcal ?? baseline).clamp(1000.0, 5000.0),
               min: 1000.0,
               max: 5000.0,
               divisions: 160,
+              onChangeStart: (_) {
+                if (!_isDraggingSlider) {
+                  setState(() => _isDraggingSlider = true);
+                }
+              },
               onChanged: (val) {
                 final rounded = val.roundToDouble();
                 if (_draftBaselineKcal != rounded) {
@@ -281,7 +299,10 @@ class _ExpenditureSettingsScreenState
               onChangeEnd: (val) {
                 final committed = val.roundToDouble();
                 AppHaptics.selectionClick();
-                setState(() => _draftBaselineKcal = null);
+                setState(() {
+                  _draftBaselineKcal = null;
+                  _isDraggingSlider = false;
+                });
                 ref.read(userProfileProvider.notifier).updateProfile(
                       profile.copyWith(baselineExpenditureKcal: committed),
                     );
