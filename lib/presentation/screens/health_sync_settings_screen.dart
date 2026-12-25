@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/services/health_connect_sync_adapter.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_sliding_segment.dart';
 
 /// Dedicated settings and diagnostics screen for Health Connect synchronization.
 class HealthSyncSettingsScreen extends ConsumerStatefulWidget {
@@ -203,21 +204,19 @@ class _HealthSyncSettingsScreenState
             style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
           ),
           const SizedBox(height: 12),
-          SegmentedButton<int>(
-            segments: const [
-              ButtonSegment<int>(value: 30, label: Text('30 Days')),
-              ButtonSegment<int>(value: 90, label: Text('90 Days')),
+          SiqueSlidingSegment<int>(
+            options: const [
+              SiqueSegmentOption<int>(value: 30, label: '30 Days'),
+              SiqueSegmentOption<int>(value: 90, label: '90 Days'),
             ],
-            selected: {_selectedDays},
-            onSelectionChanged: (Set<int> newSelection) {
-              final next = newSelection.first;
+            selected: _selectedDays,
+            onChanged: (next) {
               final changed = next != _selectedDays;
               ref
                   .read(databaseProvider)
                   .setSetting('hc_trailing_days', next.toString());
               ref.read(cloudSyncStateProvider.notifier).syncRootState();
               setState(() => _selectedDays = next);
-              if (changed) AppHaptics.selectionClick();
               if (changed && st.isAvailable && st.hasPermissions) {
                 unawaited(
                   ref

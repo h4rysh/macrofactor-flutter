@@ -6,6 +6,7 @@ import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/domain/validation/domain_validator.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_sliding_segment.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
@@ -577,22 +578,20 @@ class PhysicalStatsCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    SegmentedButton<bool>(
-                      segments: const [
-                        ButtonSegment<bool>(
+                    SiqueSlidingSegment<bool>(
+                      options: const [
+                        SiqueSegmentOption<bool>(
                           value: true,
-                          label: Text('Male'),
+                          label: 'Male',
                         ),
-                        ButtonSegment<bool>(
+                        SiqueSegmentOption<bool>(
                           value: false,
-                          label: Text('Female'),
+                          label: 'Female',
                         ),
                       ],
-                      selected: {isMale},
-                      onSelectionChanged: (selection) {
-                        if (selection.isNotEmpty) {
-                          setDialogState(() => isMale = selection.first);
-                        }
+                      selected: isMale,
+                      onChanged: (next) {
+                        setDialogState(() => isMale = next);
                       },
                     ),
                   ],

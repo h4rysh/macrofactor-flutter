@@ -154,6 +154,22 @@ class AppMotion {
     damping: 20.0,
   );
 
+  /// Critically damped precision spring (zero wobble) for scroll pills,
+  /// row collapses, and live numerical layouts.
+  static const SpringDescription precisionSpring = SpringDescription(
+    mass: 1.0,
+    stiffness: 580.0,
+    damping: 48.0,
+  );
+
+  /// Fluid physical spring (subtle lively overshoot) for sliding capsules,
+  /// plate tray morphs, chart callouts, and directional day glides.
+  static const SpringDescription fluidSpring = SpringDescription(
+    mass: 1.0,
+    stiffness: 420.0,
+    damping: 30.0,
+  );
+
   /// Tight tolerance so `pumpAndSettle()` never stalls on microscopic spring tails.
   static const Tolerance springTolerance = Tolerance(
     distance: 0.002,

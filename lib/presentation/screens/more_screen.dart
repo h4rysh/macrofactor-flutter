@@ -13,6 +13,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/auth_legal_footer.dart';
 import 'package:sique/presentation/widgets/profile_avatar_button.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
+import 'package:sique/presentation/widgets/sique_sliding_segment.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 
@@ -223,17 +224,16 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
-              child: SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment<bool>(value: false, label: Text('kg')),
-                  ButtonSegment<bool>(value: true, label: Text('lbs')),
+              child: SiqueSlidingSegment<bool>(
+                compact: true,
+                height: 36,
+                options: const [
+                  SiqueSegmentOption<bool>(value: false, label: 'kg'),
+                  SiqueSegmentOption<bool>(value: true, label: 'lbs'),
                 ],
-                selected: {useLbs},
-                onSelectionChanged: (sel) {
-                  AppHaptics.selectionClick();
-                  ref
-                      .read(useImperialUnitsProvider.notifier)
-                      .setImperial(sel.first);
+                selected: useLbs,
+                onChanged: (next) {
+                  ref.read(useImperialUnitsProvider.notifier).setImperial(next);
                 },
               ),
             ),
@@ -291,26 +291,24 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           const SizedBox(height: 12),
           Listener(
             onPointerDown: (event) => _themeToggleOrigin = event.position,
-            child: SegmentedButton<ThemeMode>(
+            child: SiqueSlidingSegment<ThemeMode>(
               key: const Key('more_appearance_segmented'),
-              segments: const [
-                ButtonSegment<ThemeMode>(
+              options: const [
+                SiqueSegmentOption<ThemeMode>(
                   value: ThemeMode.system,
-                  label: Text('System'),
+                  label: 'System',
                 ),
-                ButtonSegment<ThemeMode>(
+                SiqueSegmentOption<ThemeMode>(
                   value: ThemeMode.light,
-                  label: Text('Light'),
+                  label: 'Light',
                 ),
-                ButtonSegment<ThemeMode>(
+                SiqueSegmentOption<ThemeMode>(
                   value: ThemeMode.dark,
-                  label: Text('Dark'),
+                  label: 'Dark',
                 ),
               ],
-              selected: {themeMode},
-              onSelectionChanged: (sel) {
-                AppHaptics.selectionClick();
-                final next = sel.first;
+              selected: themeMode,
+              onChanged: (next) {
                 final origin = _themeToggleOrigin;
                 _themeToggleOrigin = null;
                 final wipeHost = SiqueThemeWipeHost.maybeOf(context);
