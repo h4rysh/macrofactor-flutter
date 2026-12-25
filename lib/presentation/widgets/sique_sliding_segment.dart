@@ -116,7 +116,7 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
     _controller.value = rawIndex;
     final nearest = rawIndex.round().clamp(0, count - 1);
     if (_dragPreviewIndex != nearest) {
-      _dragPreviewIndex = nearest;
+      setState(() => _dragPreviewIndex = nearest);
       AppHaptics.detent();
     }
   }
@@ -124,8 +124,10 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
   void _handleDragEnd(DragEndDetails details) {
     final targetIdx = (_dragPreviewIndex ?? _controller.value.round())
         .clamp(0, widget.options.length - 1);
-    _isDragging = false;
-    _dragPreviewIndex = null;
+    setState(() {
+      _isDragging = false;
+      _dragPreviewIndex = null;
+    });
     _selectIndex(targetIdx);
   }
 
@@ -135,77 +137,87 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
     final count = widget.options.length;
     const pad = 3.0;
 
-    return Container(
-      height: widget.height,
-      padding: const EdgeInsets.all(pad),
-      decoration: BoxDecoration(
-        color: sc.cardElevated,
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: sc.cardBorder, width: 0.8),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final trackWidth = constraints.maxWidth.isFinite
-              ? constraints.maxWidth
-              : (widget.compact ? count * 56.0 : count * 92.0);
-          final thumbWidth = trackWidth / count;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Center(
+        child: Container(
+          height: widget.height,
+          padding: const EdgeInsets.all(pad),
+          decoration: BoxDecoration(
+            color: sc.cardElevated,
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+            border: Border.all(color: sc.cardBorder, width: 0.8),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final trackWidth = constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : (widget.compact ? count * 56.0 : count * 92.0);
+              final thumbWidth = trackWidth / count;
 
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: (_) {
-              _isDragging = true;
-              _dragPreviewIndex = _selectedIndex;
-            },
-            onHorizontalDragUpdate: (d) => _handleDragUpdate(d, trackWidth),
-            onHorizontalDragEnd: _handleDragEnd,
-            onHorizontalDragCancel: () {
-              _isDragging = false;
-              _dragPreviewIndex = null;
-              _animateTo(_selectedIndex.toDouble());
-            },
-            child: SizedBox(
-              width: trackWidth,
-              height: widget.height - pad * 2,
-              child: Stack(
-                children: [
-                  AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, _) {
-                      final dx =
-                          _controller.value.clamp(-0.08, _maxIndex + 0.08) *
-                              thumbWidth;
-                      return Transform.translate(
-                        offset: Offset(dx, 0),
-                        child: Container(
-                          width: thumbWidth,
-                          height: double.infinity,
-                          decoration: BoxDecoration(
-                            color: sc.buttonBackground,
-                            borderRadius: BorderRadius.circular(AppRadii.pill),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  Row(
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragStart: (_) {
+                  setState(() {
+                    _isDragging = true;
+                    _dragPreviewIndex = _selectedIndex;
+                  });
+                },
+                onHorizontalDragUpdate: (d) => _handleDragUpdate(d, trackWidth),
+                onHorizontalDragEnd: _handleDragEnd,
+                onHorizontalDragCancel: () {
+                  setState(() {
+                    _isDragging = false;
+                    _dragPreviewIndex = null;
+                  });
+                  _animateTo(_selectedIndex.toDouble());
+                },
+                child: SizedBox(
+                  width: trackWidth,
+                  height: widget.height - pad * 2,
+                  child: Stack(
                     children: [
-                      for (var i = 0; i < count; i++)
-                        Expanded(
-                          child: _SegmentLabel<T>(
-                            option: widget.options[i],
-                            isSelected:
-                                (_dragPreviewIndex ?? _selectedIndex) == i,
-                            compact: widget.compact,
-                            onTap: () => _selectIndex(i),
-                          ),
-                        ),
+                      AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, _) {
+                          final dx =
+                              _controller.value.clamp(-0.08, _maxIndex + 0.08) *
+                                  thumbWidth;
+                          return Transform.translate(
+                            offset: Offset(dx, 0),
+                            child: Container(
+                              width: thumbWidth,
+                              height: double.infinity,
+                              decoration: BoxDecoration(
+                                color: sc.buttonBackground,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadii.pill),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      Row(
+                        children: [
+                          for (var i = 0; i < count; i++)
+                            Expanded(
+                              child: _SegmentLabel<T>(
+                                option: widget.options[i],
+                                isSelected:
+                                    (_dragPreviewIndex ?? _selectedIndex) == i,
+                                compact: widget.compact,
+                                onTap: () => _selectIndex(i),
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          );
-        },
+                ),
+              );
+            },
+          ),
+        ),
       ),
     );
   }

@@ -251,8 +251,9 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
             final chartWidth = constraints.maxWidth;
             final disableAnimations = MediaQuery.disableAnimationsOf(context);
             final count = pts.length;
-            final ratio = (_scrubIndex != null && count > 1)
-                ? (_scrubIndex! / (count - 1)).clamp(0.0, 1.0)
+            final clampedScrubIdx = _scrubIndex?.clamp(0, count - 1);
+            final ratio = (clampedScrubIdx != null && count > 1)
+                ? (clampedScrubIdx / (count - 1)).clamp(0.0, 1.0)
                 : 0.0;
             const calloutWidth = 108.0;
             final double calloutLeft = (ratio * chartWidth - calloutWidth / 2)
@@ -285,7 +286,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                       ),
                     ),
                   ),
-                  if (_scrubIndex != null)
+                  if (clampedScrubIdx != null)
                     AnimatedPositioned(
                       duration:
                           disableAnimations ? Duration.zero : AppMotion.micro,
@@ -312,7 +313,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart> {
                               ),
                             ),
                             child: Text(
-                              '${pts[_scrubIndex!].value.toStringAsFixed(widget.decimals)} ${widget.unitLabel}',
+                              '${pts[clampedScrubIdx].value.toStringAsFixed(widget.decimals)} ${widget.unitLabel}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

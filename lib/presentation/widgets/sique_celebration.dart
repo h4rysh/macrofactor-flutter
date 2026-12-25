@@ -47,7 +47,9 @@ class _SiqueSparkleBurstState extends State<SiqueSparkleBurst>
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller.value = 1.0;
-    } else if (!_controller.isAnimating && _controller.value == 0.0) {
+    } else if (TickerMode.valuesOf(context).enabled &&
+        !_controller.isAnimating &&
+        _controller.value == 0.0) {
       _controller.forward();
     }
   }
@@ -223,7 +225,9 @@ class _SiqueAnimatedCheckmarkState extends State<SiqueAnimatedCheckmark>
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
       _controller.value = 1.0;
-    } else if (!_controller.isAnimating && _controller.value == 0.0) {
+    } else if (TickerMode.valuesOf(context).enabled &&
+        !_controller.isAnimating &&
+        _controller.value == 0.0) {
       _controller.forward();
     }
   }
@@ -564,4 +568,147 @@ class SiqueEndOfDayWrapCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Bounded geometric confetti burst for rare Peak-End milestones (3/3 weekly
+/// challenges, goal-weight reached). Uses a single 1100ms animation with zero
+/// repeating loops and returns [SizedBox.shrink] under reduced motion.
+class SiqueCelebrationConfetti extends StatefulWidget {
+  const SiqueCelebrationConfetti({
+    super.key,
+    this.width = 220,
+    this.height = 140,
+    this.particleCount = 24,
+    this.duration = const Duration(milliseconds: 1100),
+  });
+
+  final double width;
+  final double height;
+  final int particleCount;
+  final Duration duration;
+
+  @override
+  State<SiqueCelebrationConfetti> createState() =>
+      _SiqueCelebrationConfettiState();
+}
+
+class _SiqueCelebrationConfettiState extends State<SiqueCelebrationConfetti>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1.0;
+    } else if (TickerMode.valuesOf(context).enabled &&
+        !_controller.isAnimating &&
+        _controller.value == 0.0) {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return const SizedBox.shrink();
+    }
+    final sc = context.sc;
+    final palette = <Color>[
+      sc.accent,
+      sc.accentStrong,
+      sc.success,
+      sc.textPrimary.withValues(alpha: 0.85),
+    ];
+
+    return IgnorePointer(
+      child: SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              return CustomPaint(
+                painter: _ConfettiPainter(
+                  progress: _controller.value,
+                  particleCount: widget.particleCount,
+                  palette: palette,
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ConfettiPainter extends CustomPainter {
+  const _ConfettiPainter({
+    required this.progress,
+    required this.particleCount,
+    required this.palette,
+  });
+
+  final double progress;
+  final int particleCount;
+  final List<Color> palette;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0.0 || progress >= 1.0) return;
+    final t = Curves.easeOutCubic.transform(progress);
+    final fade = (1.0 - math.pow(progress, 2.2)).clamp(0.0, 1.0).toDouble();
+    final origin = Offset(size.width / 2, size.height * 0.42);
+
+    for (var i = 0; i < particleCount; i++) {
+      final seed = (i + 1) * 1.6180339;
+      final frac = i / particleCount;
+      final angle =
+          -math.pi * 0.92 + frac * math.pi * 0.84 + math.sin(seed) * 0.14;
+      final speed = 0.55 + (seed % 0.55);
+      final maxDist = math.min(size.width, size.height) * 0.88 * speed;
+      final x = origin.dx + math.cos(angle) * maxDist * t;
+      final gravity = 34.0 * progress * progress;
+      final y = origin.dy + math.sin(angle) * maxDist * t + gravity;
+      final color = palette[i % palette.length].withValues(alpha: fade * 0.92);
+      final paint = Paint()..color = color;
+
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(seed + progress * 4.5 * (i.isEven ? 1 : -1));
+      if (i % 3 == 0) {
+        canvas.drawCircle(Offset.zero, 2.6, paint);
+      } else {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(-4.0, -1.8, 8.0, 3.6),
+            const Radius.circular(1.2),
+          ),
+          paint,
+        );
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConfettiPainter old) =>
+      old.progress != progress || old.particleCount != particleCount;
 }

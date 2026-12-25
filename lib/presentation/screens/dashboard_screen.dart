@@ -471,62 +471,86 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       final remLabel = remainingKcal >= 0
                           ? '$remainingKcal left'
                           : '${remainingKcal.abs()} over';
-                      return IgnorePointer(
-                        ignoring: !visible,
-                        child: AnimatedSlide(
-                          offset: visible ? Offset.zero : const Offset(0, -1.2),
-                          duration: disableAnimations
-                              ? Duration.zero
-                              : AppMotion.fast,
-                          curve: AppMotion.easeOut,
-                          child: AnimatedOpacity(
-                            opacity: visible ? 1.0 : 0.0,
+                      return ExcludeSemantics(
+                        excluding: !visible,
+                        child: IgnorePointer(
+                          ignoring: !visible,
+                          child: AnimatedSlide(
+                            offset:
+                                visible ? Offset.zero : const Offset(0, -1.2),
                             duration: disableAnimations
                                 ? Duration.zero
-                                : AppMotion.micro,
-                            child: Center(
-                              child: GestureDetector(
-                                key: const Key('dashboard_sticky_macro_pill'),
-                                onTap: _scrollToTop,
-                                child: SiqueFrostedChrome(
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadii.pill),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 8,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        remLabel,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          color: sc.textPrimary,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures()
-                                          ],
+                                : AppMotion.fast,
+                            curve: AppMotion.easeOut,
+                            child: AnimatedOpacity(
+                              opacity: visible ? 1.0 : 0.0,
+                              duration: disableAnimations
+                                  ? Duration.zero
+                                  : AppMotion.micro,
+                              child: Center(
+                                child: Semantics(
+                                  button: true,
+                                  label:
+                                      '$remLabel, ${dailyNutrition.protein.round()} grams protein, ${dailyNutrition.carbs.round()} grams carbs, ${dailyNutrition.fat.round()} grams fat. Tap to scroll to top.',
+                                  onTap: _scrollToTop,
+                                  child: GestureDetector(
+                                    key: const Key(
+                                        'dashboard_sticky_macro_pill'),
+                                    onTap: _scrollToTop,
+                                    child: ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints(minHeight: 48),
+                                      child: Center(
+                                        widthFactor: 1.0,
+                                        heightFactor: 1.0,
+                                        child: SiqueFrostedChrome(
+                                          borderRadius: BorderRadius.circular(
+                                              AppRadii.pill),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 8,
+                                          ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  remLabel,
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: sc.textPrimary,
+                                                    fontFeatures: const [
+                                                      FontFeature
+                                                          .tabularFigures(),
+                                                    ],
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 10),
+                                                _StickyMacroDot(
+                                                  color: sc.protein,
+                                                  label:
+                                                      '${dailyNutrition.protein.round()}P',
+                                                ),
+                                                const SizedBox(width: 8),
+                                                _StickyMacroDot(
+                                                  color: sc.carbs,
+                                                  label:
+                                                      '${dailyNutrition.carbs.round()}C',
+                                                ),
+                                                const SizedBox(width: 8),
+                                                _StickyMacroDot(
+                                                  color: sc.fat,
+                                                  label:
+                                                      '${dailyNutrition.fat.round()}F',
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                         ),
                                       ),
-                                      const SizedBox(width: 10),
-                                      _StickyMacroDot(
-                                        color: sc.protein,
-                                        label:
-                                            '${dailyNutrition.protein.round()}P',
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _StickyMacroDot(
-                                        color: sc.carbs,
-                                        label:
-                                            '${dailyNutrition.carbs.round()}C',
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _StickyMacroDot(
-                                        color: sc.fat,
-                                        label: '${dailyNutrition.fat.round()}F',
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),

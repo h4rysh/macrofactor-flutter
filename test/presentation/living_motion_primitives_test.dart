@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/sique_animated_row.dart';
+import 'package:sique/presentation/widgets/sique_celebration.dart';
 import 'package:sique/presentation/widgets/sique_morph_icon.dart';
 import 'package:sique/presentation/widgets/sique_sliding_segment.dart';
 
@@ -112,6 +113,33 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Visible Row'), findsNothing);
+    });
+
+    testWidgets(
+        'SiqueCelebrationConfetti settles cleanly and hides under reduced motion',
+        (tester) async {
+      await tester.pumpWidget(wrap(const SiqueCelebrationConfetti()));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(
+        find.descendant(
+          of: find.byType(SiqueCelebrationConfetti),
+          matching: find.byType(CustomPaint),
+        ),
+        findsOneWidget,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(
+        wrap(disableAnimations: true, const SiqueCelebrationConfetti()),
+      );
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(SiqueCelebrationConfetti),
+          matching: find.byType(CustomPaint),
+        ),
+        findsNothing,
+      );
     });
   });
 }

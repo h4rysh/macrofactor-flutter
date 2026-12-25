@@ -6,6 +6,7 @@ import 'package:sique/presentation/widgets/food_search_indian_staples.dart';
 import 'package:sique/presentation/widgets/indian_serving_controls.dart';
 import 'package:sique/presentation/widgets/plate_metric_dials.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
+import 'package:sique/presentation/widgets/sique_rolling_digits.dart';
 
 Widget _wrap(Widget child, {bool disableAnimations = false}) {
   return MaterialApp(
@@ -97,7 +98,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(SiqueNumberTick), findsNWidgets(2));
+    expect(find.byType(SiqueNumberTick), findsOneWidget);
+    expect(find.byType(SiqueRollingDigits), findsOneWidget);
     expect(find.text('420 kcal total'), findsOneWidget);
   });
 }

@@ -49,6 +49,7 @@ class _WeeklyChallengesSectionState
   int _selectedIndex = 0;
   String? _prevDeckKey;
   bool? _prevAllCompleted;
+  int _confettiSeed = 0;
 
   Color _ringColor(SiqueColors sc, WeeklyChallengeModel c) {
     if (c.isWildcard) return sc.textPrimary;
@@ -167,10 +168,18 @@ class _WeeklyChallengesSectionState
     final visible = challenges.take(3).toList();
     final deckKey = visible.map((c) => c.id).join('|');
     final allCompleted = visible.length == 3 &&
-        visible.every((c) => c.currentValue >= c.targetValue);
-    if (_prevDeckKey == deckKey && _prevAllCompleted == false && allCompleted) {
+        visible
+            .every((c) => c.targetValue > 0 && c.currentValue >= c.targetValue);
+    final isVisibleTab = TickerMode.valuesOf(context).enabled;
+    if (isVisibleTab &&
+        _prevDeckKey == deckKey &&
+        _prevAllCompleted == false &&
+        allCompleted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) AppHaptics.milestoneBloom();
+        if (mounted) {
+          AppHaptics.milestoneBloom();
+          setState(() => _confettiSeed++);
+        }
       });
     }
     _prevDeckKey = deckKey;
@@ -186,178 +195,192 @@ class _WeeklyChallengesSectionState
         ? '1 past challenge completed'
         : '$completedHistoryCount past challenges completed';
 
-    return SiqueTonalCard(
-      borderRadius: AppRadii.cardLarge,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Header: "Weekly Challenges" left + Trophy count + aggregate progress right
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.topCenter,
+      children: [
+        SiqueTonalCard(
+          borderRadius: AppRadii.cardLarge,
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'Weekly Challenges',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleSmall.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: sc.textPrimary,
-                        ),
-                      ),
-                    ),
-                    if (completedHistoryCount > 0) ...[
-                      const SizedBox(width: 8),
-                      Semantics(
-                        label: trophySemantics,
-                        excludeSemantics: true,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: sc.cardElevated,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: sc.cardBorder),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.emoji_events_rounded,
-                                size: 12,
-                                color: sc.accent,
-                              ),
-                              const SizedBox(width: 3),
-                              Text(
-                                '$completedHistoryCount',
-                                style: AppTypography.labelSmall.copyWith(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: sc.textPrimary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures()
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                '$totalDone / $totalTarget days',
-                style: AppTypography.numericSmall.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: sc.textSecondary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-
-          // 3 Circular Progress Rings side-by-side
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              for (int i = 0; i < visible.length; i++)
-                Expanded(
-                  child: _ChallengeRingTile(
-                    key: ValueKey('ring_${visible[i].id}'),
-                    index: i,
-                    challenge: visible[i],
-                    color: _ringColor(sc, visible[i]),
-                    icon: _ringIcon(visible[i]),
-                    isSelected: i == safeIdx,
-                    onTap: () {
-                      AppHaptics.selectionClick();
-                      setState(() => _selectedIndex = i);
-                    },
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-
-          // Tappable detail row directly below
-          SiqueBouncy(
-            semanticLabel:
-                '${selected.title}, ${selected.currentValue.round()} of ${selected.targetValue.round()} days, view food hints',
-            onTap: () => _openDetailSheet(context, selected, visible),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: 10,
-              ),
-              decoration: BoxDecoration(
-                color: sc.cardElevated,
-                borderRadius: AppRadii.mdBorderRadius,
-                border: Border.all(color: sc.cardBorder),
-              ),
-              child: Row(
+              // Header: "Weekly Challenges" left + Trophy count + aggregate progress right
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: AnimatedSwitcher(
-                      duration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : AppMotion.fast,
-                      layoutBuilder: (currentChild, previousChildren) => Stack(
-                        alignment: Alignment.centerLeft,
-                        children: [
-                          ...previousChildren,
-                          if (currentChild != null) currentChild,
-                        ],
-                      ),
-                      transitionBuilder: (child, animation) {
-                        final curved = CurvedAnimation(
-                          parent: animation,
-                          curve: AppMotion.easeOut,
-                        );
-                        return FadeTransition(
-                          opacity: curved,
-                          child: SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(0.04, 0.0),
-                              end: Offset.zero,
-                            ).animate(curved),
-                            child: child,
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'Weekly Challenges',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.titleSmall.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: sc.textPrimary,
+                            ),
                           ),
-                        );
-                      },
-                      child: Text(
-                        '${selected.title} · ${selected.currentValue.round()} of ${selected.targetValue.round()} days · Food hints',
-                        key: ValueKey(selected.id),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall.copyWith(
-                          color: sc.textPrimary,
-                          fontWeight: FontWeight.w600,
                         ),
-                      ),
+                        if (completedHistoryCount > 0) ...[
+                          const SizedBox(width: 8),
+                          Semantics(
+                            label: trophySemantics,
+                            excludeSemantics: true,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: sc.cardElevated,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: sc.cardBorder),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.emoji_events_rounded,
+                                    size: 12,
+                                    color: sc.accent,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    '$completedHistoryCount',
+                                    style: AppTypography.labelSmall.copyWith(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: sc.textPrimary,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: sc.textSecondary,
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    '$totalDone / $totalTarget days',
+                    style: AppTypography.numericSmall.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: sc.textSecondary,
+                    ),
                   ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.md),
+
+              // 3 Circular Progress Rings side-by-side
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  for (int i = 0; i < visible.length; i++)
+                    Expanded(
+                      child: _ChallengeRingTile(
+                        key: ValueKey('ring_${visible[i].id}'),
+                        index: i,
+                        challenge: visible[i],
+                        color: _ringColor(sc, visible[i]),
+                        icon: _ringIcon(visible[i]),
+                        isSelected: i == safeIdx,
+                        onTap: () {
+                          AppHaptics.selectionClick();
+                          setState(() => _selectedIndex = i);
+                        },
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+
+              // Tappable detail row directly below
+              SiqueBouncy(
+                semanticLabel:
+                    '${selected.title}, ${selected.currentValue.round()} of ${selected.targetValue.round()} days, view food hints',
+                onTap: () => _openDetailSheet(context, selected, visible),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: sc.cardElevated,
+                    borderRadius: AppRadii.mdBorderRadius,
+                    border: Border.all(color: sc.cardBorder),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : AppMotion.fast,
+                          layoutBuilder: (currentChild, previousChildren) =>
+                              Stack(
+                            alignment: Alignment.centerLeft,
+                            children: [
+                              ...previousChildren,
+                              if (currentChild != null) currentChild,
+                            ],
+                          ),
+                          transitionBuilder: (child, animation) {
+                            final curved = CurvedAnimation(
+                              parent: animation,
+                              curve: AppMotion.easeOut,
+                            );
+                            return FadeTransition(
+                              opacity: curved,
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0.04, 0.0),
+                                  end: Offset.zero,
+                                ).animate(curved),
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: Text(
+                            '${selected.title} · ${selected.currentValue.round()} of ${selected.targetValue.round()} days · Food hints',
+                            key: ValueKey(selected.id),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: sc.textPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: sc.textSecondary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_confettiSeed > 0)
+          Positioned(
+            top: -12,
+            child: SiqueCelebrationConfetti(
+              key: ValueKey('weekly_challenge_confetti_$_confettiSeed'),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }
