@@ -590,10 +590,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                       final food = recentFoods[index];
                       return SiqueBouncy(
                         scaleDown: 0.94,
-                        onTap: () {
-                          AppHaptics.lightImpact();
-                          _openPlateSheet(food);
-                        },
+                        onTap: () => _openPlateSheet(food),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,

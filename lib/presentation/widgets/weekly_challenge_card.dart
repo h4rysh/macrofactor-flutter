@@ -357,19 +357,19 @@ class _ChallengeRingTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedScale(
-                scale: isSelected ? 1.06 : 1.0,
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : AppMotion.fast,
-                curve: AppMotion.stitchSpring,
-                child: SizedBox(
-                  width: 68,
-                  height: 68,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      TweenAnimationBuilder<double>(
+              SizedBox(
+                width: 68,
+                height: 68,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    AnimatedScale(
+                      scale: isSelected ? 1.04 : 1.0,
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : AppMotion.fast,
+                      curve: AppMotion.easeOut,
+                      child: TweenAnimationBuilder<double>(
                         tween: Tween<double>(
                           begin: MediaQuery.disableAnimationsOf(context)
                               ? progress
@@ -379,8 +379,8 @@ class _ChallengeRingTile extends StatelessWidget {
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : AppMotion.ringFill +
-                                Duration(milliseconds: index * 65),
-                        curve: AppMotion.stitchEaseOut,
+                                Duration(milliseconds: index * 45),
+                        curve: AppMotion.easeOut,
                         builder: (context, animatedProgress, _) {
                           return RepaintBoundary(
                             child: CustomPaint(
@@ -398,23 +398,23 @@ class _ChallengeRingTile extends StatelessWidget {
                           );
                         },
                       ),
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(icon, size: 16, color: color),
-                          const SizedBox(height: 1),
-                          Text(
-                            '$done/$target',
-                            style: AppTypography.numericCaption.copyWith(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: sc.textPrimary,
-                            ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(icon, size: 16, color: color),
+                        const SizedBox(height: 1),
+                        Text(
+                          '$done/$target',
+                          style: AppTypography.numericCaption.copyWith(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: sc.textPrimary,
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 6),

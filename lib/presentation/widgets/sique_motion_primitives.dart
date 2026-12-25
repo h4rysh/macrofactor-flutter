@@ -123,7 +123,7 @@ class SiqueNumberTick extends StatefulWidget {
     super.key,
     required this.valueKey,
     required this.child,
-    this.peakScale = 1.1,
+    this.peakScale = 1.035,
     this.duration = AppMotion.numberTick,
   });
 

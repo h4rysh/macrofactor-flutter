@@ -334,6 +334,9 @@ class PlateReviewBar extends StatelessWidget {
       right: 16,
       bottom: MediaQuery.paddingOf(context).bottom + 16,
       child: SiqueEntrance(
+        duration: AppMotion.normal,
+        curve: AppMotion.easeOut,
+        offsetY: 20.0,
         child: Semantics(
           button: true,
           label:

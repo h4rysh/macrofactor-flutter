@@ -48,153 +48,159 @@ class SearchFoodResultTile extends StatelessWidget {
     final macroLine =
         '$servingLabel · ${defaultNutrition.calories.round()} kcal · ${defaultNutrition.protein.round()}P · ${defaultNutrition.carbs.round()}C · ${defaultNutrition.fat.round()}F';
 
-    return Semantics(
-      button: true,
-      label:
-          '${food.name}, ${defaultNutrition.calories.round()} calories, ${defaultNutrition.protein.toStringAsFixed(1)} grams protein, item ${index + 1} of $totalCount',
-      child: SiqueBouncy(
-        scaleDown: 0.98,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: context.sc.cardSurface,
-            borderRadius: AppRadii.lgBorderRadius,
-            border: Border.all(color: context.sc.cardBorder, width: 0.8),
-          ),
-          child: Row(
-            children: [
-              FoodSvgIcon(iconName: food.iconName, size: 34),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: context.sc.cardSurface,
+        borderRadius: AppRadii.lgBorderRadius,
+        border: Border.all(color: context.sc.cardBorder, width: 0.8),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              button: true,
+              label:
+                  '${food.name}, ${defaultNutrition.calories.round()} calories, ${defaultNutrition.protein.toStringAsFixed(1)} grams protein, item ${index + 1} of $totalCount',
+              child: SiqueBouncy(
+                scaleDown: 0.985,
+                onTap: onTap,
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FoodSearchHighlight(
-                            name: food.name,
-                            query: searchQuery,
+                    FoodSvgIcon(iconName: food.iconName, size: 34),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: FoodSearchHighlight(
+                                  name: food.name,
+                                  query: searchQuery,
+                                ),
+                              ),
+                              if (food.isVerified) ...[
+                                const SizedBox(width: 6),
+                                Tooltip(
+                                  message: 'Verified catalog entry',
+                                  child: Icon(
+                                    Icons.verified_rounded,
+                                    size: 14,
+                                    color: context.sc.activeBlue,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                        ),
-                        if (food.isVerified) ...[
-                          const SizedBox(width: 6),
-                          Tooltip(
-                            message: 'Verified catalog entry',
-                            child: Icon(
-                              Icons.verified_rounded,
-                              size: 14,
-                              color: context.sc.activeBlue,
+                          const SizedBox(height: 5),
+                          Text(
+                            macroLine,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: context.sc.textSecondary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
                             ),
                           ),
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      macroLine,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: context.sc.textSecondary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Semantics(
-                button: true,
-                label: staged
-                    ? '${food.name} staged ($effectiveStagedCount×). Tap to review plate'
-                    : 'Stage ${food.name} on plate',
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: ExcludeSemantics(
-                    child: SiqueBouncy(
-                      scaleDown: 0.94,
-                      haptic: SiqueHaptic.medium,
-                      onTap:
-                          staged ? (onStagedTap ?? onQuickStage) : onQuickStage,
-                      child: Center(
-                        child: SiquePopBadge(
-                          triggerKey: effectiveStagedCount,
-                          animateOnMount: false,
-                          child: AnimatedSwitcher(
-                            duration: MediaQuery.disableAnimationsOf(context)
-                                ? Duration.zero
-                                : const Duration(milliseconds: 200),
-                            child: staged
-                                ? Container(
-                                    key: ValueKey(
-                                        'staged_$effectiveStagedCount'),
-                                    constraints: const BoxConstraints(
-                                      minWidth: 32,
-                                      minHeight: 32,
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 6),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: context.sc.activeBlue
-                                          .withValues(alpha: 0.2),
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(
-                                        color: context.sc.activeBlue,
-                                        width: 1.2,
-                                      ),
-                                    ),
-                                    child: effectiveStagedCount > 1
-                                        ? Text(
-                                            '$effectiveStagedCount×',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w700,
-                                              color: context.sc.activeBlue,
-                                              fontFeatures: const [
-                                                FontFeature.tabularFigures(),
-                                              ],
-                                            ),
-                                          )
-                                        : Icon(
-                                            Icons.check_rounded,
-                                            size: 18,
-                                            color: context.sc.activeBlue,
-                                          ),
-                                  )
-                                : Container(
-                                    key: const ValueKey('plus'),
-                                    width: 32,
-                                    height: 32,
-                                    decoration: BoxDecoration(
-                                      color: context.sc.cardElevated,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: context.sc.cardBorder,
-                                        width: 0.8,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      Icons.add_rounded,
-                                      size: 18,
-                                      color: context.sc.textPrimary,
-                                    ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: staged
+                ? '${food.name} staged ($effectiveStagedCount×). Tap to review plate'
+                : 'Stage ${food.name} on plate',
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: ExcludeSemantics(
+                child: SiqueBouncy(
+                  scaleDown: 0.92,
+                  haptic: SiqueHaptic.medium,
+                  onTap: staged ? (onStagedTap ?? onQuickStage) : onQuickStage,
+                  child: Center(
+                    child: SiquePopBadge(
+                      triggerKey: effectiveStagedCount,
+                      animateOnMount: false,
+                      child: AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : AppMotion.fast,
+                        child: staged
+                            ? Container(
+                                key: ValueKey('staged_$effectiveStagedCount'),
+                                constraints: const BoxConstraints(
+                                  minWidth: 32,
+                                  minHeight: 32,
+                                ),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 6),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: context.sc.activeBlue
+                                      .withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: context.sc.activeBlue,
+                                    width: 1.2,
                                   ),
-                          ),
-                        ),
+                                ),
+                                child: effectiveStagedCount > 1
+                                    ? Text(
+                                        '$effectiveStagedCount×',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: context.sc.activeBlue,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      )
+                                    : Icon(
+                                        Icons.check_rounded,
+                                        size: 18,
+                                        color: context.sc.activeBlue,
+                                      ),
+                              )
+                            : Container(
+                                key: const ValueKey('plus'),
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  color: context.sc.cardElevated,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: context.sc.cardBorder,
+                                    width: 0.8,
+                                  ),
+                                ),
+                                child: Icon(
+                                  Icons.add_rounded,
+                                  size: 18,
+                                  color: context.sc.textPrimary,
+                                ),
+                              ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
