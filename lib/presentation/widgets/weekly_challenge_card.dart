@@ -217,6 +217,7 @@ class _WeeklyChallengesSectionState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
+                    flex: 3,
                     child: Row(
                       children: [
                         Flexible(
@@ -274,11 +275,19 @@ class _WeeklyChallengesSectionState
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    '$totalDone / $totalTarget days',
-                    style: AppTypography.numericSmall.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: sc.textSecondary,
+                  Flexible(
+                    flex: 2,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        '$totalDone / $totalTarget days',
+                        maxLines: 1,
+                        style: AppTypography.numericSmall.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: sc.textSecondary,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -489,13 +498,19 @@ class _ChallengeRingTile extends StatelessWidget {
                         else
                           Icon(icon, size: 16, color: color),
                         const SizedBox(height: 1),
-                        SiqueRollingDigits(
-                          text: '$done/$target',
-                          numericValue: done.toDouble(),
-                          style: AppTypography.numericCaption.copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: sc.textPrimary,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: SiqueRollingDigits(
+                              text: '$done/$target',
+                              numericValue: done.toDouble(),
+                              style: AppTypography.numericCaption.copyWith(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: sc.textPrimary,
+                              ),
+                            ),
                           ),
                         ),
                       ],

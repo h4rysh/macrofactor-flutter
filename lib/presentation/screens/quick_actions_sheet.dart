@@ -196,6 +196,7 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
               : 'No meals logged yesterday to copy',
           aboveDock: true,
           duration: const Duration(seconds: 5),
+          overlay: navigator.overlay,
           action: count > 0
               ? SnackBarAction(
                   label: 'Undo',
@@ -211,6 +212,7 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
           navigator.context,
           'Failed to copy yesterday’s meals. Please try again.',
           aboveDock: true,
+          overlay: navigator.overlay,
         );
       }
     }
@@ -598,6 +600,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
         navigator.context,
         text.isEmpty ? 'Day note cleared' : 'Day note saved',
         aboveDock: true,
+        overlay: navigator.overlay,
       );
     }
   }

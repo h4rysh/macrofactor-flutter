@@ -301,7 +301,7 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      '${UnitFormatter.formatWeight(trendKg, useLbs: useImperial)} trend',
+                      '${UnitFormatter.formatWeight(trendKg, useLbs: useImperial)} ${trendSeries.isEmpty ? 'start' : 'trend'}',
                       style: AppTypography.numericMedium.copyWith(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,

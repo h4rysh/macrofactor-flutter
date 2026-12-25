@@ -293,6 +293,10 @@ class _SevenDayDistributionChartState
                                                               plannedFactor))
                                                       .clamp(0.0, 1.0)
                                                   : 0.0;
+                                              final shellHeight =
+                                                  animPlanned.clamp(0.04, 1.0);
+                                              final fillHeight = animLogged
+                                                  .clamp(0.04, shellHeight);
                                               final isFullFill = animLogged >=
                                                   (animPlanned * 0.94);
                                               return Stack(
@@ -301,8 +305,7 @@ class _SevenDayDistributionChartState
                                                 children: [
                                                   // Planned target bar (background shell)
                                                   FractionallySizedBox(
-                                                    heightFactor: animPlanned
-                                                        .clamp(0.04, 1.0),
+                                                    heightFactor: shellHeight,
                                                     widthFactor: 1.0,
                                                     child: AnimatedContainer(
                                                       duration: MediaQuery
@@ -333,11 +336,10 @@ class _SevenDayDistributionChartState
                                                       ),
                                                     ),
                                                   ),
-                                                  // Logged fill bar (full-width flush inside shell)
+                                                  // Logged fill bar (clamped flush inside shell)
                                                   if (loggedFactor > 0)
                                                     FractionallySizedBox(
-                                                      heightFactor: animLogged
-                                                          .clamp(0.04, 1.0),
+                                                      heightFactor: fillHeight,
                                                       widthFactor: 1.0,
                                                       child: Padding(
                                                         padding:

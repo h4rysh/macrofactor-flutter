@@ -32,7 +32,7 @@ class LegalCopy {
   // --- Medical Disclaimer ---
   static const String medicalDisclaimerTitle = 'Medical Disclaimer';
   static const String medicalDisclaimerSubtitle =
-      'Safety notices, fitness guidelines & liability';
+      'Safety notices, nutrition guidelines & liability';
 
   static const String medicalDisclaimerText =
       'Important Health & Safety Notice:\n\n'

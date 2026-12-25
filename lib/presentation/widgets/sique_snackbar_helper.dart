@@ -168,7 +168,9 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showSiqueSnackBar(
 
   final effectiveOverlay = (overlay != null && overlay.mounted)
       ? overlay
-      : Overlay.maybeOf(context, rootOverlay: true);
+      : (Overlay.maybeOf(context, rootOverlay: true) ??
+          Navigator.maybeOf(context, rootNavigator: true)?.overlay ??
+          Navigator.maybeOf(context)?.overlay);
   if (effectiveOverlay != null) {
     _SiqueToastStackManager.instance.show(
       context,
@@ -417,7 +419,11 @@ class SiqueToastCard extends StatelessWidget {
             border: Border.all(color: sc.cardBorder, width: 1.0),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.28),
+                color: Colors.black.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark
+                      ? 0.28
+                      : 0.10,
+                ),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),

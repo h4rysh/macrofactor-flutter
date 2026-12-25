@@ -150,6 +150,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
           'Logged ${parsedDisplayWeight.toStringAsFixed(1)} $unitLabel for $_selectedDate',
           aboveDock: true,
           backgroundColor: snackBg,
+          overlay: navigator.overlay,
         );
       }
     } finally {
@@ -178,6 +179,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
           'Deleted weight log for $dateStr',
           aboveDock: true,
           duration: const Duration(seconds: 5),
+          overlay: navigator.overlay,
           action: SnackBarAction(
             label: 'Undo',
             textColor: activeBlueText,

@@ -8,7 +8,6 @@ import 'package:sique/domain/models/body_measurement_entry.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/user_profile.dart';
-import 'package:sique/domain/models/weekly_challenge_model.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/widgets/charts/metabolic_series_chart.dart';
 import 'package:sique/presentation/widgets/strategy/collaborative_macro_editor_sheet.dart';

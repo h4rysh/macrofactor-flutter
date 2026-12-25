@@ -195,6 +195,44 @@ class WeeklyChallengesNotifier
         db.challengesDao.upsertChallenge(ch);
       }
       active = newChallenges;
+    } else if (active.length < 3) {
+      // Top up partial active decks (e.g. after retiring/removing a legacy row)
+      // while preserving existing rows, progress, and 2 non-wildcard + 1 wildcard slots.
+      final toppedUp = List<WeeklyChallengeModel>.from(active);
+      final existingIds = toppedUp.map((c) => c.id).toSet();
+      final existingTemplateIds =
+          toppedUp.map((c) => c.templateId).whereType<String>().toSet();
+      var hasWildcard = toppedUp.any((c) => c.isWildcard);
+      var nonWildcardCount = toppedUp.where((c) => !c.isWildcard).length;
+
+      final candidates = ChallengeSlotReplacer.generateDeckForWindow(
+        db,
+        profile: _ref.read(userProfileProvider),
+        now: now,
+        weekStart: active.first.weekStartDate,
+      );
+      for (final candidate in candidates) {
+        if (toppedUp.length >= 3) break;
+        if (existingIds.contains(candidate.id)) continue;
+        if (candidate.templateId != null &&
+            existingTemplateIds.contains(candidate.templateId)) {
+          continue;
+        }
+        if (candidate.isWildcard) {
+          if (hasWildcard) continue;
+          hasWildcard = true;
+        } else {
+          if (nonWildcardCount >= 2) continue;
+          nonWildcardCount++;
+        }
+        db.challengesDao.upsertChallenge(candidate);
+        toppedUp.add(candidate);
+        existingIds.add(candidate.id);
+        if (candidate.templateId != null) {
+          existingTemplateIds.add(candidate.templateId!);
+        }
+      }
+      active = toppedUp;
     }
 
     state = active;
