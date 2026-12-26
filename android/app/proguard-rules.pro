@@ -29,9 +29,6 @@
 -keep class androidx.health.connect.client.records.** { *; }
 -keep class androidx.health.connect.client.permission.** { *; }
 
-# SQLite native library bridge
--keep class eu.simonbinder.sqlite3_flutter_libs.** { *; }
-
 # File Picker & Share Plus
 -keep class com.mr.flutter.plugin.filepicker.** { *; }
 -keep class dev.fluttercommunity.plus.share.** { *; }

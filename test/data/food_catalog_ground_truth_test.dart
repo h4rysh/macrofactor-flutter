@@ -468,7 +468,7 @@ void main() {
           );
         }
       } finally {
-        db.dispose();
+        db.close();
       }
     });
 
@@ -582,7 +582,7 @@ void main() {
           }
         }
       } finally {
-        db.dispose();
+        db.close();
       }
     });
   });

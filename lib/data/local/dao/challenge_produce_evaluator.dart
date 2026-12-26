@@ -140,7 +140,7 @@ class ChallengeProduceEvaluator {
         servingsByDate[d] = (servingsByDate[d] ?? 0.0) + servings;
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     final sorted = servingsByDate.keys.toList()..sort();
     return [
@@ -186,7 +186,7 @@ class ChallengeProduceEvaluator {
         dateHitCounts[d] = (dateHitCounts[d] ?? 0) + 1;
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     final sortedDates = dateHitCounts.keys.toList()..sort();
     return ChallengeEvalResult(
@@ -231,7 +231,7 @@ class ChallengeProduceEvaluator {
         }
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     final sorted = byDate.keys.toList()..sort();
     return [
@@ -288,7 +288,7 @@ class ChallengeProduceEvaluator {
         }
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     final sorted = hitDates.keys.toList()..sort();
     return [for (final d in sorted) (d, hitDates[d]!)];

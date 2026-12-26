@@ -58,7 +58,7 @@ class WholeFoodHintClassifier {
       }
       return unitsByFood;
     } finally {
-      unitStmt.dispose();
+      unitStmt.close();
     }
   }
 

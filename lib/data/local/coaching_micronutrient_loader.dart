@@ -23,7 +23,7 @@ class CoachingMicronutrientLoader {
         );
       }).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -52,7 +52,7 @@ class CoachingMicronutrientLoader {
         );
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     return out;
   }
@@ -87,7 +87,7 @@ class CoachingMicronutrientLoader {
         );
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     return CoachingSnapshotBuilders.buildMicronutrientWindow(
       windowDays: windowDays,

@@ -8,8 +8,8 @@ class RecipesDao {
   RecipesDao(
     this._db, {
     this.userId = 'default_user',
-    String Function()? userIdProvider,
-  }) : _userIdProvider = userIdProvider;
+    this._userIdProvider,
+  });
 
   final CommonDatabase _db;
   String userId;
@@ -52,7 +52,7 @@ class RecipesDao {
               ))
           .toList(growable: false);
     } finally {
-      recipeStmt.dispose();
+      recipeStmt.close();
     }
   }
 
@@ -72,7 +72,7 @@ class RecipesDao {
       final ingredients = _loadIngredientsForRecipes([id])[id] ?? const [];
       return _mapRecipeRow(rows.first, ingredients);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -97,7 +97,7 @@ class RecipesDao {
           throw StateError('Cannot overwrite recipe owned by another user.');
         }
       } finally {
-        ownerStmt.dispose();
+        ownerStmt.close();
       }
 
       final recipeStmt = _db.prepare('''
@@ -120,7 +120,7 @@ class RecipesDao {
           recipe.updatedAt.toIso8601String(),
         ]);
       } finally {
-        recipeStmt.dispose();
+        recipeStmt.close();
       }
 
       final deleteStmt = _db.prepare(
@@ -129,7 +129,7 @@ class RecipesDao {
       try {
         deleteStmt.execute([recipe.id]);
       } finally {
-        deleteStmt.dispose();
+        deleteStmt.close();
       }
 
       if (recipe.ingredients.isNotEmpty) {
@@ -157,7 +157,7 @@ class RecipesDao {
             ]);
           }
         } finally {
-          ingStmt.dispose();
+          ingStmt.close();
         }
       }
 
@@ -192,7 +192,7 @@ class RecipesDao {
       try {
         delIng.execute([id, id, uid]);
       } finally {
-        delIng.dispose();
+        delIng.close();
       }
 
       final delRec = _db.prepare(
@@ -201,7 +201,7 @@ class RecipesDao {
       try {
         delRec.execute([id, uid]);
       } finally {
-        delRec.dispose();
+        delRec.close();
       }
       _db.execute('COMMIT;');
     } catch (_) {
@@ -260,7 +260,7 @@ class RecipesDao {
           );
         }
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     }
     return map;

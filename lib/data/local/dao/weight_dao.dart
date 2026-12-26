@@ -5,8 +5,7 @@ import 'package:sqlite3/common.dart';
 /// Data Access Object managing weight logging, source conflict resolution, and multi-tenancy.
 class WeightDao {
   WeightDao(this._db,
-      {this.userId = 'default_user', String Function()? userIdProvider})
-      : _userIdProvider = userIdProvider;
+      {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -51,7 +50,7 @@ class WeightDao {
         DateTime.now().toIso8601String(),
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
 
     // Synchronize user_profile.current_weight to the latest logged scale weight
@@ -76,7 +75,7 @@ class WeightDao {
       try {
         stmt.execute([uid, uid, uid, uid]);
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     } catch (e, st) {
       developer.log(
@@ -117,7 +116,7 @@ class WeightDao {
         );
       }).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -141,7 +140,7 @@ class WeightDao {
         );
       }).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -166,7 +165,7 @@ class WeightDao {
         source: row['source'] as String? ?? 'manual',
       );
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -192,7 +191,7 @@ class WeightDao {
               ))
           .toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -204,7 +203,7 @@ class WeightDao {
     try {
       stmt.execute([uid, date]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     _syncUserProfileWeight(userId: uid);
   }

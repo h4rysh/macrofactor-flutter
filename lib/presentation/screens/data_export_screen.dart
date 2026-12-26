@@ -347,10 +347,8 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   Future<void> _pickAndRestoreFile() async {
     const maxEnvelopeChars = BackupCrypto.maxEnvelopeChars;
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.any);
-      final path = (result != null && result.files.isNotEmpty)
-          ? result.files.single.path
-          : null;
+      final files = await FilePicker.pickFiles(type: FileType.any);
+      final path = files.isNotEmpty ? files.single.path : null;
       if (path == null) return;
       final file = File(path);
       if (await file.length() > maxEnvelopeChars) {

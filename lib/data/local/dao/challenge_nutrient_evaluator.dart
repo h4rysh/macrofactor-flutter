@@ -57,7 +57,7 @@ class ChallengeNutrientEvaluator {
         dailyNutrient[d] = (row['amt'] as num?)?.toDouble() ?? 0.0;
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
 
     final hintHitDates = findHintServingHitDates(
@@ -111,7 +111,7 @@ class ChallengeNutrientEvaluator {
             (r['prot'] as num?)?.toDouble() ?? 0.0;
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
 
     final hintHitDates = findHintServingHitDates(
@@ -204,7 +204,7 @@ class ChallengeNutrientEvaluator {
         byFood[fid] = (byFood[fid] ?? 0.0) + effServings;
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
 
     final hitDates = <String>{};
@@ -256,7 +256,7 @@ class ChallengeNutrientEvaluator {
         ));
       }
     } finally {
-      uStmt.dispose();
+      uStmt.close();
     }
 
     if (hasFoods) {
@@ -278,7 +278,7 @@ class ChallengeNutrientEvaluator {
           }
         }
       } finally {
-        fStmt.dispose();
+        fStmt.close();
       }
     }
     return result;
@@ -316,8 +316,8 @@ class ChallengeNutrientEvaluator {
         }
       }
     } finally {
-      checkStmt.dispose();
-      upsertStmt.dispose();
+      checkStmt.close();
+      upsertStmt.close();
     }
     return changed;
   }

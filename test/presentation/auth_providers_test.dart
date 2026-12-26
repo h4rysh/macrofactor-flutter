@@ -31,7 +31,7 @@ void main() {
 
     tearDown(() {
       container.dispose();
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test('Fresh install starts in AuthUnauthenticated guest mode', () {

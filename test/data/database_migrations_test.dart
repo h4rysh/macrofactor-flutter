@@ -38,7 +38,7 @@ void main() {
       expect(columnNames.contains('date_of_birth'), isTrue);
       expect(columnNames.contains('user_id'), isTrue);
 
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test(
@@ -198,7 +198,7 @@ void main() {
           rawDb.select('SELECT COUNT(*) as cnt FROM fk_child;').first['cnt'];
       expect(remainingChildren, equals(0));
 
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test('DatabaseMigrations configures busy_timeout to 5000ms', () {
@@ -208,7 +208,7 @@ void main() {
       final result = rawDb.select('PRAGMA busy_timeout;');
       expect(result.first.values.first, equals(5000));
 
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test(
@@ -231,7 +231,7 @@ void main() {
         // SQLite synchronous NORMAL corresponds to value 1
         expect(synchronous.first.values.first, equals(1));
       } finally {
-        fileDb.dispose();
+        fileDb.close();
         if (tempDir.existsSync()) {
           tempDir.deleteSync(recursive: true);
         }
@@ -268,7 +268,7 @@ void main() {
       );
       expect(checkTable.first['cnt'], equals(0));
 
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test('Isolated step-by-step v0 -> v1 -> v2 -> v3 migration ladder', () {
@@ -412,7 +412,7 @@ void main() {
           .toSet();
       expect(tablesV8.contains('daily_biometrics'), isTrue);
 
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test('Higher user_version is protected from downgrade overwrite', () {
@@ -424,7 +424,7 @@ void main() {
       final versionResult = rawDb.select('PRAGMA user_version;');
       expect(versionResult.first.values.first, equals(10));
 
-      rawDb.dispose();
+      rawDb.close();
     });
   });
 
@@ -608,7 +608,7 @@ void main() {
       expect(bioCols, isNotEmpty);
       expect(bioCols.contains('active_kcal'), isFalse);
 
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test(
@@ -852,7 +852,7 @@ void main() {
             0,
           ]);
         } finally {
-          insertFoodStmt.dispose();
+          insertFoodStmt.close();
         }
 
         // Seed food_nutrients (> 0) and barcode_cache (>= 20) to simulate pre-v8 full DB
@@ -870,10 +870,10 @@ void main() {
             bcStmt.execute(['89012345600$b', 'Barcode $b', 'Brand']);
           }
         } finally {
-          bcStmt.dispose();
+          bcStmt.close();
         }
         rawDb.execute('COMMIT;');
-        rawDb.dispose();
+        rawDb.close();
 
         final upgradedAppDb = await AppDatabase.open(customPath: dbPath);
         try {

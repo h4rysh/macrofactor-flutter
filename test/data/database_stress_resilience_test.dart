@@ -49,7 +49,7 @@ void main() {
       final files = tempDir.listSync().map((f) => p.basename(f.path)).toList();
       expect(files.contains('stress.db'), isTrue);
 
-      db.dispose();
+      db.close();
     });
 
     test(
@@ -85,8 +85,8 @@ void main() {
           readerDb.select("SELECT name FROM user_profile WHERE id = 'u1';");
       expect(readAfterCommit.first['name'], equals('Modified In Tx'));
 
-      readerDb.dispose();
-      writerDb.dispose();
+      readerDb.close();
+      writerDb.close();
     });
   });
 
@@ -113,7 +113,7 @@ void main() {
       DatabaseMigrations.initializeAndMigrate(db, isInMemory: false);
       expect(
           db.select('PRAGMA busy_timeout;').first.values.first, equals(5000));
-      db.dispose();
+      db.close();
     });
 
     test(
@@ -139,7 +139,7 @@ void main() {
           "UPDATE user_profile SET name = 'Isolate Updated' WHERE id = 'u1';",
         );
         isolateDb.execute('COMMIT;');
-        isolateDb.dispose();
+        isolateDb.close();
       });
 
       // Wait until the background isolate has actually acquired the write lock
@@ -162,7 +162,7 @@ void main() {
           db.select("SELECT name FROM user_profile WHERE id = 'u1';");
       expect(result.first['name'], equals('Isolate Updated'));
 
-      db.dispose();
+      db.close();
     },
         skip: Platform.isLinux
             ? 'Linux libsqlite3 returns SQLITE_BUSY immediately across same-process Dart isolates in WAL mode'

@@ -218,7 +218,7 @@ class AppDatabase {
         try {
           stmt.execute([targetUserId, 'default_user']);
         } finally {
-          stmt.dispose();
+          stmt.close();
         }
       }
       final copySettingStmt = db.prepare('''
@@ -233,7 +233,7 @@ class AppDatabase {
           copySettingStmt.execute(['$targetUserId:$rawKey', value]);
         }
       } finally {
-        copySettingStmt.dispose();
+        copySettingStmt.close();
       }
       db.execute('COMMIT;');
     } catch (e, st) {
@@ -601,7 +601,7 @@ class AppDatabase {
 
   /// Closes and disposes the database handle.
   void close() {
-    _db.dispose();
+    _db.close();
   }
 
   /// Creates an in-memory SQLite database instance with food & user schemas.
@@ -730,7 +730,7 @@ class AppDatabase {
     try {
       stmt.execute([bundledCatalogVersionKey, version.toString()]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 

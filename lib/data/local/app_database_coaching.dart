@@ -104,7 +104,7 @@ extension AppDatabaseCoachingExtension on AppDatabase {
         checkIn.previousChallengesJson,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -117,7 +117,7 @@ extension AppDatabaseCoachingExtension on AppDatabase {
     try {
       stmt.execute([id, uid]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -216,7 +216,7 @@ extension AppDatabaseCoachingExtension on AppDatabase {
     try {
       result = stmt.select([uid]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
 
     return result.map((row) {

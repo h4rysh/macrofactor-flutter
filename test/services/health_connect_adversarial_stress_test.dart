@@ -56,6 +56,7 @@ class AdversarialFakeHealth extends Health {
     required DateTime startTime,
     required DateTime endTime,
     List<RecordingMethod> recordingMethodsToFilter = const [],
+    int? limit,
   }) async {
     if (shouldThrow) throw errorToThrow ?? Exception('Query failed');
     return dataPoints;

@@ -295,6 +295,7 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
                   try {
                     return await _health
                         .getTotalStepsInInterval(dayStart, dayEnd)
+                        .then<int?>((v) => v)
                         .timeout(
                           const Duration(seconds: 3),
                           onTimeout: () => null,

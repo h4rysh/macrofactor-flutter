@@ -101,8 +101,8 @@ class DiaryToolsDao {
   DiaryToolsDao(
     this._db, {
     this.userId = 'default_user',
-    String Function()? userIdProvider,
-  }) : _userIdProvider = userIdProvider;
+    this._userIdProvider,
+  });
 
   final CommonDatabase _db;
   String userId;
@@ -163,7 +163,7 @@ class DiaryToolsDao {
         item.createdAt,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -187,7 +187,7 @@ class DiaryToolsDao {
           .where((r) => r.isScheduledForWeekday(date.weekday))
           .toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -199,7 +199,7 @@ class DiaryToolsDao {
     try {
       stmt.execute([dateStr, id, uid]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -211,7 +211,7 @@ class DiaryToolsDao {
     try {
       stmt.execute([id, uid]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -223,7 +223,7 @@ class DiaryToolsDao {
     try {
       return stmt.select([uid]).map(RepeatItemRecord.fromRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -245,7 +245,7 @@ class DiaryToolsDao {
       }
       return out;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -259,7 +259,7 @@ class DiaryToolsDao {
       if (rows.isEmpty) return null;
       return rows.first['note'] as String?;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -273,7 +273,7 @@ class DiaryToolsDao {
       try {
         del.execute([uid, dateStr]);
       } finally {
-        del.dispose();
+        del.close();
       }
       return;
     }
@@ -287,7 +287,7 @@ class DiaryToolsDao {
     try {
       stmt.execute([uid, dateStr, trimmed, DateTime.now().toIso8601String()]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -306,7 +306,7 @@ class DiaryToolsDao {
       }
       return out;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -322,7 +322,7 @@ class DiaryToolsDao {
     try {
       stmt.execute([uid, nutrientId, target, DateTime.now().toIso8601String()]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -334,7 +334,7 @@ class DiaryToolsDao {
     try {
       stmt.execute([uid, nutrientId]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 }

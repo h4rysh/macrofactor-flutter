@@ -277,9 +277,8 @@ class FlutterLocalNotificationsClient implements NotificationPlatformClient {
 class LocalNotificationService {
   LocalNotificationService({
     NotificationPlatformClient? client,
-    void Function(String dateStr)? onMarkDayCompleteForeground,
-  })  : _client = client ?? FlutterLocalNotificationsClient(),
-        _onMarkDayCompleteForeground = onMarkDayCompleteForeground;
+    this._onMarkDayCompleteForeground,
+  })  : _client = client ?? FlutterLocalNotificationsClient();
 
   final NotificationPlatformClient _client;
   final void Function(String dateStr)? _onMarkDayCompleteForeground;

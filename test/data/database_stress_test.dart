@@ -19,7 +19,7 @@ void main() {
     });
 
     tearDown(() {
-      rawDb.dispose();
+      rawDb.close();
     });
 
     WorkoutSession createSession({

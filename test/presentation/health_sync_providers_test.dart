@@ -35,7 +35,7 @@ void main() {
 
     tearDown(() {
       container.dispose();
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test('Initial state initializes with idle status and clean counters', () {

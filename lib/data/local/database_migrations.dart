@@ -498,7 +498,7 @@ class DatabaseMigrations {
         ]);
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -573,7 +573,7 @@ class DatabaseMigrations {
         ]);
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 

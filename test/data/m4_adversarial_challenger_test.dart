@@ -85,7 +85,7 @@ void main() {
                 rawDb.execute("DELETE FROM parent_dept WHERE dept_id = 'rd';"),
             returnsNormally);
 
-        rawDb.dispose();
+        rawDb.close();
       });
     });
 
@@ -128,7 +128,7 @@ void main() {
         // Verify database is back in autocommit mode
         expect(rawDb.autocommit, isTrue);
 
-        rawDb.dispose();
+        rawDb.close();
       });
 
       test('Mid-step data migration failure rolls back all data modifications',
@@ -159,7 +159,7 @@ void main() {
         expect(settingsRows.first['key'], equals('version_meta'));
         expect(settingsRows.first['value'], equals('1.0'));
 
-        rawDb.dispose();
+        rawDb.close();
       });
 
       test(
@@ -202,7 +202,7 @@ void main() {
             .toSet();
         expect(cols, containsAll(['id', 'name']));
 
-        rawDb.dispose();
+        rawDb.close();
       });
     });
 
@@ -241,7 +241,7 @@ void main() {
               reason:
                   'Tables should not be created when higher version exists');
 
-          rawDb.dispose();
+          rawDb.close();
         }
       });
 
@@ -256,7 +256,7 @@ void main() {
         expect(rawDb.select('PRAGMA user_version;').first.values.first,
             equals(DatabaseMigrations.currentVersion));
 
-        rawDb.dispose();
+        rawDb.close();
       });
     });
 
@@ -294,7 +294,7 @@ void main() {
                   "INSERT INTO app_settings (key, value) VALUES ('lock_waiter', 'conn2');");
               return true;
             } finally {
-              bgConn.dispose();
+              bgConn.close();
             }
           });
 
@@ -315,7 +315,7 @@ void main() {
           expect(rows.first['key'], equals('lock_holder'));
           expect(rows.last['key'], equals('lock_waiter'));
         } finally {
-          conn1.dispose();
+          conn1.close();
           if (tempDir.existsSync()) {
             tempDir.deleteSync(recursive: true);
           }
@@ -404,7 +404,7 @@ void main() {
         expect(inRange.length, equals(1));
         expect(inRange.first.id, equals('ws_mem_2'));
 
-        rawDb.dispose();
+        rawDb.close();
       });
     });
   });

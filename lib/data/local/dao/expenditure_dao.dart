@@ -8,8 +8,7 @@ import 'package:sqlite3/common.dart';
 /// Data Access Object managing daily energy expenditure estimates and day completions.
 class ExpenditureDao {
   ExpenditureDao(this._db,
-      {this.userId = 'default_user', String Function()? userIdProvider})
-      : _userIdProvider = userIdProvider;
+      {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -44,7 +43,7 @@ class ExpenditureDao {
         record.confidence,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -86,7 +85,7 @@ class ExpenditureDao {
           _db.execute('COMMIT;');
         }
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     } catch (e, st) {
       developer.log(
@@ -139,7 +138,7 @@ class ExpenditureDao {
       final result = stmt.select(args);
       return result.map(ExpenditureRecord.fromRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -154,7 +153,7 @@ class ExpenditureDao {
       if (result.isEmpty) return null;
       return ExpenditureRecord.fromRow(result.first);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -172,7 +171,7 @@ class ExpenditureDao {
       if (result.isEmpty) return null;
       return ExpenditureRecord.fromRow(result.first);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -185,7 +184,7 @@ class ExpenditureDao {
     try {
       stmt.execute([uid, date]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -208,7 +207,7 @@ class ExpenditureDao {
     try {
       stmt.execute([uid, date, isComplete ? 1 : 0, nowIso]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -227,7 +226,7 @@ class ExpenditureDao {
       }
       return (result.first['is_complete'] as int) == 1;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -260,7 +259,7 @@ class ExpenditureDao {
       }
       return map;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -276,7 +275,7 @@ class ExpenditureDao {
         delStmt.execute([uid, d]);
       }
     } finally {
-      delStmt.dispose();
+      delStmt.close();
     }
   }
 }

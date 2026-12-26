@@ -5,8 +5,7 @@ import 'package:sqlite3/common.dart';
 /// Data Access Object managing workout sessions, training telemetry, and deterministic deduplication.
 class WorkoutDao {
   WorkoutDao(this._db,
-      {this.userId = 'default_user', String Function()? userIdProvider})
-      : _userIdProvider = userIdProvider;
+      {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -131,7 +130,7 @@ class WorkoutDao {
         rethrow;
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -149,7 +148,7 @@ class WorkoutDao {
       final result = stmt.select([uid]);
       return result.map(_mapWorkoutSessionRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -196,7 +195,7 @@ class WorkoutDao {
       final result = stmt.select(args);
       return result.map(_mapWorkoutSessionRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -209,7 +208,7 @@ class WorkoutDao {
     try {
       stmt.execute([id.toString(), uid]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 

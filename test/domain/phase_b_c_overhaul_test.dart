@@ -98,7 +98,7 @@ void main() {
         expect(nutrientDefCount, equals(36));
         expect(nutrientFactCount, greaterThan(5000));
       } finally {
-        masterDb.dispose();
+        masterDb.close();
       }
     });
 

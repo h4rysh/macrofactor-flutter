@@ -109,7 +109,7 @@ class ChallengesQueryHelpers {
           .whereType<String>()
           .toSet();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 

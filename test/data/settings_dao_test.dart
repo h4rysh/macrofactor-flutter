@@ -19,7 +19,7 @@ void main() {
     });
 
     tearDown(() {
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test('getSetting returns defaultValue when key is absent', () {

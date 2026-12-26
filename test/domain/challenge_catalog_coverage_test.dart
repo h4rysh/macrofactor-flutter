@@ -419,7 +419,7 @@ void main() {
       final dbFile = File('assets/database/foods_master.db');
       expect(dbFile.existsSync(), isTrue);
       final masterDb = sqlite3.open(dbFile.path, mode: OpenMode.readOnly);
-      addTearDown(masterDb.dispose);
+      addTearDown(masterDb.close);
 
       // Build nutrient summaries with 40% deficit across all food-fixable nutrients
       final nutrientDefs = masterDb
@@ -593,7 +593,7 @@ void main() {
       final dbFile = File('assets/database/foods_master.db');
       expect(dbFile.existsSync(), isTrue);
       final masterDb = sqlite3.open(dbFile.path, mode: OpenMode.readOnly);
-      addTearDown(masterDb.dispose);
+      addTearDown(masterDb.close);
 
       final weekStart = DateTime(2026, 12, 7);
       final snap = _buildSyntheticSnapshot(
@@ -728,7 +728,7 @@ void main() {
       final dbFile = File('assets/database/foods_master.db');
       expect(dbFile.existsSync(), isTrue);
       final masterDb = sqlite3.open(dbFile.path, mode: OpenMode.readOnly);
-      addTearDown(masterDb.dispose);
+      addTearDown(masterDb.close);
 
       // Verify Soy Milk subgroup and Amaranth leafy_greens classification
       expect(

@@ -46,7 +46,7 @@ void main() {
 
     tearDown(() {
       container.dispose();
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test(
@@ -441,7 +441,7 @@ void main() {
     });
 
     tearDown(() {
-      rawDb.dispose();
+      rawDb.close();
     });
 
     List<Override> createOverrides() {

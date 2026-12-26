@@ -118,7 +118,7 @@ class DeficitMiningV2 {
         totalKcal7d = (r['total_kcal_7d'] as num?)?.toDouble() ?? 0.0;
       }
     } finally {
-      foodStmt.dispose();
+      foodStmt.close();
     }
 
     // 2. Weigh-ins & Water
@@ -130,7 +130,7 @@ class DeficitMiningV2 {
       final rows = wStmt.select([userId, startDateStr, endDateStr]);
       if (rows.isNotEmpty) weighIns = (rows.first['c'] as int?) ?? 0;
     } finally {
-      wStmt.dispose();
+      wStmt.close();
     }
 
     var avgWater = 0;
@@ -146,7 +146,7 @@ class DeficitMiningV2 {
         avgWater = (rows.first['avg_w'] as num).toInt();
       }
     } finally {
-      waStmt.dispose();
+      waStmt.close();
     }
 
     // 3. Workouts, Fasting & Measurements
@@ -160,7 +160,7 @@ class DeficitMiningV2 {
       final rows = woStmt.select([userId, startDateStr, endDateStr]);
       if (rows.isNotEmpty) workoutDays = (rows.first['c'] as int?) ?? 0;
     } finally {
-      woStmt.dispose();
+      woStmt.close();
     }
 
     var extendedFasts = 0;
@@ -172,7 +172,7 @@ class DeficitMiningV2 {
       final rows = fStmt.select([userId, startDateStr, endDateStr]);
       if (rows.isNotEmpty) extendedFasts = (rows.first['c'] as int?) ?? 0;
     } finally {
-      fStmt.dispose();
+      fStmt.close();
     }
 
     var daysSinceMeas = 99;
@@ -186,7 +186,7 @@ class DeficitMiningV2 {
         if (d != null) daysSinceMeas = now.difference(d).inDays.clamp(0, 365);
       }
     } finally {
-      mStmt.dispose();
+      mStmt.close();
     }
 
     // 4. Coverage-gated (>=75% kcal & >=4 logged days) micronutrient deficit scoring
@@ -236,7 +236,7 @@ class DeficitMiningV2 {
           }
         }
       } finally {
-        microStmt.dispose();
+        microStmt.close();
       }
     }
 

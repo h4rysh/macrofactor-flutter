@@ -129,7 +129,7 @@ void main() {
     });
 
     tearDown(() {
-      db.rawDb.dispose();
+      db.rawDb.close();
     });
 
     test('Schema v7 seeds 36 nutrient definitions & DiaryToolsDao CRUD works',

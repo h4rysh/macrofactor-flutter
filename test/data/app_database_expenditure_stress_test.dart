@@ -17,7 +17,7 @@ void main() {
     });
 
     tearDown(() {
-      rawDb.dispose();
+      rawDb.close();
     });
 
     ExpenditureRecord createRecord({

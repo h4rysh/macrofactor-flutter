@@ -142,11 +142,9 @@ class HealthSyncState {
 class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   HealthSyncNotifier({
     required AppDatabase db,
-    required HealthSyncAdapter adapter,
-    Ref? ref,
+    required this._adapter,
+    this._ref,
   })  : _db = db,
-        _adapter = adapter,
-        _ref = ref,
         super(_loadInitialState(db)) {
     checkAvailabilityAndPermissions();
   }

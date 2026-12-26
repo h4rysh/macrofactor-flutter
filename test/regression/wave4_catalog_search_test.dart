@@ -281,7 +281,7 @@ void main() {
         );
 
         final db = sqlite3.open(masterDbPath, mode: OpenMode.readOnly);
-        addTearDown(db.dispose);
+        addTearDown(db.close);
 
         final distinctIcons = db
             .select('SELECT DISTINCT icon_svg FROM foods;')

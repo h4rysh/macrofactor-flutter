@@ -17,7 +17,7 @@ void main() {
     });
 
     tearDown(() {
-      rawDb.dispose();
+      rawDb.close();
     });
 
     UserAccount createTestAccount({
@@ -122,7 +122,7 @@ void main() {
       final stmt =
           rawDb.prepare('SELECT COUNT(*) as count FROM user_account_session;');
       final count = (stmt.select().first['count'] as num).toInt();
-      stmt.dispose();
+      stmt.close();
       expect(count, equals(1));
     });
 

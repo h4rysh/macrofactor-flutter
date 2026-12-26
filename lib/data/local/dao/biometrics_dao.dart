@@ -73,8 +73,8 @@ class BiometricsDao {
   BiometricsDao(
     this._db, {
     this.userId = 'default_user',
-    String Function()? userIdProvider,
-  }) : _userIdProvider = userIdProvider;
+    this._userIdProvider,
+  });
 
   final CommonDatabase _db;
   String userId;
@@ -106,7 +106,7 @@ class BiometricsDao {
     try {
       stmt.execute([uid, date, steps, stepSource, nowIso]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -143,7 +143,7 @@ class BiometricsDao {
           ]);
         }
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       if (manageTransaction) {
         _db.execute('COMMIT;');
@@ -179,7 +179,7 @@ class BiometricsDao {
       if (rows.isEmpty) return null;
       return DailyBiometricsEntry.fromRow(rows.first);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -200,7 +200,7 @@ class BiometricsDao {
       final rows = stmt.select([uid, startDate, endDate]);
       return rows.map(DailyBiometricsEntry.fromRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -236,7 +236,7 @@ class BiometricsDao {
           .where((s) => s.isNotEmpty)
           .toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -249,7 +249,7 @@ class BiometricsDao {
     try {
       stmt.execute([uid]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 }

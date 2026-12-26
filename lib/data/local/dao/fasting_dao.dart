@@ -8,8 +8,8 @@ class FastingDao {
   FastingDao(
     this._db, {
     this.userId = 'default_user',
-    String Function()? userIdProvider,
-  }) : _userIdProvider = userIdProvider;
+    this._userIdProvider,
+  });
 
   final CommonDatabase _db;
   String userId;
@@ -41,7 +41,7 @@ class FastingDao {
       try {
         cancelStmt.execute([nowStr, nowStr, uid]);
       } finally {
-        cancelStmt.dispose();
+        cancelStmt.close();
       }
 
       // Insert new active fast
@@ -63,7 +63,7 @@ class FastingDao {
           session.notes,
         ]);
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       _db.execute('COMMIT;');
     } catch (_) {
@@ -95,7 +95,7 @@ class FastingDao {
       if (rows.isEmpty) return null;
       return FastingSession.fromRow(rows.first);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -129,7 +129,7 @@ class FastingDao {
         session.notes,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -156,7 +156,7 @@ class FastingDao {
         uid
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -181,7 +181,7 @@ class FastingDao {
           .where((s) => fmt(s.startTime.toLocal()) == dateStr)
           .toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -206,7 +206,7 @@ class FastingDao {
           limit != null ? stmt.select([uid, limit]) : stmt.select([uid]);
       return rows.map(FastingSession.fromRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 }

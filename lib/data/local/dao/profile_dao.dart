@@ -7,8 +7,7 @@ import 'package:sqlite3/common.dart';
 /// Data Access Object managing user profile, account session, and app preferences.
 class ProfileDao {
   ProfileDao(this._db,
-      {this.userId = 'default_user', String Function()? userIdProvider})
-      : _userIdProvider = userIdProvider;
+      {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -115,7 +114,7 @@ class ProfileDao {
         UserProfile.serializeAllergiesForDb(profile.allergies),
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -180,7 +179,7 @@ class ProfileDao {
         allergies: UserProfile.parseAllergies(row['allergies']),
       );
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -205,7 +204,7 @@ class ProfileDao {
         session.authProvider.providerId,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -218,7 +217,7 @@ class ProfileDao {
     try {
       result = stmt.select();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     if (result.isEmpty) return null;
 
@@ -255,7 +254,7 @@ class ProfileDao {
     try {
       stmt.execute();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -276,7 +275,7 @@ class ProfileDao {
     try {
       stmt.execute([targetUserId]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -308,7 +307,7 @@ class ProfileDao {
       try {
         progressStmt.execute([targetUserId]);
       } finally {
-        progressStmt.dispose();
+        progressStmt.close();
       }
       _executeScopedDelete('weekly_challenges', targetUserId);
       final recipeIngStmt = _db.prepare(
@@ -317,7 +316,7 @@ class ProfileDao {
       try {
         recipeIngStmt.execute([targetUserId]);
       } finally {
-        recipeIngStmt.dispose();
+        recipeIngStmt.close();
       }
       _executeScopedDelete('custom_recipes', targetUserId);
       final hasFoods = _db
@@ -337,7 +336,7 @@ class ProfileDao {
         try {
           customPortionStmt.execute([targetUserId]);
         } finally {
-          customPortionStmt.dispose();
+          customPortionStmt.close();
         }
       }
       if (hasFoods) {
@@ -347,7 +346,7 @@ class ProfileDao {
         try {
           customFoodStmt.execute([targetUserId]);
         } finally {
-          customFoodStmt.dispose();
+          customFoodStmt.close();
         }
       }
       _executeScopedDelete('water_logs', targetUserId);
@@ -357,7 +356,7 @@ class ProfileDao {
       try {
         profileStmt.execute([targetUserId, targetUserId]);
       } finally {
-        profileStmt.dispose();
+        profileStmt.close();
       }
       _executeScopedDelete('expenditure_history', targetUserId);
       _executeScopedDelete('workout_sessions', targetUserId);
@@ -377,7 +376,7 @@ class ProfileDao {
       try {
         settingsStmt.execute(['$escapedUid:%']);
       } finally {
-        settingsStmt.dispose();
+        settingsStmt.close();
       }
 
       final session = getAccountSession();
@@ -501,7 +500,7 @@ class ProfileDao {
       try {
         stmt.execute([dateOfBirth, profileId, uid, uid]);
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     } on SqliteException catch (e, st) {
       developer.log(
@@ -525,7 +524,7 @@ class ProfileDao {
       try {
         result = stmt.select([profileId, uid, uid]);
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       if (result.isEmpty) return null;
       return result.first['date_of_birth'] as String?;

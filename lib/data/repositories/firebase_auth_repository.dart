@@ -13,15 +13,12 @@ import 'package:sique/domain/repositories/auth_repository.dart';
 /// Firebase Authentication, and local SQLite session persistence.
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({
-    required AppDatabase db,
+    required this._db,
     fb_auth.FirebaseAuth? firebaseAuth,
     GoogleSignIn? googleSignIn,
     this.isConfigured = true,
-    bool allowLegacyFallbackWithoutFirebase = false,
-  })  : _db = db,
-        _injectedFirebaseAuth = firebaseAuth,
-        _allowLegacyFallbackWithoutFirebase =
-            allowLegacyFallbackWithoutFirebase,
+    this._allowLegacyFallbackWithoutFirebase = false,
+  })  : _injectedFirebaseAuth = firebaseAuth,
         _googleSignIn = googleSignIn ??
             GoogleSignIn(
               scopes: const ['email', 'profile'],

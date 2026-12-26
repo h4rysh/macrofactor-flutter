@@ -6,8 +6,8 @@ class BodyMeasurementsDao {
   BodyMeasurementsDao(
     this._db, {
     this.userId = 'default_user',
-    String Function()? userIdProvider,
-  }) : _userIdProvider = userIdProvider;
+    this._userIdProvider,
+  });
 
   final CommonDatabase _db;
   String userId;
@@ -57,7 +57,7 @@ class BodyMeasurementsDao {
         entry.loggedAt.toIso8601String(),
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -75,7 +75,7 @@ class BodyMeasurementsDao {
       if (rows.isEmpty) return null;
       return BodyMeasurementEntry.fromRow(rows.first);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -96,7 +96,7 @@ class BodyMeasurementsDao {
           limit != null ? stmt.select([uid, limit]) : stmt.select([uid]);
       return rows.map(BodyMeasurementEntry.fromRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -110,7 +110,7 @@ class BodyMeasurementsDao {
     try {
       stmt.execute([id, uid]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 }

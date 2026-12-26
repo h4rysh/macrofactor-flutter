@@ -33,7 +33,7 @@ void main() {
       File('test/fixtures/food_catalog_ground_truth.csv'),
     );
   } finally {
-    db.dispose();
+    db.close();
   }
 }
 
@@ -314,9 +314,9 @@ void _seedMissingReferenceFoods(Database db) {
       }
     }
   } finally {
-    insertFoodStmt.dispose();
-    insertPortionStmt.dispose();
-    insertNutrientStmt.dispose();
+    insertFoodStmt.close();
+    insertPortionStmt.close();
+    insertNutrientStmt.close();
   }
 }
 
@@ -351,7 +351,7 @@ void _classifyAllFoods(Database db) {
       ]);
     }
   } finally {
-    updateStmt.dispose();
+    updateStmt.close();
   }
 }
 

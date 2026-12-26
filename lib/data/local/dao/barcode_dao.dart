@@ -8,8 +8,8 @@ class BarcodeDao {
   BarcodeDao(
     this._db, {
     this.userId = 'default_user',
-    String Function()? userIdProvider,
-  }) : _userIdProvider = userIdProvider;
+    this._userIdProvider,
+  });
 
   final CommonDatabase _db;
   String userId;
@@ -65,7 +65,7 @@ class BarcodeDao {
             DateTime.fromMillisecondsSinceEpoch(0),
       );
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -124,7 +124,7 @@ class BarcodeDao {
         product.cachedAt.toIso8601String(),
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -142,7 +142,7 @@ class BarcodeDao {
         }
       });
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -172,7 +172,7 @@ class BarcodeDao {
           )
           .toList(growable: false);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -207,7 +207,7 @@ class BarcodeDao {
         consumedByNutrientId[nutrientId] = amount;
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
 
     final customGoals = <int, double>{};
@@ -221,7 +221,7 @@ class BarcodeDao {
               (row['custom_target'] as num).toDouble();
         }
       } finally {
-        goalStmt.dispose();
+        goalStmt.close();
       }
     } on SqliteException catch (e, st) {
       if (!e.message.contains('no such table')) {
@@ -287,7 +287,7 @@ class BarcodeDao {
       }
       return result;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 }

@@ -429,7 +429,7 @@ class CoachingDataAggregator {
         }
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     return byDate;
   }
@@ -463,7 +463,7 @@ class CoachingDataAggregator {
         if (cat != null && cat.trim().isNotEmpty) categories.add(cat.trim());
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     return (foodIds: foodIds, categories: categories, counts: counts);
   }
@@ -486,7 +486,7 @@ class CoachingDataAggregator {
         );
       }).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -502,7 +502,7 @@ class CoachingDataAggregator {
           .map(BodyMeasurementEntry.fromRow)
           .toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -537,7 +537,7 @@ class CoachingDataAggregator {
         );
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     return out;
   }
@@ -617,7 +617,7 @@ class CoachingDataAggregator {
         }
       }
     } finally {
-      noteStmt.dispose();
+      noteStmt.close();
     }
 
     return FastingAndNotesSnapshot(
@@ -689,7 +689,7 @@ class CoachingDataAggregator {
           .map(WeeklyChallengeModel.fromRow)
           .toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -703,7 +703,7 @@ class CoachingDataAggregator {
           .map((r) => (r['food_id'] as num).toInt())
           .toSet();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -715,7 +715,7 @@ class CoachingDataAggregator {
       final rows = stmt.select([uid]);
       return rows.isNotEmpty ? ((rows.first['cnt'] as num?)?.toInt() ?? 0) : 0;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 

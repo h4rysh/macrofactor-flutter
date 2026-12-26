@@ -70,7 +70,7 @@ class NutrientExplorerDao {
         totalKcal = (rows.first['k'] as num?)?.toDouble() ?? 0.0;
       }
     } finally {
-      dayStmt.dispose();
+      dayStmt.close();
     }
 
     final effectiveDays = loggedDays > 0 ? loggedDays : 1;
@@ -85,7 +85,7 @@ class NutrientExplorerDao {
             (r['custom_target'] as num).toDouble();
       }
     } finally {
-      gStmt.dispose();
+      gStmt.close();
     }
 
     final intakeById = <int, ({double totalAmt, double covKcal})>{};
@@ -106,7 +106,7 @@ class NutrientExplorerDao {
         );
       }
     } finally {
-      nStmt.dispose();
+      nStmt.close();
     }
 
     final items = <BiomarkerSummary>[];
@@ -143,7 +143,7 @@ class NutrientExplorerDao {
         );
       }
     } finally {
-      defStmt.dispose();
+      defStmt.close();
     }
 
     final meanCov = items.isNotEmpty ? (sumCov / items.length) : 0.0;
@@ -180,7 +180,7 @@ class NutrientExplorerDao {
               ))
           .toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 }

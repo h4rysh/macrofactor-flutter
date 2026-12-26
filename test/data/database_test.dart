@@ -77,7 +77,7 @@ void main() {
     });
 
     tearDown(() {
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test('Searches foods using FTS5 match and loads portion units', () {

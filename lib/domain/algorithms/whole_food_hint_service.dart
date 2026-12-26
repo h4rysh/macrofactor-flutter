@@ -211,7 +211,7 @@ class WholeFoodHintService {
         isProteinGap: false,
       );
     } finally {
-      rawStmt.dispose();
+      rawStmt.close();
     }
   }
 
@@ -262,7 +262,7 @@ class WholeFoodHintService {
         isProteinGap: true,
       );
     } finally {
-      rawStmt.dispose();
+      rawStmt.close();
     }
   }
 
@@ -339,7 +339,7 @@ class WholeFoodHintService {
         ];
         if (ordered.isNotEmpty) return ordered;
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     }
 
@@ -445,7 +445,7 @@ class WholeFoodHintService {
       }
       return safeResults;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 

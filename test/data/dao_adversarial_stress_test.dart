@@ -19,7 +19,7 @@ void main() {
     });
 
     tearDown(() {
-      rawDb.dispose();
+      rawDb.close();
     });
 
     ExpenditureRecord makeRecord({
@@ -298,7 +298,7 @@ void main() {
 
         // Verify clean disposal without throwing
         expect(() => localApp.close(), returnsNormally);
-        localRaw.dispose();
+        localRaw.close();
       });
 
       test(

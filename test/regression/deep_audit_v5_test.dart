@@ -90,7 +90,7 @@ void main() {
           .toSet();
       expect(cols.contains('created_by_user_id'), isTrue);
 
-      rawDb.dispose();
+      rawDb.close();
     },
   );
 

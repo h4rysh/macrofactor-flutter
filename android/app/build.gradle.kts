@@ -97,7 +97,7 @@ val hasReleaseSigning = !releaseKeyAlias.isNullOrBlank() &&
 
 android {
     namespace = "com.h4rysh.sique"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     packaging {

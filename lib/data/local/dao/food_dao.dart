@@ -27,10 +27,10 @@ class FoodDao {
   FoodDao(
     this._db, {
     this.userId = 'default_user',
-    String Function()? userIdProvider,
+    this._userIdProvider,
     this.dbPath,
     Map<int, int>? initialFreqMap,
-  }) : _userIdProvider = userIdProvider {
+  }) {
     if (initialFreqMap != null) {
       _freqCacheByUser[userId] = initialFreqMap;
     }
@@ -164,7 +164,7 @@ class FoodDao {
         userId: userId,
       );
     } finally {
-      isolateDb.dispose();
+      isolateDb.close();
     }
   }
 
@@ -187,7 +187,7 @@ class FoodDao {
       );
       return dao.searchFoods(query, limit: limit, userId: userId);
     } finally {
-      isolateDb.dispose();
+      isolateDb.close();
     }
   }
 
@@ -219,7 +219,7 @@ class FoodDao {
       );
       return const {};
     } finally {
-      stmt?.dispose();
+      stmt?.close();
     }
   }
 
@@ -259,7 +259,7 @@ class FoodDao {
           byId[item.id] = item;
         }
       } finally {
-        freqStmt.dispose();
+        freqStmt.close();
       }
     }
 
@@ -282,7 +282,7 @@ class FoodDao {
           byId.putIfAbsent(item.id, () => item);
         }
       } finally {
-        ftsStmt.dispose();
+        ftsStmt.close();
       }
     } on SqliteException catch (_) {
       // FTS table may be absent in minimal unit-test databases; fallback below handles it.
@@ -299,7 +299,7 @@ class FoodDao {
         byId.putIfAbsent(item.id, () => item);
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
 
     final ranked = FoodSearchRanker.rank(
@@ -347,7 +347,7 @@ class FoodDao {
             return _attachPortionUnitsBatch(ranked.take(safeLimit).toList());
           }
         } finally {
-          ftsStmt.dispose();
+          ftsStmt.close();
         }
       } on SqliteException catch (e, st) {
         developer.log(
@@ -382,7 +382,7 @@ class FoodDao {
         fallbackResult.map(_mapFoodRowShallow).toList(),
       );
     } finally {
-      fallbackStmt.dispose();
+      fallbackStmt.close();
     }
   }
 
@@ -408,7 +408,7 @@ class FoodDao {
       final rows = stmt.select([uid]).map(_mapFoodRowShallow).toList();
       return _attachPortionUnitsBatch(rows);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -423,7 +423,7 @@ class FoodDao {
       if (result.isEmpty) return null;
       return _mapFoodRow(result.first);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -444,7 +444,7 @@ class FoodDao {
         );
       }).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -514,7 +514,7 @@ class FoodDao {
         ownerUid,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -533,7 +533,7 @@ class FoodDao {
           unit.isDefault ? 1 : 0,
         ]);
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       return;
     }
@@ -556,7 +556,7 @@ class FoodDao {
         unit.isDefault ? 1 : 0,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -599,7 +599,7 @@ class FoodDao {
       _freqCacheByUser.remove(uid);
       return _db.lastInsertRowId;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -654,7 +654,7 @@ class FoodDao {
       ]);
       _freqCacheByUser.remove(uid);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -722,7 +722,7 @@ class FoodDao {
       _freqCacheByUser.remove(uid);
       return entry.id!;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -738,7 +738,7 @@ class FoodDao {
       final result = stmt.select([uid, date]);
       return result.map(_mapFoodLogEntryRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -753,7 +753,7 @@ class FoodDao {
         stmt.execute([id, uid]);
         _freqCacheByUser.remove(uid);
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       return;
     }
@@ -767,7 +767,7 @@ class FoodDao {
       stmt.execute([nowIso, nowIso, id, uid]);
       _freqCacheByUser.remove(uid);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -786,7 +786,7 @@ class FoodDao {
       }
       return result;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -811,7 +811,7 @@ class FoodDao {
       final result = stmt.select([uid, limit, uid]);
       return _attachPortionUnitsBatch(result.map(_mapFoodRowShallow).toList());
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -825,7 +825,7 @@ class FoodDao {
       final result = stmt.select([uid]);
       return result.map(_mapFoodLogEntryRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -838,7 +838,7 @@ class FoodDao {
     try {
       return (stmt.select([uid]).first['cnt'] as num).toInt();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -850,7 +850,7 @@ class FoodDao {
         final result = stmt.select();
         return (result.first['count'] as num).toInt();
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     } on SqliteException catch (e, st) {
       developer.log(
@@ -880,7 +880,7 @@ class FoodDao {
       }
       return map;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -930,7 +930,7 @@ class FoodDao {
       }
       return map;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -974,7 +974,7 @@ class FoodDao {
       }
       return map;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -1017,7 +1017,7 @@ class FoodDao {
               );
         }
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     }
 
@@ -1167,7 +1167,7 @@ class FoodDao {
             return _attachPortionUnitsBatch(ranked.take(safeLimit).toList());
           }
         } finally {
-          ftsStmt.dispose();
+          ftsStmt.close();
         }
       } catch (e, st) {
         developer.log(
@@ -1212,7 +1212,7 @@ class FoodDao {
         stmt.select(args).map(_mapFoodRowShallow).toList(),
       );
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 }

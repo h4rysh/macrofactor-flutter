@@ -4,8 +4,7 @@ import 'package:sqlite3/common.dart';
 /// Data Access Object managing key-value application settings in `app_settings` scoped by user_id.
 class SettingsDao {
   SettingsDao(this._db,
-      {this.userId = 'default_user', String Function()? userIdProvider})
-      : _userIdProvider = userIdProvider;
+      {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -43,7 +42,7 @@ class SettingsDao {
         if (result.isEmpty) return defaultValue;
         return result.first['value'] as String;
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     } on SqliteException catch (e, st) {
       developer.log(
@@ -67,7 +66,7 @@ class SettingsDao {
     try {
       stmt.execute([scopedKey, value]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -81,7 +80,7 @@ class SettingsDao {
       try {
         result = stmt.select();
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       final map = <String, String>{};
       for (final row in result) {
@@ -122,7 +121,7 @@ class SettingsDao {
       try {
         stmt.execute([escapedPrefix]);
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     }
   }

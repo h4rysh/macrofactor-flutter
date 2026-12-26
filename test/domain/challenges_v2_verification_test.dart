@@ -265,7 +265,7 @@ void main() {
       final dbFile = File('assets/database/foods_master.db');
       expect(dbFile.existsSync(), isTrue);
       final masterDb = sqlite3.open(dbFile.path, mode: OpenMode.readOnly);
-      addTearDown(masterDb.dispose);
+      addTearDown(masterDb.close);
 
       final weekStart = DateTime(2026, 12, 7);
       final snap = _buildSimSnapshot(
@@ -563,7 +563,7 @@ void main() {
       final masterFile = File('assets/database/foods_master.db');
       expect(masterFile.existsSync(), isTrue);
       final masterDb = sqlite3.open(masterFile.path, mode: OpenMode.readOnly);
-      addTearDown(masterDb.dispose);
+      addTearDown(masterDb.close);
 
       final nutrientSummaries = _buildAllNutrientDeficits(masterDb);
       final start = DateTime(2026, 1, 5);

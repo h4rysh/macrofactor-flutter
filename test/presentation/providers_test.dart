@@ -37,7 +37,7 @@ void main() {
 
     tearDown(() {
       container.dispose();
-      rawDb.dispose();
+      rawDb.close();
     });
 
     test('Loads default user profile and updates reactively', () {

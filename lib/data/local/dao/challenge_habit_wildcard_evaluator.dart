@@ -56,7 +56,7 @@ class ChallengeHabitWildcardEvaluator {
         if (d != null && v != null) hits.add((d, v));
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     return hits;
   }
@@ -94,7 +94,7 @@ class ChallengeHabitWildcardEvaluator {
         }
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     return ChallengeEvalResult(
       currentValue: hits.length.toDouble(),
@@ -123,7 +123,7 @@ class ChallengeHabitWildcardEvaluator {
         );
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     final allDates = <String>{...kcalByDate.keys, ...explicitMap.keys}.toList()
       ..sort();
@@ -229,7 +229,7 @@ class ChallengeHabitWildcardEvaluator {
         );
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     final sorted = byDate.keys.toList()..sort();
     return [
@@ -275,7 +275,7 @@ class ChallengeHabitWildcardEvaluator {
         }
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     final baseline = wkdyWeek.isNotEmpty ? wkdyWeek : wkdyPrior;
     if (baseline.isEmpty || wkndEntries.isEmpty) return const [];
@@ -323,7 +323,7 @@ class ChallengeHabitWildcardEvaluator {
         }
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     final sorted = hitsByDate.keys.toList()..sort();
     return ChallengeEvalResult(
@@ -357,7 +357,7 @@ class ChallengeHabitWildcardEvaluator {
         if (d != null) workoutDates.add(d);
       }
     } finally {
-      wStmt.dispose();
+      wStmt.close();
     }
     final foodHits = queryDailySumThreshold(
       db,
@@ -414,7 +414,7 @@ class ChallengeHabitWildcardEvaluator {
               );
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     final sorted = byDate.keys.toList()..sort();
     return [
@@ -441,7 +441,7 @@ class ChallengeHabitWildcardEvaluator {
         map[r['date'] as String] = (r['is_complete'] as num).toInt() == 1;
       }
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
     return map;
   }

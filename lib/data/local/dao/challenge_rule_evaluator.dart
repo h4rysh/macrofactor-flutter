@@ -107,7 +107,7 @@ class ChallengeRuleEvaluator {
             total = (rows.first['total_protein'] as num?)?.toDouble() ?? 0.0;
           }
         } finally {
-          stmt.dispose();
+          stmt.close();
         }
         return ChallengeEvalResult(
           currentValue: total,
@@ -746,7 +746,7 @@ class ChallengeRuleEvaluator {
             }
           }
         } finally {
-          stmt.dispose();
+          stmt.close();
         }
         final hits = <(String, double)>[
           for (final entry in totalsByDate.entries)

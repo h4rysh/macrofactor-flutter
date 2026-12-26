@@ -10,10 +10,9 @@ import 'package:sique/domain/models/recipe_models.dart';
 /// `barcode_cache` and lazy OpenFoodFacts API v2 network fallback.
 class OpenFoodFactsService {
   OpenFoodFactsService({
-    required BarcodeDao barcodeDao,
+    required this._barcodeDao,
     http.Client? client,
-  })  : _barcodeDao = barcodeDao,
-        _client = client ?? http.Client();
+  })  : _client = client ?? http.Client();
 
   final BarcodeDao _barcodeDao;
   final http.Client _client;

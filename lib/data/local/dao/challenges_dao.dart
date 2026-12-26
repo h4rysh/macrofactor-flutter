@@ -39,8 +39,8 @@ class ChallengesDao {
   ChallengesDao(
     this._db, {
     this.userId = 'default_user',
-    String Function()? userIdProvider,
-  }) : _userIdProvider = userIdProvider;
+    this._userIdProvider,
+  });
 
   final CommonDatabase _db;
   String userId;
@@ -104,7 +104,7 @@ class ChallengesDao {
         challenge.isWildcard ? 1 : 0,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -197,7 +197,7 @@ class ChallengesDao {
           cutoffIso = rows.first['min_ca'] as String?;
         }
       } finally {
-        minStmt.dispose();
+        minStmt.close();
       }
     }
     if (cutoffIso != null) {
@@ -213,7 +213,7 @@ class ChallengesDao {
           }
         }
       } finally {
-        extraStmt.dispose();
+        extraStmt.close();
       }
     }
     idsToDiscard.removeAll(previousIds);
@@ -241,8 +241,8 @@ class ChallengesDao {
             delChallengeStmt.execute([id, uid]);
           }
         } finally {
-          delProgressStmt.dispose();
-          delChallengeStmt.dispose();
+          delProgressStmt.close();
+          delChallengeStmt.close();
         }
       }
 
@@ -281,7 +281,7 @@ class ChallengesDao {
       final rows = stmt.select([uid]);
       return rows.map(WeeklyChallengeModel.fromRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -301,7 +301,7 @@ class ChallengesDao {
           limit != null ? stmt.select([uid, limit]) : stmt.select([uid]);
       return rows.map(WeeklyChallengeModel.fromRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -316,7 +316,7 @@ class ChallengesDao {
       if (rows.isEmpty) return 0;
       return (rows.first['cnt'] as int?) ?? 0;
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -352,7 +352,7 @@ class ChallengesDao {
         uid,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -383,7 +383,7 @@ class ChallengesDao {
         uid,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -420,7 +420,7 @@ class ChallengesDao {
         uid,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -560,7 +560,7 @@ class ChallengesDao {
       try {
         resetStmt.execute([challenge.id, startStr, endStr, uid]);
       } finally {
-        resetStmt.dispose();
+        resetStmt.close();
       }
 
       for (final (dateStr, val) in eval.hitDates) {
@@ -594,7 +594,7 @@ class ChallengesDao {
             autoHits = (res.first['hits'] as int?) ?? eval.hitDates.length;
           }
         } finally {
-          countStmt.dispose();
+          countStmt.close();
         }
         syncedVal = autoHits.toDouble();
       }
@@ -692,7 +692,7 @@ class ChallengesDao {
         totalLoggedDays = (r['total_logged_days'] as int?) ?? 0;
       }
     } finally {
-      foodStmt.dispose();
+      foodStmt.close();
     }
 
     // 2. Weigh-in cadence
@@ -708,7 +708,7 @@ class ChallengesDao {
         weighIns = (rows.first['weigh_ins'] as int?) ?? 0;
       }
     } finally {
-      weightStmt.dispose();
+      weightStmt.close();
     }
 
     // 3. Hydration logs average
@@ -728,7 +728,7 @@ class ChallengesDao {
         avgWater = (rows.first['avg_water'] as num).toInt();
       }
     } finally {
-      waterStmt.dispose();
+      waterStmt.close();
     }
 
     return MinedDeficitMetrics(
@@ -773,7 +773,7 @@ class ChallengesDao {
           if (d != null) hitSet.add(d);
         }
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     } else {
       final stmt = _db.prepare('''
@@ -788,7 +788,7 @@ class ChallengesDao {
           if (d != null) hitSet.add(d);
         }
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
     }
 

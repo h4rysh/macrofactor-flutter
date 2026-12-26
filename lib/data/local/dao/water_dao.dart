@@ -22,8 +22,8 @@ class WaterDao {
   WaterDao(
     this._db, {
     this.userId = 'default_user',
-    String Function()? userIdProvider,
-  }) : _userIdProvider = userIdProvider;
+    this._userIdProvider,
+  });
 
   final CommonDatabase _db;
   String userId;
@@ -71,7 +71,7 @@ class WaterDao {
         effectiveUpdatedAt,
       ]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -84,7 +84,7 @@ class WaterDao {
       try {
         stmt.execute([id, uid]);
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       return;
     }
@@ -97,7 +97,7 @@ class WaterDao {
     try {
       stmt.execute([nowIso, nowIso, id, uid]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -118,7 +118,7 @@ class WaterDao {
       if (rows.isEmpty || rows.first['total_ml'] == null) return 0;
       return (rows.first['total_ml'] as num).toInt();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -138,7 +138,7 @@ class WaterDao {
       final rows = stmt.select([uid, dateStr]);
       return rows.map(WaterLog.fromRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -165,7 +165,7 @@ class WaterDao {
           : stmt.select([uid]);
       return rows.map(WaterLog.fromRow).toList();
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -190,7 +190,7 @@ class WaterDao {
             row['sync_uuid'] as String,
       };
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 
@@ -207,7 +207,7 @@ class WaterDao {
       try {
         stmt.execute([uid, dateStr]);
       } finally {
-        stmt.dispose();
+        stmt.close();
       }
       return;
     }
@@ -221,7 +221,7 @@ class WaterDao {
     try {
       stmt.execute([nowIso, nowIso, uid, dateStr]);
     } finally {
-      stmt.dispose();
+      stmt.close();
     }
   }
 }
