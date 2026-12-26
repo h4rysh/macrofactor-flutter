@@ -15,17 +15,17 @@ concurrency:
 
 jobs:
   test:
-    name: Analyze, Test & Verify
+    name: Analyze, Test & Coverage
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Java 17
+      - name: Set up Java 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -51,3 +51,83 @@ jobs:
 
       - name: Execute Full Test Suite
         run: flutter test --coverage --exclude-tags golden_macos
+
+      - name: Summarize Line Coverage
+        run: |
+          python3 - <<'PY'
+          import os
+          path = "coverage/lcov.info"
+          if not os.path.exists(path):
+              print("No coverage/lcov.info generated.")
+          else:
+              lf = lh = 0
+              with open(path) as f:
+                  for line in f:
+                      if line.startswith("LF:"):
+                          lf += int(line[3:].strip())
+                      elif line.startswith("LH:"):
+                          lh += int(line[3:].strip())
+              pct = (lh / lf * 100.0) if lf else 0.0
+              print(f"Line coverage: {lh}/{lf} ({pct:.1f}%)")
+          PY
+
+  firestore-rules-test:
+    name: Firestore Emulator Security Rules Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: firestore_rules_tests/package-lock.json
+
+      - name: Install Rules Test Dependencies
+        run: npm --prefix firestore_rules_tests ci
+
+      - name: Run Firestore Emulator Rules Tests
+        run: |
+          npx -y firebase-tools@latest emulators:exec --only firestore --project demo-sique-test \
+            "npm --prefix firestore_rules_tests test"
+
+  android-smoke-build:
+    name: Android Debug Smoke Build (SDK 37)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.2'
+          channel: 'stable'
+          cache: true
+
+      - name: Ensure Android SDK 37 Installed
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-37" ] && [ ! -d "$ANDROID_HOME/platforms/android-37.0" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" || \
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+          fi
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Debug APK Smoke Build
+        run: flutter build apk --debug

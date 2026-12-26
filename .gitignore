@@ -82,3 +82,6 @@ personal_data/
 .impeccable/
 .superpowers/
 skills-lock.json
+
+# Firestore Emulator rules tests dependencies
+firestore_rules_tests/node_modules/
