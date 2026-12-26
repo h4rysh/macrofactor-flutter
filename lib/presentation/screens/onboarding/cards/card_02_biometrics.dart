@@ -489,7 +489,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   ? Duration.zero
                   : const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
@@ -516,7 +516,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   ? Duration.zero
                   : const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(

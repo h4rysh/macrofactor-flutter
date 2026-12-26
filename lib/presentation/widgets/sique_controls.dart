@@ -155,23 +155,25 @@ class SiqueButton extends StatelessWidget {
       focusBorderColor:
           variant == SiqueButtonVariant.primary ? sc.textPrimary : null,
       onTap: onPressed,
-      child: AnimatedContainer(
-        duration: animDuration,
-        curve: AppMotion.stitchEaseOut,
-        height: height,
-        width: width,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: effectiveRadius,
-          border: border,
-        ),
-        alignment: Alignment.center,
-        child: AnimatedSwitcher(
+      child: ExcludeSemantics(
+        child: AnimatedContainer(
           duration: animDuration,
-          switchInCurve: AppMotion.stitchEaseOut,
-          switchOutCurve: Curves.easeInCubic,
-          child: innerContent,
+          curve: AppMotion.stitchEaseOut,
+          height: height,
+          width: width,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: effectiveRadius,
+            border: border,
+          ),
+          alignment: Alignment.center,
+          child: AnimatedSwitcher(
+            duration: animDuration,
+            switchInCurve: AppMotion.stitchEaseOut,
+            switchOutCurve: Curves.easeInCubic,
+            child: innerContent,
+          ),
         ),
       ),
     );

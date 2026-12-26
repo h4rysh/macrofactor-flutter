@@ -173,6 +173,8 @@ class BestMatchFoodCard extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Semantics(
+              container: true,
+              explicitChildNodes: true,
               button: true,
               label: staged
                   ? '${food.name} staged ($effectiveStagedCount×). Tap to review plate'

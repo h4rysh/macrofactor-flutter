@@ -27,7 +27,7 @@ class SiqueSlidingSegment<T> extends StatefulWidget {
     required this.options,
     required this.selected,
     required this.onChanged,
-    this.height = 38.0,
+    this.height = 54.0,
     this.compact = false,
     this.enableSound = true,
   }) : assert(options.length >= 2, 'SiqueSlidingSegment needs >= 2 options');
@@ -138,11 +138,12 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
     final count = widget.options.length;
     const pad = 3.0;
 
+    final effectiveHeight = widget.height < 54.0 ? 54.0 : widget.height;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
+      constraints: const BoxConstraints(minHeight: 54),
       child: Center(
         child: Container(
-          height: widget.height,
+          height: effectiveHeight,
           padding: const EdgeInsets.all(pad),
           decoration: BoxDecoration(
             color: sc.cardElevated,
@@ -175,7 +176,7 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
                 },
                 child: SizedBox(
                   width: trackWidth,
-                  height: widget.height - pad * 2,
+                  height: effectiveHeight - pad * 2,
                   child: Stack(
                     children: [
                       RepaintBoundary(

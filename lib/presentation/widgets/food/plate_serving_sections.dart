@@ -108,8 +108,9 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                     decoration: const InputDecoration(
                       isDense: true,
                       hintText: 'Qty',
+                      constraints: BoxConstraints(minHeight: 48),
                       contentPadding:
-                          EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+                          EdgeInsets.symmetric(vertical: 12, horizontal: 6),
                       border: InputBorder.none,
                     ),
                     onChanged: (val) {

@@ -192,6 +192,14 @@ class _SiqueBouncyState extends State<SiqueBouncy>
       enabled: isInteractive ? true : null,
       label: widget.semanticLabel,
       onTap: isInteractive && widget.onTap != null ? _invokeTap : null,
+      onLongPress: isInteractive && widget.onLongPress != null
+          ? () {
+              if (_resolvedHaptic != SiqueHaptic.none) {
+                AppHaptics.mediumImpact();
+              }
+              widget.onLongPress!();
+            }
+          : null,
       child: FocusableActionDetector(
         enabled: isInteractive,
         focusNode: widget.focusNode,
@@ -242,6 +250,7 @@ class _SiqueBouncyState extends State<SiqueBouncy>
             onPointerUp: isInteractive ? _handlePointerUpOrCancel : null,
             onPointerCancel: isInteractive ? _handlePointerUpOrCancel : null,
             child: GestureDetector(
+              excludeFromSemantics: true,
               behavior: widget.behavior,
               onTap: isInteractive && widget.onTap != null ? _invokeTap : null,
               onLongPress: isInteractive && widget.onLongPress != null

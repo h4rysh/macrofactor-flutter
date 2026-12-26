@@ -320,13 +320,19 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
                       }
                       return false;
                     },
-                    child: SingleChildScrollView(
-                      controller: _scrollController,
-                      scrollDirection: Axis.horizontal,
-                      physics: const ClampingScrollPhysics(),
-                      child: SizedBox(
-                        width: trackWidth,
-                        height: _rulerHeight,
+                    child: Semantics(
+                      label: 'Weight selector ruler',
+                      value:
+                          '${(_lastReportedTenth / 10.0).toStringAsFixed(1)} ${widget.unitLabel}',
+                      slider: true,
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        scrollDirection: Axis.horizontal,
+                        physics: const ClampingScrollPhysics(),
+                        child: SizedBox(
+                          width: trackWidth,
+                          height: _rulerHeight,
+                        ),
                       ),
                     ),
                   ),

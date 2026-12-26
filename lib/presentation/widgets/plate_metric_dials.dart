@@ -180,7 +180,7 @@ class PlatePresetRow extends StatelessWidget {
                     ? Duration.zero
                     : AppMotion.micro,
                 curve: AppMotion.stitchEaseOut,
-                constraints: const BoxConstraints(minHeight: 48, minWidth: 44),
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                 alignment: Alignment.center,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

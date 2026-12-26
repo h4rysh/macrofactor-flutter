@@ -202,6 +202,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
 
   void _goToStep(int step) {
     if (step >= 0 && step < _totalSteps) {
+      FocusManager.instance.primaryFocus?.unfocus();
       setState(() => _currentStep = step);
       _persistStepProgress(step);
       if (MediaQuery.disableAnimationsOf(context)) {
@@ -472,6 +473,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
           controller: _pageController,
           physics: const NeverScrollableScrollPhysics(),
           onPageChanged: (idx) {
+            FocusManager.instance.primaryFocus?.unfocus();
             setState(() => _currentStep = idx);
             _persistStepProgress(idx);
           },

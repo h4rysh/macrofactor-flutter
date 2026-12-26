@@ -217,33 +217,28 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                 ),
               ],
               const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: MealType.values.map((meal) {
-                    final selected = _selectedMeal == meal;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        key: Key('quick_add_meal_${meal.name}'),
-                        label: Text(meal.displayName),
-                        selected: selected,
-                        checkmarkColor: context.sc.buttonText,
-                        labelStyle: TextStyle(
-                          color: selected
-                              ? context.sc.buttonText
-                              : context.sc.textPrimary,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
-                        ),
-                        onSelected: (_) {
-                          AppHaptics.selectionClick();
-                          setState(() => _selectedMeal = meal);
-                        },
-                      ),
-                    );
-                  }).toList(),
-                ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: MealType.values.map((meal) {
+                  final selected = _selectedMeal == meal;
+                  return ChoiceChip(
+                    key: Key('quick_add_meal_${meal.name}'),
+                    label: Text(meal.displayName),
+                    selected: selected,
+                    checkmarkColor: context.sc.buttonText,
+                    labelStyle: TextStyle(
+                      color: selected
+                          ? context.sc.buttonText
+                          : context.sc.textPrimary,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                    onSelected: (_) {
+                      AppHaptics.selectionClick();
+                      setState(() => _selectedMeal = meal);
+                    },
+                  );
+                }).toList(),
               ),
               const SizedBox(height: 12),
               TextField(

@@ -285,6 +285,13 @@ class AppTheme {
         ),
       ),
 
+      // Text Selection Theme (WCAG AA cursor/handle contrast on elevated inputs)
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: colors.activeBlueText,
+        selectionHandleColor: colors.activeBlueText,
+        selectionColor: colors.activeBlueText.withValues(alpha: 0.28),
+      ),
+
       // Input Decoration Component Theme
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -303,7 +310,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: BorderSide(color: colors.accent, width: 1.5),
+          borderSide: BorderSide(color: colors.activeBlueText, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
@@ -315,6 +322,9 @@ class AppTheme {
         ),
         labelStyle: AppTypography.bodyMedium.copyWith(
           color: colors.textSecondary,
+        ),
+        floatingLabelStyle: AppTypography.bodySmall.copyWith(
+          color: colors.activeBlueText,
         ),
         hintStyle: AppTypography.bodyMedium.copyWith(
           color: colors.textMuted,

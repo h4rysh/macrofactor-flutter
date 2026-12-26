@@ -154,7 +154,6 @@ class SiqueSwitchRow extends StatelessWidget {
       child: Semantics(
         toggled: value,
         enabled: true,
-        onTap: () => onChanged(!value),
         child: SiqueBouncy(
           scaleDown: 0.988,
           haptic: SiqueHaptic.selection,

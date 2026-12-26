@@ -58,60 +58,63 @@ class SearchFoodResultTile extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Semantics(
-              button: true,
-              label:
+            child: SiqueBouncy(
+              scaleDown: 0.985,
+              semanticLabel:
                   '${food.name}, ${defaultNutrition.calories.round()} calories, ${defaultNutrition.protein.toStringAsFixed(1)} grams protein, item ${index + 1} of $totalCount',
-              child: SiqueBouncy(
-                scaleDown: 0.985,
-                onTap: onTap,
-                child: Row(
-                  children: [
-                    FoodSvgIcon(iconName: food.iconName, size: 34),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: FoodSearchHighlight(
-                                  name: food.name,
-                                  query: searchQuery,
-                                ),
-                              ),
-                              if (food.isVerified) ...[
-                                const SizedBox(width: 6),
-                                Tooltip(
-                                  message: 'Verified catalog entry',
-                                  child: Icon(
-                                    Icons.verified_rounded,
-                                    size: 14,
-                                    color: context.sc.activeBlue,
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: ExcludeSemantics(
+                  child: Row(
+                    children: [
+                      FoodSvgIcon(iconName: food.iconName, size: 34),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: FoodSearchHighlight(
+                                    name: food.name,
+                                    query: searchQuery,
                                   ),
                                 ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            macroLine,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: context.sc.textSecondary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
+                                if (food.isVerified) ...[
+                                  const SizedBox(width: 6),
+                                  Tooltip(
+                                    message: 'Verified catalog entry',
+                                    child: Icon(
+                                      Icons.verified_rounded,
+                                      size: 14,
+                                      color: context.sc.activeBlue,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 5),
+                            Text(
+                              macroLine,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: context.sc.textSecondary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
