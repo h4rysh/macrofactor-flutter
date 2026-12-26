@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sique/data/local/app_database.dart';
+import 'package:sique/data/services/crashlytics_telemetry.dart';
+import 'package:sique/domain/constants/app_metadata.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/onboarding/onboarding_coordinator.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
@@ -169,6 +171,9 @@ Future<void> main() async {
             .setCrashlyticsCollectionEnabled(!kDebugMode);
         if (!kDebugMode) {
           _configureGlobalErrorBoundaries(enableCrashlytics: true);
+          await CrashlyticsTelemetry.setContextKeys(
+            appVersion: AppMetadata.version,
+          );
         }
       }
     } catch (e, st) {
@@ -207,6 +212,14 @@ Future<void> main() async {
 
   // Safe error UI fallback when database fails fatally
   if (db == null) {
+    if (startupError != null) {
+      CrashlyticsTelemetry.recordNonFatal(
+        startupError!,
+        StackTrace.current,
+        reason: 'startup_database_open_failed',
+        keys: const {'storage_mode': 'unavailable'},
+      );
+    }
     runApp(DatabaseErrorFallbackApp(
       error: startupError,
       onRetry: () async {
@@ -237,6 +250,13 @@ Future<void> main() async {
     return;
   }
 
+  unawaited(CrashlyticsTelemetry.setContextKeys(
+    appVersion: AppMetadata.version,
+    storageMode: db.isInMemory ? 'volatile_memory' : 'sqlite_disk',
+  ));
+  if (db.isInMemory) {
+    CrashlyticsTelemetry.logBreadcrumb('startup:volatile_storage_fallback');
+  }
   runApp(
     ProviderScope(
       observers: const [_SiqueProviderObserver()],
@@ -404,6 +424,9 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
+    ref.listen<ThemeMode>(themeModeProvider, (_, next) {
+      unawaited(CrashlyticsTelemetry.setContextKeys(themeMode: next.name));
+    });
     // Keep AppSounds.enabled & AppHaptics.enabled synced from SQLite.
     ref.watch(soundEffectsEnabledProvider);
     ref.watch(hapticsEnabledProvider);

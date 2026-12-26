@@ -48,4 +48,60 @@ void main() {
 
     expect(find.byType(SiqueToastCard), findsNothing);
   });
+
+  testWidgets(
+      'dismissing earlier toast does not throw RangeError when later toast dismisses',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => Column(
+              children: [
+                ElevatedButton(
+                  onPressed: () => showSiqueSnackBar(
+                    context,
+                    'First toast',
+                    duration: const Duration(seconds: 2),
+                  ),
+                  child: const Text('Show 1'),
+                ),
+                ElevatedButton(
+                  onPressed: () => showSiqueSnackBar(
+                    context,
+                    'Second toast',
+                    duration: const Duration(seconds: 4),
+                  ),
+                  child: const Text('Show 2'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Show 1'));
+    await tester.pump();
+    await tester.tap(find.text('Show 2'));
+    await tester.pump();
+
+    expect(find.text('First toast'), findsOneWidget);
+    expect(find.text('Second toast'), findsOneWidget);
+
+    // First toast timer fires at 2s, shrinking entries from length 2 -> 1.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+
+    expect(find.text('First toast'), findsNothing);
+    expect(find.text('Second toast'), findsOneWidget);
+
+    // Second toast timer fires at 4s — previously threw RangeError on index 1.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SiqueToastCard), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

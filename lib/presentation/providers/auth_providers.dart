@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/repositories/firebase_auth_repository.dart';
+import 'package:sique/data/services/crashlytics_telemetry.dart';
 import 'package:sique/data/services/home_widget_sync_service.dart';
 import 'package:sique/domain/models/user_account.dart';
 import 'package:sique/domain/repositories/auth_repository.dart';
@@ -185,10 +186,13 @@ class AuthNotifier extends StateNotifier<AuthState> {
         await _ref
             ?.read(cloudSyncStateProvider.notifier)
             .hydrateForSignIn(currentUser.id);
+        unawaited(CrashlyticsTelemetry.bindUser(currentUser.id));
+        CrashlyticsTelemetry.logBreadcrumb('auth:session_restored');
         if (!mounted) return;
         state = AuthAuthenticated(currentUser);
       } else if (state.isAuthenticated && _authRepo.isConfigured) {
         _ref?.read(cloudSyncStateProvider.notifier).resetState();
+        unawaited(CrashlyticsTelemetry.bindUser(null));
         await _resetLocalUserSession();
         if (!mounted) return;
         state = AuthUnauthenticated();
@@ -222,6 +226,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _ref
           ?.read(cloudSyncStateProvider.notifier)
           .hydrateForSignIn(user.id);
+      unawaited(CrashlyticsTelemetry.bindUser(user.id));
+      CrashlyticsTelemetry.logBreadcrumb('auth:sign_in_ok');
       if (!mounted) return true;
       state = AuthAuthenticated(user);
       return true;
@@ -265,6 +271,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _resetLocalUserSession();
       await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
       _ref?.read(cloudSyncStateProvider.notifier).resetState();
+      unawaited(CrashlyticsTelemetry.bindUser(null));
+      CrashlyticsTelemetry.logBreadcrumb('auth:account_deleted');
       if (!mounted) return true;
       state = AuthUnauthenticated();
       return true;
@@ -432,6 +440,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _resetLocalUserSession();
       await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
       _ref?.read(cloudSyncStateProvider.notifier).resetState();
+      unawaited(CrashlyticsTelemetry.bindUser(null));
+      CrashlyticsTelemetry.logBreadcrumb('auth:sign_out_ok');
       _explicitTransitionInProgress = false;
       if (mounted) {
         state = AuthUnauthenticated();

@@ -242,7 +242,7 @@ class _SiqueToastStackOverlayState extends State<_SiqueToastStackOverlay> {
     return ValueListenableBuilder<int>(
       valueListenable: widget.revision,
       builder: (context, _, __) {
-        final entries = widget.entries;
+        final entries = List<_SiqueToastEntry>.of(widget.entries);
         if (entries.isEmpty) return const SizedBox.shrink();
 
         final frontEntry = entries.last;
@@ -261,17 +261,30 @@ class _SiqueToastStackOverlayState extends State<_SiqueToastStackOverlay> {
             alignment: Alignment.bottomCenter,
             children: [
               for (var i = 0; i < entries.length; i++)
-                _SiqueToastItem(
-                  key: ValueKey('sique_toast_item_${entries[i].id}'),
-                  entry: entries[i],
+                _buildToastItem(
+                  entries[i],
                   depth: entries.length - 1 - i,
                   disableAnimations: disableAnimations,
-                  onDismiss: () => widget.onDismiss(entries[i].id),
                 ),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildToastItem(
+    _SiqueToastEntry entry, {
+    required int depth,
+    required bool disableAnimations,
+  }) {
+    final entryId = entry.id;
+    return _SiqueToastItem(
+      key: ValueKey('sique_toast_item_$entryId'),
+      entry: entry,
+      depth: depth,
+      disableAnimations: disableAnimations,
+      onDismiss: () => widget.onDismiss(entryId),
     );
   }
 }

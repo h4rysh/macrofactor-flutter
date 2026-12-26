@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/data/local/app_database_coaching.dart';
 import 'package:sique/data/local/dao/diary_tools_dao.dart';
 import 'package:sique/data/repositories/firestore_user_repository.dart';
+import 'package:sique/data/services/crashlytics_telemetry.dart';
 import 'package:sique/domain/models/body_measurement_entry.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/domain/models/lifestyle_models.dart';
@@ -250,25 +251,22 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
       final waterLogs = parsedDate != null
           ? db.waterDao.getWaterEntriesForDate(parsedDate)
           : const <WaterLog>[];
-      final completions = db.expenditureDao.getDayCompletions();
-      final dayNotes = db.diaryToolsDao.getAllDayNotes();
+      final dayComplete = db.expenditureDao
+          .getDayCompletions(startDate: dateStr, endDate: dateStr)[dateStr];
+      final dayNote = db.diaryToolsDao.getDayNote(dateStr);
       final bioList = db.biometricsDao.getStepsRange(dateStr, dateStr);
       final bio = bioList.isNotEmpty ? bioList.first : null;
       final fasts = db.fastingDao.getFastsForDate(dateStr);
-      final workouts = parsedDate != null
-          ? db.getWorkoutSessionsInRange(
-              DateTime(parsedDate.year, parsedDate.month, parsedDate.day),
-              DateTime(parsedDate.year, parsedDate.month, parsedDate.day, 23,
-                  59, 59, 999),
-            )
-          : const <WorkoutSession>[];
+      // Workout tracking is retired; send an empty list to stay schema-compatible
+      // without scanning a dead SQLite table on every meal log save.
+      const workouts = <WorkoutSession>[];
       await _cloudRepo.pushDailyBucket(
         uid: uid,
         dateStr: dateStr,
         foodLogs: foodLogs,
         waterLogs: waterLogs,
-        dayComplete: completions[dateStr],
-        dayNote: dayNotes[dateStr],
+        dayComplete: dayComplete,
+        dayNote: dayNote,
         steps: bio?.steps,
         stepSource: bio?.stepSource,
         fastingSessions: fasts,
@@ -466,16 +464,31 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
       stackTrace: st,
     );
     if (!mounted) return;
-    if (e is FirebaseException && e.code == 'unavailable') {
+    if (e is FirebaseException &&
+        (e.code == 'unavailable' || e.code == 'deadline-exceeded')) {
       state = state.copyWith(
         status: CloudSyncStatus.offline,
         errorMessage: 'Offline — changes queued locally',
       );
       return;
     }
+    final code = e is FirebaseException ? e.code : e.runtimeType.toString();
+    CrashlyticsTelemetry.recordNonFatal(
+      e,
+      st,
+      reason: 'cloud_sync:$op',
+      keys: {
+        'sync_op': op,
+        'firebase_code': code,
+      },
+    );
+    final friendlyMessage = (e is FirebaseException &&
+            (e.code == 'permission-denied' || e.code == 'unauthenticated'))
+        ? 'Sign in again to resume cloud sync'
+        : 'Cloud sync paused — will retry automatically';
     state = state.copyWith(
       status: CloudSyncStatus.error,
-      errorMessage: e.toString(),
+      errorMessage: friendlyMessage,
     );
   }
 
