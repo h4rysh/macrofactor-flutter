@@ -8,7 +8,6 @@ import '../sique_bouncy.dart';
 import '../sique_celebration.dart';
 import '../sique_lottie.dart';
 import 'checkin_review_sections.dart';
-import 'what_if_eta_simulator.dart';
 import 'package:sique/presentation/widgets/sique_container_route.dart';
 import 'package:sique/presentation/widgets/sique_frosted_chrome.dart';
 import 'package:sique/presentation/widgets/sique_sheet_depth_host.dart';
@@ -384,14 +383,6 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                         challenges: rec.proposedChallenges,
                       ),
                     ],
-
-                    const SizedBox(height: 16),
-
-                    // Interactive What-If Goal ETA Pace Simulator
-                    WhatIfEtaSimulator(
-                      expenditureKcal: rec.currentExpenditureKcal,
-                      hideWhenMaintenanceOrAtGoal: true,
-                    ),
                     const SizedBox(height: 8),
                   ],
                 ),

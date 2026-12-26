@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sique/domain/models/notification_preferences.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
-import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_secondary_controls.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
@@ -512,46 +511,6 @@ class NotificationsScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-
-                if (prefs.enabled) ...[
-                  const SizedBox(height: 20),
-                  SiqueBouncy(
-                    scaleDown: 0.97,
-                    haptic: SiqueHaptic.light,
-                    onTap: () async {
-                      final sent = await ref
-                          .read(notificationServiceProvider)
-                          .sendTestNotification();
-                      if (context.mounted) {
-                        showSiqueSnackBar(
-                          context,
-                          sent
-                              ? 'Test notification sent'
-                              : 'Could not send test notification. Check Android settings.',
-                          aboveDock: false,
-                        );
-                      }
-                    },
-                    child: Container(
-                      key: const Key('notif_send_test_btn'),
-                      constraints: const BoxConstraints(minHeight: 48),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: sc.cardElevated,
-                        borderRadius: AppRadii.lgBorderRadius,
-                        border: Border.all(color: sc.cardBorder, width: 0.9),
-                      ),
-                      child: Text(
-                        'Send Test Notification',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: sc.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 32),
               ],
             ),

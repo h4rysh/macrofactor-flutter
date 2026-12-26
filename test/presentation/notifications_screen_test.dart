@@ -105,15 +105,8 @@ void main() {
     expect(fake.requestPermissionCalls, 1);
     expect(fake.scheduled, isNotEmpty);
     expect(find.textContaining('6 active'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('notif_send_test_btn')),
-      250,
-    );
-    await tester.tap(find.byKey(const Key('notif_send_test_btn')));
-    await tester.pumpAndSettle();
-
-    expect(fake.shownTitles, contains('Sique reminders are active'));
+    expect(find.text('Send Test Notification'), findsNothing);
+    expect(find.byKey(const Key('notif_send_test_btn')), findsNothing);
   });
 
   testWidgets('NotificationsScreen stays off and shows snackbar when denied',

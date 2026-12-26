@@ -271,7 +271,7 @@ void main() {
     });
 
     testWidgets(
-        'MetabolicAnalyticsSheet displays charts, AnthropometricsCard, WhatIfEtaSimulator, training/fasting/steps telemetry without Water/Sleep/Fatigue, and 1-tap excluded-day override',
+        'MetabolicAnalyticsSheet displays charts and AnthropometricsCard without removed simulator/telemetry cards or Water/Sleep/Fatigue, and supports 1-tap excluded-day override',
         (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -292,12 +292,10 @@ void main() {
       // Core sections present
       expect(find.byType(MetabolicSeriesChart), findsWidgets);
       expect(find.byType(AnthropometricsCard), findsOneWidget);
-      expect(find.byType(WhatIfEtaSimulator), findsOneWidget);
 
-      // Training, fasting, and step telemetry present
-      expect(find.textContaining('Training'), findsWidgets);
-      expect(find.textContaining('Fasting'), findsWidgets);
-      expect(find.textContaining('Steps'), findsWidgets);
+      // Removed simulator and training/fasting/steps telemetry cards absent
+      expect(find.text('WHAT-IF ETA SIMULATOR'), findsNothing);
+      expect(find.text('TRAINING, FASTING & STEPS'), findsNothing);
 
       // Zero Water / Sleep / Fatigue anywhere in sheet
       expect(find.textContaining('Water'), findsNothing);
@@ -335,7 +333,7 @@ void main() {
     });
 
     testWidgets(
-        'MetabolicAnalyticsSheet handles 320px width and 1.5x text scale with zero overflow and WhatIfEtaSimulator does not mutate profile',
+        'MetabolicAnalyticsSheet handles 320px width and 1.5x text scale with zero overflow',
         (tester) async {
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -362,18 +360,6 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-
-      // Drag WhatIfEtaSimulator slider and verify profile remains unchanged
-      final slider = find.descendant(
-        of: find.byType(WhatIfEtaSimulator),
-        matching: find.byType(Slider),
-      );
-      expect(slider, findsOneWidget);
-      await tester.ensureVisible(slider);
-      await tester.drag(slider, const Offset(80, 0));
       await tester.pumpAndSettle();
 
       expect(db.getUserProfile()!.weeklyRateOfChangePct, equals(-0.5));
@@ -410,8 +396,7 @@ void main() {
       // Excluded-day pill removed in Stitch UI
     });
 
-    testWidgets(
-        'Maintenance goal renders cleanly in GoalAndMetabolicHeroCard and WhatIfEtaSimulator',
+    testWidgets('Maintenance goal renders cleanly in GoalAndMetabolicHeroCard',
         (tester) async {
       const maintProfile = UserProfile(
         id: 'default_user',
@@ -432,20 +417,13 @@ void main() {
 
       await tester.pumpWidget(
         wrapTestApp(
-          child: const Column(
-            children: [
-              GoalAndMetabolicHeroCard(),
-              SizedBox(height: 16),
-              WhatIfEtaSimulator(expenditureKcal: 2350.0),
-            ],
-          ),
+          child: const GoalAndMetabolicHeroCard(),
         ),
       );
       await tester.pumpAndSettle();
 
       expect(find.text('Your Week'), findsOneWidget);
       expect(find.textContaining('Maintenance · Maintain'), findsNothing);
-      expect(find.byType(WhatIfEtaSimulator), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -475,7 +453,7 @@ void main() {
     });
 
     testWidgets(
-        'WhatIfEtaSimulator and MetabolicAnalyticsSheet render cleanly without throwing when expenditureKcal < calorieFloor',
+        'MetabolicAnalyticsSheet renders cleanly without throwing when expenditureKcal < calorieFloor',
         (tester) async {
       final lowExpState = ExpenditureState(
         date: now,
@@ -507,8 +485,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(WhatIfEtaSimulator), findsOneWidget);
-      expect(find.textContaining('1400 kcal/day'), findsOneWidget);
+      expect(find.text('WHAT-IF ETA SIMULATOR'), findsNothing);
+      expect(find.text('TRAINING, FASTING & STEPS'), findsNothing);
     });
   });
 }

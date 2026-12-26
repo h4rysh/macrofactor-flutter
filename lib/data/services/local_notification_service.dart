@@ -394,28 +394,6 @@ class LocalNotificationService {
     }
   }
 
-  Future<bool> sendTestNotification() async {
-    try {
-      await initialize();
-      await _client.showNow(
-        id: kNotifSnooze,
-        title: 'Sique reminders are active',
-        body: 'You\'ll receive calm, timely nudges only when needed.',
-        channelId: kNotifChannelDailyId,
-        payload: SiqueNotificationRoute.foodLog.payload,
-      );
-      return true;
-    } catch (e, st) {
-      developer.log(
-        'sendTestNotification failed',
-        name: 'LocalNotificationService',
-        error: e,
-        stackTrace: st,
-      );
-      return false;
-    }
-  }
-
   Future<void> reconcile({
     required NotificationPreferences prefs,
     required NotificationContextSnapshot snapshot,

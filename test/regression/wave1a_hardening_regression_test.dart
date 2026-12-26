@@ -255,7 +255,7 @@ void main() {
     );
 
     testWidgets(
-      'CheckinReviewSheet displays observed 14d avg intake & trend velocity vs target, and handles low expenditure in WhatIfEtaSimulator',
+      'CheckinReviewSheet displays observed 14d avg intake & trend velocity vs target and handles low expenditure',
       (tester) async {
         tester.view.physicalSize = const Size(1080, 2400);
         tester.view.devicePixelRatio = 2.0;
@@ -294,9 +294,6 @@ void main() {
         expect(find.text('2345 kcal/day'), findsNothing);
         expect(
             find.textContaining('-0.40 kg/wk vs -0.60 kg/wk'), findsOneWidget);
-        // WhatIfEtaSimulator uses abs(-0.75) = 0.75%/wk and floors at 1500 kcal without throwing RangeError
-        expect(find.textContaining('0.75%/wk'), findsOneWidget);
-        expect(find.textContaining('1500 kcal'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

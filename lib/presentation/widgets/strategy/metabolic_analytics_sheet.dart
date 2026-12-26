@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
-import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
@@ -13,18 +12,14 @@ import 'package:sique/presentation/widgets/body_measurements_sheet.dart';
 import 'package:sique/presentation/widgets/charts/metabolic_series_chart.dart';
 import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 import 'package:sique/presentation/widgets/strategy/metabolic_driver_summary_card.dart';
-import 'package:sique/presentation/widgets/strategy/what_if_eta_simulator.dart';
 import 'package:sique/utils/unit_formatter.dart';
 import 'package:sique/presentation/widgets/sique_container_route.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
-export 'package:sique/presentation/widgets/strategy/what_if_eta_simulator.dart'
-    show WhatIfEtaSimulator;
-
 /// Drill-down analytics modal presenting adaptive expenditure & weight series,
-/// all-signal driver transparency with 1-tap excluded-day override,
-/// anthropometric tracking, an interactive pace simulator, and training/fasting/step telemetry.
+/// all-signal driver transparency with 1-tap excluded-day override, and
+/// anthropometric tracking.
 class MetabolicAnalyticsSheet extends ConsumerWidget {
   const MetabolicAnalyticsSheet({
     super.key,
@@ -68,50 +63,10 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
     final driverSummary = ref.watch(expenditureDriverSummaryProvider);
     final profile = ref.watch(userProfileProvider);
     final useImperial = ref.watch(useImperialUnitsProvider);
-    final fast = ref.watch(fastingSessionProvider);
-    final workouts = ref.watch(workoutSessionsProvider);
-    final now = ref.watch(clockProvider)();
 
     final weightUnit = UnitFormatter.weightUnit(useLbs: useImperial);
     double toDisplayWeight(double kg) =>
         useImperial ? UnitFormatter.kgToLbs(kg) : kg;
-
-    final start7Str = DateFormat('yyyy-MM-dd')
-        .format(DateTime(now.year, now.month, now.day - 7));
-    final start21Str = DateFormat('yyyy-MM-dd')
-        .format(DateTime(now.year, now.month, now.day - 21));
-    final endStr = DateFormat('yyyy-MM-dd').format(now);
-    final stepEntries21 =
-        ref.watch(stepsRangeProvider((start: start21Str, end: endStr)));
-    final validSteps21 =
-        stepEntries21.where((e) => e.steps != null && e.steps! > 0).toList();
-    final validSteps7 =
-        validSteps21.where((e) => e.date.compareTo(start7Str) >= 0).toList();
-    final avgSteps7 = validSteps7.isEmpty
-        ? null
-        : validSteps7.fold<int>(0, (s, e) => s + e.steps!) / validSteps7.length;
-    final avgSteps21 = validSteps21.isEmpty
-        ? null
-        : validSteps21.fold<int>(0, (s, e) => s + e.steps!) /
-            validSteps21.length;
-
-    final weekAgo = DateTime(now.year, now.month, now.day - 7);
-    final weekWorkouts =
-        workouts.where((w) => !w.startTime.isBefore(weekAgo)).toList();
-    final weekWorkoutKcal = weekWorkouts.fold<double>(
-      0.0,
-      (sum, w) =>
-          sum +
-          (w.caloriesBurned > 0 ? w.caloriesBurned : w.durationMinutes * 5.0),
-    );
-    final weekWorkoutMins =
-        weekWorkouts.fold<int>(0, (sum, w) => sum + w.durationMinutes);
-    final recentFasts = ref.watch(recentFastsProvider(14));
-    final completedFasts7d = recentFasts
-        .where((f) =>
-            (f.state == 'completed' || f.actualEndTime != null) &&
-            !f.startTime.isBefore(weekAgo))
-        .length;
 
     final contentColumn = Column(
       mainAxisSize: isFullScreen ? MainAxisSize.max : MainAxisSize.min,
@@ -329,63 +284,6 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
 
                 // 4. Anthropometrics Card
                 const AnthropometricsCard(),
-                const SizedBox(height: AppSpacing.md),
-
-                // 5. Interactive What-If Goal ETA Pace Simulator
-                WhatIfEtaSimulator(expenditureKcal: exp.expenditureKcal),
-                const SizedBox(height: AppSpacing.md),
-
-                // 6. Training / Fasting / Step Telemetry (Zero Water / Sleep / Fatigue)
-                SiqueTonalCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'TRAINING, FASTING & STEPS',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: sc.textMuted,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      _TelemetryRow(
-                        icon: Icons.fitness_center_rounded,
-                        color: sc.accent,
-                        title: 'Training (7d)',
-                        value: weekWorkouts.isEmpty
-                            ? '0 sessions'
-                            : '${weekWorkouts.length} sessions · ${weekWorkoutKcal.round()} kcal',
-                        subtitle: weekWorkoutMins > 0
-                            ? '$weekWorkoutMins active min logged'
-                            : 'Factored into daily burn',
-                      ),
-                      Divider(height: 20, color: sc.cardBorder),
-                      _TelemetryRow(
-                        icon: Icons.timer_outlined,
-                        color: sc.trendWeight,
-                        title: 'Fasting',
-                        value: fast != null
-                            ? 'Active (${fast.protocol.displayName})'
-                            : '$completedFasts7d completed (7d)',
-                        subtitle: driverSummary.intentionalFastDays > 0
-                            ? '${driverSummary.intentionalFastDays}d fasted windows included'
-                            : 'Long fasts (≥18h) preserved',
-                      ),
-                      Divider(height: 20, color: sc.cardBorder),
-                      _TelemetryRow(
-                        icon: Icons.directions_walk_rounded,
-                        color: sc.accent,
-                        title: 'Steps',
-                        value: avgSteps7 != null
-                            ? '${NumberFormat('#,###').format(avgSteps7.round())} / day (7d)'
-                            : 'No step data synced',
-                        subtitle: avgSteps21 != null
-                            ? '21d avg: ${NumberFormat('#,###').format(avgSteps21.round())} steps/day'
-                            : 'Sync steps for activity baseline',
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
@@ -444,68 +342,6 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
           child: contentColumn,
         ),
       ),
-    );
-  }
-}
-
-class _TelemetryRow extends StatelessWidget {
-  const _TelemetryRow({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.value,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String value;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
-            borderRadius: AppRadii.smBorderRadius,
-          ),
-          alignment: Alignment.center,
-          child: Icon(icon, size: 18, color: color),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xxs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(title, style: AppTypography.titleSmall),
-                  Text(
-                    value,
-                    style: AppTypography.numericCaption.copyWith(color: color),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                subtitle,
-                style: AppTypography.bodySmall.copyWith(
-                  color: context.sc.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
