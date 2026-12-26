@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.1.3] - 2026-12-26
+
+### 🐛 Accessibility, Touch Targets & Phone UX Bugfixes
+- **Accessibility & Semantics:** Eliminated duplicate clickable/speakable semantics on `SiqueBouncy`, `SiqueButton`, `SiqueSwitchRow`, and `SearchFoodResultTile`; isolated `BestMatchFoodCard`'s quick-stage action node; added slider semantics (`Weight selector ruler`) to `SiqueWeightRuler`.
+- **Touch Targets & Contrast:** Enforced `>= 48dp` minimum touch targets on food search rows, `SiqueSlidingSegment` (`height: 54`), quantity inputs, serving presets, and onboarding biometric unit toggles; raised Dark Mode focused input border, floating label, and selection handle contrast to `colors.activeBlueText` (`>= 4.5:1`).
+- **Phone Layout & Keyboard UX:** Unfocused active inputs on onboarding step transitions and `PageView` swipes (preventing stuck numeric keyboards on Steps 4–7) and wrapped meal-slot chips in `QuickAddMacrosSheet` so `"Snacks & Drinks"` never clips on narrow screens.
+
+### 📦 Release Artifacts
+- Verified **1,255 / 1,255 tests passing** and `0` analyzer issues (`flutter analyze --no-pub --fatal-infos`).
+- Published slim split-per-ABI APKs: `app-arm64-v8a-release.apk` (**38.0 MB**), `app-armeabi-v7a-release.apk` (**34.6 MB**), `app-x86_64-release.apk` (**40.7 MB**), and `sha256sum.txt`.
+
+---
+
 ## [5.1.2] - 2026-12-26
 
 ### 🔊 Tactile Haptics & Silence-First, Whisper-Quiet Audio
