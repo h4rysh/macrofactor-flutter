@@ -76,3 +76,7 @@ exports/
 personal_data/
 *.sique.json
 *.sique.enc
+
+# Local agent tooling
+.agents/
+skills-lock.json
