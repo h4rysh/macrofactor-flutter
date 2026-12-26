@@ -29,42 +29,72 @@ class _AdversarialGoogleSignInPlatform extends GoogleSignInPlatform {
   int signOutCount = 0;
 
   @override
-  Future<void> init({
-    List<String> scopes = const <String>[],
-    SignInOption signInOption = SignInOption.standard,
-    String? hostedDomain,
-    String? clientId,
-    String? serverClientId,
-    bool forceCodeForRefreshToken = false,
-  }) async {}
+  Future<void> init(InitParameters params) async {}
 
   @override
-  Future<void> initWithParams(SignInInitParameters params) async {}
+  bool supportsAuthenticate() => true;
 
   @override
-  Future<GoogleSignInUserData?> signIn() async {
-    signInCount++;
-    if (simulatedDelay > Duration.zero) {
-      await Future<void>.delayed(simulatedDelay);
-    }
-    if (exceptionToThrow != null) throw exceptionToThrow!;
-    if (generalErrorToThrow != null) throw generalErrorToThrow!;
-    return userData;
-  }
+  bool authorizationRequiresUserInteraction() => false;
 
   @override
-  Future<GoogleSignInUserData?> signInSilently() async {
+  Future<AuthenticationResults?> attemptLightweightAuthentication(
+    AttemptLightweightAuthenticationParameters params,
+  ) async {
     silentSignInCount++;
     if (simulatedDelay > Duration.zero) {
       await Future<void>.delayed(simulatedDelay);
     }
     if (exceptionToThrow != null) throw exceptionToThrow!;
     if (generalErrorToThrow != null) throw generalErrorToThrow!;
-    return userData;
+    final user = userData;
+    if (user == null) return null;
+    return AuthenticationResults(
+      user: user,
+      authenticationTokens: const AuthenticationTokenData(
+        idToken: 'mock_id_token',
+      ),
+    );
   }
 
   @override
-  Future<void> signOut() async {
+  Future<AuthenticationResults> authenticate(
+    AuthenticateParameters params,
+  ) async {
+    signInCount++;
+    if (simulatedDelay > Duration.zero) {
+      await Future<void>.delayed(simulatedDelay);
+    }
+    if (exceptionToThrow != null) throw exceptionToThrow!;
+    if (generalErrorToThrow != null) throw generalErrorToThrow!;
+    final user = userData;
+    if (user == null) {
+      throw const GoogleSignInException(
+        code: GoogleSignInExceptionCode.canceled,
+      );
+    }
+    return AuthenticationResults(
+      user: user,
+      authenticationTokens: const AuthenticationTokenData(
+        idToken: 'mock_id_token',
+      ),
+    );
+  }
+
+  @override
+  Future<ClientAuthorizationTokenData?> clientAuthorizationTokensForScopes(
+    ClientAuthorizationTokensForScopesParameters params,
+  ) async =>
+      const ClientAuthorizationTokenData(accessToken: 'mock_access_token');
+
+  @override
+  Future<ServerAuthorizationTokenData?> serverAuthorizationTokensForScopes(
+    ServerAuthorizationTokensForScopesParameters params,
+  ) async =>
+      null;
+
+  @override
+  Future<void> signOut(SignOutParams params) async {
     signOutCount++;
     if (simulatedDelay > Duration.zero) {
       await Future<void>.delayed(simulatedDelay);
@@ -74,23 +104,7 @@ class _AdversarialGoogleSignInPlatform extends GoogleSignInPlatform {
   }
 
   @override
-  Future<void> disconnect() async {}
-
-  @override
-  Future<bool> isSignedIn() async => userData != null;
-
-  @override
-  Future<GoogleSignInTokenData> getTokens({
-    required String email,
-    bool? shouldRecoverAuth = true,
-  }) async =>
-      GoogleSignInTokenData(
-        idToken: 'mock_id_token',
-        accessToken: 'mock_access_token',
-      );
-
-  @override
-  Future<void> clearAuthCache({required String token}) async {}
+  Future<void> disconnect(DisconnectParams params) async {}
 }
 
 /// Fake HealthSyncAdapter for adversarial sync testing.
@@ -179,7 +193,7 @@ void main() {
   setUp(() {
     fakeGooglePlatform = _AdversarialGoogleSignInPlatform();
     GoogleSignInPlatform.instance = fakeGooglePlatform;
-    googleSignIn = GoogleSignIn();
+    googleSignIn = GoogleSignIn.instance;
     authDb = AppDatabase.inMemory();
     authService = FirebaseAuthRepository(
       db: authDb,
@@ -482,7 +496,7 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       fakeGooglePlatform = _AdversarialGoogleSignInPlatform();
       GoogleSignInPlatform.instance = fakeGooglePlatform;
-      googleSignIn = GoogleSignIn();
+      googleSignIn = GoogleSignIn.instance;
       authService = FirebaseAuthRepository(
         db: authDb,
         googleSignIn: googleSignIn,
@@ -514,7 +528,7 @@ void main() {
         'PlatformException kSignInCanceledError produces clean domain exception',
         () async {
       fakeGooglePlatform.exceptionToThrow = PlatformException(
-        code: GoogleSignIn.kSignInCanceledError,
+        code: 'sign_in_canceled',
         message: 'Native dialog dismissed by user',
       );
 
@@ -534,7 +548,7 @@ void main() {
         'PlatformException kNetworkError produces descriptive network error exception',
         () async {
       fakeGooglePlatform.exceptionToThrow = PlatformException(
-        code: GoogleSignIn.kNetworkError,
+        code: 'network_error',
         message: 'Connection reset by peer',
       );
 
@@ -578,7 +592,7 @@ void main() {
           displayName: null,
         );
 
-        final localGoogleSignIn = GoogleSignIn();
+        final localGoogleSignIn = GoogleSignIn.instance;
         final localDb = AppDatabase.inMemory();
         final localAuthRepo = FirebaseAuthRepository(
           db: localDb,
@@ -617,7 +631,7 @@ void main() {
     test(
         'Concurrent getCurrentUser storm (30 calls) resolves deterministically',
         () async {
-      fakeGooglePlatform.userData = GoogleSignInUserData(
+      fakeGooglePlatform.userData = const GoogleSignInUserData(
         id: 'concurrent_user_1',
         email: 'concurrent@sique.test',
         displayName: 'Concurrent Athlete',
@@ -642,7 +656,7 @@ void main() {
     test(
         'Concurrent Sign-In and Sign-Out operations complete safely without uncaught errors',
         () async {
-      fakeGooglePlatform.userData = GoogleSignInUserData(
+      fakeGooglePlatform.userData = const GoogleSignInUserData(
         id: 'race_user_1',
         email: 'race@sique.test',
         displayName: 'Race User',
@@ -669,7 +683,7 @@ void main() {
       addTearDown(db.close);
       final authNotifier = AuthNotifier(db, authService);
 
-      fakeGooglePlatform.userData = GoogleSignInUserData(
+      fakeGooglePlatform.userData = const GoogleSignInUserData(
         id: 'persist_user_1',
         email: 'persist@sique.test',
         displayName: 'Persist User',

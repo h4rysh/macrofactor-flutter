@@ -9,68 +9,85 @@ import 'package:sique/domain/models/user_account.dart';
 
 class _FakeGoogleSignInPlatform extends GoogleSignInPlatform {
   GoogleSignInUserData? mockUserData;
-  PlatformException? platformExceptionToThrow;
+  Object? exceptionToThrow;
   bool shouldThrowOnDisconnect = false;
-  int signInCount = 0;
+  int initCount = 0;
+  int authenticateCount = 0;
   int signOutCount = 0;
   int disconnectCount = 0;
 
   @override
-  Future<void> init({
-    List<String> scopes = const <String>[],
-    SignInOption signInOption = SignInOption.standard,
-    String? hostedDomain,
-    String? clientId,
-    String? serverClientId,
-    bool forceCodeForRefreshToken = false,
-  }) async {}
-
-  @override
-  Future<void> initWithParams(SignInInitParameters params) async {}
-
-  @override
-  Future<GoogleSignInUserData?> signIn() async {
-    signInCount++;
-    if (platformExceptionToThrow != null) throw platformExceptionToThrow!;
-    return mockUserData;
+  Future<void> init(InitParameters params) async {
+    initCount++;
   }
 
   @override
-  Future<GoogleSignInUserData?> signInSilently() async {
-    if (platformExceptionToThrow != null) throw platformExceptionToThrow!;
-    return mockUserData;
-  }
+  bool supportsAuthenticate() => true;
 
   @override
-  Future<GoogleSignInTokenData> getTokens({
-    required String email,
-    bool? shouldRecoverAuth = true,
-  }) async =>
-      GoogleSignInTokenData(
+  bool authorizationRequiresUserInteraction() => false;
+
+  @override
+  Future<AuthenticationResults?> attemptLightweightAuthentication(
+    AttemptLightweightAuthenticationParameters params,
+  ) async {
+    if (exceptionToThrow != null) throw exceptionToThrow!;
+    final user = mockUserData;
+    if (user == null) return null;
+    return AuthenticationResults(
+      user: user,
+      authenticationTokens: const AuthenticationTokenData(
         idToken: 'fake_id_token',
-        accessToken: 'fake_access_token',
-      );
+      ),
+    );
+  }
 
   @override
-  Future<void> signOut() async {
+  Future<AuthenticationResults> authenticate(
+    AuthenticateParameters params,
+  ) async {
+    authenticateCount++;
+    if (exceptionToThrow != null) throw exceptionToThrow!;
+    final user = mockUserData;
+    if (user == null) {
+      throw const GoogleSignInException(
+        code: GoogleSignInExceptionCode.canceled,
+      );
+    }
+    return AuthenticationResults(
+      user: user,
+      authenticationTokens: const AuthenticationTokenData(
+        idToken: 'fake_id_token',
+      ),
+    );
+  }
+
+  @override
+  Future<ClientAuthorizationTokenData?> clientAuthorizationTokensForScopes(
+    ClientAuthorizationTokensForScopesParameters params,
+  ) async =>
+      const ClientAuthorizationTokenData(accessToken: 'fake_access_token');
+
+  @override
+  Future<ServerAuthorizationTokenData?> serverAuthorizationTokensForScopes(
+    ServerAuthorizationTokensForScopesParameters params,
+  ) async =>
+      null;
+
+  @override
+  Future<void> signOut(SignOutParams params) async {
     signOutCount++;
     mockUserData = null;
   }
 
   @override
-  Future<void> disconnect() async {
+  Future<void> disconnect(DisconnectParams params) async {
     disconnectCount++;
     if (shouldThrowOnDisconnect) {
       throw PlatformException(code: 'disconnect_error');
     }
     mockUserData = null;
   }
-
-  @override
-  Future<bool> isSignedIn() async => mockUserData != null;
-
-  @override
-  Future<void> clearAuthCache({required String token}) async {}
 }
 
 void main() {
@@ -78,17 +95,15 @@ void main() {
 
   late AppDatabase db;
   late _FakeGoogleSignInPlatform fakePlatform;
-  late GoogleSignIn googleSignIn;
   late FirebaseAuthRepository repo;
 
   setUp(() {
     db = AppDatabase.inMemory();
     fakePlatform = _FakeGoogleSignInPlatform();
     GoogleSignInPlatform.instance = fakePlatform;
-    googleSignIn = GoogleSignIn();
     repo = FirebaseAuthRepository(
       db: db,
-      googleSignIn: googleSignIn,
+      googleSignIn: GoogleSignIn.instance,
       allowLegacyFallbackWithoutFirebase: true,
     );
   });
@@ -98,11 +113,11 @@ void main() {
     db.close();
   });
 
-  group('FirebaseAuthRepository Unit Tests', () {
+  group('FirebaseAuthRepository Unit Tests (google_sign_in v7)', () {
     test(
         'signInWithGoogle succeeds, persists session to SQLite, and emits event',
         () async {
-      fakePlatform.mockUserData = GoogleSignInUserData(
+      fakePlatform.mockUserData = const GoogleSignInUserData(
         id: 'google_uid_123',
         email: 'athlete@sique.app',
         displayName: 'Sique Athlete',
@@ -116,6 +131,8 @@ void main() {
       final account = await repo.signInWithGoogle();
       await Future<void>.delayed(Duration.zero);
 
+      expect(fakePlatform.initCount, equals(1));
+      expect(fakePlatform.authenticateCount, equals(1));
       expect(account.googleUserId, equals('google_uid_123'));
       expect(account.displayName, equals('Sique Athlete'));
       expect(account.email, equals('athlete@sique.app'));
@@ -144,9 +161,9 @@ void main() {
       );
     });
 
-    test('signInWithGoogle maps PlatformException codes cleanly', () async {
-      fakePlatform.platformExceptionToThrow = PlatformException(
-        code: GoogleSignIn.kSignInCanceledError,
+    test('signInWithGoogle maps GoogleSignInException codes cleanly', () async {
+      fakePlatform.exceptionToThrow = const GoogleSignInException(
+        code: GoogleSignInExceptionCode.canceled,
       );
       await expectLater(
         () => repo.signInWithGoogle(),
@@ -159,8 +176,54 @@ void main() {
         ),
       );
 
-      fakePlatform.platformExceptionToThrow = PlatformException(
-        code: GoogleSignIn.kNetworkError,
+      fakePlatform.exceptionToThrow = const GoogleSignInException(
+        code: GoogleSignInExceptionCode.clientConfigurationError,
+        description: 'DEVELOPER_ERROR',
+      );
+      await expectLater(
+        () => repo.signInWithGoogle(),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'message',
+            contains('unavailable for this build signature'),
+          ),
+        ),
+      );
+
+      fakePlatform.exceptionToThrow = const GoogleSignInException(
+        code: GoogleSignInExceptionCode.unknownError,
+        description: 'Network timeout while contacting Google',
+      );
+      await expectLater(
+        () => repo.signInWithGoogle(),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'message',
+            contains('Network error during Google Sign-In'),
+          ),
+        ),
+      );
+    });
+
+    test('signInWithGoogle maps PlatformException codes cleanly', () async {
+      fakePlatform.exceptionToThrow = PlatformException(
+        code: 'sign_in_canceled',
+      );
+      await expectLater(
+        () => repo.signInWithGoogle(),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'message',
+            contains('Google Sign-In canceled by user'),
+          ),
+        ),
+      );
+
+      fakePlatform.exceptionToThrow = PlatformException(
+        code: 'network_error',
       );
       await expectLater(
         () => repo.signInWithGoogle(),
@@ -173,7 +236,7 @@ void main() {
         ),
       );
 
-      fakePlatform.platformExceptionToThrow = PlatformException(
+      fakePlatform.exceptionToThrow = PlatformException(
         code: '10',
         message: 'DEVELOPER_ERROR',
       );
@@ -193,7 +256,7 @@ void main() {
         () async {
       final unconfigured = FirebaseAuthRepository(
         db: db,
-        googleSignIn: googleSignIn,
+        googleSignIn: GoogleSignIn.instance,
         isConfigured: false,
       );
       addTearDown(unconfigured.dispose);
@@ -207,7 +270,7 @@ void main() {
     test(
         'signOut clears SQLite session, calls GoogleSignIn.signOut, and emits null',
         () async {
-      fakePlatform.mockUserData = GoogleSignInUserData(
+      fakePlatform.mockUserData = const GoogleSignInUserData(
         id: 'uid_signout',
         email: 'signout@sique.app',
         displayName: 'Signout User',
@@ -231,7 +294,7 @@ void main() {
     test(
         'deleteAccount disconnects Google, falls back to signOut on error, and clears session',
         () async {
-      fakePlatform.mockUserData = GoogleSignInUserData(
+      fakePlatform.mockUserData = const GoogleSignInUserData(
         id: 'uid_delete',
         email: 'delete@sique.app',
         displayName: 'Delete User',

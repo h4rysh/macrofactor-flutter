@@ -19,12 +19,7 @@ class FirebaseAuthRepository implements AuthRepository {
     this.isConfigured = true,
     this._allowLegacyFallbackWithoutFirebase = false,
   })  : _injectedFirebaseAuth = firebaseAuth,
-        _googleSignIn = googleSignIn ??
-            GoogleSignIn(
-              scopes: const ['email', 'profile'],
-              serverClientId:
-                  _serverClientId.isNotEmpty ? _serverClientId : null,
-            ) {
+        _googleSignIn = googleSignIn ?? GoogleSignIn.instance {
     final cached = _db.getAccountSession();
     if (cached != null && cached.isAuthenticated) {
       _currentCachedUser = cached;
@@ -36,6 +31,16 @@ class FirebaseAuthRepository implements AuthRepository {
     'GOOGLE_SERVER_CLIENT_ID',
     defaultValue: '',
   );
+
+  bool _isGoogleSignInInitialized = false;
+
+  Future<void> _ensureInitialized() async {
+    if (_isGoogleSignInInitialized) return;
+    await _googleSignIn.initialize(
+      serverClientId: _serverClientId.isNotEmpty ? _serverClientId : null,
+    );
+    _isGoogleSignInInitialized = true;
+  }
 
   final AppDatabase _db;
   final fb_auth.FirebaseAuth? _injectedFirebaseAuth;
@@ -181,12 +186,9 @@ class FirebaseAuthRepository implements AuthRepository {
     }
 
     try {
-      final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        throw Exception('Google Sign-In canceled by user');
-      }
-
-      final googleAuth = await googleUser.authentication;
+      await _ensureInitialized();
+      final googleUser = await _googleSignIn.authenticate();
+      final googleAuth = googleUser.authentication;
       final auth = _firebaseAuth;
       if (auth == null && !_allowLegacyFallbackWithoutFirebase) {
         try {
@@ -204,7 +206,6 @@ class FirebaseAuthRepository implements AuthRepository {
       final UserAccount user;
       if (auth != null) {
         final credential = fb_auth.GoogleAuthProvider.credential(
-          accessToken: googleAuth.accessToken,
           idToken: googleAuth.idToken,
         );
         final userCredential = await auth.signInWithCredential(credential);
@@ -244,11 +245,32 @@ class FirebaseAuthRepository implements AuthRepository {
       _currentCachedUser = user;
       _emit(user);
       return user;
-    } on PlatformException catch (e) {
-      if (e.code == GoogleSignIn.kSignInCanceledError) {
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
         throw Exception('Google Sign-In canceled by user');
       }
-      if (e.code == GoogleSignIn.kNetworkError) {
+      final desc = e.description ?? '';
+      if (e.code == GoogleSignInExceptionCode.clientConfigurationError ||
+          e.code == GoogleSignInExceptionCode.providerConfigurationError ||
+          RegExp(r'\b(ApiException:\s*10|DEVELOPER_ERROR)\b').hasMatch(desc)) {
+        throw Exception(
+          'Google Sign-In is unavailable for this build signature. '
+          'Please verify your app signing configuration.',
+        );
+      }
+      if (desc.toLowerCase().contains('network')) {
+        throw Exception(
+          'Network error during Google Sign-In. Please check your connection.',
+        );
+      }
+      throw Exception(
+        'Google Sign-In failed: ${desc.isNotEmpty ? desc : e.code.name}',
+      );
+    } on PlatformException catch (e) {
+      if (e.code == 'sign_in_canceled' || e.code == 'canceled') {
+        throw Exception('Google Sign-In canceled by user');
+      }
+      if (e.code == 'network_error') {
         throw Exception(
           'Network error during Google Sign-In. Please check your connection.',
         );
@@ -282,13 +304,10 @@ class FirebaseAuthRepository implements AuthRepository {
     final fbUser = auth?.currentUser;
 
     if (fbUser != null) {
-      final googleUser =
-          await _googleSignIn.signInSilently() ?? await _googleSignIn.signIn();
-      if (googleUser == null) {
-        throw Exception(
-          'Re-authentication canceled. Account was not deleted.',
-        );
-      }
+      await _ensureInitialized();
+      final lightweight = _googleSignIn.attemptLightweightAuthentication();
+      final googleUser = (lightweight != null ? await lightweight : null) ??
+          await _googleSignIn.authenticate();
       final expectedEmail = fbUser.email?.trim().toLowerCase();
       final selectedEmail = googleUser.email.trim().toLowerCase();
       if (expectedEmail != null &&
@@ -298,9 +317,8 @@ class FirebaseAuthRepository implements AuthRepository {
           'Please select the signed-in Google account (${fbUser.email}) to confirm deletion.',
         );
       }
-      final googleAuth = await googleUser.authentication;
+      final googleAuth = googleUser.authentication;
       final credential = fb_auth.GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
       await fbUser.reauthenticateWithCredential(credential);
