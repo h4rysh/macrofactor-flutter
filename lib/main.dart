@@ -161,22 +161,24 @@ Future<void> main() async {
   _configureGlobalErrorBoundaries();
   unawaited(_sweepStaleExportTempFiles());
 
-  try {
-    await Firebase.initializeApp();
-    if (Firebase.apps.isNotEmpty) {
-      await FirebaseCrashlytics.instance
-          .setCrashlyticsCollectionEnabled(!kDebugMode);
-      if (!kDebugMode) {
-        _configureGlobalErrorBoundaries(enableCrashlytics: true);
+  Future<void> initializeFirebase() async {
+    try {
+      await Firebase.initializeApp();
+      if (Firebase.apps.isNotEmpty) {
+        await FirebaseCrashlytics.instance
+            .setCrashlyticsCollectionEnabled(!kDebugMode);
+        if (!kDebugMode) {
+          _configureGlobalErrorBoundaries(enableCrashlytics: true);
+        }
       }
+    } catch (e, st) {
+      developer.log(
+        'Firebase.initializeApp skipped or failed; continuing with local fallback',
+        name: 'Startup',
+        error: e,
+        stackTrace: st,
+      );
     }
-  } catch (e, st) {
-    developer.log(
-      'Firebase.initializeApp skipped or failed; continuing with local fallback',
-      name: 'Startup',
-      error: e,
-      stackTrace: st,
-    );
   }
 
   // Android 15 & modern mobile edge-to-edge system UI configuration
@@ -196,8 +198,12 @@ Future<void> main() async {
 
   Object? startupError;
 
-  // Startup try/catch guard for AppDatabase.open() (ISS-8-01)
-  final db = await _openDatabase((e) => startupError = e);
+  // Startup try/catch guard for AppDatabase.open() run concurrently with Firebase init (PERF-03)
+  final startupResults = await Future.wait<Object?>([
+    initializeFirebase(),
+    _openDatabase((e) => startupError = e),
+  ]);
+  final db = startupResults[1] as AppDatabase?;
 
   // Safe error UI fallback when database fails fatally
   if (db == null) {

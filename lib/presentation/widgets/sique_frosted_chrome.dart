@@ -47,27 +47,29 @@ class SiqueFrostedChrome extends StatelessWidget {
 
     final hasUniformBorder = !showTopBorder && !showBottomBorder;
 
-    return ClipRRect(
-      borderRadius: effectiveRadius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: sigmaX, sigmaY: sigmaY),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: effectiveBg,
-            borderRadius: hasUniformBorder ? effectiveRadius : null,
-            border: Border(
-              top: showTopBorder
-                  ? BorderSide(color: resolvedBorder, width: 1.0)
-                  : BorderSide.none,
-              bottom: showBottomBorder
-                  ? BorderSide(color: resolvedBorder, width: 1.0)
-                  : BorderSide.none,
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: effectiveRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: sigmaX, sigmaY: sigmaY),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              color: effectiveBg,
+              borderRadius: hasUniformBorder ? effectiveRadius : null,
+              border: Border(
+                top: showTopBorder
+                    ? BorderSide(color: resolvedBorder, width: 1.0)
+                    : BorderSide.none,
+                bottom: showBottomBorder
+                    ? BorderSide(color: resolvedBorder, width: 1.0)
+                    : BorderSide.none,
+              ),
             ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: child,
+            child: SafeArea(
+              top: false,
+              child: child,
+            ),
           ),
         ),
       ),

@@ -93,6 +93,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onResume() {
         SiqueSoundEngine.resume()
+        SiqueHapticEngine.invalidatePolicyCache()
         super.onResume()
     }
 }

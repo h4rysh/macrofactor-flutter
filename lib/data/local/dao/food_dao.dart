@@ -24,12 +24,16 @@ String _generateSyncUuidV4() {
 
 /// Data Access Object managing foods catalog, portion units, full-text search, and multi-tenant food logs.
 class FoodDao {
-  FoodDao(this._db,
-      {this.userId = 'default_user',
-      String Function()? userIdProvider,
-      this.dbPath})
-      : _userIdProvider = userIdProvider {
-    _ensureIndexes();
+  FoodDao(
+    this._db, {
+    this.userId = 'default_user',
+    String Function()? userIdProvider,
+    this.dbPath,
+    Map<int, int>? initialFreqMap,
+  }) : _userIdProvider = userIdProvider {
+    if (initialFreqMap != null) {
+      _freqCacheByUser[userId] = initialFreqMap;
+    }
   }
 
   final CommonDatabase _db;
@@ -51,25 +55,6 @@ class FoodDao {
   /// Active tenant user id for multi-tenant data scoping.
   String get effectiveUserId =>
       _userIdProvider != null ? _userIdProvider!() : userId;
-
-  /// Ensures SQLite indexes on portion_units and multi-tenant food_logs exist.
-  void _ensureIndexes() {
-    try {
-      _db.execute(
-        'CREATE INDEX IF NOT EXISTS idx_portion_units_food_id ON portion_units(food_id);',
-      );
-      _db.execute(
-        'CREATE INDEX IF NOT EXISTS idx_food_logs_user_date ON food_logs(user_id, date, logged_at);',
-      );
-    } catch (e, st) {
-      developer.log(
-        '_ensureIndexes note in FoodDao',
-        name: 'FoodDao',
-        error: e,
-        stackTrace: st,
-      );
-    }
-  }
 
   /// Sanitizes an input search string for SQLite FTS5 by stripping control operators
   /// and enclosing each tokenized search term in double quotes, escaping internal quotes as `""`
@@ -98,9 +83,10 @@ class FoodDao {
     final uid = userId ?? effectiveUserId;
     final path = dbPath;
     if (path != null && path.isNotEmpty) {
+      final freqMap = _loadUserFoodFrequencyMap(uid);
       try {
         return await Isolate.run(
-          () => _isolateSearchFoods(path, query, limit, uid),
+          () => _isolateSearchFoods(path, query, limit, uid, freqMap),
         );
       } catch (e, st) {
         developer.log(
@@ -124,9 +110,17 @@ class FoodDao {
     final uid = userId ?? effectiveUserId;
     final path = dbPath;
     if (path != null && path.isNotEmpty) {
+      final freqMap = _loadUserFoodFrequencyMap(uid);
       try {
         return await Isolate.run(
-          () => _isolateSearchFoodsFiltered(path, query, filterKey, limit, uid),
+          () => _isolateSearchFoodsFiltered(
+            path,
+            query,
+            filterKey,
+            limit,
+            uid,
+            freqMap,
+          ),
         );
       } catch (e, st) {
         developer.log(
@@ -151,12 +145,18 @@ class FoodDao {
     String filterKey,
     int limit,
     String userId,
+    Map<int, int> freqMap,
   ) {
     final isolateDb = sqlite3.open(path);
     try {
       isolateDb.execute('PRAGMA busy_timeout = 5000;');
       isolateDb.execute('PRAGMA query_only = ON;');
-      final dao = FoodDao(isolateDb, dbPath: path, userId: userId);
+      final dao = FoodDao(
+        isolateDb,
+        dbPath: path,
+        userId: userId,
+        initialFreqMap: freqMap,
+      );
       return dao.searchFoodsFiltered(
         query,
         filterKey: filterKey,
@@ -173,12 +173,18 @@ class FoodDao {
     String query,
     int limit,
     String userId,
+    Map<int, int> freqMap,
   ) {
     final isolateDb = sqlite3.open(path);
     try {
       isolateDb.execute('PRAGMA busy_timeout = 5000;');
       isolateDb.execute('PRAGMA query_only = ON;');
-      final dao = FoodDao(isolateDb, dbPath: path, userId: userId);
+      final dao = FoodDao(
+        isolateDb,
+        dbPath: path,
+        userId: userId,
+        initialFreqMap: freqMap,
+      );
       return dao.searchFoods(query, limit: limit, userId: userId);
     } finally {
       isolateDb.dispose();
@@ -217,6 +223,93 @@ class FoodDao {
     }
   }
 
+  static const String _popularStaplesFtsQuery =
+      '"masala chai" OR "filter coffee" OR "steamed white rice" OR roti OR '
+      'chapati OR phulka OR "boiled egg" OR omelette OR idli OR dosa OR '
+      '"dal tadka" OR "chicken breast" OR "chicken curry" OR paneer OR curd OR '
+      'poha OR upma OR sambar OR banana OR oats OR "whey protein" OR paratha OR '
+      'biryani OR khichdi OR rajma OR chole OR samosa OR vada OR milk OR apple OR '
+      'almonds OR "peanut butter" OR bread';
+
+  List<FoodItem> _loadEmptyBrowseCandidates({
+    required String uid,
+    required Map<int, int> freqMap,
+    required int safeLimit,
+    String filterKey = 'all',
+    String? filterPredicate,
+  }) {
+    final byId = <int, FoodItem>{};
+    final hasFilter = filterKey != 'all' &&
+        filterPredicate != null &&
+        filterPredicate.isNotEmpty;
+    final predSuffix = hasFilter ? ' AND ($filterPredicate)' : '';
+
+    // 1. User's top frequent foods (up to 60)
+    if (freqMap.isNotEmpty) {
+      final topIds = freqMap.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+      final ids = topIds.take(60).map((e) => e.key).toList();
+      final placeholders = List.filled(ids.length, '?').join(',');
+      final freqStmt = _db.prepare(
+        'SELECT * FROM foods WHERE id IN ($placeholders) AND is_verified >= 0 AND (created_by_user_id IS NULL OR created_by_user_id = ?)$predSuffix;',
+      );
+      try {
+        for (final row in freqStmt.select([...ids, uid])) {
+          final item = _mapFoodRowShallow(row);
+          byId[item.id] = item;
+        }
+      } finally {
+        freqStmt.dispose();
+      }
+    }
+
+    // 2. Curated popular Indian staples via bounded FTS5 query (up to 200)
+    try {
+      final ftsPred = hasFilter
+          ? ' AND (${FoodSearchFilterSql.buildFilterPredicate(filterKey, 'f')})'
+          : '';
+      final ftsStmt = _db.prepare('''
+        SELECT f.* FROM foods_fts fts
+        JOIN foods f ON f.id = fts.rowid
+        WHERE foods_fts MATCH ? AND f.is_verified >= 0
+          AND (f.created_by_user_id IS NULL OR f.created_by_user_id = ?)$ftsPred
+        ORDER BY bm25(foods_fts)
+        LIMIT 200;
+      ''');
+      try {
+        for (final row in ftsStmt.select([_popularStaplesFtsQuery, uid])) {
+          final item = _mapFoodRowShallow(row);
+          byId.putIfAbsent(item.id, () => item);
+        }
+      } finally {
+        ftsStmt.dispose();
+      }
+    } on SqliteException catch (_) {
+      // FTS table may be absent in minimal unit-test databases; fallback below handles it.
+    }
+
+    // 3. Bounded fallback ordered by verification status & catalog ID
+    final fallbackLimit = math.max(200, safeLimit * 4);
+    final stmt = _db.prepare(
+      'SELECT * FROM foods WHERE is_verified >= 0 AND (created_by_user_id IS NULL OR created_by_user_id = ?)$predSuffix ORDER BY is_verified DESC, id ASC LIMIT ?;',
+    );
+    try {
+      for (final row in stmt.select([uid, fallbackLimit])) {
+        final item = _mapFoodRowShallow(row);
+        byId.putIfAbsent(item.id, () => item);
+      }
+    } finally {
+      stmt.dispose();
+    }
+
+    final ranked = FoodSearchRanker.rank(
+      byId.values.toList(),
+      '',
+      frequencyMap: freqMap,
+    );
+    return _attachPortionUnitsBatch(ranked.take(safeLimit).toList());
+  }
+
   /// Searches foods using SQLite FTS5 with operator escaping and rank ordering, falling back to LIKE.
   /// Ranks and slices candidates BEFORE batch-loading `portion_units` to avoid N+1 SQLite storms.
   List<FoodItem> searchFoods(String query, {int limit = 30, String? userId}) {
@@ -225,20 +318,11 @@ class FoodDao {
     final freqMap = _loadUserFoodFrequencyMap(uid);
     final ftsQuery = sanitizeFts5Query(query);
     if (ftsQuery.isEmpty && query.trim().isEmpty) {
-      final stmt = _db.prepare(
-        'SELECT * FROM foods WHERE is_verified >= 0 AND (created_by_user_id IS NULL OR created_by_user_id = ?);',
+      return _loadEmptyBrowseCandidates(
+        uid: uid,
+        freqMap: freqMap,
+        safeLimit: safeLimit,
       );
-      try {
-        final result = stmt.select([uid]);
-        final ranked = FoodSearchRanker.rank(
-          result.map(_mapFoodRowShallow).toList(),
-          '',
-          frequencyMap: freqMap,
-        );
-        return _attachPortionUnitsBatch(ranked.take(safeLimit).toList());
-      } finally {
-        stmt.dispose();
-      }
     }
 
     if (ftsQuery.isNotEmpty) {
@@ -1048,19 +1132,13 @@ class FoodDao {
     final freqMap = _loadUserFoodFrequencyMap(uid);
     if (trimmed.isEmpty) {
       final predicate = FoodSearchFilterSql.buildFilterPredicate(filterKey, '');
-      final stmt = _db.prepare(
-        'SELECT * FROM foods WHERE is_verified >= 0 AND (created_by_user_id IS NULL OR created_by_user_id = ?) AND ($predicate);',
+      return _loadEmptyBrowseCandidates(
+        uid: uid,
+        freqMap: freqMap,
+        safeLimit: safeLimit,
+        filterKey: filterKey,
+        filterPredicate: predicate,
       );
-      try {
-        final ranked = FoodSearchRanker.rank(
-          stmt.select([uid]).map(_mapFoodRowShallow).toList(),
-          '',
-          frequencyMap: freqMap,
-        );
-        return _attachPortionUnitsBatch(ranked.take(safeLimit).toList());
-      } finally {
-        stmt.dispose();
-      }
     }
 
     final sanitized = sanitizeFts5Query(trimmed);

@@ -12,11 +12,14 @@ class DatabaseMigrations {
   static const int busyTimeoutMs = 5000;
 
   /// Applies necessary schema migrations and performance pragmas to the database.
-  static void initializeAndMigrate(CommonDatabase db,
+  /// Returns `true` if any schema migration step executed.
+  static bool initializeAndMigrate(CommonDatabase db,
       {bool isInMemory = false}) {
     // 1. Enforce SQLite runtime integrity and performance pragmas
     db.execute('PRAGMA foreign_keys = ON;');
     db.execute('PRAGMA busy_timeout = $busyTimeoutMs;');
+    db.execute('PRAGMA temp_store = MEMORY;');
+    db.execute('PRAGMA cache_size = -4000;');
     if (!isInMemory) {
       try {
         db.execute('PRAGMA journal_mode = WAL;');
@@ -36,18 +39,20 @@ class DatabaseMigrations {
     final currentDbVersion = versionResult.first.values.first as int;
 
     // Guard against downgrading future database versions
-    if (currentDbVersion > currentVersion) {
-      developer.log(
-        'Database version $currentDbVersion is newer than app currentVersion $currentVersion; skipping migration to prevent downgrade overwrite',
-        name: 'DatabaseMigrations',
-      );
-      return;
+    if (currentDbVersion >= currentVersion) {
+      if (currentDbVersion > currentVersion) {
+        developer.log(
+          'Database version $currentDbVersion is newer than app currentVersion $currentVersion; skipping migration to prevent downgrade overwrite',
+          name: 'DatabaseMigrations',
+        );
+      }
+      return false;
     }
 
     // 3. Fresh-install fast-path (avoids running v1..v9 DDL/rebuilds 3x)
     if (currentDbVersion == 0) {
       _runStep(db, currentVersion, _applyFreshV10Schema);
-      return;
+      return true;
     }
 
     // 4. Incremental migration ladder with transactional safety (existing DBs)
@@ -90,6 +95,7 @@ class DatabaseMigrations {
     if (currentDbVersion < 10) {
       _runStep(db, 10, _applyVersion10);
     }
+    return true;
   }
 
   /// Public test-friendly hook for running an isolated migration step.

@@ -2,6 +2,7 @@ package com.h4rysh.sique
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -11,18 +12,50 @@ import android.provider.Settings
 /**
  * Native Android haptic primitive engine for Sique.
  *
- * Uses Android 11+ (API 30/31+) [VibrationEffect.Composition] primitives for
- * crisp, mechanical tactile feedback while automatically falling back to
- * predefined effects or one-shot waveforms on older or limited hardware.
- * Always respects the device's system Touch Feedback setting.
+ * - Caches [Vibrator] and hardware primitive capabilities once on first use so
+ *   120Hz scrubbing performs zero capability binder IPCs per tick.
+ * - Caches `HAPTIC_FEEDBACK_ENABLED` for 250ms (invalidated in `MainActivity.onResume`).
+ * - Falls back to [VibrationEffect.DEFAULT_AMPLITUDE] with ERM-perceptible durations
+ *   on budget motors where `hasAmplitudeControl()` is false.
  */
 object SiqueHapticEngine {
+    private const val POLICY_CACHE_MS = 250L
+
+    private class Capabilities(
+        val hasVibrator: Boolean,
+        val hasAmplitudeControl: Boolean,
+        val lowTick: Boolean,
+        val tick: Boolean,
+        val click: Boolean,
+        val thud: Boolean,
+        val quickRise: Boolean,
+    )
+
+    private val lock = Any()
+
+    @Volatile
+    private var cachedVibrator: Vibrator? = null
+
+    @Volatile
+    private var cachedCaps: Capabilities? = null
+
+    @Volatile
+    private var cachedEnabled: Boolean = true
+
+    @Volatile
+    private var lastPolicyCheckMs: Long = -POLICY_CACHE_MS
+
+    fun invalidatePolicyCache() {
+        lastPolicyCheckMs = -POLICY_CACHE_MS
+    }
+
     fun play(context: Context, pattern: String): Boolean {
-        if (!isSystemHapticsEnabled(context)) return false
-        val vibrator = resolveVibrator(context) ?: return false
+        val appContext = context.applicationContext
+        if (!isSystemHapticsEnabled(appContext)) return false
+        val (vibrator, caps) = resolveVibratorAndCaps(appContext) ?: return false
+        if (!caps.hasVibrator) return false
         return try {
-            if (!vibrator.hasVibrator()) return false
-            val effect = buildEffect(vibrator, pattern) ?: return false
+            val effect = buildEffect(caps, pattern) ?: return false
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val attrs = VibrationAttributes.Builder()
                     .setUsage(VibrationAttributes.USAGE_TOUCH)
@@ -38,61 +71,118 @@ object SiqueHapticEngine {
         }
     }
 
-    private fun isSystemHapticsEnabled(context: Context): Boolean {
-        return try {
+    private fun isSystemHapticsEnabled(appContext: Context): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastPolicyCheckMs < POLICY_CACHE_MS) {
+            return cachedEnabled
+        }
+        val enabled = try {
             Settings.System.getInt(
-                context.contentResolver,
+                appContext.contentResolver,
                 Settings.System.HAPTIC_FEEDBACK_ENABLED,
                 1
             ) != 0
         } catch (_: Throwable) {
             true
         }
+        cachedEnabled = enabled
+        lastPolicyCheckMs = now
+        return enabled
     }
 
-    private fun resolveVibrator(context: Context): Vibrator? {
-        return try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val manager =
-                    context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                manager?.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    private fun resolveVibratorAndCaps(appContext: Context): Pair<Vibrator, Capabilities>? {
+        val existingV = cachedVibrator
+        val existingC = cachedCaps
+        if (existingV != null && existingC != null) {
+            return existingV to existingC
+        }
+        return synchronized(lock) {
+            val v = cachedVibrator ?: try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val manager =
+                        appContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                    manager?.defaultVibrator
+                } else {
+                    @Suppress("DEPRECATION")
+                    appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                }
+            } catch (_: Throwable) {
+                null
+            } ?: return@synchronized null
+
+            cachedVibrator = v
+            val c = cachedCaps ?: try {
+                val hasVib = v.hasVibrator()
+                val hasAmp = v.hasAmplitudeControl()
+                val isR = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                val isS = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                Capabilities(
+                    hasVibrator = hasVib,
+                    hasAmplitudeControl = hasAmp,
+                    lowTick = hasVib && isS &&
+                        v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_LOW_TICK),
+                    tick = hasVib && isR &&
+                        v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK),
+                    click = hasVib && isR &&
+                        v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK),
+                    thud = hasVib && isS &&
+                        v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_THUD),
+                    quickRise = hasVib && isR &&
+                        v.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE),
+                )
+            } catch (_: Throwable) {
+                Capabilities(
+                    hasVibrator = true,
+                    hasAmplitudeControl = false,
+                    lowTick = false,
+                    tick = false,
+                    click = false,
+                    thud = false,
+                    quickRise = false,
+                )
             }
-        } catch (_: Throwable) {
-            null
+            cachedCaps = c
+            v to c
         }
     }
 
-    private fun buildEffect(vibrator: Vibrator, pattern: String): VibrationEffect? {
+    private fun oneShot(caps: Capabilities, durationMs: Long, amp: Int, ermDurationMs: Long): VibrationEffect {
+        return if (caps.hasAmplitudeControl) {
+            VibrationEffect.createOneShot(durationMs, amp)
+        } else {
+            VibrationEffect.createOneShot(ermDurationMs, VibrationEffect.DEFAULT_AMPLITUDE)
+        }
+    }
+
+    private fun waveform(caps: Capabilities, timings: LongArray, amps: IntArray): VibrationEffect {
+        return if (caps.hasAmplitudeControl) {
+            VibrationEffect.createWaveform(timings, amps, -1)
+        } else {
+            VibrationEffect.createWaveform(timings, -1)
+        }
+    }
+
+    private fun buildEffect(caps: Capabilities, pattern: String): VibrationEffect? {
         return when (pattern) {
-            "selection", "detent" -> buildDetent(vibrator)
-            "light" -> buildLight(vibrator)
-            "medium" -> buildMedium(vibrator)
-            "heavy" -> buildHeavy(vibrator)
-            "thresholdSnap" -> buildThresholdSnap(vibrator)
-            "success" -> buildSuccess(vibrator)
-            "milestoneBloom" -> buildMilestoneBloom(vibrator)
-            "warning" -> buildWarning(vibrator)
+            "selection", "detent" -> buildDetent(caps)
+            "light" -> buildLight(caps)
+            "medium" -> buildMedium(caps)
+            "heavy" -> buildHeavy(caps)
+            "thresholdSnap" -> buildThresholdSnap(caps)
+            "success" -> buildSuccess(caps)
+            "milestoneBloom" -> buildMilestoneBloom(caps)
+            "warning" -> buildWarning(caps)
             else -> null
         }
     }
 
-    private fun supportsAll(vibrator: Vibrator, vararg primitives: Int): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-            vibrator.areAllPrimitivesSupported(*primitives)
-    }
-
-    private fun buildDetent(vibrator: Vibrator): VibrationEffect {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_LOW_TICK)
-        ) {
+    private fun buildDetent(caps: Capabilities): VibrationEffect {
+        if (caps.lowTick) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, 0.45f)
                 .compose()
         }
-        if (supportsAll(vibrator, VibrationEffect.Composition.PRIMITIVE_TICK)) {
+        if (caps.tick) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.40f)
                 .compose()
@@ -100,11 +190,11 @@ object SiqueHapticEngine {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
         }
-        return VibrationEffect.createOneShot(8L, 50)
+        return oneShot(caps, 8L, 50, 12L)
     }
 
-    private fun buildLight(vibrator: Vibrator): VibrationEffect {
-        if (supportsAll(vibrator, VibrationEffect.Composition.PRIMITIVE_TICK)) {
+    private fun buildLight(caps: Capabilities): VibrationEffect {
+        if (caps.tick) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.65f)
                 .compose()
@@ -112,11 +202,11 @@ object SiqueHapticEngine {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
         }
-        return VibrationEffect.createOneShot(12L, 80)
+        return oneShot(caps, 12L, 80, 16L)
     }
 
-    private fun buildMedium(vibrator: Vibrator): VibrationEffect {
-        if (supportsAll(vibrator, VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+    private fun buildMedium(caps: Capabilities): VibrationEffect {
+        if (caps.click) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.75f)
                 .compose()
@@ -124,18 +214,16 @@ object SiqueHapticEngine {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
         }
-        return VibrationEffect.createOneShot(18L, 125)
+        return oneShot(caps, 18L, 125, 24L)
     }
 
-    private fun buildHeavy(vibrator: Vibrator): VibrationEffect {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_THUD)
-        ) {
+    private fun buildHeavy(caps: Capabilities): VibrationEffect {
+        if (caps.thud) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 0.85f)
                 .compose()
         }
-        if (supportsAll(vibrator, VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+        if (caps.click) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1.0f)
                 .compose()
@@ -143,11 +231,11 @@ object SiqueHapticEngine {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK)
         }
-        return VibrationEffect.createOneShot(28L, 200)
+        return oneShot(caps, 28L, 200, 35L)
     }
 
-    private fun buildThresholdSnap(vibrator: Vibrator): VibrationEffect {
-        if (supportsAll(vibrator, VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+    private fun buildThresholdSnap(caps: Capabilities): VibrationEffect {
+        if (caps.click) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.88f)
                 .compose()
@@ -155,16 +243,11 @@ object SiqueHapticEngine {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK)
         }
-        return VibrationEffect.createOneShot(16L, 160)
+        return oneShot(caps, 16L, 160, 22L)
     }
 
-    private fun buildSuccess(vibrator: Vibrator): VibrationEffect {
-        if (supportsAll(
-                vibrator,
-                VibrationEffect.Composition.PRIMITIVE_TICK,
-                VibrationEffect.Composition.PRIMITIVE_CLICK
-            )
-        ) {
+    private fun buildSuccess(caps: Capabilities): VibrationEffect {
+        if (caps.tick && caps.click) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.55f)
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.85f, 60)
@@ -173,21 +256,15 @@ object SiqueHapticEngine {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK)
         }
-        return VibrationEffect.createWaveform(
-            longArrayOf(0L, 12L, 60L, 20L),
+        return waveform(
+            caps,
+            longArrayOf(0L, 16L, 60L, 24L),
             intArrayOf(0, 90, 0, 160),
-            -1
         )
     }
 
-    private fun buildMilestoneBloom(vibrator: Vibrator): VibrationEffect {
-        if (supportsAll(
-                vibrator,
-                VibrationEffect.Composition.PRIMITIVE_QUICK_RISE,
-                VibrationEffect.Composition.PRIMITIVE_CLICK,
-                VibrationEffect.Composition.PRIMITIVE_TICK
-            )
-        ) {
+    private fun buildMilestoneBloom(caps: Capabilities): VibrationEffect {
+        if (caps.quickRise && caps.click && caps.tick) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE, 0.65f)
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.95f, 35)
@@ -197,23 +274,21 @@ object SiqueHapticEngine {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK)
         }
-        return VibrationEffect.createWaveform(
-            longArrayOf(0L, 18L, 35L, 24L, 45L, 12L),
+        return waveform(
+            caps,
+            longArrayOf(0L, 18L, 35L, 28L, 45L, 16L),
             intArrayOf(0, 100, 0, 190, 0, 110),
-            -1
         )
     }
 
-    private fun buildWarning(vibrator: Vibrator): VibrationEffect {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_THUD)
-        ) {
+    private fun buildWarning(caps: Capabilities): VibrationEffect {
+        if (caps.thud) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 0.80f)
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 0.60f, 55)
                 .compose()
         }
-        if (supportsAll(vibrator, VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+        if (caps.click) {
             return VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.90f)
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.65f, 55)
@@ -222,10 +297,10 @@ object SiqueHapticEngine {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK)
         }
-        return VibrationEffect.createWaveform(
-            longArrayOf(0L, 24L, 55L, 16L),
+        return waveform(
+            caps,
+            longArrayOf(0L, 24L, 55L, 20L),
             intArrayOf(0, 180, 0, 120),
-            -1
         )
     }
 }

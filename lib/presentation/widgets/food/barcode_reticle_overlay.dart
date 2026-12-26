@@ -72,7 +72,6 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
       if (widget.detected) {
         _controller.stop();
         _controller.value = 0.5;
-        AppHaptics.successFeedback();
         if (disableAnimations || isTestBinding) {
           _lockController.value = 1.0;
         } else {

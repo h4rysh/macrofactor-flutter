@@ -80,10 +80,13 @@ class AppDatabase {
         diaryToolsDao = DiaryToolsDao(_db),
         biometricsDao = BiometricsDao(_db) {
     _wireDaoUserIds();
-    DatabaseMigrations.initializeAndMigrate(_db, isInMemory: isInMemory);
-    _initializeFtsAndTriggers();
-    _initializeIndexes();
-    _ensureMultiTenancySupport();
+    final migrated =
+        DatabaseMigrations.initializeAndMigrate(_db, isInMemory: isInMemory);
+    if (migrated || isInMemory) {
+      _initializeFtsAndTriggers();
+      _initializeIndexes();
+      _ensureMultiTenancySupport();
+    }
   }
 
   /// Current version of the bundled `assets/database/foods_master.db` catalog.
