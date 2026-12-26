@@ -1,6 +1,6 @@
 # Sique Documentation
 
-Central index for Sique's technical, algorithmic, design, and privacy documentation (`v5.1.1+52`).
+Central index for Sique's technical, algorithmic, design, and privacy documentation (`v5.1.2+53`).
 
 ## Core Specs
 

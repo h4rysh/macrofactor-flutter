@@ -8,7 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/h4rysh/sique?style=flat-square&color=C4163C&label=Release)](https://github.com/h4rysh/sique/releases/latest)
 ![Flutter](https://img.shields.io/badge/Flutter-3.47+-02569B?style=flat-square&logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.7+-0175C2?style=flat-square&logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-1%2C245%20Passing-2EA44F?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests-1%2C255%20Passing-2EA44F?style=flat-square)
 ![Analysis](https://img.shields.io/badge/Analysis-0%20Issues-2EA44F?style=flat-square)
 ![SQLite](https://img.shields.io/badge/SQLite-v10%20WAL%20%2B%20FTS5-003B57?style=flat-square&logo=sqlite&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-555555?style=flat-square)
@@ -19,7 +19,7 @@ Sique is an adherence-neutral nutritional coaching and metabolic expenditure app
 
 <br/>
 
-[**Download v5.1.1 APK (37.9 MB)**](https://github.com/h4rysh/sique/releases/latest) · [**Documentation**](docs/README.md) · [**Algorithms**](docs/ALGORITHMS.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Design System**](DESIGN.md) · [**Privacy**](docs/PRIVACY.md) · [**Changelog**](CHANGELOG.md)
+[**Download v5.1.2 APK (38.0 MB)**](https://github.com/h4rysh/sique/releases/latest) · [**Documentation**](docs/README.md) · [**Algorithms**](docs/ALGORITHMS.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Design System**](DESIGN.md) · [**Privacy**](docs/PRIVACY.md) · [**Changelog**](CHANGELOG.md)
 
 </div>
 
@@ -43,12 +43,12 @@ Sique is an adherence-neutral nutritional coaching and metabolic expenditure app
 |---|---|
 | **Metabolic Intelligence** | **`ExpenditureKalmanV5`** — 2D joint-state Kalman filter estimating true weight and daily TDEE with Huber `3σ` outlier clipping, autonomous day classification, Bayesian step prior, and 14-day rolling mean imputation. |
 | **Weight Trend Smoothing** | **`WeightTrendV2`** — Dual-pass causal + zero-phase EWMA smoothing with dynamic `Δt` scaling and median absolute deviation (MAD) biological noise envelope. |
-| **Spatial OS Motion & Dual Theme** | **Matte Obsidian Dark** & **Crisp Ceramic Light** themes with 3D sheet depth host (`SiqueSheetDepthHost`), container-morph transitions, circular theme/onboarding/check-in reveals, WCAG AA contrast, and 48dp touch targets. |
-| **Native Sound & Haptics** | **Zero-dependency Android engines** — `SiqueSoundEngine.kt` (`SoundPool`, 12 × 48 kHz C-pentatonic WAVs, zero audio-focus hijack, Silent/Vibrate/DND/Call/TalkBack auto-mute) + cached `SiqueHapticEngine.kt` with ERM motor fallbacks. |
+| **Spatial OS Motion & Dual Theme** | **Matte Obsidian Dark** & **Crisp Ceramic Light** themes with 3D sheet depth host (`SiqueSheetDepthHost`), fluid `SiquePageRoute.spatialRise` Food Search glide with frame-0 preloaded browse, container-morph transitions, circular theme/onboarding/check-in reveals, WCAG AA contrast, and 48dp touch targets. |
+| **Native Sound & Haptics** | **Zero-dependency Android engines** — HAL-calibrated `SiqueHapticEngine.kt` (API 33+ `USAGE_TOUCH`, `SiqueHapticSplashFactory` across Material buttons, `Haptic Feedback` toggle) + silence-first, whisper-quiet `SiqueSoundEngine.kt` (`SoundPool`, 16 × 48 kHz CC0 foley & RBJ modal WAVs with `>6 kHz < 3%`, tiered gain + media-volume compensation + BT A2DP detent guard) + atomic `AppFeedback.playPair`. |
 | **Indian & Global Food Catalog** | **4,413 curated foods** (`foods_master.db`) with offline SQLite FTS5 BM25 search, vernacular alias translation, regional portion units (*katori*, *roti*, *ladle*, grams), context-aware oil/ghee & air-fry modifiers, 36 micronutrients, and offline barcode caching. |
 | **Adaptive Coaching & Challenges** | **7-card clinical onboarding** (Age ≥ 18 & BMI ≥ 18.5 guardrails), energy-conserving 7-day Even vs. Shifted macro targets, frozen weekly check-ins with full revert, and **41 diet-adaptive weekly challenge templates**. |
 | **Local-First Sovereignty** | **SQLite v10 WAL** as single source of truth, optional owner-scoped Cloud Firestore sync protected by strict `firestore.rules`, AES-GCM encrypted backups, and one-tap complete cloud + local erasure. |
-| **Ecosystem Integrations** | **Google Health Connect** two-way sync (with manual-entry conflict protection) and a native Android **home-screen macro widget**. |
+| **Ecosystem Integrations** | **Google Health Connect** two-way sync (parallelized step aggregation, incremental 3–14d pull-to-refresh with timeout guards, and manual-entry conflict protection) and a native Android **home-screen macro widget**. |
 
 ---
 
@@ -61,7 +61,7 @@ graph TD
     subgraph Presentation ["Presentation Layer (Flutter + Riverpod 2)"]
         Screens["Screens & Modals"]
         Motion["Spatial OS Motion & Dual-Theme Design System"]
-        Feedback["AppSounds & AppHaptics Coordinators"]
+        Feedback["AppFeedback, AppSounds & AppHaptics"]
         Providers["Scoped StateNotifiers & Query Providers"]
     end
 

@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.1.2] - 2026-12-26
+
+### 🔊 Tactile Haptics & Silence-First, Whisper-Quiet Audio
+- **HAL-Calibrated Haptics (`SiqueHapticEngine.kt`):** Skipped deprecated `Settings.System.HAPTIC_FEEDBACK_ENABLED` gate on Android 13+ (API 33+) so `VibrationAttributes.USAGE_TOUCH` governs touch feedback natively; split `selection` (`TICK @ 0.75f`) from `detent` (`LOW_TICK @ 0.75f`); replaced weak `PRIMITIVE_THUD` on `heavy` and `warning` with `PRIMITIVE_CLICK`; widened `milestoneBloom` gaps to `65ms / 70ms`.
+- **Full Tactile Button Coverage & User Control:** Added zero-paint `SiqueHapticSplashFactory` across Material `ElevatedButton`, `OutlinedButton`, `TextButton`, and `IconButton` themes (zero double-fires), finger-down press haptics on `SiqueButton` / center FAB, and a persistent **Haptic Feedback** toggle (`hapticsEnabledProvider`) under **More → Preferences**.
+- **Silence-First, Whisper-Quiet Sound (`SiqueSoundEngine.kt`):** Kept audio strictly on `SiqueWeightRuler`, `log_food`, `weight_settle`, `barcode_lock`, `delete_undo`, `error_knock`, `milestone`, `theme_wipe`, and the Sound Effects preview tick. Added tiered gain (`0.10f`–`0.35f`), `STREAM_MUSIC` media-volume compensation (`>45%`), `0.50f` music ducking, Bluetooth A2DP/BLE detent suppression, and removed hard `SoundPool.stop()` clicks.
+- **Hybrid 16-Asset 48 kHz Audio Bank (`tool/generate_sounds.py`):** Combined curated CC0 dry foley (`tool/foley_cc0/`, Kenney Interface Sounds) with 2nd-order RBJ biquad modal synthesis dropped an octave (`C4–G5`). Added matched round-robin takes (`detent_2/3`, `tick_2/3`) and enforced hard acoustic gates (`>6 kHz <= 1.4%`, `PhoneSpk` spread `4.85 dB`, peak spread `5.00 dB`, tails `<= -60.5 dBFS`, `198.7 KB` total).
+- **Atomic `playPair` Bridge:** Added `com.h4rysh.sique/feedback` (`MainActivity.kt` + `AppFeedback.playPair`) so paired haptic + sound fire inside one native call.
+
+### ✨ Fluid Spatial Food Search & Fast Pull-to-Refresh
+- **Spatial Layer Rise (`SiquePageRoute.spatialRise`):** Replaced `FoodSearchScreen`'s rigid box-clip push with a fluid `320ms` vertical glide (`~8%` travel, `0.975 → 1.0` scale, `28px → 0px` corner morph) over a receding background screen via `SiqueSheetDepthScope`.
+- **Frame-0 Browse Cache & Clean Handoff:** Added `defaultFoodBrowseProvider` warmed post-frame in `ScaffoldWithNavBar` so `FoodSearchScreen` renders immediately with zero spinner/isolate stutter (keyboard stays closed on open), and updated `QuickActionsSheet` to push before removing the sheet route.
+- **Fast Dashboard Pull-to-Refresh:** Parallelized `HealthConnectSyncAdapter.fetchDailyStepsRange` in batches of 6 with `3s` per-day timeouts, added a `12s` `syncNow` timeout guard, refreshed local providers immediately when Health Connect isn't connected (`220ms` settle), and switched connected refreshes to an incremental `3–14` day window.
+
+### 🧹 UI Simplification
+- Removed `WhatIfEtaSimulator`, the legacy `TRAINING, FASTING & STEPS` telemetry card, and the `Send Test Notification` button.
+
+### 📦 Release Artifacts
+- Verified **1,255 / 1,255 tests passing** and `0` analyzer issues (`flutter analyze --no-pub --fatal-infos`).
+- Published slim split-per-ABI APKs: `app-arm64-v8a-release.apk` (**38.0 MB**), `app-armeabi-v7a-release.apk` (**34.6 MB**), `app-x86_64-release.apk` (**40.7 MB**), and `sha256sum.txt`.
+
+---
+
 ## [5.1.1] - 2026-12-26
 
 ### ✨ Spatial OS Motion & Tactile UI Craft
