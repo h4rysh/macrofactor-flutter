@@ -19,7 +19,7 @@ Sique is an adherence-neutral nutritional coaching and metabolic expenditure app
 
 <br/>
 
-[**Download v5.1.3 APK (38.0 MB)**](https://github.com/h4rysh/sique/releases/latest) · [**Documentation**](docs/README.md) · [**Algorithms**](docs/ALGORITHMS.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Design System**](DESIGN.md) · [**Privacy**](docs/PRIVACY.md) · [**Changelog**](CHANGELOG.md)
+[**Download v5.1.4 APK (38.0 MB)**](https://github.com/h4rysh/sique/releases/latest) · [**Documentation**](docs/README.md) · [**Algorithms**](docs/ALGORITHMS.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Design System**](DESIGN.md) · [**Privacy**](docs/PRIVACY.md) · [**Changelog**](CHANGELOG.md)
 
 </div>
 

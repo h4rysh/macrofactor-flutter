@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.1.4] - 2026-12-26
+
+### 🔥 Firebase Security, Crashlytics Hotfix & Cloud Sync Hardening
+- **Live Toast Crash Fix (`sique_snackbar_helper.dart`):** Resolved the live `v5.1.2`/`v5.1.3` Crashlytics `FATAL` `RangeError` (`c8371f9518b2ea680e6af4f200972f49`) by snapshotting the toast list immutably during build and capturing `entry.id` per dismissal closure instead of indexing the mutable list.
+- **Hardened Live Firestore Rules & Resiliency:** Pinned project binding via `.firebaserc` (`sique-app-harrish`), deployed the hardened 545-line `firestore.rules` to production, enabled Firestore delete protection (`DELETE_PROTECTION_ENABLED`), purged 3 stale Firebase Test Lab user trees, and closed 4 resolved legacy `v5.1.0`/`v5.1.1` Crashlytics issues.
+- **Privacy-Safe Crashlytics Telemetry (`crashlytics_telemetry.dart`):** Added low-cardinality diagnostic context keys (`app_version`, `auth_mode`, `theme_mode`, `storage_mode`), SHA-256 hashed non-PII user IDs (`uid_<16 hex>`), operational breadcrumbs, startup DB-fallback reporting, and Cloud Sync non-fatal telemetry (`sync_op`, `firebase_code`) with friendly UI error messages.
+- **Faster Daily-Bucket Cloud Sync:** Replaced full-history `getDayCompletions()` / `getAllDayNotes()` and dead workout-table scans inside `_pushDailyBucketNow` with bounded single-date SQLite lookups.
+- **Automated Rules Contract Tests:** Added `firestore_rules_contract_test.dart` verifying every Dart Firestore serializer payload stays within its `firestore.rules` `hasOnly([...])` allow-list.
+
+### 📦 Release Artifacts
+- Verified **1,270 / 1,270 tests passing** and `0` analyzer issues (`flutter analyze --no-pub --fatal-infos`).
+- Published slim split-per-ABI APKs: `app-arm64-v8a-release.apk` (**38.0 MB**), `app-armeabi-v7a-release.apk` (**34.6 MB**), `app-x86_64-release.apk` (**40.7 MB**), and `sha256sum.txt`.
+
+---
+
 ## [5.1.3] - 2026-12-26
 
 ### 🐛 Accessibility, Touch Targets & Phone UX Bugfixes
