@@ -172,6 +172,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
           loggedAt: widget.loggedAt,
         );
     AppHaptics.successFeedback();
+    AppSounds.logFood();
     Navigator.of(context).pop();
   }
 

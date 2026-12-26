@@ -125,6 +125,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
   void _onTabSelected(int index) {
     if (_currentIndex != index) {
       AppHaptics.selectionClick();
+      AppSounds.nav();
       _switchToTab(index);
     }
   }

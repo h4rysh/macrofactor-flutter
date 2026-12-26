@@ -399,12 +399,16 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
         }
         return true;
       },
-      onDismissed: (_) => onDelete(),
+      onDismissed: (_) {
+        AppSounds.deleteUndo();
+        onDelete();
+      },
       onUpdate: (details) {
         if (details.reached && !details.previousReached) {
           AppHaptics.thresholdSnap();
         } else if (!details.reached && details.previousReached) {
           AppHaptics.detent();
+          AppSounds.detent();
         }
         _swipeState.value = _SwipeFeedbackState(
           progress: details.progress,

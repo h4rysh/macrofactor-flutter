@@ -188,6 +188,7 @@ class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
                         final rounded = val.roundToDouble();
                         if (_draftCalories != rounded) {
                           AppHaptics.detent();
+                          AppSounds.detent();
                         }
                         setState(() => _draftCalories = rounded);
                       },

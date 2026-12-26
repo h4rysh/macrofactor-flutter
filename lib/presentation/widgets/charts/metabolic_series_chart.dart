@@ -104,6 +104,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart>
     final idx = (ratio * (count - 1)).round().clamp(0, count - 1);
     if (idx != _scrubIndex) {
       AppHaptics.detent();
+      AppSounds.detent();
       final targetRatio = (idx / (count - 1)).clamp(0.0, 1.0);
       final wasNull = _scrubIndex == null;
       final disableAnimations = MediaQuery.disableAnimationsOf(context);

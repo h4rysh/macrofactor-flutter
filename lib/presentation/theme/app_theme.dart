@@ -14,6 +14,7 @@ export 'tokens/app_colors.dart';
 export 'tokens/app_haptics.dart';
 export 'tokens/app_motion.dart';
 export 'tokens/app_radii.dart';
+export 'tokens/app_sounds.dart';
 export 'tokens/app_spacing.dart';
 export 'tokens/app_typography.dart';
 

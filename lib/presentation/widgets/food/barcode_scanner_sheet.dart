@@ -98,6 +98,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
         } else {
           _statusIsError = false;
           AppHaptics.successFeedback();
+          AppSounds.barcodeLock();
         }
       });
     } catch (_) {
@@ -141,6 +142,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
           loggedAt: widget.loggedAt,
         );
     AppHaptics.successFeedback();
+    AppSounds.logFood();
     Navigator.of(context).pop();
   }
 

@@ -374,6 +374,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     goalMilestoneCelebrated:
                                         goalMilestoneCelebrated,
                                     onGoalMilestoneReached: () {
+                                      AppSounds.milestone();
                                       db.settingsDao.setSetting(
                                         goalKey,
                                         'true',

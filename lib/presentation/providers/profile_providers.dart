@@ -5,6 +5,7 @@ import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/strategy_providers.dart';
+import 'package:sique/presentation/theme/tokens/app_sounds.dart';
 
 /// Default user profile when app is first installed.
 const defaultUserProfile = UserProfile(
@@ -150,4 +151,33 @@ final themeModeProvider =
   ref.watch(userDataEpochProvider);
   final db = ref.watch(databaseProvider);
   return ThemeModeNotifier(db, ref);
+});
+
+/// Manages whether Sique's Precision Tactile Instrument sound effects are enabled.
+class SoundEffectsNotifier extends StateNotifier<bool> {
+  SoundEffectsNotifier(this._db, [this._ref]) : super(_load(_db)) {
+    AppSounds.enabled = state;
+  }
+
+  final AppDatabase _db;
+  final Ref? _ref;
+
+  static bool _load(AppDatabase db) {
+    return db.getSetting('sound_effects_enabled', 'true').toLowerCase() !=
+        'false';
+  }
+
+  void setEnabled(bool enabled) {
+    AppSounds.enabled = enabled;
+    _db.setSetting('sound_effects_enabled', enabled.toString());
+    state = enabled;
+    _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
+  }
+}
+
+final soundEffectsEnabledProvider =
+    StateNotifierProvider<SoundEffectsNotifier, bool>((ref) {
+  ref.watch(userDataEpochProvider);
+  final db = ref.watch(databaseProvider);
+  return SoundEffectsNotifier(db, ref);
 });

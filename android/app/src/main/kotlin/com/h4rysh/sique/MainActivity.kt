@@ -57,5 +57,32 @@ class MainActivity : FlutterFragmentActivity() {
                 result.notImplemented()
             }
         }
+
+        SiqueSoundEngine.preload(this)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.h4rysh.sique/sounds"
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "play") {
+                val args = call.arguments as? Map<*, *>
+                val sound = args?.get("sound") as? String
+                if (sound.isNullOrBlank()) {
+                    result.error("INVALID_ARGUMENTS", "Expected non-empty sound", null)
+                    return@setMethodCallHandler
+                }
+                val rawVol = (args["volume"] as? Number)?.toFloat() ?: 1.0f
+                val rawRate = (args["rate"] as? Number)?.toFloat() ?: 1.0f
+                val safeVol = if (rawVol.isFinite()) rawVol.coerceIn(0f, 1f) else 1.0f
+                val safeRate = if (rawRate.isFinite()) rawRate.coerceIn(0.85f, 1.25f) else 1.0f
+                result.success(SiqueSoundEngine.play(this, sound, safeVol, safeRate))
+            } else {
+                result.notImplemented()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        SiqueSoundEngine.release()
+        super.onDestroy()
     }
 }

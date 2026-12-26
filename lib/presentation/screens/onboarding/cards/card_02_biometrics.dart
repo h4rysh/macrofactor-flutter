@@ -734,6 +734,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
             onChanged: (newVal) {
               if ((newVal - displayWeight).abs() >= 0.5) {
                 AppHaptics.detent();
+                AppSounds.detent();
               }
               setState(() {
                 _weightKg =

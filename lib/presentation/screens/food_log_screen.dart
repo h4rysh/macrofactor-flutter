@@ -225,6 +225,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     if (proteinCrossed) _proteinHapticFired = true;
 
     unawaited(AppHaptics.successFeedback());
+    unawaited(AppSounds.weightSettle());
   }
 
   /// Copies entries from yesterday's same hour slot to the current selected date.
@@ -263,6 +264,9 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     ];
     final insertedIds =
         ref.read(dailyFoodLogsProvider.notifier).addEntriesBatch(entriesToCopy);
+    if (insertedIds.isNotEmpty) {
+      unawaited(AppSounds.logFood());
+    }
 
     final count = insertedIds.length;
     showSiqueSnackBar(
@@ -343,6 +347,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
             : 'First meal logged';
         final sc = context.sc;
         unawaited(AppHaptics.milestoneBloom());
+        unawaited(AppSounds.milestone());
         showSiqueSnackBar(
           context,
           message,

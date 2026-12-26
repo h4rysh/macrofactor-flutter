@@ -99,6 +99,7 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
     final nextValue = widget.options[safeIdx].value;
     if (nextValue != widget.selected) {
       AppHaptics.detent();
+      AppSounds.tick();
       widget.onChanged(nextValue);
     }
     _animateTo(safeIdx.toDouble());
@@ -116,6 +117,8 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
     if (_dragPreviewIndex != nearest) {
       setState(() => _dragPreviewIndex = nearest);
       AppHaptics.detent();
+      AppSounds.detent(
+          rate: 0.96 + (nearest / _maxIndex.clamp(1.0, 99.0)) * 0.10);
     }
   }
 

@@ -96,6 +96,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
 
   void _adjustWeight(double delta) {
     AppHaptics.detent();
+    AppSounds.tick();
     final useLbs = ref.read(useImperialUnitsProvider);
     final defaultDisplay = useLbs ? UnitFormatter.kgToLbs(70.0) : 70.0;
     final current =
@@ -130,6 +131,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
 
     try {
       AppHaptics.successFeedback();
+      AppSounds.weightSettle();
       final weightKg = useLbs
           ? UnitFormatter.lbsToKg(parsedDisplayWeight)
           : parsedDisplayWeight;
@@ -166,6 +168,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
 
     try {
       AppHaptics.mediumImpact();
+      AppSounds.deleteUndo();
       final dateStr = DateFormat('yyyy-MM-dd').format(entry.date);
       final weightNotifier = ref.read(weightLogsProvider.notifier);
       final activeBlueText = context.sc.activeBlueText;

@@ -125,6 +125,7 @@ class SiqueMathKeyboardBar extends StatelessWidget {
       onEvaluated(val);
     } else {
       AppHaptics.warningFeedback();
+      AppSounds.errorKnock();
     }
   }
 

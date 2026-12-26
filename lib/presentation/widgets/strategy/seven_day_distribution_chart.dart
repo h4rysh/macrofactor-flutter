@@ -8,6 +8,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/providers/ui_query_providers.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
+import 'package:sique/presentation/theme/tokens/app_sounds.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
@@ -44,6 +45,7 @@ class _SevenDayDistributionChartState
     if (idx < 0 || idx >= days.length) return;
     if (idx == _selectedDayIndex) return;
     AppHaptics.detent();
+    AppSounds.detent();
     setState(() => _selectedDayIndex = idx);
     final day = days[idx];
     SemanticsService.sendAnnouncement(

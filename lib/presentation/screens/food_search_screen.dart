@@ -139,6 +139,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     if (!mounted) return;
     if (count > 0) {
       AppHaptics.successFeedback();
+      AppSounds.logFood();
       showSiqueLogCelebration(
         context,
         label: 'Logged $count ${count == 1 ? 'item' : 'items'}',

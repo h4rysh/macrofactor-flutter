@@ -176,6 +176,7 @@ class _GoalSelectionCardState extends ConsumerState<GoalSelectionCard> {
                         );
                         if (_draftRatePct != clamped) {
                           AppHaptics.detent();
+                          AppSounds.detent();
                         }
                         setState(() => _draftRatePct = clamped);
                       },

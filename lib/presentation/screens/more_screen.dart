@@ -37,6 +37,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     final user = ref.watch(currentUserProvider);
     final useLbs = ref.watch(useImperialUnitsProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final soundEffectsEnabled = ref.watch(soundEffectsEnabledProvider);
     final notifPrefs = ref.watch(notificationPreferencesProvider);
     final sc = context.sc;
 
@@ -112,6 +113,12 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     color: sc.cardBorder,
                   ),
                   _buildAppearanceRow(context, ref, themeMode),
+                  Divider(
+                    height: 1,
+                    indent: 52,
+                    color: sc.cardBorder,
+                  ),
+                  _buildSoundEffectsRow(context, ref, soundEffectsEnabled),
                 ],
               ),
 
@@ -287,6 +294,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
               onChanged: (next) {
                 final origin = _themeToggleOrigin;
                 _themeToggleOrigin = null;
+                AppSounds.themeWipe();
                 final wipeHost = SiqueThemeWipeHost.maybeOf(context);
                 if (wipeHost != null) {
                   wipeHost.triggerWipe(
@@ -299,6 +307,60 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 }
               },
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSoundEffectsRow(
+    BuildContext context,
+    WidgetRef ref,
+    bool soundEnabled,
+  ) {
+    final sc = context.sc;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          Icon(
+            soundEnabled ? Icons.volume_up_outlined : Icons.volume_off_outlined,
+            color: sc.accent,
+            size: 22,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Sound Effects',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: sc.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  soundEnabled ? 'Auto-muted in silent mode' : 'Off',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: sc.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            key: const Key('more_sound_effects_switch'),
+            value: soundEnabled,
+            onChanged: (next) {
+              AppHaptics.selectionClick();
+              ref.read(soundEffectsEnabledProvider.notifier).setEnabled(next);
+              if (next) {
+                AppSounds.tick();
+              }
+            },
           ),
         ],
       ),

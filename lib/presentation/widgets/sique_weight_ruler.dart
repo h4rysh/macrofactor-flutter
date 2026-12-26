@@ -136,6 +136,7 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
         AppHaptics.thresholdSnap();
       } else {
         AppHaptics.detent();
+        AppSounds.detent();
       }
       _lastHapticTenth = currentTenth;
     }
@@ -204,6 +205,7 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
       AppHaptics.thresholdSnap();
     } else {
       AppHaptics.detent();
+      AppSounds.detent();
     }
 
     _lastReportedTenth = nextTenth;

@@ -15,6 +15,7 @@ import '../theme/extensions/sique_colors.dart';
 import '../theme/tokens/app_haptics.dart';
 import '../theme/tokens/app_motion.dart';
 import '../theme/tokens/app_radii.dart';
+import '../theme/tokens/app_sounds.dart';
 import '../theme/tokens/app_spacing.dart';
 import '../theme/tokens/app_typography.dart';
 import 'sique_bouncy.dart';
@@ -185,6 +186,7 @@ class _WeeklyChallengesSectionState
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           AppHaptics.milestoneBloom();
+          AppSounds.milestone();
           setState(() => _confettiSeed++);
         }
       });
