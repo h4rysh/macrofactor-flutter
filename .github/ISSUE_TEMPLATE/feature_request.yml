@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Have an idea for Sique? Please check [existing issues](https://github.com/h4rysh/macrofactor-flutter/issues) first.
+        Have an idea for Sique? Please check [existing issues](https://github.com/h4rysh/sique/issues) first.
 
   - type: input
     id: summary

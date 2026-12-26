@@ -1,7 +1,7 @@
 # Font Licensing, Static Weighing & OpenType Tabular Figures (`tnum`) Verification
 
 **Document Version**: 2.0.0  
-**Target Application**: Sique (`h4rysh/macrofactor-flutter`)  
+**Target Application**: Sique (`h4rysh/sique`)  
 **Verification Tooling**: Python `fontTools` v4.60.2 (`ttLib`, `varLib.instancer`)  
 **Date**: 2026-11-09  
 

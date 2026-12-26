@@ -4,8 +4,8 @@
 
 **Adaptive Metabolic Intelligence & Local-First Nutrition Engine**
 
-[![CI](https://github.com/h4rysh/macrofactor-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/h4rysh/macrofactor-flutter/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/h4rysh/macrofactor-flutter?style=flat-square&color=C4163C&label=Release)](https://github.com/h4rysh/macrofactor-flutter/releases/latest)
+[![CI](https://github.com/h4rysh/sique/actions/workflows/ci.yml/badge.svg)](https://github.com/h4rysh/sique/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/h4rysh/sique?style=flat-square&color=C4163C&label=Release)](https://github.com/h4rysh/sique/releases/latest)
 ![Flutter](https://img.shields.io/badge/Flutter-3.47+-02569B?style=flat-square&logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.7+-0175C2?style=flat-square&logo=dart&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-1%2C245%20Passing-2EA44F?style=flat-square)
@@ -19,7 +19,19 @@ Sique is an adherence-neutral nutritional coaching and metabolic expenditure app
 
 <br/>
 
-[**Download v5.1.1 APK (37.9 MB)**](https://github.com/h4rysh/macrofactor-flutter/releases/latest) · [**Documentation**](docs/README.md) · [**Algorithms**](docs/ALGORITHMS.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Design System**](DESIGN.md) · [**Privacy**](docs/PRIVACY.md) · [**Changelog**](CHANGELOG.md)
+[**Download v5.1.1 APK (37.9 MB)**](https://github.com/h4rysh/sique/releases/latest) · [**Documentation**](docs/README.md) · [**Algorithms**](docs/ALGORITHMS.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Design System**](DESIGN.md) · [**Privacy**](docs/PRIVACY.md) · [**Changelog**](CHANGELOG.md)
+
+</div>
+
+---
+
+## App Showcase
+
+<div align="center">
+
+| Dashboard (Obsidian Dark) | Dashboard (Ceramic Light) | Strategy (Obsidian Dark) | Strategy (Ceramic Light) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dashboard_dark.png" width="200" alt="Sique Dashboard Dark Mode"/> | <img src="docs/screenshots/dashboard_light.png" width="200" alt="Sique Dashboard Light Mode"/> | <img src="docs/screenshots/strategy_dark.png" width="200" alt="Sique Strategy Dark Mode"/> | <img src="docs/screenshots/strategy_light.png" width="200" alt="Sique Strategy Light Mode"/> |
 
 </div>
 
@@ -125,8 +137,8 @@ Sique pairs every tactile gesture with restrained, Swiss-watch audio and haptic 
 
 ### Local Setup
 ```bash
-git clone https://github.com/h4rysh/macrofactor-flutter.git
-cd macrofactor-flutter
+git clone https://github.com/h4rysh/sique.git
+cd sique
 
 # Copy the placeholder Google Services config for local debug builds
 cp android/app/google-services.json.example android/app/src/debug/google-services.json
@@ -147,7 +159,7 @@ flutter build apk --release --split-per-abi
 flutter build appbundle --release
 ```
 
-Prebuilt signed APKs and SHA-256 checksums are published on the [**Releases page**](https://github.com/h4rysh/macrofactor-flutter/releases/latest):
+Prebuilt signed APKs and SHA-256 checksums are published on the [**Releases page**](https://github.com/h4rysh/sique/releases/latest):
 
 | File | ABI | Size | Notes |
 |---|---|---|---|

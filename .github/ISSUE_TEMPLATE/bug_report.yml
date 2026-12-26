@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting an issue! Please check [existing issues](https://github.com/h4rysh/macrofactor-flutter/issues) first.
+        Thanks for reporting an issue! Please check [existing issues](https://github.com/h4rysh/sique/issues) first.
 
   - type: input
     id: summary
