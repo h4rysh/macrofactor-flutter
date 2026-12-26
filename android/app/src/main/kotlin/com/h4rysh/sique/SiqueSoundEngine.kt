@@ -44,8 +44,11 @@ object SiqueSoundEngine {
     @Volatile
     private var lastPolicyCheckMs = -POLICY_CACHE_MS
 
+    @Volatile
     private var audioManager: AudioManager? = null
+    @Volatile
     private var notificationManager: NotificationManager? = null
+    @Volatile
     private var accessibilityManager: AccessibilityManager? = null
 
     private val resourceMap: Map<String, Int> = mapOf(
@@ -242,6 +245,7 @@ object SiqueSoundEngine {
                 val nm = notificationManager
                 if (nm != null) {
                     when (nm.currentInterruptionFilter) {
+                        NotificationManager.INTERRUPTION_FILTER_PRIORITY,
                         NotificationManager.INTERRUPTION_FILTER_NONE,
                         NotificationManager.INTERRUPTION_FILTER_ALARMS -> return false
                     }
