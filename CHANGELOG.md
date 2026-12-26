@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.2.0] - 2026-12-26
+
+### 🚀 Platform Modernization, Slim APK & Security Testing
+- **Dependency & Android Toolchain Modernization (`9bcbdc6`):** Migrated off EOL `sqlite3_flutter_libs` to `sqlite3 3.9.4` Native Assets (updating 266 `.dispose()` → `.close()` calls), bumped `compileSdk` to `37` and AGP to `9.1.1`, upgraded `health 14.0`, `share_plus 13.3`, `file_picker 13.6`, `flutter_local_notifications 23.2`, `firebase_*`, `flutter_svg 2.6`, and `mobile_scanner 7.5.1` — **eliminating all Kotlin Gradle Plugin (KGP) warnings**.
+- **Slimmer APK via Unbundled ML Kit:** Enabled `dev.steenbakker.mobile_scanner.useUnbundled=true` so ML Kit downloads barcode models on demand via Google Play Services, shrinking the `arm64-v8a` release APK by **~5.5 MB**.
+- **Google Sign-In 7 Credential Manager API (`ea2d110`):** Upgraded `google_sign_in` from `6.3.0` → `7.2.0` (`GoogleSignIn.instance`, explicit `initialize()`, `authenticate()`, `attemptLightweightAuthentication()`, and `GoogleSignInException` mapping).
+- **Full Riverpod 3 Migration (`cff678c`):** Upgraded `flutter_riverpod` from `2.6.1` → `3.5.0` and migrated all 15 provider modules and test suites to `Notifier` / `NotifierProvider` with **zero `legacy.dart`, `StateNotifierProvider`, or `StateProvider` imports**.
+- **Firestore Emulator Rules Suite & Hardened CI (`cc7b0d2`):** Added a 10-suite `@firebase/rules-unit-testing` suite (`firestore_rules_tests/`) validating auth, cross-tenant deny, catch-all deny, and schema bounds across `users/{uid}` and all 9 subcollections; upgraded CI & Release workflows to Java 21 + Android SDK 37, added coverage summaries, Firestore Emulator tests, and an Android debug smoke build job.
+
+### 📦 Release Artifacts
+- Verified **1,271 / 1,271 Flutter tests passing**, **10 / 10 Firestore Emulator security rules suites passing**, and `0` analyzer issues (`flutter analyze --no-pub --fatal-infos`).
+- Published slim split-per-ABI APKs: `app-arm64-v8a-release.apk` (**32.7 MB**, down from 38.0 MB), `app-armeabi-v7a-release.apk` (**30.9 MB**, down from 34.6 MB), `app-x86_64-release.apk` (**34.3 MB**, down from 40.7 MB), and `sha256sum.txt`.
+
+---
+
 ## [5.1.4] - 2026-12-26
 
 ### 🔥 Firebase Security, Crashlytics Hotfix & Cloud Sync Hardening
