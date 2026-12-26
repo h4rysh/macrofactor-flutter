@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:clock/clock.dart';
@@ -305,7 +306,8 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       );
 
       final results =
-          await Future.wait([workoutsFuture, weightsFuture, stepsFuture]);
+          await Future.wait([workoutsFuture, weightsFuture, stepsFuture])
+              .timeout(const Duration(seconds: 12));
       if (!mounted) return false;
       final workouts = results[0] as List<WorkoutSession>;
       final weights = results[1] as List<ScaleWeightEntry>;
@@ -451,6 +453,13 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
         clearError: true,
       );
       return true;
+    } on TimeoutException {
+      if (!mounted) return false;
+      state = state.copyWith(
+        status: HealthSyncStatus.error,
+        errorMessage: 'Health Connect sync timed out',
+      );
+      return false;
     } catch (e) {
       if (!mounted) return false;
       final msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');

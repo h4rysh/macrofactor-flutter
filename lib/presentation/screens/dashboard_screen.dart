@@ -102,7 +102,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       body: SafeArea(
         child: SiquePullToSync(
           onRefresh: () async {
-            await ref.read(healthConnectSyncProvider.notifier).syncNow();
+            final currentSync = ref.read(healthConnectSyncProvider);
+            if (!currentSync.hasPermissions) {
+              ref.read(weightLogsProvider.notifier).refresh();
+              ref.read(foodLogsRevisionProvider.notifier).state++;
+              await Future<void>.delayed(const Duration(milliseconds: 220));
+              return;
+            }
+            final lastSync = currentSync.lastSyncedAt;
+            final days = lastSync == null
+                ? 14
+                : (now.difference(lastSync).inDays + 2).clamp(3, 14);
+            await ref
+                .read(healthConnectSyncProvider.notifier)
+                .syncNow(trailingDays: days)
+                .timeout(const Duration(seconds: 6), onTimeout: () => false);
             if (!context.mounted) return;
             final after = ref.read(healthConnectSyncProvider);
             if (after.errorMessage != null) {

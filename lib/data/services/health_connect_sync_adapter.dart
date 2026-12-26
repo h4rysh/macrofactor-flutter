@@ -274,41 +274,63 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
 
       final result = <String, ({int steps, String stepSource})>{};
       var canUseTotalApi = true;
+      final dateEntries = dates.entries.toList(growable: false);
+      const batchSize = 6;
 
-      for (final entry in dates.entries) {
-        final dateKey = entry.key;
-        final dayStart = entry.value;
-        final dayEnd =
-            DateTime(dayStart.year, dayStart.month, dayStart.day + 1);
-        final sourceMap = perDaySourceSteps[dateKey]!;
+      for (var i = 0; i < dateEntries.length; i += batchSize) {
+        final endIdx = (i + batchSize < dateEntries.length)
+            ? i + batchSize
+            : dateEntries.length;
+        final chunk = dateEntries.sublist(i, endIdx);
 
-        var dominantSource = 'health_connect';
-        var maxSourceSteps = 0;
-        for (final sEntry in sourceMap.entries) {
-          if (sEntry.value > maxSourceSteps) {
-            maxSourceSteps = sEntry.value;
-            dominantSource = sEntry.key;
+        final aggregatedBatch = canUseTotalApi
+            ? await Future.wait<int?>(
+                chunk.map((entry) async {
+                  final dayStart = entry.value;
+                  final dayEnd = DateTime(
+                    dayStart.year,
+                    dayStart.month,
+                    dayStart.day + 1,
+                  );
+                  try {
+                    return await _health
+                        .getTotalStepsInInterval(dayStart, dayEnd)
+                        .timeout(
+                          const Duration(seconds: 3),
+                          onTimeout: () => null,
+                        );
+                  } on MissingPluginException {
+                    canUseTotalApi = false;
+                    return null;
+                  } on PlatformException {
+                    canUseTotalApi = false;
+                    return null;
+                  }
+                }),
+              )
+            : List<int?>.filled(chunk.length, null);
+
+        for (var j = 0; j < chunk.length; j++) {
+          final dateKey = chunk[j].key;
+          final sourceMap = perDaySourceSteps[dateKey]!;
+
+          var dominantSource = 'health_connect';
+          var maxSourceSteps = 0;
+          for (final sEntry in sourceMap.entries) {
+            if (sEntry.value > maxSourceSteps) {
+              maxSourceSteps = sEntry.value;
+              dominantSource = sEntry.key;
+            }
           }
-        }
 
-        int? aggregatedSteps;
-        if (canUseTotalApi) {
-          try {
-            aggregatedSteps =
-                await _health.getTotalStepsInInterval(dayStart, dayEnd);
-          } on MissingPluginException {
-            canUseTotalApi = false;
-          } on PlatformException {
-            canUseTotalApi = false;
+          final aggregatedSteps = aggregatedBatch[j];
+          final finalSteps = (aggregatedSteps != null && aggregatedSteps > 0)
+              ? aggregatedSteps
+              : maxSourceSteps;
+
+          if (finalSteps > 0) {
+            result[dateKey] = (steps: finalSteps, stepSource: dominantSource);
           }
-        }
-
-        final finalSteps = (aggregatedSteps != null && aggregatedSteps > 0)
-            ? aggregatedSteps
-            : maxSourceSteps;
-
-        if (finalSteps > 0) {
-          result[dateKey] = (steps: finalSteps, stepSource: dominantSource);
         }
       }
 

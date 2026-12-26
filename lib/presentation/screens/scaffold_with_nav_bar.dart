@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/services/notification_schedule_planner.dart';
+import '../providers/food_log_providers.dart';
 import '../providers/notification_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_lifecycle_sync_observer.dart';
@@ -62,6 +63,16 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
       parent: _tabController,
       curve: AppMotion.stitchEaseOut,
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        try {
+          ProviderScope.containerOf(context, listen: false)
+              .read(defaultFoodBrowseProvider);
+        } catch (_) {
+          // Best-effort speculative warmup; FoodSearchScreen handles errors explicitly.
+        }
+      }
+    });
   }
 
   @override
@@ -125,7 +136,6 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
   void _onTabSelected(int index) {
     if (_currentIndex != index) {
       AppHaptics.selectionClick();
-      AppSounds.nav();
       _switchToTab(index);
     }
   }
@@ -155,7 +165,6 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
             if (didPop) return;
             if (_currentIndex != 1) {
               AppHaptics.lightImpact();
-              AppSounds.nav();
               _switchToTab(1);
             }
           },
@@ -267,6 +276,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                                       child: ExcludeSemantics(
                                         child: SiqueBouncy(
                                           haptic: SiqueHaptic.medium,
+                                          hapticOnPressDown: true,
                                           scaleDown: 0.92,
                                           onTap: () {
                                             _openQuickActions(context);

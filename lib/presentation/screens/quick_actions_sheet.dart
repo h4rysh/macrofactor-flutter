@@ -291,13 +291,16 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
                               final (_, loggedAt, _) =
                                   _resolveSelectedDateAndTime(context);
                               final nav = Navigator.of(context);
-                              nav.pop();
+                              final sheetRoute = ModalRoute.of(context);
                               nav.push(
                                 FoodSearchScreen.route(
                                   mealType: MealType.forHour(loggedAt.hour),
                                   initialLoggedAt: loggedAt,
                                 ),
                               );
+                              if (sheetRoute != null && sheetRoute.isActive) {
+                                nav.removeRoute(sheetRoute);
+                              }
                             },
                           ),
                         ),

@@ -381,6 +381,16 @@ final recentLoggedFoodsProvider = Provider<List<FoodItem>>((ref) {
   return result;
 });
 
+/// Pre-cached default food catalog browse list for FoodSearchScreen's
+/// frame-0 render so opening FoodSearchScreen never flashes a spinner
+/// or spawns a worker isolate mid-transition.
+final defaultFoodBrowseProvider = Provider<List<FoodItem>>((ref) {
+  ref.watch(userDataEpochProvider);
+  ref.watch(foodLogsRevisionProvider);
+  final db = ref.watch(databaseProvider);
+  return db.foodDao.searchFoodsFiltered('', filterKey: 'all', limit: 60);
+});
+
 /// Aggregated micronutrient intake vs RDA for the active selected date.
 final dailyMicronutrientsProvider =
     Provider<List<DailyMicronutrientIntake>>((ref) {

@@ -23,7 +23,7 @@ import '../widgets/sique_empty_state.dart';
 import 'plate_serving_sheet.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 import 'package:sique/presentation/widgets/sique_celebration.dart';
-import 'package:sique/presentation/widgets/sique_container_route.dart';
+import 'package:sique/presentation/widgets/sique_page_route.dart';
 
 enum FoodFilterType {
   all('All'),
@@ -57,11 +57,7 @@ class FoodSearchScreen extends ConsumerStatefulWidget {
     BorderRadius? sourceBorderRadius,
     Color? sourceColor,
   }) {
-    return SiqueContainerRoute<void>(
-      sourceRect: sourceRect,
-      sourceBorderRadius:
-          sourceBorderRadius ?? const BorderRadius.all(Radius.circular(16)),
-      sourceColor: sourceColor,
+    return SiquePageRoute.spatialRise<void>(
       builder: (_) => FoodSearchScreen(
         mealType: mealType,
         initialLoggedAt: initialLoggedAt,
@@ -138,8 +134,10 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         );
     if (!mounted) return;
     if (count > 0) {
-      AppHaptics.successFeedback();
-      AppSounds.logFood();
+      AppFeedback.playPair(
+        haptic: SiqueHaptic.success,
+        sound: SiqueSound.logFood,
+      );
       showSiqueLogCelebration(
         context,
         label: 'Logged $count ${count == 1 ? 'item' : 'items'}',
@@ -168,7 +166,8 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
   @override
   void initState() {
     super.initState();
-    _performSearch('');
+    _searchResults = ref.read(defaultFoodBrowseProvider);
+    _isLoading = false;
   }
 
   @override
@@ -187,6 +186,17 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
 
   Future<void> _performSearch(String query) async {
     final searchId = ++_searchSequence;
+    final trimmedQuery = query.trim();
+    if (trimmedQuery.isEmpty && _selectedFilter == FoodFilterType.all) {
+      final cached = ref.read(defaultFoodBrowseProvider);
+      if (!mounted) return;
+      setState(() {
+        _searchResults = cached;
+        _isLoading = false;
+        _searchError = null;
+      });
+      return;
+    }
     setState(() {
       if (_searchResults.isEmpty) {
         _isLoading = true;
@@ -196,7 +206,6 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     try {
       final db = ref.read(databaseProvider);
       final filterKey = _selectedFilter.name;
-      final trimmedQuery = query.trim();
       final alias = trimmedQuery.isNotEmpty
           ? IndianFoodAliases.resolveAlias(trimmedQuery)
           : null;
