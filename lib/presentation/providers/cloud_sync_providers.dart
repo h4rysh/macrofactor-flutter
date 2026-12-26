@@ -28,13 +28,7 @@ import 'package:sique/presentation/providers/weight_providers.dart';
 import 'package:sique/presentation/providers/workout_providers.dart';
 
 /// Operational status for Cloud Firestore synchronization.
-enum CloudSyncStatus {
-  idle,
-  syncing,
-  synced,
-  offline,
-  error,
-}
+enum CloudSyncStatus { idle, syncing, synced, offline, error }
 
 /// Immutable state for Cloud Firestore synchronization.
 @immutable
@@ -90,32 +84,29 @@ final userCloudRepositoryProvider = Provider<UserCloudRepository>((ref) {
 
 /// Controller orchestrating Cloud Firestore hydration, manual sync, and
 /// debounced write-through persistence for all user-scoped mutations.
-class CloudSyncController extends StateNotifier<CloudSyncState> {
-  CloudSyncController(this._ref, this._cloudRepo)
-      : super(const CloudSyncState());
-
-  final Ref _ref;
-  final UserCloudRepository _cloudRepo;
+class CloudSyncController extends Notifier<CloudSyncState> {
+  late UserCloudRepository _cloudRepo;
 
   Timer? _rootDebounce;
   final Map<String, Timer> _dailyDebounces = {};
   int _sessionEpoch = 0;
   static const Duration _debounceDelay = Duration(milliseconds: 350);
 
+  @override
+  CloudSyncState build() {
+    _cloudRepo = ref.watch(userCloudRepositoryProvider);
+    ref.onDispose(_cancelPendingTimers);
+    return const CloudSyncState();
+  }
+
   String? get _authenticatedUid {
-    final auth = _ref.read(authNotifierProvider);
+    final auth = ref.read(authNotifierProvider);
     if (!auth.isAuthenticated ||
         auth.user.id.isEmpty ||
         auth.user.id == 'guest') {
       return null;
     }
     return auth.user.id;
-  }
-
-  @override
-  void dispose() {
-    _cancelPendingTimers();
-    super.dispose();
   }
 
   void _cancelPendingTimers() {
@@ -131,7 +122,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
   void resetState() {
     _sessionEpoch++;
     _cancelPendingTimers();
-    if (mounted) {
+    if (ref.mounted) {
       state = const CloudSyncState();
     }
   }
@@ -141,23 +132,23 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
   Future<void> hydrateForSignIn(String uid) async {
     if (uid.isEmpty || uid == 'guest') return;
     final epoch = _sessionEpoch;
-    if (mounted) {
+    if (ref.mounted) {
       state = state.copyWith(status: CloudSyncStatus.syncing, clearError: true);
     }
     try {
-      final db = _ref.read(databaseProvider);
+      final db = ref.read(databaseProvider);
       await _cloudRepo.hydrateLocalCache(uid: uid, db: db);
-      if (!mounted || epoch != _sessionEpoch) return;
+      if (!ref.mounted || epoch != _sessionEpoch) return;
       _invalidateHydratedProviders();
-      if (mounted) {
+      if (ref.mounted) {
         state = state.copyWith(
           status: CloudSyncStatus.synced,
-          lastSyncedAt: _ref.read(clockProvider)(),
+          lastSyncedAt: ref.read(clockProvider)(),
           clearError: true,
         );
       }
     } catch (e, st) {
-      if (!mounted || epoch != _sessionEpoch) return;
+      if (!ref.mounted || epoch != _sessionEpoch) return;
       _handleSyncError('hydrateForSignIn', e, st);
     }
   }
@@ -168,32 +159,32 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
     if (uid == null) return false;
     _cancelPendingTimers();
     final epoch = _sessionEpoch;
-    if (mounted) {
+    if (ref.mounted) {
       state = state.copyWith(status: CloudSyncStatus.syncing, clearError: true);
     }
     try {
-      final db = _ref.read(databaseProvider);
+      final db = ref.read(databaseProvider);
       // Pull/hydrate remote state BEFORE pushing local cache so a fresh or stale
       // device never overwrites newer remote meals on multi-device sync.
       await _cloudRepo.hydrateLocalCache(uid: uid, db: db);
-      if (!mounted || epoch != _sessionEpoch || _authenticatedUid != uid) {
+      if (!ref.mounted || epoch != _sessionEpoch || _authenticatedUid != uid) {
         return false;
       }
       await _cloudRepo.pushAllFromLocalCache(uid: uid, db: db);
-      if (!mounted || epoch != _sessionEpoch || _authenticatedUid != uid) {
+      if (!ref.mounted || epoch != _sessionEpoch || _authenticatedUid != uid) {
         return false;
       }
       _invalidateHydratedProviders();
-      if (mounted) {
+      if (ref.mounted) {
         state = state.copyWith(
           status: CloudSyncStatus.synced,
-          lastSyncedAt: _ref.read(clockProvider)(),
+          lastSyncedAt: ref.read(clockProvider)(),
           clearError: true,
         );
       }
       return true;
     } catch (e, st) {
-      if (!mounted || epoch != _sessionEpoch) return false;
+      if (!ref.mounted || epoch != _sessionEpoch) return false;
       _handleSyncError('syncNow', e, st);
       return false;
     }
@@ -211,9 +202,11 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
   }
 
   Future<void> _pushRootNow(String uid, int epoch) async {
-    if (!mounted || epoch != _sessionEpoch || _authenticatedUid != uid) return;
+    if (!ref.mounted || epoch != _sessionEpoch || _authenticatedUid != uid) {
+      return;
+    }
     try {
-      final db = _ref.read(databaseProvider);
+      final db = ref.read(databaseProvider);
       final settings = db.getAllSettings();
       await _cloudRepo.pushRootState(
         uid: uid,
@@ -222,9 +215,9 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
         activeProgram: db.getCoachingProgram(),
         onboardingCompleted: settings['onboarding_completed'] == 'true',
       );
-      if (mounted && epoch == _sessionEpoch) _markSynced();
+      if (ref.mounted && epoch == _sessionEpoch) _markSynced();
     } catch (e, st) {
-      if (!mounted || epoch != _sessionEpoch) return;
+      if (!ref.mounted || epoch != _sessionEpoch) return;
       _handleSyncError('syncRootState', e, st);
     }
   }
@@ -242,17 +235,24 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
   }
 
   Future<void> _pushDailyBucketNow(
-      String uid, String dateStr, int epoch) async {
-    if (!mounted || epoch != _sessionEpoch || _authenticatedUid != uid) return;
+    String uid,
+    String dateStr,
+    int epoch,
+  ) async {
+    if (!ref.mounted || epoch != _sessionEpoch || _authenticatedUid != uid) {
+      return;
+    }
     try {
-      final db = _ref.read(databaseProvider);
+      final db = ref.read(databaseProvider);
       final foodLogs = db.getFoodLogsForDate(dateStr);
       final parsedDate = DateTime.tryParse(dateStr);
       final waterLogs = parsedDate != null
           ? db.waterDao.getWaterEntriesForDate(parsedDate)
           : const <WaterLog>[];
-      final dayComplete = db.expenditureDao
-          .getDayCompletions(startDate: dateStr, endDate: dateStr)[dateStr];
+      final dayComplete = db.expenditureDao.getDayCompletions(
+        startDate: dateStr,
+        endDate: dateStr,
+      )[dateStr];
       final dayNote = db.diaryToolsDao.getDayNote(dateStr);
       final bioList = db.biometricsDao.getStepsRange(dateStr, dateStr);
       final bio = bioList.isNotEmpty ? bioList.first : null;
@@ -272,9 +272,9 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
         fastingSessions: fasts,
         workouts: workouts,
       );
-      if (mounted && epoch == _sessionEpoch) _markSynced();
+      if (ref.mounted && epoch == _sessionEpoch) _markSynced();
     } catch (e, st) {
-      if (!mounted || epoch != _sessionEpoch) return;
+      if (!ref.mounted || epoch != _sessionEpoch) return;
       _handleSyncError('syncDailyBucket($dateStr)', e, st);
     }
   }
@@ -282,146 +282,181 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
   void syncWeightLog(ScaleWeightEntry entry) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'syncWeightLog',
-      () => _cloudRepo.pushWeightLog(uid: uid, entry: entry),
-    ));
+    unawaited(
+      _runWrite(
+        'syncWeightLog',
+        () => _cloudRepo.pushWeightLog(uid: uid, entry: entry),
+      ),
+    );
   }
 
   void deleteWeightLog(String dateStr) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'deleteWeightLog',
-      () => _cloudRepo.deleteWeightLog(uid: uid, dateStr: dateStr),
-    ));
+    unawaited(
+      _runWrite(
+        'deleteWeightLog',
+        () => _cloudRepo.deleteWeightLog(uid: uid, dateStr: dateStr),
+      ),
+    );
   }
 
   void syncBodyMeasurement(BodyMeasurementEntry entry) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'syncBodyMeasurement',
-      () => _cloudRepo.pushBodyMeasurement(uid: uid, entry: entry),
-    ));
+    unawaited(
+      _runWrite(
+        'syncBodyMeasurement',
+        () => _cloudRepo.pushBodyMeasurement(uid: uid, entry: entry),
+      ),
+    );
   }
 
   void deleteBodyMeasurement(String id) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'deleteBodyMeasurement',
-      () => _cloudRepo.deleteBodyMeasurement(uid: uid, id: id),
-    ));
+    unawaited(
+      _runWrite(
+        'deleteBodyMeasurement',
+        () => _cloudRepo.deleteBodyMeasurement(uid: uid, id: id),
+      ),
+    );
   }
 
   void syncCheckIn(CoachingCheckIn checkIn) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'syncCheckIn',
-      () => _cloudRepo.pushCheckIn(uid: uid, checkIn: checkIn),
-    ));
+    unawaited(
+      _runWrite(
+        'syncCheckIn',
+        () => _cloudRepo.pushCheckIn(uid: uid, checkIn: checkIn),
+      ),
+    );
   }
 
   void deleteCheckIn(String id) {
     final uid = _authenticatedUid;
     if (uid == null || id.isEmpty) return;
-    unawaited(_runWrite(
-      'deleteCheckIn',
-      () => _cloudRepo.deleteCheckIn(uid: uid, id: id),
-    ));
+    unawaited(
+      _runWrite(
+        'deleteCheckIn',
+        () => _cloudRepo.deleteCheckIn(uid: uid, id: id),
+      ),
+    );
   }
 
   void syncWeeklyChallenge(WeeklyChallengeModel challenge) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'syncWeeklyChallenge',
-      () => _cloudRepo.pushWeeklyChallenge(uid: uid, challenge: challenge),
-    ));
+    unawaited(
+      _runWrite(
+        'syncWeeklyChallenge',
+        () => _cloudRepo.pushWeeklyChallenge(uid: uid, challenge: challenge),
+      ),
+    );
   }
 
   void deleteWeeklyChallenge(String id) {
     final uid = _authenticatedUid;
     if (uid == null || id.isEmpty) return;
-    unawaited(_runWrite(
-      'deleteWeeklyChallenge',
-      () => _cloudRepo.deleteWeeklyChallenge(uid: uid, id: id),
-    ));
+    unawaited(
+      _runWrite(
+        'deleteWeeklyChallenge',
+        () => _cloudRepo.deleteWeeklyChallenge(uid: uid, id: id),
+      ),
+    );
   }
 
   void syncCustomRecipe(CustomRecipe recipe) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'syncCustomRecipe',
-      () => _cloudRepo.pushCustomRecipe(uid: uid, recipe: recipe),
-    ));
+    unawaited(
+      _runWrite(
+        'syncCustomRecipe',
+        () => _cloudRepo.pushCustomRecipe(uid: uid, recipe: recipe),
+      ),
+    );
   }
 
   void deleteCustomRecipe(String id) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'deleteCustomRecipe',
-      () => _cloudRepo.deleteCustomRecipe(uid: uid, id: id),
-    ));
+    unawaited(
+      _runWrite(
+        'deleteCustomRecipe',
+        () => _cloudRepo.deleteCustomRecipe(uid: uid, id: id),
+      ),
+    );
   }
 
   void syncCustomFood(FoodItem food) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'syncCustomFood',
-      () => _cloudRepo.pushCustomFood(uid: uid, food: food),
-    ));
+    unawaited(
+      _runWrite(
+        'syncCustomFood',
+        () => _cloudRepo.pushCustomFood(uid: uid, food: food),
+      ),
+    );
   }
 
   void deleteCustomFood(String docId) {
     final uid = _authenticatedUid;
     if (uid == null || docId.isEmpty) return;
-    unawaited(_runWrite(
-      'deleteCustomFood',
-      () => _cloudRepo.deleteCustomFood(uid: uid, docId: docId),
-    ));
+    unawaited(
+      _runWrite(
+        'deleteCustomFood',
+        () => _cloudRepo.deleteCustomFood(uid: uid, docId: docId),
+      ),
+    );
   }
 
   void syncRepeatItem(RepeatItemRecord item) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'syncRepeatItem',
-      () => _cloudRepo.pushRepeatItem(uid: uid, item: item),
-    ));
+    unawaited(
+      _runWrite(
+        'syncRepeatItem',
+        () => _cloudRepo.pushRepeatItem(uid: uid, item: item),
+      ),
+    );
   }
 
   void deleteRepeatItem(String id) {
     final uid = _authenticatedUid;
     if (uid == null || id.isEmpty) return;
-    unawaited(_runWrite(
-      'deleteRepeatItem',
-      () => _cloudRepo.deleteRepeatItem(uid: uid, id: id),
-    ));
+    unawaited(
+      _runWrite(
+        'deleteRepeatItem',
+        () => _cloudRepo.deleteRepeatItem(uid: uid, id: id),
+      ),
+    );
   }
 
   void syncMicroGoal(int nutrientId, double target) {
     final uid = _authenticatedUid;
     if (uid == null) return;
-    unawaited(_runWrite(
-      'syncMicroGoal',
-      () => _cloudRepo.pushMicroGoal(
-          uid: uid, nutrientId: nutrientId, target: target),
-    ));
+    unawaited(
+      _runWrite(
+        'syncMicroGoal',
+        () => _cloudRepo.pushMicroGoal(
+          uid: uid,
+          nutrientId: nutrientId,
+          target: target,
+        ),
+      ),
+    );
   }
 
   void deleteMicroGoal(int nutrientId) {
     final uid = _authenticatedUid;
     if (uid == null || nutrientId <= 0) return;
-    unawaited(_runWrite(
-      'deleteMicroGoal',
-      () => _cloudRepo.deleteMicroGoal(uid: uid, nutrientId: nutrientId),
-    ));
+    unawaited(
+      _runWrite(
+        'deleteMicroGoal',
+        () => _cloudRepo.deleteMicroGoal(uid: uid, nutrientId: nutrientId),
+      ),
+    );
   }
 
   /// Pushes the entire local SQLite cache to Firestore (e.g. after backup restore).
@@ -429,29 +464,31 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
     final uid = _authenticatedUid;
     if (uid == null) return;
     _cancelPendingTimers();
-    unawaited(_runWrite('syncAll', () {
-      final db = _ref.read(databaseProvider);
-      return _cloudRepo.pushAllFromLocalCache(uid: uid, db: db);
-    }));
+    unawaited(
+      _runWrite('syncAll', () {
+        final db = ref.read(databaseProvider);
+        return _cloudRepo.pushAllFromLocalCache(uid: uid, db: db);
+      }),
+    );
   }
 
   Future<void> _runWrite(String label, Future<void> Function() action) async {
     final epoch = _sessionEpoch;
     try {
       await action();
-      if (!mounted || epoch != _sessionEpoch) return;
+      if (!ref.mounted || epoch != _sessionEpoch) return;
       _markSynced();
     } catch (e, st) {
-      if (!mounted || epoch != _sessionEpoch) return;
+      if (!ref.mounted || epoch != _sessionEpoch) return;
       _handleSyncError(label, e, st);
     }
   }
 
   void _markSynced() {
-    if (!mounted) return;
+    if (!ref.mounted) return;
     state = state.copyWith(
       status: CloudSyncStatus.synced,
-      lastSyncedAt: _ref.read(clockProvider)(),
+      lastSyncedAt: ref.read(clockProvider)(),
       clearError: true,
     );
   }
@@ -463,7 +500,7 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
       error: e,
       stackTrace: st,
     );
-    if (!mounted) return;
+    if (!ref.mounted) return;
     if (e is FirebaseException &&
         (e.code == 'unavailable' || e.code == 'deadline-exceeded')) {
       state = state.copyWith(
@@ -477,12 +514,10 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
       e,
       st,
       reason: 'cloud_sync:$op',
-      keys: {
-        'sync_op': op,
-        'firebase_code': code,
-      },
+      keys: {'sync_op': op, 'firebase_code': code},
     );
-    final friendlyMessage = (e is FirebaseException &&
+    final friendlyMessage =
+        (e is FirebaseException &&
             (e.code == 'permission-denied' || e.code == 'unauthenticated'))
         ? 'Sign in again to resume cloud sync'
         : 'Cloud sync paused — will retry automatically';
@@ -494,26 +529,26 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
 
   void _invalidateHydratedProviders() {
     try {
-      _ref.read(userDataEpochProvider.notifier).state++;
-      _ref.invalidate(userProfileProvider);
-      _ref.invalidate(dayCompletionsProvider);
-      _ref.invalidate(foodLogsRevisionProvider);
-      _ref.invalidate(foodLogSettingsRevisionProvider);
-      _ref.invalidate(expenditureSettingsRevisionProvider);
-      _ref.invalidate(biometricsRevisionProvider);
-      _ref.invalidate(challengeSettingsRevisionProvider);
-      _ref.invalidate(weightLogsProvider);
-      _ref.invalidate(workoutSessionsProvider);
-      _ref.invalidate(healthConnectSyncProvider);
-      _ref.invalidate(plateStagingProvider);
-      _ref.invalidate(fastingSessionProvider);
-      _ref.invalidate(weeklyMacroProgramProvider);
-      _ref.invalidate(weeklyChallengesProvider);
-      _ref.invalidate(bodyMeasurementsProvider);
-      _ref.invalidate(customRecipesProvider);
-      _ref.invalidate(useImperialUnitsProvider);
-      _ref.invalidate(coachingCheckInHistoryProvider);
-      _ref.invalidate(dailyMicronutrientsProvider);
+      ref.read(userDataEpochProvider.notifier).bump();
+      ref.invalidate(userProfileProvider);
+      ref.invalidate(dayCompletionsProvider);
+      ref.invalidate(foodLogsRevisionProvider);
+      ref.invalidate(foodLogSettingsRevisionProvider);
+      ref.invalidate(expenditureSettingsRevisionProvider);
+      ref.invalidate(biometricsRevisionProvider);
+      ref.invalidate(challengeSettingsRevisionProvider);
+      ref.invalidate(weightLogsProvider);
+      ref.invalidate(workoutSessionsProvider);
+      ref.invalidate(healthConnectSyncProvider);
+      ref.invalidate(plateStagingProvider);
+      ref.invalidate(fastingSessionProvider);
+      ref.invalidate(weeklyMacroProgramProvider);
+      ref.invalidate(weeklyChallengesProvider);
+      ref.invalidate(bodyMeasurementsProvider);
+      ref.invalidate(customRecipesProvider);
+      ref.invalidate(useImperialUnitsProvider);
+      ref.invalidate(coachingCheckInHistoryProvider);
+      ref.invalidate(dailyMicronutrientsProvider);
     } catch (e, st) {
       developer.log(
         'Provider invalidation notice after cloud hydration',
@@ -527,7 +562,6 @@ class CloudSyncController extends StateNotifier<CloudSyncState> {
 
 /// Riverpod provider for Cloud Firestore synchronization state & controller.
 final cloudSyncStateProvider =
-    StateNotifierProvider<CloudSyncController, CloudSyncState>((ref) {
-  final cloudRepo = ref.watch(userCloudRepositoryProvider);
-  return CloudSyncController(ref, cloudRepo);
-});
+    NotifierProvider<CloudSyncController, CloudSyncState>(
+      CloudSyncController.new,
+    );

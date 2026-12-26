@@ -53,7 +53,8 @@ class ChallengeCatalogDefinitions {
       id: id,
       family: ChallengeFamily.nutrientGap,
       titleTemplate: titleTemplate,
-      descriptionTemplate: descriptionTemplate ??
+      descriptionTemplate:
+          descriptionTemplate ??
           'Hit $nutrientLabel >= 80% RDA ({threshold}) or log {hintServings} on {n} days.',
       ruleKind: ChallengeRuleKind.daysHit,
       metric: 'nutrient_rda',
@@ -253,7 +254,7 @@ class ChallengeCatalogDefinitions {
         'defaultDays': 5,
         'minDays': 3,
         'maxDays': 6,
-        'cutoffHour': 21.0
+        'cutoffHour': 21.0,
       },
       dataNeeds: ChallengeDataNeeds(
         minLoggedDays: 3,
@@ -379,8 +380,10 @@ class ChallengeCatalogDefinitions {
       metric: 'homestyle_oil_day',
       signalGroup: 'oil',
       params: {'defaultDays': 5},
-      dataNeeds:
-          ChallengeDataNeeds(minLoggedDays: 3, requiresOilModifier: true),
+      dataNeeds: ChallengeDataNeeds(
+        minLoggedDays: 3,
+        requiresOilModifier: true,
+      ),
       legacyChallengeType: ChallengeType.produceBooster,
     ),
     const ChallengeTemplateSpec(
@@ -472,8 +475,10 @@ class ChallengeCatalogDefinitions {
       signalGroup: 'wildcard_oil',
       wildcardSubtype: 'oil_clean',
       params: {'minKcal': 700.0},
-      dataNeeds:
-          ChallengeDataNeeds(minLoggedDays: 1, requiresOilModifier: true),
+      dataNeeds: ChallengeDataNeeds(
+        minLoggedDays: 1,
+        requiresOilModifier: true,
+      ),
       unit: 'day',
       legacyChallengeType: ChallengeType.produceBooster,
     ),

@@ -91,7 +91,8 @@ class WeekRebalanceHelper {
     final weekDates = <String>{
       for (var i = 0; i < 7; i++)
         formatDate(
-            DateTime(weekMonday.year, weekMonday.month, weekMonday.day + i)),
+          DateTime(weekMonday.year, weekMonday.month, weekMonday.day + i),
+        ),
     };
     final result = <String>{};
 
@@ -181,7 +182,8 @@ class WeekRebalanceHelper {
       try {
         final decoded = jsonDecode(ch.rulePayload!);
         if (decoded is Map) {
-          final capVal = decoded['kcal_cap'] ??
+          final capVal =
+              decoded['kcal_cap'] ??
               decoded['kcalCap'] ??
               decoded['max_kcal'] ??
               decoded['maxKcal'];
@@ -247,7 +249,8 @@ class WeekRebalanceHelper {
       final todayStr = formatDate(
         DateTime(monday.year, monday.month, monday.day + todayIndex),
       );
-      final todayCompleted = dayCompletions[todayStr] == true ||
+      final todayCompleted =
+          dayCompletions[todayStr] == true ||
           completedLowCalWildcardDates.contains(todayStr);
       if (todayCompleted) {
         lastCompletedPrefixIdx = todayIndex;
@@ -261,12 +264,14 @@ class WeekRebalanceHelper {
       );
       final loggedKcal = loggedCaloriesByDate[dateStr] ?? 0.0;
       final isExplicitComplete = dayCompletions[dateStr] == true;
-      final isWildcardDay = completedLowCalWildcardDates.contains(dateStr) &&
+      final isWildcardDay =
+          completedLowCalWildcardDates.contains(dateStr) &&
           loggedKcal > 0 &&
           loggedKcal < day.calories;
       final wildcardSaved = isWildcardDay ? (day.calories - loggedKcal) : 0.0;
 
-      final isCountedCompleted = i <= lastCompletedPrefixIdx &&
+      final isCountedCompleted =
+          i <= lastCompletedPrefixIdx &&
           (loggedKcal > 0 || isExplicitComplete || isWildcardDay);
 
       if (i <= lastCompletedPrefixIdx) {
@@ -301,12 +306,14 @@ class WeekRebalanceHelper {
       );
     }
 
-    final totalWeeklyBudget = (baselineDailyCalories != null &&
+    final totalWeeklyBudget =
+        (baselineDailyCalories != null &&
             baselineDailyCalories.isFinite &&
             baselineDailyCalories > 0)
         ? baselineDailyCalories * 7.0
         : orderedDays.fold<double>(0.0, (sum, d) => sum + d.calories);
-    final effectiveDeviation = (effectiveConsumedForEngine +
+    final effectiveDeviation =
+        (effectiveConsumedForEngine +
             excludedWildcardSavings +
             remainingPlannedKcal) -
         totalWeeklyBudget;
@@ -320,7 +327,8 @@ class WeekRebalanceHelper {
       consumedCaloriesSoFar: effectiveConsumedForEngine,
       excludedWildcardSavingsKcal: excludedWildcardSavings,
     );
-    final alreadyRebalanced = lastRebalancedSignature != null &&
+    final alreadyRebalanced =
+        lastRebalancedSignature != null &&
         lastRebalancedSignature.isNotEmpty &&
         lastRebalancedSignature == currentSig;
 
@@ -331,7 +339,8 @@ class WeekRebalanceHelper {
       effectiveConsumedForEngine: effectiveConsumedForEngine,
       completedCountForEngine: completedCountForEngine,
       remainingDaysCount: remainingDays,
-      shouldShowRebalancePill: !alreadyRebalanced &&
+      shouldShowRebalancePill:
+          !alreadyRebalanced &&
           completedCountForEngine > 0 &&
           remainingDays >= 1 &&
           hasAnyRealDeviation,

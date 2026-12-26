@@ -29,12 +29,12 @@ class ExpenditureRecord {
   final double confidence;
 
   Map<String, dynamic> toMap() => {
-        'date': date,
-        'expenditure_kcal': expenditureKcal,
-        'trend_weight_kg': trendWeightKg,
-        'variance': variance,
-        'confidence': confidence,
-      };
+    'date': date,
+    'expenditure_kcal': expenditureKcal,
+    'trend_weight_kg': trendWeightKg,
+    'variance': variance,
+    'confidence': confidence,
+  };
 
   factory ExpenditureRecord.fromRow(Row row) {
     return ExpenditureRecord(
@@ -91,11 +91,10 @@ extension AppDatabaseExpenditureExtension on AppDatabase {
   List<ExpenditureRecord> getExpenditureHistory({
     String? startDate,
     String? endDate,
-  }) =>
-      expenditureDao.getExpenditureHistory(
-        startDate: startDate,
-        endDate: endDate,
-      );
+  }) => expenditureDao.getExpenditureHistory(
+    startDate: startDate,
+    endDate: endDate,
+  );
 
   /// Retrieves the expenditure record for a specific date, or null if none saved.
   ExpenditureRecord? getExpenditureForDate(String date) =>
@@ -119,8 +118,5 @@ extension AppDatabaseExpenditureExtension on AppDatabase {
 
   /// Batch retrieves day completion flags, optionally bounded by [startDate, endDate].
   Map<String, bool> getDayCompletions({String? startDate, String? endDate}) =>
-      expenditureDao.getDayCompletions(
-        startDate: startDate,
-        endDate: endDate,
-      );
+      expenditureDao.getDayCompletions(startDate: startDate, endDate: endDate);
 }

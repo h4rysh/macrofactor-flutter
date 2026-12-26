@@ -8,10 +8,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 /// Card allowing selection between Fat Loss, Maintenance, and Muscle Gain,
 /// with real-time rate-of-change slider clamped by domain validator.
 class GoalSelectionCard extends ConsumerStatefulWidget {
-  const GoalSelectionCard({
-    super.key,
-    required this.profile,
-  });
+  const GoalSelectionCard({super.key, required this.profile});
 
   final UserProfile profile;
 
@@ -67,8 +64,9 @@ class _GoalSelectionCardState extends ConsumerState<GoalSelectionCard> {
                           name,
                           style: TextStyle(
                             fontSize: 12,
-                            fontWeight:
-                                isSelected ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: isSelected
                                 ? context.sc.buttonText
                                 : context.sc.textSecondary,
@@ -90,16 +88,22 @@ class _GoalSelectionCardState extends ConsumerState<GoalSelectionCard> {
                             GoalType.fatLoss =>
                               profile.weeklyRateOfChangePct < 0
                                   ? DomainValidator.clampRateOfChange(
-                                      profile.weeklyRateOfChangePct, goal)
+                                      profile.weeklyRateOfChangePct,
+                                      goal,
+                                    )
                                   : -0.5,
                             GoalType.maintenance => 0.0,
                             GoalType.muscleGain =>
                               profile.weeklyRateOfChangePct > 0
                                   ? DomainValidator.clampRateOfChange(
-                                      profile.weeklyRateOfChangePct, goal)
+                                      profile.weeklyRateOfChangePct,
+                                      goal,
+                                    )
                                   : 0.25,
                           };
-                          ref.read(userProfileProvider.notifier).updateProfile(
+                          ref
+                              .read(userProfileProvider.notifier)
+                              .updateProfile(
                                 profile.copyWith(
                                   goalType: goal,
                                   weeklyRateOfChangePct: defaultRate,
@@ -188,7 +192,9 @@ class _GoalSelectionCardState extends ConsumerState<GoalSelectionCard> {
                         );
                         AppHaptics.selectionClick();
                         setState(() => _draftRatePct = null);
-                        ref.read(userProfileProvider.notifier).updateProfile(
+                        ref
+                            .read(userProfileProvider.notifier)
+                            .updateProfile(
                               profile.copyWith(weeklyRateOfChangePct: safeRate),
                             );
                       },

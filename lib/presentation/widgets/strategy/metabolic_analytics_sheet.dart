@@ -21,10 +21,7 @@ import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 /// all-signal driver transparency with 1-tap excluded-day override, and
 /// anthropometric tracking.
 class MetabolicAnalyticsSheet extends ConsumerWidget {
-  const MetabolicAnalyticsSheet({
-    super.key,
-    this.isFullScreen = false,
-  });
+  const MetabolicAnalyticsSheet({super.key, this.isFullScreen = false});
 
   final bool isFullScreen;
 
@@ -99,8 +96,9 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                             'Based on weight & intake trend',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySmall
-                                .copyWith(color: sc.textSecondary),
+                            style: AppTypography.bodySmall.copyWith(
+                              color: sc.textSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -201,8 +199,9 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                           'Log 2+ days to plot history.',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySmall
-                              .copyWith(color: sc.textSecondary),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: sc.textSecondary,
+                          ),
                         ),
                     ],
                   ),
@@ -240,20 +239,24 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                       if (trendSeries.length >= 2)
                         MetabolicSeriesChart(
                           points: trendSeries
-                              .map((p) => ChartSeriesPoint(
-                                    dateLabel: _shortDateFmt.format(p.date),
-                                    value: toDisplayWeight(p.trendWeightKg),
-                                    bandLow: toDisplayWeight(p.noiseMinKg),
-                                    bandHigh: toDisplayWeight(p.noiseMaxKg),
-                                    scatterValue:
-                                        toDisplayWeight(p.scaleWeightKg),
-                                  ))
+                              .map(
+                                (p) => ChartSeriesPoint(
+                                  dateLabel: _shortDateFmt.format(p.date),
+                                  value: toDisplayWeight(p.trendWeightKg),
+                                  bandLow: toDisplayWeight(p.noiseMinKg),
+                                  bandHigh: toDisplayWeight(p.noiseMaxKg),
+                                  scatterValue: toDisplayWeight(
+                                    p.scaleWeightKg,
+                                  ),
+                                ),
+                              )
                               .toList(),
                           accentColor: sc.trendWeight,
                           unitLabel: weightUnit,
                           decimals: 1,
-                          targetLineValue:
-                              toDisplayWeight(profile.targetWeightKg),
+                          targetLineValue: toDisplayWeight(
+                            profile.targetWeightKg,
+                          ),
                           targetLineLabel:
                               'Target: ${toDisplayWeight(profile.targetWeightKg).toStringAsFixed(1)} $weightUnit',
                         )
@@ -262,8 +265,9 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
                           'Log 2+ weigh-ins to see trend.',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySmall
-                              .copyWith(color: sc.textSecondary),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: sc.textSecondary,
+                          ),
                         ),
                     ],
                   ),
@@ -302,28 +306,20 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
           leading: IconButton(
             tooltip: 'Back',
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(
-              Icons.arrow_back_rounded,
-              color: sc.textPrimary,
-            ),
+            icon: Icon(Icons.arrow_back_rounded, color: sc.textPrimary),
           ),
           title: Text(
             'Metabolic Analytics',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.titleMedium.copyWith(
-              color: sc.textPrimary,
-            ),
+            style: AppTypography.titleMedium.copyWith(color: sc.textPrimary),
           ),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(1),
             child: Divider(height: 1, color: sc.cardBorder),
           ),
         ),
-        body: SafeArea(
-          top: false,
-          child: contentColumn,
-        ),
+        body: SafeArea(top: false, child: contentColumn),
       );
     }
 
@@ -337,10 +333,7 @@ class MetabolicAnalyticsSheet extends ConsumerWidget {
           borderRadius: AppRadii.topXlBorderRadius,
           border: Border.all(color: sc.cardBorder, width: 0.8),
         ),
-        child: SafeArea(
-          top: false,
-          child: contentColumn,
-        ),
+        child: SafeArea(top: false, child: contentColumn),
       ),
     );
   }

@@ -4,8 +4,7 @@ import 'package:sqlite3/common.dart';
 
 /// Data Access Object managing weight logging, source conflict resolution, and multi-tenancy.
 class WeightDao {
-  WeightDao(this._db,
-      {this.userId = 'default_user', this._userIdProvider});
+  WeightDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -27,7 +26,10 @@ class WeightDao {
   }) {
     if (!scaleWeight.isFinite || scaleWeight <= 0) {
       throw ArgumentError.value(
-          scaleWeight, 'scaleWeight', 'Must be a finite positive weight');
+        scaleWeight,
+        'scaleWeight',
+        'Must be a finite positive weight',
+      );
     }
     final uid = userId ?? effectiveUserId;
     final stmt = _db.prepare('''
@@ -88,16 +90,23 @@ class WeightDao {
   }
 
   /// Convenience method to insert scale weight from DateTime.
-  void insertScaleWeight(DateTime date, double weightKg,
-      [String? note, String? userId]) {
+  void insertScaleWeight(
+    DateTime date,
+    double weightKg, [
+    String? note,
+    String? userId,
+  ]) {
     final dateStr =
         '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
     insertWeightLog(dateStr, weightKg, note, userId: userId);
   }
 
   /// Gets scale weights within a date range (YYYY-MM-DD inclusive) scoped to user_id.
-  List<ScaleWeightEntry> getScaleWeights(String startDate, String endDate,
-      {String? userId}) {
+  List<ScaleWeightEntry> getScaleWeights(
+    String startDate,
+    String endDate, {
+    String? userId,
+  }) {
     final uid = userId ?? effectiveUserId;
     final stmt = _db.prepare('''
       SELECT date, scale_weight, note, source FROM weight_logs
@@ -108,7 +117,8 @@ class WeightDao {
       final result = stmt.select([uid, startDate, endDate]);
       return result.map((row) {
         return ScaleWeightEntry(
-          date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+          date:
+              DateTime.tryParse(row['date']?.toString() ?? '') ??
               DateTime.fromMillisecondsSinceEpoch(0),
           weightKg: (row['scale_weight'] as num).toDouble(),
           note: row['note'] as String?,
@@ -132,7 +142,8 @@ class WeightDao {
       final result = stmt.select([uid]);
       return result.map((row) {
         return ScaleWeightEntry(
-          date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+          date:
+              DateTime.tryParse(row['date']?.toString() ?? '') ??
               DateTime.fromMillisecondsSinceEpoch(0),
           weightKg: (row['scale_weight'] as num).toDouble(),
           note: row['note'] as String?,
@@ -158,7 +169,8 @@ class WeightDao {
 
       final row = result.first;
       return ScaleWeightEntry(
-        date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+        date:
+            DateTime.tryParse(row['date']?.toString() ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
         weightKg: (row['scale_weight'] as num).toDouble(),
         note: row['note'] as String?,
@@ -182,13 +194,16 @@ class WeightDao {
     try {
       final result = stmt.select([uid, safeLimit]);
       return result
-          .map((row) => ScaleWeightEntry(
-                date: DateTime.tryParse(row['date']?.toString() ?? '') ??
-                    DateTime.fromMillisecondsSinceEpoch(0),
-                weightKg: (row['scale_weight'] as num).toDouble(),
-                note: row['note'] as String?,
-                source: row['source'] as String? ?? 'manual',
-              ))
+          .map(
+            (row) => ScaleWeightEntry(
+              date:
+                  DateTime.tryParse(row['date']?.toString() ?? '') ??
+                  DateTime.fromMillisecondsSinceEpoch(0),
+              weightKg: (row['scale_weight'] as num).toDouble(),
+              note: row['note'] as String?,
+              source: row['source'] as String? ?? 'manual',
+            ),
+          )
           .toList();
     } finally {
       stmt.close();
@@ -198,8 +213,9 @@ class WeightDao {
   /// Deletes weight log by date scoped to user_id.
   void deleteWeightLogForDate(String date, {String? userId}) {
     final uid = userId ?? effectiveUserId;
-    final stmt =
-        _db.prepare('DELETE FROM weight_logs WHERE user_id = ? AND date = ?;');
+    final stmt = _db.prepare(
+      'DELETE FROM weight_logs WHERE user_id = ? AND date = ?;',
+    );
     try {
       stmt.execute([uid, date]);
     } finally {

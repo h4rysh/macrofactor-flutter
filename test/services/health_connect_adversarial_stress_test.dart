@@ -76,7 +76,8 @@ HealthDataPoint makeWorkoutPoint({
   WorkoutSummary? workoutSummary,
   Map<String, dynamic>? metadata,
 }) {
-  final healthValue = value ??
+  final healthValue =
+      value ??
       WorkoutHealthValue(
         workoutActivityType: activityType,
         totalEnergyBurned: burnedCalories,
@@ -94,7 +95,8 @@ HealthDataPoint makeWorkoutPoint({
     sourceDeviceId: 'phone_pixel_9',
     sourceId: sourceId,
     sourceName: sourceName,
-    workoutSummary: workoutSummary ??
+    workoutSummary:
+        workoutSummary ??
         WorkoutSummary(
           workoutType: 'Strength',
           totalDistance: 0,
@@ -191,59 +193,62 @@ void main() {
       expect(weights.first.note, equals('Health Connect'));
     });
 
-    test('Extreme realistic weights (35.0 kg and 350.0 kg) are preserved',
-        () async {
-      fakeHealth.dataPoints = [
-        makeWeightPoint(
-          uuid: 'w1',
-          value: NumericHealthValue(numericValue: 35.0),
-          timestamp: t,
-        ),
-        makeWeightPoint(
-          uuid: 'w2',
-          value: NumericHealthValue(numericValue: 350.0),
-          timestamp: t.add(const Duration(days: 1)),
-        ),
-      ];
+    test(
+      'Extreme realistic weights (35.0 kg and 350.0 kg) are preserved',
+      () async {
+        fakeHealth.dataPoints = [
+          makeWeightPoint(
+            uuid: 'w1',
+            value: NumericHealthValue(numericValue: 35.0),
+            timestamp: t,
+          ),
+          makeWeightPoint(
+            uuid: 'w2',
+            value: NumericHealthValue(numericValue: 350.0),
+            timestamp: t.add(const Duration(days: 1)),
+          ),
+        ];
 
-      final weights = await adapter.fetchWeights(
-        startTime: t.subtract(const Duration(days: 1)),
-        endTime: t.add(const Duration(days: 2)),
-      );
+        final weights = await adapter.fetchWeights(
+          startTime: t.subtract(const Duration(days: 1)),
+          endTime: t.add(const Duration(days: 2)),
+        );
 
-      expect(weights.length, equals(2));
-      expect(weights[0].weightKg, equals(35.0));
-      expect(weights[1].weightKg, equals(350.0));
-    });
+        expect(weights.length, equals(2));
+        expect(weights[0].weightKg, equals(35.0));
+        expect(weights[1].weightKg, equals(350.0));
+      },
+    );
   });
 
   group('Category 7: High-Volume Batch Stress Testing', () {
     test(
-        'Stress: 500 scale weights in a single payload parse within milliseconds',
-        () async {
-      final baseDate = DateTime(2026, 1, 1);
-      final batchPoints = List.generate(
-        500,
-        (i) => makeWeightPoint(
-          uuid: 'stress-weight-$i',
-          value: NumericHealthValue(numericValue: 70.0 + (i % 20) * 0.5),
-          timestamp: baseDate.add(Duration(days: i)),
-          sourceName: 'Smart Scale $i',
-        ),
-      );
+      'Stress: 500 scale weights in a single payload parse within milliseconds',
+      () async {
+        final baseDate = DateTime(2026, 1, 1);
+        final batchPoints = List.generate(
+          500,
+          (i) => makeWeightPoint(
+            uuid: 'stress-weight-$i',
+            value: NumericHealthValue(numericValue: 70.0 + (i % 20) * 0.5),
+            timestamp: baseDate.add(Duration(days: i)),
+            sourceName: 'Smart Scale $i',
+          ),
+        );
 
-      fakeHealth.dataPoints = batchPoints;
+        fakeHealth.dataPoints = batchPoints;
 
-      final stopwatch = Stopwatch()..start();
-      final weights = await adapter.fetchWeights(
-        startTime: baseDate,
-        endTime: baseDate.add(const Duration(days: 600)),
-      );
-      stopwatch.stop();
+        final stopwatch = Stopwatch()..start();
+        final weights = await adapter.fetchWeights(
+          startTime: baseDate,
+          endTime: baseDate.add(const Duration(days: 600)),
+        );
+        stopwatch.stop();
 
-      expect(weights.length, equals(500));
-      expect(stopwatch.elapsedMilliseconds, lessThan(1000));
-      expect(weights.first.weightKg, equals(70.0));
-    });
+        expect(weights.length, equals(500));
+        expect(stopwatch.elapsedMilliseconds, lessThan(1000));
+        expect(weights.first.weightKg, equals(70.0));
+      },
+    );
   });
 }

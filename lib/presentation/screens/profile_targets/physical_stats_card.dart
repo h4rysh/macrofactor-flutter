@@ -12,10 +12,7 @@ import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 
 /// Physical Stats card displaying weight, height, and age metrics with quick edit dialogs.
 class PhysicalStatsCard extends ConsumerWidget {
-  const PhysicalStatsCard({
-    super.key,
-    required this.profile,
-  });
+  const PhysicalStatsCard({super.key, required this.profile});
 
   final UserProfile profile;
 
@@ -41,8 +38,11 @@ class PhysicalStatsCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.fitness_center_rounded,
-                  size: 20, color: context.sc.activeBlue),
+              Icon(
+                Icons.fitness_center_rounded,
+                size: 20,
+                color: context.sc.activeBlue,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: FittedBox(
@@ -66,13 +66,17 @@ class PhysicalStatsCard extends ConsumerWidget {
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
                     alignment: Alignment.center,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: context.sc.cardElevated,
                       borderRadius: BorderRadius.circular(8),
-                      border:
-                          Border.all(color: context.sc.cardBorder, width: 0.6),
+                      border: Border.all(
+                        color: context.sc.cardBorder,
+                        width: 0.6,
+                      ),
                     ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -87,8 +91,11 @@ class PhysicalStatsCard extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(width: 4),
-                          Icon(Icons.edit_outlined,
-                              size: 12, color: context.sc.activeBlue),
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 12,
+                            color: context.sc.activeBlue,
+                          ),
                         ],
                       ),
                     ),
@@ -127,11 +134,8 @@ class PhysicalStatsCard extends ConsumerWidget {
                     profile.heightCm,
                     useImperial: useLbs,
                   ),
-                  onTap: () => _showHeightDialog(
-                    context,
-                    ref,
-                    useImperial: useLbs,
-                  ),
+                  onTap: () =>
+                      _showHeightDialog(context, ref, useImperial: useLbs),
                 ),
               ),
             ],
@@ -163,10 +167,7 @@ class PhysicalStatsCard extends ConsumerWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: context.sc.textSecondary,
-                ),
+                style: TextStyle(fontSize: 11, color: context.sc.textSecondary),
               ),
             ),
             const SizedBox(height: 4),
@@ -187,8 +188,11 @@ class PhysicalStatsCard extends ConsumerWidget {
     );
   }
 
-  void _showWeightDialog(BuildContext context, WidgetRef ref,
-      {required bool useLbs}) {
+  void _showWeightDialog(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool useLbs,
+  }) {
     final unit = UnitFormatter.weightUnit(useLbs: useLbs);
     final displayInit = useLbs
         ? UnitFormatter.kgToLbs(profile.currentWeightKg)
@@ -203,15 +207,18 @@ class PhysicalStatsCard extends ConsumerWidget {
           return StatefulBuilder(
             builder: (ctx, setDialogState) => AlertDialog(
               backgroundColor: context.sc.cardSurface,
-              title: Text('Update Current Weight',
-                  style: TextStyle(color: context.sc.textPrimary)),
+              title: Text(
+                'Update Current Weight',
+                style: TextStyle(color: context.sc.textPrimary),
+              ),
               content: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 child: TextField(
                   controller: controller,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   textInputAction: TextInputAction.done,
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'^\d*[.,]?\d*')),
@@ -253,20 +260,26 @@ class PhysicalStatsCard extends ConsumerWidget {
                       });
                       return;
                     }
-                    ref.read(userProfileProvider.notifier).updateProfile(
+                    ref
+                        .read(userProfileProvider.notifier)
+                        .updateProfile(
                           profile.copyWith(currentWeightKg: valKg),
                         );
-                    final todayStr = DateFormat('yyyy-MM-dd')
-                        .format(ref.read(clockProvider)());
+                    final todayStr = DateFormat(
+                      'yyyy-MM-dd',
+                    ).format(ref.read(clockProvider)());
                     ref
                         .read(weightLogsProvider.notifier)
                         .logWeight(todayStr, valKg, null);
                     Navigator.of(ctx).pop();
                   },
-                  child: Text('Save changes',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: context.sc.activeBlueText)),
+                  child: Text(
+                    'Save changes',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: context.sc.activeBlueText,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -276,8 +289,11 @@ class PhysicalStatsCard extends ConsumerWidget {
     );
   }
 
-  void _showTargetWeightDialog(BuildContext context, WidgetRef ref,
-      {required bool useLbs}) {
+  void _showTargetWeightDialog(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool useLbs,
+  }) {
     final unit = UnitFormatter.weightUnit(useLbs: useLbs);
     final displayInit = useLbs
         ? UnitFormatter.kgToLbs(profile.targetWeightKg)
@@ -292,15 +308,18 @@ class PhysicalStatsCard extends ConsumerWidget {
           return StatefulBuilder(
             builder: (ctx, setDialogState) => AlertDialog(
               backgroundColor: context.sc.cardSurface,
-              title: Text('Update Target Weight',
-                  style: TextStyle(color: context.sc.textPrimary)),
+              title: Text(
+                'Update Target Weight',
+                style: TextStyle(color: context.sc.textPrimary),
+              ),
               content: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 child: TextField(
                   controller: controller,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   textInputAction: TextInputAction.done,
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'^\d*[.,]?\d*')),
@@ -347,7 +366,9 @@ class PhysicalStatsCard extends ConsumerWidget {
                       useImperial: useLbs,
                     );
                     if (v.isValid) {
-                      ref.read(userProfileProvider.notifier).updateProfile(
+                      ref
+                          .read(userProfileProvider.notifier)
+                          .updateProfile(
                             profile.copyWith(targetWeightKg: valKg),
                           );
                       Navigator.of(ctx).pop();
@@ -357,10 +378,13 @@ class PhysicalStatsCard extends ConsumerWidget {
                       });
                     }
                   },
-                  child: Text('Save changes',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: context.sc.activeBlueText)),
+                  child: Text(
+                    'Save changes',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: context.sc.activeBlueText,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -370,8 +394,11 @@ class PhysicalStatsCard extends ConsumerWidget {
     );
   }
 
-  void _showHeightDialog(BuildContext context, WidgetRef ref,
-      {bool useImperial = false}) {
+  void _showHeightDialog(
+    BuildContext context,
+    WidgetRef ref, {
+    bool useImperial = false,
+  }) {
     final imperial = UnitFormatter.cmToFeetInches(profile.heightCm);
     String? errorText;
     showSiqueDialog<void>(
@@ -389,8 +416,10 @@ class PhysicalStatsCard extends ConsumerWidget {
           return StatefulBuilder(
             builder: (ctx, setDialogState) => AlertDialog(
               backgroundColor: context.sc.cardSurface,
-              title: Text('Update Height',
-                  style: TextStyle(color: context.sc.textPrimary)),
+              title: Text(
+                'Update Height',
+                style: TextStyle(color: context.sc.textPrimary),
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -416,8 +445,9 @@ class PhysicalStatsCard extends ConsumerWidget {
                               },
                               decoration: InputDecoration(
                                 labelText: 'Feet',
-                                labelStyle:
-                                    TextStyle(color: context.sc.textSecondary),
+                                labelStyle: TextStyle(
+                                  color: context.sc.textSecondary,
+                                ),
                                 suffixText: 'ft',
                               ),
                             ),
@@ -439,8 +469,9 @@ class PhysicalStatsCard extends ConsumerWidget {
                               },
                               decoration: InputDecoration(
                                 labelText: 'Inches',
-                                labelStyle:
-                                    TextStyle(color: context.sc.textSecondary),
+                                labelStyle: TextStyle(
+                                  color: context.sc.textSecondary,
+                                ),
                                 suffixText: 'in',
                               ),
                             ),
@@ -465,8 +496,9 @@ class PhysicalStatsCard extends ConsumerWidget {
                         },
                         decoration: InputDecoration(
                           labelText: UnitFormatter.heightLabel(),
-                          labelStyle:
-                              TextStyle(color: context.sc.textSecondary),
+                          labelStyle: TextStyle(
+                            color: context.sc.textSecondary,
+                          ),
                           suffixText: UnitFormatter.heightUnit(),
                         ),
                       ),
@@ -500,8 +532,10 @@ class PhysicalStatsCard extends ConsumerWidget {
                       final inches =
                           int.tryParse(inController.text.trim()) ?? 0;
                       if (ft != null && inches >= 0 && inches <= 11) {
-                        val =
-                            UnitFormatter.feetInchesToCm(ft, inches.toDouble());
+                        val = UnitFormatter.feetInchesToCm(
+                          ft,
+                          inches.toDouble(),
+                        );
                       }
                     } else {
                       val = double.tryParse(cmController.text.trim());
@@ -514,15 +548,18 @@ class PhysicalStatsCard extends ConsumerWidget {
                       });
                       return;
                     }
-                    ref.read(userProfileProvider.notifier).updateProfile(
-                          profile.copyWith(heightCm: val),
-                        );
+                    ref
+                        .read(userProfileProvider.notifier)
+                        .updateProfile(profile.copyWith(heightCm: val));
                     Navigator.of(ctx).pop();
                   },
-                  child: Text('Save changes',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: context.sc.activeBlueText)),
+                  child: Text(
+                    'Save changes',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: context.sc.activeBlueText,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -586,14 +623,8 @@ class PhysicalStatsCard extends ConsumerWidget {
                     const SizedBox(height: 8),
                     SiqueSlidingSegment<bool>(
                       options: const [
-                        SiqueSegmentOption<bool>(
-                          value: true,
-                          label: 'Male',
-                        ),
-                        SiqueSegmentOption<bool>(
-                          value: false,
-                          label: 'Female',
-                        ),
+                        SiqueSegmentOption<bool>(value: true, label: 'Male'),
+                        SiqueSegmentOption<bool>(value: false, label: 'Female'),
                       ],
                       selected: isMale,
                       onChanged: (next) {
@@ -617,7 +648,9 @@ class PhysicalStatsCard extends ConsumerWidget {
                       });
                       return;
                     }
-                    ref.read(userProfileProvider.notifier).updateProfile(
+                    ref
+                        .read(userProfileProvider.notifier)
+                        .updateProfile(
                           profile.copyWith(age: age, isMale: isMale),
                         );
                     Navigator.of(ctx).pop();
@@ -649,7 +682,8 @@ class _DialogControllerScope extends StatefulWidget {
   final Widget Function(
     BuildContext context,
     List<TextEditingController> controllers,
-  ) builder;
+  )
+  builder;
 
   @override
   State<_DialogControllerScope> createState() => _DialogControllerScopeState();

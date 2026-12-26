@@ -18,50 +18,48 @@ void main() {
   });
 
   testWidgets(
-      'SiqueTonalCard renders 3-stop porcelain gradient, 1.0px outline, and tight shadow in light mode',
-      (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.lightTheme,
-        home: const Scaffold(
-          body: SiqueTonalCard(
-            child: Text('Ceramic Card'),
+    'SiqueTonalCard renders 3-stop porcelain gradient, 1.0px outline, and tight shadow in light mode',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const Scaffold(
+            body: SiqueTonalCard(child: Text('Ceramic Card')),
           ),
         ),
-      ),
-    );
+      );
 
-    final container = tester.widget<Container>(
-      find
-          .descendant(
-            of: find.byType(SiqueTonalCard),
-            matching: find.byType(Container),
-          )
-          .first,
-    );
-    final decoration = container.decoration! as BoxDecoration;
-    final gradient = decoration.gradient! as LinearGradient;
-    final border = decoration.border! as Border;
+      final container = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(SiqueTonalCard),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final decoration = container.decoration! as BoxDecoration;
+      final gradient = decoration.gradient! as LinearGradient;
+      final border = decoration.border! as Border;
 
-    expect(gradient.colors.length, 3);
-    expect(gradient.colors.first, SiqueColors.light.cardSurface);
-    expect(gradient.colors.last, SiqueColors.light.cardElevated);
-    expect(border.top.color, SiqueColors.light.cardBorder);
-    expect(border.top.width, 1.0);
-    expect(decoration.boxShadow!.first.blurRadius, 3);
-    expect(decoration.boxShadow!.last.blurRadius, 8);
-  });
+      expect(gradient.colors.length, 3);
+      expect(gradient.colors.first, SiqueColors.light.cardSurface);
+      expect(gradient.colors.last, SiqueColors.light.cardElevated);
+      expect(border.top.color, SiqueColors.light.cardBorder);
+      expect(border.top.width, 1.0);
+      expect(decoration.boxShadow!.first.blurRadius, 3);
+      expect(decoration.boxShadow!.last.blurRadius, 8);
+    },
+  );
 
-  testWidgets('MoreScreen grouped sections use SiqueTonalCard in light mode',
-      (tester) async {
+  testWidgets('MoreScreen grouped sections use SiqueTonalCard in light mode', (
+    tester,
+  ) async {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-        ],
+        overrides: [databaseProvider.overrideWithValue(db)],
         child: MaterialApp(
           theme: AppTheme.lightTheme,
           home: const MoreScreen(),

@@ -92,8 +92,9 @@ class BodyMeasurementsDao {
     final stmt = _db.prepare(sql);
 
     try {
-      final rows =
-          limit != null ? stmt.select([uid, limit]) : stmt.select([uid]);
+      final rows = limit != null
+          ? stmt.select([uid, limit])
+          : stmt.select([uid]);
       return rows.map(BodyMeasurementEntry.fromRow).toList();
     } finally {
       stmt.close();

@@ -11,17 +11,19 @@ void main() {
       adapter = MockHealthSyncAdapter();
     });
 
-    test('isAvailable and hasPermissions return defaults and log telemetry',
-        () async {
-      expect(adapter.isAvailableCallCount, equals(0));
-      expect(adapter.hasPermissionsCallCount, equals(0));
+    test(
+      'isAvailable and hasPermissions return defaults and log telemetry',
+      () async {
+        expect(adapter.isAvailableCallCount, equals(0));
+        expect(adapter.hasPermissionsCallCount, equals(0));
 
-      expect(await adapter.isAvailable(), isTrue);
-      expect(await adapter.hasPermissions(), isTrue);
+        expect(await adapter.isAvailable(), isTrue);
+        expect(await adapter.hasPermissions(), isTrue);
 
-      expect(adapter.isAvailableCallCount, equals(1));
-      expect(adapter.hasPermissionsCallCount, equals(1));
-    });
+        expect(adapter.isAvailableCallCount, equals(1));
+        expect(adapter.hasPermissionsCallCount, equals(1));
+      },
+    );
 
     test('requestPermissions updates hasPermissions state', () async {
       adapter.hasPermissionsResult = false;
@@ -75,25 +77,27 @@ void main() {
       expect(results.first.id, equals('w_inside'));
     });
 
-    test('fetchWorkouts throws Exception when shouldFailFetchWorkouts is true',
-        () async {
-      adapter.shouldFailFetchWorkouts = true;
+    test(
+      'fetchWorkouts throws Exception when shouldFailFetchWorkouts is true',
+      () async {
+        adapter.shouldFailFetchWorkouts = true;
 
-      expect(
-        () => adapter.fetchWorkouts(
-          startTime: DateTime(2026, 1, 1),
-          endTime: DateTime(2026, 1, 2),
-        ),
-        throwsA(
-          isA<Exception>().having(
-            (e) => e.toString(),
-            'message',
-            contains('Health Connect service disconnected'),
+        expect(
+          () => adapter.fetchWorkouts(
+            startTime: DateTime(2026, 1, 1),
+            endTime: DateTime(2026, 1, 2),
           ),
-        ),
-      );
-      expect(adapter.fetchWorkoutsCallCount, equals(1));
-    });
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('Health Connect service disconnected'),
+            ),
+          ),
+        );
+        expect(adapter.fetchWorkoutsCallCount, equals(1));
+      },
+    );
 
     test('fetchWeights filters scale entries by time bounds', () async {
       final customWeights = [
@@ -126,25 +130,27 @@ void main() {
       expect(results.first.weightKg, equals(75.2));
     });
 
-    test('fetchWeights throws Exception when shouldFailFetchWeights is true',
-        () async {
-      adapter.shouldFailFetchWeights = true;
+    test(
+      'fetchWeights throws Exception when shouldFailFetchWeights is true',
+      () async {
+        adapter.shouldFailFetchWeights = true;
 
-      expect(
-        () => adapter.fetchWeights(
-          startTime: DateTime(2026, 1, 1),
-          endTime: DateTime(2026, 1, 2),
-        ),
-        throwsA(
-          isA<Exception>().having(
-            (e) => e.toString(),
-            'message',
-            contains('Health Connect sensor read error'),
+        expect(
+          () => adapter.fetchWeights(
+            startTime: DateTime(2026, 1, 1),
+            endTime: DateTime(2026, 1, 2),
           ),
-        ),
-      );
-      expect(adapter.fetchWeightsCallCount, equals(1));
-    });
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('Health Connect sensor read error'),
+            ),
+          ),
+        );
+        expect(adapter.fetchWeightsCallCount, equals(1));
+      },
+    );
 
     test('reset clears telemetry and resets fault injection flags', () async {
       adapter.shouldFailFetchWorkouts = true;

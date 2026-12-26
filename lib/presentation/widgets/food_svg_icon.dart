@@ -4,12 +4,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Renders a vector food SVG from the bundled asset library with graceful fallback.
 class FoodSvgIcon extends StatelessWidget {
-  const FoodSvgIcon({
-    super.key,
-    this.iconSvg,
-    this.iconName,
-    this.size = 40.0,
-  });
+  const FoodSvgIcon({super.key, this.iconSvg, this.iconName, this.size = 40.0});
 
   final String? iconSvg;
   final String? iconName;

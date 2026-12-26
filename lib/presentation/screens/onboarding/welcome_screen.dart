@@ -39,11 +39,9 @@ class WelcomeScreen extends StatelessWidget {
       key: const Key('welcome_configure_strategy_btn'),
       semanticLabel: 'Build my strategy — 2 minutes',
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const OnboardingFlowScreen(),
-          ),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const OnboardingFlowScreen()));
       },
       backgroundColor: context.sc.buttonBackground,
       borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -74,11 +72,9 @@ class WelcomeScreen extends StatelessWidget {
 
     final secondaryCta = TextButton(
       onPressed: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const AuthGateScreen(),
-          ),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const AuthGateScreen()));
       },
       style: TextButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -109,10 +105,7 @@ class WelcomeScreen extends StatelessWidget {
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.only(bottom: 24),
-                      child: SiqueLogoMark(
-                        size: 80,
-                        animated: true,
-                      ),
+                      child: SiqueLogoMark(size: 80, animated: true),
                     ),
                   ),
                   heroTitle,

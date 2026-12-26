@@ -5,11 +5,7 @@ import 'package:sqlite3/common.dart';
 
 /// Data Access Object for offline barcode cache and sparse micronutrient queries.
 class BarcodeDao {
-  BarcodeDao(
-    this._db, {
-    this.userId = 'default_user',
-    this._userIdProvider,
-  });
+  BarcodeDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -61,7 +57,8 @@ class BarcodeDao {
         fatPer100g: (r['fat'] as num).toDouble(),
         fiberPer100g: (r['fiber'] as num).toDouble(),
         microsJson: r['micros_json'] as String?,
-        cachedAt: DateTime.tryParse(r['cached_at']?.toString() ?? '') ??
+        cachedAt:
+            DateTime.tryParse(r['cached_at']?.toString() ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
       );
     } finally {
@@ -76,13 +73,14 @@ class BarcodeDao {
     if (normalized == null || trimmedName.isEmpty) {
       throw ArgumentError('Invalid barcode or food name');
     }
-    final safeName =
-        trimmedName.length > 160 ? trimmedName.substring(0, 160) : trimmedName;
+    final safeName = trimmedName.length > 160
+        ? trimmedName.substring(0, 160)
+        : trimmedName;
     final trimmedBrand = product.brandName?.trim();
     final safeBrand = trimmedBrand != null && trimmedBrand.isNotEmpty
         ? (trimmedBrand.length > 120
-            ? trimmedBrand.substring(0, 120)
-            : trimmedBrand)
+              ? trimmedBrand.substring(0, 120)
+              : trimmedBrand)
         : null;
     final safeServing = product.servingSizeG.isFinite
         ? product.servingSizeG.clamp(1.0, 5000.0)
@@ -166,8 +164,8 @@ class BarcodeDao {
               unit: r['unit'] as String,
               defaultRdaMale: (r['default_rda_male'] as num?)?.toDouble(),
               defaultRdaFemale: (r['default_rda_female'] as num?)?.toDouble(),
-              upperTolerableLimit:
-                  (r['upper_tolerable_limit'] as num?)?.toDouble(),
+              upperTolerableLimit: (r['upper_tolerable_limit'] as num?)
+                  ?.toDouble(),
             ),
           )
           .toList(growable: false);
@@ -250,7 +248,7 @@ class BarcodeDao {
   /// Batch-computes daily sodium intake (mg) and calorie-weighted sodium coverage [0..1]
   /// across all logged dates for heteroscedastic Kalman V5 noise estimation.
   Map<String, ({double sodiumMg, double coverageRatio})>
-      getDailySodiumWithCoverage({String? userId}) {
+  getDailySodiumWithCoverage({String? userId}) {
     final uid = _resolveUserId(userId);
     final result = <String, ({double sodiumMg, double coverageRatio})>{};
     final stmt = _db.prepare('''
@@ -281,8 +279,8 @@ class BarcodeDao {
         final cov = totalKcal > 0
             ? (coveredKcal / totalKcal).clamp(0.0, 1.0)
             : (totalGrams > 0
-                ? (coveredGrams / totalGrams).clamp(0.0, 1.0)
-                : 0.0);
+                  ? (coveredGrams / totalGrams).clamp(0.0, 1.0)
+                  : 0.0);
         result[date] = (sodiumMg: sodiumMg, coverageRatio: cov);
       }
       return result;

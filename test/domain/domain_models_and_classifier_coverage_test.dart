@@ -7,103 +7,105 @@ import 'package:sique/domain/models/recipe_models.dart';
 void main() {
   group('DayIntakeClassifier & summaries', () {
     test(
-        'computeTrailingBaselineKcal filters invalid values and caps at 14 days',
-        () {
-      expect(DayIntakeClassifier.computeTrailingBaselineKcal([]), isNull);
-      expect(
-        DayIntakeClassifier.computeTrailingBaselineKcal(
-          [0, -100, double.nan, double.infinity],
-        ),
-        isNull,
-      );
+      'computeTrailingBaselineKcal filters invalid values and caps at 14 days',
+      () {
+        expect(DayIntakeClassifier.computeTrailingBaselineKcal([]), isNull);
+        expect(
+          DayIntakeClassifier.computeTrailingBaselineKcal([
+            0,
+            -100,
+            double.nan,
+            double.infinity,
+          ]),
+          isNull,
+        );
 
-      final intakes = [
-        1000.0,
-        1000.0,
-        for (var i = 0; i < 14; i++) 2000.0,
-      ];
-      expect(
-        DayIntakeClassifier.computeTrailingBaselineKcal(intakes),
-        closeTo(2000.0, 0.001),
-      );
-    });
+        final intakes = [1000.0, 1000.0, for (var i = 0; i < 14; i++) 2000.0];
+        expect(
+          DayIntakeClassifier.computeTrailingBaselineKcal(intakes),
+          closeTo(2000.0, 0.001),
+        );
+      },
+    );
 
-    test('classifyDay covers today, explicit override, fasts, and wildcards',
-        () {
-      expect(
-        DayIntakeClassifier.classifyDay(loggedCalories: 1500, isToday: true),
-        DayIntakeClassification.unlogged,
-      );
-      expect(
-        DayIntakeClassifier.classifyDay(
-          loggedCalories: 1500,
-          isToday: true,
-          explicitDayComplete: true,
-        ),
-        DayIntakeClassification.completeLogged,
-      );
-      expect(
-        DayIntakeClassifier.classifyDay(
-          loggedCalories: 900,
-          explicitDayComplete: false,
-        ),
-        DayIntakeClassification.partialLogSuspect,
-      );
-      expect(
-        DayIntakeClassifier.classifyDay(
-          loggedCalories: 0,
-          explicitDayComplete: false,
-        ),
-        DayIntakeClassification.unlogged,
-      );
-      expect(
-        DayIntakeClassifier.classifyDay(
-          loggedCalories: 600,
-          hasWildcardLowCalChallenge: true,
-          wildcardCalorieCap: 800,
-        ),
-        DayIntakeClassification.wildcardChallengeDay,
-      );
-      expect(
-        DayIntakeClassifier.classifyDay(
-          loggedCalories: 1200,
-          hasWildcardLowCalChallenge: true,
-          wildcardCalorieCap: 800,
-          mealSlotCount: 2,
-          trailingBaselineKcal: 2000,
-        ),
-        DayIntakeClassification.completeLogged,
-      );
-      expect(
-        DayIntakeClassifier.classifyDay(
-          loggedCalories: 0,
-          hasWildcardFastChallenge: true,
-          overlappingFastHours: 18,
-          isFastCompleted: true,
-        ),
-        DayIntakeClassification.wildcardChallengeDay,
-      );
-      expect(
-        DayIntakeClassifier.classifyDay(
-          loggedCalories: 0,
-          hasExtendedFastOverlap: true,
-          isFastCompleted: true,
-        ),
-        DayIntakeClassification.intentionalFast,
-      );
-      expect(
-        DayIntakeClassifier.classifyDay(
-          loggedCalories: 0,
-          hasExtendedFastOverlap: true,
-          isFastCompleted: false,
-        ),
-        DayIntakeClassification.unlogged,
-      );
-      expect(
-        DayIntakeClassifier.classifyDay(loggedCalories: 0),
-        DayIntakeClassification.unlogged,
-      );
-    });
+    test(
+      'classifyDay covers today, explicit override, fasts, and wildcards',
+      () {
+        expect(
+          DayIntakeClassifier.classifyDay(loggedCalories: 1500, isToday: true),
+          DayIntakeClassification.unlogged,
+        );
+        expect(
+          DayIntakeClassifier.classifyDay(
+            loggedCalories: 1500,
+            isToday: true,
+            explicitDayComplete: true,
+          ),
+          DayIntakeClassification.completeLogged,
+        );
+        expect(
+          DayIntakeClassifier.classifyDay(
+            loggedCalories: 900,
+            explicitDayComplete: false,
+          ),
+          DayIntakeClassification.partialLogSuspect,
+        );
+        expect(
+          DayIntakeClassifier.classifyDay(
+            loggedCalories: 0,
+            explicitDayComplete: false,
+          ),
+          DayIntakeClassification.unlogged,
+        );
+        expect(
+          DayIntakeClassifier.classifyDay(
+            loggedCalories: 600,
+            hasWildcardLowCalChallenge: true,
+            wildcardCalorieCap: 800,
+          ),
+          DayIntakeClassification.wildcardChallengeDay,
+        );
+        expect(
+          DayIntakeClassifier.classifyDay(
+            loggedCalories: 1200,
+            hasWildcardLowCalChallenge: true,
+            wildcardCalorieCap: 800,
+            mealSlotCount: 2,
+            trailingBaselineKcal: 2000,
+          ),
+          DayIntakeClassification.completeLogged,
+        );
+        expect(
+          DayIntakeClassifier.classifyDay(
+            loggedCalories: 0,
+            hasWildcardFastChallenge: true,
+            overlappingFastHours: 18,
+            isFastCompleted: true,
+          ),
+          DayIntakeClassification.wildcardChallengeDay,
+        );
+        expect(
+          DayIntakeClassifier.classifyDay(
+            loggedCalories: 0,
+            hasExtendedFastOverlap: true,
+            isFastCompleted: true,
+          ),
+          DayIntakeClassification.intentionalFast,
+        );
+        expect(
+          DayIntakeClassifier.classifyDay(
+            loggedCalories: 0,
+            hasExtendedFastOverlap: true,
+            isFastCompleted: false,
+          ),
+          DayIntakeClassification.unlogged,
+        );
+        expect(
+          DayIntakeClassifier.classifyDay(loggedCalories: 0),
+          DayIntakeClassification.unlogged,
+        );
+      },
+    );
 
     test('classifyDay covers baseline heuristics and cold-start fallback', () {
       expect(
@@ -147,17 +149,11 @@ void main() {
         DayIntakeClassification.partialLogSuspect,
       );
       expect(
-        DayIntakeClassifier.classifyDay(
-          loggedCalories: 300,
-          foodEntryCount: 1,
-        ),
+        DayIntakeClassifier.classifyDay(loggedCalories: 300, foodEntryCount: 1),
         DayIntakeClassification.partialLogSuspect,
       );
       expect(
-        DayIntakeClassifier.classifyDay(
-          loggedCalories: 600,
-          foodEntryCount: 1,
-        ),
+        DayIntakeClassifier.classifyDay(loggedCalories: 600, foodEntryCount: 1),
         DayIntakeClassification.completeLogged,
       );
     });
@@ -188,51 +184,53 @@ void main() {
       );
     });
 
-    test('ExcludedDayRecord and ExpenditureDriverSummary getters & equality',
-        () {
-      const r1 = ExcludedDayRecord(
-        date: '2026-05-01',
-        loggedKcal: 400,
-        mealCount: 1,
-        reason: 'Logged 400 kcal (1 meal)',
-      );
-      const r2 = ExcludedDayRecord(
-        date: '2026-05-01',
-        loggedKcal: 400,
-        mealCount: 1,
-        reason: 'Logged 400 kcal (1 meal)',
-      );
-      expect(r1, r2);
-      expect(r1.hashCode, r2.hashCode);
+    test(
+      'ExcludedDayRecord and ExpenditureDriverSummary getters & equality',
+      () {
+        const r1 = ExcludedDayRecord(
+          date: '2026-05-01',
+          loggedKcal: 400,
+          mealCount: 1,
+          reason: 'Logged 400 kcal (1 meal)',
+        );
+        const r2 = ExcludedDayRecord(
+          date: '2026-05-01',
+          loggedKcal: 400,
+          mealCount: 1,
+          reason: 'Logged 400 kcal (1 meal)',
+        );
+        expect(r1, r2);
+        expect(r1.hashCode, r2.hashCode);
 
-      const empty = ExpenditureDriverSummary.empty();
-      expect(empty.excludedDaysLabel, '0 days excluded');
-      expect(empty.activeCalibratedDays, 0);
+        const empty = ExpenditureDriverSummary.empty();
+        expect(empty.excludedDaysLabel, '0 days excluded');
+        expect(empty.activeCalibratedDays, 0);
 
-      const s1 = ExpenditureDriverSummary(
-        excludedPartialDays: [r1],
-        totalLoggedDays: 10,
-        completeLoggedDays: 7,
-        intentionalFastDays: 1,
-        wildcardChallengeDays: 1,
-        unloggedDays: 2,
-        meanLoggedIntakeKcal: 2050,
-      );
-      const s2 = ExpenditureDriverSummary(
-        excludedPartialDays: [r2],
-        totalLoggedDays: 10,
-        completeLoggedDays: 7,
-        intentionalFastDays: 1,
-        wildcardChallengeDays: 1,
-        unloggedDays: 2,
-        meanLoggedIntakeKcal: 2050,
-      );
-      expect(s1.partialSuspectDaysCount, 1);
-      expect(s1.activeCalibratedDays, 9);
-      expect(s1.excludedDaysLabel, '1 day excluded');
-      expect(s1, s2);
-      expect(s1.hashCode, s2.hashCode);
-    });
+        const s1 = ExpenditureDriverSummary(
+          excludedPartialDays: [r1],
+          totalLoggedDays: 10,
+          completeLoggedDays: 7,
+          intentionalFastDays: 1,
+          wildcardChallengeDays: 1,
+          unloggedDays: 2,
+          meanLoggedIntakeKcal: 2050,
+        );
+        const s2 = ExpenditureDriverSummary(
+          excludedPartialDays: [r2],
+          totalLoggedDays: 10,
+          completeLoggedDays: 7,
+          intentionalFastDays: 1,
+          wildcardChallengeDays: 1,
+          unloggedDays: 2,
+          meanLoggedIntakeKcal: 2050,
+        );
+        expect(s1.partialSuspectDaysCount, 1);
+        expect(s1.activeCalibratedDays, 9);
+        expect(s1.excludedDaysLabel, '1 day excluded');
+        expect(s1, s2);
+        expect(s1.hashCode, s2.hashCode);
+      },
+    );
   });
 
   group('recipe_models', () {
@@ -271,76 +269,81 @@ void main() {
       expect(changed.gramWeight, 200);
     });
 
-    test('CustomRecipe totals, weight fallback, density, and virtual FoodItem',
-        () {
-      final now = DateTime(2026, 5, 1);
-      final base = CustomRecipe(
-        id: 'rec_1',
-        userId: 'u1',
-        name: 'Protein Shake',
-        servings: 0, // safeServings => 1
-        createdAt: now,
-        updatedAt: now,
-        ingredients: const [
-          RecipeIngredient(
-            id: 'i1',
-            recipeId: 'rec_1',
-            foodId: 1,
-            foodName: 'Whey',
-            servingQuantity: 1,
-            unitName: 'scoop',
-            gramWeight: 30,
-            calories: 120,
-            protein: 24,
-            carbs: 3,
-            fat: 1.5,
-            fiber: 0,
-          ),
-          RecipeIngredient(
-            id: 'i2',
-            recipeId: 'rec_1',
-            foodId: 2,
-            foodName: 'Milk',
-            servingQuantity: 1,
-            unitName: 'cup',
-            gramWeight: 250,
-            calories: 150,
-            protein: 8,
-            carbs: 12,
-            fat: 8,
-            fiber: 0,
-          ),
-        ],
-      );
+    test(
+      'CustomRecipe totals, weight fallback, density, and virtual FoodItem',
+      () {
+        final now = DateTime(2026, 5, 1);
+        final base = CustomRecipe(
+          id: 'rec_1',
+          userId: 'u1',
+          name: 'Protein Shake',
+          servings: 0, // safeServings => 1
+          createdAt: now,
+          updatedAt: now,
+          ingredients: const [
+            RecipeIngredient(
+              id: 'i1',
+              recipeId: 'rec_1',
+              foodId: 1,
+              foodName: 'Whey',
+              servingQuantity: 1,
+              unitName: 'scoop',
+              gramWeight: 30,
+              calories: 120,
+              protein: 24,
+              carbs: 3,
+              fat: 1.5,
+              fiber: 0,
+            ),
+            RecipeIngredient(
+              id: 'i2',
+              recipeId: 'rec_1',
+              foodId: 2,
+              foodName: 'Milk',
+              servingQuantity: 1,
+              unitName: 'cup',
+              gramWeight: 250,
+              calories: 150,
+              protein: 8,
+              carbs: 12,
+              fat: 8,
+              fiber: 0,
+            ),
+          ],
+        );
 
-      expect(base.safeServings, 1);
-      expect(base.totalCalories, 270);
-      expect(base.totalProtein, 32);
-      expect(base.totalCarbs, 15);
-      expect(base.totalFat, 9.5);
-      expect(base.totalFiber, 0);
-      expect(base.computedWeightG, 280);
-      expect(base.caloriesPerServing, 270);
-      expect(base.proteinPerServing, 32);
-      expect(base.carbsPerServing, 15);
-      expect(base.fatPerServing, 9.5);
-      expect(base.fiberPerServing, 0);
-      expect(base.gramsPerServing, 280);
-      expect(base.density, VolumetricDensity.low);
+        expect(base.safeServings, 1);
+        expect(base.totalCalories, 270);
+        expect(base.totalProtein, 32);
+        expect(base.totalCarbs, 15);
+        expect(base.totalFat, 9.5);
+        expect(base.totalFiber, 0);
+        expect(base.computedWeightG, 280);
+        expect(base.caloriesPerServing, 270);
+        expect(base.proteinPerServing, 32);
+        expect(base.carbsPerServing, 15);
+        expect(base.fatPerServing, 9.5);
+        expect(base.fiberPerServing, 0);
+        expect(base.gramsPerServing, 280);
+        expect(base.density, VolumetricDensity.low);
 
-      final withWeights = base.copyWith(totalWeightG: 300, cookedWeightG: 260);
-      expect(withWeights.computedWeightG, 260);
-      expect(base.copyWith(totalWeightG: 300).computedWeightG, 300);
+        final withWeights = base.copyWith(
+          totalWeightG: 300,
+          cookedWeightG: 260,
+        );
+        expect(withWeights.computedWeightG, 260);
+        expect(base.copyWith(totalWeightG: 300).computedWeightG, 300);
 
-      final emptyFallback = base.copyWith(ingredients: const [], servings: 2);
-      expect(emptyFallback.computedWeightG, 200);
+        final emptyFallback = base.copyWith(ingredients: const [], servings: 2);
+        expect(emptyFallback.computedWeightG, 200);
 
-      final food = base.toVirtualFoodItem();
-      expect(food.id, isNegative);
-      expect(food.name, 'Protein Shake');
-      expect(food.portionUnits, hasLength(1));
-      expect(food.portionUnits.first.unitName, contains('280g'));
-    });
+        final food = base.toVirtualFoodItem();
+        expect(food.id, isNegative);
+        expect(food.name, 'Protein Shake');
+        expect(food.portionUnits, hasLength(1));
+        expect(food.portionUnits.first.unitName, contains('280g'));
+      },
+    );
 
     test('BarcodeFoodProduct displayTitle, density, and toFoodItem()', () {
       final now = DateTime(2026, 5, 1);

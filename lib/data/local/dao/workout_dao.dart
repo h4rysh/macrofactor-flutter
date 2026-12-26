@@ -4,8 +4,7 @@ import 'package:sqlite3/common.dart';
 
 /// Data Access Object managing workout sessions, training telemetry, and deterministic deduplication.
 class WorkoutDao {
-  WorkoutDao(this._db,
-      {this.userId = 'default_user', this._userIdProvider});
+  WorkoutDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -46,13 +45,13 @@ class WorkoutDao {
     for (final session in sessions) {
       final resolvedId =
           session.id.trim().isNotEmpty && !session.id.startsWith('temp_')
-              ? session.id.trim()
-              : deterministicWorkoutId(
-                  source: session.source,
-                  startTime: session.startTime,
-                  endTime: session.endTime,
-                  title: session.title,
-                );
+          ? session.id.trim()
+          : deterministicWorkoutId(
+              source: session.source,
+              startTime: session.startTime,
+              endTime: session.endTime,
+              title: session.title,
+            );
 
       final normalized = session.id == resolvedId
           ? session
@@ -153,12 +152,16 @@ class WorkoutDao {
   }
 
   /// Retrieves workout sessions whose start_time is between [start] and [end] dates (inclusive of end day).
-  List<WorkoutSession> getWorkoutSessionsInRange(DateTime start, DateTime end,
-      {String? userId}) {
+  List<WorkoutSession> getWorkoutSessionsInRange(
+    DateTime start,
+    DateTime end, {
+    String? userId,
+  }) {
     final uid = userId ?? effectiveUserId;
     if (end.isBefore(start)) return const [];
 
-    final isDateOnlyRange = start.hour == 0 &&
+    final isDateOnlyRange =
+        start.hour == 0 &&
         start.minute == 0 &&
         start.second == 0 &&
         start.millisecond == 0 &&
@@ -203,8 +206,9 @@ class WorkoutDao {
   void deleteWorkoutSession(dynamic id, {String? userId}) {
     final uid = userId ?? effectiveUserId;
 
-    final stmt = _db
-        .prepare('DELETE FROM workout_sessions WHERE id = ? AND user_id = ?;');
+    final stmt = _db.prepare(
+      'DELETE FROM workout_sessions WHERE id = ? AND user_id = ?;',
+    );
     try {
       stmt.execute([id.toString(), uid]);
     } finally {
@@ -217,9 +221,11 @@ class WorkoutDao {
       id: row['id'] as String,
       source: row['source'] as String? ?? WorkoutSource.healthConnect,
       title: row['title'] as String? ?? 'Workout',
-      startTime: DateTime.tryParse(row['start_time']?.toString() ?? '') ??
+      startTime:
+          DateTime.tryParse(row['start_time']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
-      endTime: DateTime.tryParse(row['end_time']?.toString() ?? '') ??
+      endTime:
+          DateTime.tryParse(row['end_time']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       durationMinutes: (row['duration_minutes'] as num).toInt(),
       caloriesBurned: (row['calories_burned'] as num).toDouble(),

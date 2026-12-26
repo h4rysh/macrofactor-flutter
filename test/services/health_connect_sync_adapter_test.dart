@@ -138,67 +138,71 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('HealthConnectSyncAdapter Platform Guard Tests', () {
-    test('returns false / empty when non-Android platform is detected',
-        () async {
-      final fakeHealth = FakeHealth();
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: false,
-      );
+    test(
+      'returns false / empty when non-Android platform is detected',
+      () async {
+        final fakeHealth = FakeHealth();
+        final adapter = HealthConnectSyncAdapter(
+          health: fakeHealth,
+          isAndroidOverride: false,
+        );
 
-      expect(await adapter.isAvailable(), isFalse);
-      expect(await adapter.hasPermissions(), isFalse);
-      expect(await adapter.requestPermissions(), isFalse);
+        expect(await adapter.isAvailable(), isFalse);
+        expect(await adapter.hasPermissions(), isFalse);
+        expect(await adapter.requestPermissions(), isFalse);
 
-      final now = DateTime.now();
-      final workouts = await adapter.fetchWorkouts(
-        startTime: now.subtract(const Duration(days: 7)),
-        endTime: now,
-      );
-      expect(workouts, isEmpty);
+        final now = DateTime.now();
+        final workouts = await adapter.fetchWorkouts(
+          startTime: now.subtract(const Duration(days: 7)),
+          endTime: now,
+        );
+        expect(workouts, isEmpty);
 
-      final weights = await adapter.fetchWeights(
-        startTime: now.subtract(const Duration(days: 7)),
-        endTime: now,
-      );
-      expect(weights, isEmpty);
-    });
+        final weights = await adapter.fetchWeights(
+          startTime: now.subtract(const Duration(days: 7)),
+          endTime: now,
+        );
+        expect(weights, isEmpty);
+      },
+    );
   });
 
   group('HealthConnectSyncAdapter Availability & Permissions', () {
     test(
-        'isAvailable returns true when health data available and SDK is installed',
-        () async {
-      final fakeHealth = FakeHealth(
-        mockIsAvailable: true,
-        mockSdkStatus: HealthConnectSdkStatus.sdkAvailable,
-      );
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
+      'isAvailable returns true when health data available and SDK is installed',
+      () async {
+        final fakeHealth = FakeHealth(
+          mockIsAvailable: true,
+          mockSdkStatus: HealthConnectSdkStatus.sdkAvailable,
+        );
+        final adapter = HealthConnectSyncAdapter(
+          health: fakeHealth,
+          isAndroidOverride: true,
+        );
 
-      final available = await adapter.isAvailable();
-      expect(available, isTrue);
-    });
+        final available = await adapter.isAvailable();
+        expect(available, isTrue);
+      },
+    );
 
     test(
-        'isAvailable returns false when SDK status is unavailable or requires update',
-        () async {
-      final fakeHealth = FakeHealth(
-        mockIsAvailable: true,
-        mockSdkStatus: HealthConnectSdkStatus.sdkUnavailable,
-      );
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
-      expect(await adapter.isAvailable(), isFalse);
+      'isAvailable returns false when SDK status is unavailable or requires update',
+      () async {
+        final fakeHealth = FakeHealth(
+          mockIsAvailable: true,
+          mockSdkStatus: HealthConnectSdkStatus.sdkUnavailable,
+        );
+        final adapter = HealthConnectSyncAdapter(
+          health: fakeHealth,
+          isAndroidOverride: true,
+        );
+        expect(await adapter.isAvailable(), isFalse);
 
-      fakeHealth.mockSdkStatus =
-          HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired;
-      expect(await adapter.isAvailable(), isFalse);
-    });
+        fakeHealth.mockSdkStatus =
+            HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired;
+        expect(await adapter.isAvailable(), isFalse);
+      },
+    );
 
     test('isAvailable catches exceptions and returns false safely', () async {
       final fakeHealth = FakeHealth(shouldThrow: true);
@@ -210,62 +214,69 @@ void main() {
       expect(await adapter.isAvailable(), isFalse);
     });
 
-    test('hasPermissions returns true only when all permissions are granted',
-        () async {
-      final fakeHealth = FakeHealth(mockHasPermissions: true);
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
+    test(
+      'hasPermissions returns true only when all permissions are granted',
+      () async {
+        final fakeHealth = FakeHealth(mockHasPermissions: true);
+        final adapter = HealthConnectSyncAdapter(
+          health: fakeHealth,
+          isAndroidOverride: true,
+        );
 
-      expect(await adapter.hasPermissions(), isTrue);
+        expect(await adapter.hasPermissions(), isTrue);
 
-      fakeHealth.mockHasPermissions = false;
-      expect(await adapter.hasPermissions(), isFalse);
-    });
+        fakeHealth.mockHasPermissions = false;
+        expect(await adapter.hasPermissions(), isFalse);
+      },
+    );
 
     test(
-        'requestPermissions delegates to Health and returns authorization status',
-        () async {
-      final fakeHealth = FakeHealth(mockRequestAuth: true);
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
+      'requestPermissions delegates to Health and returns authorization status',
+      () async {
+        final fakeHealth = FakeHealth(mockRequestAuth: true);
+        final adapter = HealthConnectSyncAdapter(
+          health: fakeHealth,
+          isAndroidOverride: true,
+        );
 
-      expect(await adapter.requestPermissions(), isTrue);
+        expect(await adapter.requestPermissions(), isTrue);
 
-      fakeHealth.mockRequestAuth = false;
-      expect(await adapter.requestPermissions(), isFalse);
-    });
+        fakeHealth.mockRequestAuth = false;
+        expect(await adapter.requestPermissions(), isFalse);
+      },
+    );
 
-    test('requestPermissions handles native platform errors gracefully',
-        () async {
-      final fakeHealth = FakeHealth(shouldThrow: true);
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
+    test(
+      'requestPermissions handles native platform errors gracefully',
+      () async {
+        final fakeHealth = FakeHealth(shouldThrow: true);
+        final adapter = HealthConnectSyncAdapter(
+          health: fakeHealth,
+          isAndroidOverride: true,
+        );
 
-      expect(await adapter.requestPermissions(), isFalse);
-    });
+        expect(await adapter.requestPermissions(), isFalse);
+      },
+    );
   });
 
   group('HealthConnectSyncAdapter Workout Removal (Play Store Compliance)', () {
-    test('fetchWorkouts always returns empty after READ_EXERCISE removal',
-        () async {
-      final fakeHealth = FakeHealth();
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
-      final now = DateTime.now();
-      final workouts = await adapter.fetchWorkouts(
-        startTime: now.subtract(const Duration(days: 7)),
-        endTime: now,
-      );
-      expect(workouts, isEmpty);
-    });
+    test(
+      'fetchWorkouts always returns empty after READ_EXERCISE removal',
+      () async {
+        final fakeHealth = FakeHealth();
+        final adapter = HealthConnectSyncAdapter(
+          health: fakeHealth,
+          isAndroidOverride: true,
+        );
+        final now = DateTime.now();
+        final workouts = await adapter.fetchWorkouts(
+          startTime: now.subtract(const Duration(days: 7)),
+          endTime: now,
+        );
+        expect(workouts, isEmpty);
+      },
+    );
   });
 
   group('HealthConnectSyncAdapter Scale Weight Ingestion', () {
@@ -332,123 +343,122 @@ void main() {
     });
   });
 
-  group('HealthConnectSyncAdapter Sleep & Workout Removal & Daily Steps Range',
-      () {
+  group('HealthConnectSyncAdapter Sleep & Workout Removal & Daily Steps Range', () {
     test(
-        'permissions exclude SLEEP_SESSION and WORKOUT and include WEIGHT, STEPS',
-        () async {
-      final fakeHealth = FakeHealth();
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
+      'permissions exclude SLEEP_SESSION and WORKOUT and include WEIGHT, STEPS',
+      () async {
+        final fakeHealth = FakeHealth();
+        final adapter = HealthConnectSyncAdapter(
+          health: fakeHealth,
+          isAndroidOverride: true,
+        );
 
-      await adapter.hasPermissions();
-      expect(
-        fakeHealth.lastHasPermissionsTypes,
-        isNot(contains(HealthDataType.SLEEP_SESSION)),
-      );
-      expect(
-        fakeHealth.lastHasPermissionsTypes,
-        isNot(contains(HealthDataType.WORKOUT)),
-      );
-      expect(
-        fakeHealth.lastHasPermissionsTypes,
-        containsAll([
-          HealthDataType.WEIGHT,
-          HealthDataType.STEPS,
-        ]),
-      );
+        await adapter.hasPermissions();
+        expect(
+          fakeHealth.lastHasPermissionsTypes,
+          isNot(contains(HealthDataType.SLEEP_SESSION)),
+        );
+        expect(
+          fakeHealth.lastHasPermissionsTypes,
+          isNot(contains(HealthDataType.WORKOUT)),
+        );
+        expect(
+          fakeHealth.lastHasPermissionsTypes,
+          containsAll([HealthDataType.WEIGHT, HealthDataType.STEPS]),
+        );
 
-      await adapter.requestPermissions();
-      expect(
-        fakeHealth.lastRequestAuthTypes,
-        isNot(contains(HealthDataType.SLEEP_SESSION)),
-      );
-      expect(
-        fakeHealth.lastRequestAuthTypes,
-        isNot(contains(HealthDataType.WORKOUT)),
-      );
-      expect(
-        fakeHealth.lastRequestAuthTypes,
-        containsAll([
-          HealthDataType.WEIGHT,
-          HealthDataType.STEPS,
-        ]),
-      );
-    });
+        await adapter.requestPermissions();
+        expect(
+          fakeHealth.lastRequestAuthTypes,
+          isNot(contains(HealthDataType.SLEEP_SESSION)),
+        );
+        expect(
+          fakeHealth.lastRequestAuthTypes,
+          isNot(contains(HealthDataType.WORKOUT)),
+        );
+        expect(
+          fakeHealth.lastRequestAuthTypes,
+          containsAll([HealthDataType.WEIGHT, HealthDataType.STEPS]),
+        );
+      },
+    );
 
     test(
-        'fetchDailyStepsRange returns per-day steps and dominant stepSource without double-counting sources',
-        () async {
-      final day1 = DateTime(2026, 10, 15, 9, 0);
-      final day2 = DateTime(2026, 10, 16, 10, 0);
-      final stepPoints = [
-        HealthDataPoint(
-          uuid: 'steps-1',
-          value: NumericHealthValue(numericValue: 3200),
-          type: HealthDataType.STEPS,
-          unit: HealthDataUnit.COUNT,
-          dateFrom: day1,
-          dateTo: day1.add(const Duration(hours: 2)),
-          sourcePlatform: HealthPlatformType.googleHealthConnect,
-          sourceDeviceId: 'phone_1',
-          sourceId: 'com.google.android.apps.fitness',
-          sourceName: 'Google Fit',
-        ),
-        HealthDataPoint(
-          uuid: 'steps-2',
-          value: NumericHealthValue(numericValue: 2800),
-          type: HealthDataType.STEPS,
-          unit: HealthDataUnit.COUNT,
-          dateFrom: day1.add(const Duration(hours: 5)),
-          dateTo: day1.add(const Duration(hours: 7)),
-          sourcePlatform: HealthPlatformType.googleHealthConnect,
-          sourceDeviceId: 'phone_1',
-          sourceId: 'com.google.android.apps.fitness',
-          sourceName: 'Google Fit',
-        ),
-        HealthDataPoint(
-          uuid: 'steps-3',
-          value: NumericHealthValue(numericValue: 7800),
-          type: HealthDataType.STEPS,
-          unit: HealthDataUnit.COUNT,
-          dateFrom: day2,
-          dateTo: day2.add(const Duration(hours: 4)),
-          sourcePlatform: HealthPlatformType.googleHealthConnect,
-          sourceDeviceId: 'watch_1',
-          sourceId: 'com.fitbit.FitbitMobile',
-          sourceName: 'Pixel Watch',
-        ),
-        HealthDataPoint(
-          uuid: 'steps-4',
-          value: NumericHealthValue(numericValue: 4100),
-          type: HealthDataType.STEPS,
-          unit: HealthDataUnit.COUNT,
-          dateFrom: day2,
-          dateTo: day2.add(const Duration(hours: 4)),
-          sourcePlatform: HealthPlatformType.googleHealthConnect,
-          sourceDeviceId: 'phone_1',
-          sourceId: 'com.google.android.apps.fitness',
-          sourceName: 'Google Fit',
-        ),
-      ];
+      'fetchDailyStepsRange returns per-day steps and dominant stepSource without double-counting sources',
+      () async {
+        final day1 = DateTime(2026, 10, 15, 9, 0);
+        final day2 = DateTime(2026, 10, 16, 10, 0);
+        final stepPoints = [
+          HealthDataPoint(
+            uuid: 'steps-1',
+            value: NumericHealthValue(numericValue: 3200),
+            type: HealthDataType.STEPS,
+            unit: HealthDataUnit.COUNT,
+            dateFrom: day1,
+            dateTo: day1.add(const Duration(hours: 2)),
+            sourcePlatform: HealthPlatformType.googleHealthConnect,
+            sourceDeviceId: 'phone_1',
+            sourceId: 'com.google.android.apps.fitness',
+            sourceName: 'Google Fit',
+          ),
+          HealthDataPoint(
+            uuid: 'steps-2',
+            value: NumericHealthValue(numericValue: 2800),
+            type: HealthDataType.STEPS,
+            unit: HealthDataUnit.COUNT,
+            dateFrom: day1.add(const Duration(hours: 5)),
+            dateTo: day1.add(const Duration(hours: 7)),
+            sourcePlatform: HealthPlatformType.googleHealthConnect,
+            sourceDeviceId: 'phone_1',
+            sourceId: 'com.google.android.apps.fitness',
+            sourceName: 'Google Fit',
+          ),
+          HealthDataPoint(
+            uuid: 'steps-3',
+            value: NumericHealthValue(numericValue: 7800),
+            type: HealthDataType.STEPS,
+            unit: HealthDataUnit.COUNT,
+            dateFrom: day2,
+            dateTo: day2.add(const Duration(hours: 4)),
+            sourcePlatform: HealthPlatformType.googleHealthConnect,
+            sourceDeviceId: 'watch_1',
+            sourceId: 'com.fitbit.FitbitMobile',
+            sourceName: 'Pixel Watch',
+          ),
+          HealthDataPoint(
+            uuid: 'steps-4',
+            value: NumericHealthValue(numericValue: 4100),
+            type: HealthDataType.STEPS,
+            unit: HealthDataUnit.COUNT,
+            dateFrom: day2,
+            dateTo: day2.add(const Duration(hours: 4)),
+            sourcePlatform: HealthPlatformType.googleHealthConnect,
+            sourceDeviceId: 'phone_1',
+            sourceId: 'com.google.android.apps.fitness',
+            sourceName: 'Google Fit',
+          ),
+        ];
 
-      final fakeHealth = FakeHealth(mockDataPoints: stepPoints);
-      final adapter = HealthConnectSyncAdapter(
-        health: fakeHealth,
-        isAndroidOverride: true,
-      );
+        final fakeHealth = FakeHealth(mockDataPoints: stepPoints);
+        final adapter = HealthConnectSyncAdapter(
+          health: fakeHealth,
+          isAndroidOverride: true,
+        );
 
-      final result = await adapter.fetchDailyStepsRange(
-        startTime: DateTime(2026, 10, 15),
-        endTime: DateTime(2026, 10, 16, 23, 59),
-      );
+        final result = await adapter.fetchDailyStepsRange(
+          startTime: DateTime(2026, 10, 15),
+          endTime: DateTime(2026, 10, 16, 23, 59),
+        );
 
-      expect(result['2026-10-15'],
-          equals((steps: 6000, stepSource: 'Google Fit')));
-      expect(result['2026-10-16'],
-          equals((steps: 7800, stepSource: 'Pixel Watch')));
-    });
+        expect(
+          result['2026-10-15'],
+          equals((steps: 6000, stepSource: 'Google Fit')),
+        );
+        expect(
+          result['2026-10-16'],
+          equals((steps: 7800, stepSource: 'Pixel Watch')),
+        );
+      },
+    );
   });
 }

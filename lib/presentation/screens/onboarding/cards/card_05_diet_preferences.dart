@@ -33,7 +33,8 @@ class Card05DietPreferences extends StatefulWidget {
     required String staplePreference,
     required ProteinPreference proteinPreference,
     required String oilDefault,
-  }) onPreferencesChanged;
+  })
+  onPreferencesChanged;
   final ValueChanged<Set<String>>? onAllergiesChanged;
   final VoidCallback onNext;
 
@@ -54,8 +55,9 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
     _dietType = widget.initialDietType;
     _staple = widget.initialStaple;
     _proteinPref = widget.initialProteinPref;
-    _oilDefault =
-        OilModifierDisplay.canonicalSlugFromSetting(widget.initialOilDefault);
+    _oilDefault = OilModifierDisplay.canonicalSlugFromSetting(
+      widget.initialOilDefault,
+    );
     _allergies = Set<String>.from(widget.initialAllergies);
   }
 
@@ -104,19 +106,19 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               const SizedBox(height: 6),
               Text(
                 'Tailors Indian staples, protein, and oil defaults.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: context.sc.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
               ),
               const SizedBox(height: 18),
 
               // Section 1: Dietary Pattern
-              Text('Dietary Pattern',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Dietary Pattern',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -172,11 +174,14 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               const SizedBox(height: 18),
 
               // Section 2: Indian Carbohydrate Staples
-              Text('Primary Indian Staple',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Primary Indian Staple',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -243,11 +248,14 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               const SizedBox(height: 18),
 
               // Section 3: Protein Preference
-              Text('Protein Preference',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Protein Preference',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               _buildProteinOption(
                 pref: ProteinPreference.moderate,
@@ -272,11 +280,14 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               const SizedBox(height: 18),
 
               // Section 4: Default Cooking Oil Modifier
-              Text('Default Cooking Oil Allocation',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Default Cooking Oil Allocation',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(14),
@@ -310,11 +321,14 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               const SizedBox(height: 18),
 
               // Section 5: Allergies & Exclusions
-              Text('Allergies & Exclusions',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Allergies & Exclusions',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               AllergyFilterChips(
                 selectedAllergies: _allergies,
@@ -336,8 +350,10 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
             children: [
               // 1-line macro preview strip
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 7,
+                ),
                 margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
                   color: context.sc.cardElevated,
@@ -358,21 +374,17 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
-                      Text(' • ',
-                          style: TextStyle(color: context.sc.textMuted)),
+                      Text(
+                        ' • ',
+                        style: TextStyle(color: context.sc.textMuted),
+                      ),
                       Text(
                         'Staple: ${switch (_staple) {
                           'poha_upma' => 'Poha / Upma',
                           'roti' => 'Roti',
                           'rice' => 'Rice',
                           'idli_dosa' => 'Idli / Dosa',
-                          _ => _staple
-                              .replaceAll('_', ' ')
-                              .split(' ')
-                              .map((w) => w.isEmpty
-                                  ? w
-                                  : '${w[0].toUpperCase()}${w.substring(1)}')
-                              .join(' '),
+                          _ => _staple.replaceAll('_', ' ').split(' ').map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}').join(' '),
                         }}',
                         style: TextStyle(
                           fontSize: 11,
@@ -380,8 +392,10 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                           color: context.sc.carbs,
                         ),
                       ),
-                      Text(' • ',
-                          style: TextStyle(color: context.sc.textMuted)),
+                      Text(
+                        ' • ',
+                        style: TextStyle(color: context.sc.textMuted),
+                      ),
                       Text(
                         'Oil: ${switch (_oilDefault) {
                           'none' => 'None',
@@ -467,8 +481,9 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color:
-                  isSelected ? context.sc.activeBlue : context.sc.textPrimary,
+              color: isSelected
+                  ? context.sc.activeBlue
+                  : context.sc.textPrimary,
             ),
           ),
         ),
@@ -538,8 +553,11 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
               ),
             ),
             if (isSelected)
-              Icon(Icons.check_circle_rounded,
-                  color: context.sc.protein, size: 20),
+              Icon(
+                Icons.check_circle_rounded,
+                color: context.sc.protein,
+                size: 20,
+              ),
           ],
         ),
       ),
@@ -576,8 +594,9 @@ class _Card05DietPreferencesState extends State<Card05DietPreferences> {
                     ? Icons.radio_button_checked_rounded
                     : Icons.radio_button_unchecked_rounded,
                 size: 18,
-                color:
-                    isSelected ? context.sc.activeBlue : context.sc.textMuted,
+                color: isSelected
+                    ? context.sc.activeBlue
+                    : context.sc.textMuted,
               ),
               const SizedBox(width: 10),
               Expanded(

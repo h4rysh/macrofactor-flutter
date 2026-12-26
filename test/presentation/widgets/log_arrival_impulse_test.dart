@@ -64,25 +64,27 @@ void main() {
   }
 
   group('pruneAndRecordLoggedIds', () {
-    test('prunes entries older than 6 seconds and ignores non-positive IDs',
-        () {
-      final base = DateTime(2026, 12, 25, 12, 0, 0);
-      final current = <int, DateTime>{
-        1: base.subtract(const Duration(seconds: 7)),
-        2: base.subtract(const Duration(seconds: 6)),
-        3: base.subtract(const Duration(seconds: 2)),
-      };
+    test(
+      'prunes entries older than 6 seconds and ignores non-positive IDs',
+      () {
+        final base = DateTime(2026, 12, 25, 12, 0, 0);
+        final current = <int, DateTime>{
+          1: base.subtract(const Duration(seconds: 7)),
+          2: base.subtract(const Duration(seconds: 6)),
+          3: base.subtract(const Duration(seconds: 2)),
+        };
 
-      final next = pruneAndRecordLoggedIds(current, [0, -5, 4], base);
+        final next = pruneAndRecordLoggedIds(current, [0, -5, 4], base);
 
-      expect(next.containsKey(1), isFalse);
-      expect(next[2], base.subtract(const Duration(seconds: 6)));
-      expect(next[3], base.subtract(const Duration(seconds: 2)));
-      expect(next[4], base);
-      expect(next.containsKey(0), isFalse);
-      expect(next.containsKey(-5), isFalse);
-      expect(() => next[99] = base, throwsUnsupportedError);
-    });
+        expect(next.containsKey(1), isFalse);
+        expect(next[2], base.subtract(const Duration(seconds: 6)));
+        expect(next[3], base.subtract(const Duration(seconds: 2)));
+        expect(next[4], base);
+        expect(next.containsKey(0), isFalse);
+        expect(next.containsKey(-5), isFalse);
+        expect(() => next[99] = base, throwsUnsupportedError);
+      },
+    );
   });
 
   group('TimelineFoodCard arrival highlight', () {
@@ -241,10 +243,7 @@ void main() {
           loggedAt: DateTime(2026, 12, 25, 13, 10),
         );
 
-        Widget buildSlot(
-          List<DailyFoodLogEntry> entries,
-          Set<int> freshIds,
-        ) {
+        Widget buildSlot(List<DailyFoodLogEntry> entries, Set<int> freshIds) {
           return MaterialApp(
             theme: AppTheme.darkTheme,
             home: MediaQuery(
@@ -289,10 +288,7 @@ void main() {
         expect(cards, findsNWidgets(2));
         for (var i = 0; i < 2; i++) {
           final transforms = tester.widgetList<Transform>(
-            find.descendant(
-              of: cards.at(i),
-              matching: find.byType(Transform),
-            ),
+            find.descendant(of: cards.at(i), matching: find.byType(Transform)),
           );
           for (final t in transforms) {
             expect(

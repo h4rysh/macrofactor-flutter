@@ -7,14 +7,16 @@ void main() {
     return MaterialApp(
       home: MediaQuery(
         data: MediaQueryData(disableAnimations: disableAnimations),
-        child:
-            Scaffold(body: Center(child: SizedBox(width: 160, child: child))),
+        child: Scaffold(
+          body: Center(child: SizedBox(width: 160, child: child)),
+        ),
       ),
     );
   }
 
-  testWidgets('SiqueSparkline handles empty, single, and multi-point series',
-      (tester) async {
+  testWidgets('SiqueSparkline handles empty, single, and multi-point series', (
+    tester,
+  ) async {
     for (final series in <List<double>>[
       [],
       [74.2],

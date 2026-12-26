@@ -34,8 +34,11 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
             child: Row(
               children: [
                 ActionChip(
-                  avatar: Icon(Icons.add_rounded,
-                      size: 14, color: context.sc.textSecondary),
+                  avatar: Icon(
+                    Icons.add_rounded,
+                    size: 14,
+                    color: context.sc.textSecondary,
+                  ),
                   label: Text(
                     'Repeat',
                     style: TextStyle(
@@ -54,8 +57,11 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                 for (final r in repeats) ...[
                   const SizedBox(width: 8),
                   InputChip(
-                    avatar: Icon(Icons.repeat_rounded,
-                        size: 14, color: context.sc.activeBlueText),
+                    avatar: Icon(
+                      Icons.repeat_rounded,
+                      size: 14,
+                      color: context.sc.activeBlueText,
+                    ),
                     label: Text(
                       '${r.foodName} (${r.calories.round()})',
                       style: TextStyle(
@@ -66,7 +72,8 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                     ),
                     backgroundColor: context.sc.cardSurface,
                     side: BorderSide(
-                        color: context.sc.activeBlue.withValues(alpha: 0.4)),
+                      color: context.sc.activeBlue.withValues(alpha: 0.4),
+                    ),
                     onDeleted: () async {
                       AppHaptics.selectionClick();
                       final confirmed = await showSiqueDialog<bool>(
@@ -97,7 +104,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                         ref
                             .read(cloudSyncStateProvider.notifier)
                             .deleteRepeatItem(r.id);
-                        ref.read(foodLogsRevisionProvider.notifier).state++;
+                        ref.read(foodLogsRevisionProvider.notifier).bump();
                       }
                     },
                     onPressed: () {
@@ -107,8 +114,9 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                       );
                       final g = r.gramWeight > 0 ? r.gramWeight : 100.0;
                       final factor = 100.0 / g;
-                      final catalogFood =
-                          r.foodId != 0 ? db.getFoodById(r.foodId) : null;
+                      final catalogFood = r.foodId != 0
+                          ? db.getFoodById(r.foodId)
+                          : null;
                       final resolvedIcon = catalogFood?.iconSvg ?? 'i2.svg';
                       final virtualFood = FoodItem(
                         id: r.foodId,
@@ -129,19 +137,27 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                         id: 0,
                         foodId: r.foodId,
                         unitName: r.unitName,
-                        gramsPerUnit: g /
+                        gramsPerUnit:
+                            g /
                             (r.servingQuantity > 0 ? r.servingQuantity : 1.0),
                         isDefault: true,
                       );
                       db.diaryToolsDao.markRepeatItemLogged(r.id, dateStr);
-                      ref.read(dailyFoodLogsProvider.notifier).addEntry(
+                      ref
+                          .read(dailyFoodLogsProvider.notifier)
+                          .addEntry(
                             food: virtualFood,
                             portionUnit: unit,
                             quantity: r.servingQuantity,
                             mealType: meal,
                             oilModifier: OilModifier.none,
                             loggedAt: DateTime(
-                                date.year, date.month, date.day, r.hour, 0),
+                              date.year,
+                              date.month,
+                              date.day,
+                              r.hour,
+                              0,
+                            ),
                           );
                     },
                   ),
@@ -197,10 +213,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
     );
   }
 
-  Future<void> _editNote(
-    BuildContext context,
-    String dateStr,
-  ) {
+  Future<void> _editNote(BuildContext context, String dateStr) {
     return showSiqueSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -259,16 +272,17 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                           : const <PortionUnit>[];
                       final naturalUnit =
                           units.where((u) => u.isDefault).firstOrNull ??
-                              units
-                                  .where(
-                                    (u) =>
-                                        !u.unitName
-                                            .toLowerCase()
-                                            .contains('gram') &&
-                                        u.gramsPerUnit > 1.0,
-                                  )
-                                  .firstOrNull;
-                      final isGramFallback = naturalUnit == null ||
+                          units
+                              .where(
+                                (u) =>
+                                    !u.unitName.toLowerCase().contains(
+                                      'gram',
+                                    ) &&
+                                    u.gramsPerUnit > 1.0,
+                              )
+                              .firstOrNull;
+                      final isGramFallback =
+                          naturalUnit == null ||
                           naturalUnit.unitName.toLowerCase().contains('gram') ||
                           naturalUnit.gramsPerUnit <= 1.0;
                       final effectiveUnit = isGramFallback
@@ -285,13 +299,18 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                         unit: effectiveUnit,
                       );
                       return ListTile(
-                        title: Text(food.name,
-                            style: TextStyle(color: context.sc.textPrimary)),
+                        title: Text(
+                          food.name,
+                          style: TextStyle(color: context.sc.textPrimary),
+                        ),
                         subtitle: Text(
-                            '${effectiveUnit.unitName} · ${servingNutrition.calories.round()} kcal',
-                            style: TextStyle(color: context.sc.textSecondary)),
-                        trailing: Icon(Icons.repeat_rounded,
-                            color: context.sc.activeBlueText),
+                          '${effectiveUnit.unitName} · ${servingNutrition.calories.round()} kcal',
+                          style: TextStyle(color: context.sc.textSecondary),
+                        ),
+                        trailing: Icon(
+                          Icons.repeat_rounded,
+                          color: context.sc.activeBlueText,
+                        ),
                         onTap: () {
                           final now = ref.read(clockProvider)();
                           final meal = MealType.forHour(now.hour);
@@ -312,7 +331,7 @@ class DayNoteAndRepeatsBanner extends ConsumerWidget {
                             createdAt: now.toIso8601String(),
                           );
                           db.diaryToolsDao.upsertRepeatItem(item);
-                          ref.read(foodLogsRevisionProvider.notifier).state++;
+                          ref.read(foodLogsRevisionProvider.notifier).bump();
                           ref
                               .read(cloudSyncStateProvider.notifier)
                               .syncRepeatItem(item);

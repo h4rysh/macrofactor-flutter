@@ -62,11 +62,9 @@ class _NutritionLabelOcrSheetState extends State<NutritionLabelOcrSheet> {
     final name = _nameCtrl.text.trim().isEmpty
         ? 'Packaged Item (${widget.barcode})'
         : _nameCtrl.text.trim();
-    final parsed = NutritionLabelOcrParser.parse(
-      raw,
-      fallbackName: name,
-    );
-    final hasAnyNutrition = parsed != null &&
+    final parsed = NutritionLabelOcrParser.parse(raw, fallbackName: name);
+    final hasAnyNutrition =
+        parsed != null &&
         (parsed.caloriesPer100g > 0 ||
             parsed.proteinPer100g > 0 ||
             parsed.carbsPer100g > 0 ||

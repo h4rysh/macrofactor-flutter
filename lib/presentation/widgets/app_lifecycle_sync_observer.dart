@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
@@ -120,6 +121,13 @@ class _AppLifecycleSyncObserverState
       }
     } on UnimplementedError {
       // Isolated widget tests without databaseProvider skip this check.
+    } on ProviderException catch (e) {
+      Object cur = e;
+      while (cur is ProviderException) {
+        cur = cur.exception;
+      }
+      if (cur is UnimplementedError) return;
+      rethrow;
     }
   }
 
@@ -134,7 +142,7 @@ class _AppLifecycleSyncObserverState
       final selectedDate = ref.read(selectedDateProvider);
       // Only advance selectedDate if the user was actively viewing "today"
       if (selectedDate == _lastObservedToday) {
-        ref.read(selectedDateProvider.notifier).state = todayStr;
+        ref.read(selectedDateProvider.notifier).set(todayStr);
       }
       _lastObservedToday = todayStr;
     }
@@ -173,8 +181,9 @@ class _AppLifecycleSyncObserverState
 
     // 4. Quiet background execution
     try {
-      final success =
-          await ref.read(healthConnectSyncProvider.notifier).syncNow();
+      final success = await ref
+          .read(healthConnectSyncProvider.notifier)
+          .syncNow();
       return success;
     } catch (e, st) {
       developer.log(

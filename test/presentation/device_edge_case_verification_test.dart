@@ -8,63 +8,73 @@ import 'package:sique/presentation/widgets/food_svg_icon.dart';
 
 void main() {
   group('FoodSvgIcon Dynamic Category Normalization Tests (DEF-01)', () {
-    test('Normalizes database category strings to verified existing SVG assets',
-        () {
-      const testCases = {
-        'veg': 'i740.svg',
-        'vegetable': 'i740.svg',
-        'meat': 'i201.svg',
-        'non-veg': 'i201.svg',
-        'dairy': 'i101.svg',
-        'milk': 'i101.svg',
-        'grain': 'i549.svg',
-        'rice': 'i549.svg',
-        'i105': 'i105.svg',
-        'i105.svg': 'i105.svg',
-        '': 'i1.svg',
-        null: 'i1.svg',
-        'unknown_random_food': 'i1.svg',
-      };
+    test(
+      'Normalizes database category strings to verified existing SVG assets',
+      () {
+        const testCases = {
+          'veg': 'i740.svg',
+          'vegetable': 'i740.svg',
+          'meat': 'i201.svg',
+          'non-veg': 'i201.svg',
+          'dairy': 'i101.svg',
+          'milk': 'i101.svg',
+          'grain': 'i549.svg',
+          'rice': 'i549.svg',
+          'i105': 'i105.svg',
+          'i105.svg': 'i105.svg',
+          '': 'i1.svg',
+          null: 'i1.svg',
+          'unknown_random_food': 'i1.svg',
+        };
 
-      for (final entry in testCases.entries) {
-        final icon = FoodSvgIcon(iconName: entry.key);
-        expect(icon.resolvedIconSvg, equals(entry.value),
-            reason: 'Failed for category input: "${entry.key}"');
+        for (final entry in testCases.entries) {
+          final icon = FoodSvgIcon(iconName: entry.key);
+          expect(
+            icon.resolvedIconSvg,
+            equals(entry.value),
+            reason: 'Failed for category input: "${entry.key}"',
+          );
 
-        // Verify that the file actually exists on disk in assets/foods/
-        final assetFile = File('assets/foods/${icon.resolvedIconSvg}');
-        expect(assetFile.existsSync(), isTrue,
+          // Verify that the file actually exists on disk in assets/foods/
+          final assetFile = File('assets/foods/${icon.resolvedIconSvg}');
+          expect(
+            assetFile.existsSync(),
+            isTrue,
             reason:
-                'Asset file does not exist on disk: assets/foods/${icon.resolvedIconSvg}');
-      }
-    });
+                'Asset file does not exist on disk: assets/foods/${icon.resolvedIconSvg}',
+          );
+        }
+      },
+    );
 
     testWidgets(
-        'FoodSvgIcon renders without throwing asset exceptions for category tokens',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: Column(
-              children: [
-                FoodSvgIcon(iconName: 'veg'),
-                FoodSvgIcon(iconName: 'meat'),
-                FoodSvgIcon(iconName: 'dairy'),
-                FoodSvgIcon(iconName: 'grain'),
-              ],
+      'FoodSvgIcon renders without throwing asset exceptions for category tokens',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Column(
+                children: [
+                  FoodSvgIcon(iconName: 'veg'),
+                  FoodSvgIcon(iconName: 'meat'),
+                  FoodSvgIcon(iconName: 'dairy'),
+                  FoodSvgIcon(iconName: 'grain'),
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.byType(FoodSvgIcon), findsNWidgets(4));
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(FoodSvgIcon), findsNWidgets(4));
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('Input Robustness & Localization Tests (DEF-11)', () {
-    testWidgets('PlateServingSheet handles numeric inputs without crash',
-        (tester) async {
+    testWidgets('PlateServingSheet handles numeric inputs without crash', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1080, 2200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -111,15 +121,16 @@ void main() {
               initialLoggedAt: DateTime(2026, 6, 15, 13, 0),
               initialQuantity: 1.0,
               initialUnit: unit,
-              onLogConfirmed: ({
-                required unit,
-                required quantity,
-                required oilModifier,
-                required loggedAt,
-              }) {
-                confirmedVal = quantity;
-                confirmedUnit = unit;
-              },
+              onLogConfirmed:
+                  ({
+                    required unit,
+                    required quantity,
+                    required oilModifier,
+                    required loggedAt,
+                  }) {
+                    confirmedVal = quantity;
+                    confirmedUnit = unit;
+                  },
             ),
           ),
         ),

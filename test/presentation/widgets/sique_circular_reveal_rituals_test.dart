@@ -15,42 +15,42 @@ import 'package:sique/presentation/widgets/sique_theme_wipe.dart';
 import 'package:sique/presentation/widgets/strategy/checkin_review_sheet.dart';
 
 WeeklyMacroProgram _sampleProgram() => WeeklyMacroProgram(
-      id: 'prog_test_1',
-      style: MacroProgramStyle.balanced,
-      mode: ProgramMode.coached,
-      allocationType: DayAllocationType.even,
-      workoutDays: const {1, 3, 5},
-      dailyAverageCalories: 2000,
-      days: const [
-        DayMacroTarget(
-          dayOfWeek: 1,
-          dayName: 'Mon',
-          isWorkoutDay: true,
-          calories: 2000,
-          proteinGrams: 150,
-          carbsGrams: 220,
-          fatGrams: 58,
-        ),
-      ],
-      createdAt: DateTime(2026, 5, 18),
-      lastCheckInDate: DateTime(2026, 5, 18),
-    );
+  id: 'prog_test_1',
+  style: MacroProgramStyle.balanced,
+  mode: ProgramMode.coached,
+  allocationType: DayAllocationType.even,
+  workoutDays: const {1, 3, 5},
+  dailyAverageCalories: 2000,
+  days: const [
+    DayMacroTarget(
+      dayOfWeek: 1,
+      dayName: 'Mon',
+      isWorkoutDay: true,
+      calories: 2000,
+      proteinGrams: 150,
+      carbsGrams: 220,
+      fatGrams: 58,
+    ),
+  ],
+  createdAt: DateTime(2026, 5, 18),
+  lastCheckInDate: DateTime(2026, 5, 18),
+);
 
 UserProfile _sampleProfile() => const UserProfile(
-      id: 'active_user',
-      name: 'Athlete',
-      currentWeightKg: 75,
-      targetWeightKg: 70,
-      heightCm: 175,
-      age: 28,
-      isMale: true,
-      goalType: GoalType.fatLoss,
-      programMode: ProgramMode.coached,
-      weeklyRateOfChangePct: -0.5,
-      proteinPreference: ProteinPreference.high,
-      calorieFloor: 1500,
-      baselineExpenditureKcal: 2350,
-    );
+  id: 'active_user',
+  name: 'Athlete',
+  currentWeightKg: 75,
+  targetWeightKg: 70,
+  heightCm: 175,
+  age: 28,
+  isMale: true,
+  goalType: GoalType.fatLoss,
+  programMode: ProgramMode.coached,
+  weeklyRateOfChangePct: -0.5,
+  proteinPreference: ProteinPreference.high,
+  calorieFloor: 1500,
+  baselineExpenditureKcal: 2350,
+);
 
 CheckInRecommendationV2 _buildDueCoachedRec({
   required WeeklyMacroProgram baseProgram,
@@ -263,9 +263,8 @@ void main() {
                             showModalBottomSheet<void>(
                               context: context,
                               isScrollControlled: true,
-                              builder: (_) => CheckinReviewSheet(
-                                recommendationV2: rec,
-                              ),
+                              builder: (_) =>
+                                  CheckinReviewSheet(recommendationV2: rec),
                             );
                           },
                           child: const Text('Open Check-In'),

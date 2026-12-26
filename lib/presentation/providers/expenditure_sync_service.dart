@@ -67,8 +67,9 @@ class ExpenditureSyncService {
       for (final r in _db.getExpenditureHistory()) r.date: r,
     };
     final targetDates = {for (final r in recordsToSave) r.date};
-    final staleDates =
-        existingMap.keys.where((d) => !targetDates.contains(d)).toList();
+    final staleDates = existingMap.keys
+        .where((d) => !targetDates.contains(d))
+        .toList();
 
     if (staleDates.isNotEmpty) {
       _db.expenditureDao.deleteExpendituresForDates(staleDates);
@@ -107,8 +108,9 @@ class ExpenditureSyncService {
         state: ExpenditureState(
           date: todayDate,
           expenditureKcal: baselineKcal,
-          trendWeightKg:
-              profile.currentWeightKg > 0 ? profile.currentWeightKg : 70.0,
+          trendWeightKg: profile.currentWeightKg > 0
+              ? profile.currentWeightKg
+              : 70.0,
           variance: 300.0 * 300.0,
           weightVariance: 0.5 * 0.5,
           crossCovariance: 0.0,
@@ -166,15 +168,17 @@ class ExpenditureSyncService {
 
     final isNotSureTrend =
         profile.recentWeightTrend.toLowerCase().contains('not') ||
-            profile.recentWeightTrend.toLowerCase().contains('sure');
+        profile.recentWeightTrend.toLowerCase().contains('sure');
     final sigmaE0 = isNotSureTrend ? 450.0 : 300.0;
 
-    final recentMeasurements =
-        db.bodyMeasurementsDao.getRecentMeasurements(limit: 10);
+    final recentMeasurements = db.bodyMeasurementsDao.getRecentMeasurements(
+      limit: 10,
+    );
     double? latestBodyFatPct;
     for (final m in recentMeasurements) {
       if (todayDate.difference(m.date).inDays <= 30) {
-        latestBodyFatPct = m.bodyFatPct ??
+        latestBodyFatPct =
+            m.bodyFatPct ??
             (m.waistCm != null && m.neckCm != null && profile.heightCm > 0
                 ? AnthropometricService.calculateNavyBodyFatPct(
                     isMale: profile.isMale,
@@ -188,8 +192,9 @@ class ExpenditureSyncService {
       }
     }
 
-    final sensitivity =
-        db.getSetting('expenditure_sensitivity', 'Standard').toLowerCase();
+    final sensitivity = db
+        .getSetting('expenditure_sensitivity', 'Standard')
+        .toLowerCase();
     final enableStepPrior =
         db.getSetting('exp_step_prior_enabled', 'true').toLowerCase() == 'true';
     final qE = switch (sensitivity) {
@@ -199,8 +204,8 @@ class ExpenditureSyncService {
     };
     final earliestIsFirstWeight =
         earliestDate.year == earliestWeight.date.year &&
-            earliestDate.month == earliestWeight.date.month &&
-            earliestDate.day == earliestWeight.date.day;
+        earliestDate.month == earliestWeight.date.month &&
+        earliestDate.day == earliestWeight.date.day;
     final bmr = ExpenditureKalmanV5.computeBlendedBmr(
       weightKg: earliestWeight.weightKg,
       heightCm: profile.heightCm,
@@ -217,8 +222,11 @@ class ExpenditureSyncService {
       enableStepPrior: enableStepPrior,
     );
 
-    final minAllowedDate =
-        DateTime(todayDate.year - 5, todayDate.month, todayDate.day);
+    final minAllowedDate = DateTime(
+      todayDate.year - 5,
+      todayDate.month,
+      todayDate.day,
+    );
     final floorDate = minAllowedDate.isAfter(DateTime(2015, 1, 1))
         ? minAllowedDate
         : DateTime(2015, 1, 1);
@@ -227,7 +235,8 @@ class ExpenditureSyncService {
     }
 
     final todayKey = _isoDateFormat.format(todayDate);
-    final targetEndDate = (todayDate.difference(latestObsDate).inDays > 30 &&
+    final targetEndDate =
+        (todayDate.difference(latestObsDate).inDays > 30 &&
             !dailyLogSummaries.containsKey(todayKey) &&
             !weightsByDate.containsKey(todayKey))
         ? latestObsDate
@@ -237,8 +246,9 @@ class ExpenditureSyncService {
     final workoutDaysSet = <String>{};
     for (final w in db.getWorkoutSessionsInRange(earliestDate, targetEndDate)) {
       final wStr = _isoDateFormat.format(w.startTime);
-      final kcal =
-          w.caloriesBurned > 0 ? w.caloriesBurned : w.durationMinutes * 5.0;
+      final kcal = w.caloriesBurned > 0
+          ? w.caloriesBurned
+          : w.durationMinutes * 5.0;
       workoutLoadByDate[wStr] = (workoutLoadByDate[wStr] ?? 0.0) + kcal;
       workoutDaysSet.add(wStr);
     }
@@ -247,8 +257,10 @@ class ExpenditureSyncService {
     final earliestStr = _isoDateFormat.format(earliestDate);
     final targetEndStr = _isoDateFormat.format(targetEndDate);
     final biometricsByDate = <String, DailyBiometricsEntry>{
-      for (final entry
-          in db.biometricsDao.getStepsRange(earliestStr, targetEndStr))
+      for (final entry in db.biometricsDao.getStepsRange(
+        earliestStr,
+        targetEndStr,
+      ))
         entry.date: entry,
     };
 
@@ -272,7 +284,8 @@ class ExpenditureSyncService {
     var iterDate = earliestDate;
     while (!iterDate.isAfter(targetEndDate)) {
       final dStr = _isoDateFormat.format(iterDate);
-      final isToday = iterDate.year == todayDate.year &&
+      final isToday =
+          iterDate.year == todayDate.year &&
           iterDate.month == todayDate.month &&
           iterDate.day == todayDate.day;
       final logSummary = dailyLogSummaries[dStr];
@@ -280,10 +293,13 @@ class ExpenditureSyncService {
       final protein = logSummary?.protein ?? 0.0;
       final mealSlots = logSummary?.mealSlotCount ?? 0;
       final entryCount = logSummary?.foodEntryCount ?? 0;
-      final explicitComplete =
-          dayCompletions.containsKey(dStr) ? dayCompletions[dStr] : null;
-      final trailingBaseline = DayIntakeClassifier.computeTrailingBaselineKcal(
-              completeIntakeHistory14) ??
+      final explicitComplete = dayCompletions.containsKey(dStr)
+          ? dayCompletions[dStr]
+          : null;
+      final trailingBaseline =
+          DayIntakeClassifier.computeTrailingBaselineKcal(
+            completeIntakeHistory14,
+          ) ??
           (baselineKcal > 0 ? baselineKcal : null);
 
       var hasLowCalWildcard = false;
@@ -316,7 +332,8 @@ class ExpenditureSyncService {
         explicitDayComplete: explicitComplete,
         isToday: isToday,
         overlappingFastHours: fastHours,
-        hasExtendedFastOverlap: fastHours != null &&
+        hasExtendedFastOverlap:
+            fastHours != null &&
             fastHours >= DayIntakeClassifier.minExtendedFastHours,
         isFastCompleted: fastHours != null,
         hasWildcardLowCalChallenge: hasLowCalWildcard,
@@ -341,18 +358,20 @@ class ExpenditureSyncService {
           }
         case DayIntakeClassification.partialLogSuspect:
           final mealCount = mealSlots > 0 ? mealSlots : entryCount;
-          excludedPartialDays.add(ExcludedDayRecord(
-            date: dStr,
-            loggedKcal: calories,
-            mealCount: mealCount,
-            reason: DayIntakeClassifier.buildExclusionReason(
-              loggedCalories: calories,
+          excludedPartialDays.add(
+            ExcludedDayRecord(
+              date: dStr,
+              loggedKcal: calories,
               mealCount: mealCount,
-              trailingBaselineKcal: trailingBaseline,
-              explicitDayComplete: explicitComplete,
+              reason: DayIntakeClassifier.buildExclusionReason(
+                loggedCalories: calories,
+                mealCount: mealCount,
+                trailingBaselineKcal: trailingBaseline,
+                explicitDayComplete: explicitComplete,
+              ),
+              classification: classification,
             ),
-            classification: classification,
-          ));
+          );
         case DayIntakeClassification.intentionalFast:
           intentionalFastDays++;
         case DayIntakeClassification.wildcardChallengeDay:
@@ -366,13 +385,12 @@ class ExpenditureSyncService {
       final isLogged = switch (classification) {
         DayIntakeClassification.completeLogged ||
         DayIntakeClassification.intentionalFast ||
-        DayIntakeClassification.wildcardChallengeDay =>
-          true,
+        DayIntakeClassification.wildcardChallengeDay => true,
         DayIntakeClassification.partialLogSuspect ||
-        DayIntakeClassification.unlogged =>
-          false,
+        DayIntakeClassification.unlogged => false,
       };
-      final isComplete = explicitComplete != false &&
+      final isComplete =
+          explicitComplete != false &&
           (classification == DayIntakeClassification.completeLogged ||
               classification == DayIntakeClassification.intentionalFast ||
               classification == DayIntakeClassification.wildcardChallengeDay ||
@@ -384,22 +402,25 @@ class ExpenditureSyncService {
           : null;
       final bioEntry = biometricsByDate[dStr];
 
-      latestState = filter.processDay(DailyExpenditureInputV5(
-        date: iterDate,
-        scaleWeightKg: weightsByDate[dStr],
-        loggedIntakeKcal: calories > 0.0 ? calories : null,
-        isLogged: isLogged,
-        isDayComplete: isComplete,
-        workoutLoadKcal: workoutLoadByDate[dStr] ?? 0.0,
-        hasWorkoutOnDay: workoutDaysSet.contains(dStr),
-        sodiumMg: validSodium,
-        hadExtendedFast: extendedFastDates.contains(dStr) ||
-            classification == DayIntakeClassification.intentionalFast,
-        isPartialLog: isPartialLog,
-        classification: classification,
-        steps: bioEntry?.steps,
-        stepSource: bioEntry?.stepSource,
-      ));
+      latestState = filter.processDay(
+        DailyExpenditureInputV5(
+          date: iterDate,
+          scaleWeightKg: weightsByDate[dStr],
+          loggedIntakeKcal: calories > 0.0 ? calories : null,
+          isLogged: isLogged,
+          isDayComplete: isComplete,
+          workoutLoadKcal: workoutLoadByDate[dStr] ?? 0.0,
+          hasWorkoutOnDay: workoutDaysSet.contains(dStr),
+          sodiumMg: validSodium,
+          hadExtendedFast:
+              extendedFastDates.contains(dStr) ||
+              classification == DayIntakeClassification.intentionalFast,
+          isPartialLog: isPartialLog,
+          classification: classification,
+          steps: bioEntry?.steps,
+          stepSource: bioEntry?.stepSource,
+        ),
+      );
       statesTimeline.add(latestState);
       if (isComplete) {
         completedRecords.add(ExpenditureRecord.fromState(latestState));
@@ -428,11 +449,13 @@ class ExpenditureSyncService {
   static ({
     Set<String> extendedFastDates,
     Map<String, double> qualifyingFastHoursByDate,
-  }) _extractFastOverlapMaps(AppDatabase db, DateTime now) {
+  })
+  _extractFastOverlapMaps(AppDatabase db, DateTime now) {
     final extendedFastDates = <String>{};
     final qualifyingFastHoursByDate = <String, double>{};
     for (final f in db.fastingDao.getRecentFasts(limit: 90)) {
-      final end = f.actualEndTime ??
+      final end =
+          f.actualEndTime ??
           (f.state == 'active'
               ? now
               : (f.state == 'completed' ? f.targetEndTime : null));
@@ -444,16 +467,21 @@ class ExpenditureSyncService {
       final endDayStr = _isoDateFormat.format(endDay);
       extendedFastDates.add(endDayStr);
       extendedFastDates.add(
-        _isoDateFormat
-            .format(DateTime(endDay.year, endDay.month, endDay.day + 1)),
+        _isoDateFormat.format(
+          DateTime(endDay.year, endDay.month, endDay.day + 1),
+        ),
       );
 
-      final isCompletedFast = f.state == 'completed' ||
+      final isCompletedFast =
+          f.state == 'completed' ||
           (f.actualEndTime != null && f.state != 'broken_early');
       if (!isCompletedFast) continue;
 
-      var cursor =
-          DateTime(f.startTime.year, f.startTime.month, f.startTime.day);
+      var cursor = DateTime(
+        f.startTime.year,
+        f.startTime.month,
+        f.startTime.day,
+      );
       while (!cursor.isAfter(endDay)) {
         final dayEnd = DateTime(cursor.year, cursor.month, cursor.day + 1);
         final overlapStart = f.startTime.isAfter(cursor) ? f.startTime : cursor;
@@ -495,22 +523,23 @@ class ExpenditureSyncService {
 
     double? intakeDeltaTrendKcal;
     if (completeIntakeTimeline.length >= 14) {
-      final recent7 =
-          completeIntakeTimeline.sublist(completeIntakeTimeline.length - 7);
+      final recent7 = completeIntakeTimeline.sublist(
+        completeIntakeTimeline.length - 7,
+      );
       final prior7 = completeIntakeTimeline.sublist(
         completeIntakeTimeline.length - 14,
         completeIntakeTimeline.length - 7,
       );
       intakeDeltaTrendKcal =
           (recent7.reduce((a, b) => a + b) / recent7.length) -
-              (prior7.reduce((a, b) => a + b) / prior7.length);
+          (prior7.reduce((a, b) => a + b) / prior7.length);
     } else if (completeIntakeTimeline.length >= 4) {
       final mid = completeIntakeTimeline.length ~/ 2;
       final firstHalf = completeIntakeTimeline.sublist(0, mid);
       final secondHalf = completeIntakeTimeline.sublist(mid);
       intakeDeltaTrendKcal =
           (secondHalf.reduce((a, b) => a + b) / secondHalf.length) -
-              (firstHalf.reduce((a, b) => a + b) / firstHalf.length);
+          (firstHalf.reduce((a, b) => a + b) / firstHalf.length);
     }
 
     double? expenditureDeltaTrendKcal;
@@ -527,7 +556,8 @@ class ExpenditureSyncService {
 
     return ExpenditureDriverSummary(
       excludedPartialDays: List.unmodifiable(excludedPartialDays),
-      totalLoggedDays: completeLoggedDays +
+      totalLoggedDays:
+          completeLoggedDays +
           excludedPartialDays.length +
           intentionalFastDays +
           wildcardChallengeDays,
@@ -573,7 +603,8 @@ class ExpenditureSyncService {
           try {
             final decoded = jsonDecode(payloadRaw);
             if (decoded is Map) {
-              final capVal = decoded['kcal_cap'] ??
+              final capVal =
+                  decoded['kcal_cap'] ??
                   decoded['kcalCap'] ??
                   decoded['max_kcal'] ??
                   decoded['maxKcal'];
@@ -584,11 +615,12 @@ class ExpenditureSyncService {
               final protVal =
                   decoded['min_protein_g'] ?? decoded['minProteinG'];
               if (protVal is num) minProteinG = protVal.toDouble();
-              final fastVal = decoded['min_fast_hours'] ??
+              final fastVal =
+                  decoded['min_fast_hours'] ??
                   decoded['fast_hours'] ??
                   decoded['fastHours'];
-              final subtype =
-                  (decoded['subtype'] as String? ?? '').toLowerCase();
+              final subtype = (decoded['subtype'] as String? ?? '')
+                  .toLowerCase();
               if (fastVal is num || subtype.contains('fast')) isFast = true;
               if (subtype.contains('spike') || subtype.contains('800')) {
                 isLowCal = true;
@@ -618,16 +650,18 @@ class ExpenditureSyncService {
         }
 
         if (isLowCal || isFast) {
-          windows.add(_WildcardOverlapWindow(
-            id: row.id,
-            startDate: startDate,
-            endDate: endDate,
-            exactDates: exactDates,
-            isLowCal: isLowCal,
-            calorieCap: calorieCap,
-            minProteinG: minProteinG,
-            isFast: isFast,
-          ));
+          windows.add(
+            _WildcardOverlapWindow(
+              id: row.id,
+              startDate: startDate,
+              endDate: endDate,
+              exactDates: exactDates,
+              isLowCal: isLowCal,
+              calorieCap: calorieCap,
+              minProteinG: minProteinG,
+              isFast: isFast,
+            ),
+          );
         }
       }
     } catch (e, st) {

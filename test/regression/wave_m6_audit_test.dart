@@ -65,25 +65,25 @@ void main() {
     },
   );
 
-  testWidgets(
-    'TC-A11Y-02: inert SiqueBouncy does not announce as a button',
-    (tester) async {
-      final semantics = tester.ensureSemantics();
-      await tester.pumpWidget(
-        wrap(
-          const SiqueBouncy(
-            semanticLabel: 'Static label',
-            child: Text('Static label'),
-          ),
+  testWidgets('TC-A11Y-02: inert SiqueBouncy does not announce as a button', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      wrap(
+        const SiqueBouncy(
+          semanticLabel: 'Static label',
+          child: Text('Static label'),
         ),
-      );
+      ),
+    );
 
-      final data =
-          tester.getSemantics(find.byType(SiqueBouncy)).getSemanticsData();
-      expect(data.flagsCollection.isButton, isFalse);
-      semantics.dispose();
-    },
-  );
+    final data = tester
+        .getSemantics(find.byType(SiqueBouncy))
+        .getSemanticsData();
+    expect(data.flagsCollection.isButton, isFalse);
+    semantics.dispose();
+  });
 
   testWidgets(
     'TC-MOT-03: BarcodeReticleOverlay renders cleanly under reduced motion',
@@ -103,38 +103,40 @@ void main() {
     },
   );
 
-  test('TC-DATA-02: models tolerate malformed date strings without throwing',
-      () {
-    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-    final workout = WorkoutSession.fromMap(const {
-      'id': 'w2',
-      'start_time': 'bad-start',
-      'end_time': 'bad-end',
-      'duration_minutes': 45,
-      'workout_type': 'strength',
-      'created_at': 'bad-created',
-    });
-    expect(workout.startTime, epoch);
-    expect(workout.endTime, epoch);
-    expect(workout.createdAt, epoch);
+  test(
+    'TC-DATA-02: models tolerate malformed date strings without throwing',
+    () {
+      final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+      final workout = WorkoutSession.fromMap(const {
+        'id': 'w2',
+        'start_time': 'bad-start',
+        'end_time': 'bad-end',
+        'duration_minutes': 45,
+        'workout_type': 'strength',
+        'created_at': 'bad-created',
+      });
+      expect(workout.startTime, epoch);
+      expect(workout.endTime, epoch);
+      expect(workout.createdAt, epoch);
 
-    final challenge = WeeklyChallengeModel.fromMap(const {
-      'id': 'c1',
-      'week_start_date': 'invalid',
-      'week_end_date': '',
-      'completed_at': 'invalid',
-      'created_at': 'invalid',
-      'title': 'Protein',
-      'description': 'Hit target',
-      'target_metric': 'protein',
-      'unit': 'days',
-      'target_value': 5.0,
-      'current_value': 2.0,
-      'status': 'active',
-    });
-    expect(challenge.weekStartDate, epoch);
-    expect(challenge.weekEndDate, epoch);
-    expect(challenge.completedAt, isNull);
-    expect(challenge.createdAt, epoch);
-  });
+      final challenge = WeeklyChallengeModel.fromMap(const {
+        'id': 'c1',
+        'week_start_date': 'invalid',
+        'week_end_date': '',
+        'completed_at': 'invalid',
+        'created_at': 'invalid',
+        'title': 'Protein',
+        'description': 'Hit target',
+        'target_metric': 'protein',
+        'unit': 'days',
+        'target_value': 5.0,
+        'current_value': 2.0,
+        'status': 'active',
+      });
+      expect(challenge.weekStartDate, epoch);
+      expect(challenge.weekEndDate, epoch);
+      expect(challenge.completedAt, isNull);
+      expect(challenge.createdAt, epoch);
+    },
+  );
 }

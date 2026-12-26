@@ -29,9 +29,7 @@ void main() {
       appDb.initUserTables();
 
       container = ProviderContainer(
-        overrides: [
-          databaseProvider.overrideWithValue(appDb),
-        ],
+        overrides: [databaseProvider.overrideWithValue(appDb)],
       );
     });
 
@@ -45,7 +43,9 @@ void main() {
       expect(profile.name, equals('Athlete'));
       expect(profile.goalType, equals(GoalType.fatLoss));
 
-      container.read(userProfileProvider.notifier).updateProfile(
+      container
+          .read(userProfileProvider.notifier)
+          .updateProfile(
             profile.copyWith(name: 'Vikram', currentWeightKg: 80.0),
           );
 
@@ -57,39 +57,43 @@ void main() {
     test('Computes daily nutrition aggregate from food logs', () {
       final notifier = container.read(dailyFoodLogsProvider.notifier);
 
-      notifier.addFood(FoodLogEntry(
-        date: container.read(selectedDateProvider),
-        mealType: MealType.breakfast,
-        foodId: 1,
-        foodName: 'Idli',
-        servingQuantity: 2.0,
-        unitName: 'Piece',
-        gramWeight: 80.0,
-        calories: 120.0,
-        protein: 4.0,
-        carbs: 24.0,
-        fat: 1.0,
-        fiber: 2.0,
-        oilModifier: OilModifier.standard,
-        loggedAt: DateTime.now(),
-      ));
+      notifier.addFood(
+        FoodLogEntry(
+          date: container.read(selectedDateProvider),
+          mealType: MealType.breakfast,
+          foodId: 1,
+          foodName: 'Idli',
+          servingQuantity: 2.0,
+          unitName: 'Piece',
+          gramWeight: 80.0,
+          calories: 120.0,
+          protein: 4.0,
+          carbs: 24.0,
+          fat: 1.0,
+          fiber: 2.0,
+          oilModifier: OilModifier.standard,
+          loggedAt: DateTime.now(),
+        ),
+      );
 
-      notifier.addFood(FoodLogEntry(
-        date: container.read(selectedDateProvider),
-        mealType: MealType.lunch,
-        foodId: 2,
-        foodName: 'Paneer Rice',
-        servingQuantity: 1.0,
-        unitName: 'Plate',
-        gramWeight: 250.0,
-        calories: 450.0,
-        protein: 18.0,
-        carbs: 55.0,
-        fat: 16.0,
-        fiber: 4.0,
-        oilModifier: OilModifier.standard,
-        loggedAt: DateTime.now(),
-      ));
+      notifier.addFood(
+        FoodLogEntry(
+          date: container.read(selectedDateProvider),
+          mealType: MealType.lunch,
+          foodId: 2,
+          foodName: 'Paneer Rice',
+          servingQuantity: 1.0,
+          unitName: 'Plate',
+          gramWeight: 250.0,
+          calories: 450.0,
+          protein: 18.0,
+          carbs: 55.0,
+          fat: 16.0,
+          fiber: 4.0,
+          oilModifier: OilModifier.standard,
+          loggedAt: DateTime.now(),
+        ),
+      );
 
       final summary = container.read(dailyNutritionSummaryProvider);
       expect(summary.calories, equals(570.0));

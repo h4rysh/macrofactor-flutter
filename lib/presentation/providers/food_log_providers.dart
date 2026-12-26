@@ -33,29 +33,43 @@ Map<int, DateTime> pruneAndRecordLoggedIds(
   return Map<int, DateTime>.unmodifiable(next);
 }
 
+class LastLoggedEntryIdsNotifier extends Notifier<Map<int, DateTime>> {
+  @override
+  Map<int, DateTime> build() {
+    ref.watch(userDataEpochProvider);
+    return const {};
+  }
+
+  void set(Map<int, DateTime> value) => state = value;
+}
+
 /// Tracks recently logged entry IDs with their arrival timestamp for the
 /// one-shot timeline arrival highlight impulse.
-final lastLoggedEntryIdsProvider = StateProvider<Map<int, DateTime>>((ref) {
-  ref.watch(userDataEpochProvider);
-  return const {};
-});
+final lastLoggedEntryIdsProvider =
+    NotifierProvider<LastLoggedEntryIdsNotifier, Map<int, DateTime>>(
+      LastLoggedEntryIdsNotifier.new,
+    );
 
 /// Records newly logged entry [ids] into [lastLoggedEntryIdsProvider] after
 /// pruning expired timestamps using [clockProvider].
 void recordLoggedEntryIds(Ref ref, Iterable<int> ids) {
   final now = ref.read(clockProvider)();
   final notifier = ref.read(lastLoggedEntryIdsProvider.notifier);
-  notifier.state = pruneAndRecordLoggedIds(notifier.state, ids, now);
+  notifier.set(
+    pruneAndRecordLoggedIds(ref.read(lastLoggedEntryIdsProvider), ids, now),
+  );
 }
 
 /// Manages day completion status and exposes toggle / set / override capabilities.
-class DayCompletionsNotifier extends StateNotifier<Map<String, bool>> {
-  DayCompletionsNotifier(this._db, [this._ref]) : super({}) {
-    refresh();
-  }
+class DayCompletionsNotifier extends Notifier<Map<String, bool>> {
+  late AppDatabase _db;
 
-  final AppDatabase _db;
-  final Ref? _ref;
+  @override
+  Map<String, bool> build() {
+    ref.watch(userDataEpochProvider);
+    _db = ref.watch(databaseProvider);
+    return _db.getDayCompletions();
+  }
 
   void refresh() {
     state = _db.getDayCompletions();
@@ -69,9 +83,9 @@ class DayCompletionsNotifier extends StateNotifier<Map<String, bool>> {
   void setDayComplete(String date, bool isComplete) {
     _db.setDayComplete(date, isComplete);
     state = {...state, date: isComplete};
-    _ref?.read(expenditureSyncServiceProvider).syncCurrent();
-    _ref?.read(cloudSyncStateProvider.notifier).syncDailyBucket(date);
-    _ref?.read(notificationReconcilerProvider)();
+    ref.read(expenditureSyncServiceProvider).syncCurrent();
+    ref.read(cloudSyncStateProvider.notifier).syncDailyBucket(date);
+    ref.read(notificationReconcilerProvider)();
   }
 
   /// Persists `day_completions[dateStr] = true` (1) for the active tenant,
@@ -88,41 +102,40 @@ class DayCompletionsNotifier extends StateNotifier<Map<String, bool>> {
 }
 
 final dayCompletionsProvider =
-    StateNotifierProvider<DayCompletionsNotifier, Map<String, bool>>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  return DayCompletionsNotifier(db, ref);
-});
+    NotifierProvider<DayCompletionsNotifier, Map<String, bool>>(
+      DayCompletionsNotifier.new,
+    );
 
 /// Notifier managing daily logged meals.
-class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
-  DailyFoodLogsNotifier(this._db, this._date, [this._ref]) : super([]) {
-    refresh();
+class DailyFoodLogsNotifier extends Notifier<List<FoodLogEntry>> {
+  late AppDatabase _db;
+  late String _date;
+
+  @override
+  List<FoodLogEntry> build() {
+    ref.watch(userDataEpochProvider);
+    _db = ref.watch(databaseProvider);
+    _date = ref.watch(selectedDateProvider);
+    return _db.getFoodLogsForDate(_date);
   }
 
-  final AppDatabase _db;
-  final String _date;
-  final Ref? _ref;
-
   void _notifyMutation() {
-    if (!mounted) return;
-    if (_ref != null) {
-      _ref.read(foodLogsRevisionProvider.notifier).state++;
-      _ref.read(expenditureSyncServiceProvider).syncCurrent();
-      _ref.read(cloudSyncStateProvider.notifier).syncDailyBucket(_date);
-      _ref.read(notificationReconcilerProvider)();
-    }
+    if (!ref.mounted) return;
+    ref.read(foodLogsRevisionProvider.notifier).bump();
+    ref.read(expenditureSyncServiceProvider).syncCurrent();
+    ref.read(cloudSyncStateProvider.notifier).syncDailyBucket(_date);
+    ref.read(notificationReconcilerProvider)();
   }
 
   void refresh() {
-    if (!mounted) return;
+    if (!ref.mounted) return;
     state = _db.getFoodLogsForDate(_date);
   }
 
   int addFood(FoodLogEntry entry) {
     final id = _db.insertFoodLog(entry);
-    if (_ref != null && mounted) {
-      recordLoggedEntryIds(_ref, [id]);
+    if (ref.mounted) {
+      recordLoggedEntryIds(ref, [id]);
     }
     refresh();
     _notifyMutation();
@@ -214,8 +227,8 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
         ),
     ];
     final insertedIds = _db.foodDao.insertFoodLogsBatch(entriesToCopy);
-    if (_ref != null && mounted) {
-      recordLoggedEntryIds(_ref, insertedIds);
+    if (ref.mounted) {
+      recordLoggedEntryIds(ref, insertedIds);
     }
     refresh();
     _notifyMutation();
@@ -227,8 +240,8 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
   List<int> addEntriesBatch(List<FoodLogEntry> entries) {
     if (entries.isEmpty) return const [];
     final insertedIds = _db.foodDao.insertFoodLogsBatch(entries);
-    if (_ref != null && mounted) {
-      recordLoggedEntryIds(_ref, insertedIds);
+    if (ref.mounted) {
+      recordLoggedEntryIds(ref, insertedIds);
     }
     refresh();
     _notifyMutation();
@@ -321,12 +334,9 @@ class DailyFoodLogsNotifier extends StateNotifier<List<FoodLogEntry>> {
 }
 
 final dailyFoodLogsProvider =
-    StateNotifierProvider<DailyFoodLogsNotifier, List<FoodLogEntry>>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  final date = ref.watch(selectedDateProvider);
-  return DailyFoodLogsNotifier(db, date, ref);
-});
+    NotifierProvider<DailyFoodLogsNotifier, List<FoodLogEntry>>(
+      DailyFoodLogsNotifier.new,
+    );
 
 /// Aggregate total calories and macronutrients consumed for selected date.
 final dailyNutritionSummaryProvider = Provider<NutritionalValues>((ref) {
@@ -392,8 +402,9 @@ final defaultFoodBrowseProvider = Provider<List<FoodItem>>((ref) {
 });
 
 /// Aggregated micronutrient intake vs RDA for the active selected date.
-final dailyMicronutrientsProvider =
-    Provider<List<DailyMicronutrientIntake>>((ref) {
+final dailyMicronutrientsProvider = Provider<List<DailyMicronutrientIntake>>((
+  ref,
+) {
   ref.watch(dailyFoodLogsProvider);
   ref.watch(foodLogsRevisionProvider);
   final dateStr = ref.watch(selectedDateProvider);

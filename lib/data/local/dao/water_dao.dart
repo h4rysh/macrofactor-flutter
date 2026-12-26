@@ -19,11 +19,7 @@ String _generateWaterSyncUuidV4() {
 
 /// Data Access Object managing hydration tracking with multi-tenant data scoping.
 class WaterDao {
-  WaterDao(
-    this._db, {
-    this.userId = 'default_user',
-    this._userIdProvider,
-  });
+  WaterDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -53,8 +49,9 @@ class WaterDao {
     final effectiveUuid = (syncUuid != null && syncUuid.isNotEmpty)
         ? syncUuid
         : _generateWaterSyncUuidV4();
-    final effectiveUpdatedAt =
-        (updatedAt ?? DateTime.now().toUtc()).toUtc().toIso8601String();
+    final effectiveUpdatedAt = (updatedAt ?? DateTime.now().toUtc())
+        .toUtc()
+        .toIso8601String();
 
     final stmt = _db.prepare('''
       INSERT INTO water_logs (user_id, date, amount_ml, logged_at, sync_uuid, updated_at, deleted_at)
@@ -79,8 +76,9 @@ class WaterDao {
   void deleteWaterLog(int id, {String? userId, bool hardDelete = false}) {
     final uid = userId ?? effectiveUserId;
     if (hardDelete) {
-      final stmt =
-          _db.prepare('DELETE FROM water_logs WHERE id = ? AND user_id = ?;');
+      final stmt = _db.prepare(
+        'DELETE FROM water_logs WHERE id = ? AND user_id = ?;',
+      );
       try {
         stmt.execute([id, uid]);
       } finally {
@@ -171,8 +169,10 @@ class WaterDao {
 
   /// Returns soft-deleted water sync UUIDs for [dateStr] so pull-before-push
   /// hydration does not resurrect offline-deleted water logs.
-  Set<String> getDeletedWaterSyncUuidsForDate(String dateStr,
-      {String? userId}) {
+  Set<String> getDeletedWaterSyncUuidsForDate(
+    String dateStr, {
+    String? userId,
+  }) {
     final uid = userId ?? effectiveUserId;
     final stmt = _db.prepare('''
       SELECT sync_uuid FROM water_logs

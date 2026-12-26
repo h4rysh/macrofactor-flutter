@@ -23,14 +23,10 @@ void main() {
 
   Widget wrap(Widget child) {
     return ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-      ],
+      overrides: [databaseProvider.overrideWithValue(db)],
       child: MaterialApp(
         theme: AppTheme.lightTheme,
-        home: Scaffold(
-          body: SingleChildScrollView(child: child),
-        ),
+        home: Scaffold(body: SingleChildScrollView(child: child)),
       ),
     );
   }
@@ -52,8 +48,9 @@ void main() {
     );
   }
 
-  testWidgets('GoalAndMetabolicHeroCard omits confidence percentage badge',
-      (tester) async {
+  testWidgets('GoalAndMetabolicHeroCard omits confidence percentage badge', (
+    tester,
+  ) async {
     await tester.pumpWidget(wrap(const GoalAndMetabolicHeroCard()));
     await tester.pumpAndSettle();
 
@@ -63,18 +60,20 @@ void main() {
   });
 
   testWidgets(
-      'SevenDayDistributionChart omits WORKOUT/REST pill and filler footer',
-      (tester) async {
-    await tester.pumpWidget(wrap(const SevenDayDistributionChart()));
-    await tester.pumpAndSettle();
+    'SevenDayDistributionChart omits WORKOUT/REST pill and filler footer',
+    (tester) async {
+      await tester.pumpWidget(wrap(const SevenDayDistributionChart()));
+      await tester.pumpAndSettle();
 
-    expect(find.text('WORKOUT'), findsNothing);
-    expect(find.text('REST'), findsNothing);
-    expect(find.text('7-day total matches your weekly goal.'), findsNothing);
-  });
+      expect(find.text('WORKOUT'), findsNothing);
+      expect(find.text('REST'), findsNothing);
+      expect(find.text('7-day total matches your weekly goal.'), findsNothing);
+    },
+  );
 
-  testWidgets('WeeklyChallengeCard omits outer SiqueTonalCard when embedded',
-      (tester) async {
+  testWidgets('WeeklyChallengeCard omits outer SiqueTonalCard when embedded', (
+    tester,
+  ) async {
     final challenge = sampleChallenge();
 
     await tester.pumpWidget(

@@ -132,13 +132,16 @@ void main() {
         addTearDown(container.dispose);
 
         expect(
-            () => container.read(recentLoggedFoodsProvider), returnsNormally);
+          () => container.read(recentLoggedFoodsProvider),
+          returnsNormally,
+        );
         expect(container.read(recentLoggedFoodsProvider), isNotEmpty);
       },
     );
 
-    testWidgets('FoodSearchScreen opens cleanly with 0 logged foods',
-        (tester) async {
+    testWidgets('FoodSearchScreen opens cleanly with 0 logged foods', (
+      tester,
+    ) async {
       final db = AppDatabase.inMemory();
       addTearDown(db.close);
 
@@ -146,8 +149,9 @@ void main() {
         ProviderScope(
           overrides: [
             databaseProvider.overrideWithValue(db),
-            clockProvider
-                .overrideWithValue(() => DateTime(2026, 12, 25, 12, 0)),
+            clockProvider.overrideWithValue(
+              () => DateTime(2026, 12, 25, 12, 0),
+            ),
           ],
           child: MaterialApp(
             theme: AppTheme.darkTheme,
@@ -158,12 +162,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Search Food'), findsOneWidget);
-      expect(find.text('Something went wrong displaying this section.'),
-          findsNothing);
+      expect(
+        find.text('Something went wrong displaying this section.'),
+        findsNothing,
+      );
     });
 
-    testWidgets('PlateServingSheet caps non-gram serving quantity at 100',
-        (tester) async {
+    testWidgets('PlateServingSheet caps non-gram serving quantity at 100', (
+      tester,
+    ) async {
       const chai = FoodItem(
         id: 211,
         uuid: 'chai-211',
@@ -204,14 +211,15 @@ void main() {
                 carbsGrams: 240,
                 fatGrams: 75,
               ),
-              onLogConfirmed: ({
-                required unit,
-                required quantity,
-                required oilModifier,
-                required loggedAt,
-              }) {
-                loggedQty = quantity;
-              },
+              onLogConfirmed:
+                  ({
+                    required unit,
+                    required quantity,
+                    required oilModifier,
+                    required loggedAt,
+                  }) {
+                    loggedQty = quantity;
+                  },
             ),
           ),
         ),
@@ -230,44 +238,48 @@ void main() {
       expect(loggedQty, greaterThan(0));
     });
 
-    testWidgets('NotificationsScreen toggles Breakfast reminder independently',
-        (tester) async {
-      final db = AppDatabase.inMemory();
-      addTearDown(db.close);
+    testWidgets(
+      'NotificationsScreen toggles Breakfast reminder independently',
+      (tester) async {
+        final db = AppDatabase.inMemory();
+        addTearDown(db.close);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-            clockProvider.overrideWithValue(() => DateTime(2026, 12, 25, 8, 0)),
-            notificationServiceProvider.overrideWithValue(
-              LocalNotificationService(client: _NoopNotificationClient()),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              clockProvider.overrideWithValue(
+                () => DateTime(2026, 12, 25, 8, 0),
+              ),
+              notificationServiceProvider.overrideWithValue(
+                LocalNotificationService(client: _NoopNotificationClient()),
+              ),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: const NotificationsScreen(),
             ),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: const NotificationsScreen(),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('notif_master_switch')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('notif_master_switch')));
+        await tester.pumpAndSettle();
 
-      final breakfastSwitch = find.byKey(const Key('notif_breakfast_switch'));
-      await tester.scrollUntilVisible(breakfastSwitch, 200);
-      expect(tester.widget<Switch>(breakfastSwitch).value, isTrue);
+        final breakfastSwitch = find.byKey(const Key('notif_breakfast_switch'));
+        await tester.scrollUntilVisible(breakfastSwitch, 200);
+        expect(tester.widget<Switch>(breakfastSwitch).value, isTrue);
 
-      await tester.tap(breakfastSwitch);
-      await tester.pumpAndSettle();
-      expect(tester.widget<Switch>(breakfastSwitch).value, isFalse);
-      expect(
-        tester
-            .widget<Switch>(find.byKey(const Key('notif_lunch_switch')))
-            .value,
-        isTrue,
-      );
-    });
+        await tester.tap(breakfastSwitch);
+        await tester.pumpAndSettle();
+        expect(tester.widget<Switch>(breakfastSwitch).value, isFalse);
+        expect(
+          tester
+              .widget<Switch>(find.byKey(const Key('notif_lunch_switch')))
+              .value,
+          isTrue,
+        );
+      },
+    );
   });
 }

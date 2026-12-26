@@ -78,15 +78,13 @@ void main() {
           LocalNotificationService(client: fakeClient),
         ),
       ],
-      child: MaterialApp(
-        theme: AppTheme.darkTheme,
-        home: home,
-      ),
+      child: MaterialApp(theme: AppTheme.darkTheme, home: home),
     );
   }
 
-  testWidgets('NotificationsScreen starts off, enables on grant, sends test',
-      (tester) async {
+  testWidgets('NotificationsScreen starts off, enables on grant, sends test', (
+    tester,
+  ) async {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     final fake = _FakeNotificationClient(permissionResult: true);
@@ -109,8 +107,9 @@ void main() {
     expect(find.byKey(const Key('notif_send_test_btn')), findsNothing);
   });
 
-  testWidgets('NotificationsScreen stays off and shows snackbar when denied',
-      (tester) async {
+  testWidgets('NotificationsScreen stays off and shows snackbar when denied', (
+    tester,
+  ) async {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     final fake = _FakeNotificationClient(permissionResult: false);
@@ -132,8 +131,9 @@ void main() {
     );
   });
 
-  testWidgets('MoreScreen displays Notifications row and navigates cleanly',
-      (tester) async {
+  testWidgets('MoreScreen displays Notifications row and navigates cleanly', (
+    tester,
+  ) async {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
     final fake = _FakeNotificationClient(permissionResult: true);

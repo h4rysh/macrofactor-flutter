@@ -44,9 +44,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
 
     return Scaffold(
       backgroundColor: sc.background,
-      appBar: AppBar(
-        title: const Text('More'),
-      ),
+      appBar: AppBar(title: const Text('More')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
@@ -57,9 +55,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
               _buildSectionHeader(context, 'Account'),
               _buildInsetGroup(
                 context: context,
-                children: [
-                  _buildAccountRow(context, user),
-                ],
+                children: [_buildAccountRow(context, user)],
               ),
 
               const SizedBox(height: 20),
@@ -76,11 +72,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     subtitle: 'Units, oil defaults & timeline',
                     destination: const FoodLogSettingsScreen(),
                   ),
-                  Divider(
-                    height: 1,
-                    indent: 52,
-                    color: sc.cardBorder,
-                  ),
+                  Divider(height: 1, indent: 52, color: sc.cardBorder),
                   _buildSettingsRow(
                     context: context,
                     icon: Icons.monitor_weight_outlined,
@@ -88,11 +80,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     subtitle: 'Starting burn, adaptation pace & steps',
                     destination: const ExpenditureSettingsScreen(),
                   ),
-                  Divider(
-                    height: 1,
-                    indent: 52,
-                    color: sc.cardBorder,
-                  ),
+                  Divider(height: 1, indent: 52, color: sc.cardBorder),
                   _buildSettingsRow(
                     context: context,
                     icon: Icons.notifications_none_rounded,
@@ -102,30 +90,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                         : 'Off',
                     destination: const NotificationsScreen(),
                   ),
-                  Divider(
-                    height: 1,
-                    indent: 52,
-                    color: sc.cardBorder,
-                  ),
+                  Divider(height: 1, indent: 52, color: sc.cardBorder),
                   _buildUnitsRow(context, ref, useLbs),
-                  Divider(
-                    height: 1,
-                    indent: 52,
-                    color: sc.cardBorder,
-                  ),
+                  Divider(height: 1, indent: 52, color: sc.cardBorder),
                   _buildAppearanceRow(context, ref, themeMode),
-                  Divider(
-                    height: 1,
-                    indent: 52,
-                    color: sc.cardBorder,
-                  ),
+                  Divider(height: 1, indent: 52, color: sc.cardBorder),
                   _buildHapticsRow(context, ref, hapticsEnabled),
                   if (AppSounds.isSupported) ...[
-                    Divider(
-                      height: 1,
-                      indent: 52,
-                      color: sc.cardBorder,
-                    ),
+                    Divider(height: 1, indent: 52, color: sc.cardBorder),
                     _buildSoundEffectsRow(context, ref, soundEffectsEnabled),
                   ],
                 ],
@@ -145,11 +117,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     subtitle: AppMetadata.versionBadge,
                     destination: const AboutScreen(),
                   ),
-                  Divider(
-                    height: 1,
-                    indent: 52,
-                    color: sc.cardBorder,
-                  ),
+                  Divider(height: 1, indent: 52, color: sc.cardBorder),
                   _buildAttributionAndLegalRow(context),
                 ],
               ),
@@ -172,10 +140,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
         borderRadius: AppRadii.lgBorderRadius,
         child: Material(
           type: MaterialType.transparency,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: children,
-          ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
         ),
       ),
     );
@@ -333,11 +298,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
-          Icon(
-            Icons.vibration_rounded,
-            color: sc.accent,
-            size: 22,
-          ),
+          Icon(Icons.vibration_rounded, color: sc.accent, size: 22),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -465,10 +426,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                   'Nutrition data: ICMR-NIN IFCT 2017.',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: sc.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 12, color: sc.textSecondary),
                 ),
               ),
             ],
@@ -539,10 +497,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              ProfileAvatarButton(
-                user: user,
-                size: 44,
-              ),
+              ProfileAvatarButton(user: user, size: 44),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -568,19 +523,12 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: sc.textSecondary,
-                      ),
+                      style: TextStyle(fontSize: 12, color: sc.textSecondary),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 14,
-                color: sc.textMuted,
-              ),
+              Icon(Icons.chevron_right_rounded, size: 14, color: sc.textMuted),
             ],
           ),
         ),
@@ -603,21 +551,15 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
         scaleDown: 0.985,
         haptic: SiqueHaptic.light,
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => destination,
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => destination));
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           child: Row(
             children: [
-              Icon(
-                icon,
-                color: sc.accent,
-                size: 22,
-              ),
+              Icon(icon, color: sc.accent, size: 22),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -636,19 +578,12 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: sc.textSecondary,
-                      ),
+                      style: TextStyle(fontSize: 12, color: sc.textSecondary),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 14,
-                color: sc.textMuted,
-              ),
+              Icon(Icons.chevron_right_rounded, size: 14, color: sc.textMuted),
             ],
           ),
         ),

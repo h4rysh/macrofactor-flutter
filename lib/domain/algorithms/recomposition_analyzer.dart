@@ -43,8 +43,9 @@ class RecompositionAnalyzer {
       smoothed = AnthropometricService.smoothCircumference(
         currentObservedCm: waistEntries[i].waistCm!,
         previousSmoothedCm: smoothed,
-        deltaDays:
-            waistEntries[i].date.difference(waistEntries[i - 1].date).inDays,
+        deltaDays: waistEntries[i].date
+            .difference(waistEntries[i - 1].date)
+            .inDays,
       );
       series.add((date: waistEntries[i].date, value: smoothed));
     }

@@ -14,10 +14,7 @@ import 'package:sique/presentation/theme/tokens/app_motion.dart';
 /// completion. Falls back instantaneously when reduced motion is enabled or
 /// when running inside headless widget tests.
 class SiqueThemeWipeHost extends StatefulWidget {
-  const SiqueThemeWipeHost({
-    super.key,
-    required this.child,
-  });
+  const SiqueThemeWipeHost({super.key, required this.child});
 
   final Widget child;
 
@@ -81,7 +78,10 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
     final media = MediaQuery.maybeDisableAnimationsOf(context);
     if (media != null) return media;
     return WidgetsBinding
-        .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .disableAnimations;
   }
 
   bool get _isTestBinding =>
@@ -144,8 +144,9 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
       return;
     }
 
-    final localOrigin =
-        origin != null ? renderObject.globalToLocal(origin) : null;
+    final localOrigin = origin != null
+        ? renderObject.globalToLocal(origin)
+        : null;
     _controller.duration = duration;
     _pendingOnComplete = fireComplete;
     setState(() {
@@ -206,10 +207,7 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
       textDirection: TextDirection.ltr,
       alignment: Alignment.topLeft,
       children: [
-        RepaintBoundary(
-          key: _boundaryKey,
-          child: widget.child,
-        ),
+        RepaintBoundary(key: _boundaryKey, child: widget.child),
         if (snapshot != null)
           IgnorePointer(
             child: RepaintBoundary(
@@ -239,10 +237,7 @@ class SiqueThemeWipeHostState extends State<SiqueThemeWipeHost>
                     ],
                   );
                 },
-                child: RawImage(
-                  image: snapshot,
-                  fit: BoxFit.cover,
-                ),
+                child: RawImage(image: snapshot, fit: BoxFit.cover),
               ),
             ),
           ),

@@ -3,11 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Convenience wrapper for [AppRadii.concentricRadius].
-double concentricRadius(
-  double outer,
-  EdgeInsets padding, {
-  double min = 4.0,
-}) =>
+double concentricRadius(double outer, EdgeInsets padding, {double min = 4.0}) =>
     AppRadii.concentricRadius(outer, padding, min: min);
 
 /// Centralized corner radius tokens for the Sique Clean-Room Design System.
@@ -39,16 +35,21 @@ class AppRadii {
   // BorderRadius Tokens
   // ===========================================================================
 
-  static const BorderRadius smBorderRadius =
-      BorderRadius.all(Radius.circular(sm));
-  static const BorderRadius mdBorderRadius =
-      BorderRadius.all(Radius.circular(md));
-  static const BorderRadius lgBorderRadius =
-      BorderRadius.all(Radius.circular(lg));
-  static const BorderRadius xlBorderRadius =
-      BorderRadius.all(Radius.circular(xl));
-  static const BorderRadius pillBorderRadius =
-      BorderRadius.all(Radius.circular(pill));
+  static const BorderRadius smBorderRadius = BorderRadius.all(
+    Radius.circular(sm),
+  );
+  static const BorderRadius mdBorderRadius = BorderRadius.all(
+    Radius.circular(md),
+  );
+  static const BorderRadius lgBorderRadius = BorderRadius.all(
+    Radius.circular(lg),
+  );
+  static const BorderRadius xlBorderRadius = BorderRadius.all(
+    Radius.circular(xl),
+  );
+  static const BorderRadius pillBorderRadius = BorderRadius.all(
+    Radius.circular(pill),
+  );
 
   /// Semantic BorderRadius Aliases
   static const BorderRadius card = lgBorderRadius;
@@ -88,6 +89,5 @@ class AppRadii {
     double outer,
     EdgeInsets padding, {
     double min = 4.0,
-  }) =>
-      BorderRadius.circular(concentricRadius(outer, padding, min: min));
+  }) => BorderRadius.circular(concentricRadius(outer, padding, min: min));
 }

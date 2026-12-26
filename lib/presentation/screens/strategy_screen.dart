@@ -26,11 +26,9 @@ class StrategyScreen extends ConsumerWidget {
   const StrategyScreen({super.key});
 
   void _openSetupWizard(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const StrategySetupWizard(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const StrategySetupWizard()));
   }
 
   void _openHistorySheet(BuildContext context) {
@@ -220,12 +218,8 @@ class StrategyScreen extends ConsumerWidget {
           ),
           IconButton(
             key: const Key('strategy_goal_questionnaire_btn'),
-            onPressed: () => _openStrategySettingsSheet(
-              context,
-              ref,
-              program.mode,
-              profile,
-            ),
+            onPressed: () =>
+                _openStrategySettingsSheet(context, ref, program.mode, profile),
             icon: Icon(Icons.tune_rounded, color: sc.textPrimary),
             tooltip: 'Program & Goal Settings',
           ),
@@ -238,8 +232,10 @@ class StrategyScreen extends ConsumerWidget {
           child: SingleChildScrollView(
             key: const PageStorageKey('strategy_scroll_view'),
             physics: const AlwaysScrollableScrollPhysics(),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 10.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -287,8 +283,10 @@ class StrategyScreen extends ConsumerWidget {
                             child: ElevatedButton.icon(
                               key: const Key('strategy_first_run_setup_btn'),
                               onPressed: () => _openSetupWizard(context),
-                              icon: const Icon(Icons.auto_fix_high_rounded,
-                                  size: 18),
+                              icon: const Icon(
+                                Icons.auto_fix_high_rounded,
+                                size: 18,
+                              ),
                               label: const Text(
                                 'Start Strategy Setup',
                                 maxLines: 1,
@@ -299,10 +297,13 @@ class StrategyScreen extends ConsumerWidget {
                                 foregroundColor: sc.buttonForeground,
                                 elevation: 0,
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 14),
+                                  horizontal: 16,
+                                  vertical: 14,
+                                ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadii.pill),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.pill,
+                                  ),
                                 ),
                               ),
                             ),
@@ -367,10 +368,7 @@ class StrategyScreen extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             _modeDescription(activeMode),
-            style: TextStyle(
-              fontSize: 12,
-              color: sc.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: sc.textSecondary),
           ),
           const SizedBox(height: 14),
           Row(
@@ -473,10 +471,7 @@ class StrategyScreen extends ConsumerWidget {
                       'Pause deficit at maintenance burn',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: sc.textMuted,
-                      ),
+                      style: TextStyle(fontSize: 12, color: sc.textMuted),
                     ),
                   ],
                 ),
@@ -485,11 +480,14 @@ class StrategyScreen extends ConsumerWidget {
                 value: profile.isInDietBreak,
                 onChanged: (enabled) {
                   AppHaptics.selectionClick();
-                  ref.read(userProfileProvider.notifier).updateProfile(
+                  ref
+                      .read(userProfileProvider.notifier)
+                      .updateProfile(
                         profile.copyWith(
                           isInDietBreak: enabled,
-                          reverseDietPacing:
-                              enabled ? 'none' : profile.reverseDietPacing,
+                          reverseDietPacing: enabled
+                              ? 'none'
+                              : profile.reverseDietPacing,
                         ),
                       );
                 },
@@ -532,7 +530,9 @@ class StrategyScreen extends ConsumerWidget {
                   checkmarkColor: sc.activeBlueText,
                   onSelected: (_) {
                     AppHaptics.selectionClick();
-                    ref.read(userProfileProvider.notifier).updateProfile(
+                    ref
+                        .read(userProfileProvider.notifier)
+                        .updateProfile(
                           profile.copyWith(
                             reverseDietPacing: opt.$1,
                             isInDietBreak: opt.$1 != 'none'
@@ -578,7 +578,9 @@ class StrategyScreen extends ConsumerWidget {
           haptic: SiqueHaptic.selection,
           onTap: () {
             final profile = ref.read(userProfileProvider);
-            ref.read(userProfileProvider.notifier).updateProfile(
+            ref
+                .read(userProfileProvider.notifier)
+                .updateProfile(
                   profile.copyWith(
                     programMode: mode,
                     clearCustom: mode != ProgramMode.manual,

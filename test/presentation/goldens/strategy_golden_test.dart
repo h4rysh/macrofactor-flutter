@@ -32,10 +32,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      buildGoldenTestApp(
-        db: db,
-        child: const StrategyScreen(),
-      ),
+      buildGoldenTestApp(db: db, child: const StrategyScreen()),
     );
     await tester.pumpAndSettle();
 

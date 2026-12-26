@@ -101,8 +101,9 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
     final summary = ref.read(dailyNutritionSummaryProvider);
     final rawFood = item.food.id != 0 ? db.getFoodById(item.food.id) : null;
     final sheetFood = rawFood ?? item.food;
-    final portionUnits =
-        rawFood != null ? db.getPortionUnits(rawFood.id) : [item.portionUnit];
+    final portionUnits = rawFood != null
+        ? db.getPortionUnits(rawFood.id)
+        : [item.portionUnit];
 
     PlateServingSheet.show(
       context: context,
@@ -114,32 +115,38 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
       initialQuantity: item.quantity,
       initialUnit: item.portionUnit,
       initialOilModifier: item.oilModifier,
-      defaultPortionPreference:
-          db.getSetting('default_portion_unit', 'Smart (Food Default)'),
+      defaultPortionPreference: db.getSetting(
+        'default_portion_unit',
+        'Smart (Food Default)',
+      ),
       isVegan: OilModifierDisplay.isVegan(profile.dietType),
       remainingCaloriesToday: macroTargets.targetCalories - summary.calories,
-      onDetailedConfirm: ({
-        required FoodItem food,
-        required PortionUnit unit,
-        required double quantity,
-        required OilModifier oilModifier,
-        required MealType mealType,
-        required DateTime loggedAt,
-      }) {
-        ref.read(plateStagingProvider.notifier).updateItem(
-              item.id,
-              food: food,
-              portionUnit: unit,
-              quantity: quantity,
-              oilModifier: oilModifier,
-            );
-      },
-      onLogConfirmed: ({
-        required PortionUnit unit,
-        required double quantity,
-        required OilModifier oilModifier,
-        required DateTime loggedAt,
-      }) {},
+      onDetailedConfirm:
+          ({
+            required FoodItem food,
+            required PortionUnit unit,
+            required double quantity,
+            required OilModifier oilModifier,
+            required MealType mealType,
+            required DateTime loggedAt,
+          }) {
+            ref
+                .read(plateStagingProvider.notifier)
+                .updateItem(
+                  item.id,
+                  food: food,
+                  portionUnit: unit,
+                  quantity: quantity,
+                  oilModifier: oilModifier,
+                );
+          },
+      onLogConfirmed:
+          ({
+            required PortionUnit unit,
+            required double quantity,
+            required OilModifier oilModifier,
+            required DateTime loggedAt,
+          }) {},
     );
   }
 
@@ -246,8 +253,9 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
     final items = ref.watch(plateStagingProvider);
     final notifier = ref.read(plateStagingProvider.notifier);
 
-    final totalCals =
-        items.fold(0.0, (sum, i) => sum + i.nutrition.calories).round();
+    final totalCals = items
+        .fold(0.0, (sum, i) => sum + i.nutrition.calories)
+        .round();
     final totalP = items.fold(0.0, (sum, i) => sum + i.nutrition.protein);
     final totalC = items.fold(0.0, (sum, i) => sum + i.nutrition.carbs);
     final totalF = items.fold(0.0, (sum, i) => sum + i.nutrition.fat);
@@ -325,8 +333,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
               ),
               const SizedBox(height: 6),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: context.sc.cardElevated,
                   borderRadius: AppRadii.mdBorderRadius,
@@ -470,20 +480,21 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                                           Builder(
                                             builder: (_) {
                                               final rawUnit = item
-                                                  .portionUnit.unitName
+                                                  .portionUnit
+                                                  .unitName
                                                   .trim();
-                                              final cleanedUnit = rawUnit
-                                                      .startsWith('1 ')
+                                              final cleanedUnit =
+                                                  rawUnit.startsWith('1 ')
                                                   ? rawUnit.substring(2).trim()
                                                   : rawUnit;
-                                              final qtyStr =
-                                                  item.quantity.toStringAsFixed(
-                                                item.quantity ==
-                                                        item.quantity
-                                                            .roundToDouble()
-                                                    ? 0
-                                                    : 1,
-                                              );
+                                              final qtyStr = item.quantity
+                                                  .toStringAsFixed(
+                                                    item.quantity ==
+                                                            item.quantity
+                                                                .roundToDouble()
+                                                        ? 0
+                                                        : 1,
+                                                  );
                                               return Text(
                                                 '$qtyStr × $cleanedUnit · ${nutrition.calories.round()} kcal · ${nutrition.protein.toStringAsFixed(1)}g P',
                                                 style: TextStyle(
@@ -689,10 +700,7 @@ class _MacroStat extends StatelessWidget {
         ),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 11,
-            color: context.sc.textSecondary,
-          ),
+          style: TextStyle(fontSize: 11, color: context.sc.textSecondary),
         ),
       ],
     );

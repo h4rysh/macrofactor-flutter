@@ -88,8 +88,11 @@ class _SiqueSparklineState extends State<SiqueSparkline>
         _toValues = widget.values;
         _morphController.value = 1.0;
       } else {
-        _fromValues =
-            _interpolateValues(_fromValues, _toValues, _morphCurve.value);
+        _fromValues = _interpolateValues(
+          _fromValues,
+          _toValues,
+          _morphCurve.value,
+        );
         _toValues = widget.values;
         _morphController.forward(from: 0.0);
       }
@@ -243,8 +246,9 @@ class _SiqueSparklinePainter extends CustomPainter {
       final metric = metrics.first;
       final drawLen = metric.length * clampedProgress;
       extracted = metric.extractPath(0.0, drawLen);
-      endPoint =
-          drawLen > 0 ? metric.getTangentForOffset(drawLen)?.position : null;
+      endPoint = drawLen > 0
+          ? metric.getTangentForOffset(drawLen)?.position
+          : null;
     }
 
     if (showAreaFill && endPoint != null) {
@@ -256,10 +260,7 @@ class _SiqueSparklinePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            color.withValues(alpha: 0.16),
-            color.withValues(alpha: 0.0),
-          ],
+          colors: [color.withValues(alpha: 0.16), color.withValues(alpha: 0.0)],
         ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
       canvas.drawPath(area, fillPaint);
     }
@@ -267,11 +268,7 @@ class _SiqueSparklinePainter extends CustomPainter {
     canvas.drawPath(extracted, linePaint);
 
     if (showEndDot && endPoint != null) {
-      canvas.drawCircle(
-        endPoint,
-        strokeWidth + 1.4,
-        Paint()..color = color,
-      );
+      canvas.drawCircle(endPoint, strokeWidth + 1.4, Paint()..color = color);
     }
   }
 

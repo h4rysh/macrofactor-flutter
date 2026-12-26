@@ -95,10 +95,7 @@ class SiqueSettingsRow extends StatelessWidget {
         padding: padding,
         child: Row(
           children: [
-            if (leading != null) ...[
-              leading!,
-              const SizedBox(width: 14),
-            ],
+            if (leading != null) ...[leading!, const SizedBox(width: 14)],
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -112,10 +109,7 @@ class SiqueSettingsRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[
-              const SizedBox(width: 12),
-              trailing!,
-            ],
+            if (trailing != null) ...[const SizedBox(width: 12), trailing!],
           ],
         ),
       ),
@@ -180,10 +174,7 @@ class SiqueSwitchRow extends StatelessWidget {
                   const SizedBox(width: 12),
                   ExcludeSemantics(
                     child: IgnorePointer(
-                      child: Switch(
-                        value: value,
-                        onChanged: onChanged,
-                      ),
+                      child: Switch(value: value, onChanged: onChanged),
                     ),
                   ),
                 ],

@@ -1,7 +1,9 @@
 import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/domain/models/food_models.dart';
 import 'package:sique/presentation/providers/food_log_providers.dart';
@@ -149,8 +151,16 @@ void main() {
           ),
         );
 
-        final notifier = DailyFoodLogsNotifier(db, '2026-12-25');
-        addTearDown(notifier.dispose);
+        final container = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            selectedDateProvider.overrideWith(
+              () => SelectedDateNotifier('2026-12-25'),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final notifier = container.read(dailyFoodLogsProvider.notifier);
 
         final insertedIds = notifier.copyFromDateReturningIds('2026-12-24');
         expect(insertedIds, hasLength(1));
@@ -173,9 +183,11 @@ void main() {
         final db = AppDatabase.inMemory();
         addTearDown(db.close);
 
-        final nutrientCount = db.rawDb
-            .select('SELECT COUNT(*) AS cnt FROM nutrient_definitions;')
-            .first['cnt'] as int;
+        final nutrientCount =
+            db.rawDb
+                    .select('SELECT COUNT(*) AS cnt FROM nutrient_definitions;')
+                    .first['cnt']
+                as int;
         expect(nutrientCount, 36);
 
         final indexRows = db.rawDb

@@ -29,292 +29,299 @@ void main() {
     });
 
     test(
-        'ProfileDao.clearAllData() wipes user data, resets autoincrement sequence, and preserves catalog tables',
-        () {
-      // 1. Populate catalog tables
-      rawDb.execute('''
+      'ProfileDao.clearAllData() wipes user data, resets autoincrement sequence, and preserves catalog tables',
+      () {
+        // 1. Populate catalog tables
+        rawDb.execute('''
         INSERT INTO foods (id, uuid, name, category, region, calories, protein, carbs, fat, fiber, icon_svg, source, aliases)
         VALUES (1, 'catalog_uuid_1', 'Catalog Oats', 'grain', 'Pan-Indian', 150.0, 5.0, 27.0, 3.0, 4.0, 'grain', 'ICMR-NIN', 'oats');
       ''');
-      rawDb.execute('''
+        rawDb.execute('''
         INSERT INTO portion_units (id, food_id, unit_name, gram_weight, is_default)
         VALUES (1, 1, 'cup', 80.0, 1);
       ''');
 
-      // 2. Populate user data tables
-      rawDb.execute('''
+        // 2. Populate user data tables
+        rawDb.execute('''
         INSERT INTO food_logs (date, meal_type, food_id, food_name, serving_quantity, unit_name, gram_weight, calories, protein, carbs, fat, fiber, oil_modifier, logged_at, icon_svg)
         VALUES ('2026-10-24', 'breakfast', 1, 'Catalog Oats', 1.0, 'cup', 80.0, 150.0, 5.0, 27.0, 3.0, 4.0, 'none', '2026-10-24T08:00:00Z', 'food');
       ''');
-      rawDb.execute('''
+        rawDb.execute('''
         INSERT INTO weight_logs (date, scale_weight, source, logged_at)
         VALUES ('2026-10-24', 75.5, 'manual', 1700000000);
       ''');
-      rawDb.execute('''
+        rawDb.execute('''
         INSERT INTO day_completions (date, is_complete, updated_at)
         VALUES ('2026-10-24', 1, '2026-10-24T08:00:00Z');
       ''');
-      rawDb.execute('''
+        rawDb.execute('''
         INSERT OR REPLACE INTO user_profile (id, name, current_weight, target_weight, height_cm, age, is_male, goal_type, program_mode, weekly_rate, protein_preference, calorie_floor, baseline_expenditure)
         VALUES ('default_profile', 'Test Athlete', 75.0, 70.0, 175.0, 25, 1, 'fatLoss', 'coached', 0.5, 'high', 1500.0, 2200.0);
       ''');
 
-      // Verify sqlite_sequence has entries for autoincrement tables
-      final initialSeq = rawDb.select(
-          "SELECT name, seq FROM sqlite_sequence WHERE name IN ('food_logs', 'weight_logs');");
-      expect(initialSeq.length, equals(2));
+        // Verify sqlite_sequence has entries for autoincrement tables
+        final initialSeq = rawDb.select(
+          "SELECT name, seq FROM sqlite_sequence WHERE name IN ('food_logs', 'weight_logs');",
+        );
+        expect(initialSeq.length, equals(2));
 
-      // 3. Execute clearAllData()
-      appDb.clearAllData();
+        // 3. Execute clearAllData()
+        appDb.clearAllData();
 
-      // 4. Verify catalog tables are completely preserved
-      final remainingFoods =
-          rawDb.select('SELECT id, name FROM foods WHERE id = ?;', [1]);
-      expect(remainingFoods.length, equals(1));
-      expect(remainingFoods.first['name'], equals('Catalog Oats'));
+        // 4. Verify catalog tables are completely preserved
+        final remainingFoods = rawDb.select(
+          'SELECT id, name FROM foods WHERE id = ?;',
+          [1],
+        );
+        expect(remainingFoods.length, equals(1));
+        expect(remainingFoods.first['name'], equals('Catalog Oats'));
 
-      final remainingPortions =
-          rawDb.select('SELECT id FROM portion_units WHERE id = ?;', [1]);
-      expect(remainingPortions.length, equals(1));
+        final remainingPortions = rawDb.select(
+          'SELECT id FROM portion_units WHERE id = ?;',
+          [1],
+        );
+        expect(remainingPortions.length, equals(1));
 
-      // 5. Verify user data tables are wiped clean
-      final remainingFoodLogs = rawDb.select('SELECT id FROM food_logs;');
-      expect(remainingFoodLogs.isEmpty, isTrue);
+        // 5. Verify user data tables are wiped clean
+        final remainingFoodLogs = rawDb.select('SELECT id FROM food_logs;');
+        expect(remainingFoodLogs.isEmpty, isTrue);
 
-      final remainingWeightLogs = rawDb.select('SELECT id FROM weight_logs;');
-      expect(remainingWeightLogs.isEmpty, isTrue);
+        final remainingWeightLogs = rawDb.select('SELECT id FROM weight_logs;');
+        expect(remainingWeightLogs.isEmpty, isTrue);
 
-      final remainingDayCompletions =
-          rawDb.select('SELECT date FROM day_completions;');
-      expect(remainingDayCompletions.isEmpty, isTrue);
+        final remainingDayCompletions = rawDb.select(
+          'SELECT date FROM day_completions;',
+        );
+        expect(remainingDayCompletions.isEmpty, isTrue);
 
-      final remainingProfiles = rawDb.select('SELECT id FROM user_profile;');
-      expect(remainingProfiles.isEmpty, isTrue);
+        final remainingProfiles = rawDb.select('SELECT id FROM user_profile;');
+        expect(remainingProfiles.isEmpty, isTrue);
 
-      // 6. Verify sqlite_sequence is reset for food_logs and weight_logs
-      final resetSeq = rawDb.select(
-          "SELECT name, seq FROM sqlite_sequence WHERE name IN ('food_logs', 'weight_logs');");
-      expect(resetSeq.isEmpty, isTrue);
-    });
+        // 6. Verify sqlite_sequence is reset for food_logs and weight_logs
+        final resetSeq = rawDb.select(
+          "SELECT name, seq FROM sqlite_sequence WHERE name IN ('food_logs', 'weight_logs');",
+        );
+        expect(resetSeq.isEmpty, isTrue);
+      },
+    );
 
-    test('AuthNotifier.deleteAccount() wipes local database and resets state',
-        () async {
-      // Pre-condition: Set initial authenticated account
-      final account = UserAccount.fromGoogle(
-        googleUserId: 'athlete_to_delete',
-        displayName: 'Delete Me',
-        email: 'delete.me@sique.athletic',
-      );
-      appDb.saveAccountSession(account);
+    test(
+      'AuthNotifier.deleteAccount() wipes local database and resets state',
+      () async {
+        // Pre-condition: Set initial authenticated account
+        final account = UserAccount.fromGoogle(
+          googleUserId: 'athlete_to_delete',
+          displayName: 'Delete Me',
+          email: 'delete.me@sique.athletic',
+        );
+        appDb.saveAccountSession(account);
 
-      // Populate user data
-      rawDb.execute('''
+        // Populate user data
+        rawDb.execute('''
         INSERT INTO weight_logs (date, scale_weight, source, logged_at)
         VALUES ('2026-10-24', 80.0, 'manual', 1700000000);
       ''');
 
-      final container = ProviderContainer(
-        overrides: [
-          databaseProvider.overrideWithValue(appDb),
-          authRepositoryProvider.overrideWithValue(mockAuth),
-        ],
-      );
-      addTearDown(container.dispose);
+        final container = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWithValue(appDb),
+            authRepositoryProvider.overrideWithValue(mockAuth),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      // Read initial state to ensure container initializes
-      final initialAuthState = container.read(authNotifierProvider);
-      expect(initialAuthState.isAuthenticated, isTrue);
-      expect(initialAuthState.displayName, equals('Delete Me'));
+        // Read initial state to ensure container initializes
+        final initialAuthState = container.read(authNotifierProvider);
+        expect(initialAuthState.isAuthenticated, isTrue);
+        expect(initialAuthState.displayName, equals('Delete Me'));
 
-      // Perform deletion
-      final notifier = container.read(authNotifierProvider.notifier);
-      final success = await notifier.deleteAccount();
-      expect(success, isTrue);
+        // Perform deletion
+        final notifier = container.read(authNotifierProvider.notifier);
+        final success = await notifier.deleteAccount();
+        expect(success, isTrue);
 
-      // Assert post-condition 1: State is unauthenticated guest
-      final postAuthState = container.read(authNotifierProvider);
-      expect(postAuthState.isAuthenticated, isFalse);
-      expect(postAuthState.displayName, equals('Guest Athlete'));
+        // Assert post-condition 1: State is unauthenticated guest
+        final postAuthState = container.read(authNotifierProvider);
+        expect(postAuthState.isAuthenticated, isFalse);
+        expect(postAuthState.displayName, equals('Guest Athlete'));
 
-      // Assert post-condition 2: SQLite account session removed
-      expect(appDb.getAccountSession(), isNull);
+        // Assert post-condition 2: SQLite account session removed
+        expect(appDb.getAccountSession(), isNull);
 
-      // Assert post-condition 3: User data tables wiped
-      final weightLogs = rawDb.select('SELECT id FROM weight_logs;');
-      expect(weightLogs.isEmpty, isTrue);
-    });
-
-    testWidgets(
-        'DeleteAccountDialog displays explicit permanent data wipe warning',
-        (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      final googleUser = UserAccount.fromGoogle(
-        googleUserId: 'google_uid_123',
-        displayName: 'Athlete One',
-        email: 'athlete@sique.com',
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: DeleteAccountDialog(user: googleUser),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Delete Account'), findsOneWidget);
-      expect(
-        find.textContaining(
-          'All local nutrition, weight, and body measurement data will be permanently wiped. This cannot be undone.',
-        ),
-        findsOneWidget,
-      );
-      expect(
-          find.byKey(const Key('delete_account_confirm_btn')), findsOneWidget);
-      expect(
-          find.byKey(const Key('delete_account_cancel_btn')), findsOneWidget);
-    });
+        // Assert post-condition 3: User data tables wiped
+        final weightLogs = rawDb.select('SELECT id FROM weight_logs;');
+        expect(weightLogs.isEmpty, isTrue);
+      },
+    );
 
     testWidgets(
-        'GoogleAccountCard displays distinct auth provider badges for Guest and Google',
-        (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+      'DeleteAccountDialog displays explicit permanent data wipe warning',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
 
-      // 1. Guest Mode
-      final guestContainer = ProviderContainer(
-        overrides: [
-          databaseProvider.overrideWithValue(appDb),
-          authRepositoryProvider.overrideWithValue(mockAuth),
-        ],
-      );
-      addTearDown(guestContainer.dispose);
+        final googleUser = UserAccount.fromGoogle(
+          googleUserId: 'google_uid_123',
+          displayName: 'Athlete One',
+          email: 'athlete@sique.com',
+        );
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: guestContainer,
-          child: const MaterialApp(
-            home: Scaffold(
-              body: GoogleAccountCard(),
-            ),
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: DeleteAccountDialog(user: googleUser)),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      final guestBadgeFinder =
-          find.byKey(const Key('profile_auth_provider_badge'));
-      expect(guestBadgeFinder, findsOneWidget);
-      expect(find.text('Guest Mode'), findsOneWidget);
-
-      final SiqueBadge guestBadge = tester.widget(guestBadgeFinder);
-      expect(guestBadge.color, equals(SiqueColors.dark.warning));
-
-      // 2. Google Account Mode
-      final googleUser = UserAccount.fromGoogle(
-        googleUserId: 'g_user_1',
-        displayName: 'Google Athlete',
-        email: 'athlete@gmail.com',
-      );
-      appDb.saveAccountSession(googleUser);
-
-      final googleContainer = ProviderContainer(
-        overrides: [
-          databaseProvider.overrideWithValue(appDb),
-          authRepositoryProvider
-              .overrideWithValue(MockAuthService(initialUser: googleUser)),
-        ],
-      );
-      addTearDown(googleContainer.dispose);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: googleContainer,
-          child: const MaterialApp(
-            home: Scaffold(
-              body: GoogleAccountCard(),
-            ),
+        expect(find.text('Delete Account'), findsOneWidget);
+        expect(
+          find.textContaining(
+            'All local nutrition, weight, and body measurement data will be permanently wiped. This cannot be undone.',
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      final googleBadgeFinder =
-          find.byKey(const Key('profile_auth_provider_badge'));
-      expect(googleBadgeFinder, findsOneWidget);
-      expect(find.text('Google Account'), findsOneWidget);
-
-      final SiqueBadge googleBadge = tester.widget(googleBadgeFinder);
-      expect(googleBadge.color, equals(SiqueColors.dark.accent));
-    });
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('delete_account_confirm_btn')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('delete_account_cancel_btn')),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets(
-        'AuthLegalFooter opens Privacy Policy and Medical Disclaimer modals',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: AuthLegalFooter(),
-            ),
+      'GoogleAccountCard displays distinct auth provider badges for Guest and Google',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        // 1. Guest Mode
+        final guestContainer = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWithValue(appDb),
+            authRepositoryProvider.overrideWithValue(mockAuth),
+          ],
+        );
+        addTearDown(guestContainer.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: guestContainer,
+            child: const MaterialApp(home: Scaffold(body: GoogleAccountCard())),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      final privacyBtn = find.byKey(const Key('auth_privacy_policy_btn'));
-      final disclaimerBtn =
-          find.byKey(const Key('auth_medical_disclaimer_btn'));
+        final guestBadgeFinder = find.byKey(
+          const Key('profile_auth_provider_badge'),
+        );
+        expect(guestBadgeFinder, findsOneWidget);
+        expect(find.text('Guest Mode'), findsOneWidget);
 
-      expect(privacyBtn, findsOneWidget);
-      expect(disclaimerBtn, findsOneWidget);
+        final SiqueBadge guestBadge = tester.widget(guestBadgeFinder);
+        expect(guestBadge.color, equals(SiqueColors.dark.warning));
 
-      // Tap Privacy Policy button
-      await tester.tap(privacyBtn);
-      await tester.pumpAndSettle();
+        // 2. Google Account Mode
+        final googleUser = UserAccount.fromGoogle(
+          googleUserId: 'g_user_1',
+          displayName: 'Google Athlete',
+          email: 'athlete@gmail.com',
+        );
+        appDb.saveAccountSession(googleUser);
 
-      expect(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.text('Privacy Policy'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Close'), findsOneWidget);
+        final googleContainer = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWithValue(appDb),
+            authRepositoryProvider.overrideWithValue(
+              MockAuthService(initialUser: googleUser),
+            ),
+          ],
+        );
+        addTearDown(googleContainer.dispose);
 
-      // Close modal
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: googleContainer,
+            child: const MaterialApp(home: Scaffold(body: GoogleAccountCard())),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Tap Medical Disclaimer button
-      await tester.tap(disclaimerBtn);
-      await tester.pumpAndSettle();
+        final googleBadgeFinder = find.byKey(
+          const Key('profile_auth_provider_badge'),
+        );
+        expect(googleBadgeFinder, findsOneWidget);
+        expect(find.text('Google Account'), findsOneWidget);
 
-      expect(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.text('Medical Disclaimer'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Understood'), findsOneWidget);
+        final SiqueBadge googleBadge = tester.widget(googleBadgeFinder);
+        expect(googleBadge.color, equals(SiqueColors.dark.accent));
+      },
+    );
 
-      // Close modal
-      await tester.tap(find.text('Understood'));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'AuthLegalFooter opens Privacy Policy and Medical Disclaimer modals',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(body: Center(child: AuthLegalFooter())),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(AlertDialog), findsNothing);
-    });
+        final privacyBtn = find.byKey(const Key('auth_privacy_policy_btn'));
+        final disclaimerBtn = find.byKey(
+          const Key('auth_medical_disclaimer_btn'),
+        );
+
+        expect(privacyBtn, findsOneWidget);
+        expect(disclaimerBtn, findsOneWidget);
+
+        // Tap Privacy Policy button
+        await tester.tap(privacyBtn);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Privacy Policy'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Close'), findsOneWidget);
+
+        // Close modal
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
+
+        // Tap Medical Disclaimer button
+        await tester.tap(disclaimerBtn);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Medical Disclaimer'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Understood'), findsOneWidget);
+
+        // Close modal
+        await tester.tap(find.text('Understood'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+      },
+    );
   });
 }

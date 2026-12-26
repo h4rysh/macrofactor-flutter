@@ -18,8 +18,8 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
     Health? health,
     Health? healthPlugin,
     bool? isAndroidOverride,
-  })  : _health = health ?? healthPlugin ?? Health(),
-        _isAndroid = isAndroidOverride ?? (!kIsWeb && Platform.isAndroid);
+  }) : _health = health ?? healthPlugin ?? Health(),
+       _isAndroid = isAndroidOverride ?? (!kIsWeb && Platform.isAndroid);
 
   final Health _health;
   final bool _isAndroid;
@@ -194,8 +194,9 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
             : rawWeight;
         if (!weightKg.isFinite || weightKg < 20.0 || weightKg > 350.0) continue;
 
-        final note =
-            point.sourceName.isNotEmpty ? point.sourceName : 'Health Connect';
+        final note = point.sourceName.isNotEmpty
+            ? point.sourceName
+            : 'Health Connect';
 
         weights.add(
           ScaleWeightEntry(
@@ -263,8 +264,8 @@ class HealthConnectSyncAdapter implements HealthSyncAdapter {
         final source = point.sourceName.trim().isNotEmpty
             ? point.sourceName.trim()
             : (point.sourceId.trim().isNotEmpty
-                ? point.sourceId.trim()
-                : 'health_connect');
+                  ? point.sourceId.trim()
+                  : 'health_connect');
 
         final sourceMap = perDaySourceSteps.putIfAbsent(dateKey, () => {});
         sourceMap[source] = (sourceMap[source] ?? 0) + count;

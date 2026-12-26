@@ -78,41 +78,42 @@ void main() {
   });
 
   test(
-      'WaterDao.clearDayWater writes tombstones so hydration does not resurrect cleared entries',
-      () {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
+    'WaterDao.clearDayWater writes tombstones so hydration does not resurrect cleared entries',
+    () {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
 
-    final day = DateTime(2026, 12, 25);
-    db.waterDao.logWater(
-      500,
-      date: day,
-      loggedAt: DateTime(2026, 12, 25, 9, 0),
-      syncUuid: 'water-uuid-1',
-    );
-    db.waterDao.clearDayWater(day);
+      final day = DateTime(2026, 12, 25);
+      db.waterDao.logWater(
+        500,
+        date: day,
+        loggedAt: DateTime(2026, 12, 25, 9, 0),
+        syncUuid: 'water-uuid-1',
+      );
+      db.waterDao.clearDayWater(day);
 
-    expect(db.waterDao.getWaterEntriesForDate(day), isEmpty);
-    expect(
-      db.waterDao.getDeletedWaterSyncUuidsForDate('2026-12-25'),
-      contains('water-uuid-1'),
-    );
+      expect(db.waterDao.getWaterEntriesForDate(day), isEmpty);
+      expect(
+        db.waterDao.getDeletedWaterSyncUuidsForDate('2026-12-25'),
+        contains('water-uuid-1'),
+      );
 
-    const snapshot = CloudUserSnapshot(
-      dailyLogs: [
-        {
-          'date': '2026-12-25',
-          'waterLogs': [
-            {
-              'amount_ml': 500,
-              'logged_at': '2026-12-25T09:00:00.000',
-              'sync_uuid': 'water-uuid-1',
-            },
-          ],
-        },
-      ],
-    );
-    FirestoreUserHydrator.applyCloudSnapshotToDatabase(db, snapshot);
-    expect(db.waterDao.getWaterEntriesForDate(day), isEmpty);
-  });
+      const snapshot = CloudUserSnapshot(
+        dailyLogs: [
+          {
+            'date': '2026-12-25',
+            'waterLogs': [
+              {
+                'amount_ml': 500,
+                'logged_at': '2026-12-25T09:00:00.000',
+                'sync_uuid': 'water-uuid-1',
+              },
+            ],
+          },
+        ],
+      );
+      FirestoreUserHydrator.applyCloudSnapshotToDatabase(db, snapshot);
+      expect(db.waterDao.getWaterEntriesForDate(day), isEmpty);
+    },
+  );
 }

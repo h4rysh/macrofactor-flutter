@@ -12,13 +12,15 @@ import 'package:sique/presentation/providers/profile_providers.dart';
 import 'package:sique/presentation/providers/strategy_providers.dart';
 
 /// Notifier for scale weight observations.
-class WeightLogsNotifier extends StateNotifier<List<ScaleWeightEntry>> {
-  WeightLogsNotifier(this._db, [this._ref]) : super([]) {
-    refresh();
-  }
+class WeightLogsNotifier extends Notifier<List<ScaleWeightEntry>> {
+  late AppDatabase _db;
 
-  final AppDatabase _db;
-  final Ref? _ref;
+  @override
+  List<ScaleWeightEntry> build() {
+    ref.watch(userDataEpochProvider);
+    _db = ref.watch(databaseProvider);
+    return _db.getAllWeightLogs();
+  }
 
   void refresh() {
     state = _db.getAllWeightLogs();
@@ -32,57 +34,55 @@ class WeightLogsNotifier extends StateNotifier<List<ScaleWeightEntry>> {
   }) {
     _db.insertWeightLog(date, weightKg, note, source: source);
     refresh();
-    if (_ref != null) {
-      _ref.invalidate(userProfileProvider);
-      final updatedProfile = _ref.read(userProfileProvider);
-      _ref
-          .read(weeklyMacroProgramProvider.notifier)
-          .regenerateFromProfile(updatedProfile);
-      _ref.read(expenditureSyncServiceProvider).syncCurrent();
-      _ref.read(notificationReconcilerProvider)();
-      final parsedDate = DateTime.tryParse(date);
-      if (parsedDate != null) {
-        _ref.read(cloudSyncStateProvider.notifier).syncWeightLog(
-              ScaleWeightEntry(
-                date: parsedDate,
-                weightKg: weightKg,
-                note: note,
-                source: source,
-              ),
-            );
-      }
+    ref.invalidate(userProfileProvider);
+    final updatedProfile = ref.read(userProfileProvider);
+    ref
+        .read(weeklyMacroProgramProvider.notifier)
+        .regenerateFromProfile(updatedProfile);
+    ref.read(expenditureSyncServiceProvider).syncCurrent();
+    ref.read(notificationReconcilerProvider)();
+    final parsedDate = DateTime.tryParse(date);
+    if (parsedDate != null) {
+      ref
+          .read(cloudSyncStateProvider.notifier)
+          .syncWeightLog(
+            ScaleWeightEntry(
+              date: parsedDate,
+              weightKg: weightKg,
+              note: note,
+              source: source,
+            ),
+          );
     }
   }
 
   void deleteWeight(String date) {
     _db.deleteWeightLogForDate(date);
     refresh();
-    if (_ref != null) {
-      _ref.invalidate(userProfileProvider);
-      final updatedProfile = _ref.read(userProfileProvider);
-      _ref
-          .read(weeklyMacroProgramProvider.notifier)
-          .regenerateFromProfile(updatedProfile);
-      _ref.read(expenditureSyncServiceProvider).syncCurrent();
-      _ref.read(notificationReconcilerProvider)();
-      _ref.read(cloudSyncStateProvider.notifier).deleteWeightLog(date);
-    }
+    ref.invalidate(userProfileProvider);
+    final updatedProfile = ref.read(userProfileProvider);
+    ref
+        .read(weeklyMacroProgramProvider.notifier)
+        .regenerateFromProfile(updatedProfile);
+    ref.read(expenditureSyncServiceProvider).syncCurrent();
+    ref.read(notificationReconcilerProvider)();
+    ref.read(cloudSyncStateProvider.notifier).deleteWeightLog(date);
   }
 }
 
 final weightLogsProvider =
-    StateNotifierProvider<WeightLogsNotifier, List<ScaleWeightEntry>>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  return WeightLogsNotifier(db, ref);
-});
+    NotifierProvider<WeightLogsNotifier, List<ScaleWeightEntry>>(
+      WeightLogsNotifier.new,
+    );
 
 /// Smoothed bidirectional Weight Trend series with noise envelopes.
 final weightTrendSeriesProvider = Provider<List<WeightTrendPoint>>((ref) {
   final weights = ref.watch(weightLogsProvider);
   if (weights.isEmpty) return const [];
-  return WeightTrendV2Series.compute(entries: weights, bidirectional: true)
-      .points;
+  return WeightTrendV2Series.compute(
+    entries: weights,
+    bidirectional: true,
+  ).points;
 });
 
 /// Latest smoothed trend weight value.
@@ -111,7 +111,8 @@ final goalEtaProjectionProvider = Provider<GoalEtaProjection>((ref) {
     );
     final rawDays = latest.date.difference(anchor.date).inDays;
     if (rawDays >= 7) {
-      observedVelKgWk = ((latest.trendWeightKg - anchor.trendWeightKg) /
+      observedVelKgWk =
+          ((latest.trendWeightKg - anchor.trendWeightKg) /
               rawDays.clamp(7, 365)) *
           7.0;
     }
@@ -131,8 +132,9 @@ final goalEtaProjectionProvider = Provider<GoalEtaProjection>((ref) {
 
   return GoalEtaCalculator.compute(
     now: now,
-    trendWeightKg:
-        exp.trendWeightKg > 0 ? exp.trendWeightKg : profile.currentWeightKg,
+    trendWeightKg: exp.trendWeightKg > 0
+        ? exp.trendWeightKg
+        : profile.currentWeightKg,
     goalWeightKg: profile.targetWeightKg,
     goalType: goalStr,
     targetRatePctPerWeek: profile.weeklyRateOfChangePct,

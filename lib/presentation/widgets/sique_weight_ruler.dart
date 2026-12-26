@@ -70,7 +70,8 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
   @override
   void didUpdateWidget(covariant SiqueWeightRuler oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final boundsChanged = oldWidget.minValue != widget.minValue ||
+    final boundsChanged =
+        oldWidget.minValue != widget.minValue ||
         oldWidget.maxValue != widget.maxValue ||
         oldWidget.tickSpacing != widget.tickSpacing;
 
@@ -130,7 +131,8 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
     final currentTenth = _minTenths + rawStep;
 
     if (currentTenth != _lastHapticTenth) {
-      final isMajor = currentTenth % 10 == 0 ||
+      final isMajor =
+          currentTenth % 10 == 0 ||
           _crossedWholeUnit(_lastHapticTenth, currentTenth);
       final isIncreasing = currentTenth > _lastHapticTenth;
       final dirRate = isIncreasing ? 1.03 : 0.96;
@@ -161,8 +163,10 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
       return;
     }
 
-    final nearestStep =
-        (offset / widget.tickSpacing).round().clamp(0, _totalSteps);
+    final nearestStep = (offset / widget.tickSpacing).round().clamp(
+      0,
+      _totalSteps,
+    );
     final nearestTenth = _minTenths + nearestStep;
     final targetOffset = nearestStep * widget.tickSpacing;
 
@@ -192,20 +196,22 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
     _activeSnapToken = token;
     _scrollController
         .animateTo(
-      targetOffset,
-      duration: AppMotion.micro,
-      curve: AppMotion.easeOut,
-    )
+          targetOffset,
+          duration: AppMotion.micro,
+          curve: AppMotion.easeOut,
+        )
         .whenComplete(() {
-      if (mounted && _activeSnapToken == token) {
-        _activeSnapToken = null;
-      }
-    });
+          if (mounted && _activeSnapToken == token) {
+            _activeSnapToken = null;
+          }
+        });
   }
 
   void _stepBy(int deltaTenths) {
-    final nextTenth =
-        (_lastReportedTenth + deltaTenths).clamp(_minTenths, _maxTenths);
+    final nextTenth = (_lastReportedTenth + deltaTenths).clamp(
+      _minTenths,
+      _maxTenths,
+    );
     if (nextTenth == _lastReportedTenth) return;
 
     final isMajor =
@@ -245,15 +251,15 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
       _activeSnapToken = token;
       _scrollController
           .animateTo(
-        targetOffset,
-        duration: AppMotion.micro,
-        curve: AppMotion.easeOut,
-      )
+            targetOffset,
+            duration: AppMotion.micro,
+            curve: AppMotion.easeOut,
+          )
           .whenComplete(() {
-        if (mounted && _activeSnapToken == token) {
-          _activeSnapToken = null;
-        }
-      });
+            if (mounted && _activeSnapToken == token) {
+              _activeSnapToken = null;
+            }
+          });
     }
   }
 
@@ -437,8 +443,9 @@ class _WeightRulerPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
 
-    final offset =
-        scrollController.hasClients ? scrollController.offset : initialOffset;
+    final offset = scrollController.hasClients
+        ? scrollController.offset
+        : initialOffset;
     final halfWidth = viewportWidth / 2;
     final baselineY = size.height - _bottomInset;
 
@@ -487,10 +494,7 @@ class _WeightRulerPainter extends CustomPainter {
           Offset(x, baselineY - _majorTickHeight),
           majorPaint,
         );
-        textPainter.text = TextSpan(
-          text: '${tenth ~/ 10}',
-          style: labelStyle,
-        );
+        textPainter.text = TextSpan(text: '${tenth ~/ 10}', style: labelStyle);
         textPainter.layout();
         textPainter.paint(
           canvas,

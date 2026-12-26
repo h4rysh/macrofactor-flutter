@@ -109,14 +109,17 @@ class ExportCardTile extends StatelessWidget {
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Icon(secondaryButtonIcon ?? Icons.preview_rounded,
-                              size: 16),
+                          : Icon(
+                              secondaryButtonIcon ?? Icons.preview_rounded,
+                              size: 16,
+                            ),
                       label: Text(secondaryButtonLabel!),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: sc.textPrimary,
                         side: BorderSide(color: sc.cardBorder),
                         shape: const RoundedRectangleBorder(
-                            borderRadius: AppRadii.mdBorderRadius),
+                          borderRadius: AppRadii.mdBorderRadius,
+                        ),
                       ),
                       onPressed: (isLoading || isSecondaryLoading || !enabled)
                           ? null
@@ -145,7 +148,8 @@ class ExportCardTile extends StatelessWidget {
                       elevation: 0,
                       side: BorderSide(color: color.withAlpha(90)),
                       shape: const RoundedRectangleBorder(
-                          borderRadius: AppRadii.mdBorderRadius),
+                        borderRadius: AppRadii.mdBorderRadius,
+                      ),
                     ),
                     onPressed: (isLoading || isSecondaryLoading || !enabled)
                         ? null

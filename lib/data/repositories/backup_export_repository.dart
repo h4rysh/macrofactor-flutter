@@ -69,7 +69,7 @@ class BackupExportRepository {
 
   /// Loads summary counts for the Data & Export overview card via SQL COUNT(*).
   static ({int foodCatalogCount, int totalFoodLogs, int totalWeightLogs})
-      loadStorageStats(AppDatabase db) {
+  loadStorageStats(AppDatabase db) {
     return (
       foodCatalogCount: db.getFoodCount(),
       totalFoodLogs: db.foodDao.countFoodLogs(),
@@ -89,8 +89,9 @@ class BackupExportRepository {
       for (final entry in db.getAllSettings().entries)
         if (isRestorableSettingKey(entry.key)) entry.key: entry.value,
     };
-    final bodyMeasurements =
-        db.bodyMeasurementsDao.getRecentMeasurements(limit: null);
+    final bodyMeasurements = db.bodyMeasurementsDao.getRecentMeasurements(
+      limit: null,
+    );
     final weeklyChallenges = [
       ...db.challengesDao.getActiveChallenges(),
       ...db.challengesDao.getChallengeHistory(limit: null),
@@ -101,8 +102,10 @@ class BackupExportRepository {
     final repeatItems = db.diaryToolsDao.getAllRepeatItems();
     final dayNotes = db.diaryToolsDao.getAllDayNotes();
     final microGoals = db.diaryToolsDao.getCustomMicroGoals();
-    final dailyBiometrics =
-        db.biometricsDao.getStepsRange('0000-01-01', '9999-12-31');
+    final dailyBiometrics = db.biometricsDao.getStepsRange(
+      '0000-01-01',
+      '9999-12-31',
+    );
     final customFoods = db.foodDao.getCustomFoods();
 
     return BackupCodec.encodeBackup(
@@ -143,8 +146,9 @@ class BackupExportRepository {
     final buffer = StringBuffer();
     buffer.writeln('Date,Weight_kg,Notes');
     for (final entry in logs) {
-      final safeDate =
-          CsvSanitizer.sanitize(BackupCodec.formatLocalDate(entry.date));
+      final safeDate = CsvSanitizer.sanitize(
+        BackupCodec.formatLocalDate(entry.date),
+      );
       final safeWeight = entry.weightKg.toString();
       final safeNote = CsvSanitizer.sanitize(entry.note ?? '');
       buffer.writeln('$safeDate,$safeWeight,$safeNote');
@@ -224,7 +228,8 @@ class BackupExportRepository {
       for (final cf in decoded.customFoods) {
         final existingOwner = ownerById[cf.id];
         final existingUuid = uuidById[cf.id];
-        final hasCollision = cf.id < 0 &&
+        final hasCollision =
+            cf.id < 0 &&
             ownerById.containsKey(cf.id) &&
             ((existingOwner != null && existingOwner != uid) ||
                 (existingUuid != null &&
@@ -329,8 +334,11 @@ class BackupExportRepository {
         if (restoredWaterDates.add(w.date)) {
           final parsedDate = DateTime.tryParse(w.date);
           if (parsedDate != null) {
-            db.waterDao
-                .clearDayWater(parsedDate, userId: uid, hardDelete: true);
+            db.waterDao.clearDayWater(
+              parsedDate,
+              userId: uid,
+              hardDelete: true,
+            );
           }
         }
       }
@@ -383,11 +391,9 @@ class BackupExportRepository {
       if (decoded.dailyBiometrics.isNotEmpty) {
         db.biometricsDao.upsertDailyStepsBatch(
           decoded.dailyBiometrics
-              .map((b) => (
-                    date: b.date,
-                    steps: b.steps,
-                    stepSource: b.stepSource,
-                  ))
+              .map(
+                (b) => (date: b.date, steps: b.steps, stepSource: b.stepSource),
+              )
               .toList(),
           userId: uid,
           manageTransaction: false,

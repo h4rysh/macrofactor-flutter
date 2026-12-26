@@ -133,8 +133,8 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
     final targetWeight = _goalType == GoalType.fatLoss
         ? (_currentWeightKg * 0.92).roundToDouble()
         : _goalType == GoalType.muscleGain
-            ? (_currentWeightKg * 1.08).roundToDouble()
-            : _currentWeightKg;
+        ? (_currentWeightKg * 1.08).roundToDouble()
+        : _currentWeightKg;
 
     final existingProfile = ref.read(userProfileProvider);
     final tempProfile = existingProfile.copyWith(
@@ -169,8 +169,8 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
     final targetWeight = _goalType == GoalType.fatLoss
         ? (_currentWeightKg * 0.92).roundToDouble()
         : _goalType == GoalType.muscleGain
-            ? (_currentWeightKg * 1.08).roundToDouble()
-            : _currentWeightKg;
+        ? (_currentWeightKg * 1.08).roundToDouble()
+        : _currentWeightKg;
 
     final existingProfile = ref.read(userProfileProvider);
     final finalProfile = existingProfile.copyWith(
@@ -209,7 +209,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
     final db = ref.read(databaseProvider);
     db.setSetting('dietary_preference', _dietaryPref);
     db.setSetting('strategy_program_finalized', 'true');
-    ref.read(strategySettingsRevisionProvider.notifier).state++;
+    ref.read(strategySettingsRevisionProvider.notifier).bump();
 
     // Return to calling screen (e.g. StrategyScreen / Dashboard)
     if (Navigator.of(context).canPop()) {
@@ -237,8 +237,11 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
           elevation: 0,
           leading: IconButton(
             tooltip: 'Back',
-            icon: Icon(Icons.arrow_back_rounded,
-                color: context.sc.textPrimary, size: 20),
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: context.sc.textPrimary,
+              size: 20,
+            ),
             onPressed: _previousPage,
           ),
           title: Text(
@@ -265,8 +268,9 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
                   return LinearProgressIndicator(
                     value: value,
                     backgroundColor: context.sc.cardBorder,
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(context.sc.calories),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      context.sc.calories,
+                    ),
                     minHeight: 3,
                     semanticsLabel:
                         'Setup progress, step ${_currentStep + 1} of $_totalSteps',
@@ -374,10 +378,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
         const SizedBox(height: 8),
         Text(
           'Used to compute your initial metabolic expenditure baseline.',
-          style: TextStyle(
-            fontSize: 14,
-            color: context.sc.textSecondary,
-          ),
+          style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
         ),
         const SizedBox(height: 28),
 
@@ -406,38 +407,40 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
         const SizedBox(height: 24),
 
         // Weight Slider
-        Builder(builder: (context) {
-          final useImperial = ref.watch(useImperialUnitsProvider);
-          return Column(
-            children: [
-              WizardSliderTile(
-                title: 'Current Weight',
-                valueText: UnitFormatter.formatWeight(
-                  _currentWeightKg,
-                  useLbs: useImperial,
+        Builder(
+          builder: (context) {
+            final useImperial = ref.watch(useImperialUnitsProvider);
+            return Column(
+              children: [
+                WizardSliderTile(
+                  title: 'Current Weight',
+                  valueText: UnitFormatter.formatWeight(
+                    _currentWeightKg,
+                    useLbs: useImperial,
+                  ),
+                  value: _currentWeightKg,
+                  min: 40.0,
+                  max: 160.0,
+                  onChanged: (v) => setState(() => _currentWeightKg = v),
                 ),
-                value: _currentWeightKg,
-                min: 40.0,
-                max: 160.0,
-                onChanged: (v) => setState(() => _currentWeightKg = v),
-              ),
-              const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              // Height Slider
-              WizardSliderTile(
-                title: 'Height',
-                valueText: UnitFormatter.formatHeight(
-                  _heightCm,
-                  useImperial: useImperial,
+                // Height Slider
+                WizardSliderTile(
+                  title: 'Height',
+                  valueText: UnitFormatter.formatHeight(
+                    _heightCm,
+                    useImperial: useImperial,
+                  ),
+                  value: _heightCm,
+                  min: 130.0,
+                  max: 220.0,
+                  onChanged: (v) => setState(() => _heightCm = v),
                 ),
-                value: _heightCm,
-                min: 130.0,
-                max: 220.0,
-                onChanged: (v) => setState(() => _heightCm = v),
-              ),
-            ],
-          );
-        }),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: 20),
 
         // Age Slider
@@ -469,10 +472,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
         const SizedBox(height: 8),
         Text(
           'Sique recommends an adherence-neutral pacing strategy.',
-          style: TextStyle(
-            fontSize: 14,
-            color: context.sc.textSecondary,
-          ),
+          style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
         ),
         const SizedBox(height: 24),
         WizardSelectionCard(
@@ -574,10 +574,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
         const SizedBox(height: 8),
         Text(
           'How much adaptive guidance do you want in your weekly check-ins?',
-          style: TextStyle(
-            fontSize: 14,
-            color: context.sc.textSecondary,
-          ),
+          style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
         ),
         const SizedBox(height: 24),
         WizardSelectionCard(
@@ -629,10 +626,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
         const SizedBox(height: 8),
         Text(
           'Select how your non-protein calories are divided between carbs and fats.',
-          style: TextStyle(
-            fontSize: 14,
-            color: context.sc.textSecondary,
-          ),
+          style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
         ),
         const SizedBox(height: 20),
         for (final style in MacroProgramStyle.values) ...[
@@ -712,10 +706,7 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
         const SizedBox(height: 8),
         Text(
           'Allocate higher energy to workout or weekend days without changing your weekly calorie total.',
-          style: TextStyle(
-            fontSize: 14,
-            color: context.sc.textSecondary,
-          ),
+          style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
         ),
         const SizedBox(height: 20),
         for (final alloc in DayAllocationType.values) ...[
@@ -763,8 +754,10 @@ class _StrategySetupWizardState extends ConsumerState<StrategySetupWizard> {
                     });
                   },
                   child: Container(
-                    constraints:
-                        const BoxConstraints(minWidth: 44, minHeight: 48),
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 48,
+                    ),
                     decoration: BoxDecoration(
                       color: isWorkout
                           ? context.sc.calories

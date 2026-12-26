@@ -38,32 +38,33 @@ void main() {
     });
 
     test(
-        'Deadband filter holds program when raw delta is within [-20, +20 kcal]',
-        () {
-      final positiveNoise = CoachingEngine.computeDampedAdjustment(
-        currentAvgCalories: 2100.0,
-        unconstrainedTargetCalories: 2115.0, // +15 kcal noise
-        kalmanConfidence: 1.0,
-        calorieFloor: 1200.0,
-        silentRecompActive: false,
-      );
+      'Deadband filter holds program when raw delta is within [-20, +20 kcal]',
+      () {
+        final positiveNoise = CoachingEngine.computeDampedAdjustment(
+          currentAvgCalories: 2100.0,
+          unconstrainedTargetCalories: 2115.0, // +15 kcal noise
+          kalmanConfidence: 1.0,
+          calorieFloor: 1200.0,
+          silentRecompActive: false,
+        );
 
-      expect(positiveNoise.appliedDelta, 0.0);
-      expect(positiveNoise.recommendedCalories, 2100.0);
-      expect(positiveNoise.status, AdjustmentStatus.deadbandHold);
+        expect(positiveNoise.appliedDelta, 0.0);
+        expect(positiveNoise.recommendedCalories, 2100.0);
+        expect(positiveNoise.status, AdjustmentStatus.deadbandHold);
 
-      final negativeNoise = CoachingEngine.computeDampedAdjustment(
-        currentAvgCalories: 2100.0,
-        unconstrainedTargetCalories: 2085.0, // -15 kcal noise
-        kalmanConfidence: 1.0,
-        calorieFloor: 1200.0,
-        silentRecompActive: false,
-      );
+        final negativeNoise = CoachingEngine.computeDampedAdjustment(
+          currentAvgCalories: 2100.0,
+          unconstrainedTargetCalories: 2085.0, // -15 kcal noise
+          kalmanConfidence: 1.0,
+          calorieFloor: 1200.0,
+          silentRecompActive: false,
+        );
 
-      expect(negativeNoise.appliedDelta, 0.0);
-      expect(negativeNoise.recommendedCalories, 2100.0);
-      expect(negativeNoise.status, AdjustmentStatus.deadbandHold);
-    });
+        expect(negativeNoise.appliedDelta, 0.0);
+        expect(negativeNoise.recommendedCalories, 2100.0);
+        expect(negativeNoise.status, AdjustmentStatus.deadbandHold);
+      },
+    );
 
     test('Low Kalman confidence attenuates raw adjustment', () {
       // Confidence factor = 0.50 + (0.50 * 0.50) = 0.75
@@ -84,37 +85,43 @@ void main() {
     });
 
     test(
-        'Silent recomposition guard stops calorie cuts to preserve muscle mass',
-        () {
-      final result = CoachingEngine.computeDampedAdjustment(
-        currentAvgCalories: 2100.0,
-        unconstrainedTargetCalories: 1950.0, // raw -150 cut
-        kalmanConfidence: 1.0,
-        calorieFloor: 1200.0,
-        silentRecompActive: true,
-      );
+      'Silent recomposition guard stops calorie cuts to preserve muscle mass',
+      () {
+        final result = CoachingEngine.computeDampedAdjustment(
+          currentAvgCalories: 2100.0,
+          unconstrainedTargetCalories: 1950.0, // raw -150 cut
+          kalmanConfidence: 1.0,
+          calorieFloor: 1200.0,
+          silentRecompActive: true,
+        );
 
-      expect(result.rawDelta, -150.0);
-      expect(result.appliedDelta, 0.0);
-      expect(result.recommendedCalories, 2100.0);
-      expect(result.status, AdjustmentStatus.silentRecompHold);
-      expect(result.reason, contains('Calories held to preserve muscle gain'));
-    });
+        expect(result.rawDelta, -150.0);
+        expect(result.appliedDelta, 0.0);
+        expect(result.recommendedCalories, 2100.0);
+        expect(result.status, AdjustmentStatus.silentRecompHold);
+        expect(
+          result.reason,
+          contains('Calories held to preserve muscle gain'),
+        );
+      },
+    );
 
-    test('Silent recomposition allows surplus adjustments if gaining weight',
-        () {
-      final result = CoachingEngine.computeDampedAdjustment(
-        currentAvgCalories: 2100.0,
-        unconstrainedTargetCalories: 2200.0, // +100
-        kalmanConfidence: 1.0,
-        calorieFloor: 1200.0,
-        silentRecompActive: true,
-      );
+    test(
+      'Silent recomposition allows surplus adjustments if gaining weight',
+      () {
+        final result = CoachingEngine.computeDampedAdjustment(
+          currentAvgCalories: 2100.0,
+          unconstrainedTargetCalories: 2200.0, // +100
+          kalmanConfidence: 1.0,
+          calorieFloor: 1200.0,
+          silentRecompActive: true,
+        );
 
-      expect(result.appliedDelta, 100.0);
-      expect(result.recommendedCalories, 2200.0);
-      expect(result.status, AdjustmentStatus.adjusted);
-    });
+        expect(result.appliedDelta, 100.0);
+        expect(result.recommendedCalories, 2200.0);
+        expect(result.status, AdjustmentStatus.adjusted);
+      },
+    );
 
     test('Calorie floor protection prevents adjustments below floor', () {
       final result = CoachingEngine.computeDampedAdjustment(

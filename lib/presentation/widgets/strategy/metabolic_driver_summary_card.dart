@@ -10,11 +10,7 @@ import 'package:sique/utils/unit_formatter.dart';
 
 /// Compact tonal badge pill used across metabolic analytics views.
 class MetabolicPillTag extends StatelessWidget {
-  const MetabolicPillTag({
-    super.key,
-    required this.label,
-    required this.color,
-  });
+  const MetabolicPillTag({super.key, required this.label, required this.color});
 
   final String label;
   final Color color;
@@ -60,8 +56,9 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
     final hasExcluded = summary.excludedPartialDays.isNotEmpty;
 
     return SiqueTonalCard(
-      borderColor:
-          hasExcluded ? sc.warning.withValues(alpha: 0.45) : sc.cardBorder,
+      borderColor: hasExcluded
+          ? sc.warning.withValues(alpha: 0.45)
+          : sc.cardBorder,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -153,10 +150,7 @@ class MetabolicDriverSummaryCard extends StatelessWidget {
 }
 
 class _ExcludedDayTile extends StatelessWidget {
-  const _ExcludedDayTile({
-    required this.record,
-    required this.onOverride,
-  });
+  const _ExcludedDayTile({required this.record, required this.onOverride});
 
   final ExcludedDayRecord record;
   final VoidCallback onOverride;
@@ -164,8 +158,9 @@ class _ExcludedDayTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sc = context.sc;
-    final mealLabel =
-        record.mealCount == 1 ? '1 meal' : '${record.mealCount} meals';
+    final mealLabel = record.mealCount == 1
+        ? '1 meal'
+        : '${record.mealCount} meals';
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -190,9 +185,7 @@ class _ExcludedDayTile extends StatelessWidget {
               ),
               Text(
                 '${record.loggedKcal.round()} kcal · $mealLabel',
-                style: AppTypography.numericCaption.copyWith(
-                  color: sc.warning,
-                ),
+                style: AppTypography.numericCaption.copyWith(color: sc.warning),
               ),
             ],
           ),
@@ -267,10 +260,7 @@ class _MetricChip extends StatelessWidget {
             style: AppTypography.bodySmall.copyWith(color: sc.textMuted),
           ),
           const SizedBox(height: AppSpacing.xxs),
-          Text(
-            value,
-            style: AppTypography.numericSmall.copyWith(color: color),
-          ),
+          Text(value, style: AppTypography.numericSmall.copyWith(color: color)),
         ],
       ),
     );

@@ -6,7 +6,9 @@ enum WhtrCategory {
   healthy('Optimal / Healthy', 'Circumference is within clinical target.'),
   increasedRisk('Increased Health Risk', 'Abdominal fat warrants monitoring.'),
   highRisk(
-      'Very High Health Risk', 'Substantial visceral adipose accumulation.');
+    'Very High Health Risk',
+    'Substantial visceral adipose accumulation.',
+  );
 
   const WhtrCategory(this.displayName, this.clinicalNote);
   final String displayName;
@@ -93,10 +95,7 @@ class AnthropometricService {
 
   /// Determines whether Waist-to-Hip Ratio is within healthy limits.
   /// Healthy: Male <= 0.90, Female <= 0.85.
-  static bool isWhrHealthy({
-    required double whr,
-    required bool isMale,
-  }) {
+  static bool isWhrHealthy({required double whr, required bool isMale}) {
     final threshold = isMale ? 0.90 : 0.85;
     return whr <= threshold;
   }

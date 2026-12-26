@@ -35,15 +35,17 @@ class SearchFoodResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaultUnit = food.defaultPortionUnit;
-    final isGramUnit = defaultUnit.unitName.toLowerCase().contains('gram') ||
+    final isGramUnit =
+        defaultUnit.unitName.toLowerCase().contains('gram') ||
         defaultUnit.gramsPerUnit <= 1.0;
     final defaultNutrition = food.calculateNutrition(
       quantity: isGramUnit ? 100.0 : 1.0,
       unit: defaultUnit,
     );
     final servingLabel = isGramUnit ? '100g' : defaultUnit.unitName;
-    final effectiveStagedCount =
-        stagedCount > 0 ? stagedCount : (isStaged ? 1 : 0);
+    final effectiveStagedCount = stagedCount > 0
+        ? stagedCount
+        : (isStaged ? 1 : 0);
     final staged = effectiveStagedCount > 0;
     final macroLine =
         '$servingLabel · ${defaultNutrition.calories.round()} kcal · ${defaultNutrition.protein.round()}P · ${defaultNutrition.carbs.round()}C · ${defaultNutrition.fat.round()}F';
@@ -106,7 +108,7 @@ class SearchFoodResultTile extends StatelessWidget {
                                 fontWeight: FontWeight.w600,
                                 color: context.sc.textSecondary,
                                 fontFeatures: const [
-                                  FontFeature.tabularFigures()
+                                  FontFeature.tabularFigures(),
                                 ],
                               ),
                             ),
@@ -148,12 +150,14 @@ class SearchFoodResultTile extends StatelessWidget {
                                   minWidth: 32,
                                   minHeight: 32,
                                 ),
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                ),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: context.sc.activeBlue
-                                      .withValues(alpha: 0.2),
+                                  color: context.sc.activeBlue.withValues(
+                                    alpha: 0.2,
+                                  ),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: context.sc.activeBlue,

@@ -104,10 +104,7 @@ class ChallengeTemplateSpec {
     'standard',
   };
 
-  static const Set<String> fishEatingDiets = {
-    'non_veg',
-    'standard',
-  };
+  static const Set<String> fishEatingDiets = {'non_veg', 'standard'};
 
   final String id;
   final ChallengeFamily family;

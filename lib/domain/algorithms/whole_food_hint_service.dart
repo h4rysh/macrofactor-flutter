@@ -112,9 +112,12 @@ class WholeFoodHintService {
     }
     if (targetRda <= 0) return const [];
 
-    final isAdditivePair = secondaryNutrientId != null &&
-        ChallengeCatalogDefinitions.fishOnlyNutrientIds
-            .containsAll({nutrientId, secondaryNutrientId});
+    final isAdditivePair =
+        secondaryNutrientId != null &&
+        ChallengeCatalogDefinitions.fishOnlyNutrientIds.containsAll({
+          nutrientId,
+          secondaryNutrientId,
+        });
 
     final String sql;
     final List<Object?> args;
@@ -184,8 +187,10 @@ class WholeFoodHintService {
     final rawStmt = db.prepare(sql);
     try {
       final unitsByFood = WholeFoodHintClassifier.loadPortionUnitsByFood(db);
-      final kcalCap =
-          math.min(250.0, 0.12 * resolveSafeKcalTarget(dailyCalorieTargetKcal));
+      final kcalCap = math.min(
+        250.0,
+        0.12 * resolveSafeKcalTarget(dailyCalorieTargetKcal),
+      );
       final candidates = _buildCompatibleCandidates(
         rows: rawStmt.select(args),
         unitsByFood: unitsByFood,
@@ -239,8 +244,10 @@ class WholeFoodHintService {
 
     try {
       final unitsByFood = WholeFoodHintClassifier.loadPortionUnitsByFood(db);
-      final kcalCap =
-          math.min(250.0, 0.12 * resolveSafeKcalTarget(dailyCalorieTargetKcal));
+      final kcalCap = math.min(
+        250.0,
+        0.12 * resolveSafeKcalTarget(dailyCalorieTargetKcal),
+      );
       final candidates = _buildCompatibleCandidates(
         rows: rawStmt.select(),
         unitsByFood: unitsByFood,
@@ -285,10 +292,13 @@ class WholeFoodHintService {
     );
     final normalizedDiet = profileCtx.dietType;
     final normalizedAllergies = profileCtx.allergies;
-    final kcalCap =
-        math.min(250.0, 0.12 * resolveSafeKcalTarget(profileCtx.kcalTarget));
-    final unitsByFood =
-        WholeFoodHintClassifier.loadPortionUnitsByFood(db.rawDb);
+    final kcalCap = math.min(
+      250.0,
+      0.12 * resolveSafeKcalTarget(profileCtx.kcalTarget),
+    );
+    final unitsByFood = WholeFoodHintClassifier.loadPortionUnitsByFood(
+      db.rawDb,
+    );
     final hintServings = _parseHintServingsFromPayload(challenge.rulePayload);
 
     final hintIds = challenge.hintFoodIds;
@@ -438,10 +448,7 @@ class WholeFoodHintService {
         );
         if (serving == null) continue;
 
-        safeResults.add((
-          name: name,
-          badge: (r['badge'] as String?) ?? '',
-        ));
+        safeResults.add((name: name, badge: (r['badge'] as String?) ?? ''));
       }
       return safeResults;
     } finally {
@@ -450,7 +457,7 @@ class WholeFoodHintService {
   }
 
   static ({String dietType, Set<String> allergies, double? kcalTarget})
-      _resolveProfileContext(
+  _resolveProfileContext(
     AppDatabase db, {
     required String userId,
     String? dietType,
@@ -466,13 +473,16 @@ class WholeFoodHintService {
         dailyCalorieTargetKcal == null) {
       try {
         final effectiveUid = userId.isNotEmpty ? userId : db.currentUserId;
-        final rows = db.rawDb.select('''
+        final rows = db.rawDb.select(
+          '''
           SELECT diet_type, allergies, custom_calories
           FROM user_profile
           WHERE user_id = ? OR (id = ? AND user_id = 'default_user')
           ORDER BY CASE WHEN user_id = ? THEN 0 ELSE 1 END
           LIMIT 1;
-        ''', [effectiveUid, effectiveUid, effectiveUid]);
+        ''',
+          [effectiveUid, effectiveUid, effectiveUid],
+        );
         if (rows.isNotEmpty) {
           final row = rows.first;
           dbDiet = row['diet_type'] as String?;
@@ -601,27 +611,35 @@ class WholeFoodHintService {
     required int seed,
     required bool isProteinGap,
   }) {
-    final scored = <({
-      double score,
-      _RawFoodCandidate food,
-      int k,
-      double kcal,
-      double amt,
-      String subgroup,
-      String baseName
-    })>[];
+    final scored =
+        <
+          ({
+            double score,
+            _RawFoodCandidate food,
+            int k,
+            double kcal,
+            double amt,
+            String subgroup,
+            String baseName,
+          })
+        >[];
     var maxDensity = 0.0;
 
-    final eligible = <({
-      _RawFoodCandidate food,
-      int k,
-      double kcal,
-      double amt,
-      double density
-    })>[];
+    final eligible =
+        <
+          ({
+            _RawFoodCandidate food,
+            int k,
+            double kcal,
+            double amt,
+            double density,
+          })
+        >[];
     for (final c in candidates) {
-      final maxGrams =
-          WholeFoodHintClassifier.classMaxGrams(c.name, c.category);
+      final maxGrams = WholeFoodHintClassifier.classMaxGrams(
+        c.name,
+        c.category,
+      );
       final amtPerServing = c.amountPer100g * (c.servingGrams / 100.0);
       final kcalPerServing = c.caloriesPer100g * (c.servingGrams / 100.0);
       if (amtPerServing <= 0) continue;
@@ -637,8 +655,9 @@ class WholeFoodHintService {
       final k = math.min(idealK, maxAllowedK);
       if (amtPerServing * k < minMeaningfulContribution - 1e-6) continue;
 
-      final density =
-          kcalPerServing > 0 ? (amtPerServing / kcalPerServing) : amtPerServing;
+      final density = kcalPerServing > 0
+          ? (amtPerServing / kcalPerServing)
+          : amtPerServing;
       if (density > maxDensity) maxDensity = density;
       eligible.add((
         food: c,
@@ -659,7 +678,8 @@ class WholeFoodHintService {
       final familiarityTerm = isFamiliar ? 1.0 : 0.0;
       final varietyTerm = isFamiliar ? 0.0 : 1.0;
 
-      var s = 0.5 * gapShare +
+      var s =
+          0.5 * gapShare +
           0.2 * normDensity +
           0.2 * familiarityTerm +
           0.1 * varietyTerm;

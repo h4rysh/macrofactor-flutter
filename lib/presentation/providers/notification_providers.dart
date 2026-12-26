@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:intl/intl.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/services/local_notification_service.dart';
@@ -68,15 +69,18 @@ NotificationContextSnapshot buildNotificationSnapshot({
 /// Manages persisted [NotificationPreferences] and triggers smart rescheduling
 /// whenever settings change.
 class NotificationPreferencesNotifier
-    extends StateNotifier<NotificationPreferences> {
-  NotificationPreferencesNotifier(this._db, this._ref)
-      : super(NotificationPreferences.fromSettings(_db.getSetting));
+    extends Notifier<NotificationPreferences> {
+  late AppDatabase _db;
 
-  final AppDatabase _db;
-  final Ref _ref;
+  @override
+  NotificationPreferences build() {
+    ref.watch(userDataEpochProvider);
+    _db = ref.watch(databaseProvider);
+    return NotificationPreferences.fromSettings(_db.getSetting);
+  }
 
   void _persist(NotificationPreferences next) {
-    if (!mounted) return;
+    if (!ref.mounted) return;
     state = next;
     final map = next.toSettingsMap();
     for (final entry in map.entries) {
@@ -91,42 +95,40 @@ class NotificationPreferencesNotifier
 
   Future<bool> setMasterEnabled(bool enable) async {
     if (enable) {
-      final granted =
-          await _ref.read(notificationServiceProvider).requestPermission();
-      if (!mounted) return false;
+      final granted = await ref
+          .read(notificationServiceProvider)
+          .requestPermission();
+      if (!ref.mounted) return false;
       if (!granted) {
         _persist(state.copyWith(enabled: false));
         return false;
       }
     }
-    if (!mounted) return false;
+    if (!ref.mounted) return false;
     _persist(state.copyWith(enabled: enable));
     return true;
   }
 
   Future<void> reconcileNow() async {
-    final now = _ref.read(clockProvider)();
-    final checkInWeekday =
-        _ref.read(weeklyMacroProgramProvider).checkInDayOfWeek;
+    final now = ref.read(clockProvider)();
+    final checkInWeekday = ref
+        .read(weeklyMacroProgramProvider)
+        .checkInDayOfWeek;
     final snapshot = buildNotificationSnapshot(
       db: _db,
       now: now,
       checkInWeekday: checkInWeekday,
     );
-    await _ref.read(notificationServiceProvider).reconcile(
-          prefs: state,
-          snapshot: snapshot,
-          now: now,
-        );
+    await ref
+        .read(notificationServiceProvider)
+        .reconcile(prefs: state, snapshot: snapshot, now: now);
   }
 }
 
-final notificationPreferencesProvider = StateNotifierProvider<
-    NotificationPreferencesNotifier, NotificationPreferences>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  return NotificationPreferencesNotifier(db, ref);
-});
+final notificationPreferencesProvider =
+    NotifierProvider<NotificationPreferencesNotifier, NotificationPreferences>(
+      NotificationPreferencesNotifier.new,
+    );
 
 /// Convenience helper for triggering quiet notification reconciliation from
 /// mutation sites (food logs, weight logs, day completion, app resume).
@@ -134,14 +136,26 @@ final notificationReconcilerProvider = Provider<void Function()>((ref) {
   return () {
     final NotificationPreferences prefs;
     try {
+      // Probe databaseProvider directly first so isolated widget tests without
+      // a database override short-circuit cleanly without putting
+      // notificationPreferencesProvider into a permanent Riverpod 3 error state.
+      ref.read(databaseProvider);
       prefs = ref.read(notificationPreferencesProvider);
     } on UnimplementedError {
-      // Isolated widget tests that mount AppLifecycleSyncObserver without a
-      // databaseProvider override simply skip local reminder reconciliation.
       return;
+    } on ProviderException catch (e) {
+      Object cur = e;
+      while (cur is ProviderException) {
+        cur = cur.exception;
+      }
+      if (cur is UnimplementedError) {
+        return;
+      }
+      rethrow;
     }
     if (!prefs.enabled) return;
     unawaited(
-        ref.read(notificationPreferencesProvider.notifier).reconcileNow());
+      ref.read(notificationPreferencesProvider.notifier).reconcileNow(),
+    );
   };
 });

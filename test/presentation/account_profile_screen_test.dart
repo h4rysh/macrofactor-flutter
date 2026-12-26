@@ -83,8 +83,7 @@ class FakeHealthSyncAdapter implements HealthSyncAdapter {
   Future<Map<String, ({int steps, String stepSource})>> fetchDailyStepsRange({
     required DateTime startTime,
     required DateTime endTime,
-  }) async =>
-      const {};
+  }) async => const {};
 }
 
 void main() {
@@ -114,9 +113,7 @@ void main() {
         authRepositoryProvider.overrideWithValue(authService),
         healthSyncAdapterProvider.overrideWithValue(syncAdapter),
       ],
-      child: const MaterialApp(
-        home: AccountProfileScreen(),
-      ),
+      child: const MaterialApp(home: AccountProfileScreen()),
     );
   }
 
@@ -131,30 +128,34 @@ void main() {
 
   group('AccountProfileScreen Widget Tests', () {
     testWidgets(
-        'renders focused account card in guest mode without duplicate workout or sync cards',
-        (tester) async {
-      configureViewport(tester);
+      'renders focused account card in guest mode without duplicate workout or sync cards',
+      (tester) async {
+        configureViewport(tester);
 
-      await tester.pumpWidget(buildTestableWidget());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(buildTestableWidget());
+        await tester.pumpAndSettle();
 
-      // App bar and back button
-      expect(find.text('Account & Profile'), findsOneWidget);
-      expect(find.byKey(const Key('profile_back_btn')), findsOneWidget);
+        // App bar and back button
+        expect(find.text('Account & Profile'), findsOneWidget);
+        expect(find.byKey(const Key('profile_back_btn')), findsOneWidget);
 
-      // Account card present
-      expect(find.byType(GoogleAccountCard), findsOneWidget);
+        // Account card present
+        expect(find.byType(GoogleAccountCard), findsOneWidget);
 
-      // Guest mode card contents
-      expect(find.byKey(const Key('profile_sign_in_btn')), findsOneWidget);
-      expect(find.text('Sign in with Google'), findsOneWidget);
-      expect(find.text('Guest Athlete'), findsOneWidget);
-      expect(
-          find.byKey(const Key('profile_health_connect_toggle')), findsNothing);
-    });
+        // Guest mode card contents
+        expect(find.byKey(const Key('profile_sign_in_btn')), findsOneWidget);
+        expect(find.text('Sign in with Google'), findsOneWidget);
+        expect(find.text('Guest Athlete'), findsOneWidget);
+        expect(
+          find.byKey(const Key('profile_health_connect_toggle')),
+          findsNothing,
+        );
+      },
+    );
 
-    testWidgets('renders authenticated state and handles Sign Out action',
-        (tester) async {
+    testWidgets('renders authenticated state and handles Sign Out action', (
+      tester,
+    ) async {
       configureViewport(tester);
 
       final authedUser = UserAccount.fromGoogle(
@@ -186,8 +187,9 @@ void main() {
       expect(authService.signOutCalled, isTrue);
     });
 
-    testWidgets('demo profile button is not present on account screen',
-        (tester) async {
+    testWidgets('demo profile button is not present on account screen', (
+      tester,
+    ) async {
       configureViewport(tester);
 
       await tester.pumpWidget(buildTestableWidget());

@@ -14,8 +14,8 @@ class MockAuthService implements AuthRepository {
     this.deleteAccountErrorMessage = 'Account deletion failed',
     this.delay = Duration.zero,
     this.isConfigured = true,
-  })  : _currentUser = initialUser,
-        _mockUser = mockUser ?? _defaultMockUser();
+  }) : _currentUser = initialUser,
+       _mockUser = mockUser ?? _defaultMockUser();
 
   UserAccount? _currentUser;
   final UserAccount _mockUser;

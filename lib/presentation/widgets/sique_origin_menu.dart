@@ -35,7 +35,8 @@ Future<T?> showSiqueOriginMenu<T>({
 }) async {
   if (items.isEmpty) return null;
 
-  final resolvedBox = anchorBox ??
+  final resolvedBox =
+      anchorBox ??
       (anchorKey?.currentContext?.findRenderObject() as RenderBox?) ??
       (context.findRenderObject() as RenderBox?);
   final screenSize = MediaQuery.sizeOf(context);
@@ -53,7 +54,8 @@ Future<T?> showSiqueOriginMenu<T>({
   final estimatedMenuHeight = (items.length * 48.0 + 12.0).clamp(60.0, 360.0);
   final spaceBelow =
       screenSize.height - safePadding.bottom - anchorRect.bottom - 8.0;
-  final openUpward = spaceBelow < estimatedMenuHeight &&
+  final openUpward =
+      spaceBelow < estimatedMenuHeight &&
       (anchorRect.top - safePadding.top) > spaceBelow;
   final alignRight = anchorRect.center.dx > screenSize.width / 2;
 
@@ -63,17 +65,22 @@ Future<T?> showSiqueOriginMenu<T>({
   );
 
   const edgeMargin = 12.0;
-  final effectiveMaxWidth =
-      math.max(0.0, screenSize.width - edgeMargin * 2).clamp(0.0, 300.0);
+  final effectiveMaxWidth = math
+      .max(0.0, screenSize.width - edgeMargin * 2)
+      .clamp(0.0, 300.0);
   final effectiveMinWidth = math.min(minWidth, effectiveMaxWidth);
-  final maxHorizontalOffset =
-      math.max(edgeMargin, screenSize.width - effectiveMinWidth - edgeMargin);
+  final maxHorizontalOffset = math.max(
+    edgeMargin,
+    screenSize.width - effectiveMinWidth - edgeMargin,
+  );
 
   double? left;
   double? right;
   if (alignRight) {
-    right = (screenSize.width - anchorRect.right)
-        .clamp(edgeMargin, maxHorizontalOffset);
+    right = (screenSize.width - anchorRect.right).clamp(
+      edgeMargin,
+      maxHorizontalOffset,
+    );
   } else {
     left = anchorRect.left.clamp(edgeMargin, maxHorizontalOffset);
   }
@@ -84,17 +91,24 @@ Future<T?> showSiqueOriginMenu<T>({
       ? math.max(0.0, anchorRect.top - safePadding.top - edgeMargin)
       : math.max(0.0, spaceBelow);
   if (openUpward) {
-    final maxBottom =
-        math.max(safePadding.bottom + edgeMargin, screenSize.height - 64.0);
-    bottom = (screenSize.height - anchorRect.top + 6.0)
-        .clamp(safePadding.bottom + edgeMargin, maxBottom);
+    final maxBottom = math.max(
+      safePadding.bottom + edgeMargin,
+      screenSize.height - 64.0,
+    );
+    bottom = (screenSize.height - anchorRect.top + 6.0).clamp(
+      safePadding.bottom + edgeMargin,
+      maxBottom,
+    );
   } else {
-    final maxTop =
-        math.max(safePadding.top + edgeMargin, screenSize.height - 64.0);
+    final maxTop = math.max(
+      safePadding.top + edgeMargin,
+      screenSize.height - 64.0,
+    );
     top = (anchorRect.bottom + 6.0).clamp(safePadding.top + edgeMargin, maxTop);
   }
-  final maxHeight =
-      math.min(420.0, math.max(120.0, availableHeight)).toDouble();
+  final maxHeight = math
+      .min(420.0, math.max(120.0, availableHeight))
+      .toDouble();
 
   AppHaptics.selectionClick();
 
@@ -104,8 +118,9 @@ Future<T?> showSiqueOriginMenu<T>({
     barrierDismissible: true,
     barrierLabel: 'Dismiss menu',
     barrierColor: Colors.transparent,
-    transitionDuration:
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 170),
+    transitionDuration: disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 170),
     pageBuilder: (dialogContext, _, __) {
       return Stack(
         children: [
@@ -192,10 +207,7 @@ Future<T?> showSiqueOriginMenu<T>({
 }
 
 class _OriginMenuRow<T> extends StatelessWidget {
-  const _OriginMenuRow({
-    required this.item,
-    required this.onTap,
-  });
+  const _OriginMenuRow({required this.item, required this.onTap});
 
   final SiqueOriginMenuItem<T> item;
   final VoidCallback onTap;
@@ -204,7 +216,8 @@ class _OriginMenuRow<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final sc = context.sc;
     final textColor = item.isDestructive ? sc.errorText : sc.textPrimary;
-    final iconColor = item.iconColor ??
+    final iconColor =
+        item.iconColor ??
         (item.isDestructive ? sc.errorText : sc.textSecondary);
 
     return Semantics(
@@ -232,8 +245,9 @@ class _OriginMenuRow<T> extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14.5,
-                      fontWeight:
-                          item.isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: item.isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: textColor,
                     ),
                   ),
@@ -311,10 +325,7 @@ class _SiqueOriginMenuButtonState<T> extends State<SiqueOriginMenuButton<T>> {
     );
 
     if (widget.tooltip != null && widget.tooltip!.isNotEmpty) {
-      return Tooltip(
-        message: widget.tooltip!,
-        child: trigger,
-      );
+      return Tooltip(message: widget.tooltip!, child: trigger);
     }
     return trigger;
   }

@@ -5,8 +5,11 @@ import 'package:sique/presentation/widgets/sique_logo_mark.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 
 void main() {
-  Widget wrap(Widget child,
-      {bool dark = true, bool disableAnimations = false}) {
+  Widget wrap(
+    Widget child, {
+    bool dark = true,
+    bool disableAnimations = false,
+  }) {
     return MaterialApp(
       theme: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
       home: MediaQuery(
@@ -17,17 +20,24 @@ void main() {
   }
 
   group('SiqueLogoMark & SiqueWordmark', () {
-    testWidgets('renders static logo mark with semantics in light & dark mode',
-        (tester) async {
-      await tester.pumpWidget(wrap(const SiqueLogoMark(size: 64), dark: false));
-      expect(find.bySemanticsLabel('Sique logo'), findsOneWidget);
+    testWidgets(
+      'renders static logo mark with semantics in light & dark mode',
+      (tester) async {
+        await tester.pumpWidget(
+          wrap(const SiqueLogoMark(size: 64), dark: false),
+        );
+        expect(find.bySemanticsLabel('Sique logo'), findsOneWidget);
 
-      await tester.pumpWidget(wrap(const SiqueLogoMark(size: 64), dark: true));
-      expect(find.bySemanticsLabel('Sique logo'), findsOneWidget);
-    });
+        await tester.pumpWidget(
+          wrap(const SiqueLogoMark(size: 64), dark: true),
+        );
+        expect(find.bySemanticsLabel('Sique logo'), findsOneWidget);
+      },
+    );
 
-    testWidgets('animated logo settles cleanly in tests and reduced motion',
-        (tester) async {
+    testWidgets('animated logo settles cleanly in tests and reduced motion', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         wrap(const SiqueLogoMark(size: 72, animated: true)),
       );
@@ -44,8 +54,9 @@ void main() {
       expect(find.bySemanticsLabel('Sique logo'), findsOneWidget);
     });
 
-    testWidgets('SiqueWordmark renders lowercase sique with excluded mark',
-        (tester) async {
+    testWidgets('SiqueWordmark renders lowercase sique with excluded mark', (
+      tester,
+    ) async {
       await tester.pumpWidget(wrap(const SiqueWordmark()));
       expect(find.text('sique'), findsOneWidget);
       expect(find.bySemanticsLabel('Sique logo'), findsNothing);
@@ -53,24 +64,23 @@ void main() {
   });
 
   group('Stitch v2 Motion Primitives', () {
-    testWidgets('SiquePulseDot settles cleanly and respects reduced motion',
-        (tester) async {
+    testWidgets('SiquePulseDot settles cleanly and respects reduced motion', (
+      tester,
+    ) async {
       await tester.pumpWidget(wrap(const SiquePulseDot(color: Colors.green)));
       await tester.pumpAndSettle();
       expect(find.byType(SiquePulseDot), findsOneWidget);
 
       await tester.pumpWidget(
-        wrap(
-          const SiquePulseDot(color: Colors.green),
-          disableAnimations: true,
-        ),
+        wrap(const SiquePulseDot(color: Colors.green), disableAnimations: true),
       );
       await tester.pumpAndSettle();
       expect(find.byType(SiquePulseDot), findsOneWidget);
     });
 
-    testWidgets('SiqueNumberTick bounces cleanly when valueKey changes',
-        (tester) async {
+    testWidgets('SiqueNumberTick bounces cleanly when valueKey changes', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         wrap(const SiqueNumberTick(valueKey: 74.2, child: Text('74.2'))),
       );
@@ -85,57 +95,57 @@ void main() {
       expect(find.text('74.3'), findsOneWidget);
     });
 
-    testWidgets('SiqueAnimatedBar exposes semantics for horizontal & vertical',
-        (tester) async {
-      await tester.pumpWidget(
-        wrap(
-          const SizedBox(
-            width: 200,
-            child: SiqueAnimatedBar(
-              fraction: 0.64,
-              color: Colors.green,
-              trackColor: Colors.grey,
-              semanticLabel: 'Goal progress',
+    testWidgets(
+      'SiqueAnimatedBar exposes semantics for horizontal & vertical',
+      (tester) async {
+        await tester.pumpWidget(
+          wrap(
+            const SizedBox(
+              width: 200,
+              child: SiqueAnimatedBar(
+                fraction: 0.64,
+                color: Colors.green,
+                trackColor: Colors.grey,
+                semanticLabel: 'Goal progress',
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final hSemantics = tester.getSemantics(find.byType(SiqueAnimatedBar));
-      expect(hSemantics.label, 'Goal progress');
-      expect(hSemantics.value, '64%');
+        );
+        await tester.pumpAndSettle();
+        final hSemantics = tester.getSemantics(find.byType(SiqueAnimatedBar));
+        expect(hSemantics.label, 'Goal progress');
+        expect(hSemantics.value, '64%');
 
-      await tester.pumpWidget(
-        wrap(
-          const SizedBox(
-            height: 120,
-            child: SiqueAnimatedBar(
-              fraction: 0.5,
-              axis: Axis.vertical,
-              color: Colors.green,
-              trackColor: Colors.grey,
-              semanticLabel: 'Daily split',
+        await tester.pumpWidget(
+          wrap(
+            const SizedBox(
+              height: 120,
+              child: SiqueAnimatedBar(
+                fraction: 0.5,
+                axis: Axis.vertical,
+                color: Colors.green,
+                trackColor: Colors.grey,
+                semanticLabel: 'Daily split',
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final vSemantics = tester.getSemantics(find.byType(SiqueAnimatedBar));
-      expect(vSemantics.label, 'Daily split');
-      expect(vSemantics.value, '50%');
-    });
+        );
+        await tester.pumpAndSettle();
+        final vSemantics = tester.getSemantics(find.byType(SiqueAnimatedBar));
+        expect(vSemantics.label, 'Daily split');
+        expect(vSemantics.value, '50%');
+      },
+    );
 
-    testWidgets('SiquePopBadge settles cleanly in normal and reduced motion',
-        (tester) async {
+    testWidgets('SiquePopBadge settles cleanly in normal and reduced motion', (
+      tester,
+    ) async {
       await tester.pumpWidget(wrap(const SiquePopBadge(child: Text('1x'))));
       await tester.pumpAndSettle();
       expect(find.text('1x'), findsOneWidget);
 
       await tester.pumpWidget(
-        wrap(
-          const SiquePopBadge(child: Text('2x')),
-          disableAnimations: true,
-        ),
+        wrap(const SiquePopBadge(child: Text('2x')), disableAnimations: true),
       );
       await tester.pumpAndSettle();
       expect(find.text('2x'), findsOneWidget);

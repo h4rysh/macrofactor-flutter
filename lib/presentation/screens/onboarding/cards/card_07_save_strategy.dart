@@ -198,8 +198,11 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    Icon(Icons.auto_awesome_rounded,
-                        color: context.sc.activeBlue, size: 20),
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      color: context.sc.activeBlue,
+                      size: 20,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -224,8 +227,11 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.favorite_rounded,
-                            color: context.sc.calories, size: 20),
+                        Icon(
+                          Icons.favorite_rounded,
+                          color: context.sc.calories,
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -243,9 +249,10 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                     Text(
                       'On-device sync for scale weights.',
                       style: TextStyle(
-                          fontSize: 12,
-                          color: context.sc.textSecondary,
-                          height: 1.3),
+                        fontSize: 12,
+                        color: context.sc.textSecondary,
+                        height: 1.3,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -299,8 +306,11 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.account_circle_outlined,
-                            color: context.sc.activeBlue, size: 20),
+                        Icon(
+                          Icons.account_circle_outlined,
+                          color: context.sc.activeBlue,
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -318,23 +328,29 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                     Text(
                       'Sign in with Google to activate your account and save your strategy.',
                       style: TextStyle(
-                          fontSize: 12,
-                          color: context.sc.textSecondary,
-                          height: 1.3),
+                        fontSize: 12,
+                        color: context.sc.textSecondary,
+                        height: 1.3,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     if (isAuthenticated) ...[
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: context.sc.activeBlue.withValues(alpha: 0.12),
                           borderRadius: AppRadii.mdBorderRadius,
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.account_circle_rounded,
-                                color: context.sc.activeBlue, size: 18),
+                            Icon(
+                              Icons.account_circle_rounded,
+                              color: context.sc.activeBlue,
+                              size: 18,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -377,8 +393,9 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                             color: context.sc.calories.withValues(alpha: 0.12),
                             borderRadius: AppRadii.mdBorderRadius,
                             border: Border.all(
-                              color:
-                                  context.sc.calories.withValues(alpha: 0.35),
+                              color: context.sc.calories.withValues(
+                                alpha: 0.35,
+                              ),
                             ),
                           ),
                           child: Text(
@@ -396,13 +413,13 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                           key: const Key('onboarding_google_sign_in_btn'),
                           onPressed:
                               (authState is AuthLoading || !isAuthConfigured)
-                                  ? null
-                                  : () {
-                                      AppHaptics.lightImpact();
-                                      ref
-                                          .read(authNotifierProvider.notifier)
-                                          .signInWithGoogle();
-                                    },
+                              ? null
+                              : () {
+                                  AppHaptics.lightImpact();
+                                  ref
+                                      .read(authNotifierProvider.notifier)
+                                      .signInWithGoogle();
+                                },
                           icon: authState is AuthLoading
                               ? const SizedBox(
                                   width: 16,
@@ -411,14 +428,16 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Icon(Icons.g_mobiledata_rounded,
-                                  size: 22),
+                              : const Icon(
+                                  Icons.g_mobiledata_rounded,
+                                  size: 22,
+                                ),
                           label: Text(
                             authState is AuthLoading
                                 ? 'Signing in...'
                                 : (authState is AuthError
-                                    ? 'Retry Google Sign-In'
-                                    : 'Sign in with Google'),
+                                      ? 'Retry Google Sign-In'
+                                      : 'Sign in with Google'),
                           ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: context.sc.textPrimary,
@@ -455,8 +474,8 @@ class _Card07SaveStrategyState extends ConsumerState<Card07SaveStrategy> {
                     : Icons.lock_outline_rounded,
                 onPressed: isAuthenticated
                     ? () => _finishAndLaunch(
-                          SiqueContainerRoute.rectOf(btnCtx)?.center,
-                        )
+                        SiqueContainerRoute.rectOf(btnCtx)?.center,
+                      )
                     : null,
                 haptic: SiqueHaptic.medium,
               ),
@@ -607,10 +626,7 @@ class _MacroPill extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            color: context.sc.textSecondary,
-          ),
+          style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
         ),
       ],
     );

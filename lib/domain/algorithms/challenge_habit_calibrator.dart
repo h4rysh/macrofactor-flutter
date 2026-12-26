@@ -35,9 +35,12 @@ class ChallengeHabitCalibrator {
     required List<DailyNutritionRecord> recentSignals,
     required int signalWindowLen,
     required int loggedDays,
-    required int Function(
-            {required double baselineShare, int minDays, int maxDays})
-        calibrateDays,
+    required int Function({
+      required double baselineShare,
+      int minDays,
+      int maxDays,
+    })
+    calibrateDays,
     required int staircase,
     required bool isFirstWeek,
   }) {
@@ -48,8 +51,9 @@ class ChallengeHabitCalibrator {
 
     switch (spec.metric) {
       case 'protein_g':
-        final hitDays =
-            recentSignals.where((d) => d.proteinG >= safeProteinTarget).length;
+        final hitDays = recentSignals
+            .where((d) => d.proteinG >= safeProteinTarget)
+            .length;
         final n = calibrateDays(
           baselineShare: hitDays / signalWindowLen,
           minDays: minDays,
@@ -140,8 +144,10 @@ class ChallengeHabitCalibrator {
           targetMetric: 'days_hit',
           targetValue: n.toDouble(),
           threshold: 1.0,
-          severity: ((5.0 - snapshot.weightTrend.weighInCount7d) / 5.0)
-              .clamp(0.15, 0.60),
+          severity: ((5.0 - snapshot.weightTrend.weighInCount7d) / 5.0).clamp(
+            0.15,
+            0.60,
+          ),
           familiarity: w14 > 0 ? 1.0 : 0.0,
           vars: {'n': '$n', 'target': '$n'},
         );
@@ -159,10 +165,11 @@ class ChallengeHabitCalibrator {
           targetMetric: 'days_hit',
           targetValue: targetW.toDouble(),
           threshold: minDur,
-          severity: (((plannedWorkoutDays - snapshot.workouts.workoutCount7d) /
-                      math.max(1, plannedWorkoutDays)) *
-                  0.55)
-              .clamp(0.1, 0.55),
+          severity:
+              (((plannedWorkoutDays - snapshot.workouts.workoutCount7d) /
+                          math.max(1, plannedWorkoutDays)) *
+                      0.55)
+                  .clamp(0.1, 0.55),
           familiarity: w14 > 0 ? 1.0 : 0.0,
           vars: {'n': '$targetW', 'target': '$targetW'},
         );
@@ -182,8 +189,10 @@ class ChallengeHabitCalibrator {
           targetMetric: 'days_hit',
           targetValue: n.toDouble(),
           threshold: cutoffHour,
-          severity:
-              (snapshot.nutrition7d.lateNightSnackDays / 7.0).clamp(0.15, 1.0),
+          severity: (snapshot.nutrition7d.lateNightSnackDays / 7.0).clamp(
+            0.15,
+            1.0,
+          ),
           familiarity: 1.0,
           vars: {'n': '$n', 'target': '$n'},
         );
@@ -210,10 +219,12 @@ class ChallengeHabitCalibrator {
         final lo = 1.0 - (tolPct / 100.0);
         final hi = 1.0 + (tolPct / 100.0);
         final hitDays = recentSignals
-            .where((d) =>
-                d.isComplete &&
-                d.calories >= safeKcalTarget * lo &&
-                d.calories <= safeKcalTarget * hi)
+            .where(
+              (d) =>
+                  d.isComplete &&
+                  d.calories >= safeKcalTarget * lo &&
+                  d.calories <= safeKcalTarget * hi,
+            )
             .length;
         final n = calibrateDays(
           baselineShare: hitDays / signalWindowLen,
@@ -240,8 +251,10 @@ class ChallengeHabitCalibrator {
           targetMetric: 'complete_day',
           targetValue: n.toDouble(),
           threshold: 1.0,
-          severity: (1.0 - (snapshot.nutrition7d.completeDays / 7.0))
-              .clamp(0.15, 0.95),
+          severity: (1.0 - (snapshot.nutrition7d.completeDays / 7.0)).clamp(
+            0.15,
+            0.95,
+          ),
           familiarity: comp14 > 0 ? 1.0 : 0.0,
           vars: {'n': '$n', 'target': '$n'},
         );
@@ -340,8 +353,9 @@ class ChallengeHabitCalibrator {
         );
 
       case 'homestyle_oil_day':
-        final hitDays =
-            recentSignals.where((d) => d.hasOnlyLowOrStandardOil).length;
+        final hitDays = recentSignals
+            .where((d) => d.hasOnlyLowOrStandardOil)
+            .length;
         final n = calibrateDays(
           baselineShare: hitDays / signalWindowLen,
           minDays: minDays,
@@ -373,10 +387,13 @@ class ChallengeHabitCalibrator {
       case 'daily_steps':
         final maxSteps = (spec.params['maxSteps'] as num?)?.round() ?? 10000;
         final avg21 = snapshot.steps.avgSteps21d ?? 6500.0;
-        final stepTarget =
-            (((avg21 * 1.12) / 500.0).round() * 500).clamp(4000, maxSteps);
-        final hitDays =
-            recentSignals.where((d) => (d.steps ?? 0) >= stepTarget).length;
+        final stepTarget = (((avg21 * 1.12) / 500.0).round() * 500).clamp(
+          4000,
+          maxSteps,
+        );
+        final hitDays = recentSignals
+            .where((d) => (d.steps ?? 0) >= stepTarget)
+            .length;
         final n = calibrateDays(
           baselineShare: hitDays / signalWindowLen,
           minDays: minDays,
@@ -417,8 +434,10 @@ class ChallengeHabitCalibrator {
           targetMetric: 'dinner_protein_30g',
           targetValue: n.toDouble(),
           threshold: threshold,
-          severity:
-              ((1.0 - (avgP / safeProteinTarget)) * 0.80).clamp(0.2, 0.85),
+          severity: ((1.0 - (avgP / safeProteinTarget)) * 0.80).clamp(
+            0.2,
+            0.85,
+          ),
           familiarity: avgP > 0 ? 1.0 : 0.0,
           vars: {'n': '$n', 'target': '${threshold.round()}'},
         );
@@ -535,8 +554,10 @@ class ChallengeHabitCalibrator {
       case 'step_burst_day':
         final bestSteps = snapshot.steps.maxSteps7d ?? 8500;
         final maxSteps = (spec.params['maxSteps'] as num?)?.round() ?? 12000;
-        final burstTarget =
-            math.min(maxSteps, ((bestSteps * 1.10) / 500).round() * 500);
+        final burstTarget = math.min(
+          maxSteps,
+          ((bestSteps * 1.10) / 500).round() * 500,
+        );
         extraPayload['stepsTarget'] = burstTarget;
         vars['steps'] = '$burstTarget';
         vars['target'] = '$burstTarget';
@@ -564,11 +585,7 @@ class ChallengeHabitCalibrator {
         break;
     }
 
-    return (
-      targetValue: targetValue,
-      extraPayload: extraPayload,
-      vars: vars,
-    );
+    return (targetValue: targetValue, extraPayload: extraPayload, vars: vars);
   }
 
   static HabitCalibrationResult _calibrateGenericHabit({
@@ -577,7 +594,8 @@ class ChallengeHabitCalibrator {
     required int staircase,
     required bool isFirstWeek,
   }) {
-    final baseSeverity = (spec.params['defaultSeverity'] as num?)?.toDouble() ??
+    final baseSeverity =
+        (spec.params['defaultSeverity'] as num?)?.toDouble() ??
         (1.0 - (loggedDays / 7.0)).clamp(0.30, 0.75);
     final familiarity = loggedDays > 0 ? 1.0 : 0.0;
 
@@ -587,7 +605,8 @@ class ChallengeHabitCalibrator {
         final minD = (spec.params['minDays'] as num?)?.round() ?? 3;
         final maxD = (spec.params['maxDays'] as num?)?.round() ?? 6;
         final defD = (spec.params['defaultDays'] as num?)?.round() ?? 4;
-        final n = fixed ??
+        final n =
+            fixed ??
             (isFirstWeek
                 ? math.min(4, defD)
                 : (defD + staircase).clamp(minD, maxD));
@@ -607,13 +626,16 @@ class ChallengeHabitCalibrator {
       case ChallengeRuleKind.distinctCount:
       case ChallengeRuleKind.eventCount:
         final fixed = (spec.params['fixedCount'] as num?)?.round();
-        final minC = (spec.params['minCount'] as num?)?.round() ??
+        final minC =
+            (spec.params['minCount'] as num?)?.round() ??
             (spec.params['minDays'] as num?)?.round() ??
             2;
-        final maxC = (spec.params['maxCount'] as num?)?.round() ??
+        final maxC =
+            (spec.params['maxCount'] as num?)?.round() ??
             (spec.params['maxDays'] as num?)?.round() ??
             6;
-        final defC = (spec.params['defaultCount'] as num?)?.round() ??
+        final defC =
+            (spec.params['defaultCount'] as num?)?.round() ??
             (spec.params['defaultDays'] as num?)?.round() ??
             3;
         final c = fixed ?? (defC + staircase).clamp(minC, maxC);
@@ -629,7 +651,8 @@ class ChallengeHabitCalibrator {
         );
 
       case ChallengeRuleKind.weeklyTotal:
-        final target = (spec.params['target'] as num?)?.toDouble() ??
+        final target =
+            (spec.params['target'] as num?)?.toDouble() ??
             (spec.params['minWeeklyG'] as num?)?.toDouble() ??
             100.0;
         return (

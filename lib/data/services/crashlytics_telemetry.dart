@@ -116,12 +116,7 @@ class CrashlyticsTelemetry {
           crashlytics.setCustomKey(entry.key, entry.value);
         }
       }
-      crashlytics.recordError(
-        error,
-        stackTrace,
-        reason: reason,
-        fatal: false,
-      );
+      crashlytics.recordError(error, stackTrace, reason: reason, fatal: false);
     } catch (e, st) {
       developer.log(
         'CrashlyticsTelemetry.recordNonFatal failed',

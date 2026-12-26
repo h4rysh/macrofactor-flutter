@@ -36,8 +36,8 @@ class MicronutrientBreakdownSheet extends ConsumerWidget {
     final datePhrase = isToday
         ? 'today'
         : (parsedDate != null
-            ? 'on ${DateFormat('MMM d').format(parsedDate)}'
-            : 'on $selectedDateStr');
+              ? 'on ${DateFormat('MMM d').format(parsedDate)}'
+              : 'on $selectedDateStr');
 
     return Container(
       constraints: BoxConstraints(

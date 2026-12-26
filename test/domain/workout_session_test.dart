@@ -86,7 +86,9 @@ void main() {
       expect(sessionUnderHour.formattedDuration, equals('45m'));
 
       expect(
-          sessionHourAndMinutes.duration, equals(const Duration(minutes: 75)));
+        sessionHourAndMinutes.duration,
+        equals(const Duration(minutes: 75)),
+      );
       expect(sessionHourAndMinutes.formattedDuration, equals('1h 15m'));
 
       expect(sessionExactHours.duration, equals(const Duration(hours: 2)));
@@ -134,33 +136,35 @@ void main() {
       expect(restored, equals(session));
     });
 
-    test('copyWith updates specific attributes and supports clearing notes',
-        () {
-      final initial = WorkoutSession(
-        id: 'copy_1',
-        source: WorkoutSource.manual,
-        title: 'Initial Title',
-        startTime: DateTime(2026, 10, 1, 10, 0),
-        endTime: DateTime(2026, 10, 1, 10, 45),
-        durationMinutes: 45,
-        caloriesBurned: 300.0,
-        notes: 'Some notes',
-        createdAt: DateTime(2026, 10, 1, 10, 50),
-      );
+    test(
+      'copyWith updates specific attributes and supports clearing notes',
+      () {
+        final initial = WorkoutSession(
+          id: 'copy_1',
+          source: WorkoutSource.manual,
+          title: 'Initial Title',
+          startTime: DateTime(2026, 10, 1, 10, 0),
+          endTime: DateTime(2026, 10, 1, 10, 45),
+          durationMinutes: 45,
+          caloriesBurned: 300.0,
+          notes: 'Some notes',
+          createdAt: DateTime(2026, 10, 1, 10, 50),
+        );
 
-      final updated = initial.copyWith(
-        title: 'Updated Title',
-        durationMinutes: 50,
-      );
+        final updated = initial.copyWith(
+          title: 'Updated Title',
+          durationMinutes: 50,
+        );
 
-      expect(updated.title, equals('Updated Title'));
-      expect(updated.durationMinutes, equals(50));
-      expect(updated.notes, equals('Some notes'));
+        expect(updated.title, equals('Updated Title'));
+        expect(updated.durationMinutes, equals(50));
+        expect(updated.notes, equals('Some notes'));
 
-      final notesCleared = updated.copyWith(clearNotes: true);
-      expect(notesCleared.notes, isNull);
-      expect(notesCleared.title, equals('Updated Title'));
-    });
+        final notesCleared = updated.copyWith(clearNotes: true);
+        expect(notesCleared.notes, isNull);
+        expect(notesCleared.title, equals('Updated Title'));
+      },
+    );
 
     test('value equality and hashCode behave predictably', () {
       final start = DateTime(2026, 10, 10, 9, 0);

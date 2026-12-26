@@ -38,148 +38,171 @@ void main() {
     }
 
     testWidgets(
-        '1. Card 2 Age Lock: blocks progression when age < 18 with guardrail banner',
-        (tester) async {
-      tester.view.physicalSize = const Size(450, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      '1. Card 2 Age Lock: blocks progression when age < 18 with guardrail banner',
+      (tester) async {
+        tester.view.physicalSize = const Size(450, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      bool continued = false;
+        bool continued = false;
 
-      await tester.pumpWidget(createTestWidget(
-        Card02Biometrics(
-          initialIsMale: true,
-          initialAge: 17,
-          initialHeightCm: 175.0,
-          initialWeightKg: 70.0,
-          onBiometricsChanged: ({
-            required isMale,
-            required age,
-            required heightCm,
-            required weightKg,
-          }) {},
-          onNext: () => continued = true,
-        ),
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          createTestWidget(
+            Card02Biometrics(
+              initialIsMale: true,
+              initialAge: 17,
+              initialHeightCm: 175.0,
+              initialWeightKg: 70.0,
+              onBiometricsChanged:
+                  ({
+                    required isMale,
+                    required age,
+                    required heightCm,
+                    required weightKg,
+                  }) {},
+              onNext: () => continued = true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Guardrail banner must be visible
-      expect(find.byKey(const Key('step_03_age_guardrail_banner')),
-          findsOneWidget);
-      expect(find.text('Age 18+ Required'), findsOneWidget);
+        // Guardrail banner must be visible
+        expect(
+          find.byKey(const Key('step_03_age_guardrail_banner')),
+          findsOneWidget,
+        );
+        expect(find.text('Age 18+ Required'), findsOneWidget);
 
-      // Continue button must be disabled (tapping does nothing)
-      await tester.tap(find.byKey(const Key('onboarding_card_2_continue_btn')));
-      await tester.pumpAndSettle();
-      expect(continued, isFalse);
-    });
-
-    testWidgets(
-        '2. Card 3 BMI Guardrail: blocks progression when target BMI < 18.5 for fat loss',
-        (tester) async {
-      tester.view.physicalSize = const Size(450, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      double? submittedTarget;
-      bool continued = false;
-
-      // 45 kg at 175 cm => BMI = 45 / (1.75^2) = 14.7 (< 18.5)
-      await tester.pumpWidget(createTestWidget(
-        Card03WeightPacing(
-          goalType: GoalType.fatLoss,
-          currentWeightKg: 75.0,
-          heightCm: 175.0,
-          initialTargetWeightKg: 45.0,
-          initialRatePct: -0.5,
-          onPacingChanged: ({
-            required targetWeightKg,
-            required ratePct,
-          }) {
-            submittedTarget = targetWeightKg;
-          },
-          onNext: () => continued = true,
-        ),
-      ));
-      await tester.pumpAndSettle();
-
-      // Guardrail banner must be displayed
-      expect(find.byKey(const Key('step_15_bmi_guardrail_banner')),
-          findsOneWidget);
-      expect(find.textContaining('clinical underweight range (< 18.5)'),
-          findsOneWidget);
-
-      // Continue button is disabled
-      await tester.tap(find.byKey(const Key('step_15_continue_btn')));
-      await tester.pumpAndSettle();
-      expect(continued, isFalse);
-
-      // Change target weight to safe 65 kg (BMI ~ 21.2)
-      await tester.enterText(
-          find.byKey(const Key('step_15_target_weight_input')), '65.0');
-      await tester.pumpAndSettle();
-
-      expect(
-          find.byKey(const Key('step_15_bmi_guardrail_banner')), findsNothing);
-      await tester.tap(find.byKey(const Key('step_15_continue_btn')));
-      await tester.pumpAndSettle();
-
-      expect(continued, isTrue);
-      expect(submittedTarget, equals(65.0));
-    });
+        // Continue button must be disabled (tapping does nothing)
+        await tester.tap(
+          find.byKey(const Key('onboarding_card_2_continue_btn')),
+        );
+        await tester.pumpAndSettle();
+        expect(continued, isFalse);
+      },
+    );
 
     testWidgets(
-        '3. Card 2 Height & Weight Unit Toggles work seamlessly (cm/ft & kg/lb)',
-        (tester) async {
-      tester.view.physicalSize = const Size(450, 1200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      '2. Card 3 BMI Guardrail: blocks progression when target BMI < 18.5 for fat loss',
+      (tester) async {
+        tester.view.physicalSize = const Size(450, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      bool continued = false;
-      await tester.pumpWidget(createTestWidget(
-        Card02Biometrics(
-          initialIsMale: true,
-          initialAge: 28,
-          initialHeightCm: 180.0,
-          initialWeightKg: 80.0,
-          onBiometricsChanged: ({
-            required isMale,
-            required age,
-            required heightCm,
-            required weightKg,
-          }) {},
-          onNext: () => continued = true,
-        ),
-      ));
-      await tester.pumpAndSettle();
+        double? submittedTarget;
+        bool continued = false;
 
-      // Default cm chip
-      expect(find.byKey(const Key('step_04_unit_toggle_cm')), findsOneWidget);
+        // 45 kg at 175 cm => BMI = 45 / (1.75^2) = 14.7 (< 18.5)
+        await tester.pumpWidget(
+          createTestWidget(
+            Card03WeightPacing(
+              goalType: GoalType.fatLoss,
+              currentWeightKg: 75.0,
+              heightCm: 175.0,
+              initialTargetWeightKg: 45.0,
+              initialRatePct: -0.5,
+              onPacingChanged: ({required targetWeightKg, required ratePct}) {
+                submittedTarget = targetWeightKg;
+              },
+              onNext: () => continued = true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Switch to Imperial (ft/in)
-      await tester.tap(find.byKey(const Key('step_04_unit_toggle_ft')));
-      await tester.pumpAndSettle();
+        // Guardrail banner must be displayed
+        expect(
+          find.byKey(const Key('step_15_bmi_guardrail_banner')),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('clinical underweight range (< 18.5)'),
+          findsOneWidget,
+        );
 
-      expect(find.byKey(const Key('step_04_feet_input')), findsOneWidget);
-      expect(find.byKey(const Key('step_04_inches_input')), findsOneWidget);
+        // Continue button is disabled
+        await tester.tap(find.byKey(const Key('step_15_continue_btn')));
+        await tester.pumpAndSettle();
+        expect(continued, isFalse);
 
-      // Weight slider + numeric input + lb toggle
-      expect(find.byKey(const Key('step_05_weight_slider')), findsOneWidget);
-      expect(find.byKey(const Key('step_05_weight_input')), findsOneWidget);
+        // Change target weight to safe 65 kg (BMI ~ 21.2)
+        await tester.enterText(
+          find.byKey(const Key('step_15_target_weight_input')),
+          '65.0',
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('step_05_unit_toggle_lb')));
-      await tester.pumpAndSettle();
+        expect(
+          find.byKey(const Key('step_15_bmi_guardrail_banner')),
+          findsNothing,
+        );
+        await tester.tap(find.byKey(const Key('step_15_continue_btn')));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('onboarding_card_2_continue_btn')));
-      await tester.pumpAndSettle();
-      expect(continued, isTrue);
-    });
+        expect(continued, isTrue);
+        expect(submittedTarget, equals(65.0));
+      },
+    );
 
-    testWidgets('4. Resume after restart: restores persisted onboarding_step',
-        (tester) async {
+    testWidgets(
+      '3. Card 2 Height & Weight Unit Toggles work seamlessly (cm/ft & kg/lb)',
+      (tester) async {
+        tester.view.physicalSize = const Size(450, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        bool continued = false;
+        await tester.pumpWidget(
+          createTestWidget(
+            Card02Biometrics(
+              initialIsMale: true,
+              initialAge: 28,
+              initialHeightCm: 180.0,
+              initialWeightKg: 80.0,
+              onBiometricsChanged:
+                  ({
+                    required isMale,
+                    required age,
+                    required heightCm,
+                    required weightKg,
+                  }) {},
+              onNext: () => continued = true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Default cm chip
+        expect(find.byKey(const Key('step_04_unit_toggle_cm')), findsOneWidget);
+
+        // Switch to Imperial (ft/in)
+        await tester.tap(find.byKey(const Key('step_04_unit_toggle_ft')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('step_04_feet_input')), findsOneWidget);
+        expect(find.byKey(const Key('step_04_inches_input')), findsOneWidget);
+
+        // Weight slider + numeric input + lb toggle
+        expect(find.byKey(const Key('step_05_weight_slider')), findsOneWidget);
+        expect(find.byKey(const Key('step_05_weight_input')), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('step_05_unit_toggle_lb')));
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const Key('onboarding_card_2_continue_btn')),
+        );
+        await tester.pumpAndSettle();
+        expect(continued, isTrue);
+      },
+    );
+
+    testWidgets('4. Resume after restart: restores persisted onboarding_step', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(450, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);

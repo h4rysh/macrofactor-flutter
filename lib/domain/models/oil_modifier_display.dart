@@ -155,24 +155,16 @@ class OilModifierDisplay {
       );
     }
     if (p.contains('piece') || p.contains('roti') || p.contains('idli')) {
-      return units.firstWhere(
-        (u) {
-          final n = u.unitName.toLowerCase();
-          return n.contains('roti') ||
-              n.contains('piece') ||
-              n.contains('idli');
-        },
-        orElse: () => units.first,
-      );
+      return units.firstWhere((u) {
+        final n = u.unitName.toLowerCase();
+        return n.contains('roti') || n.contains('piece') || n.contains('idli');
+      }, orElse: () => units.first);
     }
     if (p.contains('tablespoon') || p.contains('tbsp')) {
-      return units.firstWhere(
-        (u) {
-          final n = u.unitName.toLowerCase();
-          return n.contains('tbsp') || n.contains('tablespoon');
-        },
-        orElse: () => units.first,
-      );
+      return units.firstWhere((u) {
+        final n = u.unitName.toLowerCase();
+        return n.contains('tbsp') || n.contains('tablespoon');
+      }, orElse: () => units.first);
     }
     if (p.contains('gram')) {
       return units.firstWhere(

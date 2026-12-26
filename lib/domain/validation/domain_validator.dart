@@ -108,7 +108,8 @@ class DomainValidator {
   }) {
     if (!ratePct.isFinite) {
       return const ValidationResult.invalid(
-          'Weekly rate must be a valid number.');
+        'Weekly rate must be a valid number.',
+      );
     }
     switch (goalType) {
       case GoalType.fatLoss:
@@ -163,9 +164,7 @@ class DomainValidator {
 
 /// Result of a domain validation check with validation status and error message.
 class ValidationResult {
-  const ValidationResult.valid()
-      : isValid = true,
-        errorMessage = null;
+  const ValidationResult.valid() : isValid = true, errorMessage = null;
 
   const ValidationResult.invalid(this.errorMessage) : isValid = false;
 

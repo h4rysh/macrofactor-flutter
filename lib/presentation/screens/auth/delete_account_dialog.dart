@@ -35,14 +35,13 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     });
 
     try {
-      final success =
-          await ref.read(authNotifierProvider.notifier).deleteAccount();
+      final success = await ref
+          .read(authNotifierProvider.notifier)
+          .deleteAccount();
       if (mounted) {
         if (success) {
           Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
-            MaterialPageRoute<void>(
-              builder: (_) => const WelcomeScreen(),
-            ),
+            MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
             (_) => false,
           );
         } else {
@@ -57,9 +56,10 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e
-              .toString()
-              .replaceFirst(RegExp(r'^(Exception|StateError):\s*'), '');
+          _errorMessage = e.toString().replaceFirst(
+            RegExp(r'^(Exception|StateError):\s*'),
+            '',
+          );
         });
       }
     } finally {
@@ -74,8 +74,11 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Row(
         children: [
-          Icon(Icons.warning_amber_rounded,
-              color: context.sc.calories, size: 24),
+          Icon(
+            Icons.warning_amber_rounded,
+            color: context.sc.calories,
+            size: 24,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -114,14 +117,12 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                     color: context.sc.errorText.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                        color: context.sc.errorText.withValues(alpha: 0.4)),
+                      color: context.sc.errorText.withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Text(
                     _errorMessage!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: context.sc.errorText,
-                    ),
+                    style: TextStyle(fontSize: 12, color: context.sc.errorText),
                   ),
                 ),
               ],
@@ -141,15 +142,18 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
           style: ElevatedButton.styleFrom(
             backgroundColor: context.sc.errorText,
             foregroundColor: context.sc.buttonText,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
           child: _isLoading
               ? SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: context.sc.buttonText),
+                    strokeWidth: 2,
+                    color: context.sc.buttonText,
+                  ),
                 )
               : const Text('Permanently Delete'),
         ),

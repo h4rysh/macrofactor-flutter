@@ -18,31 +18,33 @@ void main() {
       expect(bf!, closeTo(14.5, 0.3));
     });
 
-    test('Female Navy formula requires hips and calculates accurate body fat',
-        () {
-      // Female missing hips returns null
-      final missingHips = AnthropometricService.calculateNavyBodyFatPct(
-        isMale: false,
-        heightCm: 165.0,
-        waistCm: 75.0,
-        neckCm: 34.0,
-      );
-      expect(missingHips, isNull);
+    test(
+      'Female Navy formula requires hips and calculates accurate body fat',
+      () {
+        // Female missing hips returns null
+        final missingHips = AnthropometricService.calculateNavyBodyFatPct(
+          isMale: false,
+          heightCm: 165.0,
+          waistCm: 75.0,
+          neckCm: 34.0,
+        );
+        expect(missingHips, isNull);
 
-      // Height: 165cm, Waist: 75cm, Neck: 34cm, Hips: 98cm
-      // Waist + Hips - Neck = 75 + 98 - 34 = 139cm
-      final bf = AnthropometricService.calculateNavyBodyFatPct(
-        isMale: false,
-        heightCm: 165.0,
-        waistCm: 75.0,
-        neckCm: 34.0,
-        hipsCm: 98.0,
-      );
+        // Height: 165cm, Waist: 75cm, Neck: 34cm, Hips: 98cm
+        // Waist + Hips - Neck = 75 + 98 - 34 = 139cm
+        final bf = AnthropometricService.calculateNavyBodyFatPct(
+          isMale: false,
+          heightCm: 165.0,
+          waistCm: 75.0,
+          neckCm: 34.0,
+          hipsCm: 98.0,
+        );
 
-      expect(bf, isNotNull);
-      // Expected around 28.2%
-      expect(bf!, closeTo(28.2, 0.4));
-    });
+        expect(bf, isNotNull);
+        // Expected around 28.2%
+        expect(bf!, closeTo(28.2, 0.4));
+      },
+    );
 
     test('Defensive bounds handling for invalid inputs', () {
       // Waist less than neck (physically impossible)
@@ -74,7 +76,9 @@ void main() {
       )!;
       expect(under, closeTo(0.361, 0.005));
       expect(
-          AnthropometricService.classifyWhtr(under), WhtrCategory.underweight);
+        AnthropometricService.classifyWhtr(under),
+        WhtrCategory.underweight,
+      );
 
       // Healthy (0.40 - 0.49)
       final healthy = AnthropometricService.calculateWhtr(
@@ -90,8 +94,10 @@ void main() {
         heightCm: 175.0,
       )!;
       expect(increased, closeTo(0.526, 0.005));
-      expect(AnthropometricService.classifyWhtr(increased),
-          WhtrCategory.increasedRisk);
+      expect(
+        AnthropometricService.classifyWhtr(increased),
+        WhtrCategory.increasedRisk,
+      );
 
       // High Risk (>= 0.60)
       final high = AnthropometricService.calculateWhtr(
@@ -106,27 +112,42 @@ void main() {
   group('AnthropometricService - Waist-to-Hip Ratio (WHR)', () {
     test('Calculates and verifies gender-specific WHR thresholds', () {
       // Male healthy <= 0.90
-      final maleHealthy =
-          AnthropometricService.calculateWhr(waistCm: 82.0, hipsCm: 98.0)!;
-      expect(AnthropometricService.isWhrHealthy(whr: maleHealthy, isMale: true),
-          isTrue);
+      final maleHealthy = AnthropometricService.calculateWhr(
+        waistCm: 82.0,
+        hipsCm: 98.0,
+      )!;
+      expect(
+        AnthropometricService.isWhrHealthy(whr: maleHealthy, isMale: true),
+        isTrue,
+      );
 
-      final maleHigh =
-          AnthropometricService.calculateWhr(waistCm: 96.0, hipsCm: 100.0)!;
-      expect(AnthropometricService.isWhrHealthy(whr: maleHigh, isMale: true),
-          isFalse);
+      final maleHigh = AnthropometricService.calculateWhr(
+        waistCm: 96.0,
+        hipsCm: 100.0,
+      )!;
+      expect(
+        AnthropometricService.isWhrHealthy(whr: maleHigh, isMale: true),
+        isFalse,
+      );
 
       // Female healthy <= 0.85
-      final femaleHealthy =
-          AnthropometricService.calculateWhr(waistCm: 72.0, hipsCm: 98.0)!;
+      final femaleHealthy = AnthropometricService.calculateWhr(
+        waistCm: 72.0,
+        hipsCm: 98.0,
+      )!;
       expect(
-          AnthropometricService.isWhrHealthy(whr: femaleHealthy, isMale: false),
-          isTrue);
+        AnthropometricService.isWhrHealthy(whr: femaleHealthy, isMale: false),
+        isTrue,
+      );
 
-      final femaleHigh =
-          AnthropometricService.calculateWhr(waistCm: 88.0, hipsCm: 100.0)!;
-      expect(AnthropometricService.isWhrHealthy(whr: femaleHigh, isMale: false),
-          isFalse);
+      final femaleHigh = AnthropometricService.calculateWhr(
+        waistCm: 88.0,
+        hipsCm: 100.0,
+      )!;
+      expect(
+        AnthropometricService.isWhrHealthy(whr: femaleHigh, isMale: false),
+        isFalse,
+      );
     });
   });
 

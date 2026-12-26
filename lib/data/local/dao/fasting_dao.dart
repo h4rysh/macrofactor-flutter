@@ -5,11 +5,7 @@ import 'package:sqlite3/common.dart';
 
 /// Data Access Object managing intermittent fasting sessions with tenant scoping.
 class FastingDao {
-  FastingDao(
-    this._db, {
-    this.userId = 'default_user',
-    this._userIdProvider,
-  });
+  FastingDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -153,7 +149,7 @@ class FastingDao {
         completed ? 'completed' : 'broken_early',
         actualEnd.toIso8601String(),
         id,
-        uid
+        uid,
       ]);
     } finally {
       stmt.close();
@@ -202,8 +198,9 @@ class FastingDao {
     final stmt = _db.prepare(sql);
 
     try {
-      final rows =
-          limit != null ? stmt.select([uid, limit]) : stmt.select([uid]);
+      final rows = limit != null
+          ? stmt.select([uid, limit])
+          : stmt.select([uid]);
       return rows.map(FastingSession.fromRow).toList();
     } finally {
       stmt.close();

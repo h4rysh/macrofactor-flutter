@@ -6,11 +6,15 @@ import 'package:sique/domain/models/user_profile.dart';
 enum MacroProgramStyle {
   balanced('Balanced', 'Moderate balance of carbs and healthy fats.'),
   lowFat(
-      'Low Fat', 'Maximizes carbohydrates for endurance & training glycogen.'),
+    'Low Fat',
+    'Maximizes carbohydrates for endurance & training glycogen.',
+  ),
   lowCarb('Low Carb', 'Reduces carbs to 20-25% while elevating dietary fats.'),
   keto('Ketogenic', 'Strict net carb restriction (<50g) with high fat intake.'),
-  highProtein('High Protein',
-      'Elevated protein (2.4-2.8 g/kg) for aggressive deficits.');
+  highProtein(
+    'High Protein',
+    'Elevated protein (2.4-2.8 g/kg) for aggressive deficits.',
+  );
 
   const MacroProgramStyle(this.displayName, this.description);
   final String displayName;
@@ -20,10 +24,14 @@ enum MacroProgramStyle {
 /// Day-to-day calorie allocation and shifting across the week.
 enum DayAllocationType {
   even('Even', 'Identical calories and macros every day.'),
-  shiftedWorkout('Workout Shifted',
-      'Higher calories & carbs on training days, lower on rest days.'),
-  weekendShift('Weekend Boost',
-      'Higher calories Friday-Sunday for social dining & flexibility.'),
+  shiftedWorkout(
+    'Workout Shifted',
+    'Higher calories & carbs on training days, lower on rest days.',
+  ),
+  weekendShift(
+    'Weekend Boost',
+    'Higher calories Friday-Sunday for social dining & flexibility.',
+  ),
   custom('Custom', 'User-defined daily caloric targets.');
 
   const DayAllocationType(this.displayName, this.description);
@@ -45,7 +53,7 @@ class DayMacroTarget {
   });
 
   final int
-      dayOfWeek; // 1 = Monday, 7 = Sunday (matching DateTime.monday..sunday)
+  dayOfWeek; // 1 = Monday, 7 = Sunday (matching DateTime.monday..sunday)
   final String dayName; // 'Mon', 'Tue', etc.
   final bool isWorkoutDay;
   final double calories;
@@ -83,24 +91,24 @@ class DayMacroTarget {
   }
 
   Map<String, dynamic> toJson() => {
-        'dayOfWeek': dayOfWeek,
-        'dayName': dayName,
-        'isWorkoutDay': isWorkoutDay,
-        'calories': calories,
-        'proteinGrams': proteinGrams,
-        'carbsGrams': carbsGrams,
-        'fatGrams': fatGrams,
-      };
+    'dayOfWeek': dayOfWeek,
+    'dayName': dayName,
+    'isWorkoutDay': isWorkoutDay,
+    'calories': calories,
+    'proteinGrams': proteinGrams,
+    'carbsGrams': carbsGrams,
+    'fatGrams': fatGrams,
+  };
 
   factory DayMacroTarget.fromJson(Map<String, dynamic> json) => DayMacroTarget(
-        dayOfWeek: (json['dayOfWeek'] as num).toInt(),
-        dayName: json['dayName'] as String,
-        isWorkoutDay: json['isWorkoutDay'] as bool? ?? false,
-        calories: (json['calories'] as num).toDouble(),
-        proteinGrams: (json['proteinGrams'] as num).toDouble(),
-        carbsGrams: (json['carbsGrams'] as num).toDouble(),
-        fatGrams: (json['fatGrams'] as num).toDouble(),
-      );
+    dayOfWeek: (json['dayOfWeek'] as num).toInt(),
+    dayName: json['dayName'] as String,
+    isWorkoutDay: json['isWorkoutDay'] as bool? ?? false,
+    calories: (json['calories'] as num).toDouble(),
+    proteinGrams: (json['proteinGrams'] as num).toDouble(),
+    carbsGrams: (json['carbsGrams'] as num).toDouble(),
+    fatGrams: (json['fatGrams'] as num).toDouble(),
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -116,13 +124,13 @@ class DayMacroTarget {
 
   @override
   int get hashCode => Object.hash(
-        dayOfWeek,
-        calories,
-        proteinGrams,
-        carbsGrams,
-        fatGrams,
-        isWorkoutDay,
-      );
+    dayOfWeek,
+    calories,
+    proteinGrams,
+    carbsGrams,
+    fatGrams,
+    isWorkoutDay,
+  );
 }
 
 /// Complete 7-day Coaching Program matching Sique's reverse-engineered program structure.
@@ -214,18 +222,18 @@ class WeeklyMacroProgram {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'style': style.name,
-        'mode': mode.name,
-        'allocationType': allocationType.name,
-        'workoutDays': workoutDays.toList(),
-        'dailyAverageCalories': dailyAverageCalories,
-        'days': days.map((d) => d.toJson()).toList(),
-        'createdAt': createdAt.toIso8601String(),
-        'lastCheckInDate': lastCheckInDate.toIso8601String(),
-        'checkInDayOfWeek': checkInDayOfWeek,
-        'carbShareOverride': carbShareOverride,
-      };
+    'id': id,
+    'style': style.name,
+    'mode': mode.name,
+    'allocationType': allocationType.name,
+    'workoutDays': workoutDays.toList(),
+    'dailyAverageCalories': dailyAverageCalories,
+    'days': days.map((d) => d.toJson()).toList(),
+    'createdAt': createdAt.toIso8601String(),
+    'lastCheckInDate': lastCheckInDate.toIso8601String(),
+    'checkInDayOfWeek': checkInDayOfWeek,
+    'carbShareOverride': carbShareOverride,
+  };
 
   factory WeeklyMacroProgram.fromJson(Map<String, dynamic> json) =>
       WeeklyMacroProgram(
@@ -242,7 +250,8 @@ class WeeklyMacroProgram {
           (a) => a.name == json['allocationType'],
           orElse: () => DayAllocationType.even,
         ),
-        workoutDays: (json['workoutDays'] as List<dynamic>?)
+        workoutDays:
+            (json['workoutDays'] as List<dynamic>?)
                 ?.map((e) => (e as num).toInt())
                 .toSet() ??
             const {1, 3, 5},
@@ -250,11 +259,12 @@ class WeeklyMacroProgram {
         days: (json['days'] as List<dynamic>)
             .map((e) => DayMacroTarget.fromJson(e as Map<String, dynamic>))
             .toList(),
-        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        createdAt:
+            DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
         lastCheckInDate:
             DateTime.tryParse(json['lastCheckInDate']?.toString() ?? '') ??
-                DateTime.fromMillisecondsSinceEpoch(0),
+            DateTime.fromMillisecondsSinceEpoch(0),
         checkInDayOfWeek: (json['checkInDayOfWeek'] as num?)?.toInt() ?? 1,
         carbShareOverride: (json['carbShareOverride'] as num?)?.toDouble(),
       );
@@ -307,30 +317,31 @@ class CoachingCheckIn {
       dampedCalorieDelta ?? (recommendedCalories - previousCalories);
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'checkInDate': checkInDate.toIso8601String(),
-        'previousCalories': previousCalories,
-        'recommendedCalories': recommendedCalories,
-        'expenditureKcal': expenditureKcal,
-        'weightTrendKg': weightTrendKg,
-        'isAccepted': isAccepted,
-        'statusNote': statusNote,
-        'createdAt': createdAt.toIso8601String(),
-        'rawCalorieDelta': rawCalorieDelta,
-        'dampedCalorieDelta': dampedCalorieDelta,
-        'wasClamped': wasClamped,
-        'silentRecompDetected': silentRecompDetected,
-        'signalSummaryJson': signalSummaryJson,
-        'appliedModificationsJson': appliedModificationsJson,
-        'previousProgramJson': previousProgramJson,
-        'previousProfileJson': previousProfileJson,
-        'previousChallengesJson': previousChallengesJson,
-      };
+    'id': id,
+    'checkInDate': checkInDate.toIso8601String(),
+    'previousCalories': previousCalories,
+    'recommendedCalories': recommendedCalories,
+    'expenditureKcal': expenditureKcal,
+    'weightTrendKg': weightTrendKg,
+    'isAccepted': isAccepted,
+    'statusNote': statusNote,
+    'createdAt': createdAt.toIso8601String(),
+    'rawCalorieDelta': rawCalorieDelta,
+    'dampedCalorieDelta': dampedCalorieDelta,
+    'wasClamped': wasClamped,
+    'silentRecompDetected': silentRecompDetected,
+    'signalSummaryJson': signalSummaryJson,
+    'appliedModificationsJson': appliedModificationsJson,
+    'previousProgramJson': previousProgramJson,
+    'previousProfileJson': previousProfileJson,
+    'previousChallengesJson': previousChallengesJson,
+  };
 
   factory CoachingCheckIn.fromJson(Map<String, dynamic> json) =>
       CoachingCheckIn(
         id: json['id'] as String,
-        checkInDate: DateTime.tryParse(json['checkInDate']?.toString() ?? '') ??
+        checkInDate:
+            DateTime.tryParse(json['checkInDate']?.toString() ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
         previousCalories: (json['previousCalories'] as num).toDouble(),
         recommendedCalories: (json['recommendedCalories'] as num).toDouble(),
@@ -338,7 +349,8 @@ class CoachingCheckIn {
         weightTrendKg: (json['weightTrendKg'] as num).toDouble(),
         isAccepted: json['isAccepted'] as bool? ?? false,
         statusNote: json['statusNote'] as String? ?? '',
-        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+        createdAt:
+            DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
         rawCalorieDelta: (json['rawCalorieDelta'] as num?)?.toDouble(),
         dampedCalorieDelta: (json['dampedCalorieDelta'] as num?)?.toDouble(),

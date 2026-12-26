@@ -166,7 +166,8 @@ class ExpenditureReplayRunner {
       return _parseDirectDaysDataset(decoded);
     }
 
-    final profileMap = _asMap(decoded['profile']) ??
+    final profileMap =
+        _asMap(decoded['profile']) ??
         _asMap(decoded['userProfile']) ??
         const <String, dynamic>{};
 
@@ -199,11 +200,12 @@ class ExpenditureReplayRunner {
         ? today
         : rawLatest;
 
-    final currentWeight = _numFrom(
-      profileMap,
-      const ['currentWeightKg', 'current_weight_kg'],
-    );
-    final firstWeight = weightsByDate[_formatDate(earliestDate)] ??
+    final currentWeight = _numFrom(profileMap, const [
+      'currentWeightKg',
+      'current_weight_kg',
+    ]);
+    final firstWeight =
+        weightsByDate[_formatDate(earliestDate)] ??
         (weightsByDate.isNotEmpty
             ? weightsByDate[(weightsByDate.keys.toList()..sort()).first]
             : null);
@@ -212,11 +214,7 @@ class ExpenditureReplayRunner {
     final heightCm =
         _numFrom(profileMap, const ['heightCm', 'height_cm']) ?? 0.0;
     final age = (_numFrom(profileMap, const ['age']) ?? 0).round();
-    final isMale = _boolFrom(
-          profileMap,
-          const ['isMale', 'is_male'],
-        ) ??
-        true;
+    final isMale = _boolFrom(profileMap, const ['isMale', 'is_male']) ?? true;
     final bmrKcal = ExpenditureKalmanV5.computeBlendedBmr(
       weightKg: refWeight,
       heightCm: heightCm,
@@ -224,22 +222,24 @@ class ExpenditureReplayRunner {
       isMale: isMale,
     );
 
-    final baselineKcal = _numFrom(
-          profileMap,
-          const ['baselineExpenditureKcal', 'baseline_expenditure_kcal'],
-        ) ??
+    final baselineKcal =
+        _numFrom(profileMap, const [
+          'baselineExpenditureKcal',
+          'baseline_expenditure_kcal',
+        ]) ??
         (bmrKcal != null && bmrKcal > 0 ? bmrKcal * 1.4 : 2000.0);
 
-    final recentTrend = (_stringFrom(
-              profileMap,
-              const ['recentWeightTrend', 'recent_weight_trend'],
-            ) ??
-            'stable')
-        .toLowerCase();
+    final recentTrend =
+        (_stringFrom(profileMap, const [
+                  'recentWeightTrend',
+                  'recent_weight_trend',
+                ]) ??
+                'stable')
+            .toLowerCase();
     final sigmaE0 =
         (recentTrend.contains('not') || recentTrend.contains('sure'))
-            ? 450.0
-            : 300.0;
+        ? 450.0
+        : 300.0;
 
     final appSettings = _asMap(decoded['appSettings']) ?? const {};
     final sensitivity =
@@ -261,9 +261,11 @@ class ExpenditureReplayRunner {
       final calories = foodAgg?.calories ?? 0.0;
       final mealSlots = foodAgg?.mealSlots ?? 0;
       final entryCount = foodAgg?.entryCount ?? 0;
-      final explicitComplete =
-          dayCompletions.containsKey(dStr) ? dayCompletions[dStr] : null;
-      final trailingBaseline = DayIntakeClassifier.computeTrailingBaselineKcal(
+      final explicitComplete = dayCompletions.containsKey(dStr)
+          ? dayCompletions[dStr]
+          : null;
+      final trailingBaseline =
+          DayIntakeClassifier.computeTrailingBaselineKcal(
             completeIntakeHistory14,
           ) ??
           (baselineKcal > 0 ? baselineKcal : null);
@@ -277,7 +279,8 @@ class ExpenditureReplayRunner {
         explicitDayComplete: explicitComplete,
         isToday: false,
         overlappingFastHours: fastHours,
-        hasExtendedFastOverlap: fastHours != null &&
+        hasExtendedFastOverlap:
+            fastHours != null &&
             fastHours >= DayIntakeClassifier.minExtendedFastHours,
         isFastCompleted: fastHours != null,
       );
@@ -295,13 +298,12 @@ class ExpenditureReplayRunner {
       final isLogged = switch (classification) {
         DayIntakeClassification.completeLogged ||
         DayIntakeClassification.intentionalFast ||
-        DayIntakeClassification.wildcardChallengeDay =>
-          true,
+        DayIntakeClassification.wildcardChallengeDay => true,
         DayIntakeClassification.partialLogSuspect ||
-        DayIntakeClassification.unlogged =>
-          false,
+        DayIntakeClassification.unlogged => false,
       };
-      final isComplete = explicitComplete != false &&
+      final isComplete =
+          explicitComplete != false &&
           (classification == DayIntakeClassification.completeLogged ||
               classification == DayIntakeClassification.intentionalFast ||
               classification == DayIntakeClassification.wildcardChallengeDay ||
@@ -310,23 +312,25 @@ class ExpenditureReplayRunner {
       final bio = biometricsByDate[dStr];
       final workoutLoad = workoutsByDate[dStr] ?? 0.0;
 
-      records.add(ReplayDailyRecord(
-        date: cursor,
-        scaleWeightKg: scaleWeight,
-        intakeKcal: calories > 0.0 ? calories : null,
-        isLogged: isLogged,
-        isDayComplete: isComplete,
-        workoutLoadKcal: workoutLoad,
-        hasWorkoutOnDay: workoutLoad > 0.0,
-        hadExtendedFast:
-            classification == DayIntakeClassification.intentionalFast ||
-                (fastHours != null &&
-                    fastHours >= DayIntakeClassifier.minExtendedFastHours),
-        isPartialLog: isPartialLog,
-        classification: classification,
-        steps: bio?.steps,
-        stepSource: bio?.stepSource,
-      ));
+      records.add(
+        ReplayDailyRecord(
+          date: cursor,
+          scaleWeightKg: scaleWeight,
+          intakeKcal: calories > 0.0 ? calories : null,
+          isLogged: isLogged,
+          isDayComplete: isComplete,
+          workoutLoadKcal: workoutLoad,
+          hasWorkoutOnDay: workoutLoad > 0.0,
+          hadExtendedFast:
+              classification == DayIntakeClassification.intentionalFast ||
+              (fastHours != null &&
+                  fastHours >= DayIntakeClassifier.minExtendedFastHours),
+          isPartialLog: isPartialLog,
+          classification: classification,
+          steps: bio?.steps,
+          stepSource: bio?.stepSource,
+        ),
+      );
 
       cursor = DateTime(cursor.year, cursor.month, cursor.day + 1);
     }
@@ -376,10 +380,14 @@ class ExpenditureReplayRunner {
     final sorted = List<ReplayDailyRecord>.from(records)
       ..sort((a, b) => a.date.compareTo(b.date));
 
-    final firstWeight = initialWeightKg ??
-        sorted.map((r) => r.scaleWeightKg).firstWhere(
-            (w) => w != null && w.isFinite && w > 0.0,
-            orElse: () => null);
+    final firstWeight =
+        initialWeightKg ??
+        sorted
+            .map((r) => r.scaleWeightKg)
+            .firstWhere(
+              (w) => w != null && w.isFinite && w > 0.0,
+              orElse: () => null,
+            );
 
     final effectiveWarmup = sorted.length >= warmupDays + horizonDays + 1
         ? warmupDays
@@ -412,8 +420,9 @@ class ExpenditureReplayRunner {
     final loggedDays = sorted
         .where((r) => r.isLogged && !r.isPartialLog && (r.intakeKcal ?? 0) > 0)
         .length;
-    final stepDays =
-        sorted.where((r) => r.steps != null && r.steps! >= 0).length;
+    final stepDays = sorted
+        .where((r) => r.steps != null && r.steps! >= 0)
+        .length;
 
     return ExpenditureReplayReport(
       totalDays: sorted.length,
@@ -450,21 +459,23 @@ class ExpenditureReplayRunner {
     final completeIntakeWindow = <double>[];
 
     for (final rec in records) {
-      final state = filter.processDay(DailyExpenditureInputV5(
-        date: rec.date,
-        scaleWeightKg: rec.scaleWeightKg,
-        loggedIntakeKcal: rec.intakeKcal,
-        isLogged: rec.isLogged,
-        isDayComplete: rec.isDayComplete,
-        workoutLoadKcal: rec.workoutLoadKcal,
-        hasWorkoutOnDay: rec.hasWorkoutOnDay,
-        sodiumMg: rec.sodiumMg,
-        hadExtendedFast: rec.hadExtendedFast,
-        isPartialLog: rec.isPartialLog,
-        classification: rec.classification,
-        steps: rec.steps,
-        stepSource: rec.stepSource,
-      ));
+      final state = filter.processDay(
+        DailyExpenditureInputV5(
+          date: rec.date,
+          scaleWeightKg: rec.scaleWeightKg,
+          loggedIntakeKcal: rec.intakeKcal,
+          isLogged: rec.isLogged,
+          isDayComplete: rec.isDayComplete,
+          workoutLoadKcal: rec.workoutLoadKcal,
+          hasWorkoutOnDay: rec.hasWorkoutOnDay,
+          sodiumMg: rec.sodiumMg,
+          hadExtendedFast: rec.hadExtendedFast,
+          isPartialLog: rec.isPartialLog,
+          classification: rec.classification,
+          steps: rec.steps,
+          stepSource: rec.stepSource,
+        ),
+      );
       states.add(state);
 
       final intake = rec.intakeKcal;
@@ -481,7 +492,7 @@ class ExpenditureReplayRunner {
       }
       final meanIntake = completeIntakeWindow.isNotEmpty
           ? completeIntakeWindow.reduce((a, b) => a + b) /
-              completeIntakeWindow.length
+                completeIntakeWindow.length
           : state.expenditureKcal;
       trailingMeanIntakes.add(meanIntake);
     }
@@ -503,7 +514,8 @@ class ExpenditureReplayRunner {
           w14 <= 0.0) {
         continue;
       }
-      final predictedDeltaKg = horizonDays *
+      final predictedDeltaKg =
+          horizonDays *
           (trailingMeanIntakes[i] - states[i].expenditureKcal) /
           kcalPerKg;
       final actualDeltaKg = w14 - w0;
@@ -519,7 +531,8 @@ class ExpenditureReplayRunner {
         final t0 = states[i].trendWeightKg;
         final t14 = states[i + horizonDays].trendWeightKg;
         if (t0 <= 0.0 || t14 <= 0.0) continue;
-        final predictedDeltaKg = horizonDays *
+        final predictedDeltaKg =
+            horizonDays *
             (trailingMeanIntakes[i] - states[i].expenditureKcal) /
             kcalPerKg;
         final actualDeltaKg = t14 - t0;
@@ -566,24 +579,32 @@ class ExpenditureReplayRunner {
       if (item is! Map<String, dynamic>) continue;
       final rawDate = item['date'] as String?;
       if (rawDate == null) continue;
-      records.add(ReplayDailyRecord(
-        date: _parseDateKey(rawDate),
-        scaleWeightKg:
-            _numFrom(item, const ['scaleWeightKg', 'weightKg', 'weight_kg']),
-        intakeKcal: _numFrom(
-            item, const ['intakeKcal', 'calories', 'loggedIntakeKcal']),
-        isLogged: (item['isLogged'] as bool?) ?? true,
-        isDayComplete: (item['isDayComplete'] as bool?) ?? true,
-        workoutLoadKcal:
-            _numFrom(item, const ['workoutLoadKcal', 'activeKcal']) ?? 0.0,
-        hasWorkoutOnDay: (item['hasWorkoutOnDay'] as bool?) ?? false,
-        sodiumMg: _numFrom(item, const ['sodiumMg', 'sodium_mg']),
-        hadExtendedFast: (item['hadExtendedFast'] as bool?) ?? false,
-        isPartialLog: (item['isPartialLog'] as bool?) ?? false,
-        steps: _numFrom(item, const ['steps'])?.round(),
-        stepSource: _stringFrom(item, const ['stepSource', 'step_source']),
-        trueTdeeKcal: _numFrom(item, const ['trueTdeeKcal']),
-      ));
+      records.add(
+        ReplayDailyRecord(
+          date: _parseDateKey(rawDate),
+          scaleWeightKg: _numFrom(item, const [
+            'scaleWeightKg',
+            'weightKg',
+            'weight_kg',
+          ]),
+          intakeKcal: _numFrom(item, const [
+            'intakeKcal',
+            'calories',
+            'loggedIntakeKcal',
+          ]),
+          isLogged: (item['isLogged'] as bool?) ?? true,
+          isDayComplete: (item['isDayComplete'] as bool?) ?? true,
+          workoutLoadKcal:
+              _numFrom(item, const ['workoutLoadKcal', 'activeKcal']) ?? 0.0,
+          hasWorkoutOnDay: (item['hasWorkoutOnDay'] as bool?) ?? false,
+          sodiumMg: _numFrom(item, const ['sodiumMg', 'sodium_mg']),
+          hadExtendedFast: (item['hadExtendedFast'] as bool?) ?? false,
+          isPartialLog: (item['isPartialLog'] as bool?) ?? false,
+          steps: _numFrom(item, const ['steps'])?.round(),
+          stepSource: _stringFrom(item, const ['stepSource', 'step_source']),
+          trueTdeeKcal: _numFrom(item, const ['trueTdeeKcal']),
+        ),
+      );
     }
     if (records.isEmpty) {
       throw const FormatException('Replay JSON days array is empty.');
@@ -602,8 +623,12 @@ class ExpenditureReplayRunner {
     for (final item in raw) {
       if (item is! Map<String, dynamic>) continue;
       final dateStr = item['date'] as String?;
-      final kg =
-          _numFrom(item, const ['weightKg', 'weight_kg', 'weight', 'kg']);
+      final kg = _numFrom(item, const [
+        'weightKg',
+        'weight_kg',
+        'weight',
+        'kg',
+      ]);
       if (dateStr == null || kg == null || !kg.isFinite || kg <= 0.0) {
         continue;
       }
@@ -643,8 +668,10 @@ class ExpenditureReplayRunner {
       if (dateStr == null) continue;
       final steps = _numFrom(item, const ['steps'])?.round();
       final source = _stringFrom(item, const ['stepSource', 'step_source']);
-      out[_normalizeDateStr(dateStr)] =
-          _BioPoint(steps: steps, stepSource: source);
+      out[_normalizeDateStr(dateStr)] = _BioPoint(
+        steps: steps,
+        stepSource: source,
+      );
     }
     return out;
   }
@@ -654,12 +681,18 @@ class ExpenditureReplayRunner {
     if (raw is! List) return out;
     for (final item in raw) {
       if (item is! Map<String, dynamic>) continue;
-      final rawDate =
-          _stringFrom(item, const ['date', 'start_time', 'startTime']);
+      final rawDate = _stringFrom(item, const [
+        'date',
+        'start_time',
+        'startTime',
+      ]);
       if (rawDate == null) continue;
       final key = _normalizeDateStr(rawDate);
-      final explicitKcal =
-          _numFrom(item, const ['calories_burned', 'caloriesBurned', 'kcal']);
+      final explicitKcal = _numFrom(item, const [
+        'calories_burned',
+        'caloriesBurned',
+        'kcal',
+      ]);
       final mins =
           _numFrom(item, const ['duration_minutes', 'durationMinutes']) ?? 0.0;
       final kcal = (explicitKcal != null && explicitKcal > 0)
@@ -691,15 +724,12 @@ class ExpenditureReplayRunner {
       final state = (item['state'] as String? ?? 'completed').toLowerCase();
       if (state == 'broken_early') continue;
       final startRaw = _stringFrom(item, const ['start_time', 'startTime']);
-      final endRaw = _stringFrom(
-        item,
-        const [
-          'actual_end_time',
-          'actualEndTime',
-          'target_end_time',
-          'targetEndTime',
-        ],
-      );
+      final endRaw = _stringFrom(item, const [
+        'actual_end_time',
+        'actualEndTime',
+        'target_end_time',
+        'targetEndTime',
+      ]);
       if (startRaw == null || endRaw == null) continue;
       final start = DateTime.tryParse(startRaw);
       final end = DateTime.tryParse(endRaw);

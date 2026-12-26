@@ -16,187 +16,202 @@ void main() {
 
   group('Card06TdeeBlueprint', () {
     testWidgets(
-        'renders metrics, toggles override & distribution, and gates continue on disclaimer',
-        (tester) async {
-      double? reportedOverride;
-      String? reportedMode;
-      var nextCalls = 0;
+      'renders metrics, toggles override & distribution, and gates continue on disclaimer',
+      (tester) async {
+        double? reportedOverride;
+        String? reportedMode;
+        var nextCalls = 0;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.darkTheme,
-          home: Scaffold(
-            body: Card06TdeeBlueprint(
-              tdeeKcal: 2400,
-              bmrKcal: 1700,
-              targetCalories: 1950,
-              proteinGrams: 150,
-              carbsGrams: 200,
-              fatGrams: 60,
-              initialOverrideKcal: null,
-              initialDistributionMode: 'even',
-              workoutDays: const {1, 3, 5},
-              onBlueprintChanged: ({
-                required double? customTdeeOverride,
-                required String distributionMode,
-              }) {
-                reportedOverride = customTdeeOverride;
-                reportedMode = distributionMode;
-              },
-              onNext: () => nextCalls++,
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: Scaffold(
+              body: Card06TdeeBlueprint(
+                tdeeKcal: 2400,
+                bmrKcal: 1700,
+                targetCalories: 1950,
+                proteinGrams: 150,
+                carbsGrams: 200,
+                fatGrams: 60,
+                initialOverrideKcal: null,
+                initialDistributionMode: 'even',
+                workoutDays: const {1, 3, 5},
+                onBlueprintChanged:
+                    ({
+                      required double? customTdeeOverride,
+                      required String distributionMode,
+                    }) {
+                      reportedOverride = customTdeeOverride;
+                      reportedMode = distributionMode;
+                    },
+                onNext: () => nextCalls++,
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('150g'),
-        200.0,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('150g'), findsOneWidget);
-      expect(find.text('200g'), findsOneWidget);
-      expect(find.text('60g'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('150g'),
+          200.0,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('150g'), findsOneWidget);
+        expect(find.text('200g'), findsOneWidget);
+        expect(find.text('60g'), findsOneWidget);
 
-      // Cannot proceed before disclaimer acknowledged
-      await tester.tap(find.byKey(const Key('onboarding_card_6_continue_btn')));
-      await tester.pump();
-      expect(nextCalls, 0);
+        // Cannot proceed before disclaimer acknowledged
+        await tester.tap(
+          find.byKey(const Key('onboarding_card_6_continue_btn')),
+        );
+        await tester.pump();
+        expect(nextCalls, 0);
 
-      // Toggle override on -> invalid value shows validation error
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('step_13_override_toggle')),
-        -200.0,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.tap(find.byKey(const Key('step_13_override_toggle')));
-      await tester.pumpAndSettle();
-      await tester
-          .ensureVisible(find.byKey(const Key('step_13_override_input')));
-      await tester.enterText(
-        find.byKey(const Key('step_13_override_input')),
-        '500',
-      );
-      await tester.pump();
-      expect(
-          find.text('Must be between 800 and 6,000 kcal/day'), findsOneWidget);
-      expect(reportedOverride, isNull);
+        // Toggle override on -> invalid value shows validation error
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('step_13_override_toggle')),
+          -200.0,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.byKey(const Key('step_13_override_toggle')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(const Key('step_13_override_input')),
+        );
+        await tester.enterText(
+          find.byKey(const Key('step_13_override_input')),
+          '500',
+        );
+        await tester.pump();
+        expect(
+          find.text('Must be between 800 and 6,000 kcal/day'),
+          findsOneWidget,
+        );
+        expect(reportedOverride, isNull);
 
-      // Valid override updates callback
-      await tester.enterText(
-        find.byKey(const Key('step_13_override_input')),
-        '2600',
-      );
-      await tester.pump();
-      expect(reportedOverride, 2600);
+        // Valid override updates callback
+        await tester.enterText(
+          find.byKey(const Key('step_13_override_input')),
+          '2600',
+        );
+        await tester.pump();
+        expect(reportedOverride, 2600);
 
-      // Switch distribution mode
-      await tester.ensureVisible(find.byKey(const Key('step_21_mode_shifted')));
-      await tester.tap(find.byKey(const Key('step_21_mode_shifted')));
-      await tester.pumpAndSettle();
-      expect(reportedMode, 'shifted');
+        // Switch distribution mode
+        await tester.ensureVisible(
+          find.byKey(const Key('step_21_mode_shifted')),
+        );
+        await tester.tap(find.byKey(const Key('step_21_mode_shifted')));
+        await tester.pumpAndSettle();
+        expect(reportedMode, 'shifted');
 
-      // Acknowledge disclaimer and continue
-      await tester.tap(find.byKey(const Key('step_23_checkbox')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('onboarding_card_6_continue_btn')));
-      await tester.pump();
-      expect(nextCalls, 1);
-    });
+        // Acknowledge disclaimer and continue
+        await tester.tap(find.byKey(const Key('step_23_checkbox')));
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const Key('onboarding_card_6_continue_btn')),
+        );
+        await tester.pump();
+        expect(nextCalls, 1);
+      },
+    );
   });
 
   group('BatchDiaryToolbar', () {
     testWidgets(
-        'handles clear, delete confirm/cancel, copy, and move same-day guard',
-        (tester) async {
-      final db = AppDatabase.inMemory();
-      addTearDown(db.close);
+      'handles clear, delete confirm/cancel, copy, and move same-day guard',
+      (tester) async {
+        final db = AppDatabase.inMemory();
+        addTearDown(db.close);
 
-      final fixedNow = DateTime(2026, 5, 10, 12, 0);
-      final entryBase = FoodLogEntry(
-        id: 0,
-        date: '2026-05-10',
-        mealType: MealType.lunch,
-        foodId: 1,
-        foodName: 'Paneer Bowl',
-        servingQuantity: 1,
-        unitName: '100g',
-        gramWeight: 100,
-        calories: 265,
-        protein: 18,
-        carbs: 4,
-        fat: 20,
-        fiber: 0,
-        oilModifier: OilModifier.standard,
-        loggedAt: fixedNow,
-      );
-      final insertedId = db.insertFoodLog(entryBase);
-      final sampleEntry = entryBase.copyWith(id: insertedId);
+        final fixedNow = DateTime(2026, 5, 10, 12, 0);
+        final entryBase = FoodLogEntry(
+          id: 0,
+          date: '2026-05-10',
+          mealType: MealType.lunch,
+          foodId: 1,
+          foodName: 'Paneer Bowl',
+          servingQuantity: 1,
+          unitName: '100g',
+          gramWeight: 100,
+          calories: 265,
+          protein: 18,
+          carbs: 4,
+          fat: 20,
+          fiber: 0,
+          oilModifier: OilModifier.standard,
+          loggedAt: fixedNow,
+        );
+        final insertedId = db.insertFoodLog(entryBase);
+        final sampleEntry = entryBase.copyWith(id: insertedId);
 
-      var cleared = 0;
+        var cleared = 0;
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-            clockProvider.overrideWithValue(() => fixedNow),
-            selectedDateProvider.overrideWith((_) => '2026-05-10'),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: Scaffold(
-              body: BatchDiaryToolbar(
-                selectedIds: {insertedId},
-                dayLogs: [sampleEntry],
-                onClear: () => cleared++,
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              clockProvider.overrideWithValue(() => fixedNow),
+              selectedDateProvider.overrideWith(
+                () => SelectedDateNotifier('2026-05-10'),
+              ),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: Scaffold(
+                body: BatchDiaryToolbar(
+                  selectedIds: {insertedId},
+                  dayLogs: [sampleEntry],
+                  onClear: () => cleared++,
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('1 selected'), findsOneWidget);
+        expect(find.text('1 selected'), findsOneWidget);
 
-      // Clear button
-      await tester.tap(find.byTooltip('Clear selection'));
-      await tester.pump();
-      expect(cleared, 1);
+        // Clear button
+        await tester.tap(find.byTooltip('Clear selection'));
+        await tester.pump();
+        expect(cleared, 1);
 
-      // Move to same date shows same-day guard toast
-      await tester.tap(find.byTooltip('Move to date'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('already on'), findsOneWidget);
-      dismissSiqueSnackBars();
-      await tester.pump();
+        // Move to same date shows same-day guard toast
+        await tester.tap(find.byTooltip('Move to date'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('already on'), findsOneWidget);
+        dismissSiqueSnackBars();
+        await tester.pump();
 
-      // Delete dialog cancel preserves entry
-      await tester.tap(find.byTooltip('Delete selected'));
-      await tester.pumpAndSettle();
-      expect(find.text('Delete 1 selected item?'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(db.getFoodLogsForDate('2026-05-10'), hasLength(1));
+        // Delete dialog cancel preserves entry
+        await tester.tap(find.byTooltip('Delete selected'));
+        await tester.pumpAndSettle();
+        expect(find.text('Delete 1 selected item?'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(db.getFoodLogsForDate('2026-05-10'), hasLength(1));
 
-      // Delete dialog confirm deletes entry
-      await tester.tap(find.byTooltip('Delete selected'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
-      expect(cleared, 2);
-      expect(db.getFoodLogsForDate('2026-05-10'), isEmpty);
-      dismissSiqueSnackBars();
-      await tester.pump();
-    });
+        // Delete dialog confirm deletes entry
+        await tester.tap(find.byTooltip('Delete selected'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete'));
+        await tester.pumpAndSettle();
+        expect(cleared, 2);
+        expect(db.getFoodLogsForDate('2026-05-10'), isEmpty);
+        dismissSiqueSnackBars();
+        await tester.pump();
+      },
+    );
   });
 
   group('NutritionLabelOcrSheet', () {
-    testWidgets('shows parse error on invalid text and returns parsed product',
-        (tester) async {
+    testWidgets('shows parse error on invalid text and returns parsed product', (
+      tester,
+    ) async {
       BarcodeFoodProduct? parsedProduct;
 
       await tester.pumpWidget(

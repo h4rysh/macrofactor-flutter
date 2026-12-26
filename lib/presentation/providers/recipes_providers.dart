@@ -15,32 +15,35 @@ export 'package:sique/presentation/providers/food_log_providers.dart'
 
 /// Manages tenant-scoped Custom Recipes in SQLite and supports logging recipes
 /// either as a single combined entry or via Exploded Timeline Decomposition.
-class CustomRecipesNotifier extends StateNotifier<List<CustomRecipe>> {
-  CustomRecipesNotifier(this._ref) : super(_load(_ref));
+class CustomRecipesNotifier extends Notifier<List<CustomRecipe>> {
+  @override
+  List<CustomRecipe> build() {
+    ref.watch(userDataEpochProvider);
+    ref.watch(databaseProvider);
+    return _load();
+  }
 
-  final Ref _ref;
-
-  static List<CustomRecipe> _load(Ref ref) {
+  List<CustomRecipe> _load() {
     final db = ref.read(databaseProvider);
     return db.recipesDao.getAllRecipes(userId: db.currentUserId);
   }
 
   void refresh() {
-    state = _load(_ref);
+    state = _load();
   }
 
   void saveRecipe(CustomRecipe recipe) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     db.recipesDao.upsertRecipe(recipe, userId: db.currentUserId);
     refresh();
-    _ref.read(cloudSyncStateProvider.notifier).syncCustomRecipe(recipe);
+    ref.read(cloudSyncStateProvider.notifier).syncCustomRecipe(recipe);
   }
 
   void deleteRecipe(String recipeId) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     db.recipesDao.deleteRecipe(recipeId, userId: db.currentUserId);
     refresh();
-    _ref.read(cloudSyncStateProvider.notifier).deleteCustomRecipe(recipeId);
+    ref.read(cloudSyncStateProvider.notifier).deleteCustomRecipe(recipeId);
   }
 
   /// Logs [recipe] to `dailyFoodLogsProvider`.
@@ -55,7 +58,7 @@ class CustomRecipesNotifier extends StateNotifier<List<CustomRecipe>> {
     bool explodeIngredients = false,
   }) {
     final clampedServings = math.max(0.25, servings);
-    final logsNotifier = _ref.read(dailyFoodLogsProvider.notifier);
+    final logsNotifier = ref.read(dailyFoodLogsProvider.notifier);
 
     if (!explodeIngredients || recipe.ingredients.isEmpty) {
       logsNotifier.addEntry(
@@ -69,7 +72,7 @@ class CustomRecipesNotifier extends StateNotifier<List<CustomRecipe>> {
       return 1;
     }
 
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     final ratio = clampedServings / recipe.safeServings;
     final dateStr = DateFormat('yyyy-MM-dd').format(loggedAt);
     final batchEntries = <FoodLogEntry>[];
@@ -79,7 +82,8 @@ class CustomRecipesNotifier extends StateNotifier<List<CustomRecipe>> {
       final catalogFood = ing.foodId != 0 ? db.getFoodById(ing.foodId) : null;
       final per100Factor = 100.0 / safeGrams;
 
-      final food = catalogFood ??
+      final food =
+          catalogFood ??
           FoodItem(
             id: ing.foodId,
             uuid: 'ing_${ing.id}',
@@ -134,11 +138,9 @@ class CustomRecipesNotifier extends StateNotifier<List<CustomRecipe>> {
 }
 
 final customRecipesProvider =
-    StateNotifierProvider<CustomRecipesNotifier, List<CustomRecipe>>((ref) {
-  ref.watch(userDataEpochProvider);
-  ref.watch(databaseProvider);
-  return CustomRecipesNotifier(ref);
-});
+    NotifierProvider<CustomRecipesNotifier, List<CustomRecipe>>(
+      CustomRecipesNotifier.new,
+    );
 
 /// Offline-first barcode lookup service backed by `BarcodeDao` + OpenFoodFacts.
 final openFoodFactsServiceProvider = Provider<OpenFoodFactsService>((ref) {

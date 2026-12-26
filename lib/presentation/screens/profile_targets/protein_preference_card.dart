@@ -6,10 +6,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Card for selecting protein intake preference (Moderate, High, Extra High).
 class ProteinPreferenceCard extends ConsumerWidget {
-  const ProteinPreferenceCard({
-    super.key,
-    required this.profile,
-  });
+  const ProteinPreferenceCard({super.key, required this.profile});
 
   final UserProfile profile;
 
@@ -36,10 +33,7 @@ class ProteinPreferenceCard extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             'Protein intake protects lean body mass during energy deficits and supports muscle protein synthesis.',
-            style: TextStyle(
-              fontSize: 12,
-              color: context.sc.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -55,8 +49,9 @@ class ProteinPreferenceCard extends ConsumerWidget {
                     pref.displayName,
                     style: TextStyle(
                       fontSize: 12,
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: isSelected
                           ? context.sc.buttonText
                           : context.sc.textSecondary,
@@ -66,13 +61,16 @@ class ProteinPreferenceCard extends ConsumerWidget {
                   selectedColor: context.sc.protein,
                   backgroundColor: context.sc.cardElevated,
                   side: BorderSide(
-                    color:
-                        isSelected ? context.sc.protein : context.sc.cardBorder,
+                    color: isSelected
+                        ? context.sc.protein
+                        : context.sc.cardBorder,
                   ),
                   onSelected: (selected) {
                     if (selected) {
                       AppHaptics.selectionClick();
-                      ref.read(userProfileProvider.notifier).updateProfile(
+                      ref
+                          .read(userProfileProvider.notifier)
+                          .updateProfile(
                             profile.copyWith(proteinPreference: pref),
                           );
                     }

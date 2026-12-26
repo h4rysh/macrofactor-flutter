@@ -170,441 +170,464 @@ void main() {
     }
 
     test(
-        'applyCheckInV2 persists adapted MacroProgram, updated UserProfile, rollback JSONs, and proposedChallenges',
-        () {
-      final priorProfile = seedCoachedScenario();
-      final priorProgram = db.getCoachingProgram()!;
-      seedPriorActiveChallenges();
+      'applyCheckInV2 persists adapted MacroProgram, updated UserProfile, rollback JSONs, and proposedChallenges',
+      () {
+        final priorProfile = seedCoachedScenario();
+        final priorProgram = db.getCoachingProgram()!;
+        seedPriorActiveChallenges();
 
-      // Bump epoch so providers initialize cleanly from seeded DB
-      container.read(userDataEpochProvider.notifier).state++;
+        // Bump epoch so providers initialize cleanly from seeded DB
+        container.read(userDataEpochProvider.notifier).bump();
 
-      final rec = container.read(checkInRecommendationV2Provider);
-      expect(rec.isDue, isTrue);
-      expect(rec.proteinProtectionEnabled, isTrue);
-      expect(rec.deficitSoftened, isTrue);
-      expect(rec.proposedChallenges, isNotEmpty);
+        final rec = container.read(checkInRecommendationV2Provider);
+        expect(rec.isDue, isTrue);
+        expect(rec.proteinProtectionEnabled, isTrue);
+        expect(rec.deficitSoftened, isTrue);
+        expect(rec.proposedChallenges, isNotEmpty);
 
-      container.read(weeklyMacroProgramProvider.notifier).applyCheckInV2(rec);
+        container.read(weeklyMacroProgramProvider.notifier).applyCheckInV2(rec);
 
-      final updatedProgram = container.read(weeklyMacroProgramProvider);
-      final persistedProgram = db.getCoachingProgram()!;
-      expect(
-        updatedProgram.dailyAverageCalories,
-        equals(rec.suggestedProgram.dailyAverageCalories),
-      );
-      expect(
-        persistedProgram.dailyAverageCalories,
-        equals(rec.suggestedProgram.dailyAverageCalories),
-      );
-      expect(updatedProgram.lastCheckInDate, equals(now));
+        final updatedProgram = container.read(weeklyMacroProgramProvider);
+        final persistedProgram = db.getCoachingProgram()!;
+        expect(
+          updatedProgram.dailyAverageCalories,
+          equals(rec.suggestedProgram.dailyAverageCalories),
+        );
+        expect(
+          persistedProgram.dailyAverageCalories,
+          equals(rec.suggestedProgram.dailyAverageCalories),
+        );
+        expect(updatedProgram.lastCheckInDate, equals(now));
 
-      final updatedProfile = container.read(userProfileProvider);
-      final persistedProfile = db.getUserProfile()!;
-      expect(
-        updatedProfile.proteinPreference,
-        equals(ProteinPreference.high),
-      );
-      expect(
-        updatedProfile.weeklyRateOfChangePct,
-        closeTo(-0.75, 1e-6),
-      );
-      expect(
-        updatedProfile.distributionMode,
-        equals(rec.suggestedProfile.distributionMode),
-      );
-      expect(updatedProfile.allergies, equals(priorProfile.allergies));
-      expect(persistedProfile, equals(updatedProfile));
+        final updatedProfile = container.read(userProfileProvider);
+        final persistedProfile = db.getUserProfile()!;
+        expect(
+          updatedProfile.proteinPreference,
+          equals(ProteinPreference.high),
+        );
+        expect(updatedProfile.weeklyRateOfChangePct, closeTo(-0.75, 1e-6));
+        expect(
+          updatedProfile.distributionMode,
+          equals(rec.suggestedProfile.distributionMode),
+        );
+        expect(updatedProfile.allergies, equals(priorProfile.allergies));
+        expect(persistedProfile, equals(updatedProfile));
 
-      final history = container.read(coachingCheckInHistoryProvider);
-      expect(history, hasLength(1));
-      final savedCheckIn = history.first;
-      expect(savedCheckIn.isAccepted, isTrue);
-      expect(savedCheckIn.signalSummaryJson, isNotNull);
-      expect(savedCheckIn.appliedModificationsJson, isNotNull);
-      expect(savedCheckIn.previousProgramJson, isNotNull);
-      expect(savedCheckIn.previousProfileJson, isNotNull);
-      expect(savedCheckIn.previousChallengesJson, isNotNull);
+        final history = container.read(coachingCheckInHistoryProvider);
+        expect(history, hasLength(1));
+        final savedCheckIn = history.first;
+        expect(savedCheckIn.isAccepted, isTrue);
+        expect(savedCheckIn.signalSummaryJson, isNotNull);
+        expect(savedCheckIn.appliedModificationsJson, isNotNull);
+        expect(savedCheckIn.previousProgramJson, isNotNull);
+        expect(savedCheckIn.previousProfileJson, isNotNull);
+        expect(savedCheckIn.previousChallengesJson, isNotNull);
 
-      final decodedPrevProg = WeeklyMacroProgram.fromJson(
-        jsonDecode(savedCheckIn.previousProgramJson!) as Map<String, dynamic>,
-      );
-      expect(
-        decodedPrevProg.dailyAverageCalories,
-        equals(priorProgram.dailyAverageCalories),
-      );
-      final decodedPrevProfile = UserProfile.fromJson(
-        jsonDecode(savedCheckIn.previousProfileJson!) as Map<String, dynamic>,
-      );
-      expect(decodedPrevProfile, equals(priorProfile));
+        final decodedPrevProg = WeeklyMacroProgram.fromJson(
+          jsonDecode(savedCheckIn.previousProgramJson!) as Map<String, dynamic>,
+        );
+        expect(
+          decodedPrevProg.dailyAverageCalories,
+          equals(priorProgram.dailyAverageCalories),
+        );
+        final decodedPrevProfile = UserProfile.fromJson(
+          jsonDecode(savedCheckIn.previousProfileJson!) as Map<String, dynamic>,
+        );
+        expect(decodedPrevProfile, equals(priorProfile));
 
-      final activeChallenges = db.challengesDao.getActiveChallenges();
-      expect(
-        activeChallenges.map((c) => c.id).toSet(),
-        equals(rec.proposedChallenges.map((c) => c.id).toSet()),
-      );
-      expect(
-        container.read(weeklyChallengesProvider).map((c) => c.id).toSet(),
-        equals(rec.proposedChallenges.map((c) => c.id).toSet()),
-      );
+        final activeChallenges = db.challengesDao.getActiveChallenges();
+        expect(
+          activeChallenges.map((c) => c.id).toSet(),
+          equals(rec.proposedChallenges.map((c) => c.id).toSet()),
+        );
+        expect(
+          container.read(weeklyChallengesProvider).map((c) => c.id).toSet(),
+          equals(rec.proposedChallenges.map((c) => c.id).toSet()),
+        );
 
-      final afterRec = container.read(checkInRecommendationV2Provider);
-      expect(afterRec.isDue, isFalse);
-      expect(afterRec.daysUntilNextCheckIn, equals(7));
-    });
+        final afterRec = container.read(checkInRecommendationV2Provider);
+        expect(afterRec.isDue, isFalse);
+        expect(afterRec.daysUntilNextCheckIn, equals(7));
+      },
+    );
 
     test(
-        'declineCheckInV2 retains exact prior MacroProgram & UserProfile, rolls challenges, and sets isDue = false',
-        () {
-      final priorProfile = seedCoachedScenario();
-      final priorProgram = db.getCoachingProgram()!;
-      seedPriorActiveChallenges();
-      container.read(userDataEpochProvider.notifier).state++;
+      'declineCheckInV2 retains exact prior MacroProgram & UserProfile, rolls challenges, and sets isDue = false',
+      () {
+        final priorProfile = seedCoachedScenario();
+        final priorProgram = db.getCoachingProgram()!;
+        seedPriorActiveChallenges();
+        container.read(userDataEpochProvider.notifier).bump();
 
-      final rec = container.read(checkInRecommendationV2Provider);
-      expect(rec.isDue, isTrue);
-      expect(rec.proposedChallenges, isNotEmpty);
+        final rec = container.read(checkInRecommendationV2Provider);
+        expect(rec.isDue, isTrue);
+        expect(rec.proposedChallenges, isNotEmpty);
 
-      container.read(weeklyMacroProgramProvider.notifier).declineCheckInV2(rec);
+        container
+            .read(weeklyMacroProgramProvider.notifier)
+            .declineCheckInV2(rec);
 
-      final afterProgram = container.read(weeklyMacroProgramProvider);
-      expect(
-        afterProgram.dailyAverageCalories,
-        equals(priorProgram.dailyAverageCalories),
-      );
-      expect(afterProgram.days, equals(priorProgram.days));
-      expect(afterProgram.allocationType, equals(priorProgram.allocationType));
-      expect(afterProgram.lastCheckInDate, equals(now));
+        final afterProgram = container.read(weeklyMacroProgramProvider);
+        expect(
+          afterProgram.dailyAverageCalories,
+          equals(priorProgram.dailyAverageCalories),
+        );
+        expect(afterProgram.days, equals(priorProgram.days));
+        expect(
+          afterProgram.allocationType,
+          equals(priorProgram.allocationType),
+        );
+        expect(afterProgram.lastCheckInDate, equals(now));
 
-      final afterProfile = container.read(userProfileProvider);
-      expect(afterProfile, equals(priorProfile));
-      expect(db.getUserProfile(), equals(priorProfile));
+        final afterProfile = container.read(userProfileProvider);
+        expect(afterProfile, equals(priorProfile));
+        expect(db.getUserProfile(), equals(priorProfile));
 
-      final history = db.getCoachingCheckIns();
-      expect(history, hasLength(1));
-      expect(history.first.isAccepted, isFalse);
-      expect(history.first.previousProgramJson, isNotNull);
-      expect(history.first.previousProfileJson, isNotNull);
-      expect(history.first.previousChallengesJson, isNotNull);
+        final history = db.getCoachingCheckIns();
+        expect(history, hasLength(1));
+        expect(history.first.isAccepted, isFalse);
+        expect(history.first.previousProgramJson, isNotNull);
+        expect(history.first.previousProfileJson, isNotNull);
+        expect(history.first.previousChallengesJson, isNotNull);
 
-      final activeIds =
-          db.challengesDao.getActiveChallenges().map((c) => c.id).toSet();
-      expect(
-        activeIds,
-        equals(rec.proposedChallenges.map((c) => c.id).toSet()),
-      );
-      expect(container.read(checkInRecommendationV2Provider).isDue, isFalse);
-    });
-
-    test(
-        'Manual mode rolloverManualChallengesCheckIn rolls challenges without touching targets; skipManualChallengesCheckIn preserves challenges',
-        () {
-      final manualProfile = seedCoachedScenario(
-        mode: ProgramMode.manual,
-        withRapidLossAndSignals: false,
-      );
-      final priorProgram = db.getCoachingProgram()!;
-      final priorChallenges = seedPriorActiveChallenges();
-      container.read(userDataEpochProvider.notifier).state++;
-
-      final rec = container.read(checkInRecommendationV2Provider);
-      expect(rec.isDue, isTrue);
-      expect(rec.isManualMode, isTrue);
-      expect(rec.proposedChallenges, isNotEmpty);
-
-      // 1. Roll Over Weekly Challenges
-      container
-          .read(weeklyMacroProgramProvider.notifier)
-          .rolloverManualChallengesCheckIn(rec);
-
-      expect(
-        container.read(weeklyMacroProgramProvider).dailyAverageCalories,
-        equals(priorProgram.dailyAverageCalories),
-      );
-      expect(
-        container.read(weeklyMacroProgramProvider).days,
-        equals(priorProgram.days),
-      );
-      expect(container.read(userProfileProvider), equals(manualProfile));
-      expect(
-        db.challengesDao.getActiveChallenges().map((c) => c.id).toSet(),
-        equals(rec.proposedChallenges.map((c) => c.id).toSet()),
-      );
-      expect(container.read(checkInRecommendationV2Provider).isDue, isFalse);
-
-      // Revert back so we can test Skip This Week cleanly
-      expect(
-        container.read(weeklyMacroProgramProvider.notifier).revertLastCheckIn(),
-        isTrue,
-      );
-      expect(container.read(checkInRecommendationV2Provider).isDue, isTrue);
-      expect(
-        db.challengesDao.getActiveChallenges().map((c) => c.id).toSet(),
-        equals(priorChallenges.map((c) => c.id).toSet()),
-      );
-
-      // 2. Skip This Week
-      final rec2 = container.read(checkInRecommendationV2Provider);
-      container
-          .read(weeklyMacroProgramProvider.notifier)
-          .skipManualChallengesCheckIn(rec2);
-
-      expect(
-        container.read(weeklyMacroProgramProvider).dailyAverageCalories,
-        equals(priorProgram.dailyAverageCalories),
-      );
-      expect(container.read(userProfileProvider), equals(manualProfile));
-      expect(
-        db.challengesDao.getActiveChallenges().map((c) => c.id).toSet(),
-        equals(priorChallenges.map((c) => c.id).toSet()),
-      );
-      expect(container.read(checkInRecommendationV2Provider).isDue, isFalse);
-      expect(db.getCoachingCheckIns().single.isAccepted, isFalse);
-    });
+        final activeIds = db.challengesDao
+            .getActiveChallenges()
+            .map((c) => c.id)
+            .toSet();
+        expect(
+          activeIds,
+          equals(rec.proposedChallenges.map((c) => c.id).toSet()),
+        );
+        expect(container.read(checkInRecommendationV2Provider).isDue, isFalse);
+      },
+    );
 
     test(
-        'revertLastCheckIn after Accept restores exact pre-check-in program, profile, and prior challenges + progress, discarding new-week challenges',
-        () {
-      final priorProfile = seedCoachedScenario();
-      final priorProgram = db.getCoachingProgram()!;
-      final priorChallenges = seedPriorActiveChallenges();
-      container.read(userDataEpochProvider.notifier).state++;
+      'Manual mode rolloverManualChallengesCheckIn rolls challenges without touching targets; skipManualChallengesCheckIn preserves challenges',
+      () {
+        final manualProfile = seedCoachedScenario(
+          mode: ProgramMode.manual,
+          withRapidLossAndSignals: false,
+        );
+        final priorProgram = db.getCoachingProgram()!;
+        final priorChallenges = seedPriorActiveChallenges();
+        container.read(userDataEpochProvider.notifier).bump();
 
-      final rec = container.read(checkInRecommendationV2Provider);
-      container.read(weeklyMacroProgramProvider.notifier).applyCheckInV2(rec);
+        final rec = container.read(checkInRecommendationV2Provider);
+        expect(rec.isDue, isTrue);
+        expect(rec.isManualMode, isTrue);
+        expect(rec.proposedChallenges, isNotEmpty);
 
-      // Simulate new-week challenge progress & completion before reverting
-      final newChallenges = db.challengesDao.getActiveChallenges();
-      expect(newChallenges, isNotEmpty);
-      final newChId = newChallenges.first.id;
-      db.challengesDao.recordDailyProgress(
-        newChId,
-        _fmtDate(now),
-        1.0,
-        true,
-      );
-      db.challengesDao.updateChallengeProgress(
-        newChId,
-        1.0,
-        status: ChallengeStatus.completed,
-        completedAt: now,
-      );
+        // 1. Roll Over Weekly Challenges
+        container
+            .read(weeklyMacroProgramProvider.notifier)
+            .rolloverManualChallengesCheckIn(rec);
 
-      final reverted = container
-          .read(weeklyMacroProgramProvider.notifier)
-          .revertLastCheckIn();
-      expect(reverted, isTrue);
+        expect(
+          container.read(weeklyMacroProgramProvider).dailyAverageCalories,
+          equals(priorProgram.dailyAverageCalories),
+        );
+        expect(
+          container.read(weeklyMacroProgramProvider).days,
+          equals(priorProgram.days),
+        );
+        expect(container.read(userProfileProvider), equals(manualProfile));
+        expect(
+          db.challengesDao.getActiveChallenges().map((c) => c.id).toSet(),
+          equals(rec.proposedChallenges.map((c) => c.id).toSet()),
+        );
+        expect(container.read(checkInRecommendationV2Provider).isDue, isFalse);
 
-      // Check-in row deleted & isDue returns true
-      expect(db.getCoachingCheckIns(), isEmpty);
-      expect(container.read(coachingCheckInHistoryProvider), isEmpty);
-      expect(container.read(checkInRecommendationV2Provider).isDue, isTrue);
+        // Revert back so we can test Skip This Week cleanly
+        expect(
+          container
+              .read(weeklyMacroProgramProvider.notifier)
+              .revertLastCheckIn(),
+          isTrue,
+        );
+        expect(container.read(checkInRecommendationV2Provider).isDue, isTrue);
+        expect(
+          db.challengesDao.getActiveChallenges().map((c) => c.id).toSet(),
+          equals(priorChallenges.map((c) => c.id).toSet()),
+        );
 
-      // Exact program restored
-      final restoredProgram = container.read(weeklyMacroProgramProvider);
-      expect(restoredProgram.id, equals(priorProgram.id));
-      expect(
-        restoredProgram.dailyAverageCalories,
-        equals(priorProgram.dailyAverageCalories),
-      );
-      expect(restoredProgram.days, equals(priorProgram.days));
-      expect(
-        restoredProgram.lastCheckInDate,
-        equals(priorProgram.lastCheckInDate),
-      );
-      expect(
-        db.getCoachingProgram()!.dailyAverageCalories,
-        equals(priorProgram.dailyAverageCalories),
-      );
+        // 2. Skip This Week
+        final rec2 = container.read(checkInRecommendationV2Provider);
+        container
+            .read(weeklyMacroProgramProvider.notifier)
+            .skipManualChallengesCheckIn(rec2);
 
-      // Exact profile restored
-      expect(container.read(userProfileProvider), equals(priorProfile));
-      expect(db.getUserProfile(), equals(priorProfile));
-
-      // Exact prior challenges + progress restored, new-week challenges discarded
-      final restoredActive = db.challengesDao.getActiveChallenges();
-      expect(
-        restoredActive.map((c) => c.id).toSet(),
-        equals(priorChallenges.map((c) => c.id).toSet()),
-      );
-      final restoredC1 =
-          restoredActive.firstWhere((c) => c.id == priorChallenges.first.id);
-      expect(restoredC1.currentValue, equals(2.0));
-      expect(restoredC1.status, equals(ChallengeStatus.active));
-      expect(
-        db.challengesDao.getDailyCompletionDots(restoredC1),
-        contains(true),
-      );
-
-      final providerChallenges = container.read(weeklyChallengesProvider);
-      expect(
-        providerChallenges.map((c) => c.id).toSet(),
-        equals(priorChallenges.map((c) => c.id).toSet()),
-      );
-      expect(
-        providerChallenges
-            .firstWhere((c) => c.id == priorChallenges.first.id)
-            .currentValue,
-        equals(2.0),
-      );
-
-      // New-week challenge row & daily progress completely removed
-      final leftoverNewRows = db.rawDb.select(
-        'SELECT COUNT(*) AS cnt FROM weekly_challenges WHERE id = ?;',
-        [newChId],
-      );
-      expect(leftoverNewRows.first['cnt'], equals(0));
-      final leftoverProgressRows = db.rawDb.select(
-        'SELECT COUNT(*) AS cnt FROM challenge_daily_progress WHERE challenge_id = ?;',
-        [newChId],
-      );
-      expect(leftoverProgressRows.first['cnt'], equals(0));
-    });
+        expect(
+          container.read(weeklyMacroProgramProvider).dailyAverageCalories,
+          equals(priorProgram.dailyAverageCalories),
+        );
+        expect(container.read(userProfileProvider), equals(manualProfile));
+        expect(
+          db.challengesDao.getActiveChallenges().map((c) => c.id).toSet(),
+          equals(priorChallenges.map((c) => c.id).toSet()),
+        );
+        expect(container.read(checkInRecommendationV2Provider).isDue, isFalse);
+        expect(db.getCoachingCheckIns().single.isAccepted, isFalse);
+      },
+    );
 
     test(
-        'revertLastCheckIn after Keep restores exact pre-check-in program, profile, and prior challenges + progress',
-        () {
-      final priorProfile = seedCoachedScenario();
-      final priorProgram = db.getCoachingProgram()!;
-      final priorChallenges = seedPriorActiveChallenges();
-      container.read(userDataEpochProvider.notifier).state++;
+      'revertLastCheckIn after Accept restores exact pre-check-in program, profile, and prior challenges + progress, discarding new-week challenges',
+      () {
+        final priorProfile = seedCoachedScenario();
+        final priorProgram = db.getCoachingProgram()!;
+        final priorChallenges = seedPriorActiveChallenges();
+        container.read(userDataEpochProvider.notifier).bump();
 
-      final rec = container.read(checkInRecommendationV2Provider);
-      container.read(weeklyMacroProgramProvider.notifier).declineCheckInV2(rec);
-      expect(container.read(checkInRecommendationV2Provider).isDue, isFalse);
+        final rec = container.read(checkInRecommendationV2Provider);
+        container.read(weeklyMacroProgramProvider.notifier).applyCheckInV2(rec);
 
-      final reverted = container
-          .read(weeklyMacroProgramProvider.notifier)
-          .revertLastCheckIn();
-      expect(reverted, isTrue);
+        // Simulate new-week challenge progress & completion before reverting
+        final newChallenges = db.challengesDao.getActiveChallenges();
+        expect(newChallenges, isNotEmpty);
+        final newChId = newChallenges.first.id;
+        db.challengesDao.recordDailyProgress(newChId, _fmtDate(now), 1.0, true);
+        db.challengesDao.updateChallengeProgress(
+          newChId,
+          1.0,
+          status: ChallengeStatus.completed,
+          completedAt: now,
+        );
 
-      expect(db.getCoachingCheckIns(), isEmpty);
-      expect(container.read(checkInRecommendationV2Provider).isDue, isTrue);
-      expect(
-        container.read(weeklyMacroProgramProvider).lastCheckInDate,
-        equals(priorProgram.lastCheckInDate),
-      );
-      expect(container.read(userProfileProvider), equals(priorProfile));
-      final restoredActive = db.challengesDao.getActiveChallenges();
-      expect(
-        restoredActive.map((c) => c.id).toSet(),
-        equals(priorChallenges.map((c) => c.id).toSet()),
-      );
-      expect(
-        restoredActive
-            .firstWhere((c) => c.id == priorChallenges.first.id)
-            .currentValue,
-        equals(2.0),
-      );
-    });
+        final reverted = container
+            .read(weeklyMacroProgramProvider.notifier)
+            .revertLastCheckIn();
+        expect(reverted, isTrue);
+
+        // Check-in row deleted & isDue returns true
+        expect(db.getCoachingCheckIns(), isEmpty);
+        expect(container.read(coachingCheckInHistoryProvider), isEmpty);
+        expect(container.read(checkInRecommendationV2Provider).isDue, isTrue);
+
+        // Exact program restored
+        final restoredProgram = container.read(weeklyMacroProgramProvider);
+        expect(restoredProgram.id, equals(priorProgram.id));
+        expect(
+          restoredProgram.dailyAverageCalories,
+          equals(priorProgram.dailyAverageCalories),
+        );
+        expect(restoredProgram.days, equals(priorProgram.days));
+        expect(
+          restoredProgram.lastCheckInDate,
+          equals(priorProgram.lastCheckInDate),
+        );
+        expect(
+          db.getCoachingProgram()!.dailyAverageCalories,
+          equals(priorProgram.dailyAverageCalories),
+        );
+
+        // Exact profile restored
+        expect(container.read(userProfileProvider), equals(priorProfile));
+        expect(db.getUserProfile(), equals(priorProfile));
+
+        // Exact prior challenges + progress restored, new-week challenges discarded
+        final restoredActive = db.challengesDao.getActiveChallenges();
+        expect(
+          restoredActive.map((c) => c.id).toSet(),
+          equals(priorChallenges.map((c) => c.id).toSet()),
+        );
+        final restoredC1 = restoredActive.firstWhere(
+          (c) => c.id == priorChallenges.first.id,
+        );
+        expect(restoredC1.currentValue, equals(2.0));
+        expect(restoredC1.status, equals(ChallengeStatus.active));
+        expect(
+          db.challengesDao.getDailyCompletionDots(restoredC1),
+          contains(true),
+        );
+
+        final providerChallenges = container.read(weeklyChallengesProvider);
+        expect(
+          providerChallenges.map((c) => c.id).toSet(),
+          equals(priorChallenges.map((c) => c.id).toSet()),
+        );
+        expect(
+          providerChallenges
+              .firstWhere((c) => c.id == priorChallenges.first.id)
+              .currentValue,
+          equals(2.0),
+        );
+
+        // New-week challenge row & daily progress completely removed
+        final leftoverNewRows = db.rawDb.select(
+          'SELECT COUNT(*) AS cnt FROM weekly_challenges WHERE id = ?;',
+          [newChId],
+        );
+        expect(leftoverNewRows.first['cnt'], equals(0));
+        final leftoverProgressRows = db.rawDb.select(
+          'SELECT COUNT(*) AS cnt FROM challenge_daily_progress WHERE challenge_id = ?;',
+          [newChId],
+        );
+        expect(leftoverProgressRows.first['cnt'], equals(0));
+      },
+    );
 
     test(
-        'revertLastCheckIn guards missing/corrupted snapshots and isolates tenants',
-        () {
-      // 1. Empty history -> false
-      expect(
-        container.read(weeklyMacroProgramProvider.notifier).revertLastCheckIn(),
-        isFalse,
-      );
+      'revertLastCheckIn after Keep restores exact pre-check-in program, profile, and prior challenges + progress',
+      () {
+        final priorProfile = seedCoachedScenario();
+        final priorProgram = db.getCoachingProgram()!;
+        final priorChallenges = seedPriorActiveChallenges();
+        container.read(userDataEpochProvider.notifier).bump();
 
-      // 2. Missing snapshot (legacy check-in) -> false without deleting row
-      seedCoachedScenario(userId: 'tenant_a');
-      container.read(userDataEpochProvider.notifier).state++;
-      final legacyCheckIn = CoachingCheckIn(
-        id: 'legacy_1',
-        checkInDate: now,
-        previousCalories: 2000,
-        recommendedCalories: 1950,
-        expenditureKcal: 2500,
-        weightTrendKg: 75.0,
-        isAccepted: true,
-        statusNote: 'legacy',
-        createdAt: now,
-      );
-      db.insertCoachingCheckIn(legacyCheckIn, userId: 'tenant_a');
-      expect(
-        container.read(weeklyMacroProgramProvider.notifier).revertLastCheckIn(),
-        isFalse,
-      );
-      expect(db.getCoachingCheckIns(userId: 'tenant_a'), hasLength(1));
+        final rec = container.read(checkInRecommendationV2Provider);
+        container
+            .read(weeklyMacroProgramProvider.notifier)
+            .declineCheckInV2(rec);
+        expect(container.read(checkInRecommendationV2Provider).isDue, isFalse);
 
-      // 3. Corrupted snapshot JSON -> false without mutating DB
-      db.insertCoachingCheckIn(
-        CoachingCheckIn(
-          id: 'corrupt_1',
-          checkInDate: now.add(const Duration(days: 1)),
+        final reverted = container
+            .read(weeklyMacroProgramProvider.notifier)
+            .revertLastCheckIn();
+        expect(reverted, isTrue);
+
+        expect(db.getCoachingCheckIns(), isEmpty);
+        expect(container.read(checkInRecommendationV2Provider).isDue, isTrue);
+        expect(
+          container.read(weeklyMacroProgramProvider).lastCheckInDate,
+          equals(priorProgram.lastCheckInDate),
+        );
+        expect(container.read(userProfileProvider), equals(priorProfile));
+        final restoredActive = db.challengesDao.getActiveChallenges();
+        expect(
+          restoredActive.map((c) => c.id).toSet(),
+          equals(priorChallenges.map((c) => c.id).toSet()),
+        );
+        expect(
+          restoredActive
+              .firstWhere((c) => c.id == priorChallenges.first.id)
+              .currentValue,
+          equals(2.0),
+        );
+      },
+    );
+
+    test(
+      'revertLastCheckIn guards missing/corrupted snapshots and isolates tenants',
+      () {
+        // 1. Empty history -> false
+        expect(
+          container
+              .read(weeklyMacroProgramProvider.notifier)
+              .revertLastCheckIn(),
+          isFalse,
+        );
+
+        // 2. Missing snapshot (legacy check-in) -> false without deleting row
+        seedCoachedScenario(userId: 'tenant_a');
+        container.read(userDataEpochProvider.notifier).bump();
+        final legacyCheckIn = CoachingCheckIn(
+          id: 'legacy_1',
+          checkInDate: now,
           previousCalories: 2000,
           recommendedCalories: 1950,
           expenditureKcal: 2500,
           weightTrendKg: 75.0,
           isAccepted: true,
-          statusNote: 'corrupt',
-          createdAt: now.add(const Duration(days: 1)),
-          previousProgramJson: '{not-valid-json',
-          previousProfileJson: '{}',
-          previousChallengesJson: '[]',
-        ),
-        userId: 'tenant_a',
-      );
-      expect(
-        container.read(weeklyMacroProgramProvider.notifier).revertLastCheckIn(),
-        isFalse,
-      );
-      expect(db.getCoachingCheckIns(userId: 'tenant_a'), hasLength(2));
+          statusNote: 'legacy',
+          createdAt: now,
+        );
+        db.insertCoachingCheckIn(legacyCheckIn, userId: 'tenant_a');
+        expect(
+          container
+              .read(weeklyMacroProgramProvider.notifier)
+              .revertLastCheckIn(),
+          isFalse,
+        );
+        expect(db.getCoachingCheckIns(userId: 'tenant_a'), hasLength(1));
 
-      // Clean up legacy/corrupt rows for tenant_a and test multi-tenant isolation
-      db.deleteCoachingCheckIn('legacy_1', userId: 'tenant_a');
-      db.deleteCoachingCheckIn('corrupt_1', userId: 'tenant_a');
+        // 3. Corrupted snapshot JSON -> false without mutating DB
+        db.insertCoachingCheckIn(
+          CoachingCheckIn(
+            id: 'corrupt_1',
+            checkInDate: now.add(const Duration(days: 1)),
+            previousCalories: 2000,
+            recommendedCalories: 1950,
+            expenditureKcal: 2500,
+            weightTrendKg: 75.0,
+            isAccepted: true,
+            statusNote: 'corrupt',
+            createdAt: now.add(const Duration(days: 1)),
+            previousProgramJson: '{not-valid-json',
+            previousProfileJson: '{}',
+            previousChallengesJson: '[]',
+          ),
+          userId: 'tenant_a',
+        );
+        expect(
+          container
+              .read(weeklyMacroProgramProvider.notifier)
+              .revertLastCheckIn(),
+          isFalse,
+        );
+        expect(db.getCoachingCheckIns(userId: 'tenant_a'), hasLength(2));
 
-      // Apply check-in for tenant_a
-      seedPriorActiveChallenges(userId: 'tenant_a');
-      container.read(userDataEpochProvider.notifier).state++;
-      final recA = container.read(checkInRecommendationV2Provider);
-      container.read(weeklyMacroProgramProvider.notifier).applyCheckInV2(recA);
+        // Clean up legacy/corrupt rows for tenant_a and test multi-tenant isolation
+        db.deleteCoachingCheckIn('legacy_1', userId: 'tenant_a');
+        db.deleteCoachingCheckIn('corrupt_1', userId: 'tenant_a');
 
-      // Apply check-in for tenant_b
-      final profileB = seedCoachedScenario(userId: 'tenant_b');
-      final priorChallengesB = seedPriorActiveChallenges(userId: 'tenant_b');
-      container.read(userDataEpochProvider.notifier).state++;
-      final recB = container.read(checkInRecommendationV2Provider);
-      container.read(weeklyMacroProgramProvider.notifier).applyCheckInV2(recB);
-      final programBAfter = db.getCoachingProgram(userId: 'tenant_b')!;
-      final profileBAfter = db.getUserProfile(userId: 'tenant_b')!;
-      final challengesBAfter =
-          db.challengesDao.getActiveChallenges(userId: 'tenant_b');
+        // Apply check-in for tenant_a
+        seedPriorActiveChallenges(userId: 'tenant_a');
+        container.read(userDataEpochProvider.notifier).bump();
+        final recA = container.read(checkInRecommendationV2Provider);
+        container
+            .read(weeklyMacroProgramProvider.notifier)
+            .applyCheckInV2(recA);
 
-      // Switch back to tenant_a and revert
-      db.setUserId('tenant_a');
-      container.read(userDataEpochProvider.notifier).state++;
-      expect(
-        container.read(weeklyMacroProgramProvider.notifier).revertLastCheckIn(),
-        isTrue,
-      );
+        // Apply check-in for tenant_b
+        final profileB = seedCoachedScenario(userId: 'tenant_b');
+        final priorChallengesB = seedPriorActiveChallenges(userId: 'tenant_b');
+        container.read(userDataEpochProvider.notifier).bump();
+        final recB = container.read(checkInRecommendationV2Provider);
+        container
+            .read(weeklyMacroProgramProvider.notifier)
+            .applyCheckInV2(recB);
+        final programBAfter = db.getCoachingProgram(userId: 'tenant_b')!;
+        final profileBAfter = db.getUserProfile(userId: 'tenant_b')!;
+        final challengesBAfter = db.challengesDao.getActiveChallenges(
+          userId: 'tenant_b',
+        );
 
-      // tenant_a reverted, tenant_b completely untouched
-      expect(db.getCoachingCheckIns(userId: 'tenant_a'), isEmpty);
-      expect(db.getCoachingCheckIns(userId: 'tenant_b'), hasLength(1));
-      expect(
-        db.getCoachingProgram(userId: 'tenant_b')!.id,
-        equals(programBAfter.id),
-      );
-      expect(db.getUserProfile(userId: 'tenant_b'), equals(profileBAfter));
-      expect(profileBAfter.allergies, equals(profileB.allergies));
-      expect(
-        db.challengesDao
-            .getActiveChallenges(userId: 'tenant_b')
-            .map((c) => c.id)
-            .toSet(),
-        equals(challengesBAfter.map((c) => c.id).toSet()),
-      );
-      expect(
-        db.challengesDao
-            .getActiveChallenges(userId: 'tenant_b')
-            .map((c) => c.id)
-            .toSet()
-            .intersection(priorChallengesB.map((c) => c.id).toSet()),
-        isEmpty,
-      );
-    });
+        // Switch back to tenant_a and revert
+        db.setUserId('tenant_a');
+        container.read(userDataEpochProvider.notifier).bump();
+        expect(
+          container
+              .read(weeklyMacroProgramProvider.notifier)
+              .revertLastCheckIn(),
+          isTrue,
+        );
+
+        // tenant_a reverted, tenant_b completely untouched
+        expect(db.getCoachingCheckIns(userId: 'tenant_a'), isEmpty);
+        expect(db.getCoachingCheckIns(userId: 'tenant_b'), hasLength(1));
+        expect(
+          db.getCoachingProgram(userId: 'tenant_b')!.id,
+          equals(programBAfter.id),
+        );
+        expect(db.getUserProfile(userId: 'tenant_b'), equals(profileBAfter));
+        expect(profileBAfter.allergies, equals(profileB.allergies));
+        expect(
+          db.challengesDao
+              .getActiveChallenges(userId: 'tenant_b')
+              .map((c) => c.id)
+              .toSet(),
+          equals(challengesBAfter.map((c) => c.id).toSet()),
+        );
+        expect(
+          db.challengesDao
+              .getActiveChallenges(userId: 'tenant_b')
+              .map((c) => c.id)
+              .toSet()
+              .intersection(priorChallengesB.map((c) => c.id).toSet()),
+          isEmpty,
+        );
+      },
+    );
   });
 }

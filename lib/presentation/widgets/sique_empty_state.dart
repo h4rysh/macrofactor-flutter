@@ -41,10 +41,7 @@ class SiqueEmptyState extends StatelessWidget {
               decoration: BoxDecoration(
                 color: sc.cardSurface,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: sc.cardBorder,
-                  width: 1,
-                ),
+                border: Border.all(color: sc.cardBorder, width: 1),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,

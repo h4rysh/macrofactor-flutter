@@ -31,14 +31,16 @@ List<ReplayDailyRecord> _generatePureNoiseStepsRun({
     final stepNoise = ((rng.nextDouble() * 2.0 - 1.0) * 3000.0).round();
     final steps = math.max(0, baselineSteps + stepNoise);
 
-    records.add(ReplayDailyRecord(
-      date: start.add(Duration(days: i)),
-      scaleWeightKg: trueWeight + scaleNoise,
-      intakeKcal: dailyIntake + _nextGaussian(rng) * 40.0,
-      steps: steps,
-      stepSource: 'health_connect',
-      trueTdeeKcal: trueTdee,
-    ));
+    records.add(
+      ReplayDailyRecord(
+        date: start.add(Duration(days: i)),
+        scaleWeightKg: trueWeight + scaleNoise,
+        intakeKcal: dailyIntake + _nextGaussian(rng) * 40.0,
+        steps: steps,
+        stepSource: 'health_connect',
+        trueTdeeKcal: trueTdee,
+      ),
+    );
   }
   return records;
 }
@@ -67,14 +69,16 @@ List<ReplayDailyRecord> _generateInformativeStepShiftRun({
     final stepJitter = ((rng.nextDouble() * 2.0 - 1.0) * 400.0).round();
     final steps = (isShifted ? baseSteps + 5000 : baseSteps) + stepJitter;
 
-    records.add(ReplayDailyRecord(
-      date: start.add(Duration(days: i)),
-      scaleWeightKg: trueWeight + scaleNoise,
-      intakeKcal: dailyIntake,
-      steps: math.max(0, steps),
-      stepSource: 'health_connect',
-      trueTdeeKcal: trueTdee,
-    ));
+    records.add(
+      ReplayDailyRecord(
+        date: start.add(Duration(days: i)),
+        scaleWeightKg: trueWeight + scaleNoise,
+        intakeKcal: dailyIntake,
+        steps: math.max(0, steps),
+        stepSource: 'health_connect',
+        trueTdeeKcal: trueTdee,
+      ),
+    );
   }
   return records;
 }
@@ -163,10 +167,10 @@ void main() {
 
         // Measure post-shift TDEE error at day 10 after step increase
         const probeIdx = baselineDays + 10;
-        sumPostShiftErrOff +=
-            (offStates[probeIdx].expenditureKcal - targetTdee).abs();
-        sumPostShiftErrOn +=
-            (onStates[probeIdx].expenditureKcal - targetTdee).abs();
+        sumPostShiftErrOff += (offStates[probeIdx].expenditureKcal - targetTdee)
+            .abs();
+        sumPostShiftErrOn += (onStates[probeIdx].expenditureKcal - targetTdee)
+            .abs();
 
         // Measure days from shift start until within 50 kcal of new true TDEE
         int daysTo50Off = shiftedDays;
@@ -222,11 +226,7 @@ void main() {
           'mealType': 'breakfast',
           'calories': 1100.0,
         });
-        foodLogs.add({
-          'date': dStr,
-          'mealType': 'dinner',
-          'calories': 1100.0,
-        });
+        foodLogs.add({'date': dStr, 'mealType': 'dinner', 'calories': 1100.0});
         dailyBiometrics.add({
           'date': dStr,
           'steps': i < 21 ? 6000 : 12000,
@@ -247,10 +247,13 @@ void main() {
         'dailyBiometrics': dailyBiometrics,
       });
 
-      final lightweightReport =
-          ExpenditureReplayRunner.replayJsonString(lightweightPayload);
+      final lightweightReport = ExpenditureReplayRunner.replayJsonString(
+        lightweightPayload,
+      );
       expect(
-          lightweightReport.withoutStepPrior.evaluatedWindows, greaterThan(10));
+        lightweightReport.withoutStepPrior.evaluatedWindows,
+        greaterThan(10),
+      );
       expect(
         lightweightReport.withStepPrior.evaluatedWindows,
         equals(lightweightReport.withoutStepPrior.evaluatedWindows),
@@ -288,8 +291,9 @@ void main() {
         ],
       });
 
-      final backupReport =
-          ExpenditureReplayRunner.replayJsonString(backupPayload);
+      final backupReport = ExpenditureReplayRunner.replayJsonString(
+        backupPayload,
+      );
       expect(
         backupReport.withStepPrior.mae14dKg,
         closeTo(lightweightReport.withStepPrior.mae14dKg, 1e-6),
@@ -300,21 +304,18 @@ void main() {
       );
 
       // 3. CLI verification: missing arg/file exits non-zero; valid JSON fixture exits 0
-      final missingResult = await Process.run(
-        'dart',
-        ['run', 'bin/replay_expenditure.dart'],
-      );
+      final missingResult = await Process.run('dart', [
+        'run',
+        'bin/replay_expenditure.dart',
+      ]);
       expect(missingResult.exitCode, isNot(0));
 
-      final notFoundResult = await Process.run(
-        'dart',
-        [
-          'run',
-          'bin/replay_expenditure.dart',
-          '--input',
-          'nonexistent_replay_fixture.json',
-        ],
-      );
+      final notFoundResult = await Process.run('dart', [
+        'run',
+        'bin/replay_expenditure.dart',
+        '--input',
+        'nonexistent_replay_fixture.json',
+      ]);
       expect(notFoundResult.exitCode, isNot(0));
 
       final tempDir = await Directory.systemTemp.createTemp('sique_replay_');
@@ -326,10 +327,12 @@ void main() {
       final fixtureFile = File('${tempDir.path}/synthetic_export.json');
       await fixtureFile.writeAsString(lightweightPayload);
 
-      final cliResult = await Process.run(
-        'dart',
-        ['run', 'bin/replay_expenditure.dart', '--input', fixtureFile.path],
-      );
+      final cliResult = await Process.run('dart', [
+        'run',
+        'bin/replay_expenditure.dart',
+        '--input',
+        fixtureFile.path,
+      ]);
       expect(cliResult.exitCode, equals(0), reason: '${cliResult.stderr}');
       final stdoutText = cliResult.stdout.toString();
       expect(stdoutText, contains('14d Out-of-Sample'));

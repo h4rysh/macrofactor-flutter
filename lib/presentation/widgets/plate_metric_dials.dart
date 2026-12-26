@@ -167,8 +167,8 @@ class PlatePresetRow extends StatelessWidget {
           final label = isGrams
               ? '${preset.toInt()}g'
               : (preset.truncateToDouble() == preset
-                  ? preset.toInt().toString()
-                  : preset.toString());
+                    ? preset.toInt().toString()
+                    : preset.toString());
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: SiqueBouncy(
@@ -182,8 +182,10 @@ class PlatePresetRow extends StatelessWidget {
                 curve: AppMotion.stitchEaseOut,
                 constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                 alignment: Alignment.center,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? context.sc.buttonBackground
@@ -279,7 +281,9 @@ class PlateOilModifierSelector extends StatelessWidget {
                       constraints: const BoxConstraints(minHeight: 48),
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: isSelected
                             ? context.sc.activeBlue.withValues(alpha: 0.18)
@@ -296,8 +300,9 @@ class PlateOilModifierSelector extends StatelessWidget {
                         OilModifierDisplay.getTierLabel(oil, isVegan: isVegan),
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? context.sc.textPrimary
                               : context.sc.textSecondary,

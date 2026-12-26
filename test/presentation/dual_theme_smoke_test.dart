@@ -31,18 +31,10 @@ void main() {
     });
   }
 
-  Widget buildThemedApp({
-    required Widget home,
-    required ThemeData theme,
-  }) {
+  Widget buildThemedApp({required Widget home, required ThemeData theme}) {
     return ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-      ],
-      child: MaterialApp(
-        theme: theme,
-        home: home,
-      ),
+      overrides: [databaseProvider.overrideWithValue(db)],
+      child: MaterialApp(theme: theme, home: home),
     );
   }
 
@@ -54,8 +46,9 @@ void main() {
     final themeData = entry.value;
 
     group('Dual-theme smoke tests ($themeName)', () {
-      testWidgets('DashboardScreen renders without overflow or exceptions',
-          (tester) async {
+      testWidgets('DashboardScreen renders without overflow or exceptions', (
+        tester,
+      ) async {
         configureViewport(tester);
         await tester.pumpWidget(
           buildThemedApp(home: const DashboardScreen(), theme: themeData),
@@ -66,8 +59,9 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('FoodLogScreen renders without overflow or exceptions',
-          (tester) async {
+      testWidgets('FoodLogScreen renders without overflow or exceptions', (
+        tester,
+      ) async {
         configureViewport(tester);
         await tester.pumpWidget(
           buildThemedApp(home: const FoodLogScreen(), theme: themeData),
@@ -78,8 +72,9 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('StrategyScreen renders without overflow or exceptions',
-          (tester) async {
+      testWidgets('StrategyScreen renders without overflow or exceptions', (
+        tester,
+      ) async {
         configureViewport(tester);
         await tester.pumpWidget(
           buildThemedApp(home: const StrategyScreen(), theme: themeData),
@@ -91,36 +86,37 @@ void main() {
       });
 
       testWidgets(
-          'MoreScreen renders and switches System -> Light -> Dark without exceptions',
-          (tester) async {
-        configureViewport(tester);
-        await tester.pumpWidget(
-          buildThemedApp(home: const MoreScreen(), theme: themeData),
-        );
-        await tester.pumpAndSettle();
+        'MoreScreen renders and switches System -> Light -> Dark without exceptions',
+        (tester) async {
+          configureViewport(tester);
+          await tester.pumpWidget(
+            buildThemedApp(home: const MoreScreen(), theme: themeData),
+          );
+          await tester.pumpAndSettle();
 
-        expect(find.byType(MoreScreen), findsOneWidget);
-        final segmentedFinder =
-            find.byKey(const Key('more_appearance_segmented'));
-        expect(segmentedFinder, findsOneWidget);
+          expect(find.byType(MoreScreen), findsOneWidget);
+          final segmentedFinder = find.byKey(
+            const Key('more_appearance_segmented'),
+          );
+          expect(segmentedFinder, findsOneWidget);
 
-        await tester.tap(find.descendant(
-          of: segmentedFinder,
-          matching: find.text('Light'),
-        ));
-        await tester.pumpAndSettle();
+          await tester.tap(
+            find.descendant(of: segmentedFinder, matching: find.text('Light')),
+          );
+          await tester.pumpAndSettle();
 
-        await tester.tap(find.descendant(
-          of: segmentedFinder,
-          matching: find.text('Dark'),
-        ));
-        await tester.pumpAndSettle();
+          await tester.tap(
+            find.descendant(of: segmentedFinder, matching: find.text('Dark')),
+          );
+          await tester.pumpAndSettle();
 
-        expect(tester.takeException(), isNull);
-      });
+          expect(tester.takeException(), isNull);
+        },
+      );
 
-      testWidgets('ScaffoldWithNavBar renders without overflow or exceptions',
-          (tester) async {
+      testWidgets('ScaffoldWithNavBar renders without overflow or exceptions', (
+        tester,
+      ) async {
         configureViewport(tester);
         await tester.pumpWidget(
           buildThemedApp(home: const ScaffoldWithNavBar(), theme: themeData),
@@ -131,8 +127,9 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('QuickActionsSheet renders without overflow or exceptions',
-          (tester) async {
+      testWidgets('QuickActionsSheet renders without overflow or exceptions', (
+        tester,
+      ) async {
         configureViewport(tester);
         await tester.pumpWidget(
           buildThemedApp(

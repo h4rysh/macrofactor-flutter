@@ -16,47 +16,45 @@ import 'package:sique/presentation/widgets/weight_trend_card.dart';
 
 void main() {
   testWidgets(
-      'StrategyPreferencesSection defaults extreme wildcards off and disables empty reset',
-      (tester) async {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
+    'StrategyPreferencesSection defaults extreme wildcards off and disables empty reset',
+    (tester) async {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.darkTheme,
-          home: const Scaffold(
-            body: SingleChildScrollView(child: StrategyPreferencesSection()),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const Scaffold(
+              body: SingleChildScrollView(child: StrategyPreferencesSection()),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    final extremeSwitch = tester.widget<Switch>(
-      find.byKey(const Key('strategy_extreme_wildcards_switch')),
-    );
-    expect(extremeSwitch.value, isFalse);
+      final extremeSwitch = tester.widget<Switch>(
+        find.byKey(const Key('strategy_extreme_wildcards_switch')),
+      );
+      expect(extremeSwitch.value, isFalse);
 
-    final resetBtn = tester.widget<OutlinedButton>(
-      find.byKey(const Key('reset_retired_challenges_btn')),
-    );
-    expect(resetBtn.onPressed, isNull);
-  });
+      final resetBtn = tester.widget<OutlinedButton>(
+        find.byKey(const Key('reset_retired_challenges_btn')),
+      );
+      expect(resetBtn.onPressed, isNull);
+    },
+  );
 
-  testWidgets('NutritionSummaryBanner renders calm 7-day continuity strip',
-      (tester) async {
+  testWidgets('NutritionSummaryBanner renders calm 7-day continuity strip', (
+    tester,
+  ) async {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-        ],
+        overrides: [databaseProvider.overrideWithValue(db)],
         child: MaterialApp(
           theme: AppTheme.darkTheme,
           home: const Scaffold(
@@ -83,8 +81,9 @@ void main() {
     expect(find.textContaining('/ 7 days logged'), findsOneWidget);
   });
 
-  testWidgets('WeightTrendCard gates goal milestone celebration copy',
-      (tester) async {
+  testWidgets('WeightTrendCard gates goal milestone celebration copy', (
+    tester,
+  ) async {
     final point = WeightTrendPoint(
       date: DateTime(2026, 12, 19),
       scaleWeightKg: 70.0,
@@ -133,8 +132,9 @@ void main() {
     expect(find.text('Maintaining at goal weight'), findsOneWidget);
   });
 
-  testWidgets('Completed WeeklyChallengeCard has no colored glow BoxShadow',
-      (tester) async {
+  testWidgets('Completed WeeklyChallengeCard has no colored glow BoxShadow', (
+    tester,
+  ) async {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
 
@@ -157,9 +157,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-        ],
+        overrides: [databaseProvider.overrideWithValue(db)],
         child: MaterialApp(
           theme: AppTheme.darkTheme,
           home: Scaffold(

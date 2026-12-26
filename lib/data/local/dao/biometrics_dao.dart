@@ -29,18 +29,19 @@ class DailyBiometricsEntry {
       userId: row['user_id'] as String? ?? 'default_user',
       steps: (row['steps'] as num?)?.toInt(),
       stepSource: row['step_source'] as String?,
-      updatedAt: DateTime.tryParse(row['updated_at'] as String? ?? '') ??
+      updatedAt:
+          DateTime.tryParse(row['updated_at'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'user_id': userId,
-        'date': date,
-        'steps': steps,
-        'step_source': stepSource,
-        'updated_at': updatedAt.toIso8601String(),
-      };
+    'user_id': userId,
+    'date': date,
+    'steps': steps,
+    'step_source': stepSource,
+    'updated_at': updatedAt.toIso8601String(),
+  };
 
   factory DailyBiometricsEntry.fromMap(Map<String, dynamic> map) {
     return DailyBiometricsEntry(
@@ -48,7 +49,8 @@ class DailyBiometricsEntry {
       userId: map['user_id'] as String? ?? 'default_user',
       steps: (map['steps'] as num?)?.toInt(),
       stepSource: map['step_source'] as String?,
-      updatedAt: DateTime.tryParse(map['updated_at'] as String? ?? '') ??
+      updatedAt:
+          DateTime.tryParse(map['updated_at'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
     );
   }
@@ -70,11 +72,7 @@ class DailyBiometricsEntry {
 
 /// Data Access Object managing `daily_biometrics` with multi-tenant `user_id` isolation.
 class BiometricsDao {
-  BiometricsDao(
-    this._db, {
-    this.userId = 'default_user',
-    this._userIdProvider,
-  });
+  BiometricsDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -243,9 +241,7 @@ class BiometricsDao {
   /// Deletes all `daily_biometrics` rows belonging to the tenant.
   void deleteUserData({String? userId}) {
     final uid = userId ?? effectiveUserId;
-    final stmt = _db.prepare(
-      'DELETE FROM daily_biometrics WHERE user_id = ?;',
-    );
+    final stmt = _db.prepare('DELETE FROM daily_biometrics WHERE user_id = ?;');
     try {
       stmt.execute([uid]);
     } finally {

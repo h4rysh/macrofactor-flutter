@@ -46,7 +46,8 @@ class ChallengeSlotReplacer {
   }) {
     final uid = db.currentUserId;
     final program = db.getCoachingProgram(userId: uid);
-    final pTarget = (profile.programMode == ProgramMode.manual &&
+    final pTarget =
+        (profile.programMode == ProgramMode.manual &&
             profile.customProteinGrams != null)
         ? profile.customProteinGrams!
         : profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
@@ -61,7 +62,8 @@ class ChallengeSlotReplacer {
         ? CoachingDataAggregator(db).aggregate(userId: uid, asOfDate: now)
         : null;
     final retired = loadRetiredTemplateIds(db, uid);
-    final extremeEnabled = db.settingsDao
+    final extremeEnabled =
+        db.settingsDao
             .getSetting(
               'challenges_extreme_wildcards_enabled',
               'false',
@@ -106,7 +108,8 @@ class ChallengeSlotReplacer {
   }) {
     final uid = db.currentUserId;
     final program = db.getCoachingProgram(userId: uid);
-    final pTarget = (profile.programMode == ProgramMode.manual &&
+    final pTarget =
+        (profile.programMode == ProgramMode.manual &&
             profile.customProteinGrams != null)
         ? profile.customProteinGrams!
         : profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
@@ -130,7 +133,8 @@ class ChallengeSlotReplacer {
       weekStartIso: weekStartIso,
     );
     final retired = loadRetiredTemplateIds(db, uid);
-    final extremeEnabled = db.settingsDao
+    final extremeEnabled =
+        db.settingsDao
             .getSetting(
               'challenges_extreme_wildcards_enabled',
               'false',
@@ -151,7 +155,8 @@ class ChallengeSlotReplacer {
 
     final slotCatalog = ChallengeCatalogDefinitions.all
         .where(
-            (s) => (s.family == ChallengeFamily.wildcard) == target.isWildcard)
+          (s) => (s.family == ChallengeFamily.wildcard) == target.isWildcard,
+        )
         .toList(growable: false);
 
     WeeklyChallengeModel? pickCandidate({
@@ -160,8 +165,9 @@ class ChallengeSlotReplacer {
     }) {
       final effectiveMetrics = forceMinLoggedFallback
           ? MinedDeficitMetricsV2(
-              totalLoggedDays:
-                  mined.totalLoggedDays < 1 ? 1 : mined.totalLoggedDays,
+              totalLoggedDays: mined.totalLoggedDays < 1
+                  ? 1
+                  : mined.totalLoggedDays,
               proteinHitDays: mined.proteinHitDays,
               avgFiberG: mined.avgFiberG,
               produceDays: mined.produceDays,
@@ -201,10 +207,12 @@ class ChallengeSlotReplacer {
         limit: 3,
       );
       return candidates
-          .where((c) =>
-              c.isWildcard == target.isWildcard &&
-              c.id != target.id &&
-              !otherActiveTemplateIds.contains(c.templateId))
+          .where(
+            (c) =>
+                c.isWildcard == target.isWildcard &&
+                c.id != target.id &&
+                !otherActiveTemplateIds.contains(c.templateId),
+          )
           .firstOrNull;
     }
 
@@ -265,8 +273,7 @@ class ChallengeSlotReplacer {
     AppDatabase db, {
     required String uid,
     required String weekStartIso,
-  }) =>
-      db.loadDismissedChallengeTemplatesForWeek(weekStartIso, userId: uid);
+  }) => db.loadDismissedChallengeTemplatesForWeek(weekStartIso, userId: uid);
 
   static String _ensureUniqueChallengeId(
     AppDatabase db,

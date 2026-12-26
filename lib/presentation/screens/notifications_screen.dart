@@ -69,8 +69,9 @@ class NotificationsScreen extends ConsumerWidget {
               : (mealEnabled ? 'Enabled' : 'Paused'),
           style: TextStyle(
             fontSize: 12,
-            color:
-                (inQuietHours && mealEnabled) ? sc.warning : sc.textSecondary,
+            color: (inQuietHours && mealEnabled)
+                ? sc.warning
+                : sc.textSecondary,
           ),
         ),
         trailing: Row(
@@ -86,20 +87,24 @@ class NotificationsScreen extends ConsumerWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: active
                       ? () => _pickTime(
-                            context: context,
-                            initialMinutes: minutes,
-                            onPicked: onPicked,
-                          )
+                          context: context,
+                          initialMinutes: minutes,
+                          onPicked: onPicked,
+                        )
                       : null,
                   child: ConstrainedBox(
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
                     child: Center(
                       widthFactor: 1.0,
                       heightFactor: 1.0,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: sc.cardElevated,
                           borderRadius: AppRadii.smBorderRadius,
@@ -191,10 +196,10 @@ class NotificationsScreen extends ConsumerWidget {
         ),
         onTap: enabled
             ? () => _pickTime(
-                  context: context,
-                  initialMinutes: minutes,
-                  onPicked: onPicked,
-                )
+                context: context,
+                initialMinutes: minutes,
+                onPicked: onPicked,
+              )
             : null,
       ),
     );
@@ -244,10 +249,7 @@ class NotificationsScreen extends ConsumerWidget {
                       prefs.enabled
                           ? '${prefs.activeCount} active · skips already-logged windows'
                           : 'Off · calm local nudges with zero cloud push',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: sc.textSecondary,
-                      ),
+                      style: TextStyle(fontSize: 12, color: sc.textSecondary),
                     ),
                     value: prefs.enabled,
                     onChanged: (next) async {
@@ -298,8 +300,9 @@ class NotificationsScreen extends ConsumerWidget {
                         title: 'Weigh-in time',
                         minutes: prefs.weighInMinutes,
                         enabled: prefs.enabled && prefs.weighInEnabled,
-                        inQuietHours:
-                            prefs.isInQuietHours(prefs.weighInMinutes),
+                        inQuietHours: prefs.isInQuietHours(
+                          prefs.weighInMinutes,
+                        ),
                         onPicked: (m) =>
                             notifier.update(prefs.copyWith(weighInMinutes: m)),
                       ),
@@ -344,12 +347,15 @@ class NotificationsScreen extends ConsumerWidget {
                         mealEnabled: prefs.breakfastEnabled,
                         sectionEnabled: prefs.enabled && prefs.mealsEnabled,
                         minutes: prefs.breakfastMinutes,
-                        inQuietHours:
-                            prefs.isInQuietHours(prefs.breakfastMinutes),
-                        onToggle: (v) => notifier
-                            .update(prefs.copyWith(breakfastEnabled: v)),
-                        onPicked: (m) => notifier
-                            .update(prefs.copyWith(breakfastMinutes: m)),
+                        inQuietHours: prefs.isInQuietHours(
+                          prefs.breakfastMinutes,
+                        ),
+                        onToggle: (v) => notifier.update(
+                          prefs.copyWith(breakfastEnabled: v),
+                        ),
+                        onPicked: (m) => notifier.update(
+                          prefs.copyWith(breakfastMinutes: m),
+                        ),
                       ),
                       Divider(height: 1, indent: 16, color: sc.cardBorder),
                       _buildMealReminderRow(
@@ -409,8 +415,9 @@ class NotificationsScreen extends ConsumerWidget {
                           ),
                         ),
                         value: prefs.weeklyCheckInEnabled,
-                        onChanged: (v) => notifier
-                            .update(prefs.copyWith(weeklyCheckInEnabled: v)),
+                        onChanged: (v) => notifier.update(
+                          prefs.copyWith(weeklyCheckInEnabled: v),
+                        ),
                       ),
                       Divider(height: 1, indent: 16, color: sc.cardBorder),
                       _buildTimeRow(
@@ -418,10 +425,12 @@ class NotificationsScreen extends ConsumerWidget {
                         title: 'Check-in time',
                         minutes: prefs.weeklyCheckInMinutes,
                         enabled: prefs.enabled && prefs.weeklyCheckInEnabled,
-                        inQuietHours:
-                            prefs.isInQuietHours(prefs.weeklyCheckInMinutes),
-                        onPicked: (m) => notifier
-                            .update(prefs.copyWith(weeklyCheckInMinutes: m)),
+                        inQuietHours: prefs.isInQuietHours(
+                          prefs.weeklyCheckInMinutes,
+                        ),
+                        onPicked: (m) => notifier.update(
+                          prefs.copyWith(weeklyCheckInMinutes: m),
+                        ),
                       ),
                       Divider(height: 1, indent: 16, color: sc.cardBorder),
                       SiqueSwitchRow(
@@ -450,8 +459,9 @@ class NotificationsScreen extends ConsumerWidget {
                         title: 'Wrap-up time',
                         minutes: prefs.eodWrapMinutes,
                         enabled: prefs.enabled && prefs.eodWrapEnabled,
-                        inQuietHours:
-                            prefs.isInQuietHours(prefs.eodWrapMinutes),
+                        inQuietHours: prefs.isInQuietHours(
+                          prefs.eodWrapMinutes,
+                        ),
                         onPicked: (m) =>
                             notifier.update(prefs.copyWith(eodWrapMinutes: m)),
                       ),
@@ -485,8 +495,9 @@ class NotificationsScreen extends ConsumerWidget {
                           ),
                         ),
                         value: prefs.quietHoursEnabled,
-                        onChanged: (v) => notifier
-                            .update(prefs.copyWith(quietHoursEnabled: v)),
+                        onChanged: (v) => notifier.update(
+                          prefs.copyWith(quietHoursEnabled: v),
+                        ),
                       ),
                       Divider(height: 1, indent: 16, color: sc.cardBorder),
                       _buildTimeRow(
@@ -495,8 +506,9 @@ class NotificationsScreen extends ConsumerWidget {
                         minutes: prefs.quietStartMinutes,
                         enabled: prefs.quietHoursEnabled,
                         inQuietHours: false,
-                        onPicked: (m) => notifier
-                            .update(prefs.copyWith(quietStartMinutes: m)),
+                        onPicked: (m) => notifier.update(
+                          prefs.copyWith(quietStartMinutes: m),
+                        ),
                       ),
                       Divider(height: 1, indent: 16, color: sc.cardBorder),
                       _buildTimeRow(

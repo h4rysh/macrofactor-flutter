@@ -166,53 +166,53 @@ class AppColors {
 
   /// Pure Paper light surface tokens for automated contrast testing.
   static Map<String, Color> get lightSurfaces => {
-        'background': SiqueColors.light.background,
-        'surface': SiqueColors.light.surface,
-        'cardSurface': SiqueColors.light.cardSurface,
-        'cardElevated': SiqueColors.light.cardElevated,
-      };
+    'background': SiqueColors.light.background,
+    'surface': SiqueColors.light.surface,
+    'cardSurface': SiqueColors.light.cardSurface,
+    'cardElevated': SiqueColors.light.cardElevated,
+  };
 
   /// Pure Paper light text tokens for automated contrast testing.
   static Map<String, Color> get lightTextColors => {
-        'textPrimary': SiqueColors.light.textPrimary,
-        'textSecondary': SiqueColors.light.textSecondary,
-        'textMuted': SiqueColors.light.textMuted,
-      };
+    'textPrimary': SiqueColors.light.textPrimary,
+    'textSecondary': SiqueColors.light.textSecondary,
+    'textMuted': SiqueColors.light.textMuted,
+  };
 
   /// Pure Paper light graphic/accent tokens for automated contrast testing.
   static Map<String, Color> get lightGraphicColors => {
-        'calories': SiqueColors.light.calories,
-        'protein': SiqueColors.light.protein,
-        'carbs': SiqueColors.light.carbs,
-        'fat': SiqueColors.light.fat,
-        'expenditure': SiqueColors.light.expenditure,
-        'trendWeight': SiqueColors.light.trendWeight,
-        'activeBlue': SiqueColors.light.activeBlue,
-      };
+    'calories': SiqueColors.light.calories,
+    'protein': SiqueColors.light.protein,
+    'carbs': SiqueColors.light.carbs,
+    'fat': SiqueColors.light.fat,
+    'expenditure': SiqueColors.light.expenditure,
+    'trendWeight': SiqueColors.light.trendWeight,
+    'activeBlue': SiqueColors.light.activeBlue,
+  };
 
   /// Obsidian dark surface tokens for automated contrast testing.
   static Map<String, Color> get darkSurfaces => {
-        'background': SiqueColors.dark.background,
-        'surface': SiqueColors.dark.surface,
-        'cardSurface': SiqueColors.dark.cardSurface,
-        'cardElevated': SiqueColors.dark.cardElevated,
-      };
+    'background': SiqueColors.dark.background,
+    'surface': SiqueColors.dark.surface,
+    'cardSurface': SiqueColors.dark.cardSurface,
+    'cardElevated': SiqueColors.dark.cardElevated,
+  };
 
   /// Obsidian dark text tokens for automated contrast testing.
   static Map<String, Color> get darkTextColors => {
-        'textPrimary': SiqueColors.dark.textPrimary,
-        'textSecondary': SiqueColors.dark.textSecondary,
-        'textMuted': SiqueColors.dark.textMuted,
-      };
+    'textPrimary': SiqueColors.dark.textPrimary,
+    'textSecondary': SiqueColors.dark.textSecondary,
+    'textMuted': SiqueColors.dark.textMuted,
+  };
 
   /// Obsidian dark graphic/accent tokens for automated contrast testing.
   static Map<String, Color> get darkGraphicColors => {
-        'calories': SiqueColors.dark.calories,
-        'protein': SiqueColors.dark.protein,
-        'carbs': SiqueColors.dark.carbs,
-        'fat': SiqueColors.dark.fat,
-        'expenditure': SiqueColors.dark.expenditure,
-        'trendWeight': SiqueColors.dark.trendWeight,
-        'activeBlue': SiqueColors.dark.activeBlue,
-      };
+    'calories': SiqueColors.dark.calories,
+    'protein': SiqueColors.dark.protein,
+    'carbs': SiqueColors.dark.carbs,
+    'fat': SiqueColors.dark.fat,
+    'expenditure': SiqueColors.dark.expenditure,
+    'trendWeight': SiqueColors.dark.trendWeight,
+    'activeBlue': SiqueColors.dark.activeBlue,
+  };
 }

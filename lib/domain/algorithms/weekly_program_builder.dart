@@ -44,15 +44,16 @@ class WeeklyProgramBuilder {
     final safeFloor = isManual
         ? 400.0
         : (profile.calorieFloor.isFinite
-            ? profile.calorieFloor.clamp(800.0, maxRebalanceDailyKcal)
-            : 1200.0);
+              ? profile.calorieFloor.clamp(800.0, maxRebalanceDailyKcal)
+              : 1200.0);
     final minAllowedDaily = safeFloor;
-    final dailyAvgCalories = (customDailyAverage != null &&
+    final dailyAvgCalories =
+        (customDailyAverage != null &&
             customDailyAverage.isFinite &&
             customDailyAverage > 0)
         ? customDailyAverage
-            .clamp(minAllowedDaily, maxAllowedDaily)
-            .roundToDouble()
+              .clamp(minAllowedDaily, maxAllowedDaily)
+              .roundToDouble()
         : MacroAllocationService.calculateDailyAverageCalories(
             profile: profile,
             expenditureKcal: expenditureKcal,
@@ -158,7 +159,8 @@ class WeeklyProgramBuilder {
         }
     }
 
-    final isManualCustom = profile.programMode == ProgramMode.manual &&
+    final isManualCustom =
+        profile.programMode == ProgramMode.manual &&
         profile.customProteinGrams != null &&
         profile.customCarbsGrams != null &&
         profile.customFatGrams != null;
@@ -175,7 +177,8 @@ class WeeklyProgramBuilder {
         );
       } else {
         final rawDayCals = dayCaloriesMap[day] ?? dailyAvgCalories;
-        final cals = (profile.programMode == ProgramMode.manual &&
+        final cals =
+            (profile.programMode == ProgramMode.manual &&
                 profile.customCalories != null)
             ? rawDayCals
             : math.max(safeFloor, rawDayCals);
@@ -188,15 +191,17 @@ class WeeklyProgramBuilder {
         );
       }
 
-      days.add(DayMacroTarget(
-        dayOfWeek: day,
-        dayName: _dayNames[day - 1],
-        isWorkoutDay: isWorkout,
-        calories: macros.calories,
-        proteinGrams: macros.proteinGrams,
-        carbsGrams: macros.carbsGrams,
-        fatGrams: macros.fatGrams,
-      ));
+      days.add(
+        DayMacroTarget(
+          dayOfWeek: day,
+          dayName: _dayNames[day - 1],
+          isWorkoutDay: isWorkout,
+          calories: macros.calories,
+          proteinGrams: macros.proteinGrams,
+          carbsGrams: macros.carbsGrams,
+          fatGrams: macros.fatGrams,
+        ),
+      );
     }
 
     final now = clock.now();
@@ -232,20 +237,22 @@ class WeeklyProgramBuilder {
     final safeFloor = isManual
         ? 400.0
         : (profile.calorieFloor.isFinite
-            ? profile.calorieFloor.clamp(800.0, maxRebalanceDailyKcal)
-            : 1200.0);
-    final rawBaseline = (baselineDailyCalories != null &&
+              ? profile.calorieFloor.clamp(800.0, maxRebalanceDailyKcal)
+              : 1200.0);
+    final rawBaseline =
+        (baselineDailyCalories != null &&
             baselineDailyCalories.isFinite &&
             baselineDailyCalories > 0)
         ? baselineDailyCalories
         : (currentProgram.dailyAverageCalories.isFinite &&
-                currentProgram.dailyAverageCalories > 0
-            ? currentProgram.dailyAverageCalories
-            : 2000.0);
+                  currentProgram.dailyAverageCalories > 0
+              ? currentProgram.dailyAverageCalories
+              : 2000.0);
     final safeBaselineDaily = rawBaseline.clamp(safeFloor, maxDaily);
     final remainingDays = (7 - completedDaysCount).clamp(1, 6);
     final totalWeeklyBudget = safeBaselineDaily * 7.0;
-    final adjustedConsumed = math.max(0.0, consumedCaloriesSoFar) +
+    final adjustedConsumed =
+        math.max(0.0, consumedCaloriesSoFar) +
         math.max(0.0, excludedWildcardSavingsKcal);
     final rawRemainingDaily =
         (totalWeeklyBudget - adjustedConsumed) / remainingDays;
@@ -279,17 +286,19 @@ class WeeklyProgramBuilder {
     final remainingIndices = <int>[
       for (var i = clampedCompleted; i < templateDays.length; i++) i,
     ];
-    final targetRemainingBudget =
-        (safeRemainingDaily * remainingIndices.length).roundToDouble();
+    final targetRemainingBudget = (safeRemainingDaily * remainingIndices.length)
+        .roundToDouble();
 
     // Allocate the remaining budget *strictly* over the remaining days so
     // discarded completed-day offsets never break weekly energy conservation.
     final remainingCalorieMap = <int, double>{};
     if (remainingIndices.isNotEmpty) {
-      final remainingWorkoutIndices =
-          remainingIndices.where((i) => templateDays[i].isWorkoutDay).toList();
-      final remainingRestIndices =
-          remainingIndices.where((i) => !templateDays[i].isWorkoutDay).toList();
+      final remainingWorkoutIndices = remainingIndices
+          .where((i) => templateDays[i].isWorkoutDay)
+          .toList();
+      final remainingRestIndices = remainingIndices
+          .where((i) => !templateDays[i].isWorkoutDay)
+          .toList();
       const weekendDays = {5, 6, 7};
       final remainingWeekendIndices = remainingIndices
           .where((i) => weekendDays.contains(templateDays[i].dayOfWeek))
@@ -369,7 +378,8 @@ class WeeklyProgramBuilder {
       }
     }
 
-    final hasCustomManualMacros = isManual &&
+    final hasCustomManualMacros =
+        isManual &&
         profile.customProteinGrams != null &&
         profile.customCarbsGrams != null &&
         profile.customFatGrams != null;
@@ -383,7 +393,8 @@ class WeeklyProgramBuilder {
         mergedDays.add(originalDays[i]);
       } else if (hasCustomManualMacros) {
         final dayCals = remainingCalorieMap[i] ?? safeRemainingDaily;
-        final rawMacroKcal = (profile.customProteinGrams! * 4.0) +
+        final rawMacroKcal =
+            (profile.customProteinGrams! * 4.0) +
             (profile.customCarbsGrams! * 4.0) +
             (profile.customFatGrams! * 9.0);
         final scale = rawMacroKcal > 0 ? (dayCals / rawMacroKcal) : 1.0;

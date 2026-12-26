@@ -73,8 +73,10 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart>
 
   double get _displayedScrubRatio {
     final t = AppMotion.easeOut.transform(_scrubController.value);
-    return (_scrubFromRatio + (_scrubTargetRatio - _scrubFromRatio) * t)
-        .clamp(0.0, 1.0);
+    return (_scrubFromRatio + (_scrubTargetRatio - _scrubFromRatio) * t).clamp(
+      0.0,
+      1.0,
+    );
   }
 
   void _clearScrub({int? windowDays}) {
@@ -205,8 +207,9 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart>
                                 vertical: 1,
                               ),
                               decoration: BoxDecoration(
-                                color:
-                                    widget.accentColor.withValues(alpha: 0.16),
+                                color: widget.accentColor.withValues(
+                                  alpha: 0.16,
+                                ),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -261,7 +264,9 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart>
                             curve: AppMotion.stitchEaseOut,
                             margin: const EdgeInsets.only(left: 4),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: _windowDays == w.$1
                                   ? widget.accentColor.withValues(alpha: 0.2)
@@ -327,9 +332,7 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart>
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             color: sc.textPrimary,
-                            fontFeatures: const [
-                              FontFeature.tabularFigures(),
-                            ],
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -347,8 +350,9 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart>
                 animation: _scrubController,
                 child: calloutChild,
                 builder: (context, child) {
-                  final ratio =
-                      clampedScrubIdx != null ? _displayedScrubRatio : 0.0;
+                  final ratio = clampedScrubIdx != null
+                      ? _displayedScrubRatio
+                      : 0.0;
                   final double calloutLeft =
                       (ratio * chartWidth - calloutWidth / 2)
                           .clamp(0.0, math.max(0.0, chartWidth - calloutWidth))
@@ -370,8 +374,9 @@ class _MetabolicSeriesChartState extends State<MetabolicSeriesChart>
                               mutedColor: sc.textMuted,
                               secondaryColor: sc.textSecondary,
                               scrubIndex: activeIdx,
-                              scrubRatio:
-                                  clampedScrubIdx != null ? ratio : null,
+                              scrubRatio: clampedScrubIdx != null
+                                  ? ratio
+                                  : null,
                               targetLineValue: widget.targetLineValue,
                             ),
                           ),
@@ -554,8 +559,10 @@ class _SeriesPainter extends CustomPainter {
     final double hx;
     final double hy;
     if (scrubIndex != null) {
-      final r =
-          (scrubRatio ?? (highlightIdx / (points.length - 1))).clamp(0.0, 1.0);
+      final r = (scrubRatio ?? (highlightIdx / (points.length - 1))).clamp(
+        0.0,
+        1.0,
+      );
       hx = r * size.width;
       final scaled = r * (points.length - 1);
       final low = scaled.floor().clamp(0, points.length - 1);
@@ -592,11 +599,7 @@ class _SeriesPainter extends CustomPainter {
       6.0,
       Paint()..color = accentColor.withValues(alpha: 0.28),
     );
-    canvas.drawCircle(
-      Offset(hx, hy),
-      3.4,
-      Paint()..color = accentColor,
-    );
+    canvas.drawCircle(Offset(hx, hy), 3.4, Paint()..color = accentColor);
   }
 
   @override

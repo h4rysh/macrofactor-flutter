@@ -135,14 +135,8 @@ void main() {
           result.protein,
           Color.lerp(customA.protein, customB.protein, 0.5),
         );
-        expect(
-          result.carbs,
-          Color.lerp(customA.carbs, customB.carbs, 0.5),
-        );
-        expect(
-          result.fat,
-          Color.lerp(customA.fat, customB.fat, 0.5),
-        );
+        expect(result.carbs, Color.lerp(customA.carbs, customB.carbs, 0.5));
+        expect(result.fat, Color.lerp(customA.fat, customB.fat, 0.5));
       });
 
       test('lerp with extreme t values (extrapolation/clamp)', () {
@@ -184,15 +178,14 @@ void main() {
     });
 
     group('BuildContext extension', () {
-      testWidgets('context.macroColors resolves extension from theme',
-          (tester) async {
+      testWidgets('context.macroColors resolves extension from theme', (
+        tester,
+      ) async {
         late MacroColorsExtension resolved;
 
         await tester.pumpWidget(
           MaterialApp(
-            theme: ThemeData.dark().copyWith(
-              extensions: [customA],
-            ),
+            theme: ThemeData.dark().copyWith(extensions: [customA]),
             home: Builder(
               builder: (context) {
                 resolved = context.macroColors;
@@ -206,24 +199,25 @@ void main() {
       });
 
       testWidgets(
-          'context.macroColors falls back to MacroColorsExtension.dark when missing',
-          (tester) async {
-        late MacroColorsExtension resolved;
+        'context.macroColors falls back to MacroColorsExtension.dark when missing',
+        (tester) async {
+          late MacroColorsExtension resolved;
 
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData.light(),
-            home: Builder(
-              builder: (context) {
-                resolved = context.macroColors;
-                return const SizedBox();
-              },
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: ThemeData.light(),
+              home: Builder(
+                builder: (context) {
+                  resolved = context.macroColors;
+                  return const SizedBox();
+                },
+              ),
             ),
-          ),
-        );
+          );
 
-        expect(resolved, equals(MacroColorsExtension.dark));
-      });
+          expect(resolved, equals(MacroColorsExtension.dark));
+        },
+      );
     });
   });
 }

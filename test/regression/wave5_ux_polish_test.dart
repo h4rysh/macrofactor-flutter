@@ -164,7 +164,9 @@ void main() {
           overrides: [
             databaseProvider.overrideWithValue(db),
             clockProvider.overrideWithValue(() => fixedNow),
-            selectedDateProvider.overrideWith((ref) => '2026-12-12'),
+            selectedDateProvider.overrideWith(
+              () => SelectedDateNotifier('2026-12-12'),
+            ),
           ],
         );
         addTearDown(container.dispose);
@@ -202,10 +204,7 @@ void main() {
           find.byKey(const Key('quick_add_kcal_field')),
           '650',
         );
-        await tester.enterText(
-          find.widgetWithText(TextField, 'Protein'),
-          '40',
-        );
+        await tester.enterText(find.widgetWithText(TextField, 'Protein'), '40');
         await tester.pumpAndSettle();
 
         final kcalField = tester.widget<TextField>(
@@ -275,12 +274,13 @@ void main() {
               initialLoggedAt: DateTime(2026, 12, 12, 12),
               initialUnit: gramsUnit,
               initialQuantity: 100.0,
-              onLogConfirmed: ({
-                required unit,
-                required quantity,
-                required oilModifier,
-                required loggedAt,
-              }) {},
+              onLogConfirmed:
+                  ({
+                    required unit,
+                    required quantity,
+                    required oilModifier,
+                    required loggedAt,
+                  }) {},
             ),
           ),
         ),
@@ -294,17 +294,11 @@ void main() {
       await tester.ensureVisible(incFinder);
       await tester.tap(incFinder);
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<TextFormField>(fieldFinder).controller!.text,
-        '110',
-      );
+      expect(tester.widget<TextFormField>(fieldFinder).controller!.text, '110');
 
       await tester.tap(decFinder);
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<TextFormField>(fieldFinder).controller!.text,
-        '100',
-      );
+      expect(tester.widget<TextFormField>(fieldFinder).controller!.text, '100');
     });
 
     testWidgets('Steps by 0.5 for non-gram units', (tester) async {
@@ -319,12 +313,13 @@ void main() {
               initialLoggedAt: DateTime(2026, 12, 12, 12),
               initialUnit: pieceUnit,
               initialQuantity: 1.0,
-              onLogConfirmed: ({
-                required unit,
-                required quantity,
-                required oilModifier,
-                required loggedAt,
-              }) {},
+              onLogConfirmed:
+                  ({
+                    required unit,
+                    required quantity,
+                    required oilModifier,
+                    required loggedAt,
+                  }) {},
             ),
           ),
         ),
@@ -337,10 +332,7 @@ void main() {
       await tester.ensureVisible(incFinder);
       await tester.tap(incFinder);
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<TextFormField>(fieldFinder).controller!.text,
-        '1.5',
-      );
+      expect(tester.widget<TextFormField>(fieldFinder).controller!.text, '1.5');
     });
   });
 
@@ -373,7 +365,9 @@ void main() {
           overrides: [
             databaseProvider.overrideWithValue(db),
             clockProvider.overrideWithValue(() => fixedNow),
-            selectedDateProvider.overrideWith((ref) => '2026-12-12'),
+            selectedDateProvider.overrideWith(
+              () => SelectedDateNotifier('2026-12-12'),
+            ),
             openFoodFactsServiceProvider.overrideWithValue(fakeOff),
           ],
         );
@@ -432,7 +426,9 @@ void main() {
           overrides: [
             databaseProvider.overrideWithValue(db),
             clockProvider.overrideWithValue(() => fixedNow),
-            selectedDateProvider.overrideWith((ref) => '2026-12-12'),
+            selectedDateProvider.overrideWith(
+              () => SelectedDateNotifier('2026-12-12'),
+            ),
           ],
         );
         addTearDown(container.dispose);
@@ -460,11 +456,9 @@ void main() {
           isDefault: true,
         );
 
-        container.read(plateStagingProvider.notifier).addItem(
-              banana,
-              unit: unit,
-              quantity: 0.5,
-            );
+        container
+            .read(plateStagingProvider.notifier)
+            .addItem(banana, unit: unit, quantity: 0.5);
 
         await tester.pumpWidget(
           UncontrolledProviderScope(
@@ -500,56 +494,62 @@ void main() {
     );
   });
 
-  group('Wave 5b MetabolicSeriesChart scrub clear chip & SiqueBouncy pills',
-      () {
-    testWidgets(
-      'Shows × clear chip on pinned scrub readout and dismisses on tap',
-      (tester) async {
-        final points = [
-          const ChartSeriesPoint(dateLabel: 'Dec 1', value: 78.0),
-          const ChartSeriesPoint(dateLabel: 'Dec 2', value: 77.8),
-          const ChartSeriesPoint(dateLabel: 'Dec 3', value: 77.5),
-        ];
+  group(
+    'Wave 5b MetabolicSeriesChart scrub clear chip & SiqueBouncy pills',
+    () {
+      testWidgets(
+        'Shows × clear chip on pinned scrub readout and dismisses on tap',
+        (tester) async {
+          final points = [
+            const ChartSeriesPoint(dateLabel: 'Dec 1', value: 78.0),
+            const ChartSeriesPoint(dateLabel: 'Dec 2', value: 77.8),
+            const ChartSeriesPoint(dateLabel: 'Dec 3', value: 77.5),
+          ];
 
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: Scaffold(
-              body: Padding(
-                padding: const EdgeInsets.all(16),
-                child: MetabolicSeriesChart(
-                  points: points,
-                  accentColor: AppTheme.activeBlue,
-                  unitLabel: 'kg',
-                  decimals: 1,
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: Scaffold(
+                body: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: MetabolicSeriesChart(
+                    points: points,
+                    accentColor: AppTheme.activeBlue,
+                    unitLabel: 'kg',
+                    decimals: 1,
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
+          );
+          await tester.pumpAndSettle();
 
-        // Timeframe pills use SiqueBouncy (30D, 90D, ALL)
-        expect(find.byType(SiqueBouncy), findsNWidgets(3));
-        expect(
-            find.byKey(const Key('metabolic_chart_scrub_clear')), findsNothing);
+          // Timeframe pills use SiqueBouncy (30D, 90D, ALL)
+          expect(find.byType(SiqueBouncy), findsNWidgets(3));
+          expect(
+            find.byKey(const Key('metabolic_chart_scrub_clear')),
+            findsNothing,
+          );
 
-        // Tap on the chart CustomPaint to pin a scrubbed point
-        final chartPaint = find.byType(CustomPaint).last;
-        await tester.tap(chartPaint);
-        await tester.pumpAndSettle();
+          // Tap on the chart CustomPaint to pin a scrubbed point
+          final chartPaint = find.byType(CustomPaint).last;
+          await tester.tap(chartPaint);
+          await tester.pumpAndSettle();
 
-        final clearChip = find.byKey(const Key('metabolic_chart_scrub_clear'));
-        expect(clearChip, findsOneWidget);
-        expect(find.text('×'), findsOneWidget);
+          final clearChip = find.byKey(
+            const Key('metabolic_chart_scrub_clear'),
+          );
+          expect(clearChip, findsOneWidget);
+          expect(find.text('×'), findsOneWidget);
 
-        // Tap the clear chip to dismiss the pinned readout
-        await tester.tap(clearChip);
-        await tester.pumpAndSettle();
+          // Tap the clear chip to dismiss the pinned readout
+          await tester.tap(clearChip);
+          await tester.pumpAndSettle();
 
-        expect(clearChip, findsNothing);
-        expect(find.text('Dec 1 — Dec 3'), findsOneWidget);
-      },
-    );
-  });
+          expect(clearChip, findsNothing);
+          expect(find.text('Dec 1 — Dec 3'), findsOneWidget);
+        },
+      );
+    },
+  );
 }

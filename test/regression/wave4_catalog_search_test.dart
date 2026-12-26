@@ -250,18 +250,25 @@ void main() {
       },
     );
 
-    test('IndianFoodAliases.resolveAlias translates per-token vernacular terms',
-        () {
-      expect(IndianFoodAliases.resolveAlias('boiled anda'), 'boiled egg');
-      expect(
-          IndianFoodAliases.resolveAlias('kozhi biryani'), 'chicken biryani');
-      expect(IndianFoodAliases.resolveAlias('chicken chawal'), 'chicken rice');
-      expect(IndianFoodAliases.resolveAlias('kottu parota'), 'kothu parotta');
-      expect(IndianFoodAliases.resolveAlias('shavarma'), 'shawarma');
-      expect(IndianFoodAliases.resolveAlias('dahi'), 'curd');
-      expect(IndianFoodAliases.resolveAlias('chai'), 'tea');
-      expect(IndianFoodAliases.resolveAlias('chicken'), isNull);
-    });
+    test(
+      'IndianFoodAliases.resolveAlias translates per-token vernacular terms',
+      () {
+        expect(IndianFoodAliases.resolveAlias('boiled anda'), 'boiled egg');
+        expect(
+          IndianFoodAliases.resolveAlias('kozhi biryani'),
+          'chicken biryani',
+        );
+        expect(
+          IndianFoodAliases.resolveAlias('chicken chawal'),
+          'chicken rice',
+        );
+        expect(IndianFoodAliases.resolveAlias('kottu parota'), 'kothu parotta');
+        expect(IndianFoodAliases.resolveAlias('shavarma'), 'shawarma');
+        expect(IndianFoodAliases.resolveAlias('dahi'), 'curd');
+        expect(IndianFoodAliases.resolveAlias('chai'), 'tea');
+        expect(IndianFoodAliases.resolveAlias('chicken'), isNull);
+      },
+    );
 
     test(
       'Every icon_svg in foods_master.db resolves to an existing file and assets/foods <= 50 SVGs',
@@ -356,7 +363,9 @@ void main() {
         expect(find.byType(SiqueBadge), findsNothing);
         // Clean tabular macro line present.
         expect(
-            find.textContaining('215 kcal · 15P · 22C · 8F'), findsOneWidget);
+          find.textContaining('215 kcal · 15P · 22C · 8F'),
+          findsOneWidget,
+        );
         // Staged quantity badge '2×' shown and opens staging sheet on tap.
         expect(find.text('2×'), findsOneWidget);
         await tester.tap(find.text('2×'));

@@ -49,8 +49,8 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
 
   double _ratioFor(NutritionalValues consumed, MacroTarget targets) =>
       targets.calories > 0
-          ? (consumed.calories / targets.calories).clamp(0.0, 1.5)
-          : 0.0;
+      ? (consumed.calories / targets.calories).clamp(0.0, 1.5)
+      : 0.0;
 
   @override
   void initState() {
@@ -130,8 +130,9 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
     final consumedFormatted = _formatWithCommas(consumed.calories.round());
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final isTestBinding =
-        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    final isTestBinding = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('Test');
     final showCelebration =
         _celebrationActive && !disableAnimations && !isTestBinding;
     final sweepDuration = disableAnimations ? Duration.zero : AppMotion.arcDraw;
@@ -144,13 +145,15 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
     final remainingSecondaryText = remainingCalories < 0
         ? '${_formatWithCommas(remainingCalories.abs())} over'
         : '${_formatWithCommas(remainingCalories)} left';
-    final primaryText =
-        _showConsumed ? '$consumedFormatted kcal' : remainingPrimaryText;
+    final primaryText = _showConsumed
+        ? '$consumedFormatted kcal'
+        : remainingPrimaryText;
     final primaryValue = _showConsumed
         ? consumed.calories.roundToDouble()
         : remainingCalories.toDouble();
-    final secondaryText =
-        _showConsumed ? remainingSecondaryText : '$consumedFormatted consumed';
+    final secondaryText = _showConsumed
+        ? remainingSecondaryText
+        : '$consumedFormatted consumed';
     final primaryColor = (_showConsumed || remainingCalories >= 0)
         ? sc.textPrimary
         : sc.calmOverBudget;
@@ -196,8 +199,9 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
                   TweenAnimationBuilder<double>(
                     key: ValueKey('gauge_sweep_$_sweepToken'),
                     tween: Tween<double>(
-                      begin:
-                          disableAnimations ? calorieRatio : _sweepStartRatio,
+                      begin: disableAnimations
+                          ? calorieRatio
+                          : _sweepStartRatio,
                       end: calorieRatio,
                     ),
                     duration: sweepDuration,
@@ -218,7 +222,8 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
                                   trackColor: sc.cardElevated,
                                   progressColor: sc.accent,
                                   overflowColor: sc.calmOverBudget,
-                                  isDark: Theme.of(context).brightness ==
+                                  isDark:
+                                      Theme.of(context).brightness ==
                                       Brightness.dark,
                                 ),
                               );
@@ -282,13 +287,13 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
                                     text: primaryText,
                                     numericValue: primaryValue,
                                     replayOnVisit: true,
-                                    style:
-                                        AppTypography.numericDisplay.copyWith(
-                                      fontSize: 36,
-                                      fontWeight: FontWeight.w700,
-                                      color: primaryColor,
-                                      letterSpacing: -1.0,
-                                    ),
+                                    style: AppTypography.numericDisplay
+                                        .copyWith(
+                                          fontSize: 36,
+                                          fontWeight: FontWeight.w700,
+                                          color: primaryColor,
+                                          letterSpacing: -1.0,
+                                        ),
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
@@ -312,10 +317,7 @@ class _MacroGaugeRingState extends State<MacroGaugeRing>
               ),
             ),
             const SizedBox(height: 18),
-            Container(
-              height: 0.8,
-              color: sc.cardBorder,
-            ),
+            Container(height: 0.8, color: sc.cardBorder),
             const SizedBox(height: 16),
             // Macro Columns: Protein, Carbs, Fat
             Row(
@@ -371,8 +373,9 @@ class _AnimatedMacroProgressItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sc = context.sc;
-    final ratio =
-        targetGrams > 0 ? (consumedGrams / targetGrams).clamp(0.0, 1.0) : 0.0;
+    final ratio = targetGrams > 0
+        ? (consumedGrams / targetGrams).clamp(0.0, 1.0)
+        : 0.0;
     final remainingGrams = (targetGrams - consumedGrams).round();
 
     return Semantics(
@@ -464,7 +467,8 @@ class _AnimatedRingPainter extends CustomPainter {
 
     // Smoothly blend arc gradient into calmOverBudget across 0.98..1.05.
     final overT = ((progress - 0.98) / 0.07).clamp(0.0, 1.0);
-    final startColor = Color.lerp(
+    final startColor =
+        Color.lerp(
           progressColor.withValues(alpha: 0.85),
           overflowColor,
           overT,
@@ -521,13 +525,7 @@ class _AnimatedRingPainter extends CustomPainter {
     final arcRect = Rect.fromCircle(center: center, radius: radius);
     final currentSweep = sweepAngle * clampedProgress;
     if (currentSweep > 0) {
-      canvas.drawArc(
-        arcRect,
-        startAngle,
-        currentSweep,
-        false,
-        progressPaint,
-      );
+      canvas.drawArc(arcRect, startAngle, currentSweep, false, progressPaint);
 
       // Luminous leading tip cap & specular arc sheen (zero blur / BoxShadow)
       if (currentSweep > 0.05) {
@@ -542,7 +540,8 @@ class _AnimatedRingPainter extends CustomPainter {
           final s0 = (eased - bandHalf).clamp(0.0, 1.0);
           final s1 = eased.clamp(0.0, 1.0);
           final s2 = (eased + bandHalf).clamp(0.0, 1.0);
-          final sheenAlpha = (isDark ? 0.34 : 0.42) *
+          final sheenAlpha =
+              (isDark ? 0.34 : 0.42) *
               math.sin(eased * math.pi).clamp(0.0, 1.0);
           if (sheenAlpha > 0.001) {
             final sheenPaint = Paint()

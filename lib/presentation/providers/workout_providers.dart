@@ -9,18 +9,19 @@ import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 
 /// Notifier managing synced and logged workout sessions from SQLite.
-class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
-  WorkoutSessionsNotifier(this._db, [this._ref]) : super([]) {
-    refresh();
+class WorkoutSessionsNotifier extends Notifier<List<WorkoutSession>> {
+  late AppDatabase _db;
+
+  @override
+  List<WorkoutSession> build() {
+    ref.watch(userDataEpochProvider);
+    _db = ref.watch(databaseProvider);
+    return _loadFromDb();
   }
 
-  final AppDatabase _db;
-  final Ref? _ref;
-
-  /// Reloads all workout sessions chronologically from SQLite.
-  void refresh() {
+  List<WorkoutSession> _loadFromDb() {
     try {
-      state = _db.getAllWorkoutSessions();
+      return _db.getAllWorkoutSessions();
     } on Exception catch (e, st) {
       developer.log(
         'Failed to refresh workout sessions from DB',
@@ -28,17 +29,22 @@ class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
         error: e,
         stackTrace: st,
       );
-      state = [];
+      return [];
     }
+  }
+
+  /// Reloads all workout sessions chronologically from SQLite.
+  void refresh() {
+    state = _loadFromDb();
   }
 
   /// Inserts a single workout session and refreshes state.
   void addSession(WorkoutSession session) {
     _db.insertWorkoutSessions([session]);
     refresh();
-    _ref?.read(cloudSyncStateProvider.notifier).syncDailyBucket(
-          BackupCodec.formatLocalDate(session.startTime),
-        );
+    ref
+        .read(cloudSyncStateProvider.notifier)
+        .syncDailyBucket(BackupCodec.formatLocalDate(session.startTime));
   }
 
   /// Inserts a batch of workout sessions and refreshes state.
@@ -46,14 +52,12 @@ class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
     if (sessions.isEmpty) return;
     _db.insertWorkoutSessions(sessions);
     refresh();
-    final cloud = _ref?.read(cloudSyncStateProvider.notifier);
-    if (cloud != null) {
-      final dates = {
-        for (final s in sessions) BackupCodec.formatLocalDate(s.startTime),
-      };
-      for (final d in dates) {
-        cloud.syncDailyBucket(d);
-      }
+    final cloud = ref.read(cloudSyncStateProvider.notifier);
+    final dates = {
+      for (final s in sessions) BackupCodec.formatLocalDate(s.startTime),
+    };
+    for (final d in dates) {
+      cloud.syncDailyBucket(d);
     }
   }
 
@@ -63,9 +67,9 @@ class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
     _db.deleteWorkoutSession(id);
     refresh();
     if (removed != null) {
-      _ref?.read(cloudSyncStateProvider.notifier).syncDailyBucket(
-            BackupCodec.formatLocalDate(removed.startTime),
-          );
+      ref
+          .read(cloudSyncStateProvider.notifier)
+          .syncDailyBucket(BackupCodec.formatLocalDate(removed.startTime));
     }
   }
 
@@ -82,7 +86,8 @@ class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
       );
       return state
           .where(
-              (s) => !s.startTime.isBefore(start) && !s.startTime.isAfter(end))
+            (s) => !s.startTime.isBefore(start) && !s.startTime.isAfter(end),
+          )
           .toList();
     }
   }
@@ -90,11 +95,9 @@ class WorkoutSessionsNotifier extends StateNotifier<List<WorkoutSession>> {
 
 /// Main workout sessions provider managing list of synced/logged sessions.
 final workoutSessionsProvider =
-    StateNotifierProvider<WorkoutSessionsNotifier, List<WorkoutSession>>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  return WorkoutSessionsNotifier(db, ref);
-});
+    NotifierProvider<WorkoutSessionsNotifier, List<WorkoutSession>>(
+      WorkoutSessionsNotifier.new,
+    );
 
 /// Pure reactive workout stats derived automatically from workoutSessionsProvider.
 final workoutStatsProvider = Provider<WorkoutStats>((ref) {

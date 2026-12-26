@@ -55,7 +55,7 @@ void _configureGlobalErrorBoundaries({bool enableCrashlytics = false}) {
   ErrorWidget.builder = (FlutterErrorDetails details) {
     final isLight =
         WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-            Brightness.light;
+        Brightness.light;
     final sc = isLight ? SiqueColors.light : SiqueColors.dark;
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -131,18 +131,19 @@ Future<AppDatabase?> _openDatabase(void Function(Object error)? onError) async {
   }
 }
 
-class _SiqueProviderObserver extends ProviderObserver {
+final class _SiqueProviderObserver extends ProviderObserver {
   const _SiqueProviderObserver();
 
   @override
   void providerDidFail(
-    ProviderBase<Object?> provider,
+    ProviderObserverContext context,
     Object error,
     StackTrace stackTrace,
-    ProviderContainer container,
   ) {
+    final providerName =
+        context.provider.name ?? context.provider.runtimeType.toString();
     developer.log(
-      'Provider ${provider.name ?? provider.runtimeType} failed',
+      'Provider $providerName failed',
       name: 'ProviderObserver',
       error: error,
       stackTrace: stackTrace,
@@ -151,7 +152,7 @@ class _SiqueProviderObserver extends ProviderObserver {
       FirebaseCrashlytics.instance.recordError(
         error,
         stackTrace,
-        reason: 'providerDidFail:${provider.name ?? provider.runtimeType}',
+        reason: 'providerDidFail:$providerName',
         fatal: false,
       );
     }
@@ -167,8 +168,9 @@ Future<void> main() async {
     try {
       await Firebase.initializeApp();
       if (Firebase.apps.isNotEmpty) {
-        await FirebaseCrashlytics.instance
-            .setCrashlyticsCollectionEnabled(!kDebugMode);
+        await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+          !kDebugMode,
+        );
         if (!kDebugMode) {
           _configureGlobalErrorBoundaries(enableCrashlytics: true);
           await CrashlyticsTelemetry.setContextKeys(
@@ -220,63 +222,55 @@ Future<void> main() async {
         keys: const {'storage_mode': 'unavailable'},
       );
     }
-    runApp(DatabaseErrorFallbackApp(
-      error: startupError,
-      onRetry: () async {
-        Object? retryError;
-        final retryDb = await _openDatabase((e) => retryError = e);
-        if (retryDb != null) {
-          runApp(
-            ProviderScope(
-              observers: const [_SiqueProviderObserver()],
-              overrides: [
-                databaseProvider.overrideWithValue(retryDb),
-              ],
-              child: SiqueApp(
-                isVolatileStorage: retryDb.isInMemory,
+    runApp(
+      DatabaseErrorFallbackApp(
+        error: startupError,
+        onRetry: () async {
+          Object? retryError;
+          final retryDb = await _openDatabase((e) => retryError = e);
+          if (retryDb != null) {
+            runApp(
+              ProviderScope(
+                observers: const [_SiqueProviderObserver()],
+                overrides: [databaseProvider.overrideWithValue(retryDb)],
+                child: SiqueApp(isVolatileStorage: retryDb.isInMemory),
               ),
-            ),
+            );
+            return true;
+          }
+          developer.log(
+            'Database retry failed',
+            name: 'Startup',
+            error: retryError,
           );
-          return true;
-        }
-        developer.log(
-          'Database retry failed',
-          name: 'Startup',
-          error: retryError,
-        );
-        return false;
-      },
-    ));
+          return false;
+        },
+      ),
+    );
     return;
   }
 
-  unawaited(CrashlyticsTelemetry.setContextKeys(
-    appVersion: AppMetadata.version,
-    storageMode: db.isInMemory ? 'volatile_memory' : 'sqlite_disk',
-  ));
+  unawaited(
+    CrashlyticsTelemetry.setContextKeys(
+      appVersion: AppMetadata.version,
+      storageMode: db.isInMemory ? 'volatile_memory' : 'sqlite_disk',
+    ),
+  );
   if (db.isInMemory) {
     CrashlyticsTelemetry.logBreadcrumb('startup:volatile_storage_fallback');
   }
   runApp(
     ProviderScope(
       observers: const [_SiqueProviderObserver()],
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-      ],
-      child: SiqueApp(
-        isVolatileStorage: db.isInMemory,
-      ),
+      overrides: [databaseProvider.overrideWithValue(db)],
+      child: SiqueApp(isVolatileStorage: db.isInMemory),
     ),
   );
 }
 
 /// Safe error UI fallback screen for fatal database opening failures (ISS-8-01).
 class DatabaseErrorFallbackApp extends StatefulWidget {
-  const DatabaseErrorFallbackApp({
-    super.key,
-    this.error,
-    this.onRetry,
-  });
+  const DatabaseErrorFallbackApp({super.key, this.error, this.onRetry});
 
   final Object? error;
   final Future<bool> Function()? onRetry;
@@ -367,13 +361,16 @@ class _DatabaseErrorFallbackAppState extends State<DatabaseErrorFallbackApp> {
                       ElevatedButton.icon(
                         onPressed: _isRetrying ? null : _handleRetry,
                         icon: const Icon(Icons.refresh_rounded, size: 18),
-                        label:
-                            Text(_isRetrying ? 'Retrying...' : 'Retry Startup'),
+                        label: Text(
+                          _isRetrying ? 'Retrying...' : 'Retry Startup',
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: context.sc.buttonBackground,
                           foregroundColor: context.sc.buttonText,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 24, vertical: 12),
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -392,10 +389,7 @@ class _DatabaseErrorFallbackAppState extends State<DatabaseErrorFallbackApp> {
 
 /// Sique Root Application.
 class SiqueApp extends ConsumerStatefulWidget {
-  const SiqueApp({
-    super.key,
-    this.isVolatileStorage = false,
-  });
+  const SiqueApp({super.key, this.isVolatileStorage = false});
 
   final bool isVolatileStorage;
 
@@ -454,12 +448,14 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
             final isDark = Theme.of(context).brightness == Brightness.dark;
             final overlayStyle = SystemUiOverlayStyle(
               statusBarColor: Colors.transparent,
-              statusBarIconBrightness:
-                  isDark ? Brightness.light : Brightness.dark,
+              statusBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
               statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
               systemNavigationBarColor: Colors.transparent,
-              systemNavigationBarIconBrightness:
-                  isDark ? Brightness.light : Brightness.dark,
+              systemNavigationBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
               systemNavigationBarDividerColor: Colors.transparent,
               systemNavigationBarContrastEnforced: false,
             );
@@ -482,11 +478,16 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
                     bottom: false,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       child: Row(
                         children: [
-                          Icon(Icons.warning_amber_rounded,
-                              size: 16, color: context.sc.background),
+                          Icon(
+                            Icons.warning_amber_rounded,
+                            size: 16,
+                            color: context.sc.background,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -502,9 +503,14 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
                             tooltip: 'Dismiss storage warning',
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(
-                                minWidth: 48, minHeight: 48),
-                            icon: Icon(Icons.close_rounded,
-                                size: 18, color: context.sc.background),
+                              minWidth: 48,
+                              minHeight: 48,
+                            ),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: context.sc.background,
+                            ),
                             onPressed: () =>
                                 setState(() => _bannerDismissed = true),
                           ),

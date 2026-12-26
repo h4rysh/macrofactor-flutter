@@ -139,8 +139,9 @@ abstract final class NotificationSchedulePlanner {
         final candidate = _nextDailyTime(
           now: now,
           minutesOfDay: prefs.breakfastMinutes,
-          skipToday: snapshot.loggedMealWindowsToday
-              .contains(MealReminderWindow.breakfast),
+          skipToday: snapshot.loggedMealWindowsToday.contains(
+            MealReminderWindow.breakfast,
+          ),
         );
         planned.add(
           PlannedNotification(
@@ -159,8 +160,9 @@ abstract final class NotificationSchedulePlanner {
         final candidate = _nextDailyTime(
           now: now,
           minutesOfDay: prefs.lunchMinutes,
-          skipToday: snapshot.loggedMealWindowsToday
-              .contains(MealReminderWindow.lunch),
+          skipToday: snapshot.loggedMealWindowsToday.contains(
+            MealReminderWindow.lunch,
+          ),
         );
         planned.add(
           PlannedNotification(
@@ -179,8 +181,9 @@ abstract final class NotificationSchedulePlanner {
         final candidate = _nextDailyTime(
           now: now,
           minutesOfDay: prefs.dinnerMinutes,
-          skipToday: snapshot.loggedMealWindowsToday
-              .contains(MealReminderWindow.dinner),
+          skipToday: snapshot.loggedMealWindowsToday.contains(
+            MealReminderWindow.dinner,
+          ),
         );
         planned.add(
           PlannedNotification(
@@ -234,10 +237,7 @@ abstract final class NotificationSchedulePlanner {
           body: 'Finish logging or mark today complete when you\'re done.',
           channelId: kNotifChannelDailyId,
           route: SiqueNotificationRoute.foodLog,
-          actions: const [
-            kNotifActionMarkDayComplete,
-            kNotifActionSnooze30m,
-          ],
+          actions: const [kNotifActionMarkDayComplete, kNotifActionSnooze30m],
         ),
       );
     }

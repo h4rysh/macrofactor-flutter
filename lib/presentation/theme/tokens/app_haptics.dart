@@ -29,8 +29,9 @@ enum SiqueHaptic {
 class AppHaptics {
   AppHaptics._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.h4rysh.sique/haptics');
+  static const MethodChannel _channel = MethodChannel(
+    'com.h4rysh.sique/haptics',
+  );
 
   /// User-controlled toggle synchronized by `hapticsEnabledProvider`.
   static bool enabled = true;
@@ -176,9 +177,7 @@ class AppHaptics {
     } catch (_) {}
   }
 
-  static Future<void> _dispatch(
-    SiqueHaptic haptic,
-  ) async {
+  static Future<void> _dispatch(SiqueHaptic haptic) async {
     if (!enabled) return;
     final pattern = patternName(haptic);
     if (pattern == null) return;
@@ -189,8 +188,9 @@ class AppHaptics {
     }
     if (_useNativeAndroid && !_inWidgetTest) {
       try {
-        final played =
-            await _channel.invokeMethod<bool>('play', {'pattern': pattern});
+        final played = await _channel.invokeMethod<bool>('play', {
+          'pattern': pattern,
+        });
         if (played == true) return;
         // Native returned false — fall through to Flutter HapticFeedback.
       } on MissingPluginException {

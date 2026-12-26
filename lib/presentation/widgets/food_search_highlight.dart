@@ -51,12 +51,15 @@ class FoodSearchHighlight extends StatelessWidget {
       }
       if (index > start) {
         spans.add(
-            TextSpan(text: name.substring(start, index), style: baseStyle));
+          TextSpan(text: name.substring(start, index), style: baseStyle),
+        );
       }
-      spans.add(TextSpan(
-        text: name.substring(index, index + lowerQuery.length),
-        style: matchStyle,
-      ));
+      spans.add(
+        TextSpan(
+          text: name.substring(index, index + lowerQuery.length),
+          style: matchStyle,
+        ),
+      );
       start = index + lowerQuery.length;
     }
 

@@ -166,10 +166,7 @@ class IndianFoodAliases {
 
 /// Popular Indian staples quick-add chips shown on empty search state.
 class IndianStapleChips extends StatelessWidget {
-  const IndianStapleChips({
-    super.key,
-    required this.onStapleSelected,
-  });
+  const IndianStapleChips({super.key, required this.onStapleSelected});
 
   final ValueChanged<String> onStapleSelected;
 
@@ -404,8 +401,10 @@ class _PlateReviewBarState extends State<PlateReviewBar>
                   'Review Plate: $itemCount items, $totalCalories calories total',
               child: SiqueFrostedChrome(
                 borderRadius: AppRadii.xlBorderRadius,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: InkWell(
                   onTap: onExpand,
                   borderRadius: AppRadii.xlBorderRadius,
@@ -438,7 +437,7 @@ class _PlateReviewBarState extends State<PlateReviewBar>
                                   fontWeight: FontWeight.w700,
                                   color: context.sc.textPrimary,
                                   fontFeatures: const [
-                                    FontFeature.tabularFigures()
+                                    FontFeature.tabularFigures(),
                                   ],
                                 ),
                               ),
@@ -451,7 +450,7 @@ class _PlateReviewBarState extends State<PlateReviewBar>
                                 fontWeight: FontWeight.w500,
                                 color: context.sc.textSecondary,
                                 fontFeatures: const [
-                                  FontFeature.tabularFigures()
+                                  FontFeature.tabularFigures(),
                                 ],
                               ),
                             ),

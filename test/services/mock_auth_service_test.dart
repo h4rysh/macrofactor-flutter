@@ -32,22 +32,24 @@ void main() {
       expect(user?.isAuthenticated, isTrue);
     });
 
-    test('signInWithGoogle authenticates mock user and tracks call count',
-        () async {
-      expect(authService.signInWithGoogleCallCount, equals(0));
+    test(
+      'signInWithGoogle authenticates mock user and tracks call count',
+      () async {
+        expect(authService.signInWithGoogleCallCount, equals(0));
 
-      final user = await authService.signInWithGoogle();
+        final user = await authService.signInWithGoogle();
 
-      expect(authService.signInWithGoogleCallCount, equals(1));
-      expect(user.isAuthenticated, isTrue);
-      expect(user.displayName, equals('Alex Mercer'));
-      expect(user.email, equals('alex.mercer@gmail.com'));
-      expect(user.googleUserId, equals('google_1092837465'));
+        expect(authService.signInWithGoogleCallCount, equals(1));
+        expect(user.isAuthenticated, isTrue);
+        expect(user.displayName, equals('Alex Mercer'));
+        expect(user.email, equals('alex.mercer@gmail.com'));
+        expect(user.googleUserId, equals('google_1092837465'));
 
-      // Subsequent getCurrentUser reflects authenticated session
-      final current = await authService.getCurrentUser();
-      expect(current, equals(user));
-    });
+        // Subsequent getCurrentUser reflects authenticated session
+        final current = await authService.getCurrentUser();
+        expect(current, equals(user));
+      },
+    );
 
     test('signInSilently returns active session if present', () async {
       expect(await authService.signInSilently(), isNull);
@@ -61,25 +63,27 @@ void main() {
       expect(authService.signInSilentlyCallCount, equals(2));
     });
 
-    test('signInWithGoogle throws Exception when shouldFailSignIn is true',
-        () async {
-      authService.shouldFailSignIn = true;
-      authService.signInErrorMessage = 'User aborted OAuth screen';
+    test(
+      'signInWithGoogle throws Exception when shouldFailSignIn is true',
+      () async {
+        authService.shouldFailSignIn = true;
+        authService.signInErrorMessage = 'User aborted OAuth screen';
 
-      expect(
-        () => authService.signInWithGoogle(),
-        throwsA(
-          isA<Exception>().having(
-            (e) => e.toString(),
-            'message',
-            contains('User aborted OAuth screen'),
+        expect(
+          () => authService.signInWithGoogle(),
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('User aborted OAuth screen'),
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(authService.signInWithGoogleCallCount, equals(1));
-      expect(await authService.getCurrentUser(), isNull);
-    });
+        expect(authService.signInWithGoogleCallCount, equals(1));
+        expect(await authService.getCurrentUser(), isNull);
+      },
+    );
 
     test('signOut clears active user and increments counter', () async {
       await authService.signInWithGoogle();

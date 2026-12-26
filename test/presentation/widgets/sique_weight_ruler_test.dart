@@ -47,40 +47,42 @@ void main() {
   }
 
   testWidgets(
-      'dragging the ruler updates value via onChanged and emits haptics',
-      (tester) async {
-    final haptics = <String>[];
-    AppHaptics.testHook = haptics.add;
+    'dragging the ruler updates value via onChanged and emits haptics',
+    (tester) async {
+      final haptics = <String>[];
+      AppHaptics.testHook = haptics.add;
 
-    final emitted = <double>[];
-    double current = 70.0;
+      final emitted = <double>[];
+      double current = 70.0;
 
-    await tester.pumpWidget(
-      StatefulBuilder(
-        builder: (context, setState) {
-          return buildHarness(
-            value: current,
-            onChanged: (val) {
-              emitted.add(val);
-              setState(() => current = val);
-            },
-          );
-        },
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) {
+            return buildHarness(
+              value: current,
+              onChanged: (val) {
+                emitted.add(val);
+                setState(() => current = val);
+              },
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Drag left to increase weight (+5 tenths = +0.5 kg).
-    await tester.drag(find.byType(SiqueWeightRuler), const Offset(-60, 0));
-    await tester.pumpAndSettle();
+      // Drag left to increase weight (+5 tenths = +0.5 kg).
+      await tester.drag(find.byType(SiqueWeightRuler), const Offset(-60, 0));
+      await tester.pumpAndSettle();
 
-    expect(emitted, isNotEmpty);
-    expect(current, greaterThan(70.0));
-    expect(haptics, isNotEmpty);
-  });
+      expect(emitted, isNotEmpty);
+      expect(current, greaterThan(70.0));
+      expect(haptics, isNotEmpty);
+    },
+  );
 
-  testWidgets('external value update syncs scroll without feedback loop',
-      (tester) async {
+  testWidgets('external value update syncs scroll without feedback loop', (
+    tester,
+  ) async {
     int callbackCount = 0;
     double current = 70.0;
     late StateSetter outerSetState;
@@ -110,8 +112,9 @@ void main() {
     expect(scrollable.controller!.offset, closeTo(6648.0, 0.01));
   });
 
-  testWidgets('values clamp cleanly at minValue and maxValue for kg and lbs',
-      (tester) async {
+  testWidgets('values clamp cleanly at minValue and maxValue for kg and lbs', (
+    tester,
+  ) async {
     double kgVal = 20.0;
     await tester.pumpWidget(
       buildHarness(
@@ -163,8 +166,9 @@ void main() {
     expect(lbsVal, 771.6);
   });
 
-  testWidgets('semantics onIncrease and onDecrease step by 0.1',
-      (tester) async {
+  testWidgets('semantics onIncrease and onDecrease step by 0.1', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     try {
       final emitted = <double>[];
@@ -207,8 +211,9 @@ void main() {
     }
   });
 
-  testWidgets('disableAnimations snaps instantaneously with zero errors',
-      (tester) async {
+  testWidgets('disableAnimations snaps instantaneously with zero errors', (
+    tester,
+  ) async {
     double current = 70.0;
 
     await tester.pumpWidget(
@@ -237,43 +242,44 @@ void main() {
   });
 
   testWidgets(
-      'overlapping rapid onIncrease taps settle cleanly at final target value',
-      (tester) async {
-    final handle = tester.ensureSemantics();
-    try {
-      double current = 70.0;
-      await tester.pumpWidget(
-        StatefulBuilder(
-          builder: (context, setState) {
-            return buildHarness(
-              value: current,
-              onChanged: (val) => setState(() => current = val),
-            );
-          },
-        ),
-      );
-      await tester.pumpAndSettle();
+    'overlapping rapid onIncrease taps settle cleanly at final target value',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        double current = 70.0;
+        await tester.pumpWidget(
+          StatefulBuilder(
+            builder: (context, setState) {
+              return buildHarness(
+                value: current,
+                onChanged: (val) => setState(() => current = val),
+              );
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      final node = tester.getSemantics(find.byType(SiqueWeightRuler));
-      final semanticsOwner = node.owner!;
+        final node = tester.getSemantics(find.byType(SiqueWeightRuler));
+        final semanticsOwner = node.owner!;
 
-      // Fire 3 rapid overlapping increase actions before animations settle.
-      semanticsOwner.performAction(node.id, SemanticsAction.increase);
-      await tester.pump(const Duration(milliseconds: 20));
-      semanticsOwner.performAction(node.id, SemanticsAction.increase);
-      await tester.pump(const Duration(milliseconds: 20));
-      semanticsOwner.performAction(node.id, SemanticsAction.increase);
-      await tester.pumpAndSettle();
+        // Fire 3 rapid overlapping increase actions before animations settle.
+        semanticsOwner.performAction(node.id, SemanticsAction.increase);
+        await tester.pump(const Duration(milliseconds: 20));
+        semanticsOwner.performAction(node.id, SemanticsAction.increase);
+        await tester.pump(const Duration(milliseconds: 20));
+        semanticsOwner.performAction(node.id, SemanticsAction.increase);
+        await tester.pumpAndSettle();
 
-      expect(current, closeTo(70.3, 0.001));
-      final scrollable = tester.widget<SingleChildScrollView>(
-        find.byType(SingleChildScrollView),
-      );
-      // (70.3 - 20.0) * 10 * 12.0 = 6036.0
-      expect(scrollable.controller!.offset, closeTo(6036.0, 0.01));
-      expect(tester.takeException(), isNull);
-    } finally {
-      handle.dispose();
-    }
-  });
+        expect(current, closeTo(70.3, 0.001));
+        final scrollable = tester.widget<SingleChildScrollView>(
+          find.byType(SingleChildScrollView),
+        );
+        // (70.3 - 20.0) * 10 * 12.0 = 6036.0
+        expect(scrollable.controller!.offset, closeTo(6036.0, 0.01));
+        expect(tester.takeException(), isNull);
+      } finally {
+        handle.dispose();
+      }
+    },
+  );
 }

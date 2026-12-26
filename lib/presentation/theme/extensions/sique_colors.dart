@@ -260,9 +260,13 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
       cardBorder: Color.lerp(cardBorder, other.cardBorder, t) ?? cardBorder,
       specularHighlightTop:
           Color.lerp(specularHighlightTop, other.specularHighlightTop, t) ??
-              specularHighlightTop,
-      specularHighlightBottom: Color.lerp(
-              specularHighlightBottom, other.specularHighlightBottom, t) ??
+          specularHighlightTop,
+      specularHighlightBottom:
+          Color.lerp(
+            specularHighlightBottom,
+            other.specularHighlightBottom,
+            t,
+          ) ??
           specularHighlightBottom,
       cardShadow: Color.lerp(cardShadow, other.cardShadow, t) ?? cardShadow,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t) ?? textPrimary,
@@ -273,11 +277,11 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
           Color.lerp(textTertiary, other.textTertiary, t) ?? textTertiary,
       buttonBackground:
           Color.lerp(buttonBackground, other.buttonBackground, t) ??
-              buttonBackground,
+          buttonBackground,
       buttonText: Color.lerp(buttonText, other.buttonText, t) ?? buttonText,
       buttonForeground:
           Color.lerp(buttonForeground, other.buttonForeground, t) ??
-              buttonForeground,
+          buttonForeground,
       activeBlue: Color.lerp(activeBlue, other.activeBlue, t) ?? activeBlue,
       activeBlueText:
           Color.lerp(activeBlueText, other.activeBlueText, t) ?? activeBlueText,
@@ -288,7 +292,7 @@ class SiqueColors extends ThemeExtension<SiqueColors> {
       calories: Color.lerp(calories, other.calories, t) ?? calories,
       caloriesSecondary:
           Color.lerp(caloriesSecondary, other.caloriesSecondary, t) ??
-              caloriesSecondary,
+          caloriesSecondary,
       protein: Color.lerp(protein, other.protein, t) ?? protein,
       carbs: Color.lerp(carbs, other.carbs, t) ?? carbs,
       fat: Color.lerp(fat, other.fat, t) ?? fat,

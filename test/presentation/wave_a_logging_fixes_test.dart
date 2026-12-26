@@ -8,8 +8,9 @@ import 'package:sique/presentation/theme/app_theme.dart';
 import 'package:sique/presentation/widgets/food/recipe_builder_sheet.dart';
 
 void main() {
-  testWidgets('RecipeBuilderSheet validates empty recipe name before saving',
-      (tester) async {
+  testWidgets('RecipeBuilderSheet validates empty recipe name before saving', (
+    tester,
+  ) async {
     final db = AppDatabase.inMemory();
     addTearDown(db.close);
 

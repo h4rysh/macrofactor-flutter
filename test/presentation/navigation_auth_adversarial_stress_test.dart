@@ -137,8 +137,7 @@ class ControllableHealthSyncAdapter implements HealthSyncAdapter {
   Future<Map<String, ({int steps, String stepSource})>> fetchDailyStepsRange({
     required DateTime startTime,
     required DateTime endTime,
-  }) async =>
-      const {};
+  }) async => const {};
 }
 
 void main() {
@@ -165,10 +164,7 @@ void main() {
     });
   }
 
-  Widget buildTestHarness({
-    required Widget child,
-    UserAccount? initialUser,
-  }) {
+  Widget buildTestHarness({required Widget child, UserAccount? initialUser}) {
     if (initialUser != null) {
       db.saveAccountSession(initialUser);
       authService.currentUser = initialUser;
@@ -180,9 +176,7 @@ void main() {
         authRepositoryProvider.overrideWithValue(authService),
         healthSyncAdapterProvider.overrideWithValue(syncAdapter),
       ],
-      child: MaterialApp(
-        home: child,
-      ),
+      child: MaterialApp(home: child),
     );
   }
 
@@ -201,8 +195,9 @@ void main() {
 
         // Run 5 continuous push-pop cycles
         for (var i = 1; i <= 5; i++) {
-          final avatarBtn =
-              find.byKey(const Key('dashboard_profile_avatar_btn'));
+          final avatarBtn = find.byKey(
+            const Key('dashboard_profile_avatar_btn'),
+          );
           expect(avatarBtn, findsOneWidget);
 
           // Push
@@ -227,9 +222,7 @@ void main() {
       (tester) async {
         configureViewport(tester);
 
-        await tester.pumpWidget(
-          buildTestHarness(child: const MoreScreen()),
-        );
+        await tester.pumpWidget(buildTestHarness(child: const MoreScreen()));
         await tester.pumpAndSettle();
 
         expect(find.byType(MoreScreen), findsOneWidget);
@@ -393,7 +386,8 @@ void main() {
         expect(find.text('Sign Out'), findsWidgets);
         expect(
           find.textContaining(
-              'Signing out clears the local cache on this device'),
+            'Signing out clears the local cache on this device',
+          ),
           findsOneWidget,
         );
 
@@ -457,62 +451,64 @@ void main() {
     );
   });
 
-  group('Group 3: Health Connect Auto-Sync Concurrency & Error Recovery Stress',
-      () {
-    testWidgets(
-      'Concurrent auto-sync calls are guarded by in-flight lock on FoodLogSettingsScreen (sync card removed)',
-      (tester) async {
-        configureViewport(tester);
+  group(
+    'Group 3: Health Connect Auto-Sync Concurrency & Error Recovery Stress',
+    () {
+      testWidgets(
+        'Concurrent auto-sync calls are guarded by in-flight lock on FoodLogSettingsScreen (sync card removed)',
+        (tester) async {
+          configureViewport(tester);
 
-        final completer = Completer<void>();
-        syncAdapter.inFlightCompleter = completer;
+          final completer = Completer<void>();
+          syncAdapter.inFlightCompleter = completer;
 
-        await tester.pumpWidget(
-          buildTestHarness(child: const FoodLogSettingsScreen()),
-        );
-        await tester.pumpAndSettle();
+          await tester.pumpWidget(
+            buildTestHarness(child: const FoodLogSettingsScreen()),
+          );
+          await tester.pumpAndSettle();
 
-        final container = ProviderScope.containerOf(
-          tester.element(find.byType(FoodLogSettingsScreen)),
-        );
+          final container = ProviderScope.containerOf(
+            tester.element(find.byType(FoodLogSettingsScreen)),
+          );
 
-        // 1. First call triggers sync
-        unawaited(container.read(healthConnectSyncProvider.notifier).syncNow());
-        await tester.pump();
+          // 1. First call triggers sync
+          unawaited(
+            container.read(healthConnectSyncProvider.notifier).syncNow(),
+          );
+          await tester.pump();
 
-        // Removed Health Connect sync card should no longer appear here
-        expect(find.textContaining('Auto-syncing health data'), findsNothing);
+          // Removed Health Connect sync card should no longer appear here
+          expect(find.textContaining('Auto-syncing health data'), findsNothing);
 
-        // 2. Rapid concurrent calls while in-flight
-        unawaited(container.read(healthConnectSyncProvider.notifier).syncNow());
-        unawaited(container.read(healthConnectSyncProvider.notifier).syncNow());
-        await tester.pump();
+          // 2. Rapid concurrent calls while in-flight
+          unawaited(
+            container.read(healthConnectSyncProvider.notifier).syncNow(),
+          );
+          unawaited(
+            container.read(healthConnectSyncProvider.notifier).syncNow(),
+          );
+          await tester.pump();
 
-        expect(syncAdapter.fetchWorkoutsCalls, 1);
+          expect(syncAdapter.fetchWorkoutsCalls, 1);
 
-        // 3. Complete in-flight future
-        completer.complete();
-        await tester.pumpAndSettle();
+          // 3. Complete in-flight future
+          completer.complete();
+          await tester.pumpAndSettle();
 
-        expect(syncAdapter.fetchWorkoutsCalls, 1);
-        expect(
-          find.textContaining('Last synced: Just now'),
-          findsNothing,
-        );
-      },
-    );
-  });
+          expect(syncAdapter.fetchWorkoutsCalls, 1);
+          expect(find.textContaining('Last synced: Just now'), findsNothing);
+        },
+      );
+    },
+  );
 
-  group('Group 4: MoreScreen 5 Settings Tiles Stability Under ALL Auth States',
-      () {
+  group('Group 4: MoreScreen 5 Settings Tiles Stability Under ALL Auth States', () {
     testWidgets(
       'All 5 settings tiles maintain tap targets and navigate under Guest State',
       (tester) async {
         configureViewport(tester);
 
-        await tester.pumpWidget(
-          buildTestHarness(child: const MoreScreen()),
-        );
+        await tester.pumpWidget(buildTestHarness(child: const MoreScreen()));
         await tester.pumpAndSettle();
 
         // Profile & Targets moved to Strategy -> Settings
@@ -569,10 +565,7 @@ void main() {
         );
 
         await tester.pumpWidget(
-          buildTestHarness(
-            child: const MoreScreen(),
-            initialUser: authedUser,
-          ),
+          buildTestHarness(child: const MoreScreen(), initialUser: authedUser),
         );
         await tester.pumpAndSettle();
 

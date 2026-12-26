@@ -44,10 +44,10 @@ class DailyNutritionRecord {
     this.sodiumMg,
     this.sodiumCoverageRatio = 0.0,
     this.dayNote,
-  })  : mealTypes = Set.unmodifiable(mealTypes),
-        oilModifierCounts = Map.unmodifiable(oilModifierCounts),
-        loggedFoodIds = List.unmodifiable(loggedFoodIds),
-        loggedFoodCategories = Set.unmodifiable(loggedFoodCategories);
+  }) : mealTypes = Set.unmodifiable(mealTypes),
+       oilModifierCounts = Map.unmodifiable(oilModifierCounts),
+       loggedFoodIds = List.unmodifiable(loggedFoodIds),
+       loggedFoodCategories = Set.unmodifiable(loggedFoodCategories);
 
   final String date;
   final int weekday;
@@ -87,39 +87,39 @@ class DailyNutritionRecord {
   int get distinctMealSlotCount => mealTypes.length;
 
   Map<String, dynamic> toJson() => {
-        'date': date,
-        'weekday': weekday,
-        'isWeekend': isWeekend,
-        'calories': calories,
-        'proteinG': proteinG,
-        'carbsG': carbsG,
-        'fatG': fatG,
-        'fiberG': fiberG,
-        'logCount': logCount,
-        'mealTypes': mealTypes.toList()..sort(),
-        'oilModifierCounts': oilModifierCounts,
-        'hasOnlyLowOrStandardOil': hasOnlyLowOrStandardOil,
-        'hasZeroAddedOil': hasZeroAddedOil,
-        'lateNightSnackCount': lateNightSnackCount,
-        'proteinBefore11G': proteinBefore11G,
-        'mealsWith20gProtein': mealsWith20gProtein,
-        'mealsWith6gFiber': mealsWith6gFiber,
-        'loggedFoodIds': loggedFoodIds,
-        'loggedFoodCategories': loggedFoodCategories.toList()..sort(),
-        'produceCount': produceCount,
-        'explicitDayComplete': explicitDayComplete,
-        'isComplete': isComplete,
-        'activeKcal': activeKcal,
-        'workoutCount': workoutCount,
-        'workoutDurationMinutes': workoutDurationMinutes,
-        'steps': steps,
-        'stepSource': stepSource,
-        'scaleWeightKg': scaleWeightKg,
-        'hadExtendedFast': hadExtendedFast,
-        'sodiumMg': sodiumMg,
-        'sodiumCoverageRatio': sodiumCoverageRatio,
-        'dayNote': dayNote,
-      };
+    'date': date,
+    'weekday': weekday,
+    'isWeekend': isWeekend,
+    'calories': calories,
+    'proteinG': proteinG,
+    'carbsG': carbsG,
+    'fatG': fatG,
+    'fiberG': fiberG,
+    'logCount': logCount,
+    'mealTypes': mealTypes.toList()..sort(),
+    'oilModifierCounts': oilModifierCounts,
+    'hasOnlyLowOrStandardOil': hasOnlyLowOrStandardOil,
+    'hasZeroAddedOil': hasZeroAddedOil,
+    'lateNightSnackCount': lateNightSnackCount,
+    'proteinBefore11G': proteinBefore11G,
+    'mealsWith20gProtein': mealsWith20gProtein,
+    'mealsWith6gFiber': mealsWith6gFiber,
+    'loggedFoodIds': loggedFoodIds,
+    'loggedFoodCategories': loggedFoodCategories.toList()..sort(),
+    'produceCount': produceCount,
+    'explicitDayComplete': explicitDayComplete,
+    'isComplete': isComplete,
+    'activeKcal': activeKcal,
+    'workoutCount': workoutCount,
+    'workoutDurationMinutes': workoutDurationMinutes,
+    'steps': steps,
+    'stepSource': stepSource,
+    'scaleWeightKg': scaleWeightKg,
+    'hadExtendedFast': hadExtendedFast,
+    'sodiumMg': sodiumMg,
+    'sodiumCoverageRatio': sodiumCoverageRatio,
+    'dayNote': dayNote,
+  };
 }
 
 /// Rolling macro, meal, oil, and weekday-vs-weekend intake summary over [windowDays].
@@ -152,10 +152,10 @@ class MacroAdherenceWindow {
     Map<String, int> oilModifierCounts = const {},
     Set<int> loggedFoodIds = const {},
     Set<String> loggedFoodCategories = const {},
-  })  : mealSlotCounts = Map.unmodifiable(mealSlotCounts),
-        oilModifierCounts = Map.unmodifiable(oilModifierCounts),
-        loggedFoodIds = Set.unmodifiable(loggedFoodIds),
-        loggedFoodCategories = Set.unmodifiable(loggedFoodCategories);
+  }) : mealSlotCounts = Map.unmodifiable(mealSlotCounts),
+       oilModifierCounts = Map.unmodifiable(oilModifierCounts),
+       loggedFoodIds = Set.unmodifiable(loggedFoodIds),
+       loggedFoodCategories = Set.unmodifiable(loggedFoodCategories);
 
   final int windowDays;
   final int loggedDays;
@@ -185,33 +185,33 @@ class MacroAdherenceWindow {
   final Set<String> loggedFoodCategories;
 
   Map<String, dynamic> toJson() => {
-        'windowDays': windowDays,
-        'loggedDays': loggedDays,
-        'completeDays': completeDays,
-        'loggingAdherencePct': loggingAdherencePct,
-        'totalCalories': totalCalories,
-        'totalProteinG': totalProteinG,
-        'totalCarbsG': totalCarbsG,
-        'totalFatG': totalFatG,
-        'totalFiberG': totalFiberG,
-        'avgCalories': avgCalories,
-        'avgProteinG': avgProteinG,
-        'avgCarbsG': avgCarbsG,
-        'avgFatG': avgFatG,
-        'avgFiberG': avgFiberG,
-        'proteinCompliancePct': proteinCompliancePct,
-        'weekdayLoggedDays': weekdayLoggedDays,
-        'weekendLoggedDays': weekendLoggedDays,
-        'weekdayAvgCalories': weekdayAvgCalories,
-        'weekendAvgCalories': weekendAvgCalories,
-        'weekendCalorieDelta': weekendCalorieDelta,
-        'weekendOvershootPct': weekendOvershootPct,
-        'lateNightSnackDays': lateNightSnackDays,
-        'mealSlotCounts': mealSlotCounts,
-        'oilModifierCounts': oilModifierCounts,
-        'loggedFoodIds': loggedFoodIds.toList()..sort(),
-        'loggedFoodCategories': loggedFoodCategories.toList()..sort(),
-      };
+    'windowDays': windowDays,
+    'loggedDays': loggedDays,
+    'completeDays': completeDays,
+    'loggingAdherencePct': loggingAdherencePct,
+    'totalCalories': totalCalories,
+    'totalProteinG': totalProteinG,
+    'totalCarbsG': totalCarbsG,
+    'totalFatG': totalFatG,
+    'totalFiberG': totalFiberG,
+    'avgCalories': avgCalories,
+    'avgProteinG': avgProteinG,
+    'avgCarbsG': avgCarbsG,
+    'avgFatG': avgFatG,
+    'avgFiberG': avgFiberG,
+    'proteinCompliancePct': proteinCompliancePct,
+    'weekdayLoggedDays': weekdayLoggedDays,
+    'weekendLoggedDays': weekendLoggedDays,
+    'weekdayAvgCalories': weekdayAvgCalories,
+    'weekendAvgCalories': weekendAvgCalories,
+    'weekendCalorieDelta': weekendCalorieDelta,
+    'weekendOvershootPct': weekendOvershootPct,
+    'lateNightSnackDays': lateNightSnackDays,
+    'mealSlotCounts': mealSlotCounts,
+    'oilModifierCounts': oilModifierCounts,
+    'loggedFoodIds': loggedFoodIds.toList()..sort(),
+    'loggedFoodCategories': loggedFoodCategories.toList()..sort(),
+  };
 }
 
 /// Per-nutrient `% RDA` summary for one of the 36 `nutrient_definitions`.
@@ -252,22 +252,22 @@ class NutrientRdaSummary {
   final bool isEligibleDeficit;
 
   Map<String, dynamic> toJson() => {
-        'nutrientId': nutrientId,
-        'slug': slug,
-        'displayName': displayName,
-        'category': category,
-        'unit': unit,
-        'avgDailyIntake': avgDailyIntake,
-        'coverageAdjustedDailyIntake': coverageAdjustedDailyIntake,
-        'targetRda': targetRda,
-        'upperLimit': upperLimit,
-        'isCustomGoal': isCustomGoal,
-        'coverageRatio': coverageRatio,
-        'pctRda': pctRda,
-        'coverageAdjustedPctRda': coverageAdjustedPctRda,
-        'deficitRatio': deficitRatio,
-        'isEligibleDeficit': isEligibleDeficit,
-      };
+    'nutrientId': nutrientId,
+    'slug': slug,
+    'displayName': displayName,
+    'category': category,
+    'unit': unit,
+    'avgDailyIntake': avgDailyIntake,
+    'coverageAdjustedDailyIntake': coverageAdjustedDailyIntake,
+    'targetRda': targetRda,
+    'upperLimit': upperLimit,
+    'isCustomGoal': isCustomGoal,
+    'coverageRatio': coverageRatio,
+    'pctRda': pctRda,
+    'coverageAdjustedPctRda': coverageAdjustedPctRda,
+    'deficitRatio': deficitRatio,
+    'isEligibleDeficit': isEligibleDeficit,
+  };
 }
 
 /// Windowed summary across all 36 `nutrient_definitions` with >=60% coverage gating.
@@ -280,8 +280,8 @@ class MicronutrientWindowSummary {
     required List<NutrientRdaSummary> nutrients,
     required List<NutrientRdaSummary> topDeficits,
     required this.highSodiumDays,
-  })  : nutrients = List.unmodifiable(nutrients),
-        topDeficits = List.unmodifiable(topDeficits);
+  }) : nutrients = List.unmodifiable(nutrients),
+       topDeficits = List.unmodifiable(topDeficits);
 
   final int windowDays;
   final int loggedDays;
@@ -300,13 +300,13 @@ class MicronutrientWindowSummary {
   }
 
   Map<String, dynamic> toJson() => {
-        'windowDays': windowDays,
-        'loggedDays': loggedDays,
-        'meanCoveragePct': meanCoveragePct,
-        'nutrients': nutrients.map((n) => n.toJson()).toList(),
-        'topDeficits': topDeficits.map((n) => n.toJson()).toList(),
-        'highSodiumDays': highSodiumDays,
-      };
+    'windowDays': windowDays,
+    'loggedDays': loggedDays,
+    'meanCoveragePct': meanCoveragePct,
+    'nutrients': nutrients.map((n) => n.toJson()).toList(),
+    'topDeficits': topDeficits.map((n) => n.toJson()).toList(),
+    'highSodiumDays': highSodiumDays,
+  };
 }
 
 /// Scale weight and smoothed bidirectional EWMA trend summary.
@@ -346,20 +346,20 @@ class WeightTrendSnapshot {
   final int weighInCount21d;
 
   Map<String, dynamic> toJson() => {
-        'latestScaleWeightKg': latestScaleWeightKg,
-        'latestScaleWeightDate': latestScaleWeightDate,
-        'latestTrendWeightKg': latestTrendWeightKg,
-        'trendWeight7dAgoKg': trendWeight7dAgoKg,
-        'trendWeight14dAgoKg': trendWeight14dAgoKg,
-        'trendDelta7dKg': trendDelta7dKg,
-        'trendDelta14dKg': trendDelta14dKg,
-        'trendChange7dPct': trendChange7dPct,
-        'trendChange14dPct': trendChange14dPct,
-        'weeklyTrendVelocity14dPct': weeklyTrendVelocity14dPct,
-        'weighInCount7d': weighInCount7d,
-        'weighInCount14d': weighInCount14d,
-        'weighInCount21d': weighInCount21d,
-      };
+    'latestScaleWeightKg': latestScaleWeightKg,
+    'latestScaleWeightDate': latestScaleWeightDate,
+    'latestTrendWeightKg': latestTrendWeightKg,
+    'trendWeight7dAgoKg': trendWeight7dAgoKg,
+    'trendWeight14dAgoKg': trendWeight14dAgoKg,
+    'trendDelta7dKg': trendDelta7dKg,
+    'trendDelta14dKg': trendDelta14dKg,
+    'trendChange7dPct': trendChange7dPct,
+    'trendChange14dPct': trendChange14dPct,
+    'weeklyTrendVelocity14dPct': weeklyTrendVelocity14dPct,
+    'weighInCount7d': weighInCount7d,
+    'weighInCount14d': weighInCount14d,
+    'weighInCount21d': weighInCount21d,
+  };
 }
 
 /// Body circumference measurements, Navy BF%, WHtR, and silent recomposition status.
@@ -414,27 +414,27 @@ class AnthropometricsSnapshot {
   final bool silentRecompActive;
 
   Map<String, dynamic> toJson() => {
-        'waistCm': waistCm,
-        'hipsCm': hipsCm,
-        'chestCm': chestCm,
-        'neckCm': neckCm,
-        'bicepsCm': bicepsCm,
-        'thighCm': thighCm,
-        'bodyFatPct': bodyFatPct,
-        'waistToHeightRatio': waistToHeightRatio,
-        'waistToHipRatio': waistToHipRatio,
-        'smoothedWaistCm': smoothedWaistCm,
-        'waistDelta14dCm': waistDelta14dCm,
-        'waistDeltaCm': waistDeltaCm,
-        'hipsDeltaCm': hipsDeltaCm,
-        'chestDeltaCm': chestDeltaCm,
-        'neckDeltaCm': neckDeltaCm,
-        'bicepsDeltaCm': bicepsDeltaCm,
-        'thighDeltaCm': thighDeltaCm,
-        'daysSinceLastMeasurement': daysSinceLastMeasurement,
-        'daysSinceFullScan': daysSinceFullScan,
-        'silentRecompActive': silentRecompActive,
-      };
+    'waistCm': waistCm,
+    'hipsCm': hipsCm,
+    'chestCm': chestCm,
+    'neckCm': neckCm,
+    'bicepsCm': bicepsCm,
+    'thighCm': thighCm,
+    'bodyFatPct': bodyFatPct,
+    'waistToHeightRatio': waistToHeightRatio,
+    'waistToHipRatio': waistToHipRatio,
+    'smoothedWaistCm': smoothedWaistCm,
+    'waistDelta14dCm': waistDelta14dCm,
+    'waistDeltaCm': waistDeltaCm,
+    'hipsDeltaCm': hipsDeltaCm,
+    'chestDeltaCm': chestDeltaCm,
+    'neckDeltaCm': neckDeltaCm,
+    'bicepsDeltaCm': bicepsDeltaCm,
+    'thighDeltaCm': thighDeltaCm,
+    'daysSinceLastMeasurement': daysSinceLastMeasurement,
+    'daysSinceFullScan': daysSinceFullScan,
+    'silentRecompActive': silentRecompActive,
+  };
 }
 
 /// Training activity and `activeKcal` computed ON READ from `workout_sessions`.
@@ -457,8 +457,8 @@ class WorkoutWindowSnapshot {
     required this.avgDailyActiveKcal21d,
     required this.workoutLoadDelta7dVs21dKcal,
     Map<String, double> activeKcalByDate = const {},
-  })  : activeWeekdays7d = Set.unmodifiable(activeWeekdays7d),
-        activeKcalByDate = Map.unmodifiable(activeKcalByDate);
+  }) : activeWeekdays7d = Set.unmodifiable(activeWeekdays7d),
+       activeKcalByDate = Map.unmodifiable(activeKcalByDate);
 
   final int workoutCount7d;
   final int workoutDurationMinutes7d;
@@ -478,23 +478,23 @@ class WorkoutWindowSnapshot {
   final Map<String, double> activeKcalByDate;
 
   Map<String, dynamic> toJson() => {
-        'workoutCount7d': workoutCount7d,
-        'workoutDurationMinutes7d': workoutDurationMinutes7d,
-        'activeKcal7d': activeKcal7d,
-        'workoutCount14d': workoutCount14d,
-        'workoutDurationMinutes14d': workoutDurationMinutes14d,
-        'activeKcal14d': activeKcal14d,
-        'workoutCount21d': workoutCount21d,
-        'workoutDurationMinutes21d': workoutDurationMinutes21d,
-        'activeKcal21d': activeKcal21d,
-        'sessions20MinPlus7d': sessions20MinPlus7d,
-        'distinctWorkoutDays7d': distinctWorkoutDays7d,
-        'activeWeekdays7d': activeWeekdays7d.toList()..sort(),
-        'avgDailyActiveKcal7d': avgDailyActiveKcal7d,
-        'avgDailyActiveKcal21d': avgDailyActiveKcal21d,
-        'workoutLoadDelta7dVs21dKcal': workoutLoadDelta7dVs21dKcal,
-        'activeKcalByDate': activeKcalByDate,
-      };
+    'workoutCount7d': workoutCount7d,
+    'workoutDurationMinutes7d': workoutDurationMinutes7d,
+    'activeKcal7d': activeKcal7d,
+    'workoutCount14d': workoutCount14d,
+    'workoutDurationMinutes14d': workoutDurationMinutes14d,
+    'activeKcal14d': activeKcal14d,
+    'workoutCount21d': workoutCount21d,
+    'workoutDurationMinutes21d': workoutDurationMinutes21d,
+    'activeKcal21d': activeKcal21d,
+    'sessions20MinPlus7d': sessions20MinPlus7d,
+    'distinctWorkoutDays7d': distinctWorkoutDays7d,
+    'activeWeekdays7d': activeWeekdays7d.toList()..sort(),
+    'avgDailyActiveKcal7d': avgDailyActiveKcal7d,
+    'avgDailyActiveKcal21d': avgDailyActiveKcal21d,
+    'workoutLoadDelta7dVs21dKcal': workoutLoadDelta7dVs21dKcal,
+    'activeKcalByDate': activeKcalByDate,
+  };
 }
 
 /// Daily steps and pedometer source baseline from `daily_biometrics`.
@@ -511,8 +511,8 @@ class StepsWindowSnapshot {
     Set<String> stepSources21d = const {},
     required this.hasStepSourceSwitch21d,
     Map<String, DailyBiometricsEntry> stepsByDate = const {},
-  })  : stepSources21d = Set.unmodifiable(stepSources21d),
-        stepsByDate = Map.unmodifiable(stepsByDate);
+  }) : stepSources21d = Set.unmodifiable(stepSources21d),
+       stepsByDate = Map.unmodifiable(stepsByDate);
 
   final int daysWithSteps7d;
   final int daysWithSteps21d;
@@ -528,16 +528,16 @@ class StepsWindowSnapshot {
   final Map<String, DailyBiometricsEntry> stepsByDate;
 
   Map<String, dynamic> toJson() => {
-        'daysWithSteps7d': daysWithSteps7d,
-        'daysWithSteps21d': daysWithSteps21d,
-        'avgSteps7d': avgSteps7d,
-        'medianSteps21d': medianSteps21d,
-        'avgSteps21d': avgSteps21d,
-        'maxSteps7d': maxSteps7d,
-        'latestStepSource': latestStepSource,
-        'stepSources21d': stepSources21d.toList()..sort(),
-        'hasStepSourceSwitch21d': hasStepSourceSwitch21d,
-      };
+    'daysWithSteps7d': daysWithSteps7d,
+    'daysWithSteps21d': daysWithSteps21d,
+    'avgSteps7d': avgSteps7d,
+    'medianSteps21d': medianSteps21d,
+    'avgSteps21d': avgSteps21d,
+    'maxSteps7d': maxSteps7d,
+    'latestStepSource': latestStepSource,
+    'stepSources21d': stepSources21d.toList()..sort(),
+    'hasStepSourceSwitch21d': hasStepSourceSwitch21d,
+  };
 }
 
 /// Intermittent fasting adherence and local day-note context signals.
@@ -551,9 +551,9 @@ class FastingAndNotesSnapshot {
     Set<String> extendedFastDates21d = const {},
     Map<String, String> dayNotes14d = const {},
     Set<String> noteContextTags14d = const {},
-  })  : extendedFastDates21d = Set.unmodifiable(extendedFastDates21d),
-        dayNotes14d = Map.unmodifiable(dayNotes14d),
-        noteContextTags14d = Set.unmodifiable(noteContextTags14d);
+  }) : extendedFastDates21d = Set.unmodifiable(extendedFastDates21d),
+       dayNotes14d = Map.unmodifiable(dayNotes14d),
+       noteContextTags14d = Set.unmodifiable(noteContextTags14d);
 
   final FastingSession? activeFast;
   final int completedFasts7d;
@@ -564,14 +564,14 @@ class FastingAndNotesSnapshot {
   final Set<String> noteContextTags14d;
 
   Map<String, dynamic> toJson() => {
-        'hasActiveFast': activeFast != null,
-        'completedFasts7d': completedFasts7d,
-        'completedFasts14d': completedFasts14d,
-        'completed20hFasts7d': completed20hFasts7d,
-        'extendedFastDates21d': extendedFastDates21d.toList()..sort(),
-        'dayNotes14d': dayNotes14d,
-        'noteContextTags14d': noteContextTags14d.toList()..sort(),
-      };
+    'hasActiveFast': activeFast != null,
+    'completedFasts7d': completedFasts7d,
+    'completedFasts14d': completedFasts14d,
+    'completed20hFasts7d': completed20hFasts7d,
+    'extendedFastDates21d': extendedFastDates21d.toList()..sort(),
+    'dayNotes14d': dayNotes14d,
+    'noteContextTags14d': noteContextTags14d.toList()..sort(),
+  };
 }
 
 /// Recent coaching check-in, goal-start/diet-break/refeed cooldowns, and challenge state.
@@ -589,12 +589,12 @@ class CoachingCooldownSnapshot {
     List<WeeklyChallengeModel> recentChallengeHistory28d = const [],
     Set<String> retiredChallengeTemplateIds = const {},
     this.extremeWildcardsEnabled = false,
-  })  : recentCheckIns = List.unmodifiable(recentCheckIns),
-        activeChallenges = List.unmodifiable(activeChallenges),
-        recentChallengeHistory28d =
-            List.unmodifiable(recentChallengeHistory28d),
-        retiredChallengeTemplateIds =
-            Set.unmodifiable(retiredChallengeTemplateIds);
+  }) : recentCheckIns = List.unmodifiable(recentCheckIns),
+       activeChallenges = List.unmodifiable(activeChallenges),
+       recentChallengeHistory28d = List.unmodifiable(recentChallengeHistory28d),
+       retiredChallengeTemplateIds = Set.unmodifiable(
+         retiredChallengeTemplateIds,
+       );
 
   final DateTime? programCreatedAt;
   final DateTime? lastCheckInDate;
@@ -609,20 +609,18 @@ class CoachingCooldownSnapshot {
   final bool extremeWildcardsEnabled;
 
   Map<String, dynamic> toJson() => {
-        'programCreatedAt': programCreatedAt?.toIso8601String(),
-        'lastCheckInDate': lastCheckInDate?.toIso8601String(),
-        'lastAcceptedCheckInDate': lastAcceptedCheckInDate?.toIso8601String(),
-        'lastDietBreakOrRefeedDate':
-            lastDietBreakOrRefeedDate?.toIso8601String(),
-        'isIn14dGoalStartCooldown': isIn14dGoalStartCooldown,
-        'isIn14dDietBreakOrRefeedCooldown': isIn14dDietBreakOrRefeedCooldown,
-        'recentCheckInCount': recentCheckIns.length,
-        'activeChallengeCount': activeChallenges.length,
-        'recentChallengeHistory28dCount': recentChallengeHistory28d.length,
-        'retiredChallengeTemplateIds': retiredChallengeTemplateIds.toList()
-          ..sort(),
-        'extremeWildcardsEnabled': extremeWildcardsEnabled,
-      };
+    'programCreatedAt': programCreatedAt?.toIso8601String(),
+    'lastCheckInDate': lastCheckInDate?.toIso8601String(),
+    'lastAcceptedCheckInDate': lastAcceptedCheckInDate?.toIso8601String(),
+    'lastDietBreakOrRefeedDate': lastDietBreakOrRefeedDate?.toIso8601String(),
+    'isIn14dGoalStartCooldown': isIn14dGoalStartCooldown,
+    'isIn14dDietBreakOrRefeedCooldown': isIn14dDietBreakOrRefeedCooldown,
+    'recentCheckInCount': recentCheckIns.length,
+    'activeChallengeCount': activeChallenges.length,
+    'recentChallengeHistory28dCount': recentChallengeHistory28d.length,
+    'retiredChallengeTemplateIds': retiredChallengeTemplateIds.toList()..sort(),
+    'extremeWildcardsEnabled': extremeWildcardsEnabled,
+  };
 }
 
 /// Unified, immutable, tenant-scoped multi-signal snapshot assembled for
@@ -667,12 +665,12 @@ class AllDataWeeklySnapshot {
     Map<int, int> recent30dFoodLogCounts = const {},
     Set<int> activeRepeatItemFoodIds = const {},
     required this.customRecipeCount,
-  })  : allergies = Set.unmodifiable(allergies),
-        dailySignals21d = List.unmodifiable(dailySignals21d),
-        recent30dFoodIds = Set.unmodifiable(recent30dFoodIds),
-        recent30dFoodCategories = Set.unmodifiable(recent30dFoodCategories),
-        recent30dFoodLogCounts = Map.unmodifiable(recent30dFoodLogCounts),
-        activeRepeatItemFoodIds = Set.unmodifiable(activeRepeatItemFoodIds);
+  }) : allergies = Set.unmodifiable(allergies),
+       dailySignals21d = List.unmodifiable(dailySignals21d),
+       recent30dFoodIds = Set.unmodifiable(recent30dFoodIds),
+       recent30dFoodCategories = Set.unmodifiable(recent30dFoodCategories),
+       recent30dFoodLogCounts = Map.unmodifiable(recent30dFoodLogCounts),
+       activeRepeatItemFoodIds = Set.unmodifiable(activeRepeatItemFoodIds);
 
   final String userId;
   final DateTime asOfDate;
@@ -711,38 +709,38 @@ class AllDataWeeklySnapshot {
   final int customRecipeCount;
 
   Map<String, dynamic> toJson() => {
-        'userId': userId,
-        'asOfDate': asOfDateStr,
-        'hasProfile': hasProfile,
-        'dietType': dietType,
-        'allergies': allergies.toList()..sort(),
-        'goalType': goalType.name,
-        'programMode': programMode.name,
-        'isMale': isMale,
-        'heightCm': heightCm,
-        'currentWeightKg': currentWeightKg,
-        'targetWeightKg': targetWeightKg,
-        'weeklyRateOfChangePct': weeklyRateOfChangePct,
-        'proteinPreference': proteinPreference.name,
-        'distributionMode': distributionMode,
-        'isInDietBreak': isInDietBreak,
-        'reverseDietPacing': reverseDietPacing,
-        'dailyAverageTargetKcal': dailyAverageTargetKcal,
-        'proteinTargetG': proteinTargetG,
-        'dailySignals21d': dailySignals21d.map((d) => d.toJson()).toList(),
-        'nutrition7d': nutrition7d.toJson(),
-        'nutrition14d': nutrition14d.toJson(),
-        'micronutrients7d': micronutrients7d.toJson(),
-        'micronutrients14d': micronutrients14d.toJson(),
-        'weightTrend': weightTrend.toJson(),
-        'anthropometrics': anthropometrics.toJson(),
-        'workouts': workouts.toJson(),
-        'steps': steps.toJson(),
-        'fastingAndNotes': fastingAndNotes.toJson(),
-        'cooldowns': cooldowns.toJson(),
-        'recent30dFoodIds': recent30dFoodIds.toList()..sort(),
-        'recent30dFoodCategories': recent30dFoodCategories.toList()..sort(),
-        'activeRepeatItemFoodIds': activeRepeatItemFoodIds.toList()..sort(),
-        'customRecipeCount': customRecipeCount,
-      };
+    'userId': userId,
+    'asOfDate': asOfDateStr,
+    'hasProfile': hasProfile,
+    'dietType': dietType,
+    'allergies': allergies.toList()..sort(),
+    'goalType': goalType.name,
+    'programMode': programMode.name,
+    'isMale': isMale,
+    'heightCm': heightCm,
+    'currentWeightKg': currentWeightKg,
+    'targetWeightKg': targetWeightKg,
+    'weeklyRateOfChangePct': weeklyRateOfChangePct,
+    'proteinPreference': proteinPreference.name,
+    'distributionMode': distributionMode,
+    'isInDietBreak': isInDietBreak,
+    'reverseDietPacing': reverseDietPacing,
+    'dailyAverageTargetKcal': dailyAverageTargetKcal,
+    'proteinTargetG': proteinTargetG,
+    'dailySignals21d': dailySignals21d.map((d) => d.toJson()).toList(),
+    'nutrition7d': nutrition7d.toJson(),
+    'nutrition14d': nutrition14d.toJson(),
+    'micronutrients7d': micronutrients7d.toJson(),
+    'micronutrients14d': micronutrients14d.toJson(),
+    'weightTrend': weightTrend.toJson(),
+    'anthropometrics': anthropometrics.toJson(),
+    'workouts': workouts.toJson(),
+    'steps': steps.toJson(),
+    'fastingAndNotes': fastingAndNotes.toJson(),
+    'cooldowns': cooldowns.toJson(),
+    'recent30dFoodIds': recent30dFoodIds.toList()..sort(),
+    'recent30dFoodCategories': recent30dFoodCategories.toList()..sort(),
+    'activeRepeatItemFoodIds': activeRepeatItemFoodIds.toList()..sort(),
+    'customRecipeCount': customRecipeCount,
+  };
 }

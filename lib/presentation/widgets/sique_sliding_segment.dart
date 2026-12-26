@@ -111,8 +111,10 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
     final segmentWidth = trackWidth / count;
     if (segmentWidth <= 0) return;
 
-    final rawIndex =
-        ((details.localPosition.dx / segmentWidth) - 0.5).clamp(0.0, _maxIndex);
+    final rawIndex = ((details.localPosition.dx / segmentWidth) - 0.5).clamp(
+      0.0,
+      _maxIndex,
+    );
     _controller.value = rawIndex;
     final nearest = rawIndex.round().clamp(0, count - 1);
     if (_dragPreviewIndex != nearest) {
@@ -123,8 +125,10 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
 
   void _handleDragEnd(DragEndDetails details) {
     final hadDragPreview = _dragPreviewIndex != null;
-    final targetIdx = (_dragPreviewIndex ?? _controller.value.round())
-        .clamp(0, widget.options.length - 1);
+    final targetIdx = (_dragPreviewIndex ?? _controller.value.round()).clamp(
+      0,
+      widget.options.length - 1,
+    );
     setState(() {
       _isDragging = false;
       _dragPreviewIndex = null;
@@ -183,8 +187,11 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
                         child: AnimatedBuilder(
                           animation: _controller,
                           builder: (context, _) {
-                            final dx = _controller.value
-                                    .clamp(-0.08, _maxIndex + 0.08) *
+                            final dx =
+                                _controller.value.clamp(
+                                  -0.08,
+                                  _maxIndex + 0.08,
+                                ) *
                                 thumbWidth;
                             return Transform.translate(
                               offset: Offset(dx, 0),
@@ -193,8 +200,9 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
                                 height: double.infinity,
                                 decoration: BoxDecoration(
                                   color: sc.buttonBackground,
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadii.pill),
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.pill,
+                                  ),
                                 ),
                               ),
                             );

@@ -47,9 +47,7 @@ class RepeatItemRecord {
     return (activeDaysMask & bit) != 0;
   }
 
-  RepeatItemRecord copyWith({
-    int? foodId,
-  }) {
+  RepeatItemRecord copyWith({int? foodId}) {
     return RepeatItemRecord(
       id: id,
       userId: userId,
@@ -98,11 +96,7 @@ class RepeatItemRecord {
 
 /// DAO managing Schema v7 Diary Power-Tools: repeat_items, day_notes, micro_goals.
 class DiaryToolsDao {
-  DiaryToolsDao(
-    this._db, {
-    this.userId = 'default_user',
-    this._userIdProvider,
-  });
+  DiaryToolsDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -301,8 +295,8 @@ class DiaryToolsDao {
     try {
       final out = <int, double>{};
       for (final row in stmt.select([uid])) {
-        out[(row['nutrient_id'] as num).toInt()] =
-            (row['custom_target'] as num).toDouble();
+        out[(row['nutrient_id'] as num).toInt()] = (row['custom_target'] as num)
+            .toDouble();
       }
       return out;
     } finally {

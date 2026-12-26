@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
 
 class _DepthEntry {
-  const _DepthEntry({
-    required this.animation,
-    required this.listener,
-  });
+  const _DepthEntry({required this.animation, required this.listener});
 
   final Animation<double> animation;
   final VoidCallback listener;
@@ -110,10 +107,7 @@ class SiqueSheetDepthScope
 /// Uses [ListenableBuilder] with a stable keyed subtree so [child] is never
 /// rebuilt or remounted during sheet animations.
 class SiqueSheetDepthHost extends StatelessWidget {
-  const SiqueSheetDepthHost({
-    super.key,
-    required this.child,
-  });
+  const SiqueSheetDepthHost({super.key, required this.child});
 
   final Widget child;
 
@@ -166,9 +160,7 @@ class _SiqueSheetDepthBodyState extends State<_SiqueSheetDepthBody> {
           fit: StackFit.expand,
           children: [
             Positioned.fill(
-              child: ColoredBox(
-                color: isDark ? Colors.black : sc.background,
-              ),
+              child: ColoredBox(color: isDark ? Colors.black : sc.background),
             ),
             RepaintBoundary(
               child: Transform.translate(

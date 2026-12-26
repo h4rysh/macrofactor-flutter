@@ -297,8 +297,9 @@ class WizardSmallChoiceChip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color:
-                    selected ? context.sc.calories : context.sc.textSecondary,
+                color: selected
+                    ? context.sc.calories
+                    : context.sc.textSecondary,
               ),
             ),
           ),

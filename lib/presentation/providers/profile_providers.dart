@@ -26,12 +26,23 @@ const defaultUserProfile = UserProfile(
 );
 
 /// User profile notifier managing goal configuration and persistence.
-class UserProfileNotifier extends StateNotifier<UserProfile> {
-  UserProfileNotifier(this._db, [this._ref]) : super(_loadInitial(_db));
+class UserProfileNotifier extends Notifier<UserProfile> {
+  UserProfileNotifier([AppDatabase? db]) : _overrideDb = db;
 
-  final AppDatabase _db;
-  final Ref? _ref;
+  final AppDatabase? _overrideDb;
+  late AppDatabase _db;
   bool _isUpdatingProfile = false;
+
+  @override
+  UserProfile build() {
+    if (_overrideDb != null) {
+      _db = _overrideDb;
+    } else {
+      ref.watch(userDataEpochProvider);
+      _db = ref.watch(databaseProvider);
+    }
+    return _loadInitial(_db);
+  }
 
   static UserProfile _loadInitial(AppDatabase db) {
     final existing = db.getUserProfile();
@@ -49,16 +60,21 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
       state = newProfile;
 
       if (regenerateProgram &&
-          _ref != null &&
+          _overrideDb == null &&
           _hasProgramDrivingChanges(oldProfile, newProfile)) {
-        final enteredReverse = oldProfile.reverseDietPacing == 'none' &&
+        final enteredReverse =
+            oldProfile.reverseDietPacing == 'none' &&
             newProfile.reverseDietPacing != 'none';
-        _ref.read(weeklyMacroProgramProvider.notifier).regenerateFromProfile(
+        ref
+            .read(weeklyMacroProgramProvider.notifier)
+            .regenerateFromProfile(
               newProfile,
               applyReverseRamp: enteredReverse,
             );
       }
-      _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
+      if (_overrideDb == null) {
+        ref.read(cloudSyncStateProvider.notifier).syncRootState();
+      }
     } finally {
       _isUpdatingProfile = false;
     }
@@ -95,41 +111,43 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
   }
 }
 
-final userProfileProvider =
-    StateNotifierProvider<UserProfileNotifier, UserProfile>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  return UserProfileNotifier(db, ref);
-});
+final userProfileProvider = NotifierProvider<UserProfileNotifier, UserProfile>(
+  UserProfileNotifier.new,
+);
 
 /// User unit-system preference ('imperial' -> lbs, default 'metric' -> kg).
-class UseImperialUnitsNotifier extends StateNotifier<bool> {
-  UseImperialUnitsNotifier(this._db, [this._ref])
-      : super(_db.getSetting('unit_system', 'metric') == 'imperial');
+class UseImperialUnitsNotifier extends Notifier<bool> {
+  late AppDatabase _db;
 
-  final AppDatabase _db;
-  final Ref? _ref;
+  @override
+  bool build() {
+    ref.watch(userDataEpochProvider);
+    _db = ref.watch(databaseProvider);
+    return _db.getSetting('unit_system', 'metric') == 'imperial';
+  }
 
   void setImperial(bool useImperial) {
     _db.setSetting('unit_system', useImperial ? 'imperial' : 'metric');
     state = useImperial;
-    _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 }
 
 final useImperialUnitsProvider =
-    StateNotifierProvider<UseImperialUnitsNotifier, bool>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  return UseImperialUnitsNotifier(db, ref);
-});
+    NotifierProvider<UseImperialUnitsNotifier, bool>(
+      UseImperialUnitsNotifier.new,
+    );
 
 /// User theme-mode preference ('system', 'light', 'dark').
-class ThemeModeNotifier extends StateNotifier<ThemeMode> {
-  ThemeModeNotifier(this._db, [this._ref]) : super(_readInitial(_db));
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  late AppDatabase _db;
 
-  final AppDatabase _db;
-  final Ref? _ref;
+  @override
+  ThemeMode build() {
+    ref.watch(userDataEpochProvider);
+    _db = ref.watch(databaseProvider);
+    return _readInitial(_db);
+  }
 
   static ThemeMode _readInitial(AppDatabase db) {
     final raw = db.getSetting('theme_mode', 'system');
@@ -143,25 +161,26 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   void setThemeMode(ThemeMode mode) {
     _db.setSetting('theme_mode', mode.name);
     state = mode;
-    _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 }
 
-final themeModeProvider =
-    StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  return ThemeModeNotifier(db, ref);
-});
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
 
 /// Manages whether Sique's Precision Tactile Instrument sound effects are enabled.
-class SoundEffectsNotifier extends StateNotifier<bool> {
-  SoundEffectsNotifier(this._db, [this._ref]) : super(_load(_db)) {
-    AppSounds.enabled = state;
-  }
+class SoundEffectsNotifier extends Notifier<bool> {
+  late AppDatabase _db;
 
-  final AppDatabase _db;
-  final Ref? _ref;
+  @override
+  bool build() {
+    ref.watch(userDataEpochProvider);
+    _db = ref.watch(databaseProvider);
+    final enabled = _load(_db);
+    AppSounds.enabled = enabled;
+    return enabled;
+  }
 
   static bool _load(AppDatabase db) {
     return db.getSetting('sound_effects_enabled', 'true').toLowerCase() !=
@@ -172,24 +191,24 @@ class SoundEffectsNotifier extends StateNotifier<bool> {
     AppSounds.enabled = enabled;
     _db.setSetting('sound_effects_enabled', enabled.toString());
     state = enabled;
-    _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 }
 
 final soundEffectsEnabledProvider =
-    StateNotifierProvider<SoundEffectsNotifier, bool>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  return SoundEffectsNotifier(db, ref);
-});
+    NotifierProvider<SoundEffectsNotifier, bool>(SoundEffectsNotifier.new);
 
-class HapticsEnabledNotifier extends StateNotifier<bool> {
-  HapticsEnabledNotifier(this._db, [this._ref]) : super(_load(_db)) {
-    AppHaptics.enabled = state;
+class HapticsEnabledNotifier extends Notifier<bool> {
+  late AppDatabase _db;
+
+  @override
+  bool build() {
+    ref.watch(userDataEpochProvider);
+    _db = ref.watch(databaseProvider);
+    final enabled = _load(_db);
+    AppHaptics.enabled = enabled;
+    return enabled;
   }
-
-  final AppDatabase _db;
-  final Ref? _ref;
 
   static bool _load(AppDatabase db) {
     return db.getSetting('haptics_enabled', 'true').toLowerCase() != 'false';
@@ -199,13 +218,10 @@ class HapticsEnabledNotifier extends StateNotifier<bool> {
     AppHaptics.enabled = enabled;
     _db.setSetting('haptics_enabled', enabled.toString());
     state = enabled;
-    _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 }
 
-final hapticsEnabledProvider =
-    StateNotifierProvider<HapticsEnabledNotifier, bool>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  return HapticsEnabledNotifier(db, ref);
-});
+final hapticsEnabledProvider = NotifierProvider<HapticsEnabledNotifier, bool>(
+  HapticsEnabledNotifier.new,
+);

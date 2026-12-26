@@ -63,7 +63,8 @@ class TimelineHourSlot extends StatelessWidget {
       (sum, e) => sum + e.effectiveProtein,
     );
 
-    final bool showCopyYesterday = entries.isEmpty &&
+    final bool showCopyYesterday =
+        entries.isEmpty &&
         yesterdayEntries.isNotEmpty &&
         onCopyYesterday != null;
     final bool isEmptySlot = entries.isEmpty && !showCopyYesterday;
@@ -92,8 +93,9 @@ class TimelineHourSlot extends StatelessWidget {
                       _formatHour(hour),
                       style: TextStyle(
                         fontSize: isEmptySlot ? 12 : 13,
-                        fontWeight:
-                            isEmptySlot ? FontWeight.w600 : FontWeight.w700,
+                        fontWeight: isEmptySlot
+                            ? FontWeight.w600
+                            : FontWeight.w700,
                         color: isEmptySlot
                             ? context.sc.textSecondary
                             : context.sc.textPrimary,
@@ -193,7 +195,9 @@ class TimelineHourSlot extends StatelessWidget {
                     // Collapsed mode: horizontal scroll of food icons
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          vertical: 8, horizontal: 12),
+                        vertical: 8,
+                        horizontal: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: context.sc.cardSurface.withAlpha(150),
                         borderRadius: AppRadii.mdBorderRadius,
@@ -203,7 +207,8 @@ class TimelineHourSlot extends StatelessWidget {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children: entries.map((entry) {
-                            final isSelected = isMultiSelect &&
+                            final isSelected =
+                                isMultiSelect &&
                                 entry.id != null &&
                                 selectedIds.contains(entry.id);
                             final iconWidget = FoodSvgIcon(
@@ -231,7 +236,9 @@ class TimelineHourSlot extends StatelessWidget {
                                                 color: isSelected
                                                     ? context.sc.accent
                                                     : context.sc.textMuted
-                                                        .withValues(alpha: 0.4),
+                                                          .withValues(
+                                                            alpha: 0.4,
+                                                          ),
                                                 width: isSelected ? 2 : 1,
                                               ),
                                             ),
@@ -272,19 +279,22 @@ class TimelineHourSlot extends StatelessWidget {
                                 ),
                                 builder: (context) {
                                   final entry = entries[i];
-                                  final isSelected = isMultiSelect &&
+                                  final isSelected =
+                                      isMultiSelect &&
                                       entry.id != null &&
                                       selectedIds.contains(entry.id);
                                   final row = TimelineFoodCard(
                                     entry: entry,
                                     isGrouped: true,
-                                    isFreshArrival: entry.id != null &&
+                                    isFreshArrival:
+                                        entry.id != null &&
                                         freshEntryIds.contains(entry.id),
-                                    onArrivalHighlightComplete: entry.id !=
-                                                null &&
+                                    onArrivalHighlightComplete:
+                                        entry.id != null &&
                                             onArrivalHighlightComplete != null
                                         ? () => onArrivalHighlightComplete!(
-                                            entry.id!)
+                                            entry.id!,
+                                          )
                                         : null,
                                     onTap: () => onEntryTap(entry),
                                     onDelete: () => onEntryDelete(entry),
@@ -295,8 +305,9 @@ class TimelineHourSlot extends StatelessWidget {
                                   if (!isMultiSelect) return row;
                                   return Container(
                                     color: isSelected
-                                        ? context.sc.accent
-                                            .withValues(alpha: 0.10)
+                                        ? context.sc.accent.withValues(
+                                            alpha: 0.10,
+                                          )
                                         : Colors.transparent,
                                     child: Row(
                                       children: [
@@ -309,7 +320,7 @@ class TimelineHourSlot extends StatelessWidget {
                                             isSelected
                                                 ? Icons.check_circle_rounded
                                                 : Icons
-                                                    .radio_button_unchecked_rounded,
+                                                      .radio_button_unchecked_rounded,
                                             size: 20,
                                             color: isSelected
                                                 ? context.sc.accent
@@ -356,10 +367,7 @@ class TimelineHourSlot extends StatelessWidget {
 
 /// Subtle tactile "Copy Yesterday (N items)" button for empty hour slots.
 class _CopyYesterdayButton extends StatelessWidget {
-  const _CopyYesterdayButton({
-    required this.count,
-    required this.onTap,
-  });
+  const _CopyYesterdayButton({required this.count, required this.onTap});
 
   final int count;
   final VoidCallback onTap;
@@ -406,10 +414,7 @@ class _CopyYesterdayButton extends StatelessWidget {
 }
 
 class _HourStatChip extends StatelessWidget {
-  const _HourStatChip({
-    required this.label,
-    required this.textColor,
-  });
+  const _HourStatChip({required this.label, required this.textColor});
 
   final String label;
   final Color textColor;

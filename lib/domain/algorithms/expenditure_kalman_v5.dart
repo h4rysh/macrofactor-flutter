@@ -79,16 +79,16 @@ class ExpenditureKalmanV5 {
     this.unloggedIntakeCv = 0.15,
     this.pauseThresholdDays = 3,
     this.enableStepPrior = false,
-  })  : assert(
-          initialExpenditureKcal > 0,
-          'Initial expenditure must be positive',
-        ),
-        _expenditureKcal = initialExpenditureKcal,
-        _weightKg = initialWeightKg ?? 0.0,
-        _pWW = sigmaW0 * sigmaW0,
-        _pEE = sigmaE0 * sigmaE0,
-        _pWE = 0.0,
-        _baselineExpenditure = initialExpenditureKcal;
+  }) : assert(
+         initialExpenditureKcal > 0,
+         'Initial expenditure must be positive',
+       ),
+       _expenditureKcal = initialExpenditureKcal,
+       _weightKg = initialWeightKg ?? 0.0,
+       _pWW = sigmaW0 * sigmaW0,
+       _pEE = sigmaE0 * sigmaE0,
+       _pWE = 0.0,
+       _baselineExpenditure = initialExpenditureKcal;
 
   static const double rMax = 1.25;
   static const double trainingCompensationBeta = 0.60;
@@ -136,9 +136,9 @@ class ExpenditureKalmanV5 {
   DateTime? _lastDate;
 
   ExpenditureState get currentState => _buildState(
-        _lastDate ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-        isComplete: _lastIsComplete,
-      );
+    _lastDate ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+    isComplete: _lastIsComplete,
+  );
 
   double get expenditureKcal => _expenditureKcal;
   double get weightKg => _weightKg;
@@ -194,7 +194,8 @@ class ExpenditureKalmanV5 {
 
     // 2. Trailing 7-day adherence window update (complete days only so morning
     //    weigh-ins before breakfast never prematurely pause the filter).
-    final isPartial = input.isPartialLog ||
+    final isPartial =
+        input.isPartialLog ||
         input.classification == DayIntakeClassification.partialLogSuspect;
     final effectiveIsLogged = !isPartial && input.isLogged;
     if (input.isDayComplete) {
@@ -202,8 +203,9 @@ class ExpenditureKalmanV5 {
       if (_trailingAdherence7.length > 7) {
         _trailingAdherence7.removeAt(0);
       }
-      final unloggedCount7 =
-          _trailingAdherence7.where((logged) => !logged).length;
+      final unloggedCount7 = _trailingAdherence7
+          .where((logged) => !logged)
+          .length;
       _isPaused = unloggedCount7 > pauseThresholdDays;
     }
 
@@ -235,10 +237,14 @@ class ExpenditureKalmanV5 {
       final hasRecentWorkout = _workoutActiveHistory14.any((w) => w);
       if (deltaLoad > 0 || hasRecentWorkout) {
         final rawDrift = (1.0 - trainingCompensationBeta) * deltaLoad;
-        final clampedDrift =
-            rawDrift.clamp(-maxTrainingDriftKcal, maxTrainingDriftKcal);
-        _expenditureKcal = (_expenditureKcal + (clampedDrift / 7.0))
-            .clamp(minExpenditureBound, maxExpenditureBound);
+        final clampedDrift = rawDrift.clamp(
+          -maxTrainingDriftKcal,
+          maxTrainingDriftKcal,
+        );
+        _expenditureKcal = (_expenditureKcal + (clampedDrift / 7.0)).clamp(
+          minExpenditureBound,
+          maxExpenditureBound,
+        );
       }
     }
 
@@ -249,7 +255,8 @@ class ExpenditureKalmanV5 {
     final double rollingMean = _computeRollingMeanIntake();
     final double rawIntake = input.loggedIntakeKcal ?? 0.0;
     final double intakeKcal = rawIntake.isFinite ? rawIntake : 0.0;
-    final isIntentionalFastZeroIntake = effectiveIsLogged &&
+    final isIntentionalFastZeroIntake =
+        effectiveIsLogged &&
         intakeKcal <= 0.0 &&
         (input.classification == DayIntakeClassification.intentionalFast ||
             input.hadExtendedFast);
@@ -309,8 +316,8 @@ class ExpenditureKalmanV5 {
   }) {
     final normalizedSource =
         (stepSource != null && stepSource.trim().isNotEmpty)
-            ? stepSource.trim()
-            : null;
+        ? stepSource.trim()
+        : null;
     if (normalizedSource != null &&
         _prevStepSource != null &&
         normalizedSource != _prevStepSource) {
@@ -330,8 +337,10 @@ class ExpenditureKalmanV5 {
       return (muStepKcal: 0.0, qEStepExtra: 0.0);
     }
 
-    final recentStart =
-        math.max(0, _stepsHistory21.length - stepRecentWindowDays);
+    final recentStart = math.max(
+      0,
+      _stepsHistory21.length - stepRecentWindowDays,
+    );
     final recent7 = _stepsHistory21
         .sublist(recentStart)
         .whereType<int>()
@@ -370,8 +379,9 @@ class ExpenditureKalmanV5 {
     required double workoutLoadKcal,
     required bool hasWorkout,
   }) {
-    final safeWorkoutLoad =
-        workoutLoadKcal.isFinite ? math.max(0.0, workoutLoadKcal) : 0.0;
+    final safeWorkoutLoad = workoutLoadKcal.isFinite
+        ? math.max(0.0, workoutLoadKcal)
+        : 0.0;
     _workoutLoadHistory21.add(safeWorkoutLoad);
     if (_workoutLoadHistory21.length > 21) {
       _workoutLoadHistory21.removeAt(0);
@@ -382,10 +392,12 @@ class ExpenditureKalmanV5 {
     }
     if (_workoutLoadHistory21.length < 7) return 0.0;
 
-    final avg21 = _workoutLoadHistory21.reduce((a, b) => a + b) /
+    final avg21 =
+        _workoutLoadHistory21.reduce((a, b) => a + b) /
         _workoutLoadHistory21.length;
-    final last7 =
-        _workoutLoadHistory21.sublist(_workoutLoadHistory21.length - 7);
+    final last7 = _workoutLoadHistory21.sublist(
+      _workoutLoadHistory21.length - 7,
+    );
     final avg7 = last7.reduce((a, b) => a + b) / last7.length;
     if (avg21 == 0.0 && avg7 == 0.0) return 0.0;
     return avg7 - avg21;
@@ -447,19 +459,24 @@ class ExpenditureKalmanV5 {
     if (!_isPaused) {
       _weightKg += kW * clippedInnovation;
       _expenditureKcal += kE * clippedInnovation;
-      _expenditureKcal =
-          _expenditureKcal.clamp(minExpenditureBound, maxExpenditureBound);
+      _expenditureKcal = _expenditureKcal.clamp(
+        minExpenditureBound,
+        maxExpenditureBound,
+      );
 
       final oneMinusPsiKw = 1.0 - (psi * kW);
-      _pWW = (oneMinusPsiKw * oneMinusPsiKw * priorPww) +
+      _pWW =
+          (oneMinusPsiKw * oneMinusPsiKw * priorPww) +
           (psi * kW * psi * kW * effectiveR);
-      _pWE = (oneMinusPsiKw * priorPwe) -
+      _pWE =
+          (oneMinusPsiKw * priorPwe) -
           (psi * kE * (oneMinusPsiKw * priorPww - psi * kW * effectiveR));
       _pEE = priorPee - (psi * (2.0 - psi) * (kE * priorPwe));
     } else {
       _weightKg += kW * clippedInnovation;
       final oneMinusPsiKw = 1.0 - (psi * kW);
-      _pWW = (oneMinusPsiKw * oneMinusPsiKw * priorPww) +
+      _pWW =
+          (oneMinusPsiKw * oneMinusPsiKw * priorPww) +
           (psi * kW * psi * kW * effectiveR);
       _pWE = oneMinusPsiKw * priorPwe;
     }
@@ -502,8 +519,10 @@ class ExpenditureKalmanV5 {
     }
 
     if (muStepKcal != 0.0) {
-      _expenditureKcal = (_expenditureKcal + muStepKcal)
-          .clamp(minExpenditureBound, maxExpenditureBound);
+      _expenditureKcal = (_expenditureKcal + muStepKcal).clamp(
+        minExpenditureBound,
+        maxExpenditureBound,
+      );
     }
 
     _regularizeCovariance();
@@ -527,21 +546,25 @@ class ExpenditureKalmanV5 {
   ExpenditureState _buildState(DateTime date, {required bool isComplete}) {
     final sigmaE = math.sqrt(_pEE);
     final baseConfidence = (1.0 - (sigmaE / (sigmaE + 150.0))).clamp(0.1, 0.99);
-    final finalConfidence =
-        _isPaused ? (baseConfidence * 0.75).clamp(0.1, 0.90) : baseConfidence;
+    final finalConfidence = _isPaused
+        ? (baseConfidence * 0.75).clamp(0.1, 0.90)
+        : baseConfidence;
 
     return ExpenditureState(
       date: date,
-      expenditureKcal:
-          _expenditureKcal.clamp(minExpenditureBound, maxExpenditureBound),
+      expenditureKcal: _expenditureKcal.clamp(
+        minExpenditureBound,
+        maxExpenditureBound,
+      ),
       trendWeightKg: _weightKg,
       variance: _pEE,
       weightVariance: _pWW,
       crossCovariance: _pWE,
       confidence: finalConfidence,
       isPaused: _isPaused,
-      unloggedDaysInWindow:
-          _trailingAdherence7.where((logged) => !logged).length,
+      unloggedDaysInWindow: _trailingAdherence7
+          .where((logged) => !logged)
+          .length,
       isDayComplete: isComplete,
     );
   }

@@ -74,16 +74,21 @@ class WorkoutSession {
       id: map['id'] as String,
       source: map['source'] as String? ?? WorkoutSource.healthConnect,
       title: map['title'] as String? ?? 'Workout',
-      startTime: DateTime.tryParse(map['start_time']?.toString() ?? '') ??
+      startTime:
+          DateTime.tryParse(map['start_time']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
-      endTime: DateTime.tryParse(map['end_time']?.toString() ?? '') ??
+      endTime:
+          DateTime.tryParse(map['end_time']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
-      durationMinutes:
-          ((map['duration_minutes'] as num?)?.toInt() ?? 0).clamp(0, 1440),
+      durationMinutes: ((map['duration_minutes'] as num?)?.toInt() ?? 0).clamp(
+        0,
+        1440,
+      ),
       caloriesBurned: ((map['calories_burned'] as num?)?.toDouble() ?? 0.0)
           .clamp(0.0, 20000.0),
       notes: map['notes'] as String?,
-      createdAt: (map['created_at'] != null
+      createdAt:
+          (map['created_at'] != null
               ? DateTime.tryParse(map['created_at'].toString())
               : null) ??
           DateTime.fromMillisecondsSinceEpoch(0),
@@ -147,15 +152,15 @@ class WorkoutSession {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        source,
-        title,
-        startTime,
-        endTime,
-        durationMinutes,
-        caloriesBurned,
-        notes,
-      );
+    id,
+    source,
+    title,
+    startTime,
+    endTime,
+    durationMinutes,
+    caloriesBurned,
+    notes,
+  );
 
   @override
   String toString() =>

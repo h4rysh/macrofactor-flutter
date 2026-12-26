@@ -11,18 +11,20 @@ import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 void main() {
   group('Wave B1: Sique Design System Primitives Suite', () {
     test(
-        'AppHaptics executes all feedback methods defensively without throwing',
-        () async {
-      await AppHaptics.selectionClick();
-      await AppHaptics.lightImpact();
-      await AppHaptics.mediumImpact();
-      await AppHaptics.heavyImpact();
-      await AppHaptics.successFeedback();
-      await AppHaptics.warningFeedback();
-    });
+      'AppHaptics executes all feedback methods defensively without throwing',
+      () async {
+        await AppHaptics.selectionClick();
+        await AppHaptics.lightImpact();
+        await AppHaptics.mediumImpact();
+        await AppHaptics.heavyImpact();
+        await AppHaptics.successFeedback();
+        await AppHaptics.warningFeedback();
+      },
+    );
 
-    testWidgets('SiqueBouncy responds to tap events and executes callback',
-        (tester) async {
+    testWidgets('SiqueBouncy responds to tap events and executes callback', (
+      tester,
+    ) async {
       var tapped = false;
       await tester.pumpWidget(
         MaterialApp(
@@ -41,8 +43,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('SiqueTonalCard renders background, border, and handles tap',
-        (tester) async {
+    testWidgets('SiqueTonalCard renders background, border, and handles tap', (
+      tester,
+    ) async {
       var tapped = false;
       await tester.pumpWidget(
         MaterialApp(
@@ -62,40 +65,38 @@ void main() {
     });
 
     testWidgets(
-        'SiqueFrostedChrome renders pinned backdrop filter with safe area',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: Stack(
-              children: [
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: SiqueFrostedChrome(
-                    child: Text('Frosted Chrome Content'),
+      'SiqueFrostedChrome renders pinned backdrop filter with safe area',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Stack(
+                children: [
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: SiqueFrostedChrome(
+                      child: Text('Frosted Chrome Content'),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Frosted Chrome Content'), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsOneWidget);
-    });
+        expect(find.text('Frosted Chrome Content'), findsOneWidget);
+        expect(find.byType(BackdropFilter), findsOneWidget);
+      },
+    );
 
-    testWidgets('SiqueEntrance animates child and renders stably',
-        (tester) async {
+    testWidgets('SiqueEntrance animates child and renders stably', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: SiqueEntrance(
-              child: Text('Entrance Item'),
-            ),
-          ),
+          home: Scaffold(body: SiqueEntrance(child: Text('Entrance Item'))),
         ),
       );
 
@@ -104,13 +105,12 @@ void main() {
       expect(find.text('Entrance Item'), findsOneWidget);
     });
 
-    testWidgets('SiqueShimmer renders bone skeleton without throwing',
-        (tester) async {
+    testWidgets('SiqueShimmer renders bone skeleton without throwing', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: SiqueShimmer(width: 120, height: 24),
-          ),
+          home: Scaffold(body: SiqueShimmer(width: 120, height: 24)),
         ),
       );
 
@@ -119,8 +119,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     });
 
-    testWidgets('SiqueButton renders all variants and handles taps',
-        (tester) async {
+    testWidgets('SiqueButton renders all variants and handles taps', (
+      tester,
+    ) async {
       var primaryTapped = false;
       var secondaryTapped = false;
 

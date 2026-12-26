@@ -60,8 +60,9 @@ class AnthropometricsCard extends ConsumerWidget {
         heightCm: height,
       );
       if (whtr != null) {
-        whtrClassification =
-            AnthropometricService.classifyWhtr(whtr).displayName;
+        whtrClassification = AnthropometricService.classifyWhtr(
+          whtr,
+        ).displayName;
       }
     }
 
@@ -69,8 +70,9 @@ class AnthropometricsCard extends ConsumerWidget {
       padding: const EdgeInsets.all(18),
       borderRadius: BorderRadius.circular(20),
       backgroundColor: sc.cardSurface,
-      borderColor:
-          isSilentRecomp ? sc.success.withValues(alpha: 0.6) : sc.cardBorder,
+      borderColor: isSilentRecomp
+          ? sc.success.withValues(alpha: 0.6)
+          : sc.cardBorder,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -147,11 +149,7 @@ class AnthropometricsCard extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.auto_awesome_rounded,
-                    size: 16,
-                    color: sc.success,
-                  ),
+                  Icon(Icons.auto_awesome_rounded, size: 16, color: sc.success),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -172,21 +170,23 @@ class AnthropometricsCard extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Builder(builder: (context) {
-                  final useImperial = ref.watch(useImperialUnitsProvider);
-                  final waistDisplay = waist == null
-                      ? '—'
-                      : useImperial
-                          ? '${(waist / UnitFormatter.cmPerInch).toStringAsFixed(1)} in'
-                          : '${waist.toStringAsFixed(1)} cm';
-                  return _buildMetricTile(
-                    sc: sc,
-                    label: 'Waist',
-                    value: waistDisplay,
-                    sub: whtrClassification ?? 'Not logged',
-                    color: sc.activeBlue,
-                  );
-                }),
+                child: Builder(
+                  builder: (context) {
+                    final useImperial = ref.watch(useImperialUnitsProvider);
+                    final waistDisplay = waist == null
+                        ? '—'
+                        : useImperial
+                        ? '${(waist / UnitFormatter.cmPerInch).toStringAsFixed(1)} in'
+                        : '${waist.toStringAsFixed(1)} cm';
+                    return _buildMetricTile(
+                      sc: sc,
+                      label: 'Waist',
+                      value: waistDisplay,
+                      sub: whtrClassification ?? 'Not logged',
+                      color: sc.activeBlue,
+                    );
+                  },
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -291,10 +291,7 @@ class AnthropometricsCard extends ConsumerWidget {
           const SizedBox(height: 2),
           Text(
             sub,
-            style: TextStyle(
-              fontSize: 11,
-              color: sc.textSecondary,
-            ),
+            style: TextStyle(fontSize: 11, color: sc.textSecondary),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -462,9 +459,9 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
 
     // Also update profile baseline neck circumference if provided
     if (neck != null) {
-      ref.read(userProfileProvider.notifier).updateProfile(
-            profile.copyWith(neckCircumferenceCm: neck),
-          );
+      ref
+          .read(userProfileProvider.notifier)
+          .updateProfile(profile.copyWith(neckCircumferenceCm: neck));
     }
 
     AppFeedback.playPair(
@@ -527,8 +524,11 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
                           setState(() => _selectedDate = picked);
                         }
                       },
-                      icon: Icon(Icons.calendar_today_rounded,
-                          size: 14, color: sc.activeBlueText),
+                      icon: Icon(
+                        Icons.calendar_today_rounded,
+                        size: 14,
+                        color: sc.activeBlueText,
+                      ),
                       label: Text(
                         DateFormat('MMM d').format(_selectedDate),
                         style: TextStyle(
@@ -694,10 +694,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
           },
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(
-              fontSize: 13,
-              color: sc.textMuted,
-            ),
+            hintStyle: TextStyle(fontSize: 13, color: sc.textMuted),
             filled: true,
             fillColor: sc.cardElevated,
             contentPadding: const EdgeInsets.symmetric(

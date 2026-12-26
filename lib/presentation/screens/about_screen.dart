@@ -49,7 +49,10 @@ class AboutScreen extends StatelessWidget {
                             'Targets adapt from your real weight trends and food logs.',
                       ),
                       Divider(
-                          height: 1, indent: 52, color: context.sc.cardBorder),
+                        height: 1,
+                        indent: 52,
+                        color: context.sc.cardBorder,
+                      ),
                       _buildPillarRow(
                         context: context,
                         icon: Icons.shield_rounded,
@@ -58,7 +61,10 @@ class AboutScreen extends StatelessWidget {
                             'No food guilt. Off-plan days simply refine your burn.',
                       ),
                       Divider(
-                          height: 1, indent: 52, color: context.sc.cardBorder),
+                        height: 1,
+                        indent: 52,
+                        color: context.sc.cardBorder,
+                      ),
                       _buildPillarRow(
                         context: context,
                         icon: Icons.restaurant_rounded,
@@ -67,7 +73,10 @@ class AboutScreen extends StatelessWidget {
                             '${AppMetadata.catalogCountLabel} Indian & global foods (NIN IFCT 2017).',
                       ),
                       Divider(
-                          height: 1, indent: 52, color: context.sc.cardBorder),
+                        height: 1,
+                        indent: 52,
+                        color: context.sc.cardBorder,
+                      ),
                       _buildPillarRow(
                         context: context,
                         icon: Icons.lock_outline_rounded,
@@ -106,8 +115,10 @@ class AboutScreen extends StatelessWidget {
             label: 'Open Medical Disclaimer',
             child: SiqueSettingsRow(
               key: const Key('about_medical_disclaimer_btn'),
-              leading: Icon(Icons.health_and_safety_outlined,
-                  color: context.sc.accent),
+              leading: Icon(
+                Icons.health_and_safety_outlined,
+                color: context.sc.accent,
+              ),
               title: Text(
                 LegalCopy.medicalDisclaimerTitle,
                 style: TextStyle(
@@ -118,13 +129,13 @@ class AboutScreen extends StatelessWidget {
               ),
               subtitle: Text(
                 LegalCopy.medicalDisclaimerSubtitle,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: context.sc.textSecondary,
-                ),
+                style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
               ),
-              trailing: Icon(Icons.chevron_right_rounded,
-                  size: 14, color: context.sc.textMuted),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                size: 14,
+                color: context.sc.textMuted,
+              ),
               onTap: () => AuthLegalFooter.showMedicalDisclaimer(context),
             ),
           ),
@@ -134,8 +145,10 @@ class AboutScreen extends StatelessWidget {
             label: 'Open Privacy Policy',
             child: SiqueSettingsRow(
               key: const Key('about_privacy_policy_btn'),
-              leading:
-                  Icon(Icons.privacy_tip_outlined, color: context.sc.accent),
+              leading: Icon(
+                Icons.privacy_tip_outlined,
+                color: context.sc.accent,
+              ),
               title: Text(
                 LegalCopy.privacyPolicyTitle,
                 style: TextStyle(
@@ -146,13 +159,13 @@ class AboutScreen extends StatelessWidget {
               ),
               subtitle: Text(
                 LegalCopy.privacyPolicySubtitle,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: context.sc.textSecondary,
-                ),
+                style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
               ),
-              trailing: Icon(Icons.chevron_right_rounded,
-                  size: 14, color: context.sc.textMuted),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                size: 14,
+                color: context.sc.textMuted,
+              ),
               onTap: () => AuthLegalFooter.showPrivacyPolicy(context),
             ),
           ),
@@ -201,10 +214,7 @@ class AboutScreen extends StatelessWidget {
             ),
             child: Text(
               AppMetadata.versionBadge,
-              style: TextStyle(
-                fontSize: 11,
-                color: context.sc.textMuted,
-              ),
+              style: TextStyle(fontSize: 11, color: context.sc.textMuted),
             ),
           ),
         ],

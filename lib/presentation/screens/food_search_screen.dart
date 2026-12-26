@@ -95,9 +95,12 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
           )
         : OilModifier.none;
 
-    final isGramUnit = defaultUnit.unitName.toLowerCase().contains('gram') ||
+    final isGramUnit =
+        defaultUnit.unitName.toLowerCase().contains('gram') ||
         defaultUnit.gramsPerUnit <= 1.0;
-    ref.read(plateStagingProvider.notifier).addItem(
+    ref
+        .read(plateStagingProvider.notifier)
+        .addItem(
           food,
           unit: defaultUnit,
           quantity: isGramUnit ? 100.0 : 1.0,
@@ -105,8 +108,9 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         );
 
     final staged = ref.read(plateStagingProvider);
-    final totalKcal =
-        staged.fold(0.0, (sum, i) => sum + i.nutrition.calories).round();
+    final totalKcal = staged
+        .fold(0.0, (sum, i) => sum + i.nutrition.calories)
+        .round();
     SemanticsService.sendAnnouncement(
       View.of(context),
       'Staged ${food.name} on plate. ${staged.length} items staged, $totalKcal calories total',
@@ -128,10 +132,9 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
 
   void _commitStagedPlate() {
     final loggedAt = _resolvedLoggedAt;
-    final count = ref.read(plateStagingProvider.notifier).commitToLog(
-          mealType: widget.mealType,
-          loggedAt: loggedAt,
-        );
+    final count = ref
+        .read(plateStagingProvider.notifier)
+        .commitToLog(mealType: widget.mealType, loggedAt: loggedAt);
     if (!mounted) return;
     if (count > 0) {
       AppFeedback.playPair(
@@ -282,44 +285,50 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       initialLoggedAt: _resolvedLoggedAt,
       initialMealType: widget.mealType,
       initialOilModifier: defaultOil,
-      defaultPortionPreference:
-          db.getSetting('default_portion_unit', 'Smart (Food Default)'),
+      defaultPortionPreference: db.getSetting(
+        'default_portion_unit',
+        'Smart (Food Default)',
+      ),
       isVegan: OilModifierDisplay.isVegan(profile.dietType),
       remainingCaloriesToday: macroTargets.targetCalories - summary.calories,
-      onDetailedConfirm: ({
-        required FoodItem food,
-        required PortionUnit unit,
-        required double quantity,
-        required OilModifier oilModifier,
-        required MealType mealType,
-        required DateTime loggedAt,
-      }) {
-        ref.read(dailyFoodLogsProvider.notifier).addEntry(
-              food: food,
-              portionUnit: unit,
-              quantity: quantity,
-              mealType: mealType,
-              oilModifier: oilModifier,
-              loggedAt: loggedAt,
+      onDetailedConfirm:
+          ({
+            required FoodItem food,
+            required PortionUnit unit,
+            required double quantity,
+            required OilModifier oilModifier,
+            required MealType mealType,
+            required DateTime loggedAt,
+          }) {
+            ref
+                .read(dailyFoodLogsProvider.notifier)
+                .addEntry(
+                  food: food,
+                  portionUnit: unit,
+                  quantity: quantity,
+                  mealType: mealType,
+                  oilModifier: oilModifier,
+                  loggedAt: loggedAt,
+                );
+
+            final snackBg = context.sc.cardElevated;
+            showSiqueSnackBar(
+              context,
+              'Logged ${food.name} to Plate',
+              aboveDock: true,
+              backgroundColor: snackBg,
+              duration: const Duration(seconds: 2),
             );
 
-        final snackBg = context.sc.cardElevated;
-        showSiqueSnackBar(
-          context,
-          'Logged ${food.name} to Plate',
-          aboveDock: true,
-          backgroundColor: snackBg,
-          duration: const Duration(seconds: 2),
-        );
-
-        nav.pop();
-      },
-      onLogConfirmed: ({
-        required PortionUnit unit,
-        required double quantity,
-        required OilModifier oilModifier,
-        required DateTime loggedAt,
-      }) {},
+            nav.pop();
+          },
+      onLogConfirmed:
+          ({
+            required PortionUnit unit,
+            required double quantity,
+            required OilModifier oilModifier,
+            required DateTime loggedAt,
+          }) {},
     );
   }
 
@@ -338,9 +347,12 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
           )
         : OilModifier.none;
 
-    final isGramUnit = defaultUnit.unitName.toLowerCase().contains('gram') ||
+    final isGramUnit =
+        defaultUnit.unitName.toLowerCase().contains('gram') ||
         defaultUnit.gramsPerUnit <= 1.0;
-    ref.read(dailyFoodLogsProvider.notifier).addEntry(
+    ref
+        .read(dailyFoodLogsProvider.notifier)
+        .addEntry(
           food: food,
           portionUnit: defaultUnit,
           quantity: isGramUnit ? 100.0 : 1.0,
@@ -371,8 +383,9 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
       stagedCountsByFoodId[item.food.id] =
           (stagedCountsByFoodId[item.food.id] ?? 0) + qtyCount;
     }
-    final stagedKcal =
-        stagedItems.fold(0.0, (sum, i) => sum + i.nutrition.calories).round();
+    final stagedKcal = stagedItems
+        .fold(0.0, (sum, i) => sum + i.nutrition.calories)
+        .round();
 
     return Scaffold(
       backgroundColor: context.sc.background,
@@ -384,10 +397,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         ),
         title: const Text(
           'Search Food',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -430,8 +440,10 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
         ],
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(
-            (124.0 * MediaQuery.textScalerOf(context).scale(1.0))
-                .clamp(124.0, 180.0),
+            (124.0 * MediaQuery.textScalerOf(context).scale(1.0)).clamp(
+              124.0,
+              180.0,
+            ),
           ),
           child: Column(
             children: [
@@ -441,9 +453,7 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                 child: TextField(
                   controller: _searchController,
                   autofocus: true,
-                  inputFormatters: [
-                    LengthLimitingTextInputFormatter(100),
-                  ],
+                  inputFormatters: [LengthLimitingTextInputFormatter(100)],
                   keyboardType: TextInputType.text,
                   textInputAction: TextInputAction.search,
                   textCapitalization: TextCapitalization.none,
@@ -453,15 +463,10 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                     _performSearch(query);
                     FocusScope.of(context).unfocus();
                   },
-                  style: TextStyle(
-                    color: context.sc.textPrimary,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(color: context.sc.textPrimary, fontSize: 16),
                   decoration: InputDecoration(
                     hintText: 'Search foods...',
-                    hintStyle: TextStyle(
-                      color: context.sc.textSecondary,
-                    ),
+                    hintStyle: TextStyle(color: context.sc.textSecondary),
                     prefixIcon: Icon(
                       Icons.search_rounded,
                       color: context.sc.accent,
@@ -491,17 +496,24 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                     filled: true,
                     fillColor: context.sc.cardElevated,
                     contentPadding: const EdgeInsets.symmetric(
-                        vertical: 12, horizontal: 16),
+                      vertical: 12,
+                      horizontal: 16,
+                    ),
                     border: const OutlineInputBorder(
-                        borderRadius: AppRadii.lgBorderRadius,
-                        borderSide: BorderSide.none),
+                      borderRadius: AppRadii.lgBorderRadius,
+                      borderSide: BorderSide.none,
+                    ),
                     enabledBorder: const OutlineInputBorder(
-                        borderRadius: AppRadii.lgBorderRadius,
-                        borderSide: BorderSide.none),
+                      borderRadius: AppRadii.lgBorderRadius,
+                      borderSide: BorderSide.none,
+                    ),
                     focusedBorder: OutlineInputBorder(
-                        borderRadius: AppRadii.lgBorderRadius,
-                        borderSide:
-                            BorderSide(color: context.sc.accent, width: 1.5)),
+                      borderRadius: AppRadii.lgBorderRadius,
+                      borderSide: BorderSide(
+                        color: context.sc.accent,
+                        width: 1.5,
+                      ),
+                    ),
                   ),
                   onChanged: _onSearchChanged,
                 ),
@@ -570,8 +582,8 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                                   AnimatedContainer(
                                     duration:
                                         MediaQuery.disableAnimationsOf(context)
-                                            ? Duration.zero
-                                            : AppMotion.fast,
+                                        ? Duration.zero
+                                        : AppMotion.fast,
                                     curve: AppMotion.easeOut,
                                     width: isSelected ? 6 : 0,
                                     height: 6,
@@ -670,8 +682,9 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                               FoodSvgIcon(iconName: food.iconName, size: 22),
                               const SizedBox(width: 6),
                               ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 160),
+                                constraints: const BoxConstraints(
+                                  maxWidth: 160,
+                                ),
                                 child: Text(
                                   food.name,
                                   maxLines: 1,
@@ -737,104 +750,96 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
                 child: _isLoading
                     ? const FoodSearchSkeletonList()
                     : _searchError != null
-                        ? SiqueEmptyState(
-                            icon: Icons.error_outline_rounded,
-                            title: 'Search unavailable',
-                            message: _searchError!,
-                            actionLabel: 'Retry',
-                            onAction: () =>
-                                _performSearch(_searchController.text),
-                          )
-                        : _searchResults.isEmpty
-                            ? (_searchController.text.isEmpty
-                                ? IndianStapleChips(
-                                    onStapleSelected: (staple) {
-                                      _searchController.text = staple;
-                                      _performSearch(staple);
-                                    },
-                                  )
-                                : SiqueEmptyState(
-                                    icon: Icons.search_off_rounded,
-                                    title: 'No foods found',
-                                    message:
-                                        'No results for "${_searchController.text}".',
-                                    actionLabel: _searchController.text
-                                            .trim()
-                                            .isNotEmpty
-                                        ? 'Quick add "${_searchController.text.trim()}" manually'
-                                        : null,
-                                    onAction:
-                                        _searchController.text.trim().isNotEmpty
-                                            ? _openManualFoodSheet
-                                            : null,
-                                  ))
-                            : ListView.separated(
-                                keyboardDismissBehavior:
-                                    ScrollViewKeyboardDismissBehavior.onDrag,
-                                padding: EdgeInsets.fromLTRB(
-                                  16,
-                                  16,
-                                  16,
-                                  (stagedItems.isNotEmpty ? 96 : 16) +
-                                      MediaQuery.paddingOf(context).bottom,
+                    ? SiqueEmptyState(
+                        icon: Icons.error_outline_rounded,
+                        title: 'Search unavailable',
+                        message: _searchError!,
+                        actionLabel: 'Retry',
+                        onAction: () => _performSearch(_searchController.text),
+                      )
+                    : _searchResults.isEmpty
+                    ? (_searchController.text.isEmpty
+                          ? IndianStapleChips(
+                              onStapleSelected: (staple) {
+                                _searchController.text = staple;
+                                _performSearch(staple);
+                              },
+                            )
+                          : SiqueEmptyState(
+                              icon: Icons.search_off_rounded,
+                              title: 'No foods found',
+                              message:
+                                  'No results for "${_searchController.text}".',
+                              actionLabel:
+                                  _searchController.text.trim().isNotEmpty
+                                  ? 'Quick add "${_searchController.text.trim()}" manually'
+                                  : null,
+                              onAction: _searchController.text.trim().isNotEmpty
+                                  ? _openManualFoodSheet
+                                  : null,
+                            ))
+                    : ListView.separated(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          16,
+                          16,
+                          (stagedItems.isNotEmpty ? 96 : 16) +
+                              MediaQuery.paddingOf(context).bottom,
+                        ),
+                        itemCount: _searchResults.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final food = _searchResults[index];
+                          final hasQuery = _searchController.text
+                              .trim()
+                              .isNotEmpty;
+                          if (hasQuery && index == 0) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                BestMatchFoodCard(
+                                  key: ValueKey('best_${food.id}'),
+                                  food: food,
+                                  isStaged: stagedCountsByFoodId.containsKey(
+                                    food.id,
+                                  ),
+                                  stagedCount:
+                                      stagedCountsByFoodId[food.id] ?? 0,
+                                  onTap: () => _openPlateSheet(food),
+                                  onQuickStage: () => _quickAddFromSearch(food),
+                                  onStagedTap: _openStagingSheet,
                                 ),
-                                itemCount: _searchResults.length,
-                                separatorBuilder: (_, __) =>
-                                    const SizedBox(height: 8),
-                                itemBuilder: (context, index) {
-                                  final food = _searchResults[index];
-                                  final hasQuery =
-                                      _searchController.text.trim().isNotEmpty;
-                                  if (hasQuery && index == 0) {
-                                    return Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        BestMatchFoodCard(
-                                          key: ValueKey('best_${food.id}'),
-                                          food: food,
-                                          isStaged: stagedCountsByFoodId
-                                              .containsKey(food.id),
-                                          stagedCount:
-                                              stagedCountsByFoodId[food.id] ??
-                                                  0,
-                                          onTap: () => _openPlateSheet(food),
-                                          onQuickStage: () =>
-                                              _quickAddFromSearch(food),
-                                          onStagedTap: _openStagingSheet,
-                                        ),
-                                        if (_searchResults.length > 1) ...[
-                                          const SizedBox(height: 16),
-                                          Text(
-                                            'OTHER VARIATIONS',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                              color: context.sc.textSecondary,
-                                              letterSpacing: 0.7,
-                                            ),
-                                          ),
-                                        ],
-                                      ],
-                                    );
-                                  }
-                                  return SearchFoodResultTile(
-                                    key: ValueKey('result_${food.id}'),
-                                    food: food,
-                                    searchQuery: _searchController.text,
-                                    index: index,
-                                    totalCount: _searchResults.length,
-                                    isStaged: stagedCountsByFoodId
-                                        .containsKey(food.id),
-                                    stagedCount:
-                                        stagedCountsByFoodId[food.id] ?? 0,
-                                    onTap: () => _openPlateSheet(food),
-                                    onQuickStage: () =>
-                                        _quickAddFromSearch(food),
-                                    onStagedTap: _openStagingSheet,
-                                  );
-                                },
-                              ),
+                                if (_searchResults.length > 1) ...[
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'OTHER VARIATIONS',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: context.sc.textSecondary,
+                                      letterSpacing: 0.7,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          }
+                          return SearchFoodResultTile(
+                            key: ValueKey('result_${food.id}'),
+                            food: food,
+                            searchQuery: _searchController.text,
+                            index: index,
+                            totalCount: _searchResults.length,
+                            isStaged: stagedCountsByFoodId.containsKey(food.id),
+                            stagedCount: stagedCountsByFoodId[food.id] ?? 0,
+                            onTap: () => _openPlateSheet(food),
+                            onQuickStage: () => _quickAddFromSearch(food),
+                            onStagedTap: _openStagingSheet,
+                          );
+                        },
+                      ),
               ),
             ],
           ),

@@ -9,12 +9,7 @@ import 'package:sique/domain/models/macro_program.dart';
 import 'package:sique/domain/models/user_profile.dart';
 
 /// Lifecycle status of a weekly metabolic calorie adjustment.
-enum AdjustmentStatus {
-  adjusted,
-  clamped,
-  deadbandHold,
-  silentRecompHold,
-}
+enum AdjustmentStatus { adjusted, clamped, deadbandHold, silentRecompHold }
 
 /// Result payload of flux-damped metabolic adjustments.
 @immutable
@@ -137,8 +132,9 @@ class WeeklyCheckInHelpers {
     if (isRapidFatLoss) {
       if (currentRateAbs > 0.5) {
         final softenedAbs = math.max(0.25, currentRateAbs - 0.25);
-        final softenedRatePct =
-            profile.weeklyRateOfChangePct <= 0 ? -softenedAbs : softenedAbs;
+        final softenedRatePct = profile.weeklyRateOfChangePct <= 0
+            ? -softenedAbs
+            : softenedAbs;
         final nextProtein = stepUpProteinPreference(profile.proteinPreference);
         final softenedProfile = profile.copyWith(
           weeklyRateOfChangePct: softenedRatePct,
@@ -146,16 +142,19 @@ class WeeklyCheckInHelpers {
         );
         final rawSoftenedCals =
             MacroAllocationService.calculateDailyAverageCalories(
-          profile: softenedProfile,
-          expenditureKcal: expenditureKcal,
-          previousAvgCalories: currentProgram.dailyAverageCalories,
+              profile: softenedProfile,
+              expenditureKcal: expenditureKcal,
+              previousAvgCalories: currentProgram.dailyAverageCalories,
+            );
+        final upperBound = math.max(
+          profile.calorieFloor,
+          expenditureKcal.roundToDouble(),
         );
-        final upperBound =
-            math.max(profile.calorieFloor, expenditureKcal.roundToDouble());
         final softenedCalories = rawSoftenedCals
             .clamp(profile.calorieFloor, upperBound)
             .roundToDouble();
-        final insight = '14-day weight loss '
+        final insight =
+            '14-day weight loss '
             '(${lossVelocity14dPct.toStringAsFixed(2)}%/wk) exceeded 1.0%/wk. '
             'Deficit softened by 0.25%/wk to '
             '${softenedAbs.toStringAsFixed(2)}%/wk '
@@ -167,13 +166,15 @@ class WeeklyCheckInHelpers {
           disagreementNotice: null,
           softenedRatePct: softenedRatePct,
           softenedCalories: softenedCalories,
-          adaptedProteinPref:
-              nextProtein != profile.proteinPreference ? nextProtein : null,
+          adaptedProteinPref: nextProtein != profile.proteinPreference
+              ? nextProtein
+              : null,
           proteinInsight: insight,
         );
       }
 
-      final notice = 'Intake and weight trend disagree: 14-day trend loss '
+      final notice =
+          'Intake and weight trend disagree: 14-day trend loss '
           '(${lossVelocity14dPct.toStringAsFixed(2)}%/wk) exceeds your '
           '${currentRateAbs.toStringAsFixed(2)}%/wk target. Rate and calories '
           'were left unchanged — verify food log completeness and weigh-in '
@@ -194,12 +195,15 @@ class WeeklyCheckInHelpers {
 
     if (isCoached && !inAny14dCooldown) {
       final proteinPct = snapshot.nutrition7d.proteinCompliancePct;
-      final lowProteinCompliance = snapshot.nutrition7d.loggedDays >= 3 &&
+      final lowProteinCompliance =
+          snapshot.nutrition7d.loggedDays >= 3 &&
           proteinPct != null &&
           proteinPct < 85.0;
-      final bicepsDip = snapshot.anthropometrics.bicepsDeltaCm != null &&
+      final bicepsDip =
+          snapshot.anthropometrics.bicepsDeltaCm != null &&
           snapshot.anthropometrics.bicepsDeltaCm! <= -0.3;
-      final thighDip = snapshot.anthropometrics.thighDeltaCm != null &&
+      final thighDip =
+          snapshot.anthropometrics.thighDeltaCm != null &&
           snapshot.anthropometrics.thighDeltaCm! <= -0.5;
 
       if ((lowProteinCompliance || bicepsDip || thighDip) &&
@@ -207,9 +211,9 @@ class WeeklyCheckInHelpers {
         final nextProtein = stepUpProteinPreference(profile.proteinPreference);
         final insight = lowProteinCompliance
             ? '7-day protein compliance (${proteinPct.round()}%) was below '
-                '85%; stepping protein target to ${nextProtein.displayName}.'
+                  '85%; stepping protein target to ${nextProtein.displayName}.'
             : 'Limb circumference dip detected; stepping protein target to '
-                '${nextProtein.displayName} to protect lean mass.';
+                  '${nextProtein.displayName} to protect lean mass.';
         return (
           deficitSoftened: false,
           rateFloorGuardTriggered: false,
@@ -306,7 +310,8 @@ class WeeklyCheckInHelpers {
       asOfDateStr: snapshot.asOfDateStr,
       expenditureKcal: expenditureState.expenditureKcal,
       expenditureConfidence: expenditureState.confidence,
-      trendWeightKg: snapshot.weightTrend.latestTrendWeightKg ??
+      trendWeightKg:
+          snapshot.weightTrend.latestTrendWeightKg ??
           expenditureState.trendWeightKg,
       weeklyTrendVelocity14dPct: snapshot.weightTrend.weeklyTrendVelocity14dPct,
       weighInCount7d: snapshot.weightTrend.weighInCount7d,

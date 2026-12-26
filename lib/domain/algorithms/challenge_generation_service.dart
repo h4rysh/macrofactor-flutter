@@ -33,121 +33,134 @@ class ChallengeGenerationService {
     final targetP = (proteinTargetG ?? 150.0).round();
 
     if (metrics.proteinHitDays < 5) {
-      candidates.add(WeeklyChallengeModel(
-        id: 'chk_${userId}_protein_${weekStart.millisecondsSinceEpoch}',
-        userId: userId,
-        type: ChallengeType.proteinAnchor,
-        title: 'Protein Anchor (${targetP}g/day)',
-        description:
-            'Hit your daily protein target of ${targetP}g on at least 5 days this week.',
-        targetMetric: 'days_hit',
-        targetValue: 5.0,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: weekStart,
-        weekEndDate: weekEnd,
-        createdAt: now,
-        templateId: 'hab_protein_anchor',
-        ruleKind: 'days_hit',
-      ));
+      candidates.add(
+        WeeklyChallengeModel(
+          id: 'chk_${userId}_protein_${weekStart.millisecondsSinceEpoch}',
+          userId: userId,
+          type: ChallengeType.proteinAnchor,
+          title: 'Protein Anchor (${targetP}g/day)',
+          description:
+              'Hit your daily protein target of ${targetP}g on at least 5 days this week.',
+          targetMetric: 'days_hit',
+          targetValue: 5.0,
+          unit: 'days',
+          status: ChallengeStatus.active,
+          weekStartDate: weekStart,
+          weekEndDate: weekEnd,
+          createdAt: now,
+          templateId: 'hab_protein_anchor',
+          ruleKind: 'days_hit',
+        ),
+      );
     }
 
     if (metrics.avgFiberG < 22.0) {
-      candidates.add(WeeklyChallengeModel(
-        id: 'chk_${userId}_fiber_${weekStart.millisecondsSinceEpoch}',
-        userId: userId,
-        type: ChallengeType.fiberBuilder,
-        title: 'Fiber & Satiety Builder',
-        description: 'Reach at least 25g of dietary fiber on 4 days this week.',
-        targetMetric: 'fiber:25',
-        targetValue: 4.0,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: weekStart,
-        weekEndDate: weekEnd,
-        createdAt: now,
-        templateId: 'hab_fiber_staircase',
-        ruleKind: 'days_hit',
-      ));
+      candidates.add(
+        WeeklyChallengeModel(
+          id: 'chk_${userId}_fiber_${weekStart.millisecondsSinceEpoch}',
+          userId: userId,
+          type: ChallengeType.fiberBuilder,
+          title: 'Fiber & Satiety Builder',
+          description:
+              'Reach at least 25g of dietary fiber on 4 days this week.',
+          targetMetric: 'fiber:25',
+          targetValue: 4.0,
+          unit: 'days',
+          status: ChallengeStatus.active,
+          weekStartDate: weekStart,
+          weekEndDate: weekEnd,
+          createdAt: now,
+          templateId: 'hab_fiber_staircase',
+          ruleKind: 'days_hit',
+        ),
+      );
     }
 
     if (metrics.produceDays < 4) {
-      candidates.add(WeeklyChallengeModel(
-        id: 'chk_${userId}_produce_${weekStart.millisecondsSinceEpoch}',
-        userId: userId,
-        type: ChallengeType.produceBooster,
-        title: 'Daily Produce Booster',
-        description:
-            'Eat 2+ servings of whole fruits or vegetables on 5 days this week.',
-        targetMetric: 'days_hit',
-        targetValue: 5.0,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: weekStart,
-        weekEndDate: weekEnd,
-        createdAt: now,
-        templateId: 'hab_produce_booster',
-        ruleKind: 'days_hit',
-      ));
+      candidates.add(
+        WeeklyChallengeModel(
+          id: 'chk_${userId}_produce_${weekStart.millisecondsSinceEpoch}',
+          userId: userId,
+          type: ChallengeType.produceBooster,
+          title: 'Daily Produce Booster',
+          description:
+              'Eat 2+ servings of whole fruits or vegetables on 5 days this week.',
+          targetMetric: 'days_hit',
+          targetValue: 5.0,
+          unit: 'days',
+          status: ChallengeStatus.active,
+          weekStartDate: weekStart,
+          weekEndDate: weekEnd,
+          createdAt: now,
+          templateId: 'hab_produce_booster',
+          ruleKind: 'days_hit',
+        ),
+      );
     }
 
     if (metrics.weighInDays < 5) {
-      candidates.add(WeeklyChallengeModel(
-        id: 'chk_${userId}_scale_${weekStart.millisecondsSinceEpoch}',
-        userId: userId,
-        type: ChallengeType.scaleCadence,
-        title: 'Morning Weigh-In Cadence',
-        description:
-            'Log 5 morning weigh-ins this week for clean expenditure estimation.',
-        targetMetric: 'days_hit',
-        targetValue: 5.0,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: weekStart,
-        weekEndDate: weekEnd,
-        createdAt: now,
-        templateId: 'hab_weigh_in_cadence',
-        ruleKind: 'event_count',
-      ));
+      candidates.add(
+        WeeklyChallengeModel(
+          id: 'chk_${userId}_scale_${weekStart.millisecondsSinceEpoch}',
+          userId: userId,
+          type: ChallengeType.scaleCadence,
+          title: 'Morning Weigh-In Cadence',
+          description:
+              'Log 5 morning weigh-ins this week for clean expenditure estimation.',
+          targetMetric: 'days_hit',
+          targetValue: 5.0,
+          unit: 'days',
+          status: ChallengeStatus.active,
+          weekStartDate: weekStart,
+          weekEndDate: weekEnd,
+          createdAt: now,
+          templateId: 'hab_weigh_in_cadence',
+          ruleKind: 'event_count',
+        ),
+      );
     }
 
     if (!candidates.any((c) => c.type == ChallengeType.proteinAnchor) &&
         candidates.length < 2) {
-      candidates.add(WeeklyChallengeModel(
-        id: 'chk_${userId}_protein_${weekStart.millisecondsSinceEpoch}',
-        userId: userId,
-        type: ChallengeType.proteinAnchor,
-        title: 'Protein Anchor (${targetP}g/day)',
-        description: 'Hit your daily protein target on 6 days this week.',
-        targetMetric: 'days_hit',
-        targetValue: 6.0,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: weekStart,
-        weekEndDate: weekEnd,
-        createdAt: now,
-        templateId: 'hab_protein_anchor',
-        ruleKind: 'days_hit',
-      ));
+      candidates.add(
+        WeeklyChallengeModel(
+          id: 'chk_${userId}_protein_${weekStart.millisecondsSinceEpoch}',
+          userId: userId,
+          type: ChallengeType.proteinAnchor,
+          title: 'Protein Anchor (${targetP}g/day)',
+          description: 'Hit your daily protein target on 6 days this week.',
+          targetMetric: 'days_hit',
+          targetValue: 6.0,
+          unit: 'days',
+          status: ChallengeStatus.active,
+          weekStartDate: weekStart,
+          weekEndDate: weekEnd,
+          createdAt: now,
+          templateId: 'hab_protein_anchor',
+          ruleKind: 'days_hit',
+        ),
+      );
     }
     if (!candidates.any((c) => c.type == ChallengeType.produceBooster) &&
         candidates.length < 2) {
-      candidates.add(WeeklyChallengeModel(
-        id: 'chk_${userId}_produce_${weekStart.millisecondsSinceEpoch}',
-        userId: userId,
-        type: ChallengeType.produceBooster,
-        title: 'Produce Consistency',
-        description: 'Log fruits or fresh vegetables on 6 days this week.',
-        targetMetric: 'days_hit',
-        targetValue: 6.0,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: weekStart,
-        weekEndDate: weekEnd,
-        createdAt: now,
-        templateId: 'hab_produce_booster',
-        ruleKind: 'days_hit',
-      ));
+      candidates.add(
+        WeeklyChallengeModel(
+          id: 'chk_${userId}_produce_${weekStart.millisecondsSinceEpoch}',
+          userId: userId,
+          type: ChallengeType.produceBooster,
+          title: 'Produce Consistency',
+          description: 'Log fruits or fresh vegetables on 6 days this week.',
+          targetMetric: 'days_hit',
+          targetValue: 6.0,
+          unit: 'days',
+          status: ChallengeStatus.active,
+          weekStartDate: weekStart,
+          weekEndDate: weekEnd,
+          createdAt: now,
+          templateId: 'hab_produce_booster',
+          ruleKind: 'days_hit',
+        ),
+      );
     }
 
     return candidates.take(2).toList();
@@ -180,8 +193,11 @@ class ChallengeGenerationService {
     List<ChallengeTemplateSpec>? catalog,
     int limit = 3,
   }) {
-    final normalizedStart =
-        DateTime(weekStart.year, weekStart.month, weekStart.day);
+    final normalizedStart = DateTime(
+      weekStart.year,
+      weekStart.month,
+      weekStart.day,
+    );
     final weekEnd = normalizedStart.add(const Duration(days: 7));
     final weekStartIso = ChallengeHistoryAnalyzer.fmtDate(normalizedStart);
     final now = normalizedStart;
@@ -204,18 +220,22 @@ class ChallengeGenerationService {
     final safeKcalTarget = WholeFoodHintService.resolveSafeKcalTarget(
       dailyCalorieTargetKcal ?? snapshot?.dailyAverageTargetKcal,
     );
-    final effectiveExtremeEnabled = extremeWildcardsEnabled ??
+    final effectiveExtremeEnabled =
+        extremeWildcardsEnabled ??
         snapshot?.cooldowns.extremeWildcardsEnabled ??
         false;
-    final effectiveRetired = retiredTemplateIds ??
+    final effectiveRetired =
+        retiredTemplateIds ??
         snapshot?.cooldowns.retiredChallengeTemplateIds ??
         const <String>{};
     final effectiveExcluded = excludedTemplateIds ?? const <String>{};
-    final history = challengeHistory ??
+    final history =
+        challengeHistory ??
         snapshot?.cooldowns.recentChallengeHistory28d ??
         const <WeeklyChallengeModel>[];
 
-    final effectiveSnap = snapshot ??
+    final effectiveSnap =
+        snapshot ??
         ChallengeHistoryAnalyzer.synthesizeSnapshotFromMetrics(
           userId: effectiveUserId,
           asOfDate: normalizedStart,
@@ -239,23 +259,26 @@ class ChallengeGenerationService {
       sortedAllergies.join(','),
     ]);
 
-    final historyByTemplate =
-        ChallengeHistoryAnalyzer.analyzeHistory(history, normalizedStart);
+    final historyByTemplate = ChallengeHistoryAnalyzer.analyzeHistory(
+      history,
+      normalizedStart,
+    );
     final recentWildcardSubtypes2w =
         ChallengeHistoryAnalyzer.recentWildcardSubtypesWithinWeeks(
-      history,
-      normalizedStart,
-      2,
-      catalogById: catalogById,
-    );
+          history,
+          normalizedStart,
+          2,
+          catalogById: catalogById,
+        );
     final recentNutrientIds3w =
         ChallengeHistoryAnalyzer.recentNutrientIdsWithinWeeks(
-      history,
-      normalizedStart,
-      3,
-      catalogById: catalogById,
-    );
-    final isFirstWeek = effectiveSnap.cooldowns.recentCheckIns.isEmpty &&
+          history,
+          normalizedStart,
+          3,
+          catalogById: catalogById,
+        );
+    final isFirstWeek =
+        effectiveSnap.cooldowns.recentCheckIns.isEmpty &&
         history.isEmpty &&
         effectiveSnap.nutrition7d.loggedDays < 3;
 
@@ -360,19 +383,18 @@ class ChallengeGenerationService {
     required double targetRda,
     Set<int> recent30dFoodIds = const {},
     int seed = 0,
-  }) =>
-      WholeFoodHintService.findWholeFoodHintsForNutrient(
-        db: db,
-        nutrientId: nutrientId,
-        secondaryNutrientId: secondaryNutrientId,
-        dietType: dietType,
-        userAllergies: userAllergies,
-        dailyCalorieTargetKcal: dailyCalorieTargetKcal,
-        gapAmount: gapAmount,
-        targetRda: targetRda,
-        recent30dFoodIds: recent30dFoodIds,
-        seed: seed,
-      );
+  }) => WholeFoodHintService.findWholeFoodHintsForNutrient(
+    db: db,
+    nutrientId: nutrientId,
+    secondaryNutrientId: secondaryNutrientId,
+    dietType: dietType,
+    userAllergies: userAllergies,
+    dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+    gapAmount: gapAmount,
+    targetRda: targetRda,
+    recent30dFoodIds: recent30dFoodIds,
+    seed: seed,
+  );
 
   /// Queries [db] for up to 3 diet- and allergen-safe single-ingredient
   /// protein whole-food hints for protein shortfall challenges.
@@ -384,16 +406,15 @@ class ChallengeGenerationService {
     required double proteinGapG,
     Set<int> recent30dFoodIds = const {},
     int seed = 0,
-  }) =>
-      WholeFoodHintService.findWholeFoodHintsForProtein(
-        db: db,
-        dietType: dietType,
-        userAllergies: userAllergies,
-        dailyCalorieTargetKcal: dailyCalorieTargetKcal,
-        proteinGapG: proteinGapG,
-        recent30dFoodIds: recent30dFoodIds,
-        seed: seed,
-      );
+  }) => WholeFoodHintService.findWholeFoodHintsForProtein(
+    db: db,
+    dietType: dietType,
+    userAllergies: userAllergies,
+    dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+    proteinGapG: proteinGapG,
+    recent30dFoodIds: recent30dFoodIds,
+    seed: seed,
+  );
 
   /// Queries local SQLite foods to suggest up to 3 diet- and allergen-safe
   /// actionable foods for [challenge].
@@ -403,14 +424,13 @@ class ChallengeGenerationService {
     String? dietType,
     Set<String>? userAllergies,
     double? dailyCalorieTargetKcal,
-  }) =>
-      WholeFoodHintService.suggestFixingFoods(
-        db,
-        challenge,
-        dietType: dietType,
-        userAllergies: userAllergies,
-        dailyCalorieTargetKcal: dailyCalorieTargetKcal,
-      );
+  }) => WholeFoodHintService.suggestFixingFoods(
+    db,
+    challenge,
+    dietType: dietType,
+    userAllergies: userAllergies,
+    dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+  );
 
   static double _resolveSafeProteinTarget({required double proteinTargetG}) {
     if (!proteinTargetG.isFinite || proteinTargetG <= 0) return 150.0;
@@ -487,26 +507,30 @@ class ChallengeGenerationService {
 
     // Strict pass first, then progressively relax only if needed to avoid empty slots
     runPass(
+      enforceCooldown2w: true,
+      enforceShare25: true,
+      enforceNutrientCap: true,
+    );
+    if (selected.length < maxCount) {
+      runPass(
         enforceCooldown2w: true,
-        enforceShare25: true,
-        enforceNutrientCap: true);
-    if (selected.length < maxCount) {
-      runPass(
-          enforceCooldown2w: true,
-          enforceShare25: false,
-          enforceNutrientCap: true);
+        enforceShare25: false,
+        enforceNutrientCap: true,
+      );
     }
     if (selected.length < maxCount) {
       runPass(
-          enforceCooldown2w: false,
-          enforceShare25: false,
-          enforceNutrientCap: true);
+        enforceCooldown2w: false,
+        enforceShare25: false,
+        enforceNutrientCap: true,
+      );
     }
     if (selected.length < maxCount) {
       runPass(
-          enforceCooldown2w: false,
-          enforceShare25: false,
-          enforceNutrientCap: false);
+        enforceCooldown2w: false,
+        enforceShare25: false,
+        enforceNutrientCap: false,
+      );
     }
 
     return selected.map((e) => e.challenge).toList(growable: false);

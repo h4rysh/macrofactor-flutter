@@ -27,7 +27,8 @@ class BestMatchFoodCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaultUnit = food.defaultPortionUnit;
-    final isGramUnit = defaultUnit.unitName.toLowerCase().contains('gram') ||
+    final isGramUnit =
+        defaultUnit.unitName.toLowerCase().contains('gram') ||
         defaultUnit.gramsPerUnit <= 1.0;
     final nutrition = food.calculateNutrition(
       quantity: isGramUnit ? 100.0 : 1.0,
@@ -35,8 +36,9 @@ class BestMatchFoodCard extends StatelessWidget {
     );
     final servingLabel = isGramUnit ? '100g' : defaultUnit.unitName;
 
-    final effectiveStagedCount =
-        stagedCount > 0 ? stagedCount : (isStaged ? 1 : 0);
+    final effectiveStagedCount = stagedCount > 0
+        ? stagedCount
+        : (isStaged ? 1 : 0);
     final staged = effectiveStagedCount > 0;
 
     return SiqueBouncy(
@@ -216,7 +218,7 @@ class BestMatchFoodCard extends StatelessWidget {
                                     fontWeight: FontWeight.w700,
                                     color: context.sc.buttonText,
                                     fontFeatures: const [
-                                      FontFeature.tabularFigures()
+                                      FontFeature.tabularFigures(),
                                     ],
                                   ),
                                 )

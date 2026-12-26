@@ -51,8 +51,9 @@ void main() {
   });
 
   group('showSiqueOriginMenu / SiqueOriginMenuButton (#5)', () {
-    testWidgets('opens menu, selects item, and honors disableAnimations',
-        (tester) async {
+    testWidgets('opens menu, selects item, and honors disableAnimations', (
+      tester,
+    ) async {
       String? selected;
 
       await tester.pumpWidget(
@@ -98,9 +99,7 @@ void main() {
               tooltip: 'More',
               icon: const Icon(Icons.more_vert_rounded),
               onSelected: (_) {},
-              items: const [
-                SiqueOriginMenuItem(value: 'a', label: 'Option A'),
-              ],
+              items: const [SiqueOriginMenuItem(value: 'a', label: 'Option A')],
             ),
           ),
         ),
@@ -117,8 +116,9 @@ void main() {
   });
 
   group('Sique Toast Stack (#16)', () {
-    testWidgets('stacks up to 3 toasts and evicts oldest on 4th',
-        (tester) async {
+    testWidgets('stacks up to 3 toasts and evicts oldest on 4th', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           Builder(
@@ -152,8 +152,9 @@ void main() {
       await tester.pump();
     });
 
-    testWidgets('supports action callback and swipe-to-dismiss',
-        (tester) async {
+    testWidgets('supports action callback and swipe-to-dismiss', (
+      tester,
+    ) async {
       var undone = false;
 
       await tester.pumpWidget(
@@ -194,8 +195,9 @@ void main() {
       expect(find.text('Deleted item'), findsNothing);
     });
 
-    testWidgets('enforces 6s minimum under accessibleNavigation',
-        (tester) async {
+    testWidgets('enforces 6s minimum under accessibleNavigation', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           accessibleNavigation: true,
@@ -227,17 +229,18 @@ void main() {
 
   group('SiqueStatusReveal (#13)', () {
     testWidgets(
-        'renders immediately with disableAnimations and keeps semantics',
-        (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          disableAnimations: true,
-          const SiqueStatusReveal(text: 'Synced'),
-        ),
-      );
-      expect(find.text('Synced'), findsOneWidget);
-      expect(find.bySemanticsLabel('Synced'), findsOneWidget);
-    });
+      'renders immediately with disableAnimations and keeps semantics',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            disableAnimations: true,
+            const SiqueStatusReveal(text: 'Synced'),
+          ),
+        );
+        expect(find.text('Synced'), findsOneWidget);
+        expect(find.bySemanticsLabel('Synced'), findsOneWidget);
+      },
+    );
 
     testWidgets('settles cleanly to target text after update', (tester) async {
       var label = 'Syncing';
@@ -262,8 +265,9 @@ void main() {
   });
 
   group('SiqueThemeWipeHost (#11)', () {
-    testWidgets('switches theme immediately under disableAnimations/tests',
-        (tester) async {
+    testWidgets('switches theme immediately under disableAnimations/tests', (
+      tester,
+    ) async {
       var switched = false;
 
       await tester.pumpWidget(
@@ -292,8 +296,9 @@ void main() {
   });
 
   group('SiqueCarouselPageItem (#19)', () {
-    testWidgets('renders cleanly with PageController and disableAnimations',
-        (tester) async {
+    testWidgets('renders cleanly with PageController and disableAnimations', (
+      tester,
+    ) async {
       final controller = PageController();
       addTearDown(controller.dispose);
 

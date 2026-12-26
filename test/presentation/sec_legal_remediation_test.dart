@@ -25,15 +25,14 @@ void main() {
     db.close();
   });
 
-  group('Legal Copy Single Source of Truth & Privacy Policy (AUD-01, AUD-03)',
-      () {
-    test('LegalCopy contains required FBE & SQLite sandboxing privacy copy',
-        () {
+  group('Legal Copy Single Source of Truth & Privacy Policy (AUD-01, AUD-03)', () {
+    test('LegalCopy contains required FBE & SQLite sandboxing privacy copy', () {
       expect(LegalCopy.privacyPolicyTitle, equals('Privacy Policy'));
       expect(
         LegalCopy.privacyPolicyText,
         contains(
-            'private SQLite database protected by Android application sandboxing'),
+          'private SQLite database protected by Android application sandboxing',
+        ),
       );
       expect(
         LegalCopy.privacyPolicyText,
@@ -43,13 +42,12 @@ void main() {
       expect(LegalCopy.termsTitle, equals('Terms of Service'));
     });
 
-    testWidgets('AuthLegalFooter shows Privacy Policy dialog with FBE copy',
-        (tester) async {
+    testWidgets('AuthLegalFooter shows Privacy Policy dialog with FBE copy', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: Center(child: AuthLegalFooter()),
-          ),
+          home: Scaffold(body: Center(child: AuthLegalFooter())),
         ),
       );
       await tester.pumpAndSettle();
@@ -78,35 +76,31 @@ void main() {
 
   group('About Screen Metabolic Copy & Clean-Room Purge (AUD-02, AUD-08)', () {
     testWidgets(
-        'AboutScreen renders Bayesian Adaptive Science instead of black-box reverse engineering',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: AboutScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
+      'AboutScreen renders Bayesian Adaptive Science instead of black-box reverse engineering',
+      (tester) async {
+        await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Adaptive Nutrition Science'), findsOneWidget);
-      expect(find.text('Clean-Room Architecture'), findsNothing);
-      expect(find.textContaining('behavioral black-box reverse engineering'),
-          findsNothing);
-      expect(
-        find.textContaining('real weight trends and food logs'),
-        findsOneWidget,
-      );
-    });
+        expect(find.text('Adaptive Nutrition Science'), findsOneWidget);
+        expect(find.text('Clean-Room Architecture'), findsNothing);
+        expect(
+          find.textContaining('behavioral black-box reverse engineering'),
+          findsNothing,
+        );
+        expect(
+          find.textContaining('real weight trends and food logs'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('Quick Actions Sheet Bento (Stitch v2)', () {
-    testWidgets('QuickActionsSheet renders wired 2x2 bento action tiles',
-        (tester) async {
+    testWidgets('QuickActionsSheet renders wired 2x2 bento action tiles', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: QuickActionsSheet(),
-          ),
-        ),
+        const MaterialApp(home: Scaffold(body: QuickActionsSheet())),
       );
       await tester.pumpAndSettle();
 
@@ -120,44 +114,42 @@ void main() {
 
   group('Sync Copy & Account Renaming (AUD-07, AUD-09)', () {
     testWidgets(
-        'AuthGateScreen renamed to Account & Device Data with honest sync copy',
-        (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [databaseProvider.overrideWithValue(db)],
-          child: const MaterialApp(
-            home: AuthGateScreen(),
+      'AuthGateScreen renamed to Account & Device Data with honest sync copy',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [databaseProvider.overrideWithValue(db)],
+            child: const MaterialApp(home: AuthGateScreen()),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Account & Device Data'), findsOneWidget);
-      expect(find.text('Account & Cloud Sync'), findsNothing);
-      expect(
-        find.textContaining('automatically when you open Sique.'),
-        findsOneWidget,
-      );
-    });
+        expect(find.text('Account & Device Data'), findsOneWidget);
+        expect(find.text('Account & Cloud Sync'), findsNothing);
+        expect(
+          find.textContaining('automatically when you open Sique.'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('Streamlined Auth Enforcement (AUD-22)', () {
     test(
-        'FirebaseAuthRepository reports unconfigured when Firebase not initialized',
-        () {
-      final repo = FirebaseAuthRepository(db: db, isConfigured: false);
-      expect(repo.isConfigured, isFalse);
-    });
+      'FirebaseAuthRepository reports unconfigured when Firebase not initialized',
+      () {
+        final repo = FirebaseAuthRepository(db: db, isConfigured: false);
+        expect(repo.isConfigured, isFalse);
+      },
+    );
   });
 
   group('Health Connect Privacy & Manifest Alignment (Task 1.4)', () {
     test('AndroidManifest.xml does not declare READ_SLEEP permission', () {
-      final manifest =
-          File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
-      expect(
-        manifest,
-        isNot(contains('android.permission.health.READ_SLEEP')),
-      );
+      final manifest = File(
+        'android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
+      expect(manifest, isNot(contains('android.permission.health.READ_SLEEP')));
       expect(
         manifest,
         isNot(contains('android.permission.health.READ_EXERCISE')),
@@ -166,25 +158,30 @@ void main() {
       expect(manifest, contains('android.permission.health.READ_STEPS'));
     });
 
-    test('docs/PRIVACY.md discloses Workouts, Weight, Steps and excludes Sleep',
-        () {
-      final privacyDoc = File('docs/PRIVACY.md').readAsStringSync();
-      final lower = privacyDoc.toLowerCase();
-      expect(lower, contains('exercise'));
-      expect(lower, contains('weight'));
-      expect(lower, contains('steps'));
-      expect(lower,
-          contains('does **not** request permission for or read **sleep**'));
-    });
+    test(
+      'docs/PRIVACY.md discloses Workouts, Weight, Steps and excludes Sleep',
+      () {
+        final privacyDoc = File('docs/PRIVACY.md').readAsStringSync();
+        final lower = privacyDoc.toLowerCase();
+        expect(lower, contains('exercise'));
+        expect(lower, contains('weight'));
+        expect(lower, contains('steps'));
+        expect(
+          lower,
+          contains('does **not** request permission for or read **sleep**'),
+        );
+      },
+    );
 
     test(
-        'LegalCopy.privacyPolicyText discloses Health Connect scopes without sleep',
-        () {
-      final lower = LegalCopy.privacyPolicyText.toLowerCase();
-      expect(lower, contains('health connect'));
-      expect(lower, contains('step'));
-      expect(lower, contains('weight'));
-      expect(lower, contains('does not read sleep'));
-    });
+      'LegalCopy.privacyPolicyText discloses Health Connect scopes without sleep',
+      () {
+        final lower = LegalCopy.privacyPolicyText.toLowerCase();
+        expect(lower, contains('health connect'));
+        expect(lower, contains('step'));
+        expect(lower, contains('weight'));
+        expect(lower, contains('does not read sleep'));
+      },
+    );
   });
 }

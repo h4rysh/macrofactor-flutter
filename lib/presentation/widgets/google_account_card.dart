@@ -171,10 +171,12 @@ class GoogleAccountCard extends ConsumerWidget {
       height: 52,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(colors: [
-          context.sc.activeBlue.withValues(alpha: 0.8),
-          context.sc.expenditure.withValues(alpha: 0.8),
-        ]),
+        gradient: LinearGradient(
+          colors: [
+            context.sc.activeBlue.withValues(alpha: 0.8),
+            context.sc.expenditure.withValues(alpha: 0.8),
+          ],
+        ),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -189,7 +191,11 @@ class GoogleAccountCard extends ConsumerWidget {
   }
 
   Widget _buildAuthButton(
-      BuildContext context, WidgetRef ref, UserAccount user, bool isLoading) {
+    BuildContext context,
+    WidgetRef ref,
+    UserAccount user,
+    bool isLoading,
+  ) {
     final authRepo = ref.watch(authRepositoryProvider);
     final isConfigured = authRepo.isConfigured;
 
@@ -205,8 +211,10 @@ class GoogleAccountCard extends ConsumerWidget {
                       context: context,
                       builder: (ctx) => AlertDialog(
                         backgroundColor: context.sc.cardSurface,
-                        title: Text('Sign Out',
-                            style: TextStyle(color: context.sc.textPrimary)),
+                        title: Text(
+                          'Sign Out',
+                          style: TextStyle(color: context.sc.textPrimary),
+                        ),
                         content: Text(
                           'Signing out clears the local cache on this device. Your Sique cloud data remains safely backed up to your Sique cloud account and will restore automatically when you sign back in.',
                           style: TextStyle(color: context.sc.textSecondary),
@@ -218,8 +226,10 @@ class GoogleAccountCard extends ConsumerWidget {
                           ),
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: Text('Sign Out',
-                                style: TextStyle(color: context.sc.calories)),
+                            child: Text(
+                              'Sign Out',
+                              style: TextStyle(color: context.sc.calories),
+                            ),
                           ),
                         ],
                       ),
@@ -227,8 +237,10 @@ class GoogleAccountCard extends ConsumerWidget {
                     if (confirm == true && context.mounted) {
                       await ref.read(authNotifierProvider.notifier).signOut();
                       if (context.mounted) {
-                        Navigator.of(context, rootNavigator: true)
-                            .pushAndRemoveUntil(
+                        Navigator.of(
+                          context,
+                          rootNavigator: true,
+                        ).pushAndRemoveUntil(
                           MaterialPageRoute<void>(
                             builder: (_) => const WelcomeScreen(),
                           ),
@@ -245,8 +257,9 @@ class GoogleAccountCard extends ConsumerWidget {
                 color: context.sc.calories.withValues(alpha: 0.12),
                 borderRadius: AppRadii.mdBorderRadius,
                 border: Border.all(
-                    color: context.sc.calories.withValues(alpha: 0.4),
-                    width: 1),
+                  color: context.sc.calories.withValues(alpha: 0.4),
+                  width: 1,
+                ),
               ),
               alignment: Alignment.center,
               child: Row(
@@ -307,8 +320,11 @@ class GoogleAccountCard extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline_rounded,
-                    color: context.sc.warning, size: 18),
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: context.sc.warning,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -381,11 +397,13 @@ class GoogleAccountCard extends ConsumerWidget {
                     ),
                   )
                 else ...[
-                  Icon(Icons.login_rounded,
-                      size: 18,
-                      color: isConfigured
-                          ? context.sc.buttonText
-                          : context.sc.textSecondary),
+                  Icon(
+                    Icons.login_rounded,
+                    size: 18,
+                    color: isConfigured
+                        ? context.sc.buttonText
+                        : context.sc.textSecondary,
+                  ),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(

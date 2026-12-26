@@ -128,8 +128,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     _isMale = profile.isMale;
     _age = profile.age >= 18 ? profile.age : 28;
     _heightCm = profile.heightCm > 0 ? profile.heightCm : 175.0;
-    _currentWeightKg =
-        profile.currentWeightKg > 0 ? profile.currentWeightKg : 75.0;
+    _currentWeightKg = profile.currentWeightKg > 0
+        ? profile.currentWeightKg
+        : 75.0;
     _weightHistoryMax = profile.weightHistoryMax ?? _currentWeightKg;
     _recentWeightTrend = profile.recentWeightTrend;
     _bodyFatRange = profile.bodyFatRange ?? (_isMale ? '15 – 19%' : '22 – 26%');
@@ -143,12 +144,13 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
         db.getSetting('onboarding_completed', 'false').toLowerCase() == 'true';
     _customTdeeOverride =
         (isOnboardingDone && profile.baselineExpenditureKcal > 0)
-            ? profile.baselineExpenditureKcal
-            : null;
+        ? profile.baselineExpenditureKcal
+        : null;
 
     _goalType = profile.goalType;
-    _targetWeightKg =
-        profile.targetWeightKg > 0 ? profile.targetWeightKg : 70.0;
+    _targetWeightKg = profile.targetWeightKg > 0
+        ? profile.targetWeightKg
+        : 70.0;
     _ratePct = profile.weeklyRateOfChangePct;
 
     _dietType = profile.dietType.isNotEmpty ? profile.dietType : 'pure_veg';
@@ -293,10 +295,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
       allergies: _allergies,
     );
 
-    ref.read(userProfileProvider.notifier).updateProfile(
-          updatedProfile,
-          regenerateProgram: regenerateProgram,
-        );
+    ref
+        .read(userProfileProvider.notifier)
+        .updateProfile(updatedProfile, regenerateProgram: regenerateProgram);
     final db = ref.read(databaseProvider);
     db.setSetting('onboarding_workout_days', _workoutDays.join(','));
     db.setSetting('dietary_preference', _dietType);
@@ -326,7 +327,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     ref.read(weeklyMacroProgramProvider.notifier).updateProgram(program);
     db.saveCoachingProgram(program);
     db.setSetting('strategy_program_finalized', 'true');
-    ref.read(strategySettingsRevisionProvider.notifier).state++;
+    ref.read(strategySettingsRevisionProvider.notifier).bump();
 
     setState(() {
       _generatedProgram = program;
@@ -356,9 +357,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
     db.setSetting('onboarding_completed', 'true');
     db.setSetting('onboarding_step', '0');
     ref.read(weeklyMacroProgramProvider.notifier).updateProgram(program);
-    ref.read(expenditureSettingsRevisionProvider.notifier).state++;
-    ref.read(strategySettingsRevisionProvider.notifier).state++;
-    ref.read(userDataEpochProvider.notifier).state++;
+    ref.read(expenditureSettingsRevisionProvider.notifier).bump();
+    ref.read(strategySettingsRevisionProvider.notifier).bump();
+    ref.read(userDataEpochProvider.notifier).bump();
     ref.read(cloudSyncStateProvider.notifier).syncRootState();
 
     void navigate() {
@@ -435,8 +436,11 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
           leading: IconButton(
             key: const Key('onboarding_back_btn'),
             tooltip: 'Back',
-            icon: Icon(Icons.arrow_back_rounded,
-                size: 20, color: context.sc.textPrimary),
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              size: 20,
+              color: context.sc.textPrimary,
+            ),
             onPressed: _previousStep,
           ),
           title: Text(
@@ -461,8 +465,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                 value: val,
                 borderRadius: BorderRadius.circular(999),
                 backgroundColor: context.sc.cardElevated,
-                valueColor:
-                    AlwaysStoppedAnimation<Color>(context.sc.textPrimary),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  context.sc.textPrimary,
+                ),
                 minHeight: 3,
               ),
             ),
@@ -493,14 +498,18 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                     } else if (goal == GoalType.fatLoss) {
                       _ratePct = -0.50;
                       if (_targetWeightKg >= _currentWeightKg) {
-                        _targetWeightKg =
-                            (_currentWeightKg - 5.0).clamp(40.0, 300.0);
+                        _targetWeightKg = (_currentWeightKg - 5.0).clamp(
+                          40.0,
+                          300.0,
+                        );
                       }
                     } else if (goal == GoalType.muscleGain) {
                       _ratePct = 0.25;
                       if (_targetWeightKg <= _currentWeightKg) {
-                        _targetWeightKg =
-                            (_currentWeightKg + 3.0).clamp(40.0, 300.0);
+                        _targetWeightKg = (_currentWeightKg + 3.0).clamp(
+                          40.0,
+                          300.0,
+                        );
                       }
                     }
                   });
@@ -518,19 +527,20 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                 initialAge: _age,
                 initialHeightCm: _heightCm,
                 initialWeightKg: _currentWeightKg,
-                onBiometricsChanged: ({
-                  required isMale,
-                  required age,
-                  required heightCm,
-                  required weightKg,
-                }) {
-                  setState(() {
-                    _isMale = isMale;
-                    _age = age;
-                    _heightCm = heightCm;
-                    _currentWeightKg = weightKg;
-                  });
-                },
+                onBiometricsChanged:
+                    ({
+                      required isMale,
+                      required age,
+                      required heightCm,
+                      required weightKg,
+                    }) {
+                      setState(() {
+                        _isMale = isMale;
+                        _age = age;
+                        _heightCm = heightCm;
+                        _currentWeightKg = weightKg;
+                      });
+                    },
                 onUseImperialChanged: (useImperial) {
                   ref
                       .read(useImperialUnitsProvider.notifier)
@@ -551,10 +561,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                 initialTargetWeightKg: _targetWeightKg,
                 initialRatePct: _ratePct,
                 useImperialUnits: ref.watch(useImperialUnitsProvider),
-                onPacingChanged: ({
-                  required targetWeightKg,
-                  required ratePct,
-                }) {
+                onPacingChanged: ({required targetWeightKg, required ratePct}) {
                   setState(() {
                     _targetWeightKg = targetWeightKg;
                     _ratePct = ratePct;
@@ -571,15 +578,13 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
               child: Card04ActivityTraining(
                 initialActivity: _dailyActivity,
                 initialWorkoutDays: _workoutDays,
-                onActivityTrainingChanged: ({
-                  required dailyActivity,
-                  required workoutDays,
-                }) {
-                  setState(() {
-                    _dailyActivity = dailyActivity;
-                    _workoutDays = workoutDays;
-                  });
-                },
+                onActivityTrainingChanged:
+                    ({required dailyActivity, required workoutDays}) {
+                      setState(() {
+                        _dailyActivity = dailyActivity;
+                        _workoutDays = workoutDays;
+                      });
+                    },
                 onNext: _nextStep,
               ),
             ),
@@ -595,19 +600,20 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                 initialOilDefault: _oilDefault,
                 initialAllergies: _allergies,
                 currentWeightKg: _currentWeightKg,
-                onPreferencesChanged: ({
-                  required dietType,
-                  required staplePreference,
-                  required proteinPreference,
-                  required oilDefault,
-                }) {
-                  setState(() {
-                    _dietType = dietType;
-                    _staplePreference = staplePreference;
-                    _proteinPref = proteinPreference;
-                    _oilDefault = oilDefault;
-                  });
-                },
+                onPreferencesChanged:
+                    ({
+                      required dietType,
+                      required staplePreference,
+                      required proteinPreference,
+                      required oilDefault,
+                    }) {
+                      setState(() {
+                        _dietType = dietType;
+                        _staplePreference = staplePreference;
+                        _proteinPref = proteinPreference;
+                        _oilDefault = oilDefault;
+                      });
+                    },
                 onAllergiesChanged: (allergies) {
                   setState(() => _allergies = allergies);
                 },
@@ -629,15 +635,13 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                 initialOverrideKcal: _customTdeeOverride,
                 initialDistributionMode: _distributionMode,
                 workoutDays: _workoutDays,
-                onBlueprintChanged: ({
-                  required customTdeeOverride,
-                  required distributionMode,
-                }) {
-                  setState(() {
-                    _customTdeeOverride = customTdeeOverride;
-                    _distributionMode = distributionMode;
-                  });
-                },
+                onBlueprintChanged:
+                    ({required customTdeeOverride, required distributionMode}) {
+                      setState(() {
+                        _customTdeeOverride = customTdeeOverride;
+                        _distributionMode = distributionMode;
+                      });
+                    },
                 onNext: _buildAndActivateProgram,
               ),
             ),

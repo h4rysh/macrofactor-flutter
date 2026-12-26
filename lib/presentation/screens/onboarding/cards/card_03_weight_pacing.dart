@@ -31,10 +31,8 @@ class Card03WeightPacing extends StatefulWidget {
   final double initialTargetWeightKg;
   final double initialRatePct;
   final bool useImperialUnits;
-  final void Function({
-    required double targetWeightKg,
-    required double ratePct,
-  }) onPacingChanged;
+  final void Function({required double targetWeightKg, required double ratePct})
+  onPacingChanged;
   final VoidCallback onNext;
 
   @override
@@ -103,10 +101,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
   }
 
   void _notifyUpdate() {
-    widget.onPacingChanged(
-      targetWeightKg: _targetWeightKg,
-      ratePct: _ratePct,
-    );
+    widget.onPacingChanged(targetWeightKg: _targetWeightKg, ratePct: _ratePct);
   }
 
   bool get _isUnderweightWarning {
@@ -199,10 +194,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
               const SizedBox(height: 6),
               Text(
                 'Pick your target weight and weekly pace.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: context.sc.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
               ),
               const SizedBox(height: 18),
 
@@ -221,12 +213,15 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Current Weight',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: context.sc.textSecondary)),
+                          Text(
+                            'Current Weight',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: context.sc.textSecondary,
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           FittedBox(
                             fit: BoxFit.scaleDown,
@@ -241,7 +236,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                                 fontWeight: FontWeight.w700,
                                 color: context.sc.textPrimary,
                                 fontFeatures: const [
-                                  FontFeature.tabularFigures()
+                                  FontFeature.tabularFigures(),
                                 ],
                               ),
                             ),
@@ -251,19 +246,25 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Icon(Icons.arrow_forward_rounded,
-                          color: context.sc.textMuted, size: 20),
+                      child: Icon(
+                        Icons.arrow_forward_rounded,
+                        color: context.sc.textMuted,
+                        size: 20,
+                      ),
                     ),
                     Flexible(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('Target Weight',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: context.sc.textSecondary)),
+                          Text(
+                            'Target Weight',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: context.sc.textSecondary,
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             UnitFormatter.formatWeight(
@@ -276,10 +277,10 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                               color: isFatLoss
                                   ? context.sc.calories
                                   : (isMaintenance
-                                      ? context.sc.expenditure
-                                      : context.sc.trendWeight),
+                                        ? context.sc.expenditure
+                                        : context.sc.trendWeight),
                               fontFeatures: const [
-                                FontFeature.tabularFigures()
+                                FontFeature.tabularFigures(),
                               ],
                             ),
                           ),
@@ -294,17 +295,21 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
               // Target Weight Input
               if (!isMaintenance) ...[
                 Text(
-                    UnitFormatter.targetWeightLabel(
-                      useLbs: widget.useImperialUnits,
-                    ),
-                    style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: context.sc.textSecondary)),
+                  UnitFormatter.targetWeightLabel(
+                    useLbs: widget.useImperialUnits,
+                  ),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: context.sc.textSecondary,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: context.sc.cardSurface,
                     borderRadius: AppRadii.lgBorderRadius,
@@ -321,29 +326,33 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           key: const Key('step_15_target_weight_input'),
                           controller: _targetWeightController,
                           keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true),
+                            decimal: true,
+                          ),
                           inputFormatters: [
                             LengthLimitingTextInputFormatter(6),
                             FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d*[\.,]?\d*')),
+                              RegExp(r'^\d*[\.,]?\d*'),
+                            ),
                           ],
                           style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                              color: context.sc.textPrimary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ]),
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: context.sc.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                           decoration: InputDecoration(
                             border: InputBorder.none,
-                            hintText:
-                                widget.useImperialUnits ? '154.0' : '70.0',
+                            hintText: widget.useImperialUnits
+                                ? '154.0'
+                                : '70.0',
                           ),
                           onChanged: (val) {
                             final parsed = double.tryParse(
-                                val.trim().replaceAll(',', '.'));
-                            final maxDisplay =
-                                widget.useImperialUnits ? 771.6 : 350.0;
+                              val.trim().replaceAll(',', '.'),
+                            );
+                            final maxDisplay = widget.useImperialUnits
+                                ? 771.6
+                                : 350.0;
                             if (parsed != null &&
                                 parsed.isFinite &&
                                 parsed > 0 &&
@@ -363,13 +372,15 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                         ),
                       ),
                       Text(
-                          UnitFormatter.weightUnit(
-                            useLbs: widget.useImperialUnits,
-                          ).toUpperCase(),
-                          style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: context.sc.textSecondary)),
+                        UnitFormatter.weightUnit(
+                          useLbs: widget.useImperialUnits,
+                        ).toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: context.sc.textSecondary,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -390,8 +401,11 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline_rounded,
-                          color: context.sc.calories, size: 18),
+                      Icon(
+                        Icons.info_outline_rounded,
+                        color: context.sc.calories,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -429,8 +443,11 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.warning_amber_rounded,
-                              color: context.sc.calories, size: 20),
+                          Icon(
+                            Icons.warning_amber_rounded,
+                            color: context.sc.calories,
+                            size: 20,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
@@ -449,16 +466,17 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                       InkWell(
                         onTap: () {
                           AppHaptics.lightImpact();
-                          final minSafe =
-                              DomainValidator.minSafeWeightKg(widget.heightCm);
+                          final minSafe = DomainValidator.minSafeWeightKg(
+                            widget.heightCm,
+                          );
                           setState(() {
                             _targetWeightKg = minSafe;
                             _isNumericInputValid = true;
                             _targetWeightController.text =
                                 UnitFormatter.formatWeightValue(
-                              minSafe,
-                              useLbs: widget.useImperialUnits,
-                            );
+                                  minSafe,
+                                  useLbs: widget.useImperialUnits,
+                                );
                           });
                           _notifyUpdate();
                         },
@@ -466,7 +484,9 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           constraints: const BoxConstraints(minHeight: 48),
                           alignment: Alignment.center,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
                             color: context.sc.calories,
                             borderRadius: BorderRadius.circular(8),
@@ -539,8 +559,8 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                       color: isFatLoss
                           ? context.sc.calories
                           : (isMaintenance
-                              ? context.sc.expenditure
-                              : context.sc.trendWeight),
+                                ? context.sc.expenditure
+                                : context.sc.trendWeight),
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -587,7 +607,9 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                           'Balances intake with your daily burn (0.0%/wk).',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                              fontSize: 12, color: context.sc.textSecondary),
+                            fontSize: 12,
+                            color: context.sc.textSecondary,
+                          ),
                         ),
                       ),
                     Divider(color: context.sc.cardBorder, height: 20),
@@ -595,7 +617,9 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                     // Live kcal/day Delta Preview Pill & Finish Date
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: context.sc.cardElevated,
                         borderRadius: AppRadii.mdBorderRadius,
@@ -608,14 +632,14 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                                 isFatLoss
                                     ? Icons.local_fire_department_rounded
                                     : (isMaintenance
-                                        ? Icons.balance_rounded
-                                        : Icons.trending_up_rounded),
+                                          ? Icons.balance_rounded
+                                          : Icons.trending_up_rounded),
                                 size: 18,
                                 color: isFatLoss
                                     ? context.sc.calories
                                     : (isMaintenance
-                                        ? context.sc.expenditure
-                                        : context.sc.trendWeight),
+                                          ? context.sc.expenditure
+                                          : context.sc.trendWeight),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -623,14 +647,14 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                                   isMaintenance
                                       ? 'Equilibrium Pace: 0 kcal deviation'
                                       : (isFatLoss
-                                          ? 'Estimated Deficit: ~$_dailyKcalDelta kcal/day'
-                                          : 'Estimated Surplus: ~$_dailyKcalDelta kcal/day'),
+                                            ? 'Estimated Deficit: ~$_dailyKcalDelta kcal/day'
+                                            : 'Estimated Surplus: ~$_dailyKcalDelta kcal/day'),
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                     color: context.sc.textPrimary,
                                     fontFeatures: const [
-                                      FontFeature.tabularFigures()
+                                      FontFeature.tabularFigures(),
                                     ],
                                   ),
                                 ),
@@ -654,7 +678,7 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                                     fontWeight: FontWeight.w600,
                                     color: context.sc.textSecondary,
                                     fontFeatures: const [
-                                      FontFeature.tabularFigures()
+                                      FontFeature.tabularFigures(),
                                     ],
                                   ),
                                 ),
@@ -698,8 +722,9 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color:
-                        _isValid ? context.sc.buttonText : context.sc.textMuted,
+                    color: _isValid
+                        ? context.sc.buttonText
+                        : context.sc.textMuted,
                   ),
                 ),
               ),
@@ -744,8 +769,9 @@ class _Card03WeightPacingState extends State<Card03WeightPacing> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color:
-                      isSelected ? context.sc.calories : context.sc.textPrimary,
+                  color: isSelected
+                      ? context.sc.calories
+                      : context.sc.textPrimary,
                 ),
               ),
               const SizedBox(height: 2),

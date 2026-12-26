@@ -53,19 +53,16 @@ void main() {
       db.close();
     });
 
-    testWidgets('renders all 6 quick actions with and without origin',
-        (tester) async {
+    testWidgets('renders all 6 quick actions with and without origin', (
+      tester,
+    ) async {
       for (final origin in <Offset?>[const Offset(200, 760), null]) {
         await tester.pumpWidget(
           ProviderScope(
-            overrides: [
-              databaseProvider.overrideWithValue(db),
-            ],
+            overrides: [databaseProvider.overrideWithValue(db)],
             child: MaterialApp(
               theme: AppTheme.darkTheme,
-              home: Scaffold(
-                body: QuickActionsSheet(origin: origin),
-              ),
+              home: Scaffold(body: QuickActionsSheet(origin: origin)),
             ),
           ),
         );
@@ -87,7 +84,9 @@ void main() {
         ProviderScope(
           overrides: [
             databaseProvider.overrideWithValue(db),
-            selectedDateProvider.overrideWith((ref) => '2026-11-22'),
+            selectedDateProvider.overrideWith(
+              () => SelectedDateNotifier('2026-11-22'),
+            ),
           ],
           child: MaterialApp(
             theme: AppTheme.darkTheme,
@@ -128,15 +127,14 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('dismissing mid-bloom leaves zero pending timers',
-        (tester) async {
+    testWidgets('dismissing mid-bloom leaves zero pending timers', (
+      tester,
+    ) async {
       late NavigatorState navigator;
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-          ],
+          overrides: [databaseProvider.overrideWithValue(db)],
           child: MaterialApp(
             theme: AppTheme.darkTheme,
             home: Scaffold(
@@ -169,13 +167,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('disableAnimations renders immediately at opacity 1.0',
-        (tester) async {
+    testWidgets('disableAnimations renders immediately at opacity 1.0', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-          ],
+          overrides: [databaseProvider.overrideWithValue(db)],
           child: MaterialApp(
             theme: AppTheme.darkTheme,
             home: const MediaQuery(
@@ -198,30 +195,29 @@ void main() {
     });
 
     testWidgets(
-        'ScaffoldWithNavBar center FAB tap opens QuickActionsSheet with non-null origin',
-        (tester) async {
-      db.setSetting('onboarding_completed', 'true');
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: const ScaffoldWithNavBar(),
+      'ScaffoldWithNavBar center FAB tap opens QuickActionsSheet with non-null origin',
+      (tester) async {
+        db.setSetting('onboarding_completed', 'true');
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [databaseProvider.overrideWithValue(db)],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: const ScaffoldWithNavBar(),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.bySemanticsLabel('Open quick actions menu'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('Open quick actions menu'));
+        await tester.pumpAndSettle();
 
-      final sheet = tester.widget<QuickActionsSheet>(
-        find.byType(QuickActionsSheet),
-      );
-      expect(sheet.origin, isNotNull);
-      expect(tester.takeException(), isNull);
-    });
+        final sheet = tester.widget<QuickActionsSheet>(
+          find.byType(QuickActionsSheet),
+        );
+        expect(sheet.origin, isNotNull);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

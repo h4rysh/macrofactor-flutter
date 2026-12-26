@@ -259,10 +259,7 @@ class _SiquePullToSyncState extends State<SiquePullToSync>
     );
 
     if (_isRefreshing && !disableAnimations) {
-      return RotationTransition(
-        turns: _spinController,
-        child: arc,
-      );
+      return RotationTransition(turns: _spinController, child: arc);
     }
 
     return arc;
@@ -302,13 +299,7 @@ class _PullToSyncArcPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final rect = Rect.fromCircle(center: center, radius: radius);
-    canvas.drawArc(
-      rect,
-      -math.pi / 2,
-      clamped * math.pi * 2,
-      false,
-      arcPaint,
-    );
+    canvas.drawArc(rect, -math.pi / 2, clamped * math.pi * 2, false, arcPaint);
   }
 
   @override

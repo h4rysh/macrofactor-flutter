@@ -26,8 +26,9 @@ class FoodDaoMappers {
       );
     }
     final sourceStr = row['source'] as String? ?? 'ICMR-NIN IFCT 2017';
-    final isVerified =
-        rawVerified != null ? rawVerified == 1 : sourceStr != 'Recipe Estimate';
+    final isVerified = rawVerified != null
+        ? rawVerified == 1
+        : sourceStr != 'Recipe Estimate';
 
     return FoodItem(
       id: foodId,
@@ -54,8 +55,9 @@ class FoodDaoMappers {
 
   static FoodLogEntry mapFoodLogEntryRow(Row row) {
     final rawSyncUuid = row.containsKey('sync_uuid') ? row['sync_uuid'] : null;
-    final rawUpdatedAt =
-        row.containsKey('updated_at') ? row['updated_at'] : null;
+    final rawUpdatedAt = row.containsKey('updated_at')
+        ? row['updated_at']
+        : null;
     return FoodLogEntry(
       id: row['id'] as int,
       date: row['date'] as String,
@@ -77,11 +79,13 @@ class FoodDaoMappers {
         (o) => o.name == row['oil_modifier'],
         orElse: () => OilModifier.standard,
       ),
-      loggedAt: DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
+      loggedAt:
+          DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       iconSvg: row['icon_svg'] as String,
-      syncUuid:
-          rawSyncUuid is String && rawSyncUuid.isNotEmpty ? rawSyncUuid : null,
+      syncUuid: rawSyncUuid is String && rawSyncUuid.isNotEmpty
+          ? rawSyncUuid
+          : null,
       updatedAt: rawUpdatedAt != null
           ? DateTime.tryParse(rawUpdatedAt.toString())
           : null,

@@ -41,8 +41,10 @@ class SiqueFrostedChrome extends StatelessWidget {
     final resolvedBg = backgroundColor ?? sc.dockBackground;
     final resolvedBorder = borderColor ?? sc.dockBorder;
     final effectiveRadius = borderRadius ?? BorderRadius.zero;
-    final double effectiveAlpha =
-        ((resolvedBg.a) + (elevation * 0.05)).clamp(0.0, 1.0);
+    final double effectiveAlpha = ((resolvedBg.a) + (elevation * 0.05)).clamp(
+      0.0,
+      1.0,
+    );
     final effectiveBg = resolvedBg.withValues(alpha: effectiveAlpha);
 
     final hasUniformBorder = !showTopBorder && !showBottomBorder;
@@ -66,10 +68,7 @@ class SiqueFrostedChrome extends StatelessWidget {
                     : BorderSide.none,
               ),
             ),
-            child: SafeArea(
-              top: false,
-              child: child,
-            ),
+            child: SafeArea(top: false, child: child),
           ),
         ),
       ),

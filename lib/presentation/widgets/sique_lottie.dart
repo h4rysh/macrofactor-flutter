@@ -106,8 +106,9 @@ class _SiqueLottieState extends State<SiqueLottie>
   void _maybeStartCachedCappedPlayback() {
     if (!mounted) return;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final isTestBinding =
-        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    final isTestBinding = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('Test');
     final shouldAnimate = !disableAnimations && !isTestBinding;
     final useCapped =
         shouldAnimate && widget.repeat && widget.maxRepeats != null;
@@ -150,8 +151,9 @@ class _SiqueLottieState extends State<SiqueLottie>
   Widget build(BuildContext context) {
     final sc = context.sc;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final isTestBinding =
-        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    final isTestBinding = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('Test');
     final shouldAnimate = !disableAnimations && !isTestBinding;
     final useCapped =
         shouldAnimate && widget.repeat && widget.maxRepeats != null;
@@ -202,11 +204,7 @@ class _SiqueLottieState extends State<SiqueLottie>
             );
 
       content = RepaintBoundary(
-        child: SizedBox(
-          width: widget.size,
-          height: widget.size,
-          child: anim,
-        ),
+        child: SizedBox(width: widget.size, height: widget.size, child: anim),
       );
     }
 
@@ -225,41 +223,59 @@ class _SiqueLottieState extends State<SiqueLottie>
   LottieDelegates _buildDelegates(String assetPath, SiqueColors sc) {
     return switch (assetPath) {
       SiqueLottie.checkinCalibrated => LottieDelegates(
-          values: [
-            ValueDelegate.strokeColor(const ['pulse_ring', '**'],
-                value: sc.accent),
-            ValueDelegate.color(const ['calibrated_disc', '**'],
-                value: sc.success),
-            ValueDelegate.strokeColor(const ['calibrated_check', '**'],
-                value: sc.buttonText),
-          ],
-        ),
+        values: [
+          ValueDelegate.strokeColor(const [
+            'pulse_ring',
+            '**',
+          ], value: sc.accent),
+          ValueDelegate.color(const [
+            'calibrated_disc',
+            '**',
+          ], value: sc.success),
+          ValueDelegate.strokeColor(const [
+            'calibrated_check',
+            '**',
+          ], value: sc.buttonText),
+        ],
+      ),
       SiqueLottie.firstMealSpark => LottieDelegates(
-          values: [
-            ValueDelegate.color(const ['spark_star', '**'], value: sc.accent),
-            ValueDelegate.strokeColor(const ['spark_rays', '**'],
-                value: sc.accentStrong),
-            ValueDelegate.strokeColor(const ['spark_ring', '**'],
-                value: sc.accent),
-          ],
-        ),
+        values: [
+          ValueDelegate.color(const ['spark_star', '**'], value: sc.accent),
+          ValueDelegate.strokeColor(const [
+            'spark_rays',
+            '**',
+          ], value: sc.accentStrong),
+          ValueDelegate.strokeColor(const [
+            'spark_ring',
+            '**',
+          ], value: sc.accent),
+        ],
+      ),
       SiqueLottie.goalMilestoneTrophy => LottieDelegates(
-          values: [
-            ValueDelegate.strokeColor(const ['milestone_halo', '**'],
-                value: sc.success),
-            ValueDelegate.color(const ['trophy_group', '**'], value: sc.accent),
-          ],
-        ),
+        values: [
+          ValueDelegate.strokeColor(const [
+            'milestone_halo',
+            '**',
+          ], value: sc.success),
+          ValueDelegate.color(const ['trophy_group', '**'], value: sc.accent),
+        ],
+      ),
       SiqueLottie.emptyPlatePulse => LottieDelegates(
-          values: [
-            ValueDelegate.strokeColor(const ['plate_outer', '**'],
-                value: sc.textMuted),
-            ValueDelegate.strokeColor(const ['plate_inner', '**'],
-                value: sc.accent),
-            ValueDelegate.strokeColor(const ['plate_plus', '**'],
-                value: sc.textMuted),
-          ],
-        ),
+        values: [
+          ValueDelegate.strokeColor(const [
+            'plate_outer',
+            '**',
+          ], value: sc.textMuted),
+          ValueDelegate.strokeColor(const [
+            'plate_inner',
+            '**',
+          ], value: sc.accent),
+          ValueDelegate.strokeColor(const [
+            'plate_plus',
+            '**',
+          ], value: sc.textMuted),
+        ],
+      ),
       _ => const LottieDelegates(),
     };
   }

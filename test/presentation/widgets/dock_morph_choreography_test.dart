@@ -27,9 +27,7 @@ void main() {
     bool disableAnimations = false,
   }) {
     return ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-      ],
+      overrides: [databaseProvider.overrideWithValue(db)],
       child: MaterialApp(
         theme: AppTheme.darkTheme,
         home: MediaQuery(
@@ -64,36 +62,40 @@ void main() {
 
   group('Floating dock fluid morph & SiqueMorphIcon choreography', () {
     testWidgets(
-        'renders SiqueMorphIcon for all 4 dock tabs and switches cleanly on rapid taps',
-        (tester) async {
-      configureViewport(tester, const Size(390, 844));
-      await tester.pumpWidget(buildHarness());
-      await tester.pumpAndSettle();
+      'renders SiqueMorphIcon for all 4 dock tabs and switches cleanly on rapid taps',
+      (tester) async {
+        configureViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(buildHarness());
+        await tester.pumpAndSettle();
 
-      expect(find.byType(SiqueMorphIcon), findsNWidgets(4));
+        expect(find.byType(SiqueMorphIcon), findsNWidgets(4));
 
-      for (final label in const ['Dashboard', 'Strategy', 'More', 'Food Log']) {
-        await tester.tap(find.text(label));
-        await tester.pump(const Duration(milliseconds: 40));
-      }
+        for (final label in const [
+          'Dashboard',
+          'Strategy',
+          'More',
+          'Food Log',
+        ]) {
+          await tester.tap(find.text(label));
+          await tester.pump(const Duration(milliseconds: 40));
+        }
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(isTabSelected(tester, 'Food Log'), isTrue);
-      expect(find.byIcon(Icons.restaurant_rounded), findsOneWidget);
-    });
+        expect(tester.takeException(), isNull);
+        expect(isTabSelected(tester, 'Food Log'), isTrue);
+        expect(find.byIcon(Icons.restaurant_rounded), findsOneWidget);
+      },
+    );
 
-    testWidgets('zero RenderFlex overflow at 320px width and 1.5x text scale',
-        (tester) async {
+    testWidgets('zero RenderFlex overflow at 320px width and 1.5x text scale', (
+      tester,
+    ) async {
       const narrowViewport = Size(320, 640);
       configureViewport(tester, narrowViewport);
 
       await tester.pumpWidget(
-        buildHarness(
-          viewport: narrowViewport,
-          textScale: 1.5,
-        ),
+        buildHarness(viewport: narrowViewport, textScale: 1.5),
       );
       await tester.pumpAndSettle();
 
@@ -106,8 +108,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('disableAnimations swaps active tab icon instantly',
-        (tester) async {
+    testWidgets('disableAnimations swaps active tab icon instantly', (
+      tester,
+    ) async {
       configureViewport(tester, const Size(390, 844));
       await tester.pumpWidget(buildHarness(disableAnimations: true));
       await tester.pump();

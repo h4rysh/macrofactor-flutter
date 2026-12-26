@@ -173,10 +173,7 @@ void main() {
         for (final s in scenarios) {
           await tester.pumpWidget(
             wrapWorstCase(
-              NutritionSummaryBanner(
-                consumed: s.consumed,
-                targets: s.targets,
-              ),
+              NutritionSummaryBanner(consumed: s.consumed, targets: s.targets),
             ),
           );
           await tester.pumpAndSettle();

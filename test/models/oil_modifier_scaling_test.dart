@@ -28,22 +28,29 @@ void main() {
     );
 
     test(
-        'Small portion with lowOil modifier does NOT produce negative calories or fat',
-        () {
-      // 0.1 roti = 3.5g total weight
-      final values = food.calculateNutrition(
-        quantity: 0.1,
-        unit: food.portionUnits.first,
-        oilModifier: OilModifier.lowOil,
-      );
+      'Small portion with lowOil modifier does NOT produce negative calories or fat',
+      () {
+        // 0.1 roti = 3.5g total weight
+        final values = food.calculateNutrition(
+          quantity: 0.1,
+          unit: food.portionUnits.first,
+          oilModifier: OilModifier.lowOil,
+        );
 
-      expect(values.calories, greaterThanOrEqualTo(0.0),
-          reason: 'Calories should never drop below 0');
-      expect(values.fat, greaterThanOrEqualTo(0.0),
-          reason: 'Fat should never drop below 0');
-      expect(values.protein, greaterThanOrEqualTo(0.0));
-      expect(values.carbs, greaterThanOrEqualTo(0.0));
-    });
+        expect(
+          values.calories,
+          greaterThanOrEqualTo(0.0),
+          reason: 'Calories should never drop below 0',
+        );
+        expect(
+          values.fat,
+          greaterThanOrEqualTo(0.0),
+          reason: 'Fat should never drop below 0',
+        );
+        expect(values.protein, greaterThanOrEqualTo(0.0));
+        expect(values.carbs, greaterThanOrEqualTo(0.0));
+      },
+    );
 
     test('Multiple servings scale oil modifier proportionally', () {
       // 1 roti with extra ghee
@@ -61,8 +68,11 @@ void main() {
       );
 
       // Four rotis should have exactly 4x the calories and fat
-      expect(fourServings.calories, closeTo(singleServing.calories * 4.0, 0.1),
-          reason: 'Oil modifier adjustment must scale with quantity');
+      expect(
+        fourServings.calories,
+        closeTo(singleServing.calories * 4.0, 0.1),
+        reason: 'Oil modifier adjustment must scale with quantity',
+      );
       expect(fourServings.fat, closeTo(singleServing.fat * 4.0, 0.1));
     });
 
@@ -83,8 +93,7 @@ void main() {
       expect(OilModifier.oneTbsp.additionalFatGrams, equals(13.5));
     });
 
-    test('oilGrams parameter scales linearly and clamps negative values to 0',
-        () {
+    test('oilGrams parameter scales linearly and clamps negative values to 0', () {
       // Base nutrition for 1 roti: 35g -> calories = 260 * 0.35 = 91 kcal, fat = 3 * 0.35 = 1.05g
       final base = food.calculateNutrition(
         quantity: 1.0,
@@ -108,7 +117,9 @@ void main() {
       );
       expect(twoWith5gOil.fat, closeTo((base.fat * 2.0) + 10.0, 0.01));
       expect(
-          twoWith5gOil.calories, closeTo((base.calories * 2.0) + 90.0, 0.01));
+        twoWith5gOil.calories,
+        closeTo((base.calories * 2.0) + 90.0, 0.01),
+      );
 
       // Negative oilGrams clamped to 0
       final negativeOil = food.calculateNutrition(

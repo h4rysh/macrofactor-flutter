@@ -65,8 +65,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('SiqueTonalCard and SiqueBadge render correctly',
-        (tester) async {
+    testWidgets('SiqueTonalCard and SiqueBadge render correctly', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -88,66 +89,68 @@ void main() {
 
   group('Strategy Goal Editing Flow via StrategySetupWizard', () {
     testWidgets(
-        'Strategy settings Edit Goal & Diet routes directly to StrategySetupWizard',
-        (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(450, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'Strategy settings Edit Goal & Diet routes directly to StrategySetupWizard',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(450, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(createSubject());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createSubject());
+        await tester.pumpAndSettle();
 
-      // Navigate to Strategy tab
-      await tester.tap(find.text('Strategy').first);
-      await tester.pumpAndSettle();
+        // Navigate to Strategy tab
+        await tester.tap(find.text('Strategy').first);
+        await tester.pumpAndSettle();
 
-      // Open strategy settings sheet
-      expect(find.byKey(const Key('strategy_goal_questionnaire_btn')),
-          findsOneWidget);
-      await tester
-          .tap(find.byKey(const Key('strategy_goal_questionnaire_btn')));
-      await tester.pumpAndSettle();
+        // Open strategy settings sheet
+        expect(
+          find.byKey(const Key('strategy_goal_questionnaire_btn')),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.byKey(const Key('strategy_goal_questionnaire_btn')),
+        );
+        await tester.pumpAndSettle();
 
-      final editGoalBtn =
-          find.byKey(const Key('strategy_personalize_goal_btn'));
-      await tester.scrollUntilVisible(
-        editGoalBtn,
-        200,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(editGoalBtn);
-      await tester.pumpAndSettle();
+        final editGoalBtn = find.byKey(
+          const Key('strategy_personalize_goal_btn'),
+        );
+        await tester.scrollUntilVisible(
+          editGoalBtn,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(editGoalBtn);
+        await tester.pumpAndSettle();
 
-      // StrategySetupWizard should now be displayed
-      expect(find.byType(StrategySetupWizard), findsOneWidget);
-    });
+        // StrategySetupWizard should now be displayed
+        expect(find.byType(StrategySetupWizard), findsOneWidget);
+      },
+    );
 
     testWidgets(
-        'StrategySetupWizard steps through Body Metrics to Goal & Rate cleanly',
-        (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(450, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'StrategySetupWizard steps through Body Metrics to Goal & Rate cleanly',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(450, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        createSubject(
-          child: const MaterialApp(
-            home: StrategySetupWizard(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          createSubject(child: const MaterialApp(home: StrategySetupWizard())),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(StrategySetupWizard), findsOneWidget);
-      expect(find.text('Continue'), findsOneWidget);
+        expect(find.byType(StrategySetupWizard), findsOneWidget);
+        expect(find.text('Continue'), findsOneWidget);
 
-      await tester.tap(find.text('Continue'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-    });
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

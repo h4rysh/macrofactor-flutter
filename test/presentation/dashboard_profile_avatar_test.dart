@@ -28,9 +28,7 @@ void main() {
         if (currentUser != null)
           currentUserProvider.overrideWith((ref) => currentUser),
       ],
-      child: MaterialApp(
-        home: child,
-      ),
+      child: MaterialApp(home: child),
     );
   }
 
@@ -45,41 +43,44 @@ void main() {
 
   group('Dashboard Profile Avatar Tests', () {
     testWidgets(
-        'renders dashboard_profile_avatar_btn in header action row and navigates to AccountProfileScreen',
-        (tester) async {
-      configureViewport(tester);
+      'renders dashboard_profile_avatar_btn in header action row and navigates to AccountProfileScreen',
+      (tester) async {
+        configureViewport(tester);
 
-      await tester.pumpWidget(
-        buildTestableWidget(child: const DashboardScreen()),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          buildTestableWidget(child: const DashboardScreen()),
+        );
+        await tester.pumpAndSettle();
 
-      // Verify dashboard header
-      expect(find.text('Dashboard'), findsOneWidget);
+        // Verify dashboard header
+        expect(find.text('Dashboard'), findsOneWidget);
 
-      // Verify avatar button is present in the action row
-      final avatarFinder =
-          find.byKey(const Key('dashboard_profile_avatar_btn'));
-      expect(avatarFinder, findsOneWidget);
+        // Verify avatar button is present in the action row
+        final avatarFinder = find.byKey(
+          const Key('dashboard_profile_avatar_btn'),
+        );
+        expect(avatarFinder, findsOneWidget);
 
-      // Tap profile avatar
-      await tester.tap(avatarFinder);
-      await tester.pumpAndSettle();
+        // Tap profile avatar
+        await tester.tap(avatarFinder);
+        await tester.pumpAndSettle();
 
-      // Should navigate to AccountProfileScreen
-      expect(find.byType(AccountProfileScreen), findsOneWidget);
-      expect(find.byKey(const Key('profile_back_btn')), findsOneWidget);
+        // Should navigate to AccountProfileScreen
+        expect(find.byType(AccountProfileScreen), findsOneWidget);
+        expect(find.byKey(const Key('profile_back_btn')), findsOneWidget);
 
-      // Tap back button
-      await tester.tap(find.byKey(const Key('profile_back_btn')));
-      await tester.pumpAndSettle();
+        // Tap back button
+        await tester.tap(find.byKey(const Key('profile_back_btn')));
+        await tester.pumpAndSettle();
 
-      // Back on Dashboard
-      expect(find.byType(DashboardScreen), findsOneWidget);
-    });
+        // Back on Dashboard
+        expect(find.byType(DashboardScreen), findsOneWidget);
+      },
+    );
 
-    testWidgets('renders signed-in user initials on Dashboard profile avatar',
-        (tester) async {
+    testWidgets('renders signed-in user initials on Dashboard profile avatar', (
+      tester,
+    ) async {
       configureViewport(tester);
 
       final user = UserAccount.fromGoogle(
@@ -89,15 +90,13 @@ void main() {
       );
 
       await tester.pumpWidget(
-        buildTestableWidget(
-          child: const DashboardScreen(),
-          currentUser: user,
-        ),
+        buildTestableWidget(child: const DashboardScreen(), currentUser: user),
       );
       await tester.pumpAndSettle();
 
-      final avatarFinder =
-          find.byKey(const Key('dashboard_profile_avatar_btn'));
+      final avatarFinder = find.byKey(
+        const Key('dashboard_profile_avatar_btn'),
+      );
       expect(avatarFinder, findsOneWidget);
 
       // Verify initial "J" is shown

@@ -5,10 +5,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 /// Renders four crisp corner brackets and a subtle sweeping scan line bound
 /// to [SiqueColors] tokens with zero native runtime overhead.
 class BarcodeReticleOverlay extends StatefulWidget {
-  const BarcodeReticleOverlay({
-    super.key,
-    this.detected = false,
-  });
+  const BarcodeReticleOverlay({super.key, this.detected = false});
 
   final bool detected;
 
@@ -49,8 +46,9 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final isTestBinding =
-        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    final isTestBinding = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('Test');
     if (disableAnimations || widget.detected || isTestBinding) {
       _controller.stop();
       _controller.value = 0.5;
@@ -67,8 +65,9 @@ class _BarcodeReticleOverlayState extends State<BarcodeReticleOverlay>
     super.didUpdateWidget(oldWidget);
     if (widget.detected != oldWidget.detected) {
       final disableAnimations = MediaQuery.disableAnimationsOf(context);
-      final isTestBinding =
-          WidgetsBinding.instance.runtimeType.toString().contains('Test');
+      final isTestBinding = WidgetsBinding.instance.runtimeType
+          .toString()
+          .contains('Test');
       if (widget.detected) {
         _controller.stop();
         _controller.value = 0.5;

@@ -116,9 +116,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
             const EdgeInsets.all(12),
             min: 8.0,
           ),
-          border: Border.all(
-            color: sc.success.withValues(alpha: 0.4),
-          ),
+          border: Border.all(color: sc.success.withValues(alpha: 0.4)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -130,11 +128,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
                 color: sc.success,
               )
             else if (compact)
-              Icon(
-                Icons.emoji_events_rounded,
-                size: 12,
-                color: sc.success,
-              )
+              Icon(Icons.emoji_events_rounded, size: 12, color: sc.success)
             else
               SiqueLottie(
                 assetPath: SiqueLottie.goalMilestoneTrophy,
@@ -340,9 +334,12 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
                       side: BorderSide(color: sc.accent, width: 1),
                       minimumSize: const Size(44, 44),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 8),
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       textStyle: AppTypography.labelSmall.copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -417,7 +414,9 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
                     fit: BoxFit.scaleDown,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: sc.surface,
                         borderRadius: BorderRadius.circular(8),
@@ -439,14 +438,17 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
                 const SizedBox(height: 14),
                 MetabolicSeriesChart(
                   points: trendSeries
-                      .map((p) => ChartSeriesPoint(
-                            dateLabel:
-                                WeightTrendCard._shortDateFmt.format(p.date),
-                            value: _toDisplay(p.trendWeightKg),
-                            bandLow: _toDisplay(p.noiseMinKg),
-                            bandHigh: _toDisplay(p.noiseMaxKg),
-                            scatterValue: _toDisplay(p.scaleWeightKg),
-                          ))
+                      .map(
+                        (p) => ChartSeriesPoint(
+                          dateLabel: WeightTrendCard._shortDateFmt.format(
+                            p.date,
+                          ),
+                          value: _toDisplay(p.trendWeightKg),
+                          bandLow: _toDisplay(p.noiseMinKg),
+                          bandHigh: _toDisplay(p.noiseMaxKg),
+                          scatterValue: _toDisplay(p.scaleWeightKg),
+                        ),
+                      )
                       .toList(),
                   accentColor: sc.trendWeight,
                   unitLabel: unit,

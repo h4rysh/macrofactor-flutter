@@ -121,8 +121,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                           decoration: InputDecoration(
                             labelText: 'Batch kcal',
                             hintText: 'e.g. 450',
-                            labelStyle:
-                                TextStyle(color: context.sc.textSecondary),
+                            labelStyle: TextStyle(
+                              color: context.sc.textSecondary,
+                            ),
                           ),
                         ),
                       ),
@@ -143,8 +144,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                           decoration: InputDecoration(
                             labelText: 'Protein (g)',
                             hintText: 'e.g. 35',
-                            labelStyle:
-                                TextStyle(color: context.sc.textSecondary),
+                            labelStyle: TextStyle(
+                              color: context.sc.textSecondary,
+                            ),
                           ),
                         ),
                       ),
@@ -169,8 +171,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                           decoration: InputDecoration(
                             labelText: 'Carbs (g)',
                             hintText: 'e.g. 45',
-                            labelStyle:
-                                TextStyle(color: context.sc.textSecondary),
+                            labelStyle: TextStyle(
+                              color: context.sc.textSecondary,
+                            ),
                           ),
                         ),
                       ),
@@ -191,8 +194,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                           decoration: InputDecoration(
                             labelText: 'Fat (g)',
                             hintText: 'e.g. 12',
-                            labelStyle:
-                                TextStyle(color: context.sc.textSecondary),
+                            labelStyle: TextStyle(
+                              color: context.sc.textSecondary,
+                            ),
                           ),
                         ),
                       ),
@@ -202,8 +206,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                   TextField(
                     key: const Key('recipe_total_weight_field'),
                     controller: totalWeightCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     inputFormatters: [LengthLimitingTextInputFormatter(7)],
                     style: TextStyle(
                       color: context.sc.textPrimary,
@@ -275,8 +280,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                   }
                   final rawWeight = totalWeightCtrl.text.trim();
                   if (rawWeight.isNotEmpty) {
-                    final parsedWeight =
-                        double.tryParse(rawWeight.replaceAll(',', '.'));
+                    final parsedWeight = double.tryParse(
+                      rawWeight.replaceAll(',', '.'),
+                    );
                     if (parsedWeight == null ||
                         !parsedWeight.isFinite ||
                         parsedWeight <= 0) {
@@ -304,8 +310,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
         final db = ref.read(databaseProvider);
         final now = ref.read(clockProvider)();
         final id = 'rec_${now.millisecondsSinceEpoch}';
-        final servings =
-            (int.tryParse(servingsCtrl.text.trim()) ?? 1).clamp(1, 100);
+        final servings = (int.tryParse(servingsCtrl.text.trim()) ?? 1).clamp(
+          1,
+          100,
+        );
         final rawTotalWeight = double.tryParse(
           totalWeightCtrl.text.trim().replaceAll(',', '.'),
         );
@@ -445,7 +453,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                           haptic: SiqueHaptic.success,
                           sound: SiqueSound.logFood,
                         );
-                        ref.read(customRecipesProvider.notifier).logRecipe(
+                        ref
+                            .read(customRecipesProvider.notifier)
+                            .logRecipe(
                               recipe: recipe,
                               servings: servings,
                               mealType: widget.mealType,
@@ -553,8 +563,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
               const SizedBox(height: 8),
               if (recipes.isEmpty)
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 32,
+                    horizontal: 16,
+                  ),
                   child: Text(
                     'No custom recipes yet. Stage items on your plate and tap "Save Recipe", or tap "+ New Recipe".',
                     textAlign: TextAlign.center,
@@ -667,8 +679,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
 
   Future<void> _openEditRecipeDialog(CustomRecipe recipe) async {
     final nameCtrl = TextEditingController(text: recipe.name);
-    final servingsCtrl =
-        TextEditingController(text: recipe.servings.toString());
+    final servingsCtrl = TextEditingController(
+      text: recipe.servings.toString(),
+    );
     final cookedCtrl = TextEditingController(
       text: recipe.cookedWeightG?.toStringAsFixed(0) ?? '',
     );
@@ -678,8 +691,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: context.sc.cardSurface,
-          title: Text('Edit Recipe',
-              style: TextStyle(color: context.sc.textPrimary)),
+          title: Text(
+            'Edit Recipe',
+            style: TextStyle(color: context.sc.textPrimary),
+          ),
           content: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: Column(
@@ -703,8 +718,9 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: cookedCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   inputFormatters: [LengthLimitingTextInputFormatter(7)],
                   decoration: const InputDecoration(
                     labelText: 'Total Cooked Weight (g, optional)',
@@ -732,11 +748,12 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
         );
         final safeCooked =
             rawCooked != null && rawCooked.isFinite && rawCooked > 0
-                ? rawCooked.clamp(1.0, 50000.0)
-                : null;
+            ? rawCooked.clamp(1.0, 50000.0)
+            : null;
         final updated = recipe.copyWith(
-          name:
-              nameCtrl.text.trim().isEmpty ? recipe.name : nameCtrl.text.trim(),
+          name: nameCtrl.text.trim().isEmpty
+              ? recipe.name
+              : nameCtrl.text.trim(),
           servings: (int.tryParse(servingsCtrl.text.trim()) ?? recipe.servings)
               .clamp(1, 100),
           cookedWeightG: safeCooked,

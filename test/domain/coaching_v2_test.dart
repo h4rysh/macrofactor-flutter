@@ -204,8 +204,10 @@ AllDataWeeklySnapshot _makeSnapshot({
   );
 }
 
-WeeklyChallengeModel _makeSampleChallenge(DateTime asOfDate,
-    {String id = 'ch_1'}) {
+WeeklyChallengeModel _makeSampleChallenge(
+  DateTime asOfDate, {
+  String id = 'ch_1',
+}) {
   return WeeklyChallengeModel(
     id: id,
     type: ChallengeType.proteinAnchor,
@@ -226,138 +228,157 @@ void main() {
   final asOf = DateTime(2026, 12, 6);
 
   group(
-      'CoachingEngine.evaluateWeeklyCheckInV2 - Protein Protection & Rate Softening',
-      () {
-    test(
+    'CoachingEngine.evaluateWeeklyCheckInV2 - Protein Protection & Rate Softening',
+    () {
+      test(
         '75 kg user losing >1%/wk (14d) at -0.75%/wk softens rate by -0.25%/wk, derives ~+206 kcal/day, and bumps protein tier',
         () {
-      const profile = UserProfile(
-        id: 'u_75',
-        name: 'Aarav',
-        currentWeightKg: 75.0,
-        targetWeightKg: 68.0,
-        heightCm: 176.0,
-        age: 29,
-        isMale: true,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -0.75,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1400.0,
-        baselineExpenditureKcal: 2500.0,
+          const profile = UserProfile(
+            id: 'u_75',
+            name: 'Aarav',
+            currentWeightKg: 75.0,
+            targetWeightKg: 68.0,
+            heightCm: 176.0,
+            age: 29,
+            isMale: true,
+            goalType: GoalType.fatLoss,
+            programMode: ProgramMode.coached,
+            weeklyRateOfChangePct: -0.75,
+            proteinPreference: ProteinPreference.high,
+            calorieFloor: 1400.0,
+            baselineExpenditureKcal: 2500.0,
+          );
+
+          final goalStart = asOf.subtract(const Duration(days: 28));
+          final program = CoachingEngine.buildWeeklyProgram(
+            profile: profile,
+            expenditureKcal: 2500.0,
+            style: MacroProgramStyle.balanced,
+            allocationType: DayAllocationType.even,
+            workoutDays: const {1, 3, 5},
+            programStartDate: goalStart,
+            lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+          );
+          expect(program.dailyAverageCalories, 1881.0);
+
+          final snapshot = _makeSnapshot(
+            asOfDate: asOf,
+            profile: profile,
+            weeklyTrendVelocity14dPct: -1.25,
+            programCreatedAt: goalStart,
+          );
+
+          final rec = CoachingEngine.evaluateWeeklyCheckInV2(
+            snapshot: snapshot,
+            currentProgram: program,
+            expenditureState: _makeExpenditure(
+              date: asOf,
+              expenditureKcal: 2500.0,
+            ),
+            profile: profile,
+            proposedChallenges: [_makeSampleChallenge(asOf)],
+            currentDate: asOf,
+          );
+
+          expect(rec.isDue, isTrue);
+          expect(rec.daysUntilNextCheckIn, 0);
+          expect(rec.deficitSoftened, isTrue);
+          expect(rec.rateFloorGuardTriggered, isFalse);
+          expect(rec.intakeWeightDisagreementNotice, isNull);
+
+          // Rate softens -0.75% -> -0.50%, protein steps up High -> Extra High
+          expect(
+            rec.suggestedProfile.weeklyRateOfChangePct,
+            closeTo(-0.50, 0.001),
+          );
+          expect(
+            rec.suggestedProfile.proteinPreference,
+            ProteinPreference.extraHigh,
+          );
+
+          // Relaxing +150 kcal ramp clamp: 75kg * 0.0025 * 1100 = +206.25 kcal/day
+          // 2500 - 412.5 = 2087.5 -> 2088.0 (delta = +207 kcal from 1881)
+          final expectedCalories = CoachingEngine.calculateDailyAverageCalories(
+            profile: rec.suggestedProfile,
+            expenditureKcal: 2500.0,
+          );
+          expect(rec.recommendedAverageCalories, expectedCalories);
+          expect(rec.suggestedProgram.dailyAverageCalories, expectedCalories);
+          expect(rec.calorieDelta, closeTo(206.25, 2.0));
+          expect(rec.metabolicInsight.toLowerCase(), contains('0.25%'));
+        },
       );
 
-      final goalStart = asOf.subtract(const Duration(days: 28));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: profile,
-        expenditureKcal: 2500.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
-      expect(program.dailyAverageCalories, 1881.0);
-
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: profile,
-        weeklyTrendVelocity14dPct: -1.25,
-        programCreatedAt: goalStart,
-      );
-
-      final rec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2500.0),
-        profile: profile,
-        proposedChallenges: [_makeSampleChallenge(asOf)],
-        currentDate: asOf,
-      );
-
-      expect(rec.isDue, isTrue);
-      expect(rec.daysUntilNextCheckIn, 0);
-      expect(rec.deficitSoftened, isTrue);
-      expect(rec.rateFloorGuardTriggered, isFalse);
-      expect(rec.intakeWeightDisagreementNotice, isNull);
-
-      // Rate softens -0.75% -> -0.50%, protein steps up High -> Extra High
-      expect(rec.suggestedProfile.weeklyRateOfChangePct, closeTo(-0.50, 0.001));
-      expect(
-          rec.suggestedProfile.proteinPreference, ProteinPreference.extraHigh);
-
-      // Relaxing +150 kcal ramp clamp: 75kg * 0.0025 * 1100 = +206.25 kcal/day
-      // 2500 - 412.5 = 2087.5 -> 2088.0 (delta = +207 kcal from 1881)
-      final expectedCalories = CoachingEngine.calculateDailyAverageCalories(
-        profile: rec.suggestedProfile,
-        expenditureKcal: 2500.0,
-      );
-      expect(rec.recommendedAverageCalories, expectedCalories);
-      expect(rec.suggestedProgram.dailyAverageCalories, expectedCalories);
-      expect(rec.calorieDelta, closeTo(206.25, 2.0));
-      expect(rec.metabolicInsight.toLowerCase(), contains('0.25%'));
-    });
-
-    test(
+      test(
         'weeklyRateOfChangePct <= 0.5 with 14d loss > 1%/wk keeps rate & calories unchanged and emits disagreement notice',
         () {
-      const profile = UserProfile(
-        id: 'u_floor',
-        name: 'Meera',
-        currentWeightKg: 75.0,
-        targetWeightKg: 68.0,
-        heightCm: 168.0,
-        age: 31,
-        isMale: false,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -0.50,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1300.0,
-        baselineExpenditureKcal: 2500.0,
-      );
+          const profile = UserProfile(
+            id: 'u_floor',
+            name: 'Meera',
+            currentWeightKg: 75.0,
+            targetWeightKg: 68.0,
+            heightCm: 168.0,
+            age: 31,
+            isMale: false,
+            goalType: GoalType.fatLoss,
+            programMode: ProgramMode.coached,
+            weeklyRateOfChangePct: -0.50,
+            proteinPreference: ProteinPreference.high,
+            calorieFloor: 1300.0,
+            baselineExpenditureKcal: 2500.0,
+          );
 
-      final goalStart = asOf.subtract(const Duration(days: 28));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: profile,
-        expenditureKcal: 2500.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
+          final goalStart = asOf.subtract(const Duration(days: 28));
+          final program = CoachingEngine.buildWeeklyProgram(
+            profile: profile,
+            expenditureKcal: 2500.0,
+            style: MacroProgramStyle.balanced,
+            allocationType: DayAllocationType.even,
+            workoutDays: const {1, 3, 5},
+            programStartDate: goalStart,
+            lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+          );
 
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: profile,
-        weeklyTrendVelocity14dPct: -1.30,
-        programCreatedAt: goalStart,
-      );
+          final snapshot = _makeSnapshot(
+            asOfDate: asOf,
+            profile: profile,
+            weeklyTrendVelocity14dPct: -1.30,
+            programCreatedAt: goalStart,
+          );
 
-      final rec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2450.0),
-        profile: profile,
-        currentDate: asOf,
-      );
+          final rec = CoachingEngine.evaluateWeeklyCheckInV2(
+            snapshot: snapshot,
+            currentProgram: program,
+            expenditureState: _makeExpenditure(
+              date: asOf,
+              expenditureKcal: 2450.0,
+            ),
+            profile: profile,
+            currentDate: asOf,
+          );
 
-      expect(rec.isDue, isTrue);
-      expect(rec.deficitSoftened, isFalse);
-      expect(rec.rateFloorGuardTriggered, isTrue);
-      expect(rec.suggestedProfile.weeklyRateOfChangePct, closeTo(-0.50, 0.001));
-      expect(rec.recommendedAverageCalories, program.dailyAverageCalories);
-      expect(rec.suggestedProgram.dailyAverageCalories,
-          program.dailyAverageCalories);
-      expect(rec.calorieDelta, 0.0);
-      expect(rec.intakeWeightDisagreementNotice, isNotNull);
-      expect(
-        rec.intakeWeightDisagreementNotice,
-        contains('Intake and weight trend disagree'),
+          expect(rec.isDue, isTrue);
+          expect(rec.deficitSoftened, isFalse);
+          expect(rec.rateFloorGuardTriggered, isTrue);
+          expect(
+            rec.suggestedProfile.weeklyRateOfChangePct,
+            closeTo(-0.50, 0.001),
+          );
+          expect(rec.recommendedAverageCalories, program.dailyAverageCalories);
+          expect(
+            rec.suggestedProgram.dailyAverageCalories,
+            program.dailyAverageCalories,
+          );
+          expect(rec.calorieDelta, 0.0);
+          expect(rec.intakeWeightDisagreementNotice, isNotNull);
+          expect(
+            rec.intakeWeightDisagreementNotice,
+            contains('Intake and weight trend disagree'),
+          );
+        },
       );
-    });
-  });
+    },
+  );
 
   group('CoachingEngine.evaluateWeeklyCheckInV2 - 14d Cooldowns', () {
     const profile = UserProfile(
@@ -377,80 +398,95 @@ void main() {
     );
 
     test(
-        '14d goal-start cooldown blocks deficit softening and disagreement notice',
-        () {
-      final goalStart = asOf.subtract(const Duration(days: 10));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: profile,
-        expenditureKcal: 2500.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
+      '14d goal-start cooldown blocks deficit softening and disagreement notice',
+      () {
+        final goalStart = asOf.subtract(const Duration(days: 10));
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: profile,
+          expenditureKcal: 2500.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          programStartDate: goalStart,
+          lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+        );
 
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: profile,
-        weeklyTrendVelocity14dPct: -1.40,
-        programCreatedAt: goalStart,
-        isIn14dGoalStartCooldown: true,
-      );
+        final snapshot = _makeSnapshot(
+          asOfDate: asOf,
+          profile: profile,
+          weeklyTrendVelocity14dPct: -1.40,
+          programCreatedAt: goalStart,
+          isIn14dGoalStartCooldown: true,
+        );
 
-      final rec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2500.0),
-        profile: profile,
-        currentDate: asOf,
-      );
+        final rec = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2500.0,
+          ),
+          profile: profile,
+          currentDate: asOf,
+        );
 
-      expect(rec.deficitSoftened, isFalse);
-      expect(rec.rateFloorGuardTriggered, isFalse);
-      expect(rec.intakeWeightDisagreementNotice, isNull);
-      expect(rec.suggestedProfile.weeklyRateOfChangePct, closeTo(-0.75, 0.001));
-      expect(rec.suggestedProfile.proteinPreference, ProteinPreference.high);
-      expect(rec.recommendedAverageCalories, program.dailyAverageCalories);
-    });
+        expect(rec.deficitSoftened, isFalse);
+        expect(rec.rateFloorGuardTriggered, isFalse);
+        expect(rec.intakeWeightDisagreementNotice, isNull);
+        expect(
+          rec.suggestedProfile.weeklyRateOfChangePct,
+          closeTo(-0.75, 0.001),
+        );
+        expect(rec.suggestedProfile.proteinPreference, ProteinPreference.high);
+        expect(rec.recommendedAverageCalories, program.dailyAverageCalories);
+      },
+    );
 
-    test('14d post-Diet-Break / post-Refeed cooldown blocks deficit softening',
-        () {
-      final goalStart = asOf.subtract(const Duration(days: 40));
-      final recentRefeed = asOf.subtract(const Duration(days: 9));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: profile,
-        expenditureKcal: 2500.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
+    test(
+      '14d post-Diet-Break / post-Refeed cooldown blocks deficit softening',
+      () {
+        final goalStart = asOf.subtract(const Duration(days: 40));
+        final recentRefeed = asOf.subtract(const Duration(days: 9));
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: profile,
+          expenditureKcal: 2500.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          programStartDate: goalStart,
+          lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+        );
 
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: profile,
-        weeklyTrendVelocity14dPct: -1.40,
-        programCreatedAt: goalStart,
-        lastDietBreakOrRefeedDate: recentRefeed,
-        isIn14dDietBreakOrRefeedCooldown: true,
-      );
+        final snapshot = _makeSnapshot(
+          asOfDate: asOf,
+          profile: profile,
+          weeklyTrendVelocity14dPct: -1.40,
+          programCreatedAt: goalStart,
+          lastDietBreakOrRefeedDate: recentRefeed,
+          isIn14dDietBreakOrRefeedCooldown: true,
+        );
 
-      final rec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2500.0),
-        profile: profile,
-        currentDate: asOf,
-      );
+        final rec = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2500.0,
+          ),
+          profile: profile,
+          currentDate: asOf,
+        );
 
-      expect(rec.deficitSoftened, isFalse);
-      expect(rec.rateFloorGuardTriggered, isFalse);
-      expect(rec.intakeWeightDisagreementNotice, isNull);
-      expect(rec.suggestedProfile.weeklyRateOfChangePct, closeTo(-0.75, 0.001));
-      expect(rec.suggestedProfile.proteinPreference, ProteinPreference.high);
-    });
+        expect(rec.deficitSoftened, isFalse);
+        expect(rec.rateFloorGuardTriggered, isFalse);
+        expect(rec.intakeWeightDisagreementNotice, isNull);
+        expect(
+          rec.suggestedProfile.weeklyRateOfChangePct,
+          closeTo(-0.75, 0.001),
+        );
+        expect(rec.suggestedProfile.proteinPreference, ProteinPreference.high);
+      },
+    );
 
     test('14d cooldown also blocks disagreement notice when rate <= 0.5%', () {
       final lowRateProfile = profile.copyWith(weeklyRateOfChangePct: -0.50);
@@ -488,523 +524,610 @@ void main() {
 
   group('CoachingEngine.evaluateWeeklyCheckInV2 - Manual Mode', () {
     test(
-        'Manual mode locks targets (calorieDelta == 0) while setting isDue == true at 7d',
-        () {
-      const manualProfile = UserProfile(
-        id: 'u_manual',
-        name: 'Kavya',
-        currentWeightKg: 65.0,
-        targetWeightKg: 62.0,
-        heightCm: 164.0,
-        age: 27,
-        isMale: false,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.manual,
-        weeklyRateOfChangePct: -0.50,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1200.0,
-        baselineExpenditureKcal: 2100.0,
-        customCalories: 1750.0,
-        customProteinGrams: 140.0,
-        customCarbsGrams: 170.0,
-        customFatGrams: 56.0,
-      );
+      'Manual mode locks targets (calorieDelta == 0) while setting isDue == true at 7d',
+      () {
+        const manualProfile = UserProfile(
+          id: 'u_manual',
+          name: 'Kavya',
+          currentWeightKg: 65.0,
+          targetWeightKg: 62.0,
+          heightCm: 164.0,
+          age: 27,
+          isMale: false,
+          goalType: GoalType.fatLoss,
+          programMode: ProgramMode.manual,
+          weeklyRateOfChangePct: -0.50,
+          proteinPreference: ProteinPreference.high,
+          calorieFloor: 1200.0,
+          baselineExpenditureKcal: 2100.0,
+          customCalories: 1750.0,
+          customProteinGrams: 140.0,
+          customCarbsGrams: 170.0,
+          customFatGrams: 56.0,
+        );
 
-      final goalStart = asOf.subtract(const Duration(days: 30));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: manualProfile,
-        expenditureKcal: 2100.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
+        final goalStart = asOf.subtract(const Duration(days: 30));
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: manualProfile,
+          expenditureKcal: 2100.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          programStartDate: goalStart,
+          lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+        );
 
-      final challenges = [_makeSampleChallenge(asOf, id: 'manual_ch_1')];
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: manualProfile,
-        weeklyTrendVelocity14dPct: -1.40,
-        programCreatedAt: goalStart,
-      );
+        final challenges = [_makeSampleChallenge(asOf, id: 'manual_ch_1')];
+        final snapshot = _makeSnapshot(
+          asOfDate: asOf,
+          profile: manualProfile,
+          weeklyTrendVelocity14dPct: -1.40,
+          programCreatedAt: goalStart,
+        );
 
-      final rec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2400.0),
-        profile: manualProfile,
-        proposedChallenges: challenges,
-        currentDate: asOf,
-      );
+        final rec = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2400.0,
+          ),
+          profile: manualProfile,
+          proposedChallenges: challenges,
+          currentDate: asOf,
+        );
 
-      expect(rec.isDue, isTrue);
-      expect(rec.daysUntilNextCheckIn, 0);
-      expect(rec.isManualMode, isTrue);
-      expect(rec.calorieDelta, 0.0);
-      expect(rec.recommendedAverageCalories, program.dailyAverageCalories);
-      expect(rec.suggestedProgram.dailyAverageCalories,
-          program.dailyAverageCalories);
-      expect(rec.suggestedProgram.days, program.days);
-      expect(rec.suggestedProfile, manualProfile);
-      expect(rec.proposedChallenges.map((c) => c.id), ['manual_ch_1']);
-      expect(rec.availableModifications, isEmpty);
-    });
+        expect(rec.isDue, isTrue);
+        expect(rec.daysUntilNextCheckIn, 0);
+        expect(rec.isManualMode, isTrue);
+        expect(rec.calorieDelta, 0.0);
+        expect(rec.recommendedAverageCalories, program.dailyAverageCalories);
+        expect(
+          rec.suggestedProgram.dailyAverageCalories,
+          program.dailyAverageCalories,
+        );
+        expect(rec.suggestedProgram.days, program.days);
+        expect(rec.suggestedProfile, manualProfile);
+        expect(rec.proposedChallenges.map((c) => c.id), ['manual_ch_1']);
+        expect(rec.availableModifications, isEmpty);
+      },
+    );
   });
 
-  group('CheckInRecommendationV2.withModifications - Frozen Branch Recompute',
-      () {
+  group('CheckInRecommendationV2.withModifications - Frozen Branch Recompute', () {
     test(
-        'toggling Coached chips recomputes calories, macros, protein & distribution deterministically from frozen baseline',
-        () {
-      const profile = UserProfile(
-        id: 'u_frozen',
-        name: 'Vikram',
-        currentWeightKg: 75.0,
-        targetWeightKg: 68.0,
-        heightCm: 178.0,
-        age: 30,
-        isMale: true,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -0.75,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1400.0,
-        baselineExpenditureKcal: 2500.0,
-      );
+      'toggling Coached chips recomputes calories, macros, protein & distribution deterministically from frozen baseline',
+      () {
+        const profile = UserProfile(
+          id: 'u_frozen',
+          name: 'Vikram',
+          currentWeightKg: 75.0,
+          targetWeightKg: 68.0,
+          heightCm: 178.0,
+          age: 30,
+          isMale: true,
+          goalType: GoalType.fatLoss,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: -0.75,
+          proteinPreference: ProteinPreference.high,
+          calorieFloor: 1400.0,
+          baselineExpenditureKcal: 2500.0,
+        );
 
-      final goalStart = asOf.subtract(const Duration(days: 35));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: profile,
-        expenditureKcal: 2500.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
+        final goalStart = asOf.subtract(const Duration(days: 35));
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: profile,
+          expenditureKcal: 2500.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          programStartDate: goalStart,
+          lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+        );
 
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: profile,
-        weeklyTrendVelocity14dPct: -1.25,
-        weekendOvershootPct: 22.0,
-        weekendCalorieDelta: 400.0,
-        activeWeekdays7d: const {2, 4, 6},
-        workoutCount7d: 3,
-        programCreatedAt: goalStart,
-      );
+        final snapshot = _makeSnapshot(
+          asOfDate: asOf,
+          profile: profile,
+          weeklyTrendVelocity14dPct: -1.25,
+          weekendOvershootPct: 22.0,
+          weekendCalorieDelta: 400.0,
+          activeWeekdays7d: const {2, 4, 6},
+          workoutCount7d: 3,
+          programCreatedAt: goalStart,
+        );
 
-      final initial = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2500.0),
-        profile: profile,
-        proposedChallenges: [_makeSampleChallenge(asOf)],
-        currentDate: asOf,
-      );
+        final initial = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2500.0,
+          ),
+          profile: profile,
+          proposedChallenges: [_makeSampleChallenge(asOf)],
+          currentDate: asOf,
+        );
 
-      expect(initial.proteinProtectionEnabled, isTrue);
-      expect(initial.workoutSyncEnabled, isTrue);
-      expect(initial.weekendShiftEnabled, isTrue);
-      expect(initial.recommendedAverageCalories, 2088.0);
-      expect(initial.suggestedProfile.weeklyRateOfChangePct,
-          closeTo(-0.50, 0.001));
-      expect(initial.suggestedProfile.proteinPreference,
-          ProteinPreference.extraHigh);
-      expect(initial.suggestedProgram.allocationType,
-          DayAllocationType.weekendShift);
-      expect(initial.suggestedProgram.workoutDays, const {2, 4, 6});
+        expect(initial.proteinProtectionEnabled, isTrue);
+        expect(initial.workoutSyncEnabled, isTrue);
+        expect(initial.weekendShiftEnabled, isTrue);
+        expect(initial.recommendedAverageCalories, 2088.0);
+        expect(
+          initial.suggestedProfile.weeklyRateOfChangePct,
+          closeTo(-0.50, 0.001),
+        );
+        expect(
+          initial.suggestedProfile.proteinPreference,
+          ProteinPreference.extraHigh,
+        );
+        expect(
+          initial.suggestedProgram.allocationType,
+          DayAllocationType.weekendShift,
+        );
+        expect(initial.suggestedProgram.workoutDays, const {2, 4, 6});
 
-      // Toggle proteinProtection OFF -> calories & rate revert to frozen unsoftened baseline (1881, -0.75%, high)
-      final noProt = initial.withModifications(proteinProtectionEnabled: false);
-      expect(noProt.proteinProtectionEnabled, isFalse);
-      expect(noProt.deficitSoftened, isFalse);
-      expect(noProt.recommendedAverageCalories, 1881.0);
-      expect(
-          noProt.suggestedProfile.weeklyRateOfChangePct, closeTo(-0.75, 0.001));
-      expect(noProt.suggestedProfile.proteinPreference, ProteinPreference.high);
-      expect(noProt.suggestedProgram.dailyAverageCalories, 1881.0);
+        // Toggle proteinProtection OFF -> calories & rate revert to frozen unsoftened baseline (1881, -0.75%, high)
+        final noProt = initial.withModifications(
+          proteinProtectionEnabled: false,
+        );
+        expect(noProt.proteinProtectionEnabled, isFalse);
+        expect(noProt.deficitSoftened, isFalse);
+        expect(noProt.recommendedAverageCalories, 1881.0);
+        expect(
+          noProt.suggestedProfile.weeklyRateOfChangePct,
+          closeTo(-0.75, 0.001),
+        );
+        expect(
+          noProt.suggestedProfile.proteinPreference,
+          ProteinPreference.high,
+        );
+        expect(noProt.suggestedProgram.dailyAverageCalories, 1881.0);
 
-      // Toggle weekendShift OFF -> allocation switches to shiftedWorkout (since workoutSync is ON)
-      final workoutOnly = noProt.withModifications(weekendShiftEnabled: false);
-      expect(workoutOnly.weekendShiftEnabled, isFalse);
-      expect(workoutOnly.workoutSyncEnabled, isTrue);
-      expect(workoutOnly.suggestedProgram.allocationType,
-          DayAllocationType.shiftedWorkout);
-      expect(workoutOnly.suggestedProgram.workoutDays, const {2, 4, 6});
+        // Toggle weekendShift OFF -> allocation switches to shiftedWorkout (since workoutSync is ON)
+        final workoutOnly = noProt.withModifications(
+          weekendShiftEnabled: false,
+        );
+        expect(workoutOnly.weekendShiftEnabled, isFalse);
+        expect(workoutOnly.workoutSyncEnabled, isTrue);
+        expect(
+          workoutOnly.suggestedProgram.allocationType,
+          DayAllocationType.shiftedWorkout,
+        );
+        expect(workoutOnly.suggestedProgram.workoutDays, const {2, 4, 6});
 
-      // Toggle workoutSync OFF too -> reverts to even allocation & original workoutDays {1,3,5}
-      final allOff = workoutOnly.withModifications(workoutSyncEnabled: false);
-      expect(allOff.suggestedProgram.allocationType, DayAllocationType.even);
-      expect(allOff.suggestedProgram.workoutDays, const {1, 3, 5});
+        // Toggle workoutSync OFF too -> reverts to even allocation & original workoutDays {1,3,5}
+        final allOff = workoutOnly.withModifications(workoutSyncEnabled: false);
+        expect(allOff.suggestedProgram.allocationType, DayAllocationType.even);
+        expect(allOff.suggestedProgram.workoutDays, const {1, 3, 5});
 
-      // Toggle everything back ON -> identical to initial frozen recommendation
-      final restored = allOff.withModifications(
-        proteinProtectionEnabled: true,
-        workoutSyncEnabled: true,
-        weekendShiftEnabled: true,
-      );
-      expect(restored.recommendedAverageCalories,
-          initial.recommendedAverageCalories);
-      expect(restored.suggestedProfile, initial.suggestedProfile);
-      expect(restored.suggestedProgram.days, initial.suggestedProgram.days);
-      expect(restored.suggestedProgram.id, initial.suggestedProgram.id);
-    });
+        // Toggle everything back ON -> identical to initial frozen recommendation
+        final restored = allOff.withModifications(
+          proteinProtectionEnabled: true,
+          workoutSyncEnabled: true,
+          weekendShiftEnabled: true,
+        );
+        expect(
+          restored.recommendedAverageCalories,
+          initial.recommendedAverageCalories,
+        );
+        expect(restored.suggestedProfile, initial.suggestedProfile);
+        expect(restored.suggestedProgram.days, initial.suggestedProgram.days);
+        expect(restored.suggestedProgram.id, initial.suggestedProgram.id);
+      },
+    );
 
-    test('<= 0.5%/wk rate floor guard stays respected across all chip toggles',
-        () {
-      const profile = UserProfile(
-        id: 'u_floor_toggle',
-        name: 'Ananya',
-        currentWeightKg: 75.0,
-        targetWeightKg: 68.0,
-        heightCm: 165.0,
-        age: 28,
-        isMale: false,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -0.50,
-        proteinPreference:
-            ProteinPreference.moderate, // < 2.0 g/kg -> can bump to high
-        calorieFloor: 1300.0,
-        baselineExpenditureKcal: 2500.0,
-      );
+    test(
+      '<= 0.5%/wk rate floor guard stays respected across all chip toggles',
+      () {
+        const profile = UserProfile(
+          id: 'u_floor_toggle',
+          name: 'Ananya',
+          currentWeightKg: 75.0,
+          targetWeightKg: 68.0,
+          heightCm: 165.0,
+          age: 28,
+          isMale: false,
+          goalType: GoalType.fatLoss,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: -0.50,
+          proteinPreference:
+              ProteinPreference.moderate, // < 2.0 g/kg -> can bump to high
+          calorieFloor: 1300.0,
+          baselineExpenditureKcal: 2500.0,
+        );
 
-      final goalStart = asOf.subtract(const Duration(days: 30));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: profile,
-        expenditureKcal: 2500.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
+        final goalStart = asOf.subtract(const Duration(days: 30));
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: profile,
+          expenditureKcal: 2500.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          programStartDate: goalStart,
+          lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+        );
 
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: profile,
-        weeklyTrendVelocity14dPct: -1.30,
-        weekendOvershootPct: 20.0,
-        weekendCalorieDelta: 350.0,
-        programCreatedAt: goalStart,
-      );
+        final snapshot = _makeSnapshot(
+          asOfDate: asOf,
+          profile: profile,
+          weeklyTrendVelocity14dPct: -1.30,
+          weekendOvershootPct: 20.0,
+          weekendCalorieDelta: 350.0,
+          programCreatedAt: goalStart,
+        );
 
-      final initial = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2500.0),
-        profile: profile,
-        currentDate: asOf,
-      );
+        final initial = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2500.0,
+          ),
+          profile: profile,
+          currentDate: asOf,
+        );
 
-      expect(initial.rateFloorGuardTriggered, isTrue);
-      expect(initial.recommendedAverageCalories, program.dailyAverageCalories);
-      expect(initial.suggestedProfile.weeklyRateOfChangePct,
-          closeTo(-0.50, 0.001));
-      expect(
-          initial.suggestedProfile.proteinPreference, ProteinPreference.high);
-      expect(initial.intakeWeightDisagreementNotice,
-          contains('Intake and weight trend disagree'));
+        expect(initial.rateFloorGuardTriggered, isTrue);
+        expect(
+          initial.recommendedAverageCalories,
+          program.dailyAverageCalories,
+        );
+        expect(
+          initial.suggestedProfile.weeklyRateOfChangePct,
+          closeTo(-0.50, 0.001),
+        );
+        expect(
+          initial.suggestedProfile.proteinPreference,
+          ProteinPreference.high,
+        );
+        expect(
+          initial.intakeWeightDisagreementNotice,
+          contains('Intake and weight trend disagree'),
+        );
 
-      final toggledOff = initial.withModifications(
-        proteinProtectionEnabled: false,
-        weekendShiftEnabled: false,
-      );
-      expect(
-          toggledOff.recommendedAverageCalories, program.dailyAverageCalories);
-      expect(toggledOff.suggestedProfile.weeklyRateOfChangePct,
-          closeTo(-0.50, 0.001));
-      expect(toggledOff.suggestedProfile.proteinPreference,
-          ProteinPreference.moderate);
-      expect(toggledOff.intakeWeightDisagreementNotice,
-          contains('Intake and weight trend disagree'));
-    });
+        final toggledOff = initial.withModifications(
+          proteinProtectionEnabled: false,
+          weekendShiftEnabled: false,
+        );
+        expect(
+          toggledOff.recommendedAverageCalories,
+          program.dailyAverageCalories,
+        );
+        expect(
+          toggledOff.suggestedProfile.weeklyRateOfChangePct,
+          closeTo(-0.50, 0.001),
+        );
+        expect(
+          toggledOff.suggestedProfile.proteinPreference,
+          ProteinPreference.moderate,
+        );
+        expect(
+          toggledOff.intakeWeightDisagreementNotice,
+          contains('Intake and weight trend disagree'),
+        );
+      },
+    );
   });
 
   group('Determinism & Audit Serialization', () {
     test(
-        'fnv1a32 is deterministic and signal/mod JSON omit sleep, water & fatigue',
-        () {
-      expect(fnv1a32('user_1|2026-12-06|prog_1'),
-          fnv1a32('user_1|2026-12-06|prog_1'));
-      expect(fnv1a32('user_1|2026-12-06|prog_1'),
-          isNot(fnv1a32('user_2|2026-12-06|prog_1')));
+      'fnv1a32 is deterministic and signal/mod JSON omit sleep, water & fatigue',
+      () {
+        expect(
+          fnv1a32('user_1|2026-12-06|prog_1'),
+          fnv1a32('user_1|2026-12-06|prog_1'),
+        );
+        expect(
+          fnv1a32('user_1|2026-12-06|prog_1'),
+          isNot(fnv1a32('user_2|2026-12-06|prog_1')),
+        );
 
-      const profile = UserProfile(
-        id: 'u_json',
-        name: 'Dev',
-        currentWeightKg: 75.0,
-        targetWeightKg: 70.0,
-        heightCm: 175.0,
-        age: 30,
-        isMale: true,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -0.75,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1400.0,
-        baselineExpenditureKcal: 2500.0,
-      );
-      final goalStart = asOf.subtract(const Duration(days: 28));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: profile,
-        expenditureKcal: 2500.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: profile,
-        weeklyTrendVelocity14dPct: -1.25,
-        programCreatedAt: goalStart,
-      );
+        const profile = UserProfile(
+          id: 'u_json',
+          name: 'Dev',
+          currentWeightKg: 75.0,
+          targetWeightKg: 70.0,
+          heightCm: 175.0,
+          age: 30,
+          isMale: true,
+          goalType: GoalType.fatLoss,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: -0.75,
+          proteinPreference: ProteinPreference.high,
+          calorieFloor: 1400.0,
+          baselineExpenditureKcal: 2500.0,
+        );
+        final goalStart = asOf.subtract(const Duration(days: 28));
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: profile,
+          expenditureKcal: 2500.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          programStartDate: goalStart,
+          lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+        );
+        final snapshot = _makeSnapshot(
+          asOfDate: asOf,
+          profile: profile,
+          weeklyTrendVelocity14dPct: -1.25,
+          programCreatedAt: goalStart,
+        );
 
-      final rec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2500.0),
-        profile: profile,
-        proposedChallenges: [_makeSampleChallenge(asOf)],
-        currentDate: asOf,
-      );
+        final rec = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2500.0,
+          ),
+          profile: profile,
+          proposedChallenges: [_makeSampleChallenge(asOf)],
+          currentDate: asOf,
+        );
 
-      final sigJson = rec.toSignalSummaryJson();
-      final modJson = rec.toAppliedModificationsJson();
-      expect(() => jsonDecode(sigJson), returnsNormally);
-      expect(() => jsonDecode(modJson), returnsNormally);
+        final sigJson = rec.toSignalSummaryJson();
+        final modJson = rec.toAppliedModificationsJson();
+        expect(() => jsonDecode(sigJson), returnsNormally);
+        expect(() => jsonDecode(modJson), returnsNormally);
 
-      final combinedLower = (sigJson + modJson).toLowerCase();
-      expect(combinedLower, isNot(contains('sleep')));
-      expect(combinedLower, isNot(contains('water')));
-      expect(combinedLower, isNot(contains('hydration')));
-      expect(combinedLower, isNot(contains('fatigue')));
-    });
+        final combinedLower = (sigJson + modJson).toLowerCase();
+        expect(combinedLower, isNot(contains('sleep')));
+        expect(combinedLower, isNot(contains('water')));
+        expect(combinedLower, isNot(contains('hydration')));
+        expect(combinedLower, isNot(contains('fatigue')));
+      },
+    );
   });
 
-  group('CoachingEngine.evaluateWeeklyCheckInV2 - Additional Guards & Signals',
+  group('CoachingEngine.evaluateWeeklyCheckInV2 - Additional Guards & Signals', () {
+    test(
+      'not due when daysSinceCheckIn < 7 in both Coached and Manual modes',
       () {
-    test('not due when daysSinceCheckIn < 7 in both Coached and Manual modes',
-        () {
-      const coachedProfile = UserProfile(
-        id: 'u_not_due',
-        name: 'Sana',
-        currentWeightKg: 70.0,
-        targetWeightKg: 65.0,
-        heightCm: 168.0,
-        age: 29,
-        isMale: false,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -0.50,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1300.0,
-        baselineExpenditureKcal: 2200.0,
-      );
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: coachedProfile,
-        expenditureKcal: 2200.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: asOf.subtract(const Duration(days: 28)),
-        lastCheckInDate: asOf.subtract(const Duration(days: 3)),
-      );
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: coachedProfile,
-        weeklyTrendVelocity14dPct: -0.50,
-        programCreatedAt: asOf.subtract(const Duration(days: 28)),
-      );
+        const coachedProfile = UserProfile(
+          id: 'u_not_due',
+          name: 'Sana',
+          currentWeightKg: 70.0,
+          targetWeightKg: 65.0,
+          heightCm: 168.0,
+          age: 29,
+          isMale: false,
+          goalType: GoalType.fatLoss,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: -0.50,
+          proteinPreference: ProteinPreference.high,
+          calorieFloor: 1300.0,
+          baselineExpenditureKcal: 2200.0,
+        );
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: coachedProfile,
+          expenditureKcal: 2200.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          programStartDate: asOf.subtract(const Duration(days: 28)),
+          lastCheckInDate: asOf.subtract(const Duration(days: 3)),
+        );
+        final snapshot = _makeSnapshot(
+          asOfDate: asOf,
+          profile: coachedProfile,
+          weeklyTrendVelocity14dPct: -0.50,
+          programCreatedAt: asOf.subtract(const Duration(days: 28)),
+        );
 
-      final coachedRec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2200.0),
-        profile: coachedProfile,
-        currentDate: asOf,
-      );
-      expect(coachedRec.isDue, isFalse);
-      expect(coachedRec.daysUntilNextCheckIn, 4);
+        final coachedRec = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2200.0,
+          ),
+          profile: coachedProfile,
+          currentDate: asOf,
+        );
+        expect(coachedRec.isDue, isFalse);
+        expect(coachedRec.daysUntilNextCheckIn, 4);
 
-      final manualProfile =
-          coachedProfile.copyWith(programMode: ProgramMode.manual);
-      final manualRec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2200.0),
-        profile: manualProfile,
-        currentDate: asOf,
-      );
-      expect(manualRec.isDue, isFalse);
-      expect(manualRec.daysUntilNextCheckIn, 4);
-      expect(manualRec.calorieDelta, 0.0);
-    });
-
-    test(
-        'low protein compliance (<85%) or limb dip at <=1%/wk steps protein tier alone without softening deficit',
-        () {
-      const profile = UserProfile(
-        id: 'u_prot_only',
-        name: 'Kabir',
-        currentWeightKg: 75.0,
-        targetWeightKg: 70.0,
-        heightCm: 175.0,
-        age: 30,
-        isMale: true,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -0.75,
-        proteinPreference: ProteinPreference.moderate,
-        calorieFloor: 1400.0,
-        baselineExpenditureKcal: 2500.0,
-      );
-      final goalStart = asOf.subtract(const Duration(days: 28));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: profile,
-        expenditureKcal: 2500.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: profile,
-        weeklyTrendVelocity14dPct: -0.75,
-        proteinCompliancePct: 78.0,
-        bicepsDeltaCm: -0.4,
-        programCreatedAt: goalStart,
-      );
-
-      final rec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2500.0),
-        profile: profile,
-        currentDate: asOf,
-      );
-
-      expect(rec.deficitSoftened, isFalse);
-      expect(rec.rateFloorGuardTriggered, isFalse);
-      expect(rec.proteinProtectionEnabled, isTrue);
-      expect(rec.suggestedProfile.proteinPreference, ProteinPreference.high);
-      expect(rec.suggestedProfile.weeklyRateOfChangePct, closeTo(-0.75, 0.001));
-      expect(rec.recommendedAverageCalories, program.dailyAverageCalories);
-
-      final toggledOff = rec.withModifications(proteinProtectionEnabled: false);
-      expect(toggledOff.suggestedProfile.proteinPreference,
-          ProteinPreference.moderate);
-    });
+        final manualProfile = coachedProfile.copyWith(
+          programMode: ProgramMode.manual,
+        );
+        final manualRec = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2200.0,
+          ),
+          profile: manualProfile,
+          currentDate: asOf,
+        );
+        expect(manualRec.isDue, isFalse);
+        expect(manualRec.daysUntilNextCheckIn, 4);
+        expect(manualRec.calorieDelta, 0.0);
+      },
+    );
 
     test(
-        'extraHigh protein still softens deficit (-0.75 -> -0.50) and derives softened calories',
-        () {
-      const profile = UserProfile(
-        id: 'u_extra_high',
-        name: 'Arjun',
-        currentWeightKg: 75.0,
-        targetWeightKg: 68.0,
-        heightCm: 176.0,
-        age: 29,
-        isMale: true,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -0.75,
-        proteinPreference: ProteinPreference.extraHigh,
-        calorieFloor: 1400.0,
-        baselineExpenditureKcal: 2500.0,
-      );
-      final goalStart = asOf.subtract(const Duration(days: 30));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: profile,
-        expenditureKcal: 2500.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: profile,
-        weeklyTrendVelocity14dPct: -1.30,
-        programCreatedAt: goalStart,
-      );
+      'low protein compliance (<85%) or limb dip at <=1%/wk steps protein tier alone without softening deficit',
+      () {
+        const profile = UserProfile(
+          id: 'u_prot_only',
+          name: 'Kabir',
+          currentWeightKg: 75.0,
+          targetWeightKg: 70.0,
+          heightCm: 175.0,
+          age: 30,
+          isMale: true,
+          goalType: GoalType.fatLoss,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: -0.75,
+          proteinPreference: ProteinPreference.moderate,
+          calorieFloor: 1400.0,
+          baselineExpenditureKcal: 2500.0,
+        );
+        final goalStart = asOf.subtract(const Duration(days: 28));
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: profile,
+          expenditureKcal: 2500.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          programStartDate: goalStart,
+          lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+        );
+        final snapshot = _makeSnapshot(
+          asOfDate: asOf,
+          profile: profile,
+          weeklyTrendVelocity14dPct: -0.75,
+          proteinCompliancePct: 78.0,
+          bicepsDeltaCm: -0.4,
+          programCreatedAt: goalStart,
+        );
 
-      final rec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(date: asOf, expenditureKcal: 2500.0),
-        profile: profile,
-        currentDate: asOf,
-      );
+        final rec = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2500.0,
+          ),
+          profile: profile,
+          currentDate: asOf,
+        );
 
-      expect(rec.deficitSoftened, isTrue);
-      expect(rec.suggestedProfile.weeklyRateOfChangePct, closeTo(-0.50, 0.001));
-      expect(
-          rec.suggestedProfile.proteinPreference, ProteinPreference.extraHigh);
-      expect(rec.recommendedAverageCalories, 2088.0);
-    });
+        expect(rec.deficitSoftened, isFalse);
+        expect(rec.rateFloorGuardTriggered, isFalse);
+        expect(rec.proteinProtectionEnabled, isTrue);
+        expect(rec.suggestedProfile.proteinPreference, ProteinPreference.high);
+        expect(
+          rec.suggestedProfile.weeklyRateOfChangePct,
+          closeTo(-0.75, 0.001),
+        );
+        expect(rec.recommendedAverageCalories, program.dailyAverageCalories);
+
+        final toggledOff = rec.withModifications(
+          proteinProtectionEnabled: false,
+        );
+        expect(
+          toggledOff.suggestedProfile.proteinPreference,
+          ProteinPreference.moderate,
+        );
+      },
+    );
 
     test(
-        'maintenance/muscleGain goals do not trigger fat-loss deficit softening and excluded partial days propagate',
-        () {
-      const gainProfile = UserProfile(
-        id: 'u_gain',
-        name: 'Riya',
-        currentWeightKg: 60.0,
-        targetWeightKg: 64.0,
-        heightCm: 165.0,
-        age: 25,
-        isMale: false,
-        goalType: GoalType.muscleGain,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: 0.25,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1300.0,
-        baselineExpenditureKcal: 2100.0,
-      );
-      final goalStart = asOf.subtract(const Duration(days: 30));
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: gainProfile,
-        expenditureKcal: 2100.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        programStartDate: goalStart,
-        lastCheckInDate: asOf.subtract(const Duration(days: 7)),
-      );
-      final snapshot = _makeSnapshot(
-        asOfDate: asOf,
-        profile: gainProfile,
-        weeklyTrendVelocity14dPct: -1.20,
-        loggedDays7d: 7,
-        completeDays7d: 5,
-        programCreatedAt: goalStart,
-      );
+      'extraHigh protein still softens deficit (-0.75 -> -0.50) and derives softened calories',
+      () {
+        const profile = UserProfile(
+          id: 'u_extra_high',
+          name: 'Arjun',
+          currentWeightKg: 75.0,
+          targetWeightKg: 68.0,
+          heightCm: 176.0,
+          age: 29,
+          isMale: true,
+          goalType: GoalType.fatLoss,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: -0.75,
+          proteinPreference: ProteinPreference.extraHigh,
+          calorieFloor: 1400.0,
+          baselineExpenditureKcal: 2500.0,
+        );
+        final goalStart = asOf.subtract(const Duration(days: 30));
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: profile,
+          expenditureKcal: 2500.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          programStartDate: goalStart,
+          lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+        );
+        final snapshot = _makeSnapshot(
+          asOfDate: asOf,
+          profile: profile,
+          weeklyTrendVelocity14dPct: -1.30,
+          programCreatedAt: goalStart,
+        );
 
-      final rec = CoachingEngine.evaluateWeeklyCheckInV2(
-        snapshot: snapshot,
-        currentProgram: program,
-        expenditureState: _makeExpenditure(
-          date: asOf,
+        final rec = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2500.0,
+          ),
+          profile: profile,
+          currentDate: asOf,
+        );
+
+        expect(rec.deficitSoftened, isTrue);
+        expect(
+          rec.suggestedProfile.weeklyRateOfChangePct,
+          closeTo(-0.50, 0.001),
+        );
+        expect(
+          rec.suggestedProfile.proteinPreference,
+          ProteinPreference.extraHigh,
+        );
+        expect(rec.recommendedAverageCalories, 2088.0);
+      },
+    );
+
+    test(
+      'maintenance/muscleGain goals do not trigger fat-loss deficit softening and excluded partial days propagate',
+      () {
+        const gainProfile = UserProfile(
+          id: 'u_gain',
+          name: 'Riya',
+          currentWeightKg: 60.0,
+          targetWeightKg: 64.0,
+          heightCm: 165.0,
+          age: 25,
+          isMale: false,
+          goalType: GoalType.muscleGain,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: 0.25,
+          proteinPreference: ProteinPreference.high,
+          calorieFloor: 1300.0,
+          baselineExpenditureKcal: 2100.0,
+        );
+        final goalStart = asOf.subtract(const Duration(days: 30));
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: gainProfile,
           expenditureKcal: 2100.0,
-          trendWeightKg: 60.0,
-        ),
-        profile: gainProfile,
-        currentDate: asOf,
-      );
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          programStartDate: goalStart,
+          lastCheckInDate: asOf.subtract(const Duration(days: 7)),
+        );
+        final snapshot = _makeSnapshot(
+          asOfDate: asOf,
+          profile: gainProfile,
+          weeklyTrendVelocity14dPct: -1.20,
+          loggedDays7d: 7,
+          completeDays7d: 5,
+          programCreatedAt: goalStart,
+        );
 
-      expect(rec.deficitSoftened, isFalse);
-      expect(rec.rateFloorGuardTriggered, isFalse);
-      expect(rec.excludedPartialDaysCount, 2);
-      expect(rec.signalSummary.excludedPartialDaysCount, 2);
-    });
+        final rec = CoachingEngine.evaluateWeeklyCheckInV2(
+          snapshot: snapshot,
+          currentProgram: program,
+          expenditureState: _makeExpenditure(
+            date: asOf,
+            expenditureKcal: 2100.0,
+            trendWeightKg: 60.0,
+          ),
+          profile: gainProfile,
+          currentDate: asOf,
+        );
+
+        expect(rec.deficitSoftened, isFalse);
+        expect(rec.rateFloorGuardTriggered, isFalse);
+        expect(rec.excludedPartialDaysCount, 2);
+        expect(rec.signalSummary.excludedPartialDaysCount, 2);
+      },
+    );
   });
 }

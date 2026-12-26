@@ -58,12 +58,16 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
     if (_isSameDay(date, currentNow)) {
       return 'Today';
     }
-    if (_isSameDay(date,
-        DateTime(currentNow.year, currentNow.month, currentNow.day - 1))) {
+    if (_isSameDay(
+      date,
+      DateTime(currentNow.year, currentNow.month, currentNow.day - 1),
+    )) {
       return 'Yesterday';
     }
-    if (_isSameDay(date,
-        DateTime(currentNow.year, currentNow.month, currentNow.day + 1))) {
+    if (_isSameDay(
+      date,
+      DateTime(currentNow.year, currentNow.month, currentNow.day + 1),
+    )) {
       return 'Tomorrow';
     }
     return DateFormat('EEE, MMM d').format(date);
@@ -111,13 +115,14 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                         AppHaptics.detent();
                         final picked = await showDatePicker(
                           context: context,
-                          initialDate: selectedDate.isAfter(
-                            DateTime(
-                              currentNow.year,
-                              currentNow.month,
-                              currentNow.day,
-                            ).add(const Duration(days: 7)),
-                          )
+                          initialDate:
+                              selectedDate.isAfter(
+                                DateTime(
+                                  currentNow.year,
+                                  currentNow.month,
+                                  currentNow.day,
+                                ).add(const Duration(days: 7)),
+                              )
                               ? DateTime(
                                   currentNow.year,
                                   currentNow.month,
@@ -160,29 +165,35 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                                   : AppMotion.fast,
                               layoutBuilder: (currentChild, previousChildren) =>
                                   Stack(
-                                alignment: Alignment.centerLeft,
-                                children: [
-                                  ...previousChildren,
-                                  if (currentChild != null) currentChild,
-                                ],
-                              ),
+                                    alignment: Alignment.centerLeft,
+                                    children: [
+                                      ...previousChildren,
+                                      if (currentChild != null) currentChild,
+                                    ],
+                                  ),
                               transitionBuilder: (child, animation) =>
                                   FadeTransition(
-                                opacity: CurvedAnimation(
-                                  parent: animation,
-                                  curve: AppMotion.easeOut,
-                                ),
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: Offset(0.08 * _direction, 0.0),
-                                    end: Offset.zero,
-                                  ).animate(CurvedAnimation(
-                                    parent: animation,
-                                    curve: AppMotion.easeOut,
-                                  )),
-                                  child: child,
-                                ),
-                              ),
+                                    opacity: CurvedAnimation(
+                                      parent: animation,
+                                      curve: AppMotion.easeOut,
+                                    ),
+                                    child: SlideTransition(
+                                      position:
+                                          Tween<Offset>(
+                                            begin: Offset(
+                                              0.08 * _direction,
+                                              0.0,
+                                            ),
+                                            end: Offset.zero,
+                                          ).animate(
+                                            CurvedAnimation(
+                                              parent: animation,
+                                              curve: AppMotion.easeOut,
+                                            ),
+                                          ),
+                                      child: child,
+                                    ),
+                                  ),
                               child: Text(
                                 _formatHeaderDate(selectedDate, currentNow),
                                 key: ValueKey(
@@ -194,15 +205,16 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                                   color: context.sc.textPrimary,
                                   letterSpacing: -0.6,
                                   fontFeatures: const [
-                                    FontFeature.tabularFigures()
+                                    FontFeature.tabularFigures(),
                                   ],
                                 ),
                               ),
                             ),
                             const SizedBox(width: 2),
                             SiquePopBadge(
-                              triggerKey:
-                                  DateFormat('yyyy-MM-dd').format(selectedDate),
+                              triggerKey: DateFormat(
+                                'yyyy-MM-dd',
+                              ).format(selectedDate),
                               animateOnMount: false,
                               child: Icon(
                                 Icons.keyboard_arrow_down_rounded,
@@ -235,8 +247,9 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                       const Spacer(flex: 3),
                       Expanded(
                         child: SiquePopBadge(
-                          triggerKey:
-                              DateFormat('yyyy-MM-dd').format(selectedDate),
+                          triggerKey: DateFormat(
+                            'yyyy-MM-dd',
+                          ).format(selectedDate),
                           animateOnMount: false,
                           child: Container(
                             margin: const EdgeInsets.symmetric(horizontal: 2),
@@ -289,8 +302,9 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                     final distance = (idx - 3).abs();
                     final isSelected = _isSameDay(day, selectedDate);
                     final isToday = _isSameDay(day, currentNow);
-                    final dayLabel =
-                        DateFormat('E').format(day); // 'Mon', 'Tue'...
+                    final dayLabel = DateFormat(
+                      'E',
+                    ).format(day); // 'Mon', 'Tue'...
                     final dayNumber = day.day.toString();
                     final targetScale = isSelected
                         ? 1.04
@@ -327,18 +341,21 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                                     ? Duration.zero
                                     : AppMotion.micro,
                                 curve: AppMotion.fluidPill,
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 2),
-                                constraints:
-                                    const BoxConstraints(minHeight: 54),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 6),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 2,
+                                ),
+                                constraints: const BoxConstraints(
+                                  minHeight: 54,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? Colors.transparent
                                       : (isToday
-                                          ? context.sc.accentSoft
-                                          : Colors.transparent),
+                                            ? context.sc.accentSoft
+                                            : Colors.transparent),
                                   borderRadius: BorderRadius.circular(18),
                                 ),
                                 child: FittedBox(
@@ -355,10 +372,10 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                                               : FontWeight.w600,
                                           color: isSelected
                                               ? context.sc.buttonText
-                                                  .withValues(alpha: 0.78)
+                                                    .withValues(alpha: 0.78)
                                               : (isToday
-                                                  ? context.sc.accent
-                                                  : context.sc.textSecondary),
+                                                    ? context.sc.accent
+                                                    : context.sc.textSecondary),
                                         ),
                                       ),
                                       const SizedBox(height: 2),
@@ -370,10 +387,10 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                                           color: isSelected
                                               ? context.sc.buttonText
                                               : (isToday
-                                                  ? context.sc.accent
-                                                  : context.sc.textPrimary),
+                                                    ? context.sc.accent
+                                                    : context.sc.textPrimary),
                                           fontFeatures: const [
-                                            FontFeature.tabularFigures()
+                                            FontFeature.tabularFigures(),
                                           ],
                                         ),
                                       ),
@@ -382,9 +399,12 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                                         width: 4.5,
                                         height: 4.5,
                                         decoration: BoxDecoration(
-                                          color: loggedDates.contains(
-                                                  DateFormat('yyyy-MM-dd')
-                                                      .format(day))
+                                          color:
+                                              loggedDates.contains(
+                                                DateFormat(
+                                                  'yyyy-MM-dd',
+                                                ).format(day),
+                                              )
                                               ? context.sc.accent
                                               : Colors.transparent,
                                           shape: BoxShape.circle,

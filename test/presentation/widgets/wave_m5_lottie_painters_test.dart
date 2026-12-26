@@ -5,8 +5,9 @@ import 'package:sique/presentation/widgets/food/barcode_reticle_overlay.dart';
 import 'package:sique/presentation/widgets/sique_lottie.dart';
 
 void main() {
-  testWidgets('SiqueLottie renders safely under reduced motion without stall',
-      (tester) async {
+  testWidgets('SiqueLottie renders safely under reduced motion without stall', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.darkTheme,
@@ -30,29 +31,32 @@ void main() {
     expect(find.byType(SiqueLottie), findsOneWidget);
   });
 
-  testWidgets('SiqueLottie exposes image semantics when semanticLabel provided',
-      (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.lightTheme,
-        home: const Scaffold(
-          body: Center(
-            child: SiqueLottie(
-              assetPath: SiqueLottie.checkinCalibrated,
-              size: 48,
-              semanticLabel: 'Check-in calibrated',
+  testWidgets(
+    'SiqueLottie exposes image semantics when semanticLabel provided',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const Scaffold(
+            body: Center(
+              child: SiqueLottie(
+                assetPath: SiqueLottie.checkinCalibrated,
+                size: 48,
+                semanticLabel: 'Check-in calibrated',
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('Check-in calibrated'), findsOneWidget);
-  });
+      expect(find.bySemanticsLabel('Check-in calibrated'), findsOneWidget);
+    },
+  );
 
-  testWidgets('BarcodeReticleOverlay renders scanning and detected states',
-      (tester) async {
+  testWidgets('BarcodeReticleOverlay renders scanning and detected states', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.darkTheme,

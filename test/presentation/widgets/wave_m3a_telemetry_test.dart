@@ -20,46 +20,48 @@ Widget _wrap(Widget child, {bool disableAnimations = false}) {
 
 void main() {
   testWidgets(
-      'PlateHeaderSummary uses SiqueNumberTick and tabular figures on 40pt kcal',
-      (tester) async {
-    const food = FoodItem(
-      id: 1,
-      uuid: 'paneer_1',
-      name: 'Paneer',
-      aliases: 'cottage cheese',
-      category: 'Dairy',
-      region: 'India',
-      source: 'IFCT',
-      caloriesPer100g: 265,
-      proteinPer100g: 18,
-      carbsPer100g: 1.2,
-      fatPer100g: 20,
-      fiberPer100g: 0,
-      iconSvg: '',
-    );
+    'PlateHeaderSummary uses SiqueNumberTick and tabular figures on 40pt kcal',
+    (tester) async {
+      const food = FoodItem(
+        id: 1,
+        uuid: 'paneer_1',
+        name: 'Paneer',
+        aliases: 'cottage cheese',
+        category: 'Dairy',
+        region: 'India',
+        source: 'IFCT',
+        caloriesPer100g: 265,
+        proteinPer100g: 18,
+        carbsPer100g: 1.2,
+        fatPer100g: 20,
+        fiberPer100g: 0,
+        iconSvg: '',
+      );
 
-    await tester.pumpWidget(
-      _wrap(
-        const PlateHeaderSummary(
-          food: food,
-          effectiveCalories: 265,
-          budgetText: '1,200 kcal left',
-          budgetColor: Colors.green,
+      await tester.pumpWidget(
+        _wrap(
+          const PlateHeaderSummary(
+            food: food,
+            effectiveCalories: 265,
+            budgetText: '1,200 kcal left',
+            budgetColor: Colors.green,
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(SiqueNumberTick), findsOneWidget);
-    final kcalText = tester.widget<Text>(find.text('265'));
-    expect(
-      kcalText.style?.fontFeatures?.any((f) => f.feature == 'tnum'),
-      isTrue,
-    );
-  });
+      expect(find.byType(SiqueNumberTick), findsOneWidget);
+      final kcalText = tester.widget<Text>(find.text('265'));
+      expect(
+        kcalText.style?.fontFeatures?.any((f) => f.feature == 'tnum'),
+        isTrue,
+      );
+    },
+  );
 
-  testWidgets('PlateTargetDial animates ring with rounded stroke cap',
-      (tester) async {
+  testWidgets('PlateTargetDial animates ring with rounded stroke cap', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(
         const PlateTargetDial(
@@ -78,8 +80,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('PlateReviewBar ticks item count and calorie total',
-      (tester) async {
+  testWidgets('PlateReviewBar ticks item count and calorie total', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.darkTheme,

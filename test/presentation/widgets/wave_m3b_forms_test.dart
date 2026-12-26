@@ -11,8 +11,9 @@ import 'package:sique/presentation/widgets/body_measurements_sheet.dart';
 import 'package:sique/presentation/widgets/food/sique_math_keyboard.dart';
 
 void main() {
-  testWidgets('CalorieTargetCard floor label matches Slider min 1,000 kcal',
-      (tester) async {
+  testWidgets('CalorieTargetCard floor label matches Slider min 1,000 kcal', (
+    tester,
+  ) async {
     const profile = UserProfile(
       id: 'u1',
       name: 'Alex',
@@ -59,8 +60,9 @@ void main() {
     expect(slider.min, 1200.0);
   });
 
-  testWidgets('SiqueMathKeyboardBar evaluates expression and emits haptics',
-      (tester) async {
+  testWidgets('SiqueMathKeyboardBar evaluates expression and emits haptics', (
+    tester,
+  ) async {
     final haptics = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -110,31 +112,29 @@ void main() {
     expect(haptics, isNotEmpty);
   });
 
-  testWidgets('BodyMeasurementsSheet flags out-of-range input instead of drop',
-      (tester) async {
-    final db = AppDatabase.inMemory();
-    addTearDown(db.close);
+  testWidgets(
+    'BodyMeasurementsSheet flags out-of-range input instead of drop',
+    (tester) async {
+      final db = AppDatabase.inMemory();
+      addTearDown(db.close);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.darkTheme,
-          home: const Scaffold(
-            body: BodyMeasurementsSheet(),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const Scaffold(body: BodyMeasurementsSheet()),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    final waistField = find.byType(TextField).first;
-    await tester.enterText(waistField, '999');
-    await tester.tap(find.textContaining('Save'));
-    await tester.pumpAndSettle();
+      final waistField = find.byType(TextField).first;
+      await tester.enterText(waistField, '999');
+      await tester.tap(find.textContaining('Save'));
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('Waist (30–250 cm)'), findsOneWidget);
-  });
+      expect(find.textContaining('Waist (30–250 cm)'), findsOneWidget);
+    },
+  );
 }

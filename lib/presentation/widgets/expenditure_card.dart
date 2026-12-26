@@ -70,11 +70,17 @@ class DynamicExpenditureCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   if (isPaused)
-                    Icon(Icons.pause_circle_outline_rounded,
-                        size: 14, color: sc.textMuted)
+                    Icon(
+                      Icons.pause_circle_outline_rounded,
+                      size: 14,
+                      color: sc.textMuted,
+                    )
                   else
-                    Icon(Icons.chevron_right_rounded,
-                        size: 14, color: sc.textMuted),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 14,
+                      color: sc.textMuted,
+                    ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -171,8 +177,10 @@ class DynamicExpenditureCard extends StatelessWidget {
                 Flexible(
                   flex: 2,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: isPaused
                           ? sc.warning.withValues(alpha: 0.15)
@@ -189,8 +197,8 @@ class DynamicExpenditureCard extends StatelessWidget {
                         isPaused
                             ? 'Paused (Gaps)'
                             : (confidencePct < 70
-                                ? 'Calibration Phase ($confidencePct%)'
-                                : '$confidencePct% Confidence'),
+                                  ? 'Calibration Phase ($confidencePct%)'
+                                  : '$confidencePct% Confidence'),
                         style: AppTypography.labelSmall.copyWith(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,

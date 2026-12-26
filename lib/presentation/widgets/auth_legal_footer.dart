@@ -117,10 +117,7 @@ class AuthLegalFooter extends StatelessWidget {
         ),
         Text(
           '•',
-          style: TextStyle(
-            color: context.sc.textSecondary,
-            fontSize: 12,
-          ),
+          style: TextStyle(color: context.sc.textSecondary, fontSize: 12),
         ),
         TextButton(
           key: const Key('auth_medical_disclaimer_btn'),

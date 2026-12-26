@@ -182,8 +182,10 @@ void main() {
       );
 
       final aliceFoods = db.foodDao.getCustomFoods(userId: 'uid_alice');
-      expect(aliceFoods.map((f) => f.uuid).toSet(),
-          equals({'custom_alice_oat', 'custom_remote_bar'}));
+      expect(
+        aliceFoods.map((f) => f.uuid).toSet(),
+        equals({'custom_alice_oat', 'custom_remote_bar'}),
+      );
 
       // Clearing Alice must delete Alice's custom foods + portions without touching Bob.
       db.profileDao.clearUserData('uid_alice');
@@ -234,8 +236,10 @@ void main() {
       );
 
       expect(
-        db.waterDao
-            .getDailyWaterMl(DateTime(2026, 12, 20), userId: 'uid_alice'),
+        db.waterDao.getDailyWaterMl(
+          DateTime(2026, 12, 20),
+          userId: 'uid_alice',
+        ),
         equals(1250),
       );
     },
@@ -280,13 +284,15 @@ void main() {
       final aliceResults = db.foodDao
           .searchFoods('shake', userId: 'uid_alice')
           .map((f) => f.uuid);
-      final bobResults =
-          db.foodDao.searchFoods('shake', userId: 'uid_bob').map((f) => f.uuid);
+      final bobResults = db.foodDao
+          .searchFoods('shake', userId: 'uid_bob')
+          .map((f) => f.uuid);
       final bobFiltered = db.foodDao
           .searchFoodsFiltered('shake', userId: 'uid_bob')
           .map((f) => f.uuid);
-      final bobEmpty =
-          db.foodDao.searchFoods('', userId: 'uid_bob').map((f) => f.uuid);
+      final bobEmpty = db.foodDao
+          .searchFoods('', userId: 'uid_bob')
+          .map((f) => f.uuid);
 
       expect(aliceResults, contains('custom_alice_shake'));
       expect(bobResults, isNot(contains('custom_alice_shake')));
@@ -354,11 +360,7 @@ void main() {
           ),
         ],
         waterLogs: [
-          WaterLog(
-            date: '2026-12-20',
-            amountMl: 500,
-            loggedAt: remoteTime,
-          ),
+          WaterLog(date: '2026-12-20', amountMl: 500, loggedAt: remoteTime),
         ],
         dayComplete: null,
         dayNote: null,
@@ -374,15 +376,19 @@ void main() {
         userId: 'uid_alice',
       );
 
-      final mergedFoods =
-          db.foodDao.getFoodLogsForDate('2026-12-20', userId: 'uid_alice');
+      final mergedFoods = db.foodDao.getFoodLogsForDate(
+        '2026-12-20',
+        userId: 'uid_alice',
+      );
       expect(
         mergedFoods.map((f) => f.foodName).toSet(),
         equals({'Offline Oats', 'Remote Dal'}),
       );
       expect(
-        db.waterDao
-            .getDailyWaterMl(DateTime(2026, 12, 20), userId: 'uid_alice'),
+        db.waterDao.getDailyWaterMl(
+          DateTime(2026, 12, 20),
+          userId: 'uid_alice',
+        ),
         equals(800),
       );
     },

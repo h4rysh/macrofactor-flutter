@@ -21,8 +21,9 @@ class WholeFoodHintClassifier {
 
   /// Whether [nutrientId] may be prescribed via food challenges under [normalizedDiet].
   static bool isNutrientAllowedForDiet(int nutrientId, String normalizedDiet) {
-    if (ChallengeCatalogDefinitions.blacklistedNutrientIds
-        .contains(nutrientId)) {
+    if (ChallengeCatalogDefinitions.blacklistedNutrientIds.contains(
+      nutrientId,
+    )) {
       return false;
     }
     if (ChallengeCatalogDefinitions.noVeganNutrientIds.contains(nutrientId) &&
@@ -212,9 +213,9 @@ class WholeFoodHintClassifier {
   static String shortFoodName(String name) {
     return name
         .replaceAll(
-            RegExp(r'\s*\((Standard 100g|Fresh Raw)\)\s*$',
-                caseSensitive: false),
-            '')
+          RegExp(r'\s*\((Standard 100g|Fresh Raw)\)\s*$', caseSensitive: false),
+          '',
+        )
         .trim();
   }
 

@@ -65,23 +65,25 @@ class DatabaseOpenException implements Exception {
 /// Local high-performance SQLite database facade delegating to specialized DAOs.
 class AppDatabase {
   AppDatabase(this._db, {this.isInMemory = false, this.dbPath})
-      : foodDao = FoodDao(_db, dbPath: dbPath),
-        weightDao = WeightDao(_db),
-        profileDao = ProfileDao(_db),
-        workoutDao = WorkoutDao(_db),
-        expenditureDao = ExpenditureDao(_db),
-        settingsDao = SettingsDao(_db),
-        bodyMeasurementsDao = BodyMeasurementsDao(_db),
-        challengesDao = ChallengesDao(_db),
-        waterDao = WaterDao(_db),
-        fastingDao = FastingDao(_db),
-        recipesDao = RecipesDao(_db),
-        barcodeDao = BarcodeDao(_db),
-        diaryToolsDao = DiaryToolsDao(_db),
-        biometricsDao = BiometricsDao(_db) {
+    : foodDao = FoodDao(_db, dbPath: dbPath),
+      weightDao = WeightDao(_db),
+      profileDao = ProfileDao(_db),
+      workoutDao = WorkoutDao(_db),
+      expenditureDao = ExpenditureDao(_db),
+      settingsDao = SettingsDao(_db),
+      bodyMeasurementsDao = BodyMeasurementsDao(_db),
+      challengesDao = ChallengesDao(_db),
+      waterDao = WaterDao(_db),
+      fastingDao = FastingDao(_db),
+      recipesDao = RecipesDao(_db),
+      barcodeDao = BarcodeDao(_db),
+      diaryToolsDao = DiaryToolsDao(_db),
+      biometricsDao = BiometricsDao(_db) {
     _wireDaoUserIds();
-    final migrated =
-        DatabaseMigrations.initializeAndMigrate(_db, isInMemory: isInMemory);
+    final migrated = DatabaseMigrations.initializeAndMigrate(
+      _db,
+      isInMemory: isInMemory,
+    );
     if (migrated || isInMemory) {
       _initializeFtsAndTriggers();
       _initializeIndexes();
@@ -190,10 +192,9 @@ class AppDatabase {
         [table],
       ).isNotEmpty;
       if (!exists) continue;
-      final row = db.select(
-        'SELECT 1 FROM $table WHERE user_id = ? LIMIT 1;',
-        ['default_user'],
-      );
+      final row = db.select('SELECT 1 FROM $table WHERE user_id = ? LIMIT 1;', [
+        'default_user',
+      ]);
       if (row.isNotEmpty) {
         hasDefaultData = true;
         break;
@@ -324,7 +325,8 @@ class AppDatabase {
       final triggerSql = triggerCheck.isNotEmpty
           ? (triggerCheck.first['sql'] as String? ?? '')
           : '';
-      final triggerStale = triggerSql.contains('region') ||
+      final triggerStale =
+          triggerSql.contains('region') ||
           !triggerSql.contains('new.aliases') ||
           !hasFts ||
           !hasPorter;
@@ -476,25 +478,17 @@ class AppDatabase {
       foodDao.getDailyCalorieTotals(userId: _currentUserId);
 
   Map<
-          String,
-          ({
-            double calories,
-            double protein,
-            int mealSlotCount,
-            int foodEntryCount,
-          })>
-      getDailyFoodLogSummaries() =>
-          foodDao.getDailyFoodLogSummaries(userId: _currentUserId);
+    String,
+    ({double calories, double protein, int mealSlotCount, int foodEntryCount})
+  >
+  getDailyFoodLogSummaries() =>
+      foodDao.getDailyFoodLogSummaries(userId: _currentUserId);
 
   Map<
-      String,
-      ({
-        double calories,
-        double protein,
-        int mealSlotCount,
-        int foodEntryCount,
-      })> getDailyFoodLogSummariesInRange(
-          String startDate, String endDate) =>
+    String,
+    ({double calories, double protein, int mealSlotCount, int foodEntryCount})
+  >
+  getDailyFoodLogSummariesInRange(String startDate, String endDate) =>
       foodDao.getDailyFoodLogSummariesInRange(
         startDate,
         endDate,
@@ -512,14 +506,13 @@ class AppDatabase {
     double scaleWeight,
     String? note, {
     String source = 'manual',
-  }) =>
-      weightDao.insertWeightLog(
-        date,
-        scaleWeight,
-        note,
-        source: source,
-        userId: _currentUserId,
-      );
+  }) => weightDao.insertWeightLog(
+    date,
+    scaleWeight,
+    note,
+    source: source,
+    userId: _currentUserId,
+  );
 
   void insertScaleWeight(DateTime date, double weightKg, [String? note]) =>
       weightDao.insertScaleWeight(date, weightKg, note, _currentUserId);
@@ -582,19 +575,19 @@ class AppDatabase {
   void insertWorkoutSessions(
     List<WorkoutSession> sessions, {
     bool manageTransaction = true,
-  }) =>
-      workoutDao.insertWorkoutSessions(
-        sessions,
-        userId: _currentUserId,
-        manageTransaction: manageTransaction,
-      );
+  }) => workoutDao.insertWorkoutSessions(
+    sessions,
+    userId: _currentUserId,
+    manageTransaction: manageTransaction,
+  );
 
   List<WorkoutSession> getAllWorkoutSessions() =>
       workoutDao.getAllWorkoutSessions(userId: _currentUserId);
 
   List<WorkoutSession> getWorkoutSessionsInRange(
-          DateTime start, DateTime end) =>
-      workoutDao.getWorkoutSessionsInRange(start, end, userId: _currentUserId);
+    DateTime start,
+    DateTime end,
+  ) => workoutDao.getWorkoutSessionsInRange(start, end, userId: _currentUserId);
 
   void deleteWorkoutSession(dynamic id) =>
       workoutDao.deleteWorkoutSession(id, userId: _currentUserId);
@@ -650,8 +643,10 @@ class AppDatabase {
         }
 
         final data = await rootBundle.load('assets/database/foods_master.db');
-        final bytes =
-            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+        final bytes = data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
         final tmpFile = File(
           '$dbPath.${DateTime.now().microsecondsSinceEpoch}.tmp',
         );
@@ -699,19 +694,22 @@ class AppDatabase {
     final foodCount =
         (db.select('SELECT COUNT(*) AS cnt FROM foods;').first['cnt'] as num)
             .toInt();
-    final nutrientFactCount = (db
-            .select('SELECT COUNT(*) AS cnt FROM food_nutrients;')
-            .first['cnt'] as num)
-        .toInt();
-    final barcodeCount = (db
-            .select('SELECT COUNT(*) AS cnt FROM barcode_cache;')
-            .first['cnt'] as num)
-        .toInt();
-    final verifiedTagCount = (db
-            .select(
-                'SELECT COUNT(*) AS cnt FROM foods WHERE tags_verified = 1;')
-            .first['cnt'] as num)
-        .toInt();
+    final nutrientFactCount =
+        (db.select('SELECT COUNT(*) AS cnt FROM food_nutrients;').first['cnt']
+                as num)
+            .toInt();
+    final barcodeCount =
+        (db.select('SELECT COUNT(*) AS cnt FROM barcode_cache;').first['cnt']
+                as num)
+            .toInt();
+    final verifiedTagCount =
+        (db
+                    .select(
+                      'SELECT COUNT(*) AS cnt FROM foods WHERE tags_verified = 1;',
+                    )
+                    .first['cnt']
+                as num)
+            .toInt();
     if (foodCount >= 2400 &&
         nutrientFactCount > 0 &&
         barcodeCount >= 20 &&
@@ -942,8 +940,10 @@ class AppDatabase {
       final tempPath = p.join(parentDirPath, 'sique_master_sync.tmp.db');
       tempAssetFile = File(tempPath);
       final data = await rootBundle.load('assets/database/foods_master.db');
-      final bytes =
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final bytes = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
       await tempAssetFile.writeAsBytes(bytes, flush: true);
 
       syncBundledMasterCatalogFromFile(db, tempPath);
@@ -983,14 +983,13 @@ class AppDatabase {
     required bool isFemale,
     required DateTime referenceDate,
     String? userId,
-  }) =>
-      NutrientExplorerDao.loadWindow(
-        _db,
-        userId: userId ?? currentUserId,
-        windowDays: windowDays,
-        isFemale: isFemale,
-        referenceDate: referenceDate,
-      );
+  }) => NutrientExplorerDao.loadWindow(
+    _db,
+    userId: userId ?? currentUserId,
+    windowDays: windowDays,
+    isFemale: isFemale,
+    referenceDate: referenceDate,
+  );
 
   /// Loads top contributing foods for [nutrientId] over [windowDays].
   List<NutrientFoodContributor> loadNutrientTopContributors({
@@ -998,14 +997,13 @@ class AppDatabase {
     required int windowDays,
     required DateTime referenceDate,
     String? userId,
-  }) =>
-      NutrientExplorerDao.topContributors(
-        _db,
-        userId: userId ?? currentUserId,
-        nutrientId: nutrientId,
-        windowDays: windowDays,
-        referenceDate: referenceDate,
-      );
+  }) => NutrientExplorerDao.topContributors(
+    _db,
+    userId: userId ?? currentUserId,
+    nutrientId: nutrientId,
+    windowDays: windowDays,
+    referenceDate: referenceDate,
+  );
 
   /// Loads wildcard challenge overlap records for Kalman sync.
   List<WildcardOverlapRow> loadWildcardOverlapRows({String? userId}) =>
@@ -1018,12 +1016,11 @@ class AppDatabase {
   Set<String> loadDismissedChallengeTemplatesForWeek(
     String weekStartIso, {
     String? userId,
-  }) =>
-      ChallengesQueryHelpers.loadDismissedTemplateIdsForWeek(
-        _db,
-        userId: userId ?? currentUserId,
-        weekStartIso: weekStartIso,
-      );
+  }) => ChallengesQueryHelpers.loadDismissedTemplateIdsForWeek(
+    _db,
+    userId: userId ?? currentUserId,
+    weekStartIso: weekStartIso,
+  );
 
   /// Returns true if a challenge row with [challengeId] exists for [userId].
   bool challengeIdExists(String challengeId, {String? userId}) =>
@@ -1051,23 +1048,22 @@ class AppDatabase {
     Set<String>? excludedTemplateIds,
     List<ChallengeTemplateSpec>? catalog,
     int limit = 3,
-  }) =>
-      ChallengeGenerationService.generateAdaptiveChallengesV2(
-        metrics: metrics,
-        snapshot: snapshot,
-        db: hasFoodsTable ? _db : null,
-        weekStart: weekStart,
-        userId: userId ?? currentUserId,
-        proteinTargetG: proteinTargetG,
-        dailyCalorieTargetKcal: dailyCalorieTargetKcal,
-        goalType: goalType,
-        dietType: dietType,
-        allergies: allergies,
-        plannedWorkoutDays: plannedWorkoutDays,
-        extremeWildcardsEnabled: extremeWildcardsEnabled,
-        retiredTemplateIds: retiredTemplateIds,
-        excludedTemplateIds: excludedTemplateIds,
-        catalog: catalog,
-        limit: limit,
-      );
+  }) => ChallengeGenerationService.generateAdaptiveChallengesV2(
+    metrics: metrics,
+    snapshot: snapshot,
+    db: hasFoodsTable ? _db : null,
+    weekStart: weekStart,
+    userId: userId ?? currentUserId,
+    proteinTargetG: proteinTargetG,
+    dailyCalorieTargetKcal: dailyCalorieTargetKcal,
+    goalType: goalType,
+    dietType: dietType,
+    allergies: allergies,
+    plannedWorkoutDays: plannedWorkoutDays,
+    extremeWildcardsEnabled: extremeWildcardsEnabled,
+    retiredTemplateIds: retiredTemplateIds,
+    excludedTemplateIds: excludedTemplateIds,
+    catalog: catalog,
+    limit: limit,
+  );
 }

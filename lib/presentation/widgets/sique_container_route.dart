@@ -17,20 +17,20 @@ class SiqueContainerRoute<T> extends PageRouteBuilder<T> {
     this.sourceColor,
     super.settings,
   }) : super(
-          transitionDuration: const Duration(milliseconds: 340),
-          reverseTransitionDuration: const Duration(milliseconds: 260),
-          pageBuilder: (context, _, __) =>
-              SiqueSheetDepthHost(child: builder(context)),
-          transitionsBuilder: (context, animation, _, child) =>
-              _buildContainerTransition(
-            context: context,
-            animation: animation,
-            child: child,
-            sourceRect: sourceRect,
-            sourceBorderRadius: sourceBorderRadius,
-            sourceColor: sourceColor,
-          ),
-        );
+         transitionDuration: const Duration(milliseconds: 340),
+         reverseTransitionDuration: const Duration(milliseconds: 260),
+         pageBuilder: (context, _, __) =>
+             SiqueSheetDepthHost(child: builder(context)),
+         transitionsBuilder: (context, animation, _, child) =>
+             _buildContainerTransition(
+               context: context,
+               animation: animation,
+               child: child,
+               sourceRect: sourceRect,
+               sourceBorderRadius: sourceBorderRadius,
+               sourceColor: sourceColor,
+             ),
+       );
 
   final Rect? sourceRect;
   final BorderRadius sourceBorderRadius;
@@ -85,7 +85,7 @@ class SiqueContainerRoute<T> extends PageRouteBuilder<T> {
             final currentRect = Rect.lerp(sourceRect, targetRect, t)!;
             final currentRadius =
                 BorderRadius.lerp(clampedSourceRadius, BorderRadius.zero, t) ??
-                    BorderRadius.zero;
+                BorderRadius.zero;
             final childOpacity = (t / 0.5).clamp(0.0, 1.0);
             final scrimAlpha = 0.24 * t;
 
@@ -112,10 +112,7 @@ class SiqueContainerRoute<T> extends PageRouteBuilder<T> {
                         maxWidth: size.width,
                         minHeight: size.height,
                         maxHeight: size.height,
-                        child: Opacity(
-                          opacity: childOpacity,
-                          child: inner,
-                        ),
+                        child: Opacity(opacity: childOpacity, child: inner),
                       ),
                     ),
                   ),
@@ -132,10 +129,8 @@ class SiqueContainerRoute<T> extends PageRouteBuilder<T> {
     BorderRadius radius,
     double maxRadius,
   ) {
-    Radius clamp(Radius r) => Radius.elliptical(
-          r.x.clamp(0.0, maxRadius),
-          r.y.clamp(0.0, maxRadius),
-        );
+    Radius clamp(Radius r) =>
+        Radius.elliptical(r.x.clamp(0.0, maxRadius), r.y.clamp(0.0, maxRadius));
     return BorderRadius.only(
       topLeft: clamp(radius.topLeft),
       topRight: clamp(radius.topRight),
@@ -144,10 +139,7 @@ class SiqueContainerRoute<T> extends PageRouteBuilder<T> {
     );
   }
 
-  static Widget _buildFallbackSlide(
-    Animation<double> animation,
-    Widget child,
-  ) {
+  static Widget _buildFallbackSlide(Animation<double> animation, Widget child) {
     return AnimatedBuilder(
       animation: animation,
       child: child,

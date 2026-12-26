@@ -5,10 +5,8 @@ import 'package:sique/domain/repositories/auth_repository.dart';
 
 /// Test double simulating streamlined Google + Guest authentication behaviors in-memory.
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({
-    UserAccount? initialUser,
-    this.isConfigured = true,
-  }) : _currentUser = initialUser;
+  FakeAuthRepository({UserAccount? initialUser, this.isConfigured = true})
+    : _currentUser = initialUser;
 
   final StreamController<UserAccount?> _authStateController =
       StreamController<UserAccount?>.broadcast();

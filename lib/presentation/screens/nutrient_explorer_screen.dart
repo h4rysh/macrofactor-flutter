@@ -159,8 +159,9 @@ class _NutrientExplorerScreenState
     return Card(
       color: context.sc.cardSurface,
       margin: const EdgeInsets.only(bottom: 10),
-      shape:
-          const RoundedRectangleBorder(borderRadius: AppRadii.lgBorderRadius),
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppRadii.lgBorderRadius,
+      ),
       child: SiqueSettingsRow(
         onTap: () => _showDetailSheet(context, db, item, now),
         title: Row(
@@ -198,8 +199,11 @@ class _NutrientExplorerScreenState
             if (item.isCustomGoal)
               Padding(
                 padding: const EdgeInsets.only(right: 6),
-                child: Icon(Icons.star_rounded,
-                    size: 14, color: context.sc.activeBlueText),
+                child: Icon(
+                  Icons.star_rounded,
+                  size: 14,
+                  color: context.sc.activeBlueText,
+                ),
               ),
             Flexible(
               child: FittedBox(
@@ -294,8 +298,10 @@ class _NutrientExplorerScreenState
                 if (contributors.isEmpty)
                   Text(
                     'No logged foods with tracked data for this nutrient in this window.',
-                    style:
-                        TextStyle(color: sheetCtx.sc.textMuted, fontSize: 12),
+                    style: TextStyle(
+                      color: sheetCtx.sc.textMuted,
+                      fontSize: 12,
+                    ),
                   )
                 else
                   for (final c in contributors)
@@ -310,7 +316,9 @@ class _NutrientExplorerScreenState
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  color: context.sc.textPrimary, fontSize: 13),
+                                color: context.sc.textPrimary,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                           Text(
@@ -330,8 +338,9 @@ class _NutrientExplorerScreenState
                 const SizedBox(height: 14),
                 TextField(
                   controller: targetCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   inputFormatters: [LengthLimitingTextInputFormatter(8)],
                   decoration: InputDecoration(
                     labelText: 'Custom Daily Target (${item.unit})',
@@ -345,12 +354,13 @@ class _NutrientExplorerScreenState
                     if (item.isCustomGoal) ...[
                       TextButton(
                         onPressed: () {
-                          db.diaryToolsDao
-                              .deleteCustomMicroGoal(item.nutrientId);
+                          db.diaryToolsDao.deleteCustomMicroGoal(
+                            item.nutrientId,
+                          );
                           ref
                               .read(cloudSyncStateProvider.notifier)
                               .deleteMicroGoal(item.nutrientId);
-                          ref.read(foodLogsRevisionProvider.notifier).state++;
+                          ref.read(foodLogsRevisionProvider.notifier).bump();
                           Navigator.pop(ctx);
                         },
                         child: const Text('Reset'),
@@ -360,14 +370,17 @@ class _NutrientExplorerScreenState
                     ElevatedButton(
                       onPressed: () {
                         final v = double.tryParse(
-                            targetCtrl.text.replaceAll(',', '.'));
+                          targetCtrl.text.replaceAll(',', '.'),
+                        );
                         if (v != null && v.isFinite && v > 0 && v <= 100000) {
-                          db.diaryToolsDao
-                              .setCustomMicroGoal(item.nutrientId, v);
+                          db.diaryToolsDao.setCustomMicroGoal(
+                            item.nutrientId,
+                            v,
+                          );
                           ref
                               .read(cloudSyncStateProvider.notifier)
                               .syncMicroGoal(item.nutrientId, v);
-                          ref.read(foodLogsRevisionProvider.notifier).state++;
+                          ref.read(foodLogsRevisionProvider.notifier).bump();
                           Navigator.pop(ctx);
                         } else {
                           setSheetState(() {

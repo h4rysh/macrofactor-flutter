@@ -204,8 +204,7 @@ AllDataWeeklySnapshot _buildSyntheticSnapshot({
 
 void main() {
   group('Challenge Catalog Definitions & Coverage Gate (Commit 5a)', () {
-    test('Catalog defines 41 unique declarative templates across 3 families',
-        () {
+    test('Catalog defines 41 unique declarative templates across 3 families', () {
       final all = ChallengeCatalogDefinitions.all;
       expect(all.length, equals(41));
       expect(all.length, greaterThanOrEqualTo(40));
@@ -213,12 +212,15 @@ void main() {
       final ids = all.map((t) => t.id).toSet();
       expect(ids.length, equals(41));
 
-      final nutrientGapCount =
-          all.where((t) => t.family == ChallengeFamily.nutrientGap).length;
-      final habitCount =
-          all.where((t) => t.family == ChallengeFamily.habit).length;
-      final wildcardCount =
-          all.where((t) => t.family == ChallengeFamily.wildcard).length;
+      final nutrientGapCount = all
+          .where((t) => t.family == ChallengeFamily.nutrientGap)
+          .length;
+      final habitCount = all
+          .where((t) => t.family == ChallengeFamily.habit)
+          .length;
+      final wildcardCount = all
+          .where((t) => t.family == ChallengeFamily.wildcard)
+          .length;
 
       expect(nutrientGapCount, equals(11));
       expect(habitCount, equals(20));
@@ -239,15 +241,8 @@ void main() {
       expect(ids.intersection(purgedIds), isEmpty);
     });
 
-    test('Every GoalType x dietType combination has >= 6 eligible templates',
-        () {
-      const diets = [
-        'vegan',
-        'pure_veg',
-        'eggetarian',
-        'non_veg',
-        'standard',
-      ];
+    test('Every GoalType x dietType combination has >= 6 eligible templates', () {
+      const diets = ['vegan', 'pure_veg', 'eggetarian', 'non_veg', 'standard'];
       for (final goal in GoalType.values) {
         for (final diet in diets) {
           final eligible = ChallengeCatalogDefinitions.eligibleFor(
@@ -266,82 +261,83 @@ void main() {
     });
 
     test(
-        'Enforces nutrient blacklists (no Vit D, Iodine, Sodium, SatFat, Cholesterol, Omega-6; B12 no vegan; EPA/DHA fish-only)',
-        () {
-      const forbiddenNutrientIds = {4, 6, 25, 30, 31, 32};
-      for (final spec in ChallengeCatalogDefinitions.all) {
-        if (spec.nutrientId != null) {
-          expect(
-            forbiddenNutrientIds.contains(spec.nutrientId),
-            isFalse,
-            reason: 'Forbidden nutrientId ${spec.nutrientId} in ${spec.id}',
-          );
+      'Enforces nutrient blacklists (no Vit D, Iodine, Sodium, SatFat, Cholesterol, Omega-6; B12 no vegan; EPA/DHA fish-only)',
+      () {
+        const forbiddenNutrientIds = {4, 6, 25, 30, 31, 32};
+        for (final spec in ChallengeCatalogDefinitions.all) {
+          if (spec.nutrientId != null) {
+            expect(
+              forbiddenNutrientIds.contains(spec.nutrientId),
+              isFalse,
+              reason: 'Forbidden nutrientId ${spec.nutrientId} in ${spec.id}',
+            );
+          }
+          if (spec.secondaryNutrientId != null) {
+            expect(
+              forbiddenNutrientIds.contains(spec.secondaryNutrientId),
+              isFalse,
+            );
+          }
         }
-        if (spec.secondaryNutrientId != null) {
-          expect(
-            forbiddenNutrientIds.contains(spec.secondaryNutrientId),
-            isFalse,
-          );
-        }
-      }
 
-      final b12 = ChallengeCatalogDefinitions.byId('ng_vitamin_b12')!;
-      expect(b12.eligibleDiets.contains('vegan'), isFalse);
-      expect(
-        b12.eligibleDiets,
-        containsAll(['pure_veg', 'eggetarian', 'non_veg', 'standard']),
-      );
+        final b12 = ChallengeCatalogDefinitions.byId('ng_vitamin_b12')!;
+        expect(b12.eligibleDiets.contains('vegan'), isFalse);
+        expect(
+          b12.eligibleDiets,
+          containsAll(['pure_veg', 'eggetarian', 'non_veg', 'standard']),
+        );
 
-      final epaDha = ChallengeCatalogDefinitions.byId('ng_omega3_epabha')!;
-      expect(epaDha.eligibleDiets, equals({'non_veg', 'standard'}));
-    });
+        final epaDha = ChallengeCatalogDefinitions.byId('ng_omega3_epabha')!;
+        expect(epaDha.eligibleDiets, equals({'non_veg', 'standard'}));
+      },
+    );
 
     test(
-        'Hydration is completely removed from enum, catalog, and legacy decode',
-        () {
-      expect(
-        ChallengeType.values.any((t) => t.name == 'hydrationHero'),
-        isFalse,
-      );
+      'Hydration is completely removed from enum, catalog, and legacy decode',
+      () {
+        expect(
+          ChallengeType.values.any((t) => t.name == 'hydrationHero'),
+          isFalse,
+        );
 
-      for (final spec in ChallengeCatalogDefinitions.all) {
-        final combined =
-            '${spec.id} ${spec.titleTemplate} ${spec.descriptionTemplate}'
-                .toLowerCase();
-        expect(combined.contains('hydration'), isFalse);
-        expect(combined.contains('drink water'), isFalse);
-        expect(combined.contains('2.5l'), isFalse);
-      }
+        for (final spec in ChallengeCatalogDefinitions.all) {
+          final combined =
+              '${spec.id} ${spec.titleTemplate} ${spec.descriptionTemplate}'
+                  .toLowerCase();
+          expect(combined.contains('hydration'), isFalse);
+          expect(combined.contains('drink water'), isFalse);
+          expect(combined.contains('2.5l'), isFalse);
+        }
 
-      // Legacy archived backup row with hydrationHero must decode cleanly
-      final legacyMap = <String, dynamic>{
-        'id': 'legacy_water_1',
-        'user_id': 'default_user',
-        'type': 'hydrationHero',
-        'title': 'Hydration Baseline',
-        'description': 'Drink 2.5L daily',
-        'target_metric': 'hydration:2500',
-        'target_value': 5.0,
-        'current_value': 2.0,
-        'unit': 'days',
-        'status': 'completed',
-        'week_start_date': '2026-04-01',
-        'week_end_date': '2026-04-08',
-        'created_at': '2026-04-01T08:00:00.000',
-      };
+        // Legacy archived backup row with hydrationHero must decode cleanly
+        final legacyMap = <String, dynamic>{
+          'id': 'legacy_water_1',
+          'user_id': 'default_user',
+          'type': 'hydrationHero',
+          'title': 'Hydration Baseline',
+          'description': 'Drink 2.5L daily',
+          'target_metric': 'hydration:2500',
+          'target_value': 5.0,
+          'current_value': 2.0,
+          'unit': 'days',
+          'status': 'completed',
+          'week_start_date': '2026-04-01',
+          'week_end_date': '2026-04-08',
+          'created_at': '2026-04-01T08:00:00.000',
+        };
 
-      final decodedModel = WeeklyChallengeModel.fromMap(legacyMap);
-      expect(decodedModel.type, isNotNull);
-      expect(decodedModel.type.name, isNot(equals('hydrationHero')));
-      expect(decodedModel.status, equals(ChallengeStatus.completed));
+        final decodedModel = WeeklyChallengeModel.fromMap(legacyMap);
+        expect(decodedModel.type, isNotNull);
+        expect(decodedModel.type.name, isNot(equals('hydrationHero')));
+        expect(decodedModel.status, equals(ChallengeStatus.completed));
 
-      final codecModel = BackupCodec.challengeFromMap(legacyMap);
-      expect(codecModel.type.name, isNot(equals('hydrationHero')));
+        final codecModel = BackupCodec.challengeFromMap(legacyMap);
+        expect(codecModel.type.name, isNot(equals('hydrationHero')));
 
-      // Also verify SQLite row decode via ChallengesDao
-      final appDb = AppDatabase.inMemory();
-      addTearDown(appDb.close);
-      appDb.rawDb.execute('''
+        // Also verify SQLite row decode via ChallengesDao
+        final appDb = AppDatabase.inMemory();
+        addTearDown(appDb.close);
+        appDb.rawDb.execute('''
         INSERT INTO weekly_challenges (
           id, user_id, type, title, description, target_metric, target_value,
           current_value, unit, status, week_start_date, week_end_date, created_at
@@ -351,9 +347,10 @@ void main() {
           '2026-04-01', '2026-04-08', '2026-04-01T08:00:00.000'
         );
       ''');
-      final history = appDb.challengesDao.getChallengeHistory();
-      expect(history.any((c) => c.id == 'legacy_sql_water'), isTrue);
-    });
+        final history = appDb.challengesDao.getChallengeHistory();
+        expect(history.any((c) => c.id == 'legacy_sql_water'), isTrue);
+      },
+    );
 
     test('All 41 templates use neutral, non-shaming wording', () {
       final shamingRx = RegExp(
@@ -362,8 +359,9 @@ void main() {
       );
       for (final spec in ChallengeCatalogDefinitions.all) {
         expect(
-          shamingRx
-              .hasMatch('${spec.titleTemplate} ${spec.descriptionTemplate}'),
+          shamingRx.hasMatch(
+            '${spec.titleTemplate} ${spec.descriptionTemplate}',
+          ),
           isFalse,
           reason: 'Non-neutral wording found in ${spec.id}',
         );
@@ -371,480 +369,530 @@ void main() {
     });
 
     test(
-        'Extreme wildcards are gated by challengesExtremeWildcardsEnabled flag',
-        () {
-      final spike = ChallengeCatalogDefinitions.byId('wc_spike_800_kcal_day')!;
-      final fast20 = ChallengeCatalogDefinitions.byId('wc_clean_fast_20h_day')!;
-      expect(spike.isExtreme, isTrue);
-      expect(fast20.isExtreme, isTrue);
+      'Extreme wildcards are gated by challengesExtremeWildcardsEnabled flag',
+      () {
+        final spike = ChallengeCatalogDefinitions.byId(
+          'wc_spike_800_kcal_day',
+        )!;
+        final fast20 = ChallengeCatalogDefinitions.byId(
+          'wc_clean_fast_20h_day',
+        )!;
+        expect(spike.isExtreme, isTrue);
+        expect(fast20.isExtreme, isTrue);
 
-      final eligibleWithFlagOff = ChallengeCatalogDefinitions.eligibleFor(
-        GoalType.fatLoss,
-        'standard',
-        includeExtreme: false,
-      );
-      expect(
-        eligibleWithFlagOff.any((t) => t.isExtreme),
-        isFalse,
-      );
+        final eligibleWithFlagOff = ChallengeCatalogDefinitions.eligibleFor(
+          GoalType.fatLoss,
+          'standard',
+          includeExtreme: false,
+        );
+        expect(eligibleWithFlagOff.any((t) => t.isExtreme), isFalse);
 
-      final snapshot = _buildSyntheticSnapshot(
-        asOfDate: DateTime(2026, 12, 6),
-        goalType: GoalType.fatLoss,
-        dietType: 'standard',
-        extremeWildcardsEnabled: false,
-      );
-      for (var w = 0; w < 12; w++) {
-        final deck = ChallengeGenerationService.generateAdaptiveChallengesV2(
-          snapshot: snapshot,
-          weekStart: DateTime(2026, 12, 6).add(Duration(days: w * 7)),
+        final snapshot = _buildSyntheticSnapshot(
+          asOfDate: DateTime(2026, 12, 6),
+          goalType: GoalType.fatLoss,
+          dietType: 'standard',
+          extremeWildcardsEnabled: false,
         );
-        expect(deck.length, equals(3));
-        expect(
-          deck.any(
-            (c) =>
-                c.templateId == 'wc_spike_800_kcal_day' ||
-                c.templateId == 'wc_clean_fast_20h_day',
-          ),
-          isFalse,
-        );
-      }
-    });
+        for (var w = 0; w < 12; w++) {
+          final deck = ChallengeGenerationService.generateAdaptiveChallengesV2(
+            snapshot: snapshot,
+            weekStart: DateTime(2026, 12, 6).add(Duration(days: w * 7)),
+          );
+          expect(deck.length, equals(3));
+          expect(
+            deck.any(
+              (c) =>
+                  c.templateId == 'wc_spike_800_kcal_day' ||
+                  c.templateId == 'wc_clean_fast_20h_day',
+            ),
+            isFalse,
+          );
+        }
+      },
+    );
   });
 
   group('6-Step Calibrated Pipeline & Real foods_master.db Hint Coverage', () {
     test(
-        'Generates deterministic 2+1 deck across all GoalType x dietType x allergy combinations with verified single-ingredient hints',
-        () {
-      final dbFile = File('assets/database/foods_master.db');
-      expect(dbFile.existsSync(), isTrue);
-      final masterDb = sqlite3.open(dbFile.path, mode: OpenMode.readOnly);
-      addTearDown(masterDb.close);
+      'Generates deterministic 2+1 deck across all GoalType x dietType x allergy combinations with verified single-ingredient hints',
+      () {
+        final dbFile = File('assets/database/foods_master.db');
+        expect(dbFile.existsSync(), isTrue);
+        final masterDb = sqlite3.open(dbFile.path, mode: OpenMode.readOnly);
+        addTearDown(masterDb.close);
 
-      // Build nutrient summaries with 40% deficit across all food-fixable nutrients
-      final nutrientDefs = masterDb
-          .select(
-              'SELECT id, slug, display_name, category, unit, default_rda_male FROM nutrient_definitions ORDER BY id;')
-          .toList();
+        // Build nutrient summaries with 40% deficit across all food-fixable nutrients
+        final nutrientDefs = masterDb
+            .select(
+              'SELECT id, slug, display_name, category, unit, default_rda_male FROM nutrient_definitions ORDER BY id;',
+            )
+            .toList();
 
-      const forbiddenIds = {4, 6, 25, 30, 31, 32};
-      final summaries = <NutrientRdaSummary>[];
-      for (final r in nutrientDefs) {
-        final id = (r['id'] as num).toInt();
-        final rda = (r['default_rda_male'] as num).toDouble();
-        final isDeficit = !forbiddenIds.contains(id) && rda > 0;
-        summaries.add(
-          NutrientRdaSummary(
-            nutrientId: id,
-            slug: r['slug'] as String,
-            displayName: r['display_name'] as String,
-            category: r['category'] as String,
-            unit: r['unit'] as String,
-            avgDailyIntake: rda * 0.50,
-            coverageAdjustedDailyIntake: rda * 0.50,
-            targetRda: rda,
-            isCustomGoal: false,
-            coverageRatio: 0.90,
-            pctRda: 50.0,
-            coverageAdjustedPctRda: 50.0,
-            deficitRatio: isDeficit ? 0.50 : 0.0,
-            isEligibleDeficit: isDeficit,
-          ),
-        );
-      }
+        const forbiddenIds = {4, 6, 25, 30, 31, 32};
+        final summaries = <NutrientRdaSummary>[];
+        for (final r in nutrientDefs) {
+          final id = (r['id'] as num).toInt();
+          final rda = (r['default_rda_male'] as num).toDouble();
+          final isDeficit = !forbiddenIds.contains(id) && rda > 0;
+          summaries.add(
+            NutrientRdaSummary(
+              nutrientId: id,
+              slug: r['slug'] as String,
+              displayName: r['display_name'] as String,
+              category: r['category'] as String,
+              unit: r['unit'] as String,
+              avgDailyIntake: rda * 0.50,
+              coverageAdjustedDailyIntake: rda * 0.50,
+              targetRda: rda,
+              isCustomGoal: false,
+              coverageRatio: 0.90,
+              pctRda: 50.0,
+              coverageAdjustedPctRda: 50.0,
+              deficitRatio: isDeficit ? 0.50 : 0.0,
+              isEligibleDeficit: isDeficit,
+            ),
+          );
+        }
 
-      const diets = ['vegan', 'pure_veg', 'eggetarian', 'non_veg', 'standard'];
-      const allergySets = <Set<String>>[
-        {},
-        {'nuts'},
-        {'shellfish'},
-        {'dairy'},
-        {'gluten'},
-        {'soy'},
-        {'nuts', 'dairy', 'soy', 'gluten', 'shellfish'},
-      ];
+        const diets = [
+          'vegan',
+          'pure_veg',
+          'eggetarian',
+          'non_veg',
+          'standard',
+        ];
+        const allergySets = <Set<String>>[
+          {},
+          {'nuts'},
+          {'shellfish'},
+          {'dairy'},
+          {'gluten'},
+          {'soy'},
+          {'nuts', 'dairy', 'soy', 'gluten', 'shellfish'},
+        ];
 
-      final weekStart = DateTime(2026, 12, 7);
-      for (final goal in GoalType.values) {
-        for (final diet in diets) {
-          for (final allergies in allergySets) {
-            final snap = _buildSyntheticSnapshot(
-              asOfDate: weekStart,
-              goalType: goal,
-              dietType: diet,
-              allergies: allergies,
-              nutrientSummaries: summaries,
-            );
+        final weekStart = DateTime(2026, 12, 7);
+        for (final goal in GoalType.values) {
+          for (final diet in diets) {
+            for (final allergies in allergySets) {
+              final snap = _buildSyntheticSnapshot(
+                asOfDate: weekStart,
+                goalType: goal,
+                dietType: diet,
+                allergies: allergies,
+                nutrientSummaries: summaries,
+              );
 
-            final deck1 =
-                ChallengeGenerationService.generateAdaptiveChallengesV2(
-              snapshot: snap,
-              db: masterDb,
-              weekStart: weekStart,
-            );
-            final deck2 =
-                ChallengeGenerationService.generateAdaptiveChallengesV2(
-              snapshot: snap,
-              db: masterDb,
-              weekStart: weekStart,
-            );
+              final deck1 =
+                  ChallengeGenerationService.generateAdaptiveChallengesV2(
+                    snapshot: snap,
+                    db: masterDb,
+                    weekStart: weekStart,
+                  );
+              final deck2 =
+                  ChallengeGenerationService.generateAdaptiveChallengesV2(
+                    snapshot: snap,
+                    db: masterDb,
+                    weekStart: weekStart,
+                  );
 
-            // Determinism + 2+1 shape
-            expect(deck1.length, equals(3),
-                reason: '$goal x $diet x $allergies');
-            expect(deck1.where((c) => !c.isWildcard).length, equals(2));
-            expect(deck1.where((c) => c.isWildcard).length, equals(1));
-            for (var i = 0; i < 3; i++) {
-              expect(deck1[i].id, equals(deck2[i].id));
-              expect(deck1[i].templateId, equals(deck2[i].templateId));
-              expect(deck1[i].hintFoodIds, equals(deck2[i].hintFoodIds));
-            }
+              // Determinism + 2+1 shape
+              expect(
+                deck1.length,
+                equals(3),
+                reason: '$goal x $diet x $allergies',
+              );
+              expect(deck1.where((c) => !c.isWildcard).length, equals(2));
+              expect(deck1.where((c) => c.isWildcard).length, equals(1));
+              for (var i = 0; i < 3; i++) {
+                expect(deck1[i].id, equals(deck2[i].id));
+                expect(deck1[i].templateId, equals(deck2[i].templateId));
+                expect(deck1[i].hintFoodIds, equals(deck2[i].hintFoodIds));
+              }
 
-            // Verify every attached hint food against FoodCatalogTagger & schema caps
-            for (final ch in deck1) {
-              if (ch.hintFoodIds != null && ch.hintFoodIds!.isNotEmpty) {
-                expect(ch.hintFoodIds!.length, lessThanOrEqualTo(3));
-                for (final fid in ch.hintFoodIds!) {
-                  final foodRows = masterDb.select('''
+              // Verify every attached hint food against FoodCatalogTagger & schema caps
+              for (final ch in deck1) {
+                if (ch.hintFoodIds != null && ch.hintFoodIds!.isNotEmpty) {
+                  expect(ch.hintFoodIds!.length, lessThanOrEqualTo(3));
+                  for (final fid in ch.hintFoodIds!) {
+                    final foodRows = masterDb.select(
+                      '''
                     SELECT id, name, source, diet_tags, allergen_tags, tags_verified, is_single_ingredient
                     FROM foods WHERE id = ?;
-                  ''', [fid]);
-                  expect(foodRows, isNotEmpty);
-                  final f = foodRows.first;
-                  expect(f['is_single_ingredient'], equals(1));
-                  expect(f['tags_verified'], equals(1));
-                  expect(
-                    const {'ICMR-NIN IFCT 2017', 'ICMR_NIN_USDA'}
-                        .contains(f['source']),
-                    isTrue,
-                  );
-                  expect(
-                    FoodCatalogTagger.isCompatible(
-                      dietTags: f['diet_tags'] as String?,
-                      allergenTags: f['allergen_tags'] as String?,
-                      tagsVerified: (f['tags_verified'] as num).toInt(),
-                      dietType: diet,
-                      userAllergies: allergies,
-                    ),
-                    isTrue,
-                    reason:
-                        'Incompatible hint food ${f['name']} for $diet / $allergies',
-                  );
+                  ''',
+                      [fid],
+                    );
+                    expect(foodRows, isNotEmpty);
+                    final f = foodRows.first;
+                    expect(f['is_single_ingredient'], equals(1));
+                    expect(f['tags_verified'], equals(1));
+                    expect(
+                      const {
+                        'ICMR-NIN IFCT 2017',
+                        'ICMR_NIN_USDA',
+                      }.contains(f['source']),
+                      isTrue,
+                    );
+                    expect(
+                      FoodCatalogTagger.isCompatible(
+                        dietTags: f['diet_tags'] as String?,
+                        allergenTags: f['allergen_tags'] as String?,
+                        tagsVerified: (f['tags_verified'] as num).toInt(),
+                        dietType: diet,
+                        userAllergies: allergies,
+                      ),
+                      isTrue,
+                      reason:
+                          'Incompatible hint food ${f['name']} for $diet / $allergies',
+                    );
+                  }
                 }
               }
             }
           }
         }
-      }
 
-      // Report verified diet x nutrient hint coverage from real foods_master.db
-      final ngTemplates = ChallengeCatalogDefinitions.all
-          .where((t) =>
-              t.family == ChallengeFamily.nutrientGap && t.nutrientId != null)
-          .toList();
-      final buffer = StringBuffer()
-        ..writeln(
-            '\n=== Real foods_master.db Diet x Nutrient Hint Coverage ===');
-      var coveredPairs = 0;
-      var fallbackPairs = 0;
-      for (final spec in ngTemplates) {
-        final nid = spec.nutrientId!;
-        final perDiet = <String>[];
-        for (final diet in ['vegan', 'pure_veg', 'eggetarian', 'non_veg']) {
-          if (!spec.isEligibleFor(GoalType.fatLoss, diet)) {
-            perDiet.add('$diet:EXCLUDED');
-            continue;
-          }
-          final hints =
-              ChallengeGenerationService.findWholeFoodHintsForNutrient(
-            db: masterDb,
-            nutrientId: nid,
-            secondaryNutrientId: spec.secondaryNutrientId,
-            dietType: diet,
-            userAllergies: const {},
-            dailyCalorieTargetKcal: 1800.0,
-            gapAmount:
-                summaries.firstWhere((s) => s.nutrientId == nid).targetRda *
-                    0.40,
-            targetRda:
-                summaries.firstWhere((s) => s.nutrientId == nid).targetRda,
+        // Report verified diet x nutrient hint coverage from real foods_master.db
+        final ngTemplates = ChallengeCatalogDefinitions.all
+            .where(
+              (t) =>
+                  t.family == ChallengeFamily.nutrientGap &&
+                  t.nutrientId != null,
+            )
+            .toList();
+        final buffer = StringBuffer()
+          ..writeln(
+            '\n=== Real foods_master.db Diet x Nutrient Hint Coverage ===',
           );
-          if (hints.isEmpty) {
-            fallbackPairs++;
-            perDiet.add('$diet:HABIT_FALLBACK');
-          } else {
-            coveredPairs++;
-            perDiet.add(
-              '$diet:${hints.length}(${hints.map((h) => '${h.name} x${h.servingsPerDay}').join(', ')})',
-            );
+        var coveredPairs = 0;
+        var fallbackPairs = 0;
+        for (final spec in ngTemplates) {
+          final nid = spec.nutrientId!;
+          final perDiet = <String>[];
+          for (final diet in ['vegan', 'pure_veg', 'eggetarian', 'non_veg']) {
+            if (!spec.isEligibleFor(GoalType.fatLoss, diet)) {
+              perDiet.add('$diet:EXCLUDED');
+              continue;
+            }
+            final hints =
+                ChallengeGenerationService.findWholeFoodHintsForNutrient(
+                  db: masterDb,
+                  nutrientId: nid,
+                  secondaryNutrientId: spec.secondaryNutrientId,
+                  dietType: diet,
+                  userAllergies: const {},
+                  dailyCalorieTargetKcal: 1800.0,
+                  gapAmount:
+                      summaries
+                          .firstWhere((s) => s.nutrientId == nid)
+                          .targetRda *
+                      0.40,
+                  targetRda: summaries
+                      .firstWhere((s) => s.nutrientId == nid)
+                      .targetRda,
+                );
+            if (hints.isEmpty) {
+              fallbackPairs++;
+              perDiet.add('$diet:HABIT_FALLBACK');
+            } else {
+              coveredPairs++;
+              perDiet.add(
+                '$diet:${hints.length}(${hints.map((h) => '${h.name} x${h.servingsPerDay}').join(', ')})',
+              );
+            }
           }
+          buffer.writeln('${spec.id} (nid=$nid): ${perDiet.join(' | ')}');
         }
-        buffer.writeln('${spec.id} (nid=$nid): ${perDiet.join(' | ')}');
-      }
-      buffer.writeln(
-          'Covered pairs: $coveredPairs, Habit-fallback pairs: $fallbackPairs');
-      debugPrint(buffer.toString());
-      expect(coveredPairs, greaterThanOrEqualTo(30));
-    });
+        buffer.writeln(
+          'Covered pairs: $coveredPairs, Habit-fallback pairs: $fallbackPairs',
+        );
+        debugPrint(buffer.toString());
+        expect(coveredPairs, greaterThanOrEqualTo(30));
+      },
+    );
 
     test(
-        'Custom data-only ChallengeTemplateSpec across all 3 families instantiates & renders cleanly without engine changes',
-        () {
-      final dbFile = File('assets/database/foods_master.db');
-      expect(dbFile.existsSync(), isTrue);
-      final masterDb = sqlite3.open(dbFile.path, mode: OpenMode.readOnly);
-      addTearDown(masterDb.close);
+      'Custom data-only ChallengeTemplateSpec across all 3 families instantiates & renders cleanly without engine changes',
+      () {
+        final dbFile = File('assets/database/foods_master.db');
+        expect(dbFile.existsSync(), isTrue);
+        final masterDb = sqlite3.open(dbFile.path, mode: OpenMode.readOnly);
+        addTearDown(masterDb.close);
 
-      final weekStart = DateTime(2026, 12, 7);
-      final snap = _buildSyntheticSnapshot(
-        asOfDate: weekStart,
-        goalType: GoalType.fatLoss,
-        dietType: 'pure_veg',
-        dailyTargetKcal: 1800.0,
-        nutrientSummaries: [
-          const NutrientRdaSummary(
-            nutrientId: 1,
-            slug: 'iron',
-            displayName: 'Iron',
-            category: 'mineral',
-            unit: 'mg',
-            avgDailyIntake: 5.0,
-            coverageAdjustedDailyIntake: 5.0,
-            targetRda: 19.0,
-            isCustomGoal: false,
-            coverageRatio: 0.90,
-            pctRda: 26.3,
-            coverageAdjustedPctRda: 26.3,
-            deficitRatio: 0.74,
-            isEligibleDeficit: true,
-          ),
-        ],
-      );
-
-      const customCatalog = [
-        ChallengeTemplateSpec(
-          id: 'custom_ng_iron_data_only',
-          family: ChallengeFamily.nutrientGap,
-          titleTemplate: 'Custom {nutrient} Boost ({n}d)',
-          descriptionTemplate:
-              'Hit {nutrient} >= {threshold} or log {hintServings} on {n} days.',
-          ruleKind: ChallengeRuleKind.daysHit,
-          metric: 'nutrient_rda',
-          signalGroup: 'custom_iron',
-          nutrientId: 1,
-          params: {
-            'nutrientLabel': 'Iron',
-            'rdaThresholdPct': 80.0,
-            'minDays': 3,
-            'maxDays': 5,
-          },
-          dataNeeds: ChallengeDataNeeds(
-            minLoggedDays: 3,
-            minMicroCoverageRatio: 0.60,
-          ),
-          legacyChallengeType: ChallengeType.micronutrientFix,
-        ),
-        ChallengeTemplateSpec(
-          id: 'custom_hab_fermented_foods',
-          family: ChallengeFamily.habit,
-          titleTemplate: 'Custom Fermented Foods ({n}d)',
-          descriptionTemplate:
-              'Log >= {target} fermented serving(s) on {n} days.',
-          ruleKind: ChallengeRuleKind.daysHit,
-          metric: 'custom_fermented_servings',
-          signalGroup: 'custom_gut',
-          params: {
-            'defaultDays': 4,
-            'minDays': 3,
-            'maxDays': 6,
-            'target': 2,
-            'threshold': 2.0,
-            'defaultSeverity': 0.70,
-          },
-          dataNeeds: ChallengeDataNeeds(minLoggedDays: 3),
-          legacyChallengeType: ChallengeType.produceBooster,
-        ),
-        ChallengeTemplateSpec(
-          id: 'custom_wc_screen_free_dinner',
-          family: ChallengeFamily.wildcard,
-          titleTemplate: 'Custom Mindful Meal ({n} {unit})',
-          descriptionTemplate:
-              'Enjoy {n} distraction-free dinner under {kcalTarget} kcal.',
-          ruleKind: ChallengeRuleKind.singleDay,
-          metric: 'custom_mindful_dinner_day',
-          signalGroup: 'custom_wildcard_mindful',
-          wildcardSubtype: 'mindful_dinner',
-          params: {'minMinutes': 20},
-          dataNeeds: ChallengeDataNeeds(minLoggedDays: 1),
-          unit: 'day',
-          legacyChallengeType: ChallengeType.produceBooster,
-        ),
-      ];
-
-      final deck = ChallengeGenerationService.generateAdaptiveChallengesV2(
-        snapshot: snap,
-        db: masterDb,
-        weekStart: weekStart,
-        catalog: customCatalog,
-      );
-
-      expect(deck.length, equals(3));
-      expect(
-        deck.map((c) => c.templateId).toSet(),
-        equals({
-          'custom_ng_iron_data_only',
-          'custom_hab_fermented_foods',
-          'custom_wc_screen_free_dinner',
-        }),
-      );
-
-      for (final ch in deck) {
-        expect(ch.title.contains('{'), isFalse,
-            reason: 'Unrendered placeholder in title: ${ch.title}');
-        expect(ch.description.contains('{'), isFalse,
-            reason: 'Unrendered placeholder in desc: ${ch.description}');
-      }
-
-      final ng =
-          deck.firstWhere((c) => c.templateId == 'custom_ng_iron_data_only');
-      expect(ng.title, startsWith('Custom Iron Boost ('));
-      expect(ng.description, contains('15mg'));
-      expect(ng.description, contains(' x '));
-      final hab =
-          deck.firstWhere((c) => c.templateId == 'custom_hab_fermented_foods');
-      expect(hab.title, equals('Custom Fermented Foods (4d)'));
-      expect(
-          hab.description, equals('Log >= 2 fermented serving(s) on 4 days.'));
-      final wc = deck
-          .firstWhere((c) => c.templateId == 'custom_wc_screen_free_dinner');
-      expect(wc.title, equals('Custom Mindful Meal (1 day)'));
-      expect(wc.description,
-          equals('Enjoy 1 distraction-free dinner under 1800 kcal.'));
-    });
-
-    test(
-        'Per-food hintServingsByFoodId strictly obeys calorie & class gram caps across every hintFoodId',
-        () {
-      final dbFile = File('assets/database/foods_master.db');
-      expect(dbFile.existsSync(), isTrue);
-      final masterDb = sqlite3.open(dbFile.path, mode: OpenMode.readOnly);
-      addTearDown(masterDb.close);
-
-      // Verify Soy Milk subgroup and Amaranth leafy_greens classification
-      expect(
-        WholeFoodHintClassifier.foodSubgroup(
-            'Soy Milk (Unsweetened)', 'Dairy & Beverages'),
-        equals('soy'),
-      );
-      expect(
-        WholeFoodHintClassifier.foodSubgroup(
-            'Amaranth Leaves (Chaulai/Keerai)', 'Fruits & Produce'),
-        equals('leafy_greens'),
-      );
-
-      const targetCalories = 1800.0;
-      const kcalCap = 216.0; // min(250, 0.12 * 1800)
-      final weekStart = DateTime(2026, 12, 7);
-      final unitsByFood =
-          WholeFoodHintClassifier.loadPortionUnitsByFood(masterDb);
-
-      final nutrientDefs = masterDb
-          .select(
-              'SELECT id, slug, display_name, category, unit, default_rda_male FROM nutrient_definitions ORDER BY id;')
-          .toList();
-      const forbiddenIds = {4, 6, 25, 30, 31, 32};
-      final summaries = <NutrientRdaSummary>[
-        for (final r in nutrientDefs)
-          NutrientRdaSummary(
-            nutrientId: (r['id'] as num).toInt(),
-            slug: r['slug'] as String,
-            displayName: r['display_name'] as String,
-            category: r['category'] as String,
-            unit: r['unit'] as String,
-            avgDailyIntake: (r['default_rda_male'] as num).toDouble() * 0.40,
-            coverageAdjustedDailyIntake:
-                (r['default_rda_male'] as num).toDouble() * 0.40,
-            targetRda: (r['default_rda_male'] as num).toDouble(),
-            isCustomGoal: false,
-            coverageRatio: 0.90,
-            pctRda: 40.0,
-            coverageAdjustedPctRda: 40.0,
-            deficitRatio:
-                !forbiddenIds.contains((r['id'] as num).toInt()) ? 0.60 : 0.0,
-            isEligibleDeficit:
-                !forbiddenIds.contains((r['id'] as num).toInt()) &&
-                    (r['default_rda_male'] as num).toDouble() > 0,
-          ),
-      ];
-
-      // Check every nutrient_gap template across all 4 diets
-      final ngSpecs = ChallengeCatalogDefinitions.all
-          .where((s) => s.family == ChallengeFamily.nutrientGap)
-          .toList();
-      for (final diet in ['vegan', 'pure_veg', 'eggetarian', 'non_veg']) {
+        final weekStart = DateTime(2026, 12, 7);
         final snap = _buildSyntheticSnapshot(
           asOfDate: weekStart,
           goalType: GoalType.fatLoss,
-          dietType: diet,
-          avgDailyProteinG: 65.0,
-          proteinTargetG: 150.0,
-          dailyTargetKcal: targetCalories,
-          nutrientSummaries: summaries,
+          dietType: 'pure_veg',
+          dailyTargetKcal: 1800.0,
+          nutrientSummaries: [
+            const NutrientRdaSummary(
+              nutrientId: 1,
+              slug: 'iron',
+              displayName: 'Iron',
+              category: 'mineral',
+              unit: 'mg',
+              avgDailyIntake: 5.0,
+              coverageAdjustedDailyIntake: 5.0,
+              targetRda: 19.0,
+              isCustomGoal: false,
+              coverageRatio: 0.90,
+              pctRda: 26.3,
+              coverageAdjustedPctRda: 26.3,
+              deficitRatio: 0.74,
+              isEligibleDeficit: true,
+            ),
+          ],
         );
+
+        const customCatalog = [
+          ChallengeTemplateSpec(
+            id: 'custom_ng_iron_data_only',
+            family: ChallengeFamily.nutrientGap,
+            titleTemplate: 'Custom {nutrient} Boost ({n}d)',
+            descriptionTemplate:
+                'Hit {nutrient} >= {threshold} or log {hintServings} on {n} days.',
+            ruleKind: ChallengeRuleKind.daysHit,
+            metric: 'nutrient_rda',
+            signalGroup: 'custom_iron',
+            nutrientId: 1,
+            params: {
+              'nutrientLabel': 'Iron',
+              'rdaThresholdPct': 80.0,
+              'minDays': 3,
+              'maxDays': 5,
+            },
+            dataNeeds: ChallengeDataNeeds(
+              minLoggedDays: 3,
+              minMicroCoverageRatio: 0.60,
+            ),
+            legacyChallengeType: ChallengeType.micronutrientFix,
+          ),
+          ChallengeTemplateSpec(
+            id: 'custom_hab_fermented_foods',
+            family: ChallengeFamily.habit,
+            titleTemplate: 'Custom Fermented Foods ({n}d)',
+            descriptionTemplate:
+                'Log >= {target} fermented serving(s) on {n} days.',
+            ruleKind: ChallengeRuleKind.daysHit,
+            metric: 'custom_fermented_servings',
+            signalGroup: 'custom_gut',
+            params: {
+              'defaultDays': 4,
+              'minDays': 3,
+              'maxDays': 6,
+              'target': 2,
+              'threshold': 2.0,
+              'defaultSeverity': 0.70,
+            },
+            dataNeeds: ChallengeDataNeeds(minLoggedDays: 3),
+            legacyChallengeType: ChallengeType.produceBooster,
+          ),
+          ChallengeTemplateSpec(
+            id: 'custom_wc_screen_free_dinner',
+            family: ChallengeFamily.wildcard,
+            titleTemplate: 'Custom Mindful Meal ({n} {unit})',
+            descriptionTemplate:
+                'Enjoy {n} distraction-free dinner under {kcalTarget} kcal.',
+            ruleKind: ChallengeRuleKind.singleDay,
+            metric: 'custom_mindful_dinner_day',
+            signalGroup: 'custom_wildcard_mindful',
+            wildcardSubtype: 'mindful_dinner',
+            params: {'minMinutes': 20},
+            dataNeeds: ChallengeDataNeeds(minLoggedDays: 1),
+            unit: 'day',
+            legacyChallengeType: ChallengeType.produceBooster,
+          ),
+        ];
+
         final deck = ChallengeGenerationService.generateAdaptiveChallengesV2(
           snapshot: snap,
           db: masterDb,
           weekStart: weekStart,
-          catalog: [
-            ...ngSpecs,
-            ...ChallengeCatalogDefinitions.all
-                .where((s) => s.family == ChallengeFamily.wildcard),
-          ],
+          catalog: customCatalog,
+        );
+
+        expect(deck.length, equals(3));
+        expect(
+          deck.map((c) => c.templateId).toSet(),
+          equals({
+            'custom_ng_iron_data_only',
+            'custom_hab_fermented_foods',
+            'custom_wc_screen_free_dinner',
+          }),
         );
 
         for (final ch in deck) {
-          if (ch.hintFoodIds == null || ch.hintFoodIds!.isEmpty) continue;
-          final payload = jsonDecode(ch.rulePayload!) as Map<String, dynamic>;
-          final servingsMap =
-              (payload['hintServingsByFoodId'] as Map).cast<String, dynamic>();
-          expect(payload.containsKey('kServings'), isFalse);
+          expect(
+            ch.title.contains('{'),
+            isFalse,
+            reason: 'Unrendered placeholder in title: ${ch.title}',
+          );
+          expect(
+            ch.description.contains('{'),
+            isFalse,
+            reason: 'Unrendered placeholder in desc: ${ch.description}',
+          );
+        }
 
-          for (final fid in ch.hintFoodIds!) {
-            final servings = (servingsMap['$fid'] as num).toInt();
-            expect(servings, greaterThanOrEqualTo(1));
-            final f = masterDb.select(
+        final ng = deck.firstWhere(
+          (c) => c.templateId == 'custom_ng_iron_data_only',
+        );
+        expect(ng.title, startsWith('Custom Iron Boost ('));
+        expect(ng.description, contains('15mg'));
+        expect(ng.description, contains(' x '));
+        final hab = deck.firstWhere(
+          (c) => c.templateId == 'custom_hab_fermented_foods',
+        );
+        expect(hab.title, equals('Custom Fermented Foods (4d)'));
+        expect(
+          hab.description,
+          equals('Log >= 2 fermented serving(s) on 4 days.'),
+        );
+        final wc = deck.firstWhere(
+          (c) => c.templateId == 'custom_wc_screen_free_dinner',
+        );
+        expect(wc.title, equals('Custom Mindful Meal (1 day)'));
+        expect(
+          wc.description,
+          equals('Enjoy 1 distraction-free dinner under 1800 kcal.'),
+        );
+      },
+    );
+
+    test(
+      'Per-food hintServingsByFoodId strictly obeys calorie & class gram caps across every hintFoodId',
+      () {
+        final dbFile = File('assets/database/foods_master.db');
+        expect(dbFile.existsSync(), isTrue);
+        final masterDb = sqlite3.open(dbFile.path, mode: OpenMode.readOnly);
+        addTearDown(masterDb.close);
+
+        // Verify Soy Milk subgroup and Amaranth leafy_greens classification
+        expect(
+          WholeFoodHintClassifier.foodSubgroup(
+            'Soy Milk (Unsweetened)',
+            'Dairy & Beverages',
+          ),
+          equals('soy'),
+        );
+        expect(
+          WholeFoodHintClassifier.foodSubgroup(
+            'Amaranth Leaves (Chaulai/Keerai)',
+            'Fruits & Produce',
+          ),
+          equals('leafy_greens'),
+        );
+
+        const targetCalories = 1800.0;
+        const kcalCap = 216.0; // min(250, 0.12 * 1800)
+        final weekStart = DateTime(2026, 12, 7);
+        final unitsByFood = WholeFoodHintClassifier.loadPortionUnitsByFood(
+          masterDb,
+        );
+
+        final nutrientDefs = masterDb
+            .select(
+              'SELECT id, slug, display_name, category, unit, default_rda_male FROM nutrient_definitions ORDER BY id;',
+            )
+            .toList();
+        const forbiddenIds = {4, 6, 25, 30, 31, 32};
+        final summaries = <NutrientRdaSummary>[
+          for (final r in nutrientDefs)
+            NutrientRdaSummary(
+              nutrientId: (r['id'] as num).toInt(),
+              slug: r['slug'] as String,
+              displayName: r['display_name'] as String,
+              category: r['category'] as String,
+              unit: r['unit'] as String,
+              avgDailyIntake: (r['default_rda_male'] as num).toDouble() * 0.40,
+              coverageAdjustedDailyIntake:
+                  (r['default_rda_male'] as num).toDouble() * 0.40,
+              targetRda: (r['default_rda_male'] as num).toDouble(),
+              isCustomGoal: false,
+              coverageRatio: 0.90,
+              pctRda: 40.0,
+              coverageAdjustedPctRda: 40.0,
+              deficitRatio: !forbiddenIds.contains((r['id'] as num).toInt())
+                  ? 0.60
+                  : 0.0,
+              isEligibleDeficit:
+                  !forbiddenIds.contains((r['id'] as num).toInt()) &&
+                  (r['default_rda_male'] as num).toDouble() > 0,
+            ),
+        ];
+
+        // Check every nutrient_gap template across all 4 diets
+        final ngSpecs = ChallengeCatalogDefinitions.all
+            .where((s) => s.family == ChallengeFamily.nutrientGap)
+            .toList();
+        for (final diet in ['vegan', 'pure_veg', 'eggetarian', 'non_veg']) {
+          final snap = _buildSyntheticSnapshot(
+            asOfDate: weekStart,
+            goalType: GoalType.fatLoss,
+            dietType: diet,
+            avgDailyProteinG: 65.0,
+            proteinTargetG: 150.0,
+            dailyTargetKcal: targetCalories,
+            nutrientSummaries: summaries,
+          );
+          final deck = ChallengeGenerationService.generateAdaptiveChallengesV2(
+            snapshot: snap,
+            db: masterDb,
+            weekStart: weekStart,
+            catalog: [
+              ...ngSpecs,
+              ...ChallengeCatalogDefinitions.all.where(
+                (s) => s.family == ChallengeFamily.wildcard,
+              ),
+            ],
+          );
+
+          for (final ch in deck) {
+            if (ch.hintFoodIds == null || ch.hintFoodIds!.isEmpty) continue;
+            final payload = jsonDecode(ch.rulePayload!) as Map<String, dynamic>;
+            final servingsMap = (payload['hintServingsByFoodId'] as Map)
+                .cast<String, dynamic>();
+            expect(payload.containsKey('kServings'), isFalse);
+
+            for (final fid in ch.hintFoodIds!) {
+              final servings = (servingsMap['$fid'] as num).toInt();
+              expect(servings, greaterThanOrEqualTo(1));
+              final f = masterDb.select(
                 'SELECT name, category, calories FROM foods WHERE id = ?;',
-                [fid]).first;
-            final name = f['name'] as String;
-            final cat = f['category'] as String;
-            final cal100 = (f['calories'] as num).toDouble();
-            final serving = WholeFoodHintClassifier.pickServingUnit(
-              foodName: name,
-              category: cat,
-              caloriesPer100g: cal100,
-              kcalCap: kcalCap,
-              units: unitsByFood[fid] ?? const [],
-            )!;
-            final totalKcal = servings * cal100 * (serving.grams / 100.0);
-            final totalGrams = servings * serving.grams;
-            final maxGrams = WholeFoodHintClassifier.classMaxGrams(name, cat);
+                [fid],
+              ).first;
+              final name = f['name'] as String;
+              final cat = f['category'] as String;
+              final cal100 = (f['calories'] as num).toDouble();
+              final serving = WholeFoodHintClassifier.pickServingUnit(
+                foodName: name,
+                category: cat,
+                caloriesPer100g: cal100,
+                kcalCap: kcalCap,
+                units: unitsByFood[fid] ?? const [],
+              )!;
+              final totalKcal = servings * cal100 * (serving.grams / 100.0);
+              final totalGrams = servings * serving.grams;
+              final maxGrams = WholeFoodHintClassifier.classMaxGrams(name, cat);
 
-            expect(
-              totalKcal,
-              lessThanOrEqualTo(kcalCap + 0.01),
-              reason:
-                  '$name ($servings x ${serving.name}) = $totalKcal kcal > $kcalCap',
-            );
-            expect(
-              totalGrams,
-              lessThanOrEqualTo(maxGrams + 0.01),
-              reason: '$name ($servings x ${serving.grams}g) > $maxGrams g',
-            );
-            final shortName = WholeFoodHintClassifier.shortFoodName(name);
-            expect(ch.description, contains('$servings x $shortName'));
+              expect(
+                totalKcal,
+                lessThanOrEqualTo(kcalCap + 0.01),
+                reason:
+                    '$name ($servings x ${serving.name}) = $totalKcal kcal > $kcalCap',
+              );
+              expect(
+                totalGrams,
+                lessThanOrEqualTo(maxGrams + 0.01),
+                reason: '$name ($servings x ${serving.grams}g) > $maxGrams g',
+              );
+              final shortName = WholeFoodHintClassifier.shortFoodName(name);
+              expect(ch.description, contains('$servings x $shortName'));
+            }
           }
         }
-      }
-    });
+      },
+    );
   });
 }

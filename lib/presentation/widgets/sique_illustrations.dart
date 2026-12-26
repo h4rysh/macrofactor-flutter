@@ -5,10 +5,7 @@ import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 
 /// Minimal geometric plate with a subtle orbital ring for empty food log states.
 class SiquePlateIllustration extends StatelessWidget {
-  const SiquePlateIllustration({
-    super.key,
-    this.size = 88,
-  });
+  const SiquePlateIllustration({super.key, this.size = 88});
 
   final double size;
 
@@ -80,11 +77,7 @@ class _SiquePlatePainter extends CustomPainter {
       center.dx + math.cos(nodeAngle) * radius * 1.26,
       center.dy + math.sin(nodeAngle) * radius * 1.26,
     );
-    canvas.drawCircle(
-      nodeOffset,
-      3.0,
-      Paint()..color = accentColor,
-    );
+    canvas.drawCircle(nodeOffset, 3.0, Paint()..color = accentColor);
   }
 
   @override
@@ -96,10 +89,7 @@ class _SiquePlatePainter extends CustomPainter {
 
 /// Calm metabolic trend curve with a today anchor dot for empty weight trend states.
 class SiqueTrendWaveIllustration extends StatelessWidget {
-  const SiqueTrendWaveIllustration({
-    super.key,
-    this.size = 84,
-  });
+  const SiqueTrendWaveIllustration({super.key, this.size = 84});
 
   final double size;
 
@@ -168,11 +158,7 @@ class _SiqueTrendWavePainter extends CustomPainter {
       7.0,
       Paint()..color = anchorColor.withValues(alpha: 0.18),
     );
-    canvas.drawCircle(
-      anchor,
-      3.5,
-      Paint()..color = anchorColor,
-    );
+    canvas.drawCircle(anchor, 3.5, Paint()..color = anchorColor);
   }
 
   @override
@@ -184,10 +170,7 @@ class _SiqueTrendWavePainter extends CustomPainter {
 
 /// Refined concentric metabolic rings with subtle ambient glow for WelcomeScreen.
 class SiqueMetabolicOrbIllustration extends StatelessWidget {
-  const SiqueMetabolicOrbIllustration({
-    super.key,
-    this.size = 112,
-  });
+  const SiqueMetabolicOrbIllustration({super.key, this.size = 112});
 
   final double size;
 
@@ -274,11 +257,7 @@ class _SiqueMetabolicOrbPainter extends CustomPainter {
     );
 
     // Center core dot.
-    canvas.drawCircle(
-      center,
-      4.0,
-      Paint()..color = coreColor,
-    );
+    canvas.drawCircle(center, 4.0, Paint()..color = coreColor);
   }
 
   @override
@@ -292,10 +271,7 @@ class _SiqueMetabolicOrbPainter extends CustomPainter {
 
 /// Minimal geometric completion emblem for WeeklyChallengeCard & CheckinReviewSheet.
 class SiqueTrophyRingIllustration extends StatelessWidget {
-  const SiqueTrophyRingIllustration({
-    super.key,
-    this.size = 44,
-  });
+  const SiqueTrophyRingIllustration({super.key, this.size = 44});
 
   final double size;
 
@@ -332,11 +308,7 @@ class _SiqueTrophyRingPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.shortestSide * 0.38;
 
-    canvas.drawCircle(
-      center,
-      radius * 1.22,
-      Paint()..color = glowColor,
-    );
+    canvas.drawCircle(center, radius * 1.22, Paint()..color = glowColor);
 
     canvas.drawCircle(
       center,

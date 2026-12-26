@@ -97,69 +97,88 @@ void main() {
       createdAt: DateTime(2026, 11, 20, 9, 0),
     );
 
-    test('Encodes and decodes full 7-table backup with high fidelity roundtrip',
-        () {
-      final jsonStr = BackupCodec.encodeBackup(
-        profile: sampleProfile,
-        foodLogs: [sampleFood],
-        weightLogs: [sampleWeight],
-        workoutSessions: [sampleWorkout],
-        expenditureHistory: [sampleExpenditure],
-        coachingCheckIns: [sampleCheckIn],
-        dayCompletions: {'2026-11-20': true},
-        appSettings: {'staple_preference': 'paneer'},
-      );
+    test(
+      'Encodes and decodes full 7-table backup with high fidelity roundtrip',
+      () {
+        final jsonStr = BackupCodec.encodeBackup(
+          profile: sampleProfile,
+          foodLogs: [sampleFood],
+          weightLogs: [sampleWeight],
+          workoutSessions: [sampleWorkout],
+          expenditureHistory: [sampleExpenditure],
+          coachingCheckIns: [sampleCheckIn],
+          dayCompletions: {'2026-11-20': true},
+          appSettings: {'staple_preference': 'paneer'},
+        );
 
-      expect(jsonStr, contains('"app": "Sique"'));
-      expect(jsonStr, contains('"schemaVersion": 8'));
-      expect(jsonStr, contains('"Rohan Sharma"'));
-      expect(jsonStr, contains('"dateOfBirth": "1997-06-15"'));
-      expect(jsonStr, contains('"Paneer Bhurji"'));
-      expect(jsonStr, contains('"Upper Body Strength"'));
+        expect(jsonStr, contains('"app": "Sique"'));
+        expect(jsonStr, contains('"schemaVersion": 8'));
+        expect(jsonStr, contains('"Rohan Sharma"'));
+        expect(jsonStr, contains('"dateOfBirth": "1997-06-15"'));
+        expect(jsonStr, contains('"Paneer Bhurji"'));
+        expect(jsonStr, contains('"Upper Body Strength"'));
 
-      final decoded = BackupCodec.decodeAndValidate(jsonStr);
+        final decoded = BackupCodec.decodeAndValidate(jsonStr);
 
-      expect(decoded.schemaVersion, equals(8));
-      expect(decoded.profile, isNotNull);
-      expect(decoded.profile!.name, equals('Rohan Sharma'));
-      expect(decoded.profile!.dateOfBirth, equals('1997-06-15'));
-      expect(decoded.profile!.currentWeightKg, equals(82.5));
-      expect(decoded.profile!.goalType, equals(GoalType.fatLoss));
-      expect(
-          decoded.profile!.proteinPreference, equals(ProteinPreference.high));
+        expect(decoded.schemaVersion, equals(8));
+        expect(decoded.profile, isNotNull);
+        expect(decoded.profile!.name, equals('Rohan Sharma'));
+        expect(decoded.profile!.dateOfBirth, equals('1997-06-15'));
+        expect(decoded.profile!.currentWeightKg, equals(82.5));
+        expect(decoded.profile!.goalType, equals(GoalType.fatLoss));
+        expect(
+          decoded.profile!.proteinPreference,
+          equals(ProteinPreference.high),
+        );
 
-      expect(decoded.weightLogs.length, equals(1));
-      expect(decoded.weightLogs.first.weightKg, equals(82.4));
-      expect(decoded.weightLogs.first.note, equals('Morning fasted'));
-      expect(decoded.weightLogs.first.source, equals('smart_scale'));
+        expect(decoded.weightLogs.length, equals(1));
+        expect(decoded.weightLogs.first.weightKg, equals(82.4));
+        expect(decoded.weightLogs.first.note, equals('Morning fasted'));
+        expect(decoded.weightLogs.first.source, equals('smart_scale'));
 
-      expect(decoded.foodLogs.length, equals(1));
-      expect(decoded.foodLogs.first.foodName, equals('Paneer Bhurji'));
-      expect(decoded.foodLogs.first.mealType, equals(MealType.breakfast));
-      expect(decoded.foodLogs.first.calories, equals(340.0));
-      expect(decoded.foodLogs.first.oilModifier, equals(OilModifier.standard));
+        expect(decoded.foodLogs.length, equals(1));
+        expect(decoded.foodLogs.first.foodName, equals('Paneer Bhurji'));
+        expect(decoded.foodLogs.first.mealType, equals(MealType.breakfast));
+        expect(decoded.foodLogs.first.calories, equals(340.0));
+        expect(
+          decoded.foodLogs.first.oilModifier,
+          equals(OilModifier.standard),
+        );
 
-      expect(decoded.workoutSessions.length, equals(1));
-      expect(
-          decoded.workoutSessions.first.title, equals('Upper Body Strength'));
-      expect(decoded.workoutSessions.first.durationMinutes, equals(75));
+        expect(decoded.workoutSessions.length, equals(1));
+        expect(
+          decoded.workoutSessions.first.title,
+          equals('Upper Body Strength'),
+        );
+        expect(decoded.workoutSessions.first.durationMinutes, equals(75));
 
-      expect(decoded.expenditureHistory.length, equals(1));
-      expect(decoded.expenditureHistory.first.expenditureKcal, equals(2650.0));
+        expect(decoded.expenditureHistory.length, equals(1));
+        expect(
+          decoded.expenditureHistory.first.expenditureKcal,
+          equals(2650.0),
+        );
 
-      expect(decoded.coachingCheckIns.length, equals(1));
-      expect(
-          decoded.coachingCheckIns.first.recommendedCalories, equals(2350.0));
+        expect(decoded.coachingCheckIns.length, equals(1));
+        expect(
+          decoded.coachingCheckIns.first.recommendedCalories,
+          equals(2350.0),
+        );
 
-      expect(decoded.dayCompletions['2026-11-20'], isTrue);
-      expect(decoded.appSettings['staple_preference'], equals('paneer'));
-    });
+        expect(decoded.dayCompletions['2026-11-20'], isTrue);
+        expect(decoded.appSettings['staple_preference'], equals('paneer'));
+      },
+    );
 
     test('Rejects invalid JSON root (non-object)', () {
       expect(
         () => BackupCodec.decodeAndValidate('["not", "an", "object"]'),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            contains('root must be a JSON object'))),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('root must be a JSON object'),
+          ),
+        ),
       );
     });
 
@@ -172,8 +191,13 @@ void main() {
 
       expect(
         () => BackupCodec.decodeAndValidate(foreignBackup),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            contains('missing Sique app signature'))),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('missing Sique app signature'),
+          ),
+        ),
       );
     });
 
@@ -186,25 +210,25 @@ void main() {
 
       expect(
         () => BackupCodec.decodeAndValidate(futureBackup),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            contains('Incompatible backup schema version: 9'))),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('Incompatible backup schema version: 9'),
+          ),
+        ),
       );
     });
 
     test('Rejects invalid schema version <= 0 or missing', () {
-      final invalidZero = json.encode({
-        'app': 'Sique',
-        'schemaVersion': 0,
-      });
+      final invalidZero = json.encode({'app': 'Sique', 'schemaVersion': 0});
 
       expect(
         () => BackupCodec.decodeAndValidate(invalidZero),
         throwsA(isA<FormatException>()),
       );
 
-      final missingVersion = json.encode({
-        'app': 'Sique',
-      });
+      final missingVersion = json.encode({'app': 'Sique'});
 
       expect(
         () => BackupCodec.decodeAndValidate(missingVersion),
@@ -229,10 +253,7 @@ void main() {
     });
 
     test('Handles empty and null log arrays gracefully without throwing', () {
-      final minimalJson = json.encode({
-        'app': 'Sique',
-        'schemaVersion': 4,
-      });
+      final minimalJson = json.encode({'app': 'Sique', 'schemaVersion': 4});
 
       final decoded = BackupCodec.decodeAndValidate(minimalJson);
       expect(decoded.schemaVersion, equals(4));
@@ -280,7 +301,7 @@ void main() {
             'isAccepted': true,
             'statusNote': 'On track',
             'createdAt': '2026-11-29T08:05:00.000Z',
-          }
+          },
         ],
         'weeklyChallenges': [
           {
@@ -297,7 +318,7 @@ void main() {
             'week_start_date': '2026-11-24',
             'week_end_date': '2026-11-30',
             'created_at': '2026-11-24T07:00:00.000Z',
-          }
+          },
         ],
         'customFoods': [
           {
@@ -315,7 +336,7 @@ void main() {
             'source': 'Custom',
             'aliases': 'granola',
             'isVerified': false,
-          }
+          },
         ],
       });
 
@@ -360,8 +381,9 @@ void main() {
       // Wave 1b security hardening remaps customFoods with id >= 0 to negative IDs
       // so user backups can never overwrite bundled catalog rows (id > 0).
       final foodRow = db.rawDb.select(
-          'SELECT * FROM foods WHERE id < 0 AND name = ?;',
-          [customFood.name]).single;
+        'SELECT * FROM foods WHERE id < 0 AND name = ?;',
+        [customFood.name],
+      ).single;
       expect(foodRow['id'] as int, lessThan(0));
       expect(foodRow['diet_tags'], isNull);
       expect(foodRow['allergen_tags'], isNull);
@@ -370,266 +392,294 @@ void main() {
     });
 
     test(
-        'v8_backup_round_trip_with_biometrics_allergies_and_rollback_snapshots',
-        () {
-      final profileV8 = sampleProfile.copyWith(
-        allergies: {'nuts', 'dairy', 'shellfish'},
-      );
+      'v8_backup_round_trip_with_biometrics_allergies_and_rollback_snapshots',
+      () {
+        final profileV8 = sampleProfile.copyWith(
+          allergies: {'nuts', 'dairy', 'shellfish'},
+        );
 
-      final checkInV8 = CoachingCheckIn(
-        id: 'chk_v8_1',
-        checkInDate: DateTime(2026, 12, 6),
-        previousCalories: 2200.0,
-        recommendedCalories: 2050.0,
-        expenditureKcal: 2550.0,
-        weightTrendKg: 81.4,
-        isAccepted: true,
-        statusNote: 'Protein protection + deficit softening applied',
-        createdAt: DateTime(2026, 12, 6, 9, 0),
-        rawCalorieDelta: -180.0,
-        dampedCalorieDelta: -150.0,
-        wasClamped: false,
-        silentRecompDetected: false,
-        signalSummaryJson: '{"avgSteps7":9200,"excludedDays":1}',
-        appliedModificationsJson: '{"proteinProtection":true}',
-        previousProgramJson: '{"dailyAverageCalories":2200.0}',
-        previousProfileJson: '{"weeklyRateOfChangePct":-0.75}',
-        previousChallengesJson: '[{"id":"old_ch_1"}]',
-      );
+        final checkInV8 = CoachingCheckIn(
+          id: 'chk_v8_1',
+          checkInDate: DateTime(2026, 12, 6),
+          previousCalories: 2200.0,
+          recommendedCalories: 2050.0,
+          expenditureKcal: 2550.0,
+          weightTrendKg: 81.4,
+          isAccepted: true,
+          statusNote: 'Protein protection + deficit softening applied',
+          createdAt: DateTime(2026, 12, 6, 9, 0),
+          rawCalorieDelta: -180.0,
+          dampedCalorieDelta: -150.0,
+          wasClamped: false,
+          silentRecompDetected: false,
+          signalSummaryJson: '{"avgSteps7":9200,"excludedDays":1}',
+          appliedModificationsJson: '{"proteinProtection":true}',
+          previousProgramJson: '{"dailyAverageCalories":2200.0}',
+          previousProfileJson: '{"weeklyRateOfChangePct":-0.75}',
+          previousChallengesJson: '[{"id":"old_ch_1"}]',
+        );
 
-      final foodGapChallenge = WeeklyChallengeModel(
-        id: 'ch_v8_gap',
-        userId: 'athlete_001',
-        type: ChallengeType.micronutrientFix,
-        title: 'Close Iron Gap',
-        description: 'Add 1 serving palak or moong on 4d',
-        targetMetric: 'nutrient:1',
-        targetValue: 4.0,
-        currentValue: 1.0,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: DateTime(2026, 12, 1),
-        weekEndDate: DateTime(2026, 12, 7),
-        createdAt: DateTime(2026, 12, 1, 8, 0),
-        templateId: 'ng_iron',
-        ruleKind: 'food_gap',
-        rulePayload: '{"nutrientId":1,"k":1,"minGrams":100}',
-        hintFoodIds: const [5251, 8158],
-        isWildcard: false,
-      );
-
-      final wildcardChallenge = WeeklyChallengeModel(
-        id: 'ch_v8_wc',
-        userId: 'athlete_001',
-        type: ChallengeType.proteinAnchor,
-        title: '800 kcal Spike Day',
-        description: 'High-protein low-kcal reset day',
-        targetMetric: 'single_day',
-        targetValue: 1.0,
-        currentValue: 0.0,
-        unit: 'day',
-        status: ChallengeStatus.active,
-        weekStartDate: DateTime(2026, 12, 1),
-        weekEndDate: DateTime(2026, 12, 7),
-        createdAt: DateTime(2026, 12, 1, 8, 0),
-        templateId: 'wc_spike_800',
-        ruleKind: 'wildcard',
-        rulePayload: '{"subtype":"kcal_cap","kcalMin":250,"kcalMax":800}',
-        hintFoodIds: const [],
-        isWildcard: true,
-      );
-
-      final biometrics = [
-        DailyBiometricsEntry(
-          date: '2026-12-05',
+        final foodGapChallenge = WeeklyChallengeModel(
+          id: 'ch_v8_gap',
           userId: 'athlete_001',
-          steps: 9420,
+          type: ChallengeType.micronutrientFix,
+          title: 'Close Iron Gap',
+          description: 'Add 1 serving palak or moong on 4d',
+          targetMetric: 'nutrient:1',
+          targetValue: 4.0,
+          currentValue: 1.0,
+          unit: 'days',
+          status: ChallengeStatus.active,
+          weekStartDate: DateTime(2026, 12, 1),
+          weekEndDate: DateTime(2026, 12, 7),
+          createdAt: DateTime(2026, 12, 1, 8, 0),
+          templateId: 'ng_iron',
+          ruleKind: 'food_gap',
+          rulePayload: '{"nutrientId":1,"k":1,"minGrams":100}',
+          hintFoodIds: const [5251, 8158],
+          isWildcard: false,
+        );
+
+        final wildcardChallenge = WeeklyChallengeModel(
+          id: 'ch_v8_wc',
+          userId: 'athlete_001',
+          type: ChallengeType.proteinAnchor,
+          title: '800 kcal Spike Day',
+          description: 'High-protein low-kcal reset day',
+          targetMetric: 'single_day',
+          targetValue: 1.0,
+          currentValue: 0.0,
+          unit: 'day',
+          status: ChallengeStatus.active,
+          weekStartDate: DateTime(2026, 12, 1),
+          weekEndDate: DateTime(2026, 12, 7),
+          createdAt: DateTime(2026, 12, 1, 8, 0),
+          templateId: 'wc_spike_800',
+          ruleKind: 'wildcard',
+          rulePayload: '{"subtype":"kcal_cap","kcalMin":250,"kcalMax":800}',
+          hintFoodIds: const [],
+          isWildcard: true,
+        );
+
+        final biometrics = [
+          DailyBiometricsEntry(
+            date: '2026-12-05',
+            userId: 'athlete_001',
+            steps: 9420,
+            stepSource: 'health_connect',
+            updatedAt: DateTime.utc(2026, 12, 5, 22, 0),
+          ),
+          DailyBiometricsEntry(
+            date: '2026-12-06',
+            userId: 'athlete_001',
+            steps: 10850,
+            stepSource: 'com.sec.android.app.shealth',
+            updatedAt: DateTime.utc(2026, 12, 6, 11, 0),
+          ),
+        ];
+
+        const customFood = FoodItem(
+          id: 92001,
+          uuid: 'custom_v8_92001',
+          name: 'Custom Protein Oats',
+          category: 'Breakfast',
+          region: 'Custom',
+          caloriesPer100g: 370.0,
+          proteinPer100g: 22.0,
+          carbsPer100g: 48.0,
+          fatPer100g: 8.0,
+          fiberPer100g: 6.0,
+          iconSvg: 'i10.svg',
+          source: 'Custom',
+          aliases: 'proats',
+          isVerified: false,
+        );
+
+        final jsonStr = BackupCodec.encodeBackup(
+          profile: profileV8,
+          foodLogs: [sampleFood],
+          weightLogs: [sampleWeight],
+          coachingCheckIns: [checkInV8],
+          weeklyChallenges: [foodGapChallenge, wildcardChallenge],
+          dailyBiometrics: biometrics,
+          customFoods: const [customFood],
+        );
+
+        final decoded = BackupCodec.decodeAndValidate(jsonStr);
+        expect(decoded.schemaVersion, equals(8));
+        expect(
+          decoded.profile!.allergies,
+          equals({'nuts', 'dairy', 'shellfish'}),
+        );
+        expect(decoded.dailyBiometrics.length, equals(2));
+        expect(decoded.dailyBiometrics[0].steps, equals(9420));
+        expect(
+          decoded.dailyBiometrics[1].stepSource,
+          'com.sec.android.app.shealth',
+        );
+
+        final decCheckIn = decoded.coachingCheckIns.single;
+        expect(decCheckIn.signalSummaryJson, checkInV8.signalSummaryJson);
+        expect(
+          decCheckIn.appliedModificationsJson,
+          checkInV8.appliedModificationsJson,
+        );
+        expect(decCheckIn.previousProgramJson, checkInV8.previousProgramJson);
+        expect(decCheckIn.previousProfileJson, checkInV8.previousProfileJson);
+        expect(
+          decCheckIn.previousChallengesJson,
+          checkInV8.previousChallengesJson,
+        );
+
+        final decGap = decoded.weeklyChallenges.firstWhere(
+          (c) => c.id == 'ch_v8_gap',
+        );
+        expect(decGap.templateId, equals('ng_iron'));
+        expect(decGap.ruleKind, equals('food_gap'));
+        expect(
+          decGap.rulePayload,
+          equals('{"nutrientId":1,"k":1,"minGrams":100}'),
+        );
+        expect(decGap.hintFoodIds, equals([5251, 8158]));
+        expect(decGap.isWildcard, isFalse);
+
+        final decWc = decoded.weeklyChallenges.firstWhere(
+          (c) => c.id == 'ch_v8_wc',
+        );
+        expect(decWc.templateId, equals('wc_spike_800'));
+        expect(decWc.ruleKind, equals('wildcard'));
+        expect(decWc.isWildcard, isTrue);
+
+        expect(decoded.customFoods.single.dietTags, isNull);
+        expect(decoded.customFoods.single.allergenTags, isNull);
+        expect(decoded.customFoods.single.tagsVerified, equals(0));
+        expect(decoded.customFoods.single.isSingleIngredient, equals(0));
+
+        // End-to-end DB export & restore round-trip via DataExportScreen helpers
+        final sourceDb = AppDatabase.inMemory();
+        addTearDown(sourceDb.close);
+        sourceDb.setUserId('athlete_001');
+        sourceDb.profileDao.saveUserProfile(profileV8);
+        sourceDb.insertCoachingCheckIn(checkInV8);
+        sourceDb.challengesDao.upsertChallenge(foodGapChallenge);
+        sourceDb.challengesDao.upsertChallenge(wildcardChallenge);
+        sourceDb.biometricsDao.upsertDailySteps(
+          '2026-12-05',
+          9420,
           stepSource: 'health_connect',
-          updatedAt: DateTime.utc(2026, 12, 5, 22, 0),
-        ),
-        DailyBiometricsEntry(
-          date: '2026-12-06',
-          userId: 'athlete_001',
-          steps: 10850,
+        );
+        sourceDb.biometricsDao.upsertDailySteps(
+          '2026-12-06',
+          10850,
           stepSource: 'com.sec.android.app.shealth',
-          updatedAt: DateTime.utc(2026, 12, 6, 11, 0),
-        ),
-      ];
+        );
+        sourceDb.foodDao.insertFood(customFood);
 
-      const customFood = FoodItem(
-        id: 92001,
-        uuid: 'custom_v8_92001',
-        name: 'Custom Protein Oats',
-        category: 'Breakfast',
-        region: 'Custom',
-        caloriesPer100g: 370.0,
-        proteinPer100g: 22.0,
-        carbsPer100g: 48.0,
-        fatPer100g: 8.0,
-        fiberPer100g: 6.0,
-        iconSvg: 'i10.svg',
-        source: 'Custom',
-        aliases: 'proats',
-        isVerified: false,
-      );
+        final exportedJson = DataExportScreen.exportFullBackupJson(
+          sourceDb,
+          profileV8,
+        );
+        final reDecoded = BackupCodec.decodeAndValidate(exportedJson);
 
-      final jsonStr = BackupCodec.encodeBackup(
-        profile: profileV8,
-        foodLogs: [sampleFood],
-        weightLogs: [sampleWeight],
-        coachingCheckIns: [checkInV8],
-        weeklyChallenges: [foodGapChallenge, wildcardChallenge],
-        dailyBiometrics: biometrics,
-        customFoods: const [customFood],
-      );
+        final targetDb = AppDatabase.inMemory();
+        addTearDown(targetDb.close);
+        targetDb.setUserId('athlete_001');
+        DataExportScreen.restoreBackupIntoDatabase(targetDb, reDecoded);
 
-      final decoded = BackupCodec.decodeAndValidate(jsonStr);
-      expect(decoded.schemaVersion, equals(8));
-      expect(
-          decoded.profile!.allergies, equals({'nuts', 'dairy', 'shellfish'}));
-      expect(decoded.dailyBiometrics.length, equals(2));
-      expect(decoded.dailyBiometrics[0].steps, equals(9420));
-      expect(
-          decoded.dailyBiometrics[1].stepSource, 'com.sec.android.app.shealth');
+        final restoredProfile = targetDb.profileDao.getUserProfile()!;
+        expect(
+          restoredProfile.allergies,
+          equals({'nuts', 'dairy', 'shellfish'}),
+        );
 
-      final decCheckIn = decoded.coachingCheckIns.single;
-      expect(decCheckIn.signalSummaryJson, checkInV8.signalSummaryJson);
-      expect(decCheckIn.appliedModificationsJson,
-          checkInV8.appliedModificationsJson);
-      expect(decCheckIn.previousProgramJson, checkInV8.previousProgramJson);
-      expect(decCheckIn.previousProfileJson, checkInV8.previousProfileJson);
-      expect(
-          decCheckIn.previousChallengesJson, checkInV8.previousChallengesJson);
+        final restoredSteps = targetDb.biometricsDao.getStepsRange(
+          '2026-12-01',
+          '2026-12-31',
+        );
+        expect(restoredSteps.length, equals(2));
+        expect(restoredSteps[0].steps, equals(9420));
+        expect(restoredSteps[1].stepSource, 'com.sec.android.app.shealth');
 
-      final decGap =
-          decoded.weeklyChallenges.firstWhere((c) => c.id == 'ch_v8_gap');
-      expect(decGap.templateId, equals('ng_iron'));
-      expect(decGap.ruleKind, equals('food_gap'));
-      expect(
-          decGap.rulePayload, equals('{"nutrientId":1,"k":1,"minGrams":100}'));
-      expect(decGap.hintFoodIds, equals([5251, 8158]));
-      expect(decGap.isWildcard, isFalse);
+        final restoredCheckIns = targetDb.getCoachingCheckIns();
+        expect(
+          restoredCheckIns.single.previousProgramJson,
+          checkInV8.previousProgramJson,
+        );
+        expect(
+          restoredCheckIns.single.previousProfileJson,
+          checkInV8.previousProfileJson,
+        );
+        expect(
+          restoredCheckIns.single.previousChallengesJson,
+          checkInV8.previousChallengesJson,
+        );
 
-      final decWc =
-          decoded.weeklyChallenges.firstWhere((c) => c.id == 'ch_v8_wc');
-      expect(decWc.templateId, equals('wc_spike_800'));
-      expect(decWc.ruleKind, equals('wildcard'));
-      expect(decWc.isWildcard, isTrue);
+        final restoredChallenges = targetDb.challengesDao.getActiveChallenges();
+        final restoredGap = restoredChallenges.firstWhere(
+          (c) => c.id == 'ch_v8_gap',
+        );
+        expect(restoredGap.templateId, equals('ng_iron'));
+        expect(restoredGap.ruleKind, equals('food_gap'));
+        expect(restoredGap.hintFoodIds, equals([5251, 8158]));
+        expect(restoredGap.isWildcard, isFalse);
 
-      expect(decoded.customFoods.single.dietTags, isNull);
-      expect(decoded.customFoods.single.allergenTags, isNull);
-      expect(decoded.customFoods.single.tagsVerified, equals(0));
-      expect(decoded.customFoods.single.isSingleIngredient, equals(0));
-
-      // End-to-end DB export & restore round-trip via DataExportScreen helpers
-      final sourceDb = AppDatabase.inMemory();
-      addTearDown(sourceDb.close);
-      sourceDb.setUserId('athlete_001');
-      sourceDb.profileDao.saveUserProfile(profileV8);
-      sourceDb.insertCoachingCheckIn(checkInV8);
-      sourceDb.challengesDao.upsertChallenge(foodGapChallenge);
-      sourceDb.challengesDao.upsertChallenge(wildcardChallenge);
-      sourceDb.biometricsDao.upsertDailySteps(
-        '2026-12-05',
-        9420,
-        stepSource: 'health_connect',
-      );
-      sourceDb.biometricsDao.upsertDailySteps(
-        '2026-12-06',
-        10850,
-        stepSource: 'com.sec.android.app.shealth',
-      );
-      sourceDb.foodDao.insertFood(customFood);
-
-      final exportedJson =
-          DataExportScreen.exportFullBackupJson(sourceDb, profileV8);
-      final reDecoded = BackupCodec.decodeAndValidate(exportedJson);
-
-      final targetDb = AppDatabase.inMemory();
-      addTearDown(targetDb.close);
-      targetDb.setUserId('athlete_001');
-      DataExportScreen.restoreBackupIntoDatabase(targetDb, reDecoded);
-
-      final restoredProfile = targetDb.profileDao.getUserProfile()!;
-      expect(restoredProfile.allergies, equals({'nuts', 'dairy', 'shellfish'}));
-
-      final restoredSteps =
-          targetDb.biometricsDao.getStepsRange('2026-12-01', '2026-12-31');
-      expect(restoredSteps.length, equals(2));
-      expect(restoredSteps[0].steps, equals(9420));
-      expect(restoredSteps[1].stepSource, 'com.sec.android.app.shealth');
-
-      final restoredCheckIns = targetDb.getCoachingCheckIns();
-      expect(restoredCheckIns.single.previousProgramJson,
-          checkInV8.previousProgramJson);
-      expect(restoredCheckIns.single.previousProfileJson,
-          checkInV8.previousProfileJson);
-      expect(restoredCheckIns.single.previousChallengesJson,
-          checkInV8.previousChallengesJson);
-
-      final restoredChallenges = targetDb.challengesDao.getActiveChallenges();
-      final restoredGap =
-          restoredChallenges.firstWhere((c) => c.id == 'ch_v8_gap');
-      expect(restoredGap.templateId, equals('ng_iron'));
-      expect(restoredGap.ruleKind, equals('food_gap'));
-      expect(restoredGap.hintFoodIds, equals([5251, 8158]));
-      expect(restoredGap.isWildcard, isFalse);
-
-      final restoredCustomFoods = targetDb.foodDao.getCustomFoods();
-      expect(restoredCustomFoods.single.name, equals('Custom Protein Oats'));
-      expect(restoredCustomFoods.single.dietTags, isNull);
-      expect(restoredCustomFoods.single.tagsVerified, equals(0));
-    });
+        final restoredCustomFoods = targetDb.foodDao.getCustomFoods();
+        expect(restoredCustomFoods.single.name, equals('Custom Protein Oats'));
+        expect(restoredCustomFoods.single.dietTags, isNull);
+        expect(restoredCustomFoods.single.tagsVerified, equals(0));
+      },
+    );
 
     test(
-        'UserProfile.allergies equality/JSON and CoachingCheckIn deleteCoachingCheckIn work cleanly',
-        () {
-      final p1 = sampleProfile.copyWith(allergies: {'soy', 'gluten'});
-      final p2 = UserProfile.fromJson(p1.toJson());
-      expect(p2, equals(p1));
-      expect(p2.hashCode, equals(p1.hashCode));
-      expect(p2.allergies, equals({'soy', 'gluten'}));
+      'UserProfile.allergies equality/JSON and CoachingCheckIn deleteCoachingCheckIn work cleanly',
+      () {
+        final p1 = sampleProfile.copyWith(allergies: {'soy', 'gluten'});
+        final p2 = UserProfile.fromJson(p1.toJson());
+        expect(p2, equals(p1));
+        expect(p2.hashCode, equals(p1.hashCode));
+        expect(p2.allergies, equals({'soy', 'gluten'}));
 
-      final p3 = p1.copyWith(allergies: {'nuts'});
-      expect(p3, isNot(equals(p1)));
+        final p3 = p1.copyWith(allergies: {'nuts'});
+        expect(p3, isNot(equals(p1)));
 
-      final db = AppDatabase.inMemory();
-      addTearDown(db.close);
-      db.setUserId('tenant_a');
-      final chkA = CoachingCheckIn(
-        id: 'chk_del_1',
-        checkInDate: DateTime(2026, 12, 1),
-        previousCalories: 2000,
-        recommendedCalories: 1950,
-        expenditureKcal: 2400,
-        weightTrendKg: 75,
-        isAccepted: true,
-        statusNote: 'ok',
-        createdAt: DateTime(2026, 12, 1, 8),
-        previousProgramJson: '{"p":1}',
-      );
-      db.insertCoachingCheckIn(chkA, userId: 'tenant_a');
-      db.insertCoachingCheckIn(
-        CoachingCheckIn(
-          id: 'chk_del_2',
+        final db = AppDatabase.inMemory();
+        addTearDown(db.close);
+        db.setUserId('tenant_a');
+        final chkA = CoachingCheckIn(
+          id: 'chk_del_1',
           checkInDate: DateTime(2026, 12, 1),
-          previousCalories: 2100,
-          recommendedCalories: 2050,
-          expenditureKcal: 2500,
-          weightTrendKg: 80,
+          previousCalories: 2000,
+          recommendedCalories: 1950,
+          expenditureKcal: 2400,
+          weightTrendKg: 75,
           isAccepted: true,
           statusNote: 'ok',
           createdAt: DateTime(2026, 12, 1, 8),
-        ),
-        userId: 'tenant_b',
-      );
+          previousProgramJson: '{"p":1}',
+        );
+        db.insertCoachingCheckIn(chkA, userId: 'tenant_a');
+        db.insertCoachingCheckIn(
+          CoachingCheckIn(
+            id: 'chk_del_2',
+            checkInDate: DateTime(2026, 12, 1),
+            previousCalories: 2100,
+            recommendedCalories: 2050,
+            expenditureKcal: 2500,
+            weightTrendKg: 80,
+            isAccepted: true,
+            statusNote: 'ok',
+            createdAt: DateTime(2026, 12, 1, 8),
+          ),
+          userId: 'tenant_b',
+        );
 
-      db.deleteCoachingCheckIn('chk_del_1', userId: 'tenant_b');
-      expect(db.getCoachingCheckIns(userId: 'tenant_a').length, equals(1));
+        db.deleteCoachingCheckIn('chk_del_1', userId: 'tenant_b');
+        expect(db.getCoachingCheckIns(userId: 'tenant_a').length, equals(1));
 
-      db.deleteCoachingCheckIn('chk_del_1', userId: 'tenant_a');
-      expect(db.getCoachingCheckIns(userId: 'tenant_a'), isEmpty);
-      expect(db.getCoachingCheckIns(userId: 'tenant_b').length, equals(1));
-    });
+        db.deleteCoachingCheckIn('chk_del_1', userId: 'tenant_a');
+        expect(db.getCoachingCheckIns(userId: 'tenant_a'), isEmpty);
+        expect(db.getCoachingCheckIns(userId: 'tenant_b').length, equals(1));
+      },
+    );
   });
 }

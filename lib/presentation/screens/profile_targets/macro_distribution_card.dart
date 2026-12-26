@@ -4,10 +4,7 @@ import 'package:sique/presentation/theme/app_theme.dart';
 
 /// Card showing target macronutrient breakdown in grams for Protein, Fat, and Carbs.
 class MacroDistributionCard extends StatelessWidget {
-  const MacroDistributionCard({
-    super.key,
-    required this.target,
-  });
+  const MacroDistributionCard({super.key, required this.target});
 
   final MacroTarget target;
 

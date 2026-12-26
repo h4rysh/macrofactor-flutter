@@ -35,7 +35,8 @@ class Card06TdeeBlueprint extends StatefulWidget {
   final void Function({
     required double? customTdeeOverride,
     required String distributionMode,
-  }) onBlueprintChanged;
+  })
+  onBlueprintChanged;
   final VoidCallback onNext;
 
   @override
@@ -75,8 +76,8 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
 
   double get _effectiveTdee =>
       (_hasOverride && _customTdee != null && _customTdee! > 0)
-          ? _customTdee!
-          : widget.tdeeKcal;
+      ? _customTdee!
+      : widget.tdeeKcal;
 
   @override
   Widget build(BuildContext context) {
@@ -109,10 +110,7 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
               const SizedBox(height: 6),
               Text(
                 'Built from your resting burn and activity.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: context.sc.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
               ),
               const SizedBox(height: 18),
 
@@ -160,9 +158,13 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text('kcal / day',
-                        style: TextStyle(
-                            fontSize: 13, color: context.sc.textSecondary)),
+                    Text(
+                      'kcal / day',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: context.sc.textSecondary,
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     Divider(color: context.sc.cardBorder, height: 1),
                     const SizedBox(height: 14),
@@ -175,7 +177,10 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                           color: context.sc.textSecondary,
                         ),
                         Container(
-                            width: 1, height: 28, color: context.sc.cardBorder),
+                          width: 1,
+                          height: 28,
+                          color: context.sc.cardBorder,
+                        ),
                         _buildSubMetric(
                           label: 'Daily Energy Burn',
                           value: '${_effectiveTdee.round()} kcal',
@@ -263,13 +268,15 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                           LengthLimitingTextInputFormatter(5),
                         ],
                         style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: context.sc.textPrimary,
-                            fontFeatures: const [FontFeature.tabularFigures()]),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: context.sc.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                         decoration: InputDecoration(
                           hintText: 'e.g. 2400',
-                          errorText: (_hasOverride &&
+                          errorText:
+                              (_hasOverride &&
                                   _overrideController.text.isNotEmpty &&
                                   _customTdee == null)
                               ? 'Must be between 800 and 6,000 kcal/day'
@@ -278,8 +285,9 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                           fillColor: context.sc.cardElevated,
                           border: OutlineInputBorder(
                             borderRadius: AppRadii.mdBorderRadius,
-                            borderSide:
-                                BorderSide(color: context.sc.cardBorder),
+                            borderSide: BorderSide(
+                              color: context.sc.cardBorder,
+                            ),
                           ),
                         ),
                         onChanged: (val) {
@@ -304,11 +312,14 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
               const SizedBox(height: 16),
 
               // Section C: Macronutrient Breakdown
-              Text('Target Macronutrients',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Target Macronutrients',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -343,11 +354,14 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
               const SizedBox(height: 16),
 
               // Section D: Calorie Distribution Mode (Even vs Shifted)
-              Text('Calorie Distribution',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Calorie Distribution',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -385,8 +399,11 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.health_and_safety_rounded,
-                            color: context.sc.activeBlue, size: 20),
+                        Icon(
+                          Icons.health_and_safety_rounded,
+                          color: context.sc.activeBlue,
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           LegalCopy.onboardingNoticeTitle,
@@ -402,7 +419,9 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                     Text(
                       LegalCopy.onboardingNoticeSubtitle,
                       style: TextStyle(
-                          fontSize: 12, color: context.sc.textSecondary),
+                        fontSize: 12,
+                        color: context.sc.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -464,14 +483,16 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                 width: double.infinity,
                 child: SiqueTonalCard(
                   key: const Key('onboarding_card_6_continue_btn'),
-                  onTap: (_disclaimerAccepted &&
+                  onTap:
+                      (_disclaimerAccepted &&
                           (!_hasOverride || _customTdee != null))
                       ? () {
                           _notifyUpdate();
                           widget.onNext();
                         }
                       : null,
-                  backgroundColor: (_disclaimerAccepted &&
+                  backgroundColor:
+                      (_disclaimerAccepted &&
                           (!_hasOverride || _customTdee != null))
                       ? context.sc.buttonBackground
                       : context.sc.cardElevated,
@@ -482,12 +503,13 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
                       !_disclaimerAccepted
                           ? 'Acknowledge disclaimer to proceed'
                           : (_hasOverride && _customTdee == null)
-                              ? 'Enter valid expenditure to proceed'
-                              : 'Continue to save strategy',
+                          ? 'Enter valid expenditure to proceed'
+                          : 'Continue to save strategy',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: (_disclaimerAccepted &&
+                        color:
+                            (_disclaimerAccepted &&
                                 (!_hasOverride || _customTdee != null))
                             ? context.sc.buttonText
                             : context.sc.textMuted,
@@ -510,8 +532,10 @@ class _Card06TdeeBlueprintState extends State<Card06TdeeBlueprint> {
   }) {
     return Column(
       children: [
-        Text(label,
-            style: TextStyle(fontSize: 11, color: context.sc.textSecondary)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 11, color: context.sc.textSecondary),
+        ),
         const SizedBox(height: 2),
         Text(
           value,

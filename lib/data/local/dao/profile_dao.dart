@@ -6,8 +6,7 @@ import 'package:sqlite3/common.dart';
 
 /// Data Access Object managing user profile, account session, and app preferences.
 class ProfileDao {
-  ProfileDao(this._db,
-      {this.userId = 'default_user', this._userIdProvider});
+  ProfileDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -152,8 +151,8 @@ class ProfileDao {
           orElse: () => ProteinPreference.moderate,
         ),
         calorieFloor: (row['calorie_floor'] as num).toDouble(),
-        baselineExpenditureKcal:
-            (row['baseline_expenditure'] as num).toDouble(),
+        baselineExpenditureKcal: (row['baseline_expenditure'] as num)
+            .toDouble(),
         customCalories: (row['custom_calories'] as num?)?.toDouble(),
         customProteinGrams: (row['custom_protein'] as num?)?.toDouble(),
         customCarbsGrams: (row['custom_carbs'] as num?)?.toDouble(),
@@ -224,7 +223,8 @@ class ProfileDao {
     final row = result.first;
     final providerId = (row['auth_provider'] as String?) ?? 'google.com';
     final googleUserId = row['google_user_id'] as String;
-    final authProvider = (providerId == AuthProviderType.email.providerId ||
+    final authProvider =
+        (providerId == AuthProviderType.email.providerId ||
             googleUserId.startsWith('email_'))
         ? AuthProviderType.email
         : AuthProviderType.google;
@@ -239,9 +239,11 @@ class ProfileDao {
       lastHealthSyncTime: row['last_health_sync_time'] != null
           ? DateTime.tryParse(row['last_health_sync_time'] as String)
           : null,
-      createdAt: DateTime.tryParse(row['created_at'] as String? ?? '') ??
+      createdAt:
+          DateTime.tryParse(row['created_at'] as String? ?? '') ??
           DateTime.now(),
-      updatedAt: DateTime.tryParse(row['updated_at'] as String? ?? '') ??
+      updatedAt:
+          DateTime.tryParse(row['updated_at'] as String? ?? '') ??
           DateTime.now(),
       isAuthenticated: googleUserId.isNotEmpty,
       authProvider: authProvider,
@@ -352,7 +354,8 @@ class ProfileDao {
       _executeScopedDelete('water_logs', targetUserId);
       _executeScopedDelete('fasting_sessions', targetUserId);
       final profileStmt = _db.prepare(
-          "DELETE FROM user_profile WHERE user_id = ? OR (id = ? AND user_id = 'default_user');");
+        "DELETE FROM user_profile WHERE user_id = ? OR (id = ? AND user_id = 'default_user');",
+      );
       try {
         profileStmt.execute([targetUserId, targetUserId]);
       } finally {
@@ -371,8 +374,9 @@ class ProfileDao {
           .replaceAll(r'\', r'\\')
           .replaceAll('%', r'\%')
           .replaceAll('_', r'\_');
-      final settingsStmt =
-          _db.prepare("DELETE FROM app_settings WHERE key LIKE ? ESCAPE '\\';");
+      final settingsStmt = _db.prepare(
+        "DELETE FROM app_settings WHERE key LIKE ? ESCAPE '\\';",
+      );
       try {
         settingsStmt.execute(['$escapedUid:%']);
       } finally {

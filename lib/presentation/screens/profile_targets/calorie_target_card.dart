@@ -84,7 +84,9 @@ class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
                 const SizedBox(width: 8),
                 TextButton(
                   onPressed: () {
-                    ref.read(userProfileProvider.notifier).updateProfile(
+                    ref
+                        .read(userProfileProvider.notifier)
+                        .updateProfile(
                           profile.copyWith(
                             programMode: ProgramMode.coached,
                             clearCustom: true,
@@ -143,10 +145,13 @@ class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
               final rawMax = currentTarget > 4500.0
                   ? ((currentTarget + 500.0) / 100.0).ceil() * 100.0
                   : 5000.0;
-              final maxKcal =
-                  rawMax > minKcal + 200.0 ? rawMax : minKcal + 500.0;
-              final divisions =
-                  ((maxKcal - minKcal) / 25.0).round().clamp(1, 200);
+              final maxKcal = rawMax > minKcal + 200.0
+                  ? rawMax
+                  : minKcal + 500.0;
+              final divisions = ((maxKcal - minKcal) / 25.0).round().clamp(
+                1,
+                200,
+              );
               String fmtKcal(double v) =>
                   '${v.round().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} kcal';
               final disableAnimations = MediaQuery.disableAnimationsOf(context);
@@ -154,8 +159,9 @@ class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
                 children: [
                   TweenAnimationBuilder<double>(
                     tween: Tween<double>(end: _isDraggingSlider ? 11.5 : 9.5),
-                    duration:
-                        disableAnimations ? Duration.zero : AppMotion.micro,
+                    duration: disableAnimations
+                        ? Duration.zero
+                        : AppMotion.micro,
                     curve: AppMotion.easeOut,
                     builder: (context, radius, child) {
                       return SliderTheme(
@@ -197,7 +203,9 @@ class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
                           _draftCalories = null;
                           _isDraggingSlider = false;
                         });
-                        ref.read(userProfileProvider.notifier).updateProfile(
+                        ref
+                            .read(userProfileProvider.notifier)
+                            .updateProfile(
                               profile.copyWith(
                                 programMode: ProgramMode.manual,
                                 customCalories: committed,
@@ -213,9 +221,13 @@ class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
-                          child: Text(fmtKcal(minKcal),
-                              style: TextStyle(
-                                  fontSize: 11, color: context.sc.textMuted)),
+                          child: Text(
+                            fmtKcal(minKcal),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: context.sc.textMuted,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -223,9 +235,13 @@ class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerRight,
-                          child: Text(fmtKcal(maxKcal),
-                              style: TextStyle(
-                                  fontSize: 11, color: context.sc.textMuted)),
+                          child: Text(
+                            fmtKcal(maxKcal),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: context.sc.textMuted,
+                            ),
+                          ),
                         ),
                       ),
                     ],

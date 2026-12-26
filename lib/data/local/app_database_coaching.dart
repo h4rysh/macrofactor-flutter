@@ -224,14 +224,15 @@ extension AppDatabaseCoachingExtension on AppDatabase {
         id: row['id'] as String,
         checkInDate:
             DateTime.tryParse(row['check_in_date']?.toString() ?? '') ??
-                DateTime.fromMillisecondsSinceEpoch(0),
+            DateTime.fromMillisecondsSinceEpoch(0),
         previousCalories: (row['previous_calories'] as num).toDouble(),
         recommendedCalories: (row['recommended_calories'] as num).toDouble(),
         expenditureKcal: (row['expenditure_kcal'] as num).toDouble(),
         weightTrendKg: (row['weight_trend_kg'] as num).toDouble(),
         isAccepted: (row['is_accepted'] as int) == 1,
         statusNote: row['status_note'] as String? ?? '',
-        createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ??
+        createdAt:
+            DateTime.tryParse(row['created_at']?.toString() ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
         rawCalorieDelta: (row['raw_calorie_delta'] as num?)?.toDouble(),
         dampedCalorieDelta: (row['damped_calorie_delta'] as num?)?.toDouble(),

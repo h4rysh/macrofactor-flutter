@@ -143,11 +143,7 @@ void main() {
     test('calculates single-day coverage when today has food logged', () {
       final food = createTestFood();
       db.insertFood(food);
-      final log = createTestLogEntry(
-        id: 1,
-        food: food,
-        loggedAt: fixedClock,
-      );
+      final log = createTestLogEntry(id: 1, food: food, loggedAt: fixedClock);
       db.insertFoodLog(log);
 
       final container = ProviderContainer(
@@ -169,11 +165,7 @@ void main() {
       // Log for today, yesterday, and 2 days ago (3 days logged)
       for (int i = 0; i < 3; i++) {
         final d = fixedClock.subtract(Duration(days: i));
-        final log = createTestLogEntry(
-          id: i + 1,
-          food: food,
-          loggedAt: d,
-        );
+        final log = createTestLogEntry(id: i + 1, food: food, loggedAt: d);
         db.insertFoodLog(log);
       }
 
@@ -189,36 +181,38 @@ void main() {
       expect(coverage, 3);
     });
 
-    test('adherence-neutral coverage counts both logged days across a gap day',
-        () {
-      final food = createTestFood();
-      db.insertFood(food);
+    test(
+      'adherence-neutral coverage counts both logged days across a gap day',
+      () {
+        final food = createTestFood();
+        db.insertFood(food);
 
-      // Log for today and 2 days ago (gap yesterday)
-      final logToday = createTestLogEntry(
-        id: 1,
-        food: food,
-        loggedAt: fixedClock,
-      );
-      final log2DaysAgo = createTestLogEntry(
-        id: 2,
-        food: food,
-        loggedAt: fixedClock.subtract(const Duration(days: 2)),
-      );
-      db.insertFoodLog(logToday);
-      db.insertFoodLog(log2DaysAgo);
+        // Log for today and 2 days ago (gap yesterday)
+        final logToday = createTestLogEntry(
+          id: 1,
+          food: food,
+          loggedAt: fixedClock,
+        );
+        final log2DaysAgo = createTestLogEntry(
+          id: 2,
+          food: food,
+          loggedAt: fixedClock.subtract(const Duration(days: 2)),
+        );
+        db.insertFoodLog(logToday);
+        db.insertFoodLog(log2DaysAgo);
 
-      final container = ProviderContainer(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-          clockProvider.overrideWithValue(() => fixedClock),
-        ],
-      );
-      addTearDown(container.dispose);
+        final container = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            clockProvider.overrideWithValue(() => fixedClock),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final coverage = container.read(weeklyDataCoverageProvider);
-      expect(coverage, 2);
-    });
+        final coverage = container.read(weeklyDataCoverageProvider);
+        expect(coverage, 2);
+      },
+    );
 
     test('coverage updates reactively when food is logged for today', () {
       final food = createTestFood();
@@ -233,13 +227,9 @@ void main() {
 
       expect(container.read(weeklyDataCoverageProvider), 0);
 
-      final log = createTestLogEntry(
-        id: 1,
-        food: food,
-        loggedAt: fixedClock,
-      );
+      final log = createTestLogEntry(id: 1, food: food, loggedAt: fixedClock);
       db.insertFoodLog(log);
-      container.read(foodLogsRevisionProvider.notifier).state++;
+      container.read(foodLogsRevisionProvider.notifier).bump();
 
       expect(container.read(weeklyDataCoverageProvider), 1);
     });
@@ -247,168 +237,183 @@ void main() {
 
   group('TimelineHourSlot Copy Yesterday tests', () {
     testWidgets(
-        'renders Copy Yesterday button when slot is empty and yesterday has entries',
-        (tester) async {
-      final food = createTestFood();
-      final yesterdayLog = createTestLogEntry(
-        id: 1,
-        food: food,
-        loggedAt: fixedClock.subtract(const Duration(days: 1)),
-      );
+      'renders Copy Yesterday button when slot is empty and yesterday has entries',
+      (tester) async {
+        final food = createTestFood();
+        final yesterdayLog = createTestLogEntry(
+          id: 1,
+          food: food,
+          loggedAt: fixedClock.subtract(const Duration(days: 1)),
+        );
 
-      bool copyCalled = false;
-      List<DailyFoodLogEntry>? copiedEntries;
+        bool copyCalled = false;
+        List<DailyFoodLogEntry>? copiedEntries;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: TimelineHourSlot(
-              hour: 12,
-              entries: const [],
-              yesterdayEntries: [yesterdayLog],
-              isCollapsed: false,
-              onAddTap: () {},
-              onEntryTap: (_) {},
-              onEntryDelete: (_) {},
-              onCopyYesterday: (entries) {
-                copyCalled = true;
-                copiedEntries = entries;
-              },
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: TimelineHourSlot(
+                hour: 12,
+                entries: const [],
+                yesterdayEntries: [yesterdayLog],
+                isCollapsed: false,
+                onAddTap: () {},
+                onEntryTap: (_) {},
+                onEntryDelete: (_) {},
+                onCopyYesterday: (entries) {
+                  copyCalled = true;
+                  copiedEntries = entries;
+                },
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      // Verify button is displayed
-      expect(find.text('Copy Yesterday (1 item)'), findsOneWidget);
+        // Verify button is displayed
+        expect(find.text('Copy Yesterday (1 item)'), findsOneWidget);
 
-      // Tap button
-      await tester.tap(find.text('Copy Yesterday (1 item)'));
-      await tester.pumpAndSettle();
+        // Tap button
+        await tester.tap(find.text('Copy Yesterday (1 item)'));
+        await tester.pumpAndSettle();
 
-      expect(copyCalled, isTrue);
-      expect(copiedEntries?.length, 1);
-      expect(copiedEntries?.first.foodName, 'Paneer');
-    });
+        expect(copyCalled, isTrue);
+        expect(copiedEntries?.length, 1);
+        expect(copiedEntries?.first.foodName, 'Paneer');
+      },
+    );
 
     testWidgets(
-        'does not render Copy Yesterday button when slot already has entries',
-        (tester) async {
-      final food = createTestFood();
-      final currentLog = createTestLogEntry(
-        id: 1,
-        food: food,
-        loggedAt: fixedClock,
-      );
-      final yesterdayLog = createTestLogEntry(
-        id: 2,
-        food: food,
-        loggedAt: fixedClock.subtract(const Duration(days: 1)),
-      );
+      'does not render Copy Yesterday button when slot already has entries',
+      (tester) async {
+        final food = createTestFood();
+        final currentLog = createTestLogEntry(
+          id: 1,
+          food: food,
+          loggedAt: fixedClock,
+        );
+        final yesterdayLog = createTestLogEntry(
+          id: 2,
+          food: food,
+          loggedAt: fixedClock.subtract(const Duration(days: 1)),
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: TimelineHourSlot(
-              hour: 12,
-              entries: [currentLog],
-              yesterdayEntries: [yesterdayLog],
-              isCollapsed: false,
-              onAddTap: () {},
-              onEntryTap: (_) {},
-              onEntryDelete: (_) {},
-              onCopyYesterday: (_) {},
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: TimelineHourSlot(
+                hour: 12,
+                entries: [currentLog],
+                yesterdayEntries: [yesterdayLog],
+                isCollapsed: false,
+                onAddTap: () {},
+                onEntryTap: (_) {},
+                onEntryDelete: (_) {},
+                onCopyYesterday: (_) {},
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.textContaining('Copy Yesterday'), findsNothing);
-    });
+        expect(find.textContaining('Copy Yesterday'), findsNothing);
+      },
+    );
 
     testWidgets(
-        'FoodLogScreen Copy Yesterday duplicates entries with new IDs and timestamps, and Undo reverts',
-        (tester) async {
-      tester.view.physicalSize = const Size(393, 852);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'FoodLogScreen Copy Yesterday duplicates entries with new IDs and timestamps, and Undo reverts',
+      (tester) async {
+        tester.view.physicalSize = const Size(393, 852);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final food = createTestFood(id: 10, name: 'Masala Dosa');
-      db.insertFood(food);
-      db.setSetting('show_empty_hours', 'true');
+        final food = createTestFood(id: 10, name: 'Masala Dosa');
+        db.insertFood(food);
+        db.setSetting('show_empty_hours', 'true');
 
-      final todayStr = DateFormat('yyyy-MM-dd').format(fixedClock);
-      final yesterdayClock = fixedClock.subtract(const Duration(days: 1));
+        final todayStr = DateFormat('yyyy-MM-dd').format(fixedClock);
+        final yesterdayClock = fixedClock.subtract(const Duration(days: 1));
 
-      // 2 items logged yesterday at 8 AM
-      final item1 = createTestLogEntry(
-        id: 101,
-        food: food,
-        loggedAt: DateTime(yesterdayClock.year, yesterdayClock.month,
-            yesterdayClock.day, 8, 15),
-      );
-      final item2 = createTestLogEntry(
-        id: 102,
-        food: food,
-        loggedAt: DateTime(yesterdayClock.year, yesterdayClock.month,
-            yesterdayClock.day, 8, 45),
-      );
-      db.insertFoodLog(item1);
-      db.insertFoodLog(item2);
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-            clockProvider.overrideWithValue(() => fixedClock),
-            selectedDateProvider.overrideWith((ref) => todayStr),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: const FoodLogScreen(),
+        // 2 items logged yesterday at 8 AM
+        final item1 = createTestLogEntry(
+          id: 101,
+          food: food,
+          loggedAt: DateTime(
+            yesterdayClock.year,
+            yesterdayClock.month,
+            yesterdayClock.day,
+            8,
+            15,
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        final item2 = createTestLogEntry(
+          id: 102,
+          food: food,
+          loggedAt: DateTime(
+            yesterdayClock.year,
+            yesterdayClock.month,
+            yesterdayClock.day,
+            8,
+            45,
+          ),
+        );
+        db.insertFoodLog(item1);
+        db.insertFoodLog(item2);
 
-      // Verify Copy Yesterday button for 8 AM slot (scroll into view now that empty hour capsules are >=48dp)
-      final copyButton = find.text('Copy Yesterday (2 items)');
-      await tester.scrollUntilVisible(
-        copyButton,
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      expect(copyButton, findsOneWidget);
-      await tester.tap(copyButton);
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              clockProvider.overrideWithValue(() => fixedClock),
+              selectedDateProvider.overrideWith(
+                () => SelectedDateNotifier(todayStr),
+              ),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: const FoodLogScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Verify SnackBar with Undo
-      expect(find.text('Copied 2 items from yesterday'), findsOneWidget);
-      expect(find.text('Undo'), findsOneWidget);
+        // Verify Copy Yesterday button for 8 AM slot (scroll into view now that empty hour capsules are >=48dp)
+        final copyButton = find.text('Copy Yesterday (2 items)');
+        await tester.scrollUntilVisible(
+          copyButton,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(copyButton, findsOneWidget);
+        await tester.tap(copyButton);
+        await tester.pumpAndSettle();
 
-      // Verify new entries for today
-      final todayLogs = db.getFoodLogsForDate(todayStr);
-      expect(todayLogs.length, 2);
-      for (final entry in todayLogs) {
-        expect(entry.date, todayStr);
-        expect(entry.loggedAt.year, fixedClock.year);
-        expect(entry.loggedAt.month, fixedClock.month);
-        expect(entry.loggedAt.day, fixedClock.day);
-        expect(entry.loggedAt.hour, 8);
-        expect(entry.id, isNot(101));
-        expect(entry.id, isNot(102));
-      }
+        // Verify SnackBar with Undo
+        expect(find.text('Copied 2 items from yesterday'), findsOneWidget);
+        expect(find.text('Undo'), findsOneWidget);
 
-      // Tap Undo
-      await tester.tap(find.text('Undo'));
-      await tester.pumpAndSettle();
+        // Verify new entries for today
+        final todayLogs = db.getFoodLogsForDate(todayStr);
+        expect(todayLogs.length, 2);
+        for (final entry in todayLogs) {
+          expect(entry.date, todayStr);
+          expect(entry.loggedAt.year, fixedClock.year);
+          expect(entry.loggedAt.month, fixedClock.month);
+          expect(entry.loggedAt.day, fixedClock.day);
+          expect(entry.loggedAt.hour, 8);
+          expect(entry.id, isNot(101));
+          expect(entry.id, isNot(102));
+        }
 
-      // Verify entries deleted
-      final revertedTodayLogs = db.getFoodLogsForDate(todayStr);
-      expect(revertedTodayLogs, isEmpty);
-    });
+        // Tap Undo
+        await tester.tap(find.text('Undo'));
+        await tester.pumpAndSettle();
+
+        // Verify entries deleted
+        final revertedTodayLogs = db.getFoodLogsForDate(todayStr);
+        expect(revertedTodayLogs, isEmpty);
+      },
+    );
   });
 
   group('NutritionSummaryBanner streak badge tests', () {
@@ -418,11 +423,9 @@ void main() {
 
       for (int i = 0; i < 3; i++) {
         final d = fixedClock.subtract(Duration(days: i));
-        db.insertFoodLog(createTestLogEntry(
-          id: i + 1,
-          food: food,
-          loggedAt: d,
-        ));
+        db.insertFoodLog(
+          createTestLogEntry(id: i + 1, food: food, loggedAt: d),
+        );
       }
 
       await tester.pumpWidget(
@@ -457,7 +460,8 @@ void main() {
       // Look for weekly coverage badge (adherence-neutral)
       expect(
         find.bySemanticsLabel(
-            RegExp('Weekly data coverage: 3 of 7 days logged')),
+          RegExp('Weekly data coverage: 3 of 7 days logged'),
+        ),
         findsOneWidget,
       );
     });
@@ -470,16 +474,20 @@ void main() {
       db.insertFood(food1);
       db.insertFood(food2);
 
-      db.insertFoodLog(createTestLogEntry(
-        id: 1,
-        food: food1,
-        loggedAt: fixedClock.subtract(const Duration(hours: 2)),
-      ));
-      db.insertFoodLog(createTestLogEntry(
-        id: 2,
-        food: food2,
-        loggedAt: fixedClock.subtract(const Duration(hours: 1)),
-      ));
+      db.insertFoodLog(
+        createTestLogEntry(
+          id: 1,
+          food: food1,
+          loggedAt: fixedClock.subtract(const Duration(hours: 2)),
+        ),
+      );
+      db.insertFoodLog(
+        createTestLogEntry(
+          id: 2,
+          food: food2,
+          loggedAt: fixedClock.subtract(const Duration(hours: 1)),
+        ),
+      );
 
       final container = ProviderContainer(
         overrides: [
@@ -495,8 +503,9 @@ void main() {
       expect(recents.map((f) => f.name).contains('Paneer'), isTrue);
     });
 
-    testWidgets('displays Recent & Frequent chips and hides when searching',
-        (tester) async {
+    testWidgets('displays Recent & Frequent chips and hides when searching', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(393, 852);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -506,16 +515,20 @@ void main() {
       final food2 = createTestFood(id: 2, name: 'Dal Makhani');
       db.insertFood(food1);
       db.insertFood(food2);
-      db.insertFoodLog(createTestLogEntry(
-        id: 1,
-        food: food1,
-        loggedAt: fixedClock.subtract(const Duration(hours: 2)),
-      ));
-      db.insertFoodLog(createTestLogEntry(
-        id: 2,
-        food: food2,
-        loggedAt: fixedClock.subtract(const Duration(hours: 1)),
-      ));
+      db.insertFoodLog(
+        createTestLogEntry(
+          id: 1,
+          food: food1,
+          loggedAt: fixedClock.subtract(const Duration(hours: 2)),
+        ),
+      );
+      db.insertFoodLog(
+        createTestLogEntry(
+          id: 2,
+          food: food2,
+          loggedAt: fixedClock.subtract(const Duration(hours: 1)),
+        ),
+      );
 
       await tester.pumpWidget(
         ProviderScope(
@@ -553,8 +566,9 @@ void main() {
       expect(find.text('Paneer Tikka'), findsWidgets);
     });
 
-    testWidgets('tapping chip body opens PlateServingSheet modal',
-        (tester) async {
+    testWidgets('tapping chip body opens PlateServingSheet modal', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(393, 852);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -562,11 +576,13 @@ void main() {
 
       final food = createTestFood(id: 8, name: 'Tandoori Roti');
       db.insertFood(food);
-      db.insertFoodLog(createTestLogEntry(
-        id: 1,
-        food: food,
-        loggedAt: fixedClock.subtract(const Duration(hours: 1)),
-      ));
+      db.insertFoodLog(
+        createTestLogEntry(
+          id: 1,
+          food: food,
+          loggedAt: fixedClock.subtract(const Duration(hours: 1)),
+        ),
+      );
 
       await tester.pumpWidget(
         ProviderScope(
@@ -590,8 +606,9 @@ void main() {
       expect(find.byType(PlateServingSheet), findsOneWidget);
     });
 
-    testWidgets('1-tap + icon logs food directly to Plate with SnackBar',
-        (tester) async {
+    testWidgets('1-tap + icon logs food directly to Plate with SnackBar', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(393, 852);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -599,11 +616,13 @@ void main() {
 
       final food = createTestFood(id: 5, name: 'Roti');
       db.insertFood(food);
-      db.insertFoodLog(createTestLogEntry(
-        id: 1,
-        food: food,
-        loggedAt: fixedClock.subtract(const Duration(hours: 1)),
-      ));
+      db.insertFoodLog(
+        createTestLogEntry(
+          id: 1,
+          food: food,
+          loggedAt: fixedClock.subtract(const Duration(hours: 1)),
+        ),
+      );
 
       await tester.pumpWidget(
         ProviderScope(

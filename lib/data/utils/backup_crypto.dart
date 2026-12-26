@@ -35,8 +35,7 @@ class BackupCrypto {
     required int iterations,
     required String saltB64,
     required String nonceB64,
-  }) =>
-      utf8.encode('$format|$version|$kdf|$iterations|$saltB64|$nonceB64');
+  }) => utf8.encode('$format|$version|$kdf|$iterations|$saltB64|$nonceB64');
 
   /// Returns true when [rawContent] is an AES-256-GCM Sique backup envelope.
   static bool isEncryptedEnvelope(String rawContent) {
@@ -205,8 +204,9 @@ class BackupCrypto {
 
         final kdf = Pbkdf2.hmacSha256(iterations: iterations, bits: 256);
         final derivedKey = await kdf.deriveKeyFromPassword(
-          password:
-              version == legacyEnvelopeVersion ? password : normalizedPassword,
+          password: version == legacyEnvelopeVersion
+              ? password
+              : normalizedPassword,
           nonce: salt,
         );
 

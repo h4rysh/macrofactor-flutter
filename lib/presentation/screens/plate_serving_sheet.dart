@@ -17,21 +17,23 @@ import 'package:sique/presentation/widgets/sique_celebration.dart';
 import 'package:sique/presentation/widgets/sique_sheet_grabber.dart';
 import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 
-typedef PlateLogCallback = void Function({
-  required PortionUnit unit,
-  required double quantity,
-  required OilModifier oilModifier,
-  required DateTime loggedAt,
-});
+typedef PlateLogCallback =
+    void Function({
+      required PortionUnit unit,
+      required double quantity,
+      required OilModifier oilModifier,
+      required DateTime loggedAt,
+    });
 
-typedef PlateDetailedLogCallback = void Function({
-  required FoodItem food,
-  required PortionUnit unit,
-  required double quantity,
-  required OilModifier oilModifier,
-  required MealType mealType,
-  required DateTime loggedAt,
-});
+typedef PlateDetailedLogCallback =
+    void Function({
+      required FoodItem food,
+      required PortionUnit unit,
+      required double quantity,
+      required OilModifier oilModifier,
+      required MealType mealType,
+      required DateTime loggedAt,
+    });
 
 /// Authentic Sique Plate Serving Selector Bottom Sheet.
 /// Implements portion sizing, weight calculations, and macro target delta preview.
@@ -150,10 +152,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
       _quantity = _clampQuantity(latestParsed, _selectedUnit);
     }
     _isSubmitting = true;
-    AppFeedback.playPair(
-      haptic: SiqueHaptic.medium,
-      sound: SiqueSound.logFood,
-    );
+    AppFeedback.playPair(haptic: SiqueHaptic.medium, sound: SiqueSound.logFood);
     final navContext = Navigator.of(context).context;
     Navigator.of(context).pop();
     if (navContext.mounted) {
@@ -225,9 +224,11 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     super.initState();
     _selectedUnit = _resolveInitialUnit();
     _selectedMeal = widget.initialMealType;
-    final rawInitial =
-        widget.initialQuantity > 0 ? widget.initialQuantity : 1.0;
-    final smartInitial = (widget.initialUnit == null &&
+    final rawInitial = widget.initialQuantity > 0
+        ? widget.initialQuantity
+        : 1.0;
+    final smartInitial =
+        (widget.initialUnit == null &&
             rawInitial == 1.0 &&
             _isGramUnit(_selectedUnit))
         ? 100.0
@@ -300,28 +301,31 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     final carbsKcal = _effectiveCarbs * 4.0;
     final fatKcal = _effectiveFat * 9.0;
     final totalMacroKcal = proteinKcal + carbsKcal + fatKcal;
-    final proteinPct =
-        totalMacroKcal > 0 ? ((proteinKcal / totalMacroKcal) * 100).round() : 0;
-    final carbsPct =
-        totalMacroKcal > 0 ? ((carbsKcal / totalMacroKcal) * 100).round() : 0;
-    final fatPct =
-        totalMacroKcal > 0 ? ((fatKcal / totalMacroKcal) * 100).round() : 0;
+    final proteinPct = totalMacroKcal > 0
+        ? ((proteinKcal / totalMacroKcal) * 100).round()
+        : 0;
+    final carbsPct = totalMacroKcal > 0
+        ? ((carbsKcal / totalMacroKcal) * 100).round()
+        : 0;
+    final fatPct = totalMacroKcal > 0
+        ? ((fatKcal / totalMacroKcal) * 100).round()
+        : 0;
 
     // Target Impact percentages
     final targetCalPct = widget.macroTargets.targetCalories > 0
         ? ((_effectiveCalories / widget.macroTargets.targetCalories) * 100)
-            .round()
+              .round()
         : 0;
     final targetProteinPct = widget.macroTargets.targetProteinGrams > 0
         ? ((_effectiveProtein / widget.macroTargets.targetProteinGrams) * 100)
-            .round()
+              .round()
         : 0;
     final targetFatPct = widget.macroTargets.targetFatGrams > 0
         ? ((_effectiveFat / widget.macroTargets.targetFatGrams) * 100).round()
         : 0;
     final targetCarbsPct = widget.macroTargets.targetCarbsGrams > 0
         ? ((_effectiveCarbs / widget.macroTargets.targetCarbsGrams) * 100)
-            .round()
+              .round()
         : 0;
 
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
@@ -332,10 +336,12 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     final budgetText = isOverBudget
         ? '+${(-remainingKcal).round()} kcal over today'
         : '${remainingKcal.round()} kcal left today';
-    final budgetColor =
-        isOverBudget ? context.sc.calmOverBudget : context.sc.textSecondary;
+    final budgetColor = isOverBudget
+        ? context.sc.calmOverBudget
+        : context.sc.textSecondary;
 
-    final isGrams = _selectedUnit.unitName.toLowerCase().contains('gram') ||
+    final isGrams =
+        _selectedUnit.unitName.toLowerCase().contains('gram') ||
         _selectedUnit.gramsPerUnit == 1.0;
     final presets = isGrams
         ? const [50.0, 100.0, 150.0, 200.0]
@@ -365,14 +371,17 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 12),
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Top Bar: Drag Pill, Close X, Timestamp, Meal Selector
                         const SiqueSheetGrabber(
-                            margin: EdgeInsets.only(bottom: 8)),
+                          margin: EdgeInsets.only(bottom: 8),
+                        ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -419,16 +428,20 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                     hint:
                                         'Double tap to change meal slot, currently set to ${_selectedMeal.displayName}',
                                     child: Container(
-                                      constraints:
-                                          const BoxConstraints(minHeight: 48),
+                                      constraints: const BoxConstraints(
+                                        minHeight: 48,
+                                      ),
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 12, vertical: 8),
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: context.sc.cardElevated,
                                         borderRadius: AppRadii.mdBorderRadius,
                                         border: Border.all(
-                                            color: context.sc.cardBorder,
-                                            width: 0.8),
+                                          color: context.sc.cardBorder,
+                                          width: 0.8,
+                                        ),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
@@ -473,25 +486,31 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                         Row(
                           children: [
                             Expanded(
-                                child: PlateMacroPill(
-                                    label: 'Protein',
-                                    grams: _effectiveProtein,
-                                    percentage: proteinPct,
-                                    color: context.sc.protein)),
+                              child: PlateMacroPill(
+                                label: 'Protein',
+                                grams: _effectiveProtein,
+                                percentage: proteinPct,
+                                color: context.sc.protein,
+                              ),
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
-                                child: PlateMacroPill(
-                                    label: 'Carbs',
-                                    grams: _effectiveCarbs,
-                                    percentage: carbsPct,
-                                    color: context.sc.carbs)),
+                              child: PlateMacroPill(
+                                label: 'Carbs',
+                                grams: _effectiveCarbs,
+                                percentage: carbsPct,
+                                color: context.sc.carbs,
+                              ),
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
-                                child: PlateMacroPill(
-                                    label: 'Fat',
-                                    grams: _effectiveFat,
-                                    percentage: fatPct,
-                                    color: context.sc.fat)),
+                              child: PlateMacroPill(
+                                label: 'Fat',
+                                grams: _effectiveFat,
+                                percentage: fatPct,
+                                color: context.sc.fat,
+                              ),
+                            ),
                           ],
                         ),
 
@@ -639,8 +658,9 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: context.sc.buttonText
-                                        .withValues(alpha: 0.78),
+                                    color: context.sc.buttonText.withValues(
+                                      alpha: 0.78,
+                                    ),
                                   ),
                                 ),
                               ],

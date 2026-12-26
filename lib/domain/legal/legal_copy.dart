@@ -50,7 +50,8 @@ class LegalCopy {
   static const String onboardingNoticeTitle = 'Health & Safety Notice';
   static const String onboardingNoticeSubtitle =
       'Please review and acknowledge Sique\'s clinical disclaimer before activating your program.';
-  static const String onboardingDisclaimerBody = '1. Not Medical Advice:\n'
+  static const String onboardingDisclaimerBody =
+      '1. Not Medical Advice:\n'
       'Sique is an automated algorithmic tracking and nutritional estimation tool. It does not provide medical diagnosis, treatment, or clinical nutrition therapy.\n\n'
       '2. Physician Consultation:\n'
       'Always consult a qualified healthcare physician or registered clinical dietitian before starting an intensive dietary deficit, surplus, or high-volume resistance training regimen.\n\n'
@@ -64,7 +65,8 @@ class LegalCopy {
   static const String termsSubtitle =
       'Usage terms, user obligations & liability limitations';
 
-  static const String termsText = 'Terms of Service:\n\n'
+  static const String termsText =
+      'Terms of Service:\n\n'
       '1. Acceptance of Terms:\n'
       'By accessing or using Sique, you agree to be bound by these Terms of Service. '
       'If you do not agree to these terms, do not use the application.\n\n'

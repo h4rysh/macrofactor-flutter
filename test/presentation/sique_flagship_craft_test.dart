@@ -13,8 +13,9 @@ void main() {
     final theme = entry.value;
 
     group('Sique Flagship Craft ($themeName theme)', () {
-      testWidgets('renders all 4 geometric illustrations cleanly',
-          (tester) async {
+      testWidgets('renders all 4 geometric illustrations cleanly', (
+        tester,
+      ) async {
         await tester.pumpWidget(
           MaterialApp(
             theme: theme,
@@ -37,14 +38,13 @@ void main() {
         expect(find.byType(SiqueTrophyRingIllustration), findsOneWidget);
       });
 
-      testWidgets('SiqueSparkleBurst renders with normal animations',
-          (tester) async {
+      testWidgets('SiqueSparkleBurst renders with normal animations', (
+        tester,
+      ) async {
         await tester.pumpWidget(
           MaterialApp(
             theme: theme,
-            home: const Scaffold(
-              body: Center(child: SiqueSparkleBurst()),
-            ),
+            home: const Scaffold(body: Center(child: SiqueSparkleBurst())),
           ),
         );
 
@@ -53,16 +53,15 @@ void main() {
         await tester.pumpAndSettle();
       });
 
-      testWidgets('SiqueSparkleBurst honors disableAnimations: true',
-          (tester) async {
+      testWidgets('SiqueSparkleBurst honors disableAnimations: true', (
+        tester,
+      ) async {
         await tester.pumpWidget(
           MaterialApp(
             theme: theme,
             home: const MediaQuery(
               data: MediaQueryData(disableAnimations: true),
-              child: Scaffold(
-                body: Center(child: SiqueSparkleBurst()),
-              ),
+              child: Scaffold(body: Center(child: SiqueSparkleBurst())),
             ),
           ),
         );
@@ -70,8 +69,9 @@ void main() {
         expect(find.byType(SiqueSparkleBurst), findsOneWidget);
       });
 
-      testWidgets('SiqueEndOfDayWrapCard renders tabular continuity summary',
-          (tester) async {
+      testWidgets('SiqueEndOfDayWrapCard renders tabular continuity summary', (
+        tester,
+      ) async {
         await tester.pumpWidget(
           MaterialApp(
             theme: theme,

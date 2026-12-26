@@ -49,103 +49,109 @@ void main() {
       expect(sessions, isEmpty);
     });
 
-    test('Inserts single workout session and retrieves with all fields intact',
-        () {
-      final start = DateTime(2026, 10, 16, 9, 30);
-      final end = DateTime(2026, 10, 16, 10, 45);
-      final created = DateTime(2026, 10, 16, 10, 50);
+    test(
+      'Inserts single workout session and retrieves with all fields intact',
+      () {
+        final start = DateTime(2026, 10, 16, 9, 30);
+        final end = DateTime(2026, 10, 16, 10, 45);
+        final created = DateTime(2026, 10, 16, 10, 50);
 
-      final session = WorkoutSession(
-        id: 'hevy_sess_001',
-        source: WorkoutSource.hevy,
-        title: 'Push Day Hypertrophy',
-        startTime: start,
-        endTime: end,
-        durationMinutes: 75,
-        caloriesBurned: 420.5,
-        notes: 'Incline DB Press 36kg 3x8, Lateral raises',
-        createdAt: created,
-      );
+        final session = WorkoutSession(
+          id: 'hevy_sess_001',
+          source: WorkoutSource.hevy,
+          title: 'Push Day Hypertrophy',
+          startTime: start,
+          endTime: end,
+          durationMinutes: 75,
+          caloriesBurned: 420.5,
+          notes: 'Incline DB Press 36kg 3x8, Lateral raises',
+          createdAt: created,
+        );
 
-      appDb.insertWorkoutSessions([session]);
+        appDb.insertWorkoutSessions([session]);
 
-      final all = appDb.getAllWorkoutSessions();
-      expect(all.length, equals(1));
+        final all = appDb.getAllWorkoutSessions();
+        expect(all.length, equals(1));
 
-      final retrieved = all.first;
-      expect(retrieved.id, equals('hevy_sess_001'));
-      expect(retrieved.source, equals(WorkoutSource.hevy));
-      expect(retrieved.title, equals('Push Day Hypertrophy'));
-      expect(retrieved.startTime, equals(start));
-      expect(retrieved.endTime, equals(end));
-      expect(retrieved.durationMinutes, equals(75));
-      expect(retrieved.caloriesBurned, equals(420.5));
-      expect(
-          retrieved.notes, equals('Incline DB Press 36kg 3x8, Lateral raises'));
-      expect(retrieved.isHevy, isTrue);
-      expect(retrieved.isHealthConnect, isFalse);
-    });
+        final retrieved = all.first;
+        expect(retrieved.id, equals('hevy_sess_001'));
+        expect(retrieved.source, equals(WorkoutSource.hevy));
+        expect(retrieved.title, equals('Push Day Hypertrophy'));
+        expect(retrieved.startTime, equals(start));
+        expect(retrieved.endTime, equals(end));
+        expect(retrieved.durationMinutes, equals(75));
+        expect(retrieved.caloriesBurned, equals(420.5));
+        expect(
+          retrieved.notes,
+          equals('Incline DB Press 36kg 3x8, Lateral raises'),
+        );
+        expect(retrieved.isHevy, isTrue);
+        expect(retrieved.isHealthConnect, isFalse);
+      },
+    );
 
     test(
-        'getAllWorkoutSessions returns records sorted chronologically descending',
-        () {
-      final s1 = createTestSession(
-        id: 'w_older',
-        startTime: DateTime(2026, 10, 10, 8, 0),
-        title: 'Old Session',
-      );
-      final s2 = createTestSession(
-        id: 'w_newest',
-        startTime: DateTime(2026, 10, 17, 8, 0),
-        title: 'Newest Session',
-      );
-      final s3 = createTestSession(
-        id: 'w_middle',
-        startTime: DateTime(2026, 10, 14, 8, 0),
-        title: 'Middle Session',
-      );
+      'getAllWorkoutSessions returns records sorted chronologically descending',
+      () {
+        final s1 = createTestSession(
+          id: 'w_older',
+          startTime: DateTime(2026, 10, 10, 8, 0),
+          title: 'Old Session',
+        );
+        final s2 = createTestSession(
+          id: 'w_newest',
+          startTime: DateTime(2026, 10, 17, 8, 0),
+          title: 'Newest Session',
+        );
+        final s3 = createTestSession(
+          id: 'w_middle',
+          startTime: DateTime(2026, 10, 14, 8, 0),
+          title: 'Middle Session',
+        );
 
-      appDb.insertWorkoutSessions([s1, s2, s3]);
+        appDb.insertWorkoutSessions([s1, s2, s3]);
 
-      final all = appDb.getAllWorkoutSessions();
-      expect(all.length, equals(3));
-      expect(all[0].id, equals('w_newest'));
-      expect(all[1].id, equals('w_middle'));
-      expect(all[2].id, equals('w_older'));
-    });
+        final all = appDb.getAllWorkoutSessions();
+        expect(all.length, equals(3));
+        expect(all[0].id, equals('w_newest'));
+        expect(all[1].id, equals('w_middle'));
+        expect(all[2].id, equals('w_older'));
+      },
+    );
 
     test(
-        'insertWorkoutSessions upserts idempotently without duplicates on re-sync',
-        () {
-      final initial = createTestSession(
-        id: 'hevy_sync_repeat',
-        title: 'Initial Workout Title',
-        durationMinutes: 45,
-        caloriesBurned: 250.0,
-        notes: 'Initial notes',
-      );
+      'insertWorkoutSessions upserts idempotently without duplicates on re-sync',
+      () {
+        final initial = createTestSession(
+          id: 'hevy_sync_repeat',
+          title: 'Initial Workout Title',
+          durationMinutes: 45,
+          caloriesBurned: 250.0,
+          notes: 'Initial notes',
+        );
 
-      appDb.insertWorkoutSessions([initial]);
-      expect(appDb.getAllWorkoutSessions().length, equals(1));
+        appDb.insertWorkoutSessions([initial]);
+        expect(appDb.getAllWorkoutSessions().length, equals(1));
 
-      // Re-sync with modified calories, duration, and title
-      final updated = createTestSession(
-        id: 'hevy_sync_repeat',
-        title: 'Updated Workout Title',
-        durationMinutes: 60,
-        caloriesBurned: 380.0,
-        notes: 'Updated notes after sync completion',
-      );
+        // Re-sync with modified calories, duration, and title
+        final updated = createTestSession(
+          id: 'hevy_sync_repeat',
+          title: 'Updated Workout Title',
+          durationMinutes: 60,
+          caloriesBurned: 380.0,
+          notes: 'Updated notes after sync completion',
+        );
 
-      appDb.insertWorkoutSessions([updated]);
+        appDb.insertWorkoutSessions([updated]);
 
-      final all = appDb.getAllWorkoutSessions();
-      expect(all.length, equals(1)); // Still 1 record
-      expect(all.first.title, equals('Updated Workout Title'));
-      expect(all.first.durationMinutes, equals(60));
-      expect(all.first.caloriesBurned, equals(380.0));
-      expect(all.first.notes, equals('Updated notes after sync completion'));
-    });
+        final all = appDb.getAllWorkoutSessions();
+        expect(all.length, equals(1)); // Still 1 record
+        expect(all.first.title, equals('Updated Workout Title'));
+        expect(all.first.durationMinutes, equals(60));
+        expect(all.first.caloriesBurned, equals(380.0));
+        expect(all.first.notes, equals('Updated notes after sync completion'));
+      },
+    );
 
     test('deleteWorkoutSession removes targeted session cleanly', () {
       final s1 = createTestSession(id: 'del_1');
@@ -166,61 +172,70 @@ void main() {
       appDb.insertWorkoutSessions([s]);
 
       expect(
-          () => appDb.deleteWorkoutSession('non_existent_id'), returnsNormally);
+        () => appDb.deleteWorkoutSession('non_existent_id'),
+        returnsNormally,
+      );
       expect(appDb.getAllWorkoutSessions().length, equals(1));
     });
 
     test(
-        'getWorkoutSessionsInRange filters within boundary timestamps inclusive',
-        () {
-      final s1 = createTestSession(
-        id: 'before_range',
-        startTime: DateTime(2026, 10, 1, 10, 0),
-      );
-      final s2 = createTestSession(
-        id: 'at_start_bound',
-        startTime: DateTime(2026, 10, 10, 0, 0),
-      );
-      final s3 = createTestSession(
-        id: 'inside_range',
-        startTime: DateTime(2026, 10, 12, 14, 0),
-      );
-      final s4 = createTestSession(
-        id: 'at_end_bound',
-        startTime: DateTime(2026, 10, 15, 23, 59, 59),
-      );
-      final s5 = createTestSession(
-        id: 'after_range',
-        startTime: DateTime(2026, 10, 16, 0, 0),
-      );
+      'getWorkoutSessionsInRange filters within boundary timestamps inclusive',
+      () {
+        final s1 = createTestSession(
+          id: 'before_range',
+          startTime: DateTime(2026, 10, 1, 10, 0),
+        );
+        final s2 = createTestSession(
+          id: 'at_start_bound',
+          startTime: DateTime(2026, 10, 10, 0, 0),
+        );
+        final s3 = createTestSession(
+          id: 'inside_range',
+          startTime: DateTime(2026, 10, 12, 14, 0),
+        );
+        final s4 = createTestSession(
+          id: 'at_end_bound',
+          startTime: DateTime(2026, 10, 15, 23, 59, 59),
+        );
+        final s5 = createTestSession(
+          id: 'after_range',
+          startTime: DateTime(2026, 10, 16, 0, 0),
+        );
 
-      appDb.insertWorkoutSessions([s1, s2, s3, s4, s5]);
+        appDb.insertWorkoutSessions([s1, s2, s3, s4, s5]);
 
-      final rangeResults = appDb.getWorkoutSessionsInRange(
-        DateTime(2026, 10, 10, 0, 0),
-        DateTime(2026, 10, 15, 23, 59, 59),
-      );
+        final rangeResults = appDb.getWorkoutSessionsInRange(
+          DateTime(2026, 10, 10, 0, 0),
+          DateTime(2026, 10, 15, 23, 59, 59),
+        );
 
-      final ids = rangeResults.map((e) => e.id).toList();
-      expect(ids.length, equals(3));
-      expect(
-          ids, containsAll(['at_start_bound', 'inside_range', 'at_end_bound']));
-      expect(ids, isNot(contains('before_range')));
-      expect(ids, isNot(contains('after_range')));
-    });
+        final ids = rangeResults.map((e) => e.id).toList();
+        expect(ids.length, equals(3));
+        expect(
+          ids,
+          containsAll(['at_start_bound', 'inside_range', 'at_end_bound']),
+        );
+        expect(ids, isNot(contains('before_range')));
+        expect(ids, isNot(contains('after_range')));
+      },
+    );
 
-    test('getWorkoutSessionsInRange with inverted dates returns empty list',
-        () {
-      final s =
-          createTestSession(id: 's_test', startTime: DateTime(2026, 10, 12));
-      appDb.insertWorkoutSessions([s]);
+    test(
+      'getWorkoutSessionsInRange with inverted dates returns empty list',
+      () {
+        final s = createTestSession(
+          id: 's_test',
+          startTime: DateTime(2026, 10, 12),
+        );
+        appDb.insertWorkoutSessions([s]);
 
-      final results = appDb.getWorkoutSessionsInRange(
-        DateTime(2026, 10, 15),
-        DateTime(2026, 10, 10),
-      );
-      expect(results, isEmpty);
-    });
+        final results = appDb.getWorkoutSessionsInRange(
+          DateTime(2026, 10, 15),
+          DateTime(2026, 10, 10),
+        );
+        expect(results, isEmpty);
+      },
+    );
 
     test('Handles nullable notes and zero duration/calories edge cases', () {
       final edgeSession = WorkoutSession(
@@ -244,63 +259,72 @@ void main() {
     });
 
     test(
-        'Handles unicode, emoji, and special characters in workout title and notes',
-        () {
-      final unicodeSession = WorkoutSession(
-        id: 'unicode_001',
-        source: WorkoutSource.hevy,
-        title: 'Heavy Deadlifts 🏋️‍♂️ & Core व्यायाम',
-        startTime: DateTime(2026, 10, 15, 18, 0),
-        endTime: DateTime(2026, 10, 15, 19, 15),
-        durationMinutes: 75,
-        caloriesBurned: 520.0,
-        notes:
-            'PR 180kg x 3! 🔥 Feeling unstoppable. "Quotes" & symbols: 100% & <fast>',
-        createdAt: DateTime(2026, 10, 15, 19, 20),
-      );
-
-      appDb.insertWorkoutSessions([unicodeSession]);
-
-      final loaded = appDb.getAllWorkoutSessions().first;
-      expect(loaded.title, equals('Heavy Deadlifts 🏋️‍♂️ & Core व्यायाम'));
-      expect(loaded.notes, contains('PR 180kg x 3! 🔥'));
-      expect(loaded.notes, contains('"Quotes" & symbols: 100% & <fast>'));
-    });
-
-    test('Batch insertion of 50 sessions executes atomically and accurately',
-        () {
-      final batch = List.generate(50, (index) {
-        return createTestSession(
-          id: 'batch_sess_$index',
-          title: 'Workout #$index',
-          startTime: DateTime(2026, 9, 1).add(Duration(days: index, hours: 8)),
-          durationMinutes: 45 + (index % 30),
-          caloriesBurned: 250.0 + (index * 5.0),
+      'Handles unicode, emoji, and special characters in workout title and notes',
+      () {
+        final unicodeSession = WorkoutSession(
+          id: 'unicode_001',
+          source: WorkoutSource.hevy,
+          title: 'Heavy Deadlifts 🏋️‍♂️ & Core व्यायाम',
+          startTime: DateTime(2026, 10, 15, 18, 0),
+          endTime: DateTime(2026, 10, 15, 19, 15),
+          durationMinutes: 75,
+          caloriesBurned: 520.0,
+          notes:
+              'PR 180kg x 3! 🔥 Feeling unstoppable. "Quotes" & symbols: 100% & <fast>',
+          createdAt: DateTime(2026, 10, 15, 19, 20),
         );
-      });
 
-      appDb.insertWorkoutSessions(batch);
+        appDb.insertWorkoutSessions([unicodeSession]);
 
-      final all = appDb.getAllWorkoutSessions();
-      expect(all.length, equals(50));
-      // First is newest (index 49)
-      expect(all.first.id, equals('batch_sess_49'));
-      // Last is oldest (index 0)
-      expect(all.last.id, equals('batch_sess_0'));
-    });
+        final loaded = appDb.getAllWorkoutSessions().first;
+        expect(loaded.title, equals('Heavy Deadlifts 🏋️‍♂️ & Core व्यायाम'));
+        expect(loaded.notes, contains('PR 180kg x 3! 🔥'));
+        expect(loaded.notes, contains('"Quotes" & symbols: 100% & <fast>'));
+      },
+    );
 
-    test('In-memory SQLite isolation: independent instances do not leak data',
-        () {
-      final db2 = AppDatabase(sqlite3.openInMemory());
-      db2.initUserTables();
+    test(
+      'Batch insertion of 50 sessions executes atomically and accurately',
+      () {
+        final batch = List.generate(50, (index) {
+          return createTestSession(
+            id: 'batch_sess_$index',
+            title: 'Workout #$index',
+            startTime: DateTime(
+              2026,
+              9,
+              1,
+            ).add(Duration(days: index, hours: 8)),
+            durationMinutes: 45 + (index % 30),
+            caloriesBurned: 250.0 + (index * 5.0),
+          );
+        });
 
-      final s = createTestSession(id: 'iso_db1');
-      appDb.insertWorkoutSessions([s]);
+        appDb.insertWorkoutSessions(batch);
 
-      expect(appDb.getAllWorkoutSessions().length, equals(1));
-      expect(db2.getAllWorkoutSessions(), isEmpty);
+        final all = appDb.getAllWorkoutSessions();
+        expect(all.length, equals(50));
+        // First is newest (index 49)
+        expect(all.first.id, equals('batch_sess_49'));
+        // Last is oldest (index 0)
+        expect(all.last.id, equals('batch_sess_0'));
+      },
+    );
 
-      db2.close();
-    });
+    test(
+      'In-memory SQLite isolation: independent instances do not leak data',
+      () {
+        final db2 = AppDatabase(sqlite3.openInMemory());
+        db2.initUserTables();
+
+        final s = createTestSession(id: 'iso_db1');
+        appDb.insertWorkoutSessions([s]);
+
+        expect(appDb.getAllWorkoutSessions().length, equals(1));
+        expect(db2.getAllWorkoutSessions(), isEmpty);
+
+        db2.close();
+      },
+    );
   });
 }

@@ -236,7 +236,8 @@ class FoodCatalogTagger {
       );
     }
 
-    final isSeafoodCat = normCat == 'seafood & fish' ||
+    final isSeafoodCat =
+        normCat == 'seafood & fish' ||
         normCat == 'fish & seafood' ||
         normCat == 'seafood';
 
@@ -396,7 +397,8 @@ class FoodCatalogTagger {
     // Explicit exemption for plain tofu / tempeh even when cataloged under
     // Vegetarian Curries.
     if (normCat == 'vegetarian curries') {
-      final isPlainSoyProtein = (normName.startsWith('tofu (firm plain)') ||
+      final isPlainSoyProtein =
+          (normName.startsWith('tofu (firm plain)') ||
               normName.startsWith('tempeh (fermented soy)') ||
               normName == 'tofu' ||
               normName == 'tempeh') &&
@@ -421,7 +423,8 @@ class FoodCatalogTagger {
     }
 
     if (normCat == 'meat & poultry') {
-      final isPlainCutOrEgg = normName.contains('chicken breast') ||
+      final isPlainCutOrEgg =
+          normName.contains('chicken breast') ||
           normName.contains('chicken thigh') ||
           normName.contains('chicken keema') ||
           normName.contains('boiled egg') ||
@@ -432,7 +435,8 @@ class FoodCatalogTagger {
     }
 
     if (normCat == 'rice & grains') {
-      final isPlainCookedGrain = normName.contains('cooked white rice') ||
+      final isPlainCookedGrain =
+          normName.contains('cooked white rice') ||
           normName.contains('cooked brown rice');
       if (!isPlainCookedGrain) {
         return 0;

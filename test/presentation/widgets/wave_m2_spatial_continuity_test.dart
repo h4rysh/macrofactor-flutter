@@ -7,10 +7,7 @@ import 'package:sique/presentation/widgets/sique_dialog_helper.dart';
 import 'package:sique/presentation/widgets/sique_motion_primitives.dart';
 import 'package:sique/presentation/widgets/sique_snackbar_helper.dart';
 
-Widget _wrap(
-  Widget child, {
-  bool disableAnimations = false,
-}) {
+Widget _wrap(Widget child, {bool disableAnimations = false}) {
   return MaterialApp(
     theme: AppTheme.darkTheme,
     home: MediaQuery(
@@ -55,8 +52,9 @@ void main() {
     expect(find.text('Confirm'), findsNothing);
   });
 
-  testWidgets('showSiqueDialog bypasses transition under disableAnimations',
-      (tester) async {
+  testWidgets('showSiqueDialog bypasses transition under disableAnimations', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(
         Builder(
@@ -79,38 +77,41 @@ void main() {
     expect(find.text('Instant'), findsOneWidget);
   });
 
-  testWidgets('showSiqueSnackBar clears all queued toasts and sets dock margin',
-      (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () {
-              showSiqueSnackBar(context, 'One', aboveDock: true);
-              showSiqueSnackBar(context, 'Two', aboveDock: true);
-              showSiqueSnackBar(context, 'Three', aboveDock: true);
-            },
-            child: const Text('Spam'),
+  testWidgets(
+    'showSiqueSnackBar clears all queued toasts and sets dock margin',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () {
+                showSiqueSnackBar(context, 'One', aboveDock: true);
+                showSiqueSnackBar(context, 'Two', aboveDock: true);
+                showSiqueSnackBar(context, 'Three', aboveDock: true);
+              },
+              child: const Text('Spam'),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Spam'));
-    await tester.pump();
-    expect(find.text('One'), findsOneWidget);
-    expect(find.text('Two'), findsOneWidget);
-    expect(find.text('Three'), findsOneWidget);
-    final toast = tester.widget<SiqueToastCard>(
-      find.byType(SiqueToastCard).last,
-    );
-    expect(toast.bottomMargin, kSiqueDockSnackBarBottomMargin);
-    dismissSiqueSnackBars();
-    await tester.pump();
-  });
+      await tester.tap(find.text('Spam'));
+      await tester.pump();
+      expect(find.text('One'), findsOneWidget);
+      expect(find.text('Two'), findsOneWidget);
+      expect(find.text('Three'), findsOneWidget);
+      final toast = tester.widget<SiqueToastCard>(
+        find.byType(SiqueToastCard).last,
+      );
+      expect(toast.bottomMargin, kSiqueDockSnackBarBottomMargin);
+      dismissSiqueSnackBars();
+      await tester.pump();
+    },
+  );
 
-  testWidgets('BestMatchFoodCard wraps + badge in SiquePopBadge',
-      (tester) async {
+  testWidgets('BestMatchFoodCard wraps + badge in SiquePopBadge', (
+    tester,
+  ) async {
     const food = FoodItem(
       id: 1,
       uuid: 'egg_whole',

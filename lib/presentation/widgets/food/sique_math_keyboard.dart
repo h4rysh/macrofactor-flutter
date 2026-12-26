@@ -105,10 +105,10 @@ class SiqueMathKeyboardBar extends StatelessWidget {
   }
 
   static String _semanticUnit(String unit) => switch (unit) {
-        'g' => 'grams',
-        'ml' => 'milliliters',
-        _ => unit,
-      };
+    'g' => 'grams',
+    'ml' => 'milliliters',
+    _ => unit,
+  };
 
   void _solve() {
     final trimmed = controller.text.trim();
@@ -116,8 +116,9 @@ class SiqueMathKeyboardBar extends StatelessWidget {
     final val = SiqueMathEvaluator.evaluate(trimmed);
     if (val != null && val > 0 && val <= 100000) {
       AppHaptics.selectionClick();
-      final formatted =
-          val % 1 == 0 ? val.toInt().toString() : val.toStringAsFixed(1);
+      final formatted = val % 1 == 0
+          ? val.toInt().toString()
+          : val.toStringAsFixed(1);
       controller.value = TextEditingValue(
         text: formatted,
         selection: TextSelection.collapsed(offset: formatted.length),

@@ -35,10 +35,7 @@ void main() {
         data: MediaQueryData(disableAnimations: disableAnimations),
         child: Scaffold(
           body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: child,
-            ),
+            child: Padding(padding: const EdgeInsets.all(16), child: child),
           ),
         ),
       ),
@@ -241,8 +238,9 @@ void main() {
 
         expect(find.byType(Tooltip), findsOneWidget);
 
-        final toggleFinder =
-            find.bySemanticsLabel('Remaining: 1,420 left, 780 consumed');
+        final toggleFinder = find.bySemanticsLabel(
+          'Remaining: 1,420 left, 780 consumed',
+        );
         expect(toggleFinder, findsOneWidget);
         final data = tester.getSemantics(toggleFinder).getSemanticsData();
         expect(data.flagsCollection.isButton, isTrue);

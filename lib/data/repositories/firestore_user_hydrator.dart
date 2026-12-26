@@ -62,8 +62,11 @@ class FirestoreUserHydrator {
 
     db.rawDb.execute('BEGIN TRANSACTION;');
     try {
-      final remappedFoodIds =
-          _hydrateCustomFoods(db, snapshot.customFoods, userId: dbUid);
+      final remappedFoodIds = _hydrateCustomFoods(
+        db,
+        snapshot.customFoods,
+        userId: dbUid,
+      );
       _hydrateRootData(db, snapshot.rootData, dbUid);
       _hydrateDailyLogs(db, snapshot.dailyLogs, remappedFoodIds, dbUid);
 
@@ -207,10 +210,12 @@ class FirestoreUserHydrator {
 
     final remappedFoodIds = <int, int>{};
     for (final cf in parsedFoods) {
-      final existingIdForUuid =
-          cf.uuid.isNotEmpty ? existingIdByUuid[cf.uuid] : null;
+      final existingIdForUuid = cf.uuid.isNotEmpty
+          ? existingIdByUuid[cf.uuid]
+          : null;
       final existingOwner = existingOwnerById[cf.id];
-      final collidesWithOtherRow = existingUuidById.containsKey(cf.id) &&
+      final collidesWithOtherRow =
+          existingUuidById.containsKey(cf.id) &&
           (existingUuidById[cf.id] != cf.uuid ||
               (existingOwner != null && existingOwner != userId));
       final int assignedId;
@@ -321,8 +326,10 @@ class FirestoreUserHydrator {
         // key for pre-v10 cloud docs) and suppress locally deleted tombstones
         // so offline deletes never resurrect on pull-before-push hydration.
         final existing = db.foodDao.getFoodLogsForDate(dateStr, userId: dbUid);
-        final deletedUuids = db.foodDao
-            .getDeletedFoodLogSyncUuidsForDate(dateStr, userId: dbUid);
+        final deletedUuids = db.foodDao.getDeletedFoodLogSyncUuidsForDate(
+          dateStr,
+          userId: dbUid,
+        );
         final existingByUuid = <String, FoodLogEntry>{
           for (final e in existing)
             if (e.syncUuid != null && e.syncUuid!.isNotEmpty) e.syncUuid!: e,
@@ -335,8 +342,9 @@ class FirestoreUserHydrator {
           if (item is Map<String, dynamic>) {
             final entry = BackupCodec.foodLogFromMap(item);
             final remapped = remappedFoodIds[entry.foodId];
-            final effectiveEntry =
-                remapped != null ? entry.copyWith(foodId: remapped) : entry;
+            final effectiveEntry = remapped != null
+                ? entry.copyWith(foodId: remapped)
+                : entry;
             final uuid = effectiveEntry.syncUuid;
             if (uuid != null && uuid.isNotEmpty) {
               if (deletedUuids.contains(uuid)) continue;
@@ -374,8 +382,10 @@ class FirestoreUserHydrator {
         if (bucketDate != null) {
           // Merge remote water logs by sync_uuid (falling back to (loggedAt, amountMl))
           // so offline taps survive pull-before-push hydration without duplication.
-          final existingWater =
-              db.waterDao.getWaterEntriesForDate(bucketDate, userId: dbUid);
+          final existingWater = db.waterDao.getWaterEntriesForDate(
+            bucketDate,
+            userId: dbUid,
+          );
           final deletedWaterUuids = db.waterDao.getDeletedWaterSyncUuidsForDate(
             dateStr,
             userId: dbUid,
@@ -394,8 +404,9 @@ class FirestoreUserHydrator {
               if (amount == null || amount <= 0 || amount > 10000) continue;
               final loggedAt =
                   DateTime.tryParse(item['logged_at']?.toString() ?? '') ??
-                      bucketDate;
-              final remoteUuid = item['sync_uuid'] is String &&
+                  bucketDate;
+              final remoteUuid =
+                  item['sync_uuid'] is String &&
                       (item['sync_uuid'] as String).isNotEmpty
                   ? item['sync_uuid'] as String
                   : null;

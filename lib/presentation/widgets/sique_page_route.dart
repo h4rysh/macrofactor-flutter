@@ -16,26 +16,24 @@ class SiquePageRoute<T> extends PageRouteBuilder<T> {
     super.settings,
     super.fullscreenDialog = false,
   }) : super(
-          transitionDuration: AppMotion.normal,
-          reverseTransitionDuration: AppMotion.fast,
-          pageBuilder: (context, _, __) =>
-              SiqueSheetDepthHost(child: builder(context)),
-          transitionsBuilder: (context, animation, _, child) =>
-              _buildHorizontalSlide(context, animation, child),
-        );
+         transitionDuration: AppMotion.normal,
+         reverseTransitionDuration: AppMotion.fast,
+         pageBuilder: (context, _, __) =>
+             SiqueSheetDepthHost(child: builder(context)),
+         transitionsBuilder: (context, animation, _, child) =>
+             _buildHorizontalSlide(context, animation, child),
+       );
 
-  SiquePageRoute.modal({
-    required WidgetBuilder builder,
-    super.settings,
-  }) : super(
-          fullscreenDialog: true,
-          transitionDuration: AppMotion.normal,
-          reverseTransitionDuration: AppMotion.fast,
-          pageBuilder: (context, _, __) =>
-              SiqueSheetDepthHost(child: builder(context)),
-          transitionsBuilder: (context, animation, _, child) =>
-              _buildVerticalRise(context, animation, child),
-        );
+  SiquePageRoute.modal({required WidgetBuilder builder, super.settings})
+    : super(
+        fullscreenDialog: true,
+        transitionDuration: AppMotion.normal,
+        reverseTransitionDuration: AppMotion.fast,
+        pageBuilder: (context, _, __) =>
+            SiqueSheetDepthHost(child: builder(context)),
+        transitionsBuilder: (context, animation, _, child) =>
+            _buildVerticalRise(context, animation, child),
+      );
 
   /// Creates a fluid spatial layer rise route that smoothly glides up over a
   /// softly receding background screen via [SiqueSheetDepthScope].
@@ -43,10 +41,7 @@ class SiquePageRoute<T> extends PageRouteBuilder<T> {
     required WidgetBuilder builder,
     RouteSettings? settings,
   }) {
-    return _SiqueSpatialRiseRoute<T>(
-      builder: builder,
-      settings: settings,
-    );
+    return _SiqueSpatialRiseRoute<T>(builder: builder, settings: settings);
   }
 
   static Widget _buildHorizontalSlide(
@@ -55,9 +50,7 @@ class SiquePageRoute<T> extends PageRouteBuilder<T> {
     Widget child,
   ) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
-    final curved = animation.drive(
-      CurveTween(curve: AppMotion.easeOut),
-    );
+    final curved = animation.drive(CurveTween(curve: AppMotion.easeOut));
     return FadeTransition(
       opacity: curved,
       child: AnimatedBuilder(
@@ -77,9 +70,7 @@ class SiquePageRoute<T> extends PageRouteBuilder<T> {
     Widget child,
   ) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
-    final curved = animation.drive(
-      CurveTween(curve: AppMotion.easeOut),
-    );
+    final curved = animation.drive(CurveTween(curve: AppMotion.easeOut));
     return FadeTransition(
       opacity: curved,
       child: AnimatedBuilder(
@@ -95,10 +86,7 @@ class SiquePageRoute<T> extends PageRouteBuilder<T> {
 }
 
 class _SiqueSpatialRiseRoute<T> extends PageRoute<T> {
-  _SiqueSpatialRiseRoute({
-    required this.builder,
-    super.settings,
-  });
+  _SiqueSpatialRiseRoute({required this.builder, super.settings});
 
   final WidgetBuilder builder;
   static const Curve _forwardCurve = Cubic(0.16, 1.0, 0.3, 1.0);
@@ -182,8 +170,9 @@ class _SiqueSpatialRiseRoute<T> extends PageRoute<T> {
               return inner!;
             }
             final isReverse = animation.status == AnimationStatus.reverse;
-            final curve =
-                isReverse ? Curves.easeInCubic.flipped : _forwardCurve;
+            final curve = isReverse
+                ? Curves.easeInCubic.flipped
+                : _forwardCurve;
             final t = curve.transform(rawT).clamp(0.0, 1.0);
             final dy = constraints.maxHeight * 0.08 * (1.0 - t);
             final scale = 0.975 + 0.025 * t;

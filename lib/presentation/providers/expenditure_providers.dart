@@ -13,8 +13,9 @@ import 'package:sique/presentation/providers/workout_providers.dart';
 export 'package:sique/presentation/providers/expenditure_sync_service.dart'
     show ExpenditureComputationResult, ExpenditureSyncService;
 
-final _expenditureComputationProvider =
-    Provider<ExpenditureComputationResult>((ref) {
+final _expenditureComputationProvider = Provider<ExpenditureComputationResult>((
+  ref,
+) {
   ref.watch(userDataEpochProvider);
   final profile = ref.watch(userProfileProvider);
   final weights = ref.watch(weightLogsProvider);
@@ -54,30 +55,31 @@ final expenditureStateProvider = Provider<ExpenditureState>((ref) {
 /// Notifier exposing the autonomous day-classification driver summary and
 /// 1-tap excluded-day override action (`day_completions[t] = 1`).
 class ExpenditureDriverSummaryNotifier
-    extends StateNotifier<ExpenditureDriverSummary> {
-  ExpenditureDriverSummaryNotifier(this._ref, super.initialState);
-
-  final Ref _ref;
+    extends Notifier<ExpenditureDriverSummary> {
+  @override
+  ExpenditureDriverSummary build() =>
+      ref.watch(_expenditureComputationProvider).summary;
 
   /// Persists `day_completions[dateStr] = true` (`1`) for the active tenant and
   /// triggers immediate Kalman + driver summary recomputation.
   void overrideExcludedDayComplete(String dateStr) {
-    _ref
+    ref
         .read(dayCompletionsProvider.notifier)
         .overrideExcludedDayComplete(dateStr);
   }
 }
 
 /// Transparent driver summary for expenditure analytics & excluded-day overrides.
-final expenditureDriverSummaryProvider = StateNotifierProvider<
-    ExpenditureDriverSummaryNotifier, ExpenditureDriverSummary>((ref) {
-  final summary = ref.watch(_expenditureComputationProvider).summary;
-  return ExpenditureDriverSummaryNotifier(ref, summary);
-});
+final expenditureDriverSummaryProvider =
+    NotifierProvider<
+      ExpenditureDriverSummaryNotifier,
+      ExpenditureDriverSummary
+    >(ExpenditureDriverSummaryNotifier.new);
 
 /// Chronological expenditure history series for interactive analytics charts.
-final expenditureHistorySeriesProvider =
-    Provider<List<ExpenditureRecord>>((ref) {
+final expenditureHistorySeriesProvider = Provider<List<ExpenditureRecord>>((
+  ref,
+) {
   final computed = ref.watch(_expenditureComputationProvider);
   final current = computed.state;
   final series = computed.completedRecords;

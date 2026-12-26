@@ -50,8 +50,9 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
   Future<void> _handleGoogleSignIn() async {
     setState(() => _isLoading = true);
     try {
-      final success =
-          await ref.read(authNotifierProvider.notifier).signInWithGoogle();
+      final success = await ref
+          .read(authNotifierProvider.notifier)
+          .signInWithGoogle();
       if (!mounted) return;
       if (success) {
         _proceed();
@@ -90,8 +91,11 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
         leading: Navigator.of(context).canPop()
             ? IconButton(
                 tooltip: 'Back',
-                icon: Icon(Icons.arrow_back_rounded,
-                    color: context.sc.textPrimary, size: 20),
+                icon: Icon(
+                  Icons.arrow_back_rounded,
+                  color: context.sc.textPrimary,
+                  size: 20,
+                ),
                 onPressed: () => Navigator.of(context).pop(),
               )
             : null,
@@ -165,8 +169,11 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.info_outline_rounded,
-                                color: context.sc.warning, size: 18),
+                            Icon(
+                              Icons.info_outline_rounded,
+                              color: context.sc.warning,
+                              size: 18,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -186,14 +193,15 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                     // Button 1: Google Sign-In
                     SiqueTonalCard(
                       key: const Key('auth_gate_google_btn'),
-                      onTap: (_isLoading ||
+                      onTap:
+                          (_isLoading ||
                               !ref.watch(authRepositoryProvider).isConfigured)
                           ? null
                           : _handleGoogleSignIn,
                       backgroundColor:
                           ref.watch(authRepositoryProvider).isConfigured
-                              ? context.sc.buttonBackground
-                              : context.sc.cardElevated,
+                          ? context.sc.buttonBackground
+                          : context.sc.cardElevated,
                       borderRadius: BorderRadius.circular(AppRadii.pill),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Row(
@@ -206,7 +214,8 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.5,
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                    context.sc.buttonText),
+                                  context.sc.buttonText,
+                                ),
                               ),
                             )
                           else ...[
@@ -214,8 +223,8 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                               Icons.g_mobiledata_rounded,
                               color:
                                   ref.watch(authRepositoryProvider).isConfigured
-                                      ? context.sc.buttonText
-                                      : context.sc.textMuted,
+                                  ? context.sc.buttonText
+                                  : context.sc.textMuted,
                               size: 28,
                             ),
                             const SizedBox(width: 8),
@@ -224,7 +233,8 @@ class _AuthGateScreenState extends ConsumerState<AuthGateScreen> {
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: ref
+                                color:
+                                    ref
                                         .watch(authRepositoryProvider)
                                         .isConfigured
                                     ? context.sc.buttonText

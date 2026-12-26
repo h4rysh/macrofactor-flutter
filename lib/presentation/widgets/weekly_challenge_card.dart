@@ -87,8 +87,9 @@ class _WeeklyChallengesSectionState
   ) {
     final slotIsWildcard = initial.isWildcard;
     final initialId = initial.id;
-    final sameSlotList =
-        currentDeck.where((c) => c.isWildcard == slotIsWildcard).toList();
+    final sameSlotList = currentDeck
+        .where((c) => c.isWildcard == slotIsWildcard)
+        .toList();
     final initialOrdinal = sameSlotList.indexWhere((c) => c.id == initialId);
     final initialSlotCount = sameSlotList.length;
 
@@ -128,8 +129,9 @@ class _WeeklyChallengesSectionState
               return const SizedBox.shrink();
             }
             return ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(24)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
               child: Container(
                 decoration: BoxDecoration(
                   color: sc.cardSurface,
@@ -145,7 +147,8 @@ class _WeeklyChallengesSectionState
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const SiqueSheetGrabber(
-                            margin: EdgeInsets.only(bottom: 12)),
+                          margin: EdgeInsets.only(bottom: 12),
+                        ),
                         WeeklyChallengeCard(
                           challenge: live,
                           embedded: true,
@@ -176,9 +179,11 @@ class _WeeklyChallengesSectionState
 
     final visible = challenges.take(3).toList();
     final deckKey = visible.map((c) => c.id).join('|');
-    final allCompleted = visible.length == 3 &&
-        visible
-            .every((c) => c.targetValue > 0 && c.currentValue >= c.targetValue);
+    final allCompleted =
+        visible.length == 3 &&
+        visible.every(
+          (c) => c.targetValue > 0 && c.currentValue >= c.targetValue,
+        );
     final isVisibleTab = TickerMode.valuesOf(context).enabled;
     if (isVisibleTab &&
         _prevDeckKey == deckKey &&
@@ -198,10 +203,14 @@ class _WeeklyChallengesSectionState
     _prevAllCompleted = allCompleted;
     final safeIdx = _selectedIndex.clamp(0, visible.length - 1);
     final selected = visible[safeIdx];
-    final totalDone =
-        visible.fold<int>(0, (sum, c) => sum + c.currentValue.round());
-    final totalTarget =
-        visible.fold<int>(0, (sum, c) => sum + c.targetValue.round());
+    final totalDone = visible.fold<int>(
+      0,
+      (sum, c) => sum + c.currentValue.round(),
+    );
+    final totalTarget = visible.fold<int>(
+      0,
+      (sum, c) => sum + c.targetValue.round(),
+    );
     final completedHistoryCount = ref.watch(completedChallengesCountProvider);
     final trophySemantics = completedHistoryCount == 1
         ? '1 past challenge completed'
@@ -267,7 +276,7 @@ class _WeeklyChallengesSectionState
                                       fontWeight: FontWeight.w700,
                                       color: sc.textPrimary,
                                       fontFeatures: const [
-                                        FontFeature.tabularFigures()
+                                        FontFeature.tabularFigures(),
                                       ],
                                     ),
                                   ),
@@ -347,12 +356,12 @@ class _WeeklyChallengesSectionState
                               : AppMotion.fast,
                           layoutBuilder: (currentChild, previousChildren) =>
                               Stack(
-                            alignment: Alignment.centerLeft,
-                            children: [
-                              ...previousChildren,
-                              if (currentChild != null) currentChild,
-                            ],
-                          ),
+                                alignment: Alignment.centerLeft,
+                                children: [
+                                  ...previousChildren,
+                                  if (currentChild != null) currentChild,
+                                ],
+                              ),
                           transitionBuilder: (child, animation) {
                             final curved = CurvedAnimation(
                               parent: animation,
@@ -429,7 +438,7 @@ class _ChallengeRingTile extends StatelessWidget {
     final sc = context.sc;
     final progress = challenge.targetValue.round() > 0
         ? (challenge.currentValue.round() / challenge.targetValue.round())
-            .clamp(0.0, 1.0)
+              .clamp(0.0, 1.0)
         : 0.0;
 
     final done = challenge.currentValue.round();
@@ -469,7 +478,7 @@ class _ChallengeRingTile extends StatelessWidget {
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : AppMotion.ringFill +
-                                Duration(milliseconds: index * 45),
+                                  Duration(milliseconds: index * 45),
                         curve: AppMotion.easeOut,
                         builder: (context, animatedProgress, _) {
                           return RepaintBoundary(
@@ -481,9 +490,11 @@ class _ChallengeRingTile extends StatelessWidget {
                                 progressColor: isSelected
                                     ? color
                                     : color.withValues(alpha: 0.72),
-                                sheenColor:
-                                    sc.cardSurface.withValues(alpha: 0.45),
-                                isDark: Theme.of(context).brightness ==
+                                sheenColor: sc.cardSurface.withValues(
+                                  alpha: 0.45,
+                                ),
+                                isDark:
+                                    Theme.of(context).brightness ==
                                     Brightness.dark,
                               ),
                             ),
@@ -898,7 +909,8 @@ class WeeklyChallengeCard extends ConsumerWidget {
     final sc = context.sc;
     final dots = ref.watch(challengeCompletionDotsProvider(challenge));
     const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    final supportsFoods = !challenge.isWildcard &&
+    final supportsFoods =
+        !challenge.isWildcard &&
         ((challenge.hintFoodIds != null && challenge.hintFoodIds!.isNotEmpty) ||
             challenge.ruleKind == 'food_gap' ||
             challenge.type == ChallengeType.proteinAnchor ||
@@ -978,8 +990,10 @@ class WeeklyChallengeCard extends ConsumerWidget {
                     _showFixingFoodsSheet(context, db, profile, themeColor),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: themeColor.withValues(alpha: 0.12),
                     borderRadius: AppRadii.mdBorderRadius,
@@ -987,8 +1001,11 @@ class WeeklyChallengeCard extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.restaurant_rounded,
-                          size: 14, color: sc.textPrimary),
+                      Icon(
+                        Icons.restaurant_rounded,
+                        size: 14,
+                        color: sc.textPrimary,
+                      ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
@@ -1045,8 +1062,10 @@ class WeeklyChallengeCard extends ConsumerWidget {
                 },
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: sc.cardElevated,
                     borderRadius: AppRadii.mdBorderRadius,
@@ -1054,8 +1073,11 @@ class WeeklyChallengeCard extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.swap_horiz_rounded,
-                          size: 14, color: sc.textSecondary),
+                      Icon(
+                        Icons.swap_horiz_rounded,
+                        size: 14,
+                        color: sc.textSecondary,
+                      ),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
@@ -1112,8 +1134,10 @@ class WeeklyChallengeCard extends ConsumerWidget {
                 },
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: sc.cardElevated,
                     borderRadius: AppRadii.mdBorderRadius,
@@ -1122,8 +1146,11 @@ class WeeklyChallengeCard extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.visibility_off_outlined,
-                          size: 14, color: sc.textMuted),
+                      Icon(
+                        Icons.visibility_off_outlined,
+                        size: 14,
+                        color: sc.textMuted,
+                      ),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
@@ -1233,13 +1260,13 @@ class WeeklyChallengeCard extends ConsumerWidget {
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
                           backgroundColor: themeColor.withValues(alpha: 0.16),
-                          child: Icon(Icons.bolt_rounded,
-                              color: themeColor, size: 18),
+                          child: Icon(
+                            Icons.bolt_rounded,
+                            color: themeColor,
+                            size: 18,
+                          ),
                         ),
-                        title: Text(
-                          f.name,
-                          style: AppTypography.titleSmall,
-                        ),
+                        title: Text(f.name, style: AppTypography.titleSmall),
                         trailing: Text(
                           f.badge,
                           style: AppTypography.labelMedium.copyWith(

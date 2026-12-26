@@ -134,44 +134,53 @@ class AppTheme {
 
   /// Pure Paper light theme.
   static ThemeData get lightTheme => _buildTheme(
-        brightness: Brightness.light,
-        colors: SiqueColors.light,
-        macroColors: MacroColorsExtension.light,
-      );
+    brightness: Brightness.light,
+    colors: SiqueColors.light,
+    macroColors: MacroColorsExtension.light,
+  );
 
   /// Obsidian dark theme.
   static ThemeData get darkTheme => _buildTheme(
-        brightness: Brightness.dark,
-        colors: SiqueColors.dark,
-        macroColors: MacroColorsExtension.dark,
-      );
+    brightness: Brightness.dark,
+    colors: SiqueColors.dark,
+    macroColors: MacroColorsExtension.dark,
+  );
 
   static TextTheme _buildTextTheme(SiqueColors colors) {
     return TextTheme(
-      displayLarge:
-          AppTypography.displayLarge.copyWith(color: colors.textPrimary),
-      displayMedium:
-          AppTypography.displayMedium.copyWith(color: colors.textPrimary),
-      displaySmall:
-          AppTypography.displaySmall.copyWith(color: colors.textPrimary),
-      headlineLarge:
-          AppTypography.headlineLarge.copyWith(color: colors.textPrimary),
-      headlineMedium:
-          AppTypography.headlineMedium.copyWith(color: colors.textPrimary),
-      headlineSmall:
-          AppTypography.headlineSmall.copyWith(color: colors.textPrimary),
+      displayLarge: AppTypography.displayLarge.copyWith(
+        color: colors.textPrimary,
+      ),
+      displayMedium: AppTypography.displayMedium.copyWith(
+        color: colors.textPrimary,
+      ),
+      displaySmall: AppTypography.displaySmall.copyWith(
+        color: colors.textPrimary,
+      ),
+      headlineLarge: AppTypography.headlineLarge.copyWith(
+        color: colors.textPrimary,
+      ),
+      headlineMedium: AppTypography.headlineMedium.copyWith(
+        color: colors.textPrimary,
+      ),
+      headlineSmall: AppTypography.headlineSmall.copyWith(
+        color: colors.textPrimary,
+      ),
       titleLarge: AppTypography.titleLarge.copyWith(color: colors.textPrimary),
-      titleMedium:
-          AppTypography.titleMedium.copyWith(color: colors.textPrimary),
+      titleMedium: AppTypography.titleMedium.copyWith(
+        color: colors.textPrimary,
+      ),
       titleSmall: AppTypography.titleSmall.copyWith(color: colors.textPrimary),
       bodyLarge: AppTypography.bodyLarge.copyWith(color: colors.textPrimary),
       bodyMedium: AppTypography.bodyMedium.copyWith(color: colors.textPrimary),
       bodySmall: AppTypography.bodySmall.copyWith(color: colors.textMuted),
       labelLarge: AppTypography.labelLarge.copyWith(color: colors.textPrimary),
-      labelMedium:
-          AppTypography.labelMedium.copyWith(color: colors.textPrimary),
-      labelSmall:
-          AppTypography.labelSmall.copyWith(color: colors.textSecondary),
+      labelMedium: AppTypography.labelMedium.copyWith(
+        color: colors.textPrimary,
+      ),
+      labelSmall: AppTypography.labelSmall.copyWith(
+        color: colors.textSecondary,
+      ),
     );
   }
 
@@ -225,8 +234,9 @@ class AppTheme {
           statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
           statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
           systemNavigationBarColor: Colors.transparent,
-          systemNavigationBarIconBrightness:
-              isDark ? Brightness.light : Brightness.dark,
+          systemNavigationBarIconBrightness: isDark
+              ? Brightness.light
+              : Brightness.dark,
           systemNavigationBarDividerColor: Colors.transparent,
           systemNavigationBarContrastEnforced: false,
         ),
@@ -326,12 +336,8 @@ class AppTheme {
         floatingLabelStyle: AppTypography.bodySmall.copyWith(
           color: colors.activeBlueText,
         ),
-        hintStyle: AppTypography.bodyMedium.copyWith(
-          color: colors.textMuted,
-        ),
-        errorStyle: AppTypography.bodySmall.copyWith(
-          color: colors.errorText,
-        ),
+        hintStyle: AppTypography.bodyMedium.copyWith(color: colors.textMuted),
+        errorStyle: AppTypography.bodySmall.copyWith(color: colors.errorText),
       ),
 
       // Elevated Button Component Theme
@@ -516,10 +522,7 @@ class AppTheme {
       ),
 
       // Theme Extensions
-      extensions: [
-        colors,
-        macroColors,
-      ],
+      extensions: [colors, macroColors],
     );
   }
 }

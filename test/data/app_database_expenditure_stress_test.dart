@@ -5,8 +5,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:sique/data/local/app_database.dart';
 
 void main() {
-  group('AppDatabase Expenditure & Day Completion Persistence Stress Suite',
-      () {
+  group('AppDatabase Expenditure & Day Completion Persistence Stress Suite', () {
     late Database rawDb;
     late AppDatabase appDb;
 
@@ -106,10 +105,7 @@ void main() {
     });
 
     test('Single saveExpenditure inserts and updates cleanly', () {
-      final record1 = createRecord(
-        date: '2026-05-01',
-        expenditureKcal: 2150.0,
-      );
+      final record1 = createRecord(date: '2026-05-01', expenditureKcal: 2150.0);
       appDb.saveExpenditure(record1);
 
       var fetched = appDb.getExpenditureForDate('2026-05-01');
@@ -117,10 +113,7 @@ void main() {
       expect(fetched!.expenditureKcal, equals(2150.0));
 
       // Upsert update
-      final record2 = createRecord(
-        date: '2026-05-01',
-        expenditureKcal: 2300.0,
-      );
+      final record2 = createRecord(date: '2026-05-01', expenditureKcal: 2300.0);
       appDb.saveExpenditure(record2);
 
       fetched = appDb.getExpenditureForDate('2026-05-01');
@@ -132,61 +125,63 @@ void main() {
     // 2. Idempotency & Overlapping Date Ranges
     // =========================================================================
 
-    test('Re-running batch saves across overlapping date ranges is idempotent',
-        () {
-      final baseDate = DateTime(2025, 1, 1);
+    test(
+      'Re-running batch saves across overlapping date ranges is idempotent',
+      () {
+        final baseDate = DateTime(2025, 1, 1);
 
-      // Batch 1: Days 0..199
-      final batch1 = List.generate(200, (i) {
-        final d = baseDate.add(Duration(days: i));
-        return createRecord(
-          date: DateFormat('yyyy-MM-dd').format(d),
-          expenditureKcal: 2000.0,
-          trendWeightKg: 70.0,
-        );
-      });
-      appDb.saveExpenditures(batch1);
-      expect(appDb.getExpenditureHistory().length, equals(200));
+        // Batch 1: Days 0..199
+        final batch1 = List.generate(200, (i) {
+          final d = baseDate.add(Duration(days: i));
+          return createRecord(
+            date: DateFormat('yyyy-MM-dd').format(d),
+            expenditureKcal: 2000.0,
+            trendWeightKg: 70.0,
+          );
+        });
+        appDb.saveExpenditures(batch1);
+        expect(appDb.getExpenditureHistory().length, equals(200));
 
-      // Batch 2: Days 100..299 with updated values (+250 kcal, +1.5 kg)
-      final batch2 = List.generate(200, (i) {
-        final d = baseDate.add(Duration(days: 100 + i));
-        return createRecord(
-          date: DateFormat('yyyy-MM-dd').format(d),
-          expenditureKcal: 2250.0,
-          trendWeightKg: 71.5,
-        );
-      });
-      appDb.saveExpenditures(batch2);
-
-      final totalRecords = appDb.getExpenditureHistory();
-      // Days 0..299 = 300 unique days total
-      expect(totalRecords.length, equals(300));
-
-      // First 100 days (0..99) retain original batch 1 values
-      for (var i = 0; i < 100; i++) {
-        expect(totalRecords[i].expenditureKcal, equals(2000.0));
-        expect(totalRecords[i].trendWeightKg, equals(70.0));
-      }
-
-      // Overlapping days (100..199) reflect updated batch 2 values
-      for (var i = 100; i < 200; i++) {
-        expect(totalRecords[i].expenditureKcal, equals(2250.0));
-        expect(totalRecords[i].trendWeightKg, equals(71.5));
-      }
-
-      // Trailing new days (200..299) reflect batch 2 values
-      for (var i = 200; i < 300; i++) {
-        expect(totalRecords[i].expenditureKcal, equals(2250.0));
-        expect(totalRecords[i].trendWeightKg, equals(71.5));
-      }
-
-      // Re-running Batch 2 ten times consecutively produces identical state
-      for (var rep = 0; rep < 10; rep++) {
+        // Batch 2: Days 100..299 with updated values (+250 kcal, +1.5 kg)
+        final batch2 = List.generate(200, (i) {
+          final d = baseDate.add(Duration(days: 100 + i));
+          return createRecord(
+            date: DateFormat('yyyy-MM-dd').format(d),
+            expenditureKcal: 2250.0,
+            trendWeightKg: 71.5,
+          );
+        });
         appDb.saveExpenditures(batch2);
-      }
-      expect(appDb.getExpenditureHistory().length, equals(300));
-    });
+
+        final totalRecords = appDb.getExpenditureHistory();
+        // Days 0..299 = 300 unique days total
+        expect(totalRecords.length, equals(300));
+
+        // First 100 days (0..99) retain original batch 1 values
+        for (var i = 0; i < 100; i++) {
+          expect(totalRecords[i].expenditureKcal, equals(2000.0));
+          expect(totalRecords[i].trendWeightKg, equals(70.0));
+        }
+
+        // Overlapping days (100..199) reflect updated batch 2 values
+        for (var i = 100; i < 200; i++) {
+          expect(totalRecords[i].expenditureKcal, equals(2250.0));
+          expect(totalRecords[i].trendWeightKg, equals(71.5));
+        }
+
+        // Trailing new days (200..299) reflect batch 2 values
+        for (var i = 200; i < 300; i++) {
+          expect(totalRecords[i].expenditureKcal, equals(2250.0));
+          expect(totalRecords[i].trendWeightKg, equals(71.5));
+        }
+
+        // Re-running Batch 2 ten times consecutively produces identical state
+        for (var rep = 0; rep < 10; rep++) {
+          appDb.saveExpenditures(batch2);
+        }
+        expect(appDb.getExpenditureHistory().length, equals(300));
+      },
+    );
 
     // =========================================================================
     // 3. Query Range Filtering & Bounds
@@ -229,114 +224,124 @@ void main() {
       expect(inverted, isEmpty);
     });
 
-    test('getLatestExpenditureBefore retrieves correct chronological anchor',
-        () {
-      appDb.saveExpenditures([
-        createRecord(date: '2026-01-05', expenditureKcal: 2000.0),
-        createRecord(date: '2026-01-10', expenditureKcal: 2100.0),
-        createRecord(date: '2026-01-20', expenditureKcal: 2200.0),
-      ]);
+    test(
+      'getLatestExpenditureBefore retrieves correct chronological anchor',
+      () {
+        appDb.saveExpenditures([
+          createRecord(date: '2026-01-05', expenditureKcal: 2000.0),
+          createRecord(date: '2026-01-10', expenditureKcal: 2100.0),
+          createRecord(date: '2026-01-20', expenditureKcal: 2200.0),
+        ]);
 
-      // Exactly matches a recorded date
-      final exact = appDb.getLatestExpenditureBefore('2026-01-10');
-      expect(exact, isNotNull);
-      expect(exact!.date, equals('2026-01-10'));
-      expect(exact.expenditureKcal, equals(2100.0));
+        // Exactly matches a recorded date
+        final exact = appDb.getLatestExpenditureBefore('2026-01-10');
+        expect(exact, isNotNull);
+        expect(exact!.date, equals('2026-01-10'));
+        expect(exact.expenditureKcal, equals(2100.0));
 
-      // Falls between recorded dates
-      final between = appDb.getLatestExpenditureBefore('2026-01-15');
-      expect(between, isNotNull);
-      expect(between!.date, equals('2026-01-10'));
+        // Falls between recorded dates
+        final between = appDb.getLatestExpenditureBefore('2026-01-15');
+        expect(between, isNotNull);
+        expect(between!.date, equals('2026-01-10'));
 
-      // Falls before any recorded date
-      final beforeAll = appDb.getLatestExpenditureBefore('2026-01-01');
-      expect(beforeAll, isNull);
+        // Falls before any recorded date
+        final beforeAll = appDb.getLatestExpenditureBefore('2026-01-01');
+        expect(beforeAll, isNull);
 
-      // Falls after all recorded dates
-      final afterAll = appDb.getLatestExpenditureBefore('2026-02-01');
-      expect(afterAll, isNotNull);
-      expect(afterAll!.date, equals('2026-01-20'));
-    });
+        // Falls after all recorded dates
+        final afterAll = appDb.getLatestExpenditureBefore('2026-02-01');
+        expect(afterAll, isNotNull);
+        expect(afterAll!.date, equals('2026-01-20'));
+      },
+    );
 
     test(
-        'deleteExpendituresFrom removes forward history without affecting past',
-        () {
-      final baseDate = DateTime(2026, 2, 1);
-      final records = List.generate(28, (i) {
-        final d = baseDate.add(Duration(days: i));
-        return createRecord(date: DateFormat('yyyy-MM-dd').format(d));
-      });
-      appDb.saveExpenditures(records);
-      expect(appDb.getExpenditureHistory().length, equals(28));
+      'deleteExpendituresFrom removes forward history without affecting past',
+      () {
+        final baseDate = DateTime(2026, 2, 1);
+        final records = List.generate(28, (i) {
+          final d = baseDate.add(Duration(days: i));
+          return createRecord(date: DateFormat('yyyy-MM-dd').format(d));
+        });
+        appDb.saveExpenditures(records);
+        expect(appDb.getExpenditureHistory().length, equals(28));
 
-      // Delete from Feb 15 forward
-      appDb.deleteExpendituresFrom('2026-02-15');
+        // Delete from Feb 15 forward
+        appDb.deleteExpendituresFrom('2026-02-15');
 
-      final remaining = appDb.getExpenditureHistory();
-      expect(remaining.length, equals(14)); // Feb 01..14 = 14 records
-      expect(remaining.last.date, equals('2026-02-14'));
-      expect(appDb.getExpenditureForDate('2026-02-15'), isNull);
-    });
+        final remaining = appDb.getExpenditureHistory();
+        expect(remaining.length, equals(14)); // Feb 01..14 = 14 records
+        expect(remaining.last.date, equals('2026-02-14'));
+        expect(appDb.getExpenditureForDate('2026-02-15'), isNull);
+      },
+    );
 
     // =========================================================================
     // 4. Day Completion Flags & Rapid Flip-Flopping
     // =========================================================================
 
-    test('isDayComplete defaults correctly for recorded and unrecorded dates',
-        () {
-      final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
-      final yesterdayStr = DateFormat('yyyy-MM-dd')
-          .format(DateTime.now().subtract(const Duration(days: 1)));
-      final tomorrowStr = DateFormat('yyyy-MM-dd')
-          .format(DateTime.now().add(const Duration(days: 1)));
+    test(
+      'isDayComplete defaults correctly for recorded and unrecorded dates',
+      () {
+        final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
+        final yesterdayStr = DateFormat(
+          'yyyy-MM-dd',
+        ).format(DateTime.now().subtract(const Duration(days: 1)));
+        final tomorrowStr = DateFormat(
+          'yyyy-MM-dd',
+        ).format(DateTime.now().add(const Duration(days: 1)));
 
-      // Unrecorded past day defaults to true
-      expect(appDb.isDayComplete(yesterdayStr), isTrue);
+        // Unrecorded past day defaults to true
+        expect(appDb.isDayComplete(yesterdayStr), isTrue);
 
-      // Unrecorded today defaults to false
-      expect(appDb.isDayComplete(todayStr), isFalse);
+        // Unrecorded today defaults to false
+        expect(appDb.isDayComplete(todayStr), isFalse);
 
-      // Explicitly setting today to complete overrides default
-      appDb.setDayComplete(todayStr, true);
-      expect(appDb.isDayComplete(todayStr), isTrue);
+        // Explicitly setting today to complete overrides default
+        appDb.setDayComplete(todayStr, true);
+        expect(appDb.isDayComplete(todayStr), isTrue);
 
-      // Explicitly setting past day to incomplete overrides default
-      appDb.setDayComplete(yesterdayStr, false);
-      expect(appDb.isDayComplete(yesterdayStr), isFalse);
+        // Explicitly setting past day to incomplete overrides default
+        appDb.setDayComplete(yesterdayStr, false);
+        expect(appDb.isDayComplete(yesterdayStr), isFalse);
 
-      // Future date defaults to false
-      expect(appDb.isDayComplete(tomorrowStr), isFalse);
-    });
+        // Future date defaults to false
+        expect(appDb.isDayComplete(tomorrowStr), isFalse);
+      },
+    );
 
-    test('Rapid flip-flopping of day completion status retains final state',
-        () {
-      const testDate = '2026-04-15';
+    test(
+      'Rapid flip-flopping of day completion status retains final state',
+      () {
+        const testDate = '2026-04-15';
 
-      // Rapidly toggle 200 times
-      for (var i = 0; i < 200; i++) {
-        final flag = (i % 2 == 0);
-        appDb.setDayComplete(testDate, flag);
-        expect(appDb.isDayComplete(testDate), equals(flag));
-      }
+        // Rapidly toggle 200 times
+        for (var i = 0; i < 200; i++) {
+          final flag = (i % 2 == 0);
+          appDb.setDayComplete(testDate, flag);
+          expect(appDb.isDayComplete(testDate), equals(flag));
+        }
 
-      // Final state was i = 199 -> odd -> false
-      expect(appDb.isDayComplete(testDate), isFalse);
+        // Final state was i = 199 -> odd -> false
+        expect(appDb.isDayComplete(testDate), isFalse);
 
-      // Now set to true
-      appDb.setDayComplete(testDate, true);
-      expect(appDb.isDayComplete(testDate), isTrue);
+        // Now set to true
+        appDb.setDayComplete(testDate, true);
+        expect(appDb.isDayComplete(testDate), isTrue);
 
-      // Ensure day_completions table has exactly 1 row for testDate
-      final completions = appDb.getDayCompletions();
-      expect(completions.length, equals(1));
-      expect(completions[testDate], isTrue);
-    });
+        // Ensure day_completions table has exactly 1 row for testDate
+        final completions = appDb.getDayCompletions();
+        expect(completions.length, equals(1));
+        expect(completions[testDate], isTrue);
+      },
+    );
 
     test('getDayCompletions filters correctly by date range', () {
       final baseDate = DateTime(2026, 6, 1);
       for (var i = 0; i < 30; i++) {
-        final dStr =
-            DateFormat('yyyy-MM-dd').format(baseDate.add(Duration(days: i)));
+        final dStr = DateFormat(
+          'yyyy-MM-dd',
+        ).format(baseDate.add(Duration(days: i)));
         appDb.setDayComplete(dStr, i % 2 == 0);
       }
 
@@ -359,18 +364,18 @@ void main() {
     // =========================================================================
 
     test(
-        'Transaction rollback atomicity: trigger ABORT mid-batch leaves DB in exact prior state',
-        () {
-      // Pre-seed 3 baseline records
-      appDb.saveExpenditures([
-        createRecord(date: '2026-01-01', expenditureKcal: 2000.0),
-        createRecord(date: '2026-01-02', expenditureKcal: 2050.0),
-        createRecord(date: '2026-01-03', expenditureKcal: 2100.0),
-      ]);
-      expect(appDb.getExpenditureHistory().length, equals(3));
+      'Transaction rollback atomicity: trigger ABORT mid-batch leaves DB in exact prior state',
+      () {
+        // Pre-seed 3 baseline records
+        appDb.saveExpenditures([
+          createRecord(date: '2026-01-01', expenditureKcal: 2000.0),
+          createRecord(date: '2026-01-02', expenditureKcal: 2050.0),
+          createRecord(date: '2026-01-03', expenditureKcal: 2100.0),
+        ]);
+        expect(appDb.getExpenditureHistory().length, equals(3));
 
-      // Create an abort trigger that rejects date '2026-01-20'
-      rawDb.execute("""
+        // Create an abort trigger that rejects date '2026-01-20'
+        rawDb.execute("""
         CREATE TRIGGER abort_on_20 BEFORE INSERT ON expenditure_history
         WHEN NEW.date = '2026-01-20'
         BEGIN
@@ -378,45 +383,51 @@ void main() {
         END;
       """);
 
-      // Attempt to batch save 50 records (dates 2026-01-10 to 2026-02-28)
-      // Record 10 is '2026-01-20', which will abort after records 0..9 are processed
-      final batch50 = List.generate(50, (i) {
-        final d = DateTime(2026, 1, 10).add(Duration(days: i));
-        return createRecord(
-          date: DateFormat('yyyy-MM-dd').format(d),
-          expenditureKcal: 2500.0,
+        // Attempt to batch save 50 records (dates 2026-01-10 to 2026-02-28)
+        // Record 10 is '2026-01-20', which will abort after records 0..9 are processed
+        final batch50 = List.generate(50, (i) {
+          final d = DateTime(2026, 1, 10).add(Duration(days: i));
+          return createRecord(
+            date: DateFormat('yyyy-MM-dd').format(d),
+            expenditureKcal: 2500.0,
+          );
+        });
+
+        expect(
+          () => appDb.saveExpenditures(batch50),
+          throwsA(isA<SqliteException>()),
         );
-      });
 
-      expect(
-        () => appDb.saveExpenditures(batch50),
-        throwsA(isA<SqliteException>()),
-      );
+        // Verify that ROLLBACK occurred:
+        // None of the records from batch50 should be in the database
+        final history = appDb.getExpenditureHistory();
+        expect(
+          history.length,
+          equals(3),
+          reason: 'All 50 records must be rolled back',
+        );
+        expect(
+          history.map((r) => r.date),
+          containsAll(['2026-01-01', '2026-01-02', '2026-01-03']),
+        );
+        expect(history.any((r) => r.date == '2026-01-10'), isFalse);
+        expect(history.any((r) => r.date == '2026-01-19'), isFalse);
 
-      // Verify that ROLLBACK occurred:
-      // None of the records from batch50 should be in the database
-      final history = appDb.getExpenditureHistory();
-      expect(history.length, equals(3),
-          reason: 'All 50 records must be rolled back');
-      expect(history.map((r) => r.date),
-          containsAll(['2026-01-01', '2026-01-02', '2026-01-03']));
-      expect(history.any((r) => r.date == '2026-01-10'), isFalse);
-      expect(history.any((r) => r.date == '2026-01-19'), isFalse);
-
-      // Verify transaction state is cleanly reset (not stuck in transaction)
-      // Next write must succeed immediately without transaction active error
-      rawDb.execute('DROP TRIGGER abort_on_20;');
-      expect(
-        () => appDb.saveExpenditure(createRecord(date: '2026-01-04')),
-        returnsNormally,
-      );
-      expect(appDb.getExpenditureHistory().length, equals(4));
-    });
+        // Verify transaction state is cleanly reset (not stuck in transaction)
+        // Next write must succeed immediately without transaction active error
+        rawDb.execute('DROP TRIGGER abort_on_20;');
+        expect(
+          () => appDb.saveExpenditure(createRecord(date: '2026-01-04')),
+          returnsNormally,
+        );
+        expect(appDb.getExpenditureHistory().length, equals(4));
+      },
+    );
 
     test(
-        'Transaction rollback atomicity: trigger ROLLBACK handled cleanly during saveExpenditures',
-        () {
-      rawDb.execute("""
+      'Transaction rollback atomicity: trigger ROLLBACK handled cleanly during saveExpenditures',
+      () {
+        rawDb.execute("""
         CREATE TRIGGER rollback_on_mid BEFORE INSERT ON expenditure_history
         WHEN NEW.date = '2026-02-15'
         BEGIN
@@ -424,189 +435,199 @@ void main() {
         END;
       """);
 
-      final batch = [
-        createRecord(date: '2026-02-14'),
-        createRecord(date: '2026-02-15'),
-        createRecord(date: '2026-02-16'),
-      ];
+        final batch = [
+          createRecord(date: '2026-02-14'),
+          createRecord(date: '2026-02-15'),
+          createRecord(date: '2026-02-16'),
+        ];
 
-      expect(
-        () => appDb.saveExpenditures(batch),
-        throwsA(isA<SqliteException>()),
-      );
+        expect(
+          () => appDb.saveExpenditures(batch),
+          throwsA(isA<SqliteException>()),
+        );
 
-      rawDb.execute('DROP TRIGGER rollback_on_mid;');
-      expect(appDb.getExpenditureHistory(), isEmpty);
-    });
+        rawDb.execute('DROP TRIGGER rollback_on_mid;');
+        expect(appDb.getExpenditureHistory(), isEmpty);
+      },
+    );
 
     test(
-        'Transaction rollback atomicity: Dart exception during iterable iteration rolls back and closes statement',
-        () {
-      Iterable<ExpenditureRecord> generateFaultyIterable() sync* {
-        for (var i = 1; i <= 10; i++) {
-          yield createRecord(
-            date: '2026-03-${i.toString().padLeft(2, '0')}',
-            expenditureKcal: 2000.0 + i,
-          );
+      'Transaction rollback atomicity: Dart exception during iterable iteration rolls back and closes statement',
+      () {
+        Iterable<ExpenditureRecord> generateFaultyIterable() sync* {
+          for (var i = 1; i <= 10; i++) {
+            yield createRecord(
+              date: '2026-03-${i.toString().padLeft(2, '0')}',
+              expenditureKcal: 2000.0 + i,
+            );
+          }
+          throw StateError('Simulated generator iteration fault mid-batch');
         }
-        throw StateError('Simulated generator iteration fault mid-batch');
-      }
 
-      expect(
-        () => appDb.saveExpenditures(generateFaultyIterable().toList()),
-        throwsA(isA<StateError>()),
-      );
+        expect(
+          () => appDb.saveExpenditures(generateFaultyIterable().toList()),
+          throwsA(isA<StateError>()),
+        );
 
-      expect(appDb.getExpenditureHistory(), isEmpty);
-    });
+        expect(appDb.getExpenditureHistory(), isEmpty);
+      },
+    );
 
     // =========================================================================
     // 6. Zero Statement Leaks & Resource Safety Under Rapid Faults
     // =========================================================================
 
     test(
-        'Statement handle disposal verification: zero leaks across 1,000 faulted queries',
-        () {
-      rawDb.execute("""
+      'Statement handle disposal verification: zero leaks across 1,000 faulted queries',
+      () {
+        rawDb.execute("""
         CREATE TRIGGER fail_all BEFORE INSERT ON expenditure_history
         BEGIN
           SELECT RAISE(ABORT, 'Always fail');
         END;
       """);
 
-      for (var i = 0; i < 1000; i++) {
+        for (var i = 0; i < 1000; i++) {
+          expect(
+            () => appDb.saveExpenditure(createRecord(date: '2026-04-01')),
+            throwsA(isA<SqliteException>()),
+          );
+        }
+
+        // Drop trigger and verify subsequent usage works
+        rawDb.execute('DROP TRIGGER fail_all;');
         expect(
           () => appDb.saveExpenditure(createRecord(date: '2026-04-01')),
-          throwsA(isA<SqliteException>()),
+          returnsNormally,
         );
-      }
-
-      // Drop trigger and verify subsequent usage works
-      rawDb.execute('DROP TRIGGER fail_all;');
-      expect(
-        () => appDb.saveExpenditure(createRecord(date: '2026-04-01')),
-        returnsNormally,
-      );
-      expect(appDb.getExpenditureHistory().length, equals(1));
-    });
+        expect(appDb.getExpenditureHistory().length, equals(1));
+      },
+    );
 
     // =========================================================================
     // 7. High-Concurrency Multi-Worker DAO Interleaving
     // =========================================================================
 
     test(
-        'High-concurrency stress: 50 concurrent async workers hammering reads, writes, and batch updates',
-        () async {
-      final futures = <Future<void>>[];
+      'High-concurrency stress: 50 concurrent async workers hammering reads, writes, and batch updates',
+      () async {
+        final futures = <Future<void>>[];
 
-      for (var worker = 0; worker < 50; worker++) {
-        futures.add(Future(() async {
-          final dateStr =
-              '2026-07-${(worker % 28 + 1).toString().padLeft(2, '0')}';
+        for (var worker = 0; worker < 50; worker++) {
+          futures.add(
+            Future(() async {
+              final dateStr =
+                  '2026-07-${(worker % 28 + 1).toString().padLeft(2, '0')}';
 
-          // Single write
-          appDb.saveExpenditure(createRecord(
-            date: dateStr,
-            expenditureKcal: 2000.0 + worker,
-          ));
+              // Single write
+              appDb.saveExpenditure(
+                createRecord(date: dateStr, expenditureKcal: 2000.0 + worker),
+              );
 
-          // Read single
-          final rec = appDb.getExpenditureForDate(dateStr);
-          expect(rec, isNotNull);
+              // Read single
+              final rec = appDb.getExpenditureForDate(dateStr);
+              expect(rec, isNotNull);
 
-          // Batch save 5 records
-          final miniBatch = List.generate(5, (j) {
-            final day = ((worker + j) % 28 + 1).toString().padLeft(2, '0');
-            return createRecord(
-              date: '2026-08-$day',
-              expenditureKcal: 2200.0 + j,
-            );
-          });
-          appDb.saveExpenditures(miniBatch);
+              // Batch save 5 records
+              final miniBatch = List.generate(5, (j) {
+                final day = ((worker + j) % 28 + 1).toString().padLeft(2, '0');
+                return createRecord(
+                  date: '2026-08-$day',
+                  expenditureKcal: 2200.0 + j,
+                );
+              });
+              appDb.saveExpenditures(miniBatch);
 
-          // Range query
-          final history = appDb.getExpenditureHistory(
-            startDate: '2026-08-01',
-            endDate: '2026-08-10',
+              // Range query
+              final history = appDb.getExpenditureHistory(
+                startDate: '2026-08-01',
+                endDate: '2026-08-10',
+              );
+              expect(history, isA<List<ExpenditureRecord>>());
+
+              // Day completion toggle
+              appDb.setDayComplete(dateStr, worker.isEven);
+              final isComp = appDb.isDayComplete(dateStr);
+              expect(isComp, equals(worker.isEven));
+
+              // Day completions map
+              final comps = appDb.getDayCompletions(
+                startDate: '2026-07-01',
+                endDate: '2026-07-31',
+              );
+              expect(comps, isNotEmpty);
+            }),
           );
-          expect(history, isA<List<ExpenditureRecord>>());
+        }
 
-          // Day completion toggle
-          appDb.setDayComplete(dateStr, worker.isEven);
-          final isComp = appDb.isDayComplete(dateStr);
-          expect(isComp, equals(worker.isEven));
+        await Future.wait(futures);
 
-          // Day completions map
-          final comps = appDb.getDayCompletions(
-              startDate: '2026-07-01', endDate: '2026-07-31');
-          expect(comps, isNotEmpty);
-        }));
-      }
-
-      await Future.wait(futures);
-
-      final allExp = appDb.getExpenditureHistory();
-      expect(allExp, isNotEmpty);
-      final allComps = appDb.getDayCompletions();
-      expect(allComps, isNotEmpty);
-    });
+        final allExp = appDb.getExpenditureHistory();
+        expect(allExp, isNotEmpty);
+        final allComps = appDb.getDayCompletions();
+        expect(allComps, isNotEmpty);
+      },
+    );
 
     // =========================================================================
     // 8. SQL Injection & Numeric Edge Cases
     // =========================================================================
 
     test(
-        'Guards against SQL injection in range filtering dates and day completion dates',
-        () {
-      const sqlInjectDate = "2026-01-01'; DROP TABLE expenditure_history; --";
+      'Guards against SQL injection in range filtering dates and day completion dates',
+      () {
+        const sqlInjectDate = "2026-01-01'; DROP TABLE expenditure_history; --";
 
-      expect(
-        () => appDb.getExpenditureHistory(startDate: sqlInjectDate),
-        returnsNormally,
-      );
-      expect(
-        () => appDb.getExpenditureForDate(sqlInjectDate),
-        returnsNormally,
-      );
-      expect(
-        () => appDb.getLatestExpenditureBefore(sqlInjectDate),
-        returnsNormally,
-      );
-      expect(
-        () => appDb.deleteExpendituresFrom(sqlInjectDate),
-        returnsNormally,
-      );
-      expect(
-        () => appDb.setDayComplete(sqlInjectDate, true),
-        returnsNormally,
-      );
-      expect(
-        () => appDb.getDayCompletions(startDate: sqlInjectDate),
-        returnsNormally,
-      );
+        expect(
+          () => appDb.getExpenditureHistory(startDate: sqlInjectDate),
+          returnsNormally,
+        );
+        expect(
+          () => appDb.getExpenditureForDate(sqlInjectDate),
+          returnsNormally,
+        );
+        expect(
+          () => appDb.getLatestExpenditureBefore(sqlInjectDate),
+          returnsNormally,
+        );
+        expect(
+          () => appDb.deleteExpendituresFrom(sqlInjectDate),
+          returnsNormally,
+        );
+        expect(
+          () => appDb.setDayComplete(sqlInjectDate, true),
+          returnsNormally,
+        );
+        expect(
+          () => appDb.getDayCompletions(startDate: sqlInjectDate),
+          returnsNormally,
+        );
 
-      // Verify table still exists and functions normally
-      final checkTable =
-          rawDb.select('SELECT COUNT(*) as c FROM expenditure_history;');
-      expect(checkTable.first['c'], equals(0));
-    });
+        // Verify table still exists and functions normally
+        final checkTable = rawDb.select(
+          'SELECT COUNT(*) as c FROM expenditure_history;',
+        );
+        expect(checkTable.first['c'], equals(0));
+      },
+    );
 
     test(
-        'Extreme numeric edge cases in ExpenditureRecord: negative values and zero variances',
-        () {
-      final extremeRecord = createRecord(
-        date: '2026-09-01',
-        expenditureKcal: -1000.0,
-        trendWeightKg: 0.0,
-        variance: 0.0,
-        confidence: -0.5,
-      );
+      'Extreme numeric edge cases in ExpenditureRecord: negative values and zero variances',
+      () {
+        final extremeRecord = createRecord(
+          date: '2026-09-01',
+          expenditureKcal: -1000.0,
+          trendWeightKg: 0.0,
+          variance: 0.0,
+          confidence: -0.5,
+        );
 
-      expect(() => appDb.saveExpenditure(extremeRecord), returnsNormally);
-      final fetched = appDb.getExpenditureForDate('2026-09-01');
-      expect(fetched, isNotNull);
-      expect(fetched!.expenditureKcal, equals(-1000.0));
-      expect(fetched.confidence, equals(-0.5));
-    });
+        expect(() => appDb.saveExpenditure(extremeRecord), returnsNormally);
+        final fetched = appDb.getExpenditureForDate('2026-09-01');
+        expect(fetched, isNotNull);
+        expect(fetched!.expenditureKcal, equals(-1000.0));
+        expect(fetched.confidence, equals(-0.5));
+      },
+    );
   });
 }

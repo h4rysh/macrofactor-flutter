@@ -64,10 +64,7 @@ class _SiqueEntranceState extends State<SiqueEntrance>
       begin: Offset(0, widget.offsetY),
       end: Offset.zero,
     ).animate(ownSlideCurved ?? fadeCurved);
-    _scaleAnimation = Tween<double>(
-      begin: 0.965,
-      end: 1.0,
-    ).animate(fadeCurved);
+    _scaleAnimation = Tween<double>(begin: 0.965, end: 1.0).animate(fadeCurved);
   }
 
   @override
@@ -138,10 +135,7 @@ class _SiqueEntranceState extends State<SiqueEntrance>
         opacity: fade,
         child: AnimatedBuilder(
           animation: _controller,
-          child: ScaleTransition(
-            scale: _scaleAnimation,
-            child: widget.child,
-          ),
+          child: ScaleTransition(scale: _scaleAnimation, child: widget.child),
           builder: (context, child) {
             return Transform.translate(
               offset: _slideAnimation.value,

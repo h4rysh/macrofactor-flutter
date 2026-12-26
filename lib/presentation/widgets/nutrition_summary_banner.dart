@@ -39,7 +39,8 @@ class _NutritionSummaryBannerState
     final coverage = ref.watch(weeklyDataCoverageProvider);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
-    final totalMacroKcal = (consumed.totalProtein * 4.0) +
+    final totalMacroKcal =
+        (consumed.totalProtein * 4.0) +
         (consumed.totalCarbs * 4.0) +
         (consumed.totalFat * 9.0);
     final proteinPct = totalMacroKcal > 0
@@ -62,14 +63,15 @@ class _NutritionSummaryBannerState
         ? (consumed.totalCarbs / targets.targetCarbsGrams).clamp(0.0, 1.0)
         : 0.0;
 
-    final remainingCalories =
-        (targets.targetCalories - consumed.totalCalories).round();
+    final remainingCalories = (targets.targetCalories - consumed.totalCalories)
+        .round();
     final isOverTarget = remainingCalories < 0;
     final calorieProgress = targets.targetCalories > 0
         ? (consumed.totalCalories / targets.targetCalories).clamp(0.0, 1.0)
         : 0.0;
-    final calorieTextColor =
-        isOverTarget ? context.sc.calmOverBudget : context.sc.textPrimary;
+    final calorieTextColor = isOverTarget
+        ? context.sc.calmOverBudget
+        : context.sc.textPrimary;
 
     final remainingPhrase = isOverTarget
         ? '${remainingCalories.abs()} calories over'
@@ -161,8 +163,9 @@ class _NutritionSummaryBannerState
             // Full-width rounded calorie progress bar
             SiqueAnimatedBar(
               fraction: calorieProgress,
-              color:
-                  isOverTarget ? context.sc.calmOverBudget : context.sc.accent,
+              color: isOverTarget
+                  ? context.sc.calmOverBudget
+                  : context.sc.accent,
               trackColor: context.sc.cardElevated,
               thickness: 7.0,
             ),
@@ -211,8 +214,9 @@ class _NutritionSummaryBannerState
               child: RepaintBoundary(
                 child: Builder(
                   builder: (context) {
-                    final disableAnimations =
-                        MediaQuery.disableAnimationsOf(context);
+                    final disableAnimations = MediaQuery.disableAnimationsOf(
+                      context,
+                    );
                     return Row(
                       children: [
                         for (var i = 0; i < 7; i++)
@@ -224,14 +228,15 @@ class _NutritionSummaryBannerState
                             duration: disableAnimations
                                 ? Duration.zero
                                 : AppMotion.fast +
-                                    Duration(milliseconds: i * 35),
+                                      Duration(milliseconds: i * 35),
                             curve: AppMotion.stitchEaseOut,
                             builder: (context, t, _) {
                               final scale = 0.85 + 0.15 * t;
                               final baseColor = i < coverage
                                   ? context.sc.accent.withValues(alpha: 0.85)
-                                  : context.sc.textMuted
-                                      .withValues(alpha: 0.45);
+                                  : context.sc.textMuted.withValues(
+                                      alpha: 0.45,
+                                    );
                               return Transform.scale(
                                 scale: scale,
                                 child: Container(
@@ -259,7 +264,7 @@ class _NutritionSummaryBannerState
                               fontWeight: FontWeight.w600,
                               color: context.sc.textMuted,
                               fontFeatures: const [
-                                FontFeature.tabularFigures()
+                                FontFeature.tabularFigures(),
                               ],
                             ),
                           ),
@@ -271,8 +276,9 @@ class _NutritionSummaryBannerState
               ),
             ),
             AnimatedSize(
-              duration:
-                  disableAnimations ? Duration.zero : AppMotion.inlineSize,
+              duration: disableAnimations
+                  ? Duration.zero
+                  : AppMotion.inlineSize,
               curve: AppMotion.easeOut,
               alignment: Alignment.topCenter,
               child: _expanded
@@ -280,13 +286,17 @@ class _NutritionSummaryBannerState
                       padding: const EdgeInsets.only(top: 10),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: context.sc.cardElevated,
                           borderRadius: AppRadii.concentricBorderRadius(
                             22.0,
                             const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
                             min: 8.0,
                           ),
                           border: Border.all(
@@ -317,7 +327,7 @@ class _NutritionSummaryBannerState
                                 fontWeight: FontWeight.w700,
                                 color: context.sc.textSecondary,
                                 fontFeatures: const [
-                                  FontFeature.tabularFigures()
+                                  FontFeature.tabularFigures(),
                                 ],
                               ),
                             ),

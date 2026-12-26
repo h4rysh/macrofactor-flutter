@@ -24,17 +24,20 @@ class WaterLog {
 
   factory WaterLog.fromRow(Row row) {
     final rawSyncUuid = row.containsKey('sync_uuid') ? row['sync_uuid'] : null;
-    final rawUpdatedAt =
-        row.containsKey('updated_at') ? row['updated_at'] : null;
+    final rawUpdatedAt = row.containsKey('updated_at')
+        ? row['updated_at']
+        : null;
     return WaterLog(
       id: row['id'] as int?,
       userId: row['user_id'] as String? ?? 'default_user',
       date: row['date'] as String,
       amountMl: row['amount_ml'] as int,
-      loggedAt: DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
+      loggedAt:
+          DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
-      syncUuid:
-          rawSyncUuid is String && rawSyncUuid.isNotEmpty ? rawSyncUuid : null,
+      syncUuid: rawSyncUuid is String && rawSyncUuid.isNotEmpty
+          ? rawSyncUuid
+          : null,
       updatedAt: rawUpdatedAt != null
           ? DateTime.tryParse(rawUpdatedAt.toString())
           : null,
@@ -42,13 +45,13 @@ class WaterLog {
   }
 
   Map<String, dynamic> toMap() => {
-        'user_id': userId,
-        'date': date,
-        'amount_ml': amountMl,
-        'logged_at': loggedAt.toIso8601String(),
-        if (syncUuid != null) 'sync_uuid': syncUuid,
-        if (updatedAt != null) 'updated_at': updatedAt!.toIso8601String(),
-      };
+    'user_id': userId,
+    'date': date,
+    'amount_ml': amountMl,
+    'logged_at': loggedAt.toIso8601String(),
+    if (syncUuid != null) 'sync_uuid': syncUuid,
+    if (updatedAt != null) 'updated_at': updatedAt!.toIso8601String(),
+  };
 }
 
 /// Protocols for intermittent fasting.
@@ -74,17 +77,37 @@ enum FastingProtocol {
 
 /// Biological stages of fasting progression.
 enum FastingStage {
-  anabolic('Digesting & Nutrient Absorption', 0, 4,
-      'Blood sugar and insulin levels normalize.'),
+  anabolic(
+    'Digesting & Nutrient Absorption',
+    0,
+    4,
+    'Blood sugar and insulin levels normalize.',
+  ),
   postAbsorptive(
-      'Blood Sugar Drop', 4, 12, 'Glycogen breakdown begins; insulin drops.'),
-  ketosis('Fat Burning & Ketosis', 12, 18,
-      'Liver starts converting fat stores into ketones.'),
-  autophagy('Cellular Autophagy', 18, 24,
-      'Cellular cleanup and deep biological repair begin.');
+    'Blood Sugar Drop',
+    4,
+    12,
+    'Glycogen breakdown begins; insulin drops.',
+  ),
+  ketosis(
+    'Fat Burning & Ketosis',
+    12,
+    18,
+    'Liver starts converting fat stores into ketones.',
+  ),
+  autophagy(
+    'Cellular Autophagy',
+    18,
+    24,
+    'Cellular cleanup and deep biological repair begin.',
+  );
 
   const FastingStage(
-      this.title, this.startHour, this.endHour, this.description);
+    this.title,
+    this.startHour,
+    this.endHour,
+    this.description,
+  );
   final String title;
   final int startHour;
   final int endHour;
@@ -147,11 +170,12 @@ class FastingSession {
       id: row['id'] as String,
       userId: row['user_id'] as String? ?? 'default_user',
       protocol: FastingProtocol.fromString(row['protocol']?.toString() ?? ''),
-      startTime: DateTime.tryParse(row['start_time']?.toString() ?? '') ??
+      startTime:
+          DateTime.tryParse(row['start_time']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       targetEndTime:
           DateTime.tryParse(row['target_end_time']?.toString() ?? '') ??
-              DateTime.fromMillisecondsSinceEpoch(0),
+          DateTime.fromMillisecondsSinceEpoch(0),
       actualEndTime: row['actual_end_time'] != null
           ? DateTime.tryParse(row['actual_end_time'].toString())
           : null,
@@ -161,13 +185,13 @@ class FastingSession {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'user_id': userId,
-        'protocol': protocol.name,
-        'start_time': startTime.toIso8601String(),
-        'target_end_time': targetEndTime.toIso8601String(),
-        'actual_end_time': actualEndTime?.toIso8601String(),
-        'state': state,
-        'notes': notes,
-      };
+    'id': id,
+    'user_id': userId,
+    'protocol': protocol.name,
+    'start_time': startTime.toIso8601String(),
+    'target_end_time': targetEndTime.toIso8601String(),
+    'actual_end_time': actualEndTime?.toIso8601String(),
+    'state': state,
+    'notes': notes,
+  };
 }

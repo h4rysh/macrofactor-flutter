@@ -43,7 +43,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     super.initState();
     final autoExpand =
         ref.read(databaseProvider).getSetting('auto_expand_meals', 'true') ==
-            'true';
+        'true';
     _isCollapsed = !autoExpand;
     final initialSummary = ref.read(dailyNutritionSummaryProvider);
     final initialLogs = ref.read(dailyFoodLogsProvider);
@@ -126,12 +126,15 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     final profile = ref.read(userProfileProvider);
     final rawFood = entry.foodId != 0 ? db.getFoodById(entry.foodId) : null;
     final sheetFood = rawFood ?? entry.food;
-    final portionUnits =
-        rawFood != null ? db.getPortionUnits(rawFood.id) : [entry.portionUnit];
+    final portionUnits = rawFood != null
+        ? db.getPortionUnits(rawFood.id)
+        : [entry.portionUnit];
     final macroTargets = ref.read(macroTargetProvider);
     final currentDayLogs = ref.read(dailyFoodLogsProvider);
-    final consumedToday =
-        currentDayLogs.fold<double>(0.0, (s, e) => s + e.effectiveCalories);
+    final consumedToday = currentDayLogs.fold<double>(
+      0.0,
+      (s, e) => s + e.effectiveCalories,
+    );
 
     PlateServingSheet.show(
       context: context,
@@ -143,46 +146,54 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
       initialQuantity: entry.quantity,
       initialUnit: entry.portionUnit,
       initialOilModifier: entry.oilModifier,
-      defaultPortionPreference:
-          db.getSetting('default_portion_unit', 'Smart (Food Default)'),
+      defaultPortionPreference: db.getSetting(
+        'default_portion_unit',
+        'Smart (Food Default)',
+      ),
       isVegan: OilModifierDisplay.isVegan(profile.dietType),
       remainingCaloriesToday:
           macroTargets.targetCalories - consumedToday + entry.effectiveCalories,
-      onDetailedConfirm: ({
-        required FoodItem food,
-        required PortionUnit unit,
-        required double quantity,
-        required OilModifier oilModifier,
-        required MealType mealType,
-        required DateTime loggedAt,
-      }) {
-        if (entry.id != null) {
-          ref.read(dailyFoodLogsProvider.notifier).updateEntry(
-                id: entry.id!,
-                food: food,
-                portionUnit: unit,
-                quantity: quantity,
-                mealType: mealType,
-                oilModifier: oilModifier,
-                loggedAt: loggedAt,
-              );
-        } else {
-          ref.read(dailyFoodLogsProvider.notifier).addEntry(
-                food: food,
-                portionUnit: unit,
-                quantity: quantity,
-                mealType: mealType,
-                oilModifier: oilModifier,
-                loggedAt: loggedAt,
-              );
-        }
-      },
-      onLogConfirmed: ({
-        required PortionUnit unit,
-        required double quantity,
-        required OilModifier oilModifier,
-        required DateTime loggedAt,
-      }) {},
+      onDetailedConfirm:
+          ({
+            required FoodItem food,
+            required PortionUnit unit,
+            required double quantity,
+            required OilModifier oilModifier,
+            required MealType mealType,
+            required DateTime loggedAt,
+          }) {
+            if (entry.id != null) {
+              ref
+                  .read(dailyFoodLogsProvider.notifier)
+                  .updateEntry(
+                    id: entry.id!,
+                    food: food,
+                    portionUnit: unit,
+                    quantity: quantity,
+                    mealType: mealType,
+                    oilModifier: oilModifier,
+                    loggedAt: loggedAt,
+                  );
+            } else {
+              ref
+                  .read(dailyFoodLogsProvider.notifier)
+                  .addEntry(
+                    food: food,
+                    portionUnit: unit,
+                    quantity: quantity,
+                    mealType: mealType,
+                    oilModifier: oilModifier,
+                    loggedAt: loggedAt,
+                  );
+            }
+          },
+      onLogConfirmed:
+          ({
+            required PortionUnit unit,
+            required double quantity,
+            required OilModifier oilModifier,
+            required DateTime loggedAt,
+          }) {},
     );
   }
 
@@ -209,12 +220,14 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     _lastCalories = next.calories;
     _lastProtein = next.protein;
 
-    final calCrossed = targets.targetCalories > 0 &&
+    final calCrossed =
+        targets.targetCalories > 0 &&
         prevCal < targets.targetCalories &&
         next.calories >= targets.targetCalories &&
         next.calories <= targets.targetCalories * 1.15 &&
         !_calHapticFired;
-    final proteinCrossed = targets.targetProteinGrams > 0 &&
+    final proteinCrossed =
+        targets.targetProteinGrams > 0 &&
         prevProt < targets.targetProteinGrams &&
         next.protein >= targets.targetProteinGrams &&
         next.protein <= targets.targetProteinGrams * 1.15 &&
@@ -224,10 +237,12 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     if (calCrossed) _calHapticFired = true;
     if (proteinCrossed) _proteinHapticFired = true;
 
-    unawaited(AppFeedback.playPair(
-      haptic: SiqueHaptic.success,
-      sound: SiqueSound.weightSettle,
-    ));
+    unawaited(
+      AppFeedback.playPair(
+        haptic: SiqueHaptic.success,
+        sound: SiqueSound.weightSettle,
+      ),
+    );
   }
 
   /// Copies entries from yesterday's same hour slot to the current selected date.
@@ -264,8 +279,9 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
           iconSvg: entry.iconSvg,
         ),
     ];
-    final insertedIds =
-        ref.read(dailyFoodLogsProvider.notifier).addEntriesBatch(entriesToCopy);
+    final insertedIds = ref
+        .read(dailyFoodLogsProvider.notifier)
+        .addEntriesBatch(entriesToCopy);
     if (insertedIds.isNotEmpty) {
       unawaited(AppSounds.logFood());
     }
@@ -286,10 +302,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     );
   }
 
-  void _syncHomeWidgetIfToday(
-    NutritionalValues summary,
-    MacroTargets targets,
-  ) {
+  void _syncHomeWidgetIfToday(NutritionalValues summary, MacroTargets targets) {
     final now = ref.read(clockProvider)();
     final selectedDateStr = ref.read(selectedDateProvider);
     final selectedDate = DateTime.tryParse(selectedDateStr) ?? now;
@@ -309,7 +322,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     ref.listen<int>(foodLogSettingsRevisionProvider, (_, __) {
       final autoExpand =
           ref.read(databaseProvider).getSetting('auto_expand_meals', 'true') ==
-              'true';
+          'true';
       if (_isCollapsed != !autoExpand) {
         setState(() => _isCollapsed = !autoExpand);
       }
@@ -337,8 +350,9 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
           next.isNotEmpty &&
           !_celebratedFirstMealDates.contains(dateKey)) {
         final freshLoggedIds = ref.read(lastLoggedEntryIdsProvider);
-        final hasFreshLoggedEntry =
-            next.any((entry) => freshLoggedIds.containsKey(entry.id));
+        final hasFreshLoggedEntry = next.any(
+          (entry) => freshLoggedIds.containsKey(entry.id),
+        );
         if (!hasFreshLoggedEntry) return;
 
         _celebratedFirstMealDates.add(dateKey);
@@ -348,10 +362,12 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
             ? 'First meal logged today'
             : 'First meal logged';
         final sc = context.sc;
-        unawaited(AppFeedback.playPair(
-          haptic: SiqueHaptic.success,
-          sound: SiqueSound.weightSettle,
-        ));
+        unawaited(
+          AppFeedback.playPair(
+            haptic: SiqueHaptic.success,
+            sound: SiqueSound.weightSettle,
+          ),
+        );
         showSiqueSnackBar(
           context,
           message,
@@ -369,9 +385,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Flexible(
-                child: Text(message),
-              ),
+              Flexible(child: Text(message)),
             ],
           ),
         );
@@ -407,8 +421,9 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     };
 
     // Filter logs for selected date
-    final dayLogs =
-        allLogs.where((log) => _isSameDay(log.loggedAt, selectedDate)).toList();
+    final dayLogs = allLogs
+        .where((log) => _isSameDay(log.loggedAt, selectedDate))
+        .toList();
 
     // Compute daily nutrition aggregate for selected date
     final dailyAggregate = dayLogs.fold<DailyNutritionAggregate>(
@@ -496,8 +511,11 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                 if (nextDate.isAfter(maxFuture)) return;
                                 AppHaptics.detent();
                                 dismissSiqueSnackBars();
-                                ref.read(selectedDateProvider.notifier).state =
-                                    DateFormat('yyyy-MM-dd').format(nextDate);
+                                ref
+                                    .read(selectedDateProvider.notifier)
+                                    .set(
+                                      DateFormat('yyyy-MM-dd').format(nextDate),
+                                    );
                               },
                               child: DateCarouselRibbon(
                                 selectedDate: selectedDate,
@@ -506,9 +524,10 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                 onDateSelected: (date) {
                                   dismissSiqueSnackBars();
                                   ref
-                                          .read(selectedDateProvider.notifier)
-                                          .state =
-                                      DateFormat('yyyy-MM-dd').format(date);
+                                      .read(selectedDateProvider.notifier)
+                                      .set(
+                                        DateFormat('yyyy-MM-dd').format(date),
+                                      );
                                 },
                                 trailing: SiqueOriginMenuButton<String>(
                                   icon: Icon(
@@ -534,7 +553,8 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                       });
                                     } else if (value == 'toggle_collapse') {
                                       setState(
-                                          () => _isCollapsed = !_isCollapsed);
+                                        () => _isCollapsed = !_isCollapsed,
+                                      );
                                     }
                                   },
                                   items: [
@@ -592,8 +612,12 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                           if (visibleHours.isEmpty)
                             SliverToBoxAdapter(
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(24, 48, 24, 48),
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  48,
+                                  24,
+                                  48,
+                                ),
                                 child: Column(
                                   children: [
                                     const SiqueLottie(
@@ -601,8 +625,9 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                       size: 72,
                                       repeat: true,
                                       maxRepeats: 2,
-                                      fallback:
-                                          SiquePlateIllustration(size: 72),
+                                      fallback: SiquePlateIllustration(
+                                        size: 72,
+                                      ),
                                     ),
                                     const SizedBox(height: 16),
                                     Text(
@@ -621,23 +646,28 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                           Navigator.push(
                                             context,
                                             FoodSearchScreen.route(
-                                              mealType:
-                                                  MealType.forHour(now.hour),
+                                              mealType: MealType.forHour(
+                                                now.hour,
+                                              ),
                                               initialLoggedAt:
                                                   _selectedDateWithCurrentTime,
                                               sourceRect:
                                                   SiqueContainerRoute.rectOf(
-                                                      btnCtx),
+                                                    btnCtx,
+                                                  ),
                                               sourceBorderRadius:
                                                   BorderRadius.circular(
-                                                      AppRadii.pill),
+                                                    AppRadii.pill,
+                                                  ),
                                               sourceColor:
                                                   context.sc.buttonBackground,
                                             ),
                                           );
                                         },
-                                        icon: const Icon(Icons.add_rounded,
-                                            size: 18),
+                                        icon: const Icon(
+                                          Icons.add_rounded,
+                                          size: 18,
+                                        ),
                                         label: const Text('Log Food'),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
@@ -663,10 +693,10 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                           TextButton.icon(
                                             onPressed: () =>
                                                 _copyYesterdayEntries(
-                                              yesterdayLogs,
-                                              selectedDate,
-                                              now.hour,
-                                            ),
+                                                  yesterdayLogs,
+                                                  selectedDate,
+                                                  now.hour,
+                                                ),
                                             icon: const Icon(
                                               Icons.content_copy_rounded,
                                               size: 16,
@@ -680,13 +710,14 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                         TextButton.icon(
                                           onPressed: () =>
                                               QuickAddMacrosSheet.show(
-                                            context,
-                                            date: selectedDate,
-                                            mealType:
-                                                MealType.forHour(now.hour),
-                                            loggedAt:
-                                                _selectedDateWithCurrentTime,
-                                          ),
+                                                context,
+                                                date: selectedDate,
+                                                mealType: MealType.forHour(
+                                                  now.hour,
+                                                ),
+                                                loggedAt:
+                                                    _selectedDateWithCurrentTime,
+                                              ),
                                           icon: const Icon(
                                             Icons.bolt_rounded,
                                             size: 16,
@@ -705,134 +736,144 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                             )
                           else
                             SliverList(
-                              delegate: SliverChildBuilderDelegate(
-                                (context, index) {
-                                  final hour = visibleHours[index];
-                                  final hourEntries = dayLogs
-                                      .where((e) => e.loggedAt.hour == hour)
-                                      .toList();
-                                  final hourYesterday = yesterdayLogs
-                                      .where((e) => e.loggedAt.hour == hour)
-                                      .toList();
-                                  final activeFast = activeFastSession;
-                                  final slotDt = DateTime(
-                                      selectedDate.year,
-                                      selectedDate.month,
-                                      selectedDate.day,
-                                      hour);
-                                  final isFastingHour = activeFast != null &&
-                                      !slotDt.isBefore(activeFast.startTime) &&
-                                      slotDt.isBefore(activeFast.targetEndTime);
+                              delegate: SliverChildBuilderDelegate((
+                                context,
+                                index,
+                              ) {
+                                final hour = visibleHours[index];
+                                final hourEntries = dayLogs
+                                    .where((e) => e.loggedAt.hour == hour)
+                                    .toList();
+                                final hourYesterday = yesterdayLogs
+                                    .where((e) => e.loggedAt.hour == hour)
+                                    .toList();
+                                final activeFast = activeFastSession;
+                                final slotDt = DateTime(
+                                  selectedDate.year,
+                                  selectedDate.month,
+                                  selectedDate.day,
+                                  hour,
+                                );
+                                final isFastingHour =
+                                    activeFast != null &&
+                                    !slotDt.isBefore(activeFast.startTime) &&
+                                    slotDt.isBefore(activeFast.targetEndTime);
 
-                                  return TimelineHourSlot(
-                                    key: ValueKey(hour),
-                                    hour: hour,
-                                    entries: hourEntries,
-                                    isCollapsed: _isCollapsed,
-                                    isFastingWindow: isFastingHour,
-                                    isMultiSelect: _isMultiSelect,
-                                    selectedIds: _selectedIds,
-                                    freshEntryIds: freshEntryIds,
-                                    onArrivalHighlightComplete: (id) {
-                                      if (!mounted) return;
-                                      final notifier = ref.read(
-                                          lastLoggedEntryIdsProvider.notifier);
-                                      if (!notifier.state.containsKey(id)) {
-                                        return;
-                                      }
-                                      final next =
-                                          Map<int, DateTime>.of(notifier.state)
-                                            ..remove(id);
-                                      notifier.state =
-                                          Map<int, DateTime>.unmodifiable(next);
-                                    },
-                                    onAddTap: () => _onAddForHour(hour),
-                                    onEntryTap: _onEntryTap,
-                                    yesterdayEntries: hourYesterday,
-                                    onCopyYesterday: (entriesToCopy) =>
-                                        _copyYesterdayEntries(
-                                      entriesToCopy,
-                                      selectedDate,
-                                      hour,
-                                    ),
-                                    onEntryDuplicate: (entry) {
-                                      AppFeedback.playPair(
-                                        haptic: SiqueHaptic.light,
-                                        sound: SiqueSound.logFood,
-                                      );
-                                      final newLoggedAt =
-                                          _isSameDay(selectedDate, now)
-                                              ? _selectedDateWithCurrentTime
-                                              : DateTime(
-                                                  selectedDate.year,
-                                                  selectedDate.month,
-                                                  selectedDate.day,
-                                                  entry.loggedAt.hour,
-                                                  entry.loggedAt.minute,
-                                                );
-                                      final insertedId = ref
-                                          .read(dailyFoodLogsProvider.notifier)
-                                          .addEntry(
-                                            food: entry.food,
-                                            portionUnit: entry.portionUnit,
-                                            quantity: entry.quantity,
-                                            mealType: entry.mealType,
-                                            oilModifier: entry.oilModifier,
-                                            loggedAt: newLoggedAt,
+                                return TimelineHourSlot(
+                                  key: ValueKey(hour),
+                                  hour: hour,
+                                  entries: hourEntries,
+                                  isCollapsed: _isCollapsed,
+                                  isFastingWindow: isFastingHour,
+                                  isMultiSelect: _isMultiSelect,
+                                  selectedIds: _selectedIds,
+                                  freshEntryIds: freshEntryIds,
+                                  onArrivalHighlightComplete: (id) {
+                                    if (!mounted) return;
+                                    final current = ref.read(
+                                      lastLoggedEntryIdsProvider,
+                                    );
+                                    if (!current.containsKey(id)) {
+                                      return;
+                                    }
+                                    final next = Map<int, DateTime>.of(current)
+                                      ..remove(id);
+                                    ref
+                                        .read(
+                                          lastLoggedEntryIdsProvider.notifier,
+                                        )
+                                        .set(
+                                          Map<int, DateTime>.unmodifiable(next),
+                                        );
+                                  },
+                                  onAddTap: () => _onAddForHour(hour),
+                                  onEntryTap: _onEntryTap,
+                                  yesterdayEntries: hourYesterday,
+                                  onCopyYesterday: (entriesToCopy) =>
+                                      _copyYesterdayEntries(
+                                        entriesToCopy,
+                                        selectedDate,
+                                        hour,
+                                      ),
+                                  onEntryDuplicate: (entry) {
+                                    AppFeedback.playPair(
+                                      haptic: SiqueHaptic.light,
+                                      sound: SiqueSound.logFood,
+                                    );
+                                    final newLoggedAt =
+                                        _isSameDay(selectedDate, now)
+                                        ? _selectedDateWithCurrentTime
+                                        : DateTime(
+                                            selectedDate.year,
+                                            selectedDate.month,
+                                            selectedDate.day,
+                                            entry.loggedAt.hour,
+                                            entry.loggedAt.minute,
                                           );
-                                      showSiqueSnackBar(
-                                        context,
-                                        'Duplicated ${entry.foodName}',
-                                        aboveDock: true,
-                                        duration: const Duration(seconds: 5),
-                                        action: SnackBarAction(
-                                          label: 'Undo',
-                                          textColor: context.sc.activeBlueText,
-                                          onPressed: () {
-                                            AppSounds.deleteUndo();
-                                            ref
-                                                .read(dailyFoodLogsProvider
-                                                    .notifier)
-                                                .removeEntry(insertedId);
-                                          },
-                                        ),
-                                      );
-                                    },
-                                    onEntryDelete: (entry) {
-                                      AppFeedback.playPair(
-                                        haptic: SiqueHaptic.heavy,
-                                        sound: SiqueSound.deleteUndo,
-                                      );
-                                      ref
-                                          .read(dailyFoodLogsProvider.notifier)
-                                          .removeEntry(entry.id);
-                                      showSiqueSnackBar(
-                                        context,
-                                        'Removed ${entry.foodName}',
-                                        aboveDock: true,
-                                        duration: const Duration(seconds: 5),
-                                        action: SnackBarAction(
-                                          label: 'Undo',
-                                          textColor: context.sc.activeBlueText,
-                                          onPressed: () {
-                                            AppSounds.deleteUndo();
-                                            ref
-                                                .read(dailyFoodLogsProvider
-                                                    .notifier)
-                                                .restoreEntry(entry);
-                                          },
-                                        ),
-                                      );
-                                    },
-                                  );
-                                },
-                                childCount: visibleHours.length,
-                              ),
+                                    final insertedId = ref
+                                        .read(dailyFoodLogsProvider.notifier)
+                                        .addEntry(
+                                          food: entry.food,
+                                          portionUnit: entry.portionUnit,
+                                          quantity: entry.quantity,
+                                          mealType: entry.mealType,
+                                          oilModifier: entry.oilModifier,
+                                          loggedAt: newLoggedAt,
+                                        );
+                                    showSiqueSnackBar(
+                                      context,
+                                      'Duplicated ${entry.foodName}',
+                                      aboveDock: true,
+                                      duration: const Duration(seconds: 5),
+                                      action: SnackBarAction(
+                                        label: 'Undo',
+                                        textColor: context.sc.activeBlueText,
+                                        onPressed: () {
+                                          AppSounds.deleteUndo();
+                                          ref
+                                              .read(
+                                                dailyFoodLogsProvider.notifier,
+                                              )
+                                              .removeEntry(insertedId);
+                                        },
+                                      ),
+                                    );
+                                  },
+                                  onEntryDelete: (entry) {
+                                    AppFeedback.playPair(
+                                      haptic: SiqueHaptic.heavy,
+                                      sound: SiqueSound.deleteUndo,
+                                    );
+                                    ref
+                                        .read(dailyFoodLogsProvider.notifier)
+                                        .removeEntry(entry.id);
+                                    showSiqueSnackBar(
+                                      context,
+                                      'Removed ${entry.foodName}',
+                                      aboveDock: true,
+                                      duration: const Duration(seconds: 5),
+                                      action: SnackBarAction(
+                                        label: 'Undo',
+                                        textColor: context.sc.activeBlueText,
+                                        onPressed: () {
+                                          AppSounds.deleteUndo();
+                                          ref
+                                              .read(
+                                                dailyFoodLogsProvider.notifier,
+                                              )
+                                              .restoreEntry(entry);
+                                        },
+                                      ),
+                                    );
+                                  },
+                                );
+                              }, childCount: visibleHours.length),
                             ),
 
                           // Bottom padding to avoid floating navigation dock overlap
                           const SliverToBoxAdapter(
-                              child: SizedBox(height: 110)),
+                            child: SizedBox(height: 110),
+                          ),
                         ],
                       ),
                     ),

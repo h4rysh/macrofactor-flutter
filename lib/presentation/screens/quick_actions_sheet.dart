@@ -115,9 +115,11 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
       dy = 12.0;
     } else {
       final originShift = screenWidth > 0
-          ? ((origin.dx - screenWidth * 0.5) / (screenWidth * 0.5))
-                  .clamp(-1.0, 1.0) *
-              10.0
+          ? ((origin.dx - screenWidth * 0.5) / (screenWidth * 0.5)).clamp(
+                  -1.0,
+                  1.0,
+                ) *
+                10.0
           : 0.0;
       dx = horizontalBias * 14.0 + originShift;
       dy = 16.0;
@@ -135,10 +137,7 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
             final offset = Offset(dx * (1.0 - t), dy * (1.0 - t));
             return Transform.translate(
               offset: offset,
-              child: Transform.scale(
-                scale: scale,
-                child: inner,
-              ),
+              child: Transform.scale(scale: scale, child: inner),
             );
           },
         ),
@@ -147,7 +146,8 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
   }
 
   (DateTime, DateTime, String) _resolveSelectedDateAndTime(
-      BuildContext context) {
+    BuildContext context,
+  ) {
     try {
       final container = ProviderScope.containerOf(context, listen: false);
       final clockNow = container.read(clockProvider)();
@@ -238,10 +238,7 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
       decoration: BoxDecoration(
         color: context.sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(
-          color: context.sc.cardBorder,
-          width: 1,
-        ),
+        border: Border.all(color: context.sc.cardBorder, width: 1),
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -259,7 +256,8 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
                     button: true,
                     onTap: () => Navigator.pop(context),
                     child: const SiqueSheetGrabber(
-                        margin: EdgeInsets.only(bottom: 8)),
+                      margin: EdgeInsets.only(bottom: 8),
+                    ),
                   ),
                   Text(
                     'Quick Actions',
@@ -456,8 +454,9 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color:
-                isPrimaryHero ? sc.accent : (isLight ? null : sc.cardElevated),
+            color: isPrimaryHero
+                ? sc.accent
+                : (isLight ? null : sc.cardElevated),
             gradient: !isPrimaryHero && isLight
                 ? LinearGradient(
                     begin: Alignment.topCenter,
@@ -495,10 +494,7 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: fgSecondary,
-                ),
+                style: TextStyle(fontSize: 11, color: fgSecondary),
               ),
             ],
           ),
@@ -533,8 +529,10 @@ class _QuickActionsSheetState extends State<QuickActionsSheet>
                   )
                 : null,
             borderRadius: AppRadii.lgBorderRadius,
-            border:
-                Border.all(color: sc.cardBorder, width: isLight ? 1.0 : 0.8),
+            border: Border.all(
+              color: sc.cardBorder,
+              width: isLight ? 1.0 : 0.8,
+            ),
           ),
           child: Row(
             children: [
@@ -579,7 +577,8 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
   void initState() {
     super.initState();
     final db = ref.read(databaseProvider);
-    final existing = db.diaryToolsDao.getDayNote(widget.date) ??
+    final existing =
+        db.diaryToolsDao.getDayNote(widget.date) ??
         db.getSetting('day_note:${widget.date}', '');
     _controller = TextEditingController(text: existing);
   }
@@ -594,7 +593,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
     final text = _controller.text.trim();
     final db = ref.read(databaseProvider);
     db.diaryToolsDao.saveDayNote(widget.date, text);
-    ref.read(foodLogsRevisionProvider.notifier).state++;
+    ref.read(foodLogsRevisionProvider.notifier).bump();
     ref.read(cloudSyncStateProvider.notifier).syncDailyBucket(widget.date);
     final navigator = Navigator.of(context);
     navigator.pop();
@@ -618,10 +617,7 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
       decoration: BoxDecoration(
         color: context.sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(
-          color: context.sc.cardBorder,
-          width: 1,
-        ),
+        border: Border.all(color: context.sc.cardBorder, width: 1),
       ),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -667,8 +663,10 @@ class _DayNoteSheetState extends ConsumerState<DayNoteSheet> {
                       ),
                       IconButton(
                         tooltip: 'Close',
-                        icon: Icon(Icons.close_rounded,
-                            color: context.sc.textSecondary),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: context.sc.textSecondary,
+                        ),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],

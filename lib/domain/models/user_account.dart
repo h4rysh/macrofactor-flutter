@@ -197,15 +197,15 @@ class UserAccount {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        googleUserId,
-        displayName,
-        email,
-        photoUrl,
-        healthConnectEnabled,
-        lastHealthSyncTime,
-        isAuthenticated,
-      );
+    id,
+    googleUserId,
+    displayName,
+    email,
+    photoUrl,
+    healthConnectEnabled,
+    lastHealthSyncTime,
+    isAuthenticated,
+  );
 
   @override
   String toString() =>

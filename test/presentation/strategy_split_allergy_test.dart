@@ -144,7 +144,9 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           clockProvider.overrideWithValue(() => wednesdayNow),
-          selectedDateProvider.overrideWith((ref) => '2026-05-20'),
+          selectedDateProvider.overrideWith(
+            () => SelectedDateNotifier('2026-05-20'),
+          ),
         ],
         child: MaterialApp(
           theme: AppTheme.darkTheme,
@@ -166,10 +168,7 @@ void main() {
       final summaryOnPlan = WeekRebalanceHelper.compute(
         program: evenProgram,
         currentDate: wednesdayNow,
-        loggedCaloriesByDate: const {
-          '2026-05-18': 750.0,
-          '2026-05-19': 2000.0,
-        },
+        loggedCaloriesByDate: const {'2026-05-18': 750.0, '2026-05-19': 2000.0},
         dayCompletions: const {'2026-05-18': true},
         completedLowCalWildcardDates: const {'2026-05-18'},
       );
@@ -185,16 +184,15 @@ void main() {
       final summaryWithOverage = WeekRebalanceHelper.compute(
         program: evenProgram,
         currentDate: wednesdayNow,
-        loggedCaloriesByDate: const {
-          '2026-05-18': 750.0,
-          '2026-05-19': 2500.0,
-        },
+        loggedCaloriesByDate: const {'2026-05-18': 750.0, '2026-05-19': 2500.0},
         dayCompletions: const {'2026-05-18': true},
         completedLowCalWildcardDates: const {'2026-05-18'},
       );
 
       expect(
-          summaryWithOverage.excludedWildcardSavingsKcal, closeTo(1250.0, 1.0));
+        summaryWithOverage.excludedWildcardSavingsKcal,
+        closeTo(1250.0, 1.0),
+      );
       expect(summaryWithOverage.effectiveDeviationKcal, closeTo(500.0, 1.0));
       expect(summaryWithOverage.shouldShowRebalancePill, isTrue);
       expect(summaryWithOverage.remainingDaysCount, 5);
@@ -211,553 +209,585 @@ void main() {
     });
 
     testWidgets(
-        'SevenDayDistributionChart renders Planned-vs-Logged overlay & Rebalance Week excludes wildcard savings',
-        (tester) async {
-      final weekStart = DateTime(2026, 5, 18);
-      final wildcard = WeeklyChallengeModel(
-        id: 'chk_wc_spike',
-        userId: 'default_user',
-        type: ChallengeType.proteinAnchor,
-        title: '800 kcal Spike Day',
-        description: 'Log a clean 250-800 kcal high-protein reset day.',
-        targetMetric: 'kcal_cap:800',
-        targetValue: 1.0,
-        currentValue: 1.0,
-        unit: 'day',
-        status: ChallengeStatus.completed,
-        weekStartDate: weekStart,
-        weekEndDate: weekStart.add(const Duration(days: 7)),
-        completedAt: DateTime(2026, 5, 18, 20, 0),
-        createdAt: weekStart,
-        templateId: 'wc_spike_800_kcal_day',
-        ruleKind: 'wildcard',
-        rulePayload: jsonEncode({
-          'subtype': 'spike_800_kcal_day',
-          'kcal_cap': 800,
-          'min_protein_g': 50,
-        }),
-        isWildcard: true,
-      );
-      db.challengesDao.upsertChallenge(wildcard);
-      db.challengesDao
-          .recordDailyProgress('chk_wc_spike', '2026-05-18', 1, true);
-      db.setDayComplete('2026-05-18', true);
-
-      // Monday wildcard day: 750 kcal (saves 1250 kcal). Tuesday: 2000 kcal.
-      db.insertFoodLog(_foodLog(
-        date: '2026-05-18',
-        calories: 750.0,
-        protein: 65.0,
-      ));
-      db.insertFoodLog(_foodLog(
-        date: '2026-05-19',
-        calories: 2000.0,
-        protein: 150.0,
-      ));
-
-      await tester.pumpWidget(wrap(const SevenDayDistributionChart()));
-      await tester.pumpAndSettle();
-
-      // Planned-vs-Logged legend must be visible, and Rebalance Week must NOT trigger
-      // from wildcard savings alone.
-      expect(find.text('Planned'), findsOneWidget);
-      expect(find.text('Logged'), findsOneWidget);
-      expect(find.text('Rebalance Week'), findsNothing);
-
-      // Add +500 kcal extra on Tuesday -> total non-wildcard deviation = +500 kcal.
-      db.insertFoodLog(_foodLog(
-        date: '2026-05-19',
-        calories: 500.0,
-        protein: 20.0,
-        mealType: MealType.dinner,
-      ));
-
-      await tester.pumpWidget(wrap(const SevenDayDistributionChart()));
-      await tester.pumpAndSettle();
-
-      final pillFinder = find.byKey(const Key('rebalance_week_pill'));
-      expect(pillFinder, findsNothing);
-      expect(find.text('Rebalance Week'), findsNothing);
-    });
-
-    test(
-        'rebalance preserves completed past days and prevents phantom pill on +1 kcal edit or spot-on next day',
-        () {
-      final rebalanced = CoachingEngine.rebalanceRemainingWeek(
-        currentProgram: evenProgram,
-        profile: baseProfile,
-        consumedCaloriesSoFar: 3250.0, // Mon 750 (wildcard) + Tue 2500
-        completedDaysCount: 2,
-        excludedWildcardSavingsKcal: 1250.0,
-        baselineDailyCalories: 2000.0,
-      );
-
-      // Completed prefix (Mon, Tue) remains immutable at 2000 kcal.
-      expect(rebalanced.days[0].calories, 2000.0);
-      expect(rebalanced.days[1].calories, 2000.0);
-      // Remaining days (Wed-Sun) drop to 1900 kcal.
-      for (var i = 2; i < 7; i++) {
-        expect(rebalanced.days[i].calories, 1900.0);
-      }
-
-      // Immediately after rebalance, pill hides and wildcard savings do not drift.
-      final afterRebalance = WeekRebalanceHelper.compute(
-        program: rebalanced,
-        currentDate: wednesdayNow,
-        loggedCaloriesByDate: const {
-          '2026-05-18': 750.0,
-          '2026-05-19': 2500.0,
-        },
-        dayCompletions: const {'2026-05-18': true},
-        completedLowCalWildcardDates: const {'2026-05-18'},
-        baselineDailyCalories: 2000.0,
-      );
-      expect(afterRebalance.excludedWildcardSavingsKcal, closeTo(1250.0, 1.0));
-      expect(afterRebalance.effectiveDeviationKcal, closeTo(0.0, 1.0));
-      expect(afterRebalance.shouldShowRebalancePill, isFalse);
-
-      // Editing Tuesday by +1 kcal produces only +1 kcal deviation (no phantom +200/+583).
-      final afterMinorEdit = WeekRebalanceHelper.compute(
-        program: rebalanced,
-        currentDate: wednesdayNow,
-        loggedCaloriesByDate: const {
-          '2026-05-18': 750.0,
-          '2026-05-19': 2501.0,
-        },
-        dayCompletions: const {'2026-05-18': true},
-        completedLowCalWildcardDates: const {'2026-05-18'},
-        baselineDailyCalories: 2000.0,
-      );
-      expect(afterMinorEdit.effectiveDeviationKcal, closeTo(1.0, 1.0));
-      expect(afterMinorEdit.shouldShowRebalancePill, isFalse);
-
-      // Logging Wednesday spot-on at 1900 kcal keeps Thursday deviation at 0.
-      final thursdayNow = DateTime(2026, 5, 21, 10, 0);
-      final afterSpotOnWed = WeekRebalanceHelper.compute(
-        program: rebalanced,
-        currentDate: thursdayNow,
-        loggedCaloriesByDate: const {
-          '2026-05-18': 750.0,
-          '2026-05-19': 2500.0,
-          '2026-05-20': 1900.0,
-        },
-        dayCompletions: const {'2026-05-18': true},
-        completedLowCalWildcardDates: const {'2026-05-18'},
-        baselineDailyCalories: 2000.0,
-      );
-      expect(afterSpotOnWed.effectiveDeviationKcal, closeTo(0.0, 1.0));
-      expect(afterSpotOnWed.shouldShowRebalancePill, isFalse);
-    });
-
-    test(
-        'buildWeeklyProgram sanitizes extreme or NaN calorieFloor without ArgumentError',
-        () {
-      for (final badFloor in [7500.0, double.nan]) {
-        final profile = baseProfile.copyWith(calorieFloor: badFloor);
-        expect(
-          () => CoachingEngine.buildWeeklyProgram(
-            profile: profile,
-            expenditureKcal: 2500.0,
-            style: MacroProgramStyle.balanced,
-            allocationType: DayAllocationType.even,
-            workoutDays: const {1, 3, 5},
-            customDailyAverage: 2000.0,
-          ),
-          returnsNormally,
+      'SevenDayDistributionChart renders Planned-vs-Logged overlay & Rebalance Week excludes wildcard savings',
+      (tester) async {
+        final weekStart = DateTime(2026, 5, 18);
+        final wildcard = WeeklyChallengeModel(
+          id: 'chk_wc_spike',
+          userId: 'default_user',
+          type: ChallengeType.proteinAnchor,
+          title: '800 kcal Spike Day',
+          description: 'Log a clean 250-800 kcal high-protein reset day.',
+          targetMetric: 'kcal_cap:800',
+          targetValue: 1.0,
+          currentValue: 1.0,
+          unit: 'day',
+          status: ChallengeStatus.completed,
+          weekStartDate: weekStart,
+          weekEndDate: weekStart.add(const Duration(days: 7)),
+          completedAt: DateTime(2026, 5, 18, 20, 0),
+          createdAt: weekStart,
+          templateId: 'wc_spike_800_kcal_day',
+          ruleKind: 'wildcard',
+          rulePayload: jsonEncode({
+            'subtype': 'spike_800_kcal_day',
+            'kcal_cap': 800,
+            'min_protein_g': 50,
+          }),
+          isWildcard: true,
         );
-      }
-    });
+        db.challengesDao.upsertChallenge(wildcard);
+        db.challengesDao.recordDailyProgress(
+          'chk_wc_spike',
+          '2026-05-18',
+          1,
+          true,
+        );
+        db.setDayComplete('2026-05-18', true);
 
-    test(
-        'rebalanceRemainingWeek scales custom manual macros and respects 10000 kcal ceiling',
-        () {
-      final manualProfile = baseProfile.copyWith(
-        programMode: ProgramMode.manual,
-        customCalories: 7000.0,
-        customProteinGrams: 300.0,
-        customCarbsGrams: 950.0,
-        customFatGrams: 222.0,
-      );
-      final manualProgram = CoachingEngine.buildWeeklyProgram(
-        profile: manualProfile,
-        expenditureKcal: 7000.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        customDailyAverage: 7000.0,
-      );
-      expect(manualProgram.dailyAverageCalories, 7000.0);
+        // Monday wildcard day: 750 kcal (saves 1250 kcal). Tuesday: 2000 kcal.
+        db.insertFoodLog(
+          _foodLog(date: '2026-05-18', calories: 750.0, protein: 65.0),
+        );
+        db.insertFoodLog(
+          _foodLog(date: '2026-05-19', calories: 2000.0, protein: 150.0),
+        );
 
-      final rebalanced = CoachingEngine.rebalanceRemainingWeek(
-        currentProgram: manualProgram,
-        profile: manualProfile,
-        consumedCaloriesSoFar: 15000.0, // 2 days @ 7500 (+1000 over)
-        completedDaysCount: 2,
-        baselineDailyCalories: 7000.0,
-      );
+        await tester.pumpWidget(wrap(const SevenDayDistributionChart()));
+        await tester.pumpAndSettle();
 
-      // Completed days untouched; remaining days scaled to 6800 kcal (>6500 allowed in manual mode).
-      expect(rebalanced.days[0].calories, 7000.0);
-      expect(rebalanced.days[2].calories, closeTo(6800.0, 2.0));
-      final rem = rebalanced.days[2];
-      final macroKcal =
-          rem.proteinGrams * 4.0 + rem.carbsGrams * 4.0 + rem.fatGrams * 9.0;
-      expect(macroKcal, closeTo(6800.0, 30.0));
-    });
+        // Planned-vs-Logged legend must be visible, and Rebalance Week must NOT trigger
+        // from wildcard savings alone.
+        expect(find.text('Planned'), findsOneWidget);
+        expect(find.text('Logged'), findsOneWidget);
+        expect(find.text('Rebalance Week'), findsNothing);
 
-    test(
-        'applyMidWeekRebalance stays anchored to stored baseline for Reverse Diet users',
-        () {
-      final reverseProfile = baseProfile.copyWith(
-        goalType: GoalType.maintenance,
-        reverseDietPacing: 'moderate',
-      );
-      final reverseProgram = CoachingEngine.buildWeeklyProgram(
-        profile: reverseProfile,
-        expenditureKcal: 1800.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-        customDailyAverage: 1800.0,
-      );
-      db.saveUserProfile(reverseProfile);
-      db.saveCoachingProgram(reverseProgram);
-      db.setSetting('rebalance_week_baseline_kcal', '1800');
-
-      final container = ProviderContainer(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-          clockProvider.overrideWithValue(() => wednesdayNow),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      // Mon 1800 + Tue 2300 = 4100 (+500 over 3600 baseline).
-      // Even though expenditure might be higher than 1800, remaining 5 days anchor to 1800 -> 1700.
-      container.read(weeklyMacroProgramProvider.notifier).applyMidWeekRebalance(
-            consumedCaloriesSoFar: 4100.0,
-            completedDaysCount: 2,
-            weekMonday: DateTime(2026, 5, 18),
-          );
-
-      final updated = container.read(weeklyMacroProgramProvider);
-      expect(updated.dailyAverageCalories, closeTo(1700.0, 2.0));
-      expect(updated.days[0].calories, 1800.0);
-      expect(updated.days[2].calories, closeTo(1700.0, 2.0));
-    });
-
-    test(
-        'rebalanceRemainingWeek conserves exact remaining budget for weekendShift and shiftedWorkout',
-        () {
-      // weekendShift: Fri-Sun remaining after Thu +300 kcal overage.
-      final weekendProgram = CoachingEngine.buildWeeklyProgram(
-        profile: baseProfile,
-        expenditureKcal: 2550.0, // 2000 avg
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.weekendShift,
-        workoutDays: const {1, 3, 5},
-        customDailyAverage: 2000.0,
-      );
-      final monThuPlanned = weekendProgram.days
-          .take(4)
-          .fold<double>(0.0, (s, d) => s + d.calories);
-      final consumedWeekend = monThuPlanned + 300.0;
-      final rebalancedWeekend = CoachingEngine.rebalanceRemainingWeek(
-        currentProgram: weekendProgram,
-        profile: baseProfile,
-        consumedCaloriesSoFar: consumedWeekend,
-        completedDaysCount: 4,
-        baselineDailyCalories: 2000.0,
-      );
-      final friSunSum = rebalancedWeekend.days
-          .skip(4)
-          .fold<double>(0.0, (s, d) => s + d.calories);
-      expect(friSunSum, closeTo(14000.0 - consumedWeekend, 2.0));
-      expect(
-          rebalancedWeekend.days[0].calories, weekendProgram.days[0].calories);
-
-      // shiftedWorkout: {1, 2, 3, 4} Mon-Thu workout, Fri-Sun rest.
-      final shiftedProgram = CoachingEngine.buildWeeklyProgram(
-        profile: baseProfile,
-        expenditureKcal: 2550.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.shiftedWorkout,
-        workoutDays: const {1, 2, 3, 4},
-        customDailyAverage: 2000.0,
-      );
-      final shiftedMonThu = shiftedProgram.days
-          .take(4)
-          .fold<double>(0.0, (s, d) => s + d.calories);
-      final consumedShifted = shiftedMonThu + 300.0;
-      final rebalancedShifted = CoachingEngine.rebalanceRemainingWeek(
-        currentProgram: shiftedProgram,
-        profile: baseProfile,
-        consumedCaloriesSoFar: consumedShifted,
-        completedDaysCount: 4,
-        baselineDailyCalories: 2000.0,
-      );
-      final shiftedFriSunSum = rebalancedShifted.days
-          .skip(4)
-          .fold<double>(0.0, (s, d) => s + d.calories);
-      expect(shiftedFriSunSum, closeTo(14000.0 - consumedShifted, 2.0));
-      expect(
-          rebalancedShifted.days[0].calories, shiftedProgram.days[0].calories);
-    });
-
-    testWidgets(
-        'Card05DietPreferences & StrategyScreen Settings support multi-select allergies, best-effort notice, and Reset Retired Challenges',
-        (tester) async {
-      Set<String> capturedAllergies = const {};
-
-      await tester.pumpWidget(
-        wrap(
-          Card05DietPreferences(
-            initialDietType: 'pure_veg',
-            initialStaple: 'balanced',
-            initialProteinPref: ProteinPreference.high,
-            initialOilDefault: 'standard',
-            initialAllergies: const {'nuts'},
-            onPreferencesChanged: ({
-              required dietType,
-              required staplePreference,
-              required proteinPreference,
-              required oilDefault,
-            }) {},
-            onAllergiesChanged: (allergies) {
-              capturedAllergies = allergies;
-            },
-            onNext: () {},
+        // Add +500 kcal extra on Tuesday -> total non-wildcard deviation = +500 kcal.
+        db.insertFoodLog(
+          _foodLog(
+            date: '2026-05-19',
+            calories: 500.0,
+            protein: 20.0,
+            mealType: MealType.dinner,
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
 
-      await tester.scrollUntilVisible(
-        find.text('Tags are best-effort; verify ingredients before eating.'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Tags are best-effort; verify ingredients before eating.'),
-        findsOneWidget,
-      );
-      for (final allergen in UserProfile.canonicalAllergens) {
-        final chip = find.byKey(Key('allergy_chip_$allergen'));
-        await tester.ensureVisible(chip);
-        expect(chip, findsOneWidget);
-        expect(tester.getSize(chip).height, greaterThanOrEqualTo(44.0));
-      }
+        await tester.pumpWidget(wrap(const SevenDayDistributionChart()));
+        await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.byKey(const Key('allergy_chip_dairy')));
-      await tester.tap(find.byKey(const Key('allergy_chip_dairy')));
-      await tester.pumpAndSettle();
-      expect(capturedAllergies, equals({'nuts', 'dairy'}));
+        final pillFinder = find.byKey(const Key('rebalance_week_pill'));
+        expect(pillFinder, findsNothing);
+        expect(find.text('Rebalance Week'), findsNothing);
+      },
+    );
 
-      // Now verify StrategyScreen settings sheet wiring
-      db.setSetting('retired_challenge_templates', '["hab_no_late_snack"]');
-      await tester.pumpWidget(wrap(const StrategyScreen()));
-      await tester.pumpAndSettle();
+    test(
+      'rebalance preserves completed past days and prevents phantom pill on +1 kcal edit or spot-on next day',
+      () {
+        final rebalanced = CoachingEngine.rebalanceRemainingWeek(
+          currentProgram: evenProgram,
+          profile: baseProfile,
+          consumedCaloriesSoFar: 3250.0, // Mon 750 (wildcard) + Tue 2500
+          completedDaysCount: 2,
+          excludedWildcardSavingsKcal: 1250.0,
+          baselineDailyCalories: 2000.0,
+        );
 
-      await tester
-          .tap(find.byKey(const Key('strategy_goal_questionnaire_btn')));
-      await tester.pumpAndSettle();
+        // Completed prefix (Mon, Tue) remains immutable at 2000 kcal.
+        expect(rebalanced.days[0].calories, 2000.0);
+        expect(rebalanced.days[1].calories, 2000.0);
+        // Remaining days (Wed-Sun) drop to 1900 kcal.
+        for (var i = 2; i < 7; i++) {
+          expect(rebalanced.days[i].calories, 1900.0);
+        }
 
-      final resetBtn = find.byKey(const Key('reset_retired_challenges_btn'));
-      await tester.scrollUntilVisible(
-        resetBtn,
-        200,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.pumpAndSettle();
+        // Immediately after rebalance, pill hides and wildcard savings do not drift.
+        final afterRebalance = WeekRebalanceHelper.compute(
+          program: rebalanced,
+          currentDate: wednesdayNow,
+          loggedCaloriesByDate: const {
+            '2026-05-18': 750.0,
+            '2026-05-19': 2500.0,
+          },
+          dayCompletions: const {'2026-05-18': true},
+          completedLowCalWildcardDates: const {'2026-05-18'},
+          baselineDailyCalories: 2000.0,
+        );
+        expect(
+          afterRebalance.excludedWildcardSavingsKcal,
+          closeTo(1250.0, 1.0),
+        );
+        expect(afterRebalance.effectiveDeviationKcal, closeTo(0.0, 1.0));
+        expect(afterRebalance.shouldShowRebalancePill, isFalse);
 
-      expect(
-        find.text('Tags are best-effort; verify ingredients before eating.'),
-        findsOneWidget,
-      );
-      expect(tester.getSize(resetBtn).height, greaterThanOrEqualTo(44.0));
+        // Editing Tuesday by +1 kcal produces only +1 kcal deviation (no phantom +200/+583).
+        final afterMinorEdit = WeekRebalanceHelper.compute(
+          program: rebalanced,
+          currentDate: wednesdayNow,
+          loggedCaloriesByDate: const {
+            '2026-05-18': 750.0,
+            '2026-05-19': 2501.0,
+          },
+          dayCompletions: const {'2026-05-18': true},
+          completedLowCalWildcardDates: const {'2026-05-18'},
+          baselineDailyCalories: 2000.0,
+        );
+        expect(afterMinorEdit.effectiveDeviationKcal, closeTo(1.0, 1.0));
+        expect(afterMinorEdit.shouldShowRebalancePill, isFalse);
 
-      // Toggle Dairy allergy inside StrategyScreen settings sheet
-      final dairyChip = find.byKey(const Key('allergy_chip_dairy'));
-      await tester.scrollUntilVisible(
-        dairyChip,
-        -150,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(dairyChip);
-      await tester.pumpAndSettle();
+        // Logging Wednesday spot-on at 1900 kcal keeps Thursday deviation at 0.
+        final thursdayNow = DateTime(2026, 5, 21, 10, 0);
+        final afterSpotOnWed = WeekRebalanceHelper.compute(
+          program: rebalanced,
+          currentDate: thursdayNow,
+          loggedCaloriesByDate: const {
+            '2026-05-18': 750.0,
+            '2026-05-19': 2500.0,
+            '2026-05-20': 1900.0,
+          },
+          dayCompletions: const {'2026-05-18': true},
+          completedLowCalWildcardDates: const {'2026-05-18'},
+          baselineDailyCalories: 2000.0,
+        );
+        expect(afterSpotOnWed.effectiveDeviationKcal, closeTo(0.0, 1.0));
+        expect(afterSpotOnWed.shouldShowRebalancePill, isFalse);
+      },
+    );
 
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(StrategyScreen)),
-      );
-      expect(container.read(userProfileProvider).allergies,
-          containsAll(['nuts', 'dairy']));
+    test(
+      'buildWeeklyProgram sanitizes extreme or NaN calorieFloor without ArgumentError',
+      () {
+        for (final badFloor in [7500.0, double.nan]) {
+          final profile = baseProfile.copyWith(calorieFloor: badFloor);
+          expect(
+            () => CoachingEngine.buildWeeklyProgram(
+              profile: profile,
+              expenditureKcal: 2500.0,
+              style: MacroProgramStyle.balanced,
+              allocationType: DayAllocationType.even,
+              workoutDays: const {1, 3, 5},
+              customDailyAverage: 2000.0,
+            ),
+            returnsNormally,
+          );
+        }
+      },
+    );
 
-      // Tap Reset Retired Challenges
-      await tester.scrollUntilVisible(
-        resetBtn,
-        150,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(resetBtn);
-      await tester.pumpAndSettle();
+    test(
+      'rebalanceRemainingWeek scales custom manual macros and respects 10000 kcal ceiling',
+      () {
+        final manualProfile = baseProfile.copyWith(
+          programMode: ProgramMode.manual,
+          customCalories: 7000.0,
+          customProteinGrams: 300.0,
+          customCarbsGrams: 950.0,
+          customFatGrams: 222.0,
+        );
+        final manualProgram = CoachingEngine.buildWeeklyProgram(
+          profile: manualProfile,
+          expenditureKcal: 7000.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          customDailyAverage: 7000.0,
+        );
+        expect(manualProgram.dailyAverageCalories, 7000.0);
 
-      expect(db.getSetting('retired_challenge_templates', 'x'), isEmpty);
-    });
+        final rebalanced = CoachingEngine.rebalanceRemainingWeek(
+          currentProgram: manualProgram,
+          profile: manualProfile,
+          consumedCaloriesSoFar: 15000.0, // 2 days @ 7500 (+1000 over)
+          completedDaysCount: 2,
+          baselineDailyCalories: 7000.0,
+        );
+
+        // Completed days untouched; remaining days scaled to 6800 kcal (>6500 allowed in manual mode).
+        expect(rebalanced.days[0].calories, 7000.0);
+        expect(rebalanced.days[2].calories, closeTo(6800.0, 2.0));
+        final rem = rebalanced.days[2];
+        final macroKcal =
+            rem.proteinGrams * 4.0 + rem.carbsGrams * 4.0 + rem.fatGrams * 9.0;
+        expect(macroKcal, closeTo(6800.0, 30.0));
+      },
+    );
+
+    test(
+      'applyMidWeekRebalance stays anchored to stored baseline for Reverse Diet users',
+      () {
+        final reverseProfile = baseProfile.copyWith(
+          goalType: GoalType.maintenance,
+          reverseDietPacing: 'moderate',
+        );
+        final reverseProgram = CoachingEngine.buildWeeklyProgram(
+          profile: reverseProfile,
+          expenditureKcal: 1800.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+          customDailyAverage: 1800.0,
+        );
+        db.saveUserProfile(reverseProfile);
+        db.saveCoachingProgram(reverseProgram);
+        db.setSetting('rebalance_week_baseline_kcal', '1800');
+
+        final container = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            clockProvider.overrideWithValue(() => wednesdayNow),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        // Mon 1800 + Tue 2300 = 4100 (+500 over 3600 baseline).
+        // Even though expenditure might be higher than 1800, remaining 5 days anchor to 1800 -> 1700.
+        container
+            .read(weeklyMacroProgramProvider.notifier)
+            .applyMidWeekRebalance(
+              consumedCaloriesSoFar: 4100.0,
+              completedDaysCount: 2,
+              weekMonday: DateTime(2026, 5, 18),
+            );
+
+        final updated = container.read(weeklyMacroProgramProvider);
+        expect(updated.dailyAverageCalories, closeTo(1700.0, 2.0));
+        expect(updated.days[0].calories, 1800.0);
+        expect(updated.days[2].calories, closeTo(1700.0, 2.0));
+      },
+    );
+
+    test(
+      'rebalanceRemainingWeek conserves exact remaining budget for weekendShift and shiftedWorkout',
+      () {
+        // weekendShift: Fri-Sun remaining after Thu +300 kcal overage.
+        final weekendProgram = CoachingEngine.buildWeeklyProgram(
+          profile: baseProfile,
+          expenditureKcal: 2550.0, // 2000 avg
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.weekendShift,
+          workoutDays: const {1, 3, 5},
+          customDailyAverage: 2000.0,
+        );
+        final monThuPlanned = weekendProgram.days
+            .take(4)
+            .fold<double>(0.0, (s, d) => s + d.calories);
+        final consumedWeekend = monThuPlanned + 300.0;
+        final rebalancedWeekend = CoachingEngine.rebalanceRemainingWeek(
+          currentProgram: weekendProgram,
+          profile: baseProfile,
+          consumedCaloriesSoFar: consumedWeekend,
+          completedDaysCount: 4,
+          baselineDailyCalories: 2000.0,
+        );
+        final friSunSum = rebalancedWeekend.days
+            .skip(4)
+            .fold<double>(0.0, (s, d) => s + d.calories);
+        expect(friSunSum, closeTo(14000.0 - consumedWeekend, 2.0));
+        expect(
+          rebalancedWeekend.days[0].calories,
+          weekendProgram.days[0].calories,
+        );
+
+        // shiftedWorkout: {1, 2, 3, 4} Mon-Thu workout, Fri-Sun rest.
+        final shiftedProgram = CoachingEngine.buildWeeklyProgram(
+          profile: baseProfile,
+          expenditureKcal: 2550.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.shiftedWorkout,
+          workoutDays: const {1, 2, 3, 4},
+          customDailyAverage: 2000.0,
+        );
+        final shiftedMonThu = shiftedProgram.days
+            .take(4)
+            .fold<double>(0.0, (s, d) => s + d.calories);
+        final consumedShifted = shiftedMonThu + 300.0;
+        final rebalancedShifted = CoachingEngine.rebalanceRemainingWeek(
+          currentProgram: shiftedProgram,
+          profile: baseProfile,
+          consumedCaloriesSoFar: consumedShifted,
+          completedDaysCount: 4,
+          baselineDailyCalories: 2000.0,
+        );
+        final shiftedFriSunSum = rebalancedShifted.days
+            .skip(4)
+            .fold<double>(0.0, (s, d) => s + d.calories);
+        expect(shiftedFriSunSum, closeTo(14000.0 - consumedShifted, 2.0));
+        expect(
+          rebalancedShifted.days[0].calories,
+          shiftedProgram.days[0].calories,
+        );
+      },
+    );
 
     testWidgets(
-        'WeeklyChallengeCard shows WILDCARD badge, up to 3 hint foods + best-effort notice, Swap & Not for me',
-        (tester) async {
-      _seedVerifiedWholeFoods(db);
-      db.saveUserProfile(baseProfile.copyWith(allergies: const {}));
+      'Card05DietPreferences & StrategyScreen Settings support multi-select allergies, best-effort notice, and Reset Retired Challenges',
+      (tester) async {
+        Set<String> capturedAllergies = const {};
 
-      final weekStart = DateTime(2026, 5, 18);
-      final nutrientChallenge = WeeklyChallengeModel(
-        id: 'chk_iron_gap',
-        userId: 'default_user',
-        type: ChallengeType.micronutrientFix,
-        title: 'Close Iron Gap',
-        description:
-            'Hit >= 80% Iron RDA or log 1+ serving of hint foods on 4d.',
-        targetMetric: 'micro:1:19',
-        targetValue: 4.0,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: weekStart,
-        weekEndDate: weekStart.add(const Duration(days: 7)),
-        createdAt: weekStart,
-        templateId: 'ng_iron',
-        ruleKind: 'food_gap',
-        rulePayload: jsonEncode({
-          'nutrientId': 1,
-          'hintServingsByFoodId': {'901': 2, '902': 1, '903': 1, '904': 1},
-        }),
-        hintFoodIds: const [901, 902, 903, 904],
-        isWildcard: false,
-      );
-
-      final wildcardChallenge = WeeklyChallengeModel(
-        id: 'chk_wc_steps',
-        userId: 'default_user',
-        type: ChallengeType.trainingConsistency,
-        title: '10k Step Burst Day',
-        description: 'Hit 10,000 steps on any single day this week.',
-        targetMetric: 'steps:10000',
-        targetValue: 1.0,
-        unit: 'day',
-        status: ChallengeStatus.active,
-        weekStartDate: weekStart,
-        weekEndDate: weekStart.add(const Duration(days: 7)),
-        createdAt: weekStart,
-        templateId: 'wc_step_burst_day',
-        ruleKind: 'wildcard',
-        rulePayload:
-            jsonEncode({'subtype': 'step_burst_day', 'stepsTarget': 10000}),
-        isWildcard: true,
-      );
-
-      db.challengesDao.upsertChallenge(nutrientChallenge);
-      db.challengesDao.upsertChallenge(wildcardChallenge);
-
-      await tester.pumpWidget(
-        wrap(
-          SingleChildScrollView(
-            child: Column(
-              children: [
-                WeeklyChallengeCard(challenge: nutrientChallenge),
-                const SizedBox(height: 12),
-                WeeklyChallengeCard(challenge: wildcardChallenge),
-              ],
+        await tester.pumpWidget(
+          wrap(
+            Card05DietPreferences(
+              initialDietType: 'pure_veg',
+              initialStaple: 'balanced',
+              initialProteinPref: ProteinPreference.high,
+              initialOilDefault: 'standard',
+              initialAllergies: const {'nuts'},
+              onPreferencesChanged:
+                  ({
+                    required dietType,
+                    required staplePreference,
+                    required proteinPreference,
+                    required oilDefault,
+                  }) {},
+              onAllergiesChanged: (allergies) {
+                capturedAllergies = allergies;
+              },
+              onNext: () {},
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Wildcard badge
-      expect(find.text('WILDCARD'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Tags are best-effort; verify ingredients before eating.'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Tags are best-effort; verify ingredients before eating.'),
+          findsOneWidget,
+        );
+        for (final allergen in UserProfile.canonicalAllergens) {
+          final chip = find.byKey(Key('allergy_chip_$allergen'));
+          await tester.ensureVisible(chip);
+          expect(chip, findsOneWidget);
+          expect(tester.getSize(chip).height, greaterThanOrEqualTo(44.0));
+        }
 
-      // Swap and Not for me buttons (>= 44dp)
-      final swapButtons = find.text('Swap');
-      final notForMeButtons = find.text('Not for me');
-      expect(swapButtons, findsNWidgets(2));
-      expect(notForMeButtons, findsNWidgets(2));
+        await tester.ensureVisible(find.byKey(const Key('allergy_chip_dairy')));
+        await tester.tap(find.byKey(const Key('allergy_chip_dairy')));
+        await tester.pumpAndSettle();
+        expect(capturedAllergies, equals({'nuts', 'dairy'}));
 
-      final notForMeContainer = find.ancestor(
-        of: notForMeButtons.first,
-        matching: find.byType(Container),
-      );
-      expect(
-        tester.getSize(notForMeContainer.first).height,
-        greaterThanOrEqualTo(44.0),
-      );
+        // Now verify StrategyScreen settings sheet wiring
+        db.setSetting('retired_challenge_templates', '["hab_no_late_snack"]');
+        await tester.pumpWidget(wrap(const StrategyScreen()));
+        await tester.pumpAndSettle();
 
-      // Open "Foods that fix this" sheet -> up to 3 hint foods + serving/kcal + best-effort disclaimer
-      await tester.tap(find.text('Foods that fix this'));
-      await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('strategy_goal_questionnaire_btn')),
+        );
+        await tester.pumpAndSettle();
 
-      final sheet = find.byType(BottomSheet);
-      expect(
-        find.descendant(of: sheet, matching: find.text('Spinach (Palak Raw)')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: sheet, matching: find.text('Moong Dal Whole')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: sheet, matching: find.text('Pumpkin Seeds')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: sheet, matching: find.text('Almonds Raw')),
-        findsNothing,
-      );
-      expect(
-        find.descendant(of: sheet, matching: find.textContaining('2 x')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: sheet, matching: find.textContaining('kcal')),
-        findsWidgets,
-      );
-      expect(
-        find.descendant(
-          of: sheet,
-          matching: find
-              .text('Tags are best-effort; verify ingredients before eating.'),
-        ),
-        findsOneWidget,
-      );
+        final resetBtn = find.byKey(const Key('reset_retired_challenges_btn'));
+        await tester.scrollUntilVisible(
+          resetBtn,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
 
-      // Close sheet
-      Navigator.of(tester.element(find.text('Spinach (Palak Raw)'))).pop();
-      await tester.pumpAndSettle();
+        expect(
+          find.text('Tags are best-effort; verify ingredients before eating.'),
+          findsOneWidget,
+        );
+        expect(tester.getSize(resetBtn).height, greaterThanOrEqualTo(44.0));
 
-      // Tap "Swap" on gap card -> slot-preserving replacement (non-wildcard)
-      await tester.tap(find.byKey(const Key('challenge_swap_chk_iron_gap')));
-      await tester.pumpAndSettle();
+        // Toggle Dairy allergy inside StrategyScreen settings sheet
+        final dairyChip = find.byKey(const Key('allergy_chip_dairy'));
+        await tester.scrollUntilVisible(
+          dairyChip,
+          -150,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(dairyChip);
+        await tester.pumpAndSettle();
 
-      final activeAfterSwap = db.challengesDao.getActiveChallenges();
-      expect(activeAfterSwap.any((c) => c.id == 'chk_iron_gap'), isFalse);
-      expect(activeAfterSwap.where((c) => !c.isWildcard).length,
-          greaterThanOrEqualTo(1));
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(StrategyScreen)),
+        );
+        expect(
+          container.read(userProfileProvider).allergies,
+          containsAll(['nuts', 'dairy']),
+        );
 
-      dismissSiqueSnackBars();
-      await tester.pump();
+        // Tap Reset Retired Challenges
+        await tester.scrollUntilVisible(
+          resetBtn,
+          150,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(resetBtn);
+        await tester.pumpAndSettle();
 
-      // Tap "Not for me" on wildcard card -> retires template & refills wildcard slot
-      await tester
-          .tap(find.byKey(const Key('challenge_not_for_me_chk_wc_steps')));
-      await tester.pumpAndSettle();
+        expect(db.getSetting('retired_challenge_templates', 'x'), isEmpty);
+      },
+    );
 
-      final retiredRaw = db.getSetting('retired_challenge_templates', '');
-      expect(retiredRaw, contains('wc_step_burst_day'));
-      final activeAfter = db.challengesDao.getActiveChallenges();
-      expect(activeAfter.any((c) => c.id == 'chk_wc_steps'), isFalse);
-      expect(activeAfter.any((c) => c.isWildcard), isTrue);
-    });
+    testWidgets(
+      'WeeklyChallengeCard shows WILDCARD badge, up to 3 hint foods + best-effort notice, Swap & Not for me',
+      (tester) async {
+        _seedVerifiedWholeFoods(db);
+        db.saveUserProfile(baseProfile.copyWith(allergies: const {}));
+
+        final weekStart = DateTime(2026, 5, 18);
+        final nutrientChallenge = WeeklyChallengeModel(
+          id: 'chk_iron_gap',
+          userId: 'default_user',
+          type: ChallengeType.micronutrientFix,
+          title: 'Close Iron Gap',
+          description:
+              'Hit >= 80% Iron RDA or log 1+ serving of hint foods on 4d.',
+          targetMetric: 'micro:1:19',
+          targetValue: 4.0,
+          unit: 'days',
+          status: ChallengeStatus.active,
+          weekStartDate: weekStart,
+          weekEndDate: weekStart.add(const Duration(days: 7)),
+          createdAt: weekStart,
+          templateId: 'ng_iron',
+          ruleKind: 'food_gap',
+          rulePayload: jsonEncode({
+            'nutrientId': 1,
+            'hintServingsByFoodId': {'901': 2, '902': 1, '903': 1, '904': 1},
+          }),
+          hintFoodIds: const [901, 902, 903, 904],
+          isWildcard: false,
+        );
+
+        final wildcardChallenge = WeeklyChallengeModel(
+          id: 'chk_wc_steps',
+          userId: 'default_user',
+          type: ChallengeType.trainingConsistency,
+          title: '10k Step Burst Day',
+          description: 'Hit 10,000 steps on any single day this week.',
+          targetMetric: 'steps:10000',
+          targetValue: 1.0,
+          unit: 'day',
+          status: ChallengeStatus.active,
+          weekStartDate: weekStart,
+          weekEndDate: weekStart.add(const Duration(days: 7)),
+          createdAt: weekStart,
+          templateId: 'wc_step_burst_day',
+          ruleKind: 'wildcard',
+          rulePayload: jsonEncode({
+            'subtype': 'step_burst_day',
+            'stepsTarget': 10000,
+          }),
+          isWildcard: true,
+        );
+
+        db.challengesDao.upsertChallenge(nutrientChallenge);
+        db.challengesDao.upsertChallenge(wildcardChallenge);
+
+        await tester.pumpWidget(
+          wrap(
+            SingleChildScrollView(
+              child: Column(
+                children: [
+                  WeeklyChallengeCard(challenge: nutrientChallenge),
+                  const SizedBox(height: 12),
+                  WeeklyChallengeCard(challenge: wildcardChallenge),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Wildcard badge
+        expect(find.text('WILDCARD'), findsOneWidget);
+
+        // Swap and Not for me buttons (>= 44dp)
+        final swapButtons = find.text('Swap');
+        final notForMeButtons = find.text('Not for me');
+        expect(swapButtons, findsNWidgets(2));
+        expect(notForMeButtons, findsNWidgets(2));
+
+        final notForMeContainer = find.ancestor(
+          of: notForMeButtons.first,
+          matching: find.byType(Container),
+        );
+        expect(
+          tester.getSize(notForMeContainer.first).height,
+          greaterThanOrEqualTo(44.0),
+        );
+
+        // Open "Foods that fix this" sheet -> up to 3 hint foods + serving/kcal + best-effort disclaimer
+        await tester.tap(find.text('Foods that fix this'));
+        await tester.pumpAndSettle();
+
+        final sheet = find.byType(BottomSheet);
+        expect(
+          find.descendant(
+            of: sheet,
+            matching: find.text('Spinach (Palak Raw)'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: sheet, matching: find.text('Moong Dal Whole')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: sheet, matching: find.text('Pumpkin Seeds')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: sheet, matching: find.text('Almonds Raw')),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: sheet, matching: find.textContaining('2 x')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: sheet, matching: find.textContaining('kcal')),
+          findsWidgets,
+        );
+        expect(
+          find.descendant(
+            of: sheet,
+            matching: find.text(
+              'Tags are best-effort; verify ingredients before eating.',
+            ),
+          ),
+          findsOneWidget,
+        );
+
+        // Close sheet
+        Navigator.of(tester.element(find.text('Spinach (Palak Raw)'))).pop();
+        await tester.pumpAndSettle();
+
+        // Tap "Swap" on gap card -> slot-preserving replacement (non-wildcard)
+        await tester.tap(find.byKey(const Key('challenge_swap_chk_iron_gap')));
+        await tester.pumpAndSettle();
+
+        final activeAfterSwap = db.challengesDao.getActiveChallenges();
+        expect(activeAfterSwap.any((c) => c.id == 'chk_iron_gap'), isFalse);
+        expect(
+          activeAfterSwap.where((c) => !c.isWildcard).length,
+          greaterThanOrEqualTo(1),
+        );
+
+        dismissSiqueSnackBars();
+        await tester.pump();
+
+        // Tap "Not for me" on wildcard card -> retires template & refills wildcard slot
+        await tester.tap(
+          find.byKey(const Key('challenge_not_for_me_chk_wc_steps')),
+        );
+        await tester.pumpAndSettle();
+
+        final retiredRaw = db.getSetting('retired_challenge_templates', '');
+        expect(retiredRaw, contains('wc_step_burst_day'));
+        final activeAfter = db.challengesDao.getActiveChallenges();
+        expect(activeAfter.any((c) => c.id == 'chk_wc_steps'), isFalse);
+        expect(activeAfter.any((c) => c.isWildcard), isTrue);
+      },
+    );
   });
 }

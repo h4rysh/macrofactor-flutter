@@ -5,11 +5,7 @@ import 'package:sqlite3/common.dart';
 
 /// Data Access Object for user-created custom recipes and ingredient rows.
 class RecipesDao {
-  RecipesDao(
-    this._db, {
-    this.userId = 'default_user',
-    this._userIdProvider,
-  });
+  RecipesDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -46,10 +42,12 @@ class RecipesDao {
       final ingredientsByRecipe = _loadIngredientsForRecipes(recipeIds);
 
       return rows
-          .map((row) => _mapRecipeRow(
-                row,
-                ingredientsByRecipe[row['id'] as String] ?? const [],
-              ))
+          .map(
+            (row) => _mapRecipeRow(
+              row,
+              ingredientsByRecipe[row['id'] as String] ?? const [],
+            ),
+          )
           .toList(growable: false);
     } finally {
       recipeStmt.close();
@@ -266,10 +264,7 @@ class RecipesDao {
     return map;
   }
 
-  CustomRecipe _mapRecipeRow(
-    Row row,
-    List<RecipeIngredient> ingredients,
-  ) {
+  CustomRecipe _mapRecipeRow(Row row, List<RecipeIngredient> ingredients) {
     return CustomRecipe(
       id: row['id'] as String,
       userId: row['user_id'] as String,
@@ -279,9 +274,11 @@ class RecipesDao {
       cookedWeightG: (row['cooked_weight_g'] as num?)?.toDouble(),
       prepInstructions: row['prep_instructions'] as String?,
       sourceUrl: row['source_url'] as String?,
-      createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(row['created_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
-      updatedAt: DateTime.tryParse(row['updated_at']?.toString() ?? '') ??
+      updatedAt:
+          DateTime.tryParse(row['updated_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       ingredients: ingredients,
     );

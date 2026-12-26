@@ -7,8 +7,9 @@ class CoachingMicronutrientLoader {
   const CoachingMicronutrientLoader._();
 
   static List<NutrientDefRecord> loadNutrientDefinitions(AppDatabase db) {
-    final stmt =
-        db.rawDb.prepare('SELECT * FROM nutrient_definitions ORDER BY id ASC;');
+    final stmt = db.rawDb.prepare(
+      'SELECT * FROM nutrient_definitions ORDER BY id ASC;',
+    );
     try {
       return stmt.select().map((r) {
         return NutrientDefRecord(
@@ -28,7 +29,7 @@ class CoachingMicronutrientLoader {
   }
 
   static Map<String, ({double amountMg, double coveredKcal})>
-      loadDailySodium21d(
+  loadDailySodium21d(
     AppDatabase db,
     String uid,
     String start21Str,

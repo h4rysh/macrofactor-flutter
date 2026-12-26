@@ -105,7 +105,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             final currentSync = ref.read(healthConnectSyncProvider);
             if (!currentSync.hasPermissions) {
               ref.read(weightLogsProvider.notifier).refresh();
-              ref.read(foodLogsRevisionProvider.notifier).state++;
+              ref.read(foodLogsRevisionProvider.notifier).bump();
               await Future<void>.delayed(const Duration(milliseconds: 220));
               return;
             }
@@ -120,11 +120,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             if (!context.mounted) return;
             final after = ref.read(healthConnectSyncProvider);
             if (after.errorMessage != null) {
-              showSiqueSnackBar(
-                context,
-                after.errorMessage!,
-                aboveDock: true,
-              );
+              showSiqueSnackBar(context, after.errorMessage!, aboveDock: true);
             }
           },
           child: NotificationListener<ScrollNotification>(
@@ -185,8 +181,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    DateFormat('EEE, MMM d')
-                                        .format(selectedDate),
+                                    DateFormat(
+                                      'EEE, MMM d',
+                                    ).format(selectedDate),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -199,8 +196,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     message: syncState.isSyncing
                                         ? 'Health Connect syncing'
                                         : (syncState.hasPermissions
-                                            ? 'Health Connect synced'
-                                            : 'Health Connect not connected'),
+                                              ? 'Health Connect synced'
+                                              : 'Health Connect not connected'),
                                     child: syncState.isSyncing
                                         ? SiquePulseDot(
                                             size: 6,
@@ -247,15 +244,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             child: Center(
                               child: Builder(
                                 builder: (avatarCtx) => ProfileAvatarButton(
-                                  key:
-                                      const Key('dashboard_profile_avatar_btn'),
+                                  key: const Key(
+                                    'dashboard_profile_avatar_btn',
+                                  ),
                                   user: currentUser,
                                   size: 36,
                                   onTap: () {
                                     Navigator.of(context).push(
                                       SiqueContainerRoute<void>(
                                         sourceRect: SiqueContainerRoute.rectOf(
-                                            avatarCtx),
+                                          avatarCtx,
+                                        ),
                                         sourceBorderRadius:
                                             BorderRadius.circular(24),
                                         sourceColor: sc.cardElevated,
@@ -276,195 +275,201 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(horizontal: 16.0),
                       sliver: SliverList(
-                        delegate: SliverChildListDelegate(
-                          [
-                            // A. Nutrition Focus Tile: Macro Gauge Ring (Calories + P/F/C breakdown)
-                            SiqueEntrance(
-                              index: 0,
-                              child: MacroGaugeRing(
-                                consumed: dailyNutrition,
-                                targets: macroTarget,
-                                scopeKey:
-                                    '${ref.watch(selectedDateProvider)}_${ref.watch(userDataEpochProvider)}',
+                        delegate: SliverChildListDelegate([
+                          // A. Nutrition Focus Tile: Macro Gauge Ring (Calories + P/F/C breakdown)
+                          SiqueEntrance(
+                            index: 0,
+                            child: MacroGaugeRing(
+                              consumed: dailyNutrition,
+                              targets: macroTarget,
+                              scopeKey:
+                                  '${ref.watch(selectedDateProvider)}_${ref.watch(userDataEpochProvider)}',
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+
+                          // Primary CTA (+ Log Food) — Weight & Quick Add live in the center '+' FAB
+                          SiqueEntrance(
+                            index: 1,
+                            child: Builder(
+                              builder: (btnCtx) => _buildActionPill(
+                                context: context,
+                                sc: sc,
+                                icon: Icons.add_rounded,
+                                label: 'Log Food',
+                                isPrimary: true,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    FoodSearchScreen.route(
+                                      mealType: MealType.forHour(now.hour),
+                                      initialLoggedAt: selectedDateWithTime,
+                                      sourceRect: SiqueContainerRoute.rectOf(
+                                        btnCtx,
+                                      ),
+                                      sourceBorderRadius: BorderRadius.circular(
+                                        AppRadii.pill,
+                                      ),
+                                      sourceColor: sc.buttonBackground,
+                                    ),
+                                  );
+                                },
                               ),
                             ),
-                            const SizedBox(height: 14),
+                          ),
+                          AnimatedSize(
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : AppMotion.inlineSize,
+                            curve: AppMotion.easeOut,
+                            child:
+                                (macroTarget.calories > 0 &&
+                                        dailyNutrition.calories >=
+                                            macroTarget.calories * 0.80) ||
+                                    (macroTarget.proteinGrams > 0 &&
+                                        dailyNutrition.protein >=
+                                            macroTarget.proteinGrams * 0.80)
+                                ? Padding(
+                                    padding: const EdgeInsets.only(top: 14),
+                                    child: SiqueEndOfDayWrapCard(
+                                      consumedCalories: dailyNutrition.calories,
+                                      targetCalories: macroTarget.calories,
+                                      consumedProtein: dailyNutrition.protein,
+                                      targetProtein: macroTarget.proteinGrams,
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                          const SizedBox(height: 20),
 
-                            // Primary CTA (+ Log Food) — Weight & Quick Add live in the center '+' FAB
-                            SiqueEntrance(
-                              index: 1,
-                              child: Builder(
-                                builder: (btnCtx) => _buildActionPill(
-                                  context: context,
-                                  sc: sc,
-                                  icon: Icons.add_rounded,
-                                  label: 'Log Food',
-                                  isPrimary: true,
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      FoodSearchScreen.route(
-                                        mealType: MealType.forHour(now.hour),
-                                        initialLoggedAt: selectedDateWithTime,
-                                        sourceRect:
-                                            SiqueContainerRoute.rectOf(btnCtx),
-                                        sourceBorderRadius:
-                                            BorderRadius.circular(
-                                                AppRadii.pill),
-                                        sourceColor: sc.buttonBackground,
+                          // B. Adaptive Energy Expenditure + Weight Trend 2-Column Bento Row
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final textScale = MediaQuery.textScalerOf(
+                                context,
+                              ).scale(1.0);
+                              final stackCards =
+                                  textScale >= 1.5 ||
+                                  constraints.maxWidth < 360;
+
+                              final expenditureCard = Builder(
+                                builder: (cardCtx) => DynamicExpenditureCard(
+                                  expenditureState: expenditureState,
+                                  historySeries: expenditureSeries,
+                                  compact: true,
+                                  onTap: () => Navigator.of(context).push(
+                                    MetabolicAnalyticsSheet.route(
+                                      sourceRect: SiqueContainerRoute.rectOf(
+                                        cardCtx,
                                       ),
+                                      sourceBorderRadius: AppRadii.cardLarge,
+                                      sourceColor: sc.cardSurface,
+                                    ),
+                                  ),
+                                ),
+                              );
+                              final db = ref.watch(databaseProvider);
+                              final epoch = ref.watch(userDataEpochProvider);
+                              final goalKey =
+                                  'goal_milestone_celebrated_${profile.goalType.name}_${profile.targetWeightKg.toStringAsFixed(1)}';
+                              final goalMilestoneCelebrated =
+                                  db.settingsDao.getSetting(
+                                    goalKey,
+                                    'false',
+                                    userId: db.currentUserId,
+                                  ) ==
+                                  'true';
+                              final weightCard = Builder(
+                                builder: (cardCtx) => WeightTrendCard(
+                                  key: ValueKey(
+                                    'weight_card_${epoch}_$goalKey',
+                                  ),
+                                  latestTrendPoint: latestTrendPoint,
+                                  trendSeries: weightSeries,
+                                  targetWeightKg: profile.targetWeightKg,
+                                  weeklyRatePct: profile.weeklyRateOfChangePct,
+                                  useLbs: useLbs,
+                                  compact: true,
+                                  goalMilestoneCelebrated:
+                                      goalMilestoneCelebrated,
+                                  onGoalMilestoneReached: () {
+                                    AppSounds.milestone();
+                                    db.settingsDao.setSetting(
+                                      goalKey,
+                                      'true',
+                                      userId: db.currentUserId,
                                     );
                                   },
+                                  onLogWeightTap: () =>
+                                      WeightLogModal.show(context),
+                                  onAnalyticsTap: () =>
+                                      Navigator.of(context).push(
+                                        MetabolicAnalyticsSheet.route(
+                                          sourceRect:
+                                              SiqueContainerRoute.rectOf(
+                                                cardCtx,
+                                              ),
+                                          sourceBorderRadius:
+                                              AppRadii.cardLarge,
+                                          sourceColor: sc.cardSurface,
+                                        ),
+                                      ),
                                 ),
-                              ),
-                            ),
-                            AnimatedSize(
-                              duration: MediaQuery.disableAnimationsOf(context)
-                                  ? Duration.zero
-                                  : AppMotion.inlineSize,
-                              curve: AppMotion.easeOut,
-                              child: (macroTarget.calories > 0 &&
-                                          dailyNutrition.calories >=
-                                              macroTarget.calories * 0.80) ||
-                                      (macroTarget.proteinGrams > 0 &&
-                                          dailyNutrition.protein >=
-                                              macroTarget.proteinGrams * 0.80)
-                                  ? Padding(
-                                      padding: const EdgeInsets.only(top: 14),
-                                      child: SiqueEndOfDayWrapCard(
-                                        consumedCalories:
-                                            dailyNutrition.calories,
-                                        targetCalories: macroTarget.calories,
-                                        consumedProtein: dailyNutrition.protein,
-                                        targetProtein: macroTarget.proteinGrams,
-                                      ),
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                            const SizedBox(height: 20),
+                              );
 
-                            // B. Adaptive Energy Expenditure + Weight Trend 2-Column Bento Row
-                            LayoutBuilder(
-                              builder: (context, constraints) {
-                                final textScale =
-                                    MediaQuery.textScalerOf(context).scale(1.0);
-                                final stackCards = textScale >= 1.5 ||
-                                    constraints.maxWidth < 360;
-
-                                final expenditureCard = Builder(
-                                  builder: (cardCtx) => DynamicExpenditureCard(
-                                    expenditureState: expenditureState,
-                                    historySeries: expenditureSeries,
-                                    compact: true,
-                                    onTap: () => Navigator.of(context).push(
-                                      MetabolicAnalyticsSheet.route(
-                                        sourceRect:
-                                            SiqueContainerRoute.rectOf(cardCtx),
-                                        sourceBorderRadius: AppRadii.cardLarge,
-                                        sourceColor: sc.cardSurface,
-                                      ),
+                              if (stackCards) {
+                                return Column(
+                                  children: [
+                                    SiqueEntrance(
+                                      index: 2,
+                                      child: expenditureCard,
                                     ),
-                                  ),
+                                    const SizedBox(height: 14),
+                                    SiqueEntrance(index: 3, child: weightCard),
+                                  ],
                                 );
-                                final db = ref.watch(databaseProvider);
-                                final epoch = ref.watch(userDataEpochProvider);
-                                final goalKey =
-                                    'goal_milestone_celebrated_${profile.goalType.name}_${profile.targetWeightKg.toStringAsFixed(1)}';
-                                final goalMilestoneCelebrated = db.settingsDao
-                                        .getSetting(goalKey, 'false',
-                                            userId: db.currentUserId) ==
-                                    'true';
-                                final weightCard = Builder(
-                                  builder: (cardCtx) => WeightTrendCard(
-                                    key: ValueKey(
-                                        'weight_card_${epoch}_$goalKey'),
-                                    latestTrendPoint: latestTrendPoint,
-                                    trendSeries: weightSeries,
-                                    targetWeightKg: profile.targetWeightKg,
-                                    weeklyRatePct:
-                                        profile.weeklyRateOfChangePct,
-                                    useLbs: useLbs,
-                                    compact: true,
-                                    goalMilestoneCelebrated:
-                                        goalMilestoneCelebrated,
-                                    onGoalMilestoneReached: () {
-                                      AppSounds.milestone();
-                                      db.settingsDao.setSetting(
-                                        goalKey,
-                                        'true',
-                                        userId: db.currentUserId,
-                                      );
-                                    },
-                                    onLogWeightTap: () =>
-                                        WeightLogModal.show(context),
-                                    onAnalyticsTap: () =>
-                                        Navigator.of(context).push(
-                                      MetabolicAnalyticsSheet.route(
-                                        sourceRect:
-                                            SiqueContainerRoute.rectOf(cardCtx),
-                                        sourceBorderRadius: AppRadii.cardLarge,
-                                        sourceColor: sc.cardSurface,
-                                      ),
-                                    ),
-                                  ),
-                                );
+                              }
 
-                                if (stackCards) {
-                                  return Column(
-                                    children: [
-                                      SiqueEntrance(
-                                        index: 2,
+                              return SiqueEntrance(
+                                index: 2,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          minHeight: 168,
+                                        ),
                                         child: expenditureCard,
                                       ),
-                                      const SizedBox(height: 14),
-                                      SiqueEntrance(
-                                        index: 3,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          minHeight: 168,
+                                        ),
                                         child: weightCard,
                                       ),
-                                    ],
-                                  );
-                                }
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 20),
 
-                                return SiqueEntrance(
-                                  index: 2,
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: ConstrainedBox(
-                                          constraints: const BoxConstraints(
-                                              minHeight: 168),
-                                          child: expenditureCard,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: ConstrainedBox(
-                                          constraints: const BoxConstraints(
-                                              minHeight: 168),
-                                          child: weightCard,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
+                          // D. Energy Balance Tile
+                          SiqueEntrance(
+                            index: 4,
+                            child: _buildEnergyBalanceCard(
+                              sc,
+                              energyBalanceKcal,
+                              hasLoggedFood: dailyNutrition.calories > 0,
                             ),
-                            const SizedBox(height: 20),
-
-                            // D. Energy Balance Tile
-                            SiqueEntrance(
-                              index: 4,
-                              child: _buildEnergyBalanceCard(
-                                sc,
-                                energyBalanceKcal,
-                                hasLoggedFood: dailyNutrition.calories > 0,
-                              ),
-                            ),
-                            const SizedBox(height: 110),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 110),
+                        ]),
                       ),
                     ),
                   ],
@@ -476,8 +481,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   child: ValueListenableBuilder<bool>(
                     valueListenable: _showStickyPill,
                     builder: (context, visible, _) {
-                      final disableAnimations =
-                          MediaQuery.disableAnimationsOf(context);
+                      final disableAnimations = MediaQuery.disableAnimationsOf(
+                        context,
+                      );
                       final remainingKcal =
                           (macroTarget.calories - dailyNutrition.calories)
                               .round();
@@ -489,8 +495,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         child: IgnorePointer(
                           ignoring: !visible,
                           child: AnimatedSlide(
-                            offset:
-                                visible ? Offset.zero : const Offset(0, -1.2),
+                            offset: visible
+                                ? Offset.zero
+                                : const Offset(0, -1.2),
                             duration: disableAnimations
                                 ? Duration.zero
                                 : AppMotion.fast,
@@ -508,17 +515,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   onTap: _scrollToTop,
                                   child: GestureDetector(
                                     key: const Key(
-                                        'dashboard_sticky_macro_pill'),
+                                      'dashboard_sticky_macro_pill',
+                                    ),
                                     onTap: _scrollToTop,
                                     child: ConstrainedBox(
-                                      constraints:
-                                          const BoxConstraints(minHeight: 48),
+                                      constraints: const BoxConstraints(
+                                        minHeight: 48,
+                                      ),
                                       child: Center(
                                         widthFactor: 1.0,
                                         heightFactor: 1.0,
                                         child: SiqueFrostedChrome(
                                           borderRadius: BorderRadius.circular(
-                                              AppRadii.pill),
+                                            AppRadii.pill,
+                                          ),
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 14,
                                             vertical: 8,
@@ -535,8 +545,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                                     fontWeight: FontWeight.w700,
                                                     color: sc.textPrimary,
                                                     fontFeatures: const [
-                                                      FontFeature
-                                                          .tabularFigures(),
+                                                      FontFeature.tabularFigures(),
                                                     ],
                                                   ),
                                                 ),
@@ -617,10 +626,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           borderRadius: BorderRadius.circular(AppRadii.pill),
           border: isPrimary
               ? null
-              : Border.all(
-                  color: sc.cardBorder,
-                  width: 0.9,
-                ),
+              : Border.all(color: sc.cardBorder, width: 0.9),
           boxShadow: [
             BoxShadow(
               color: isLight
@@ -707,8 +713,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 3.5,
+                ),
                 decoration: BoxDecoration(
                   color: !hasLoggedFood || isBalanced
                       ? sc.cardElevated
@@ -739,8 +747,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     text: !hasLoggedFood
                         ? '0'
                         : '${isBalanced ? '' : (isDeficit ? '-' : '+')}$absBalance',
-                    numericValue:
-                        !hasLoggedFood ? 0.0 : energyBalanceKcal.toDouble(),
+                    numericValue: !hasLoggedFood
+                        ? 0.0
+                        : energyBalanceKcal.toDouble(),
                     replayOnVisit: true,
                     style: AppTypography.numericLarge.copyWith(
                       fontSize: 34,
@@ -784,10 +793,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 }
 
 class _StickyMacroDot extends StatelessWidget {
-  const _StickyMacroDot({
-    required this.color,
-    required this.label,
-  });
+  const _StickyMacroDot({required this.color, required this.label});
 
   final Color color;
   final String label;

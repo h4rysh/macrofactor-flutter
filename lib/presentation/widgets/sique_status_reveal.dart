@@ -98,9 +98,7 @@ class _SiqueStatusRevealState extends State<SiqueStatusReveal>
           buffer.write(ch);
         } else {
           final replacement = _glyphs[(code + i + step) % _glyphs.length];
-          buffer.write(
-            code >= 97 ? replacement.toLowerCase() : replacement,
-          );
+          buffer.write(code >= 97 ? replacement.toLowerCase() : replacement);
         }
       }
     }

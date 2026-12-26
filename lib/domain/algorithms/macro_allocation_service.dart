@@ -51,22 +51,21 @@ class MacroAllocationService {
         _ => 0.0,
       };
       if (rampPct > 0) {
-        final ramped = math.min(
-          safeExp,
-          previousAvgCalories * (1.0 + rampPct),
-        );
+        final ramped = math.min(safeExp, previousAvgCalories * (1.0 + rampPct));
         return ramped.clamp(safeFloor, 6500.0).roundToDouble();
       }
     }
 
     final double dailyEnergyDeltaKcal = switch (profile.goalType) {
-      GoalType.fatLoss => -(profile.currentWeightKg *
-          (profile.weeklyRateOfChangePct.abs() / 100.0) *
-          1100.0),
+      GoalType.fatLoss =>
+        -(profile.currentWeightKg *
+            (profile.weeklyRateOfChangePct.abs() / 100.0) *
+            1100.0),
       GoalType.maintenance => 0.0,
-      GoalType.muscleGain => (profile.currentWeightKg *
-          (profile.weeklyRateOfChangePct.abs() / 100.0) *
-          1100.0),
+      GoalType.muscleGain =>
+        (profile.currentWeightKg *
+            (profile.weeklyRateOfChangePct.abs() / 100.0) *
+            1100.0),
     };
 
     final rawTarget = safeExp + dailyEnergyDeltaKcal;
@@ -133,8 +132,10 @@ class MacroAllocationService {
               calories - (proteinGrams * 4.0) - (carbsGrams * 4.0);
           fatGrams = (remForFat / 9.0).roundToDouble();
         case MacroProgramStyle.highProtein:
-          final elevatedFactor =
-              (proteinPref.gramsPerKg * 1.25).clamp(2.4, 2.8);
+          final elevatedFactor = (proteinPref.gramsPerKg * 1.25).clamp(
+            2.4,
+            2.8,
+          );
           proteinGrams = (elevatedFactor * weightKg).roundToDouble();
           fatGrams = ((calories * 0.25) / 9.0).roundToDouble();
       }
@@ -143,20 +144,25 @@ class MacroAllocationService {
     if (carbShareOverride == null &&
         (style == MacroProgramStyle.keto ||
             style == MacroProgramStyle.lowCarb)) {
-      final carbCap =
-          style == MacroProgramStyle.keto ? ketoCarbCapGrams : lowCarbCapGrams;
+      final carbCap = style == MacroProgramStyle.keto
+          ? ketoCarbCapGrams
+          : lowCarbCapGrams;
       carbsGrams = carbsGrams.clamp(0.0, carbCap);
       final minProteinCals = minProteinGrams * 4.0;
       final minFatCals = minFatGrams * 9.0;
-      final availableForProteinFat =
-          math.max(0.0, calories - (carbsGrams * 4.0));
+      final availableForProteinFat = math.max(
+        0.0,
+        calories - (carbsGrams * 4.0),
+      );
       if (availableForProteinFat < (minProteinCals + minFatCals)) {
         final floorCals = minProteinCals + minFatCals;
         final scale = floorCals > 0
             ? (availableForProteinFat / floorCals).clamp(0.3, 1.0)
             : 1.0;
-        proteinGrams =
-            math.max(30.0, (minProteinGrams * scale).roundToDouble());
+        proteinGrams = math.max(
+          30.0,
+          (minProteinGrams * scale).roundToDouble(),
+        );
         fatGrams = math.max(20.0, (minFatGrams * scale).roundToDouble());
       } else {
         final maxAvailableForProtein = availableForProteinFat - minFatCals;
@@ -183,10 +189,14 @@ class MacroAllocationService {
         final baseFloorCals = minProteinCals + minFatCals;
 
         if (maxAvailableForProteinFat <= baseFloorCals) {
-          final scale =
-              (maxAvailableForProteinFat / baseFloorCals).clamp(0.4, 1.0);
-          proteinGrams =
-              math.max(30.0, (minProteinGrams * scale).roundToDouble());
+          final scale = (maxAvailableForProteinFat / baseFloorCals).clamp(
+            0.4,
+            1.0,
+          );
+          proteinGrams = math.max(
+            30.0,
+            (minProteinGrams * scale).roundToDouble(),
+          );
           fatGrams = math.max(20.0, (minFatGrams * scale).roundToDouble());
         } else {
           final excess = currentProteinFatCals - baseFloorCals;
@@ -195,8 +205,8 @@ class MacroAllocationService {
           proteinGrams =
               (minProteinGrams + (proteinGrams - minProteinGrams) * scale)
                   .roundToDouble();
-          fatGrams =
-              (minFatGrams + (fatGrams - minFatGrams) * scale).roundToDouble();
+          fatGrams = (minFatGrams + (fatGrams - minFatGrams) * scale)
+              .roundToDouble();
         }
       }
 
@@ -214,8 +224,8 @@ class MacroAllocationService {
     final maxCarb = style == MacroProgramStyle.keto
         ? ketoCarbCapGrams
         : (style == MacroProgramStyle.lowCarb && carbShareOverride == null
-            ? lowCarbCapGrams
-            : 2000.0);
+              ? lowCarbCapGrams
+              : 2000.0);
     double evalErr(double pp, double ff, double cc) =>
         (targetCals - ((pp * 4.0) + (ff * 9.0) + (cc * 4.0))).abs();
 
@@ -297,8 +307,8 @@ class MacroAllocationService {
     required double fallbackDailyCalories,
   }) {
     final delta = totalWeeklyBudget - assignedSum;
-    final sundayTarget =
-        ((dayCaloriesMap[7] ?? fallbackDailyCalories) + delta).roundToDouble();
+    final sundayTarget = ((dayCaloriesMap[7] ?? fallbackDailyCalories) + delta)
+        .roundToDouble();
     if (sundayTarget >= calorieFloor) {
       dayCaloriesMap[7] = sundayTarget;
       return;

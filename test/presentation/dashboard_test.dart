@@ -31,8 +31,9 @@ void main() {
     db.close();
   });
 
-  testWidgets('SiqueApp loads dashboard and renders core adherence-neutral UI',
-      (WidgetTester tester) async {
+  testWidgets('SiqueApp loads dashboard and renders core adherence-neutral UI', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(450, 1000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -40,9 +41,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-        ],
+        overrides: [databaseProvider.overrideWithValue(db)],
         child: const SiqueApp(),
       ),
     );
@@ -80,61 +79,59 @@ void main() {
   });
 
   testWidgets(
-      'Tapping FAB opens Quick Log bottom sheet with meal and weight actions',
-      (WidgetTester tester) async {
-    tester.view.physicalSize = const Size(450, 1000);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    'Tapping FAB opens Quick Log bottom sheet with meal and weight actions',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(450, 1000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-        ],
-        child: const SiqueApp(),
-      ),
-    );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SiqueApp(),
+        ),
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // Tap the centered FAB (+) in bottom nav bar
-    await tester.tap(find.byKey(const Key('center_action_fab')));
-    await tester.pumpAndSettle();
+      // Tap the centered FAB (+) in bottom nav bar
+      await tester.tap(find.byKey(const Key('center_action_fab')));
+      await tester.pumpAndSettle();
 
-    // Verify Quick Actions Sheet contents
-    expect(find.text('Quick Actions'), findsOneWidget);
-    expect(find.text('Search Food'), findsOneWidget);
-    expect(find.text('Scan Barcode'), findsOneWidget);
-    expect(find.text('Log Scale Weight'), findsOneWidget);
-    expect(find.text('Quick Add Macros'), findsOneWidget);
-  });
+      // Verify Quick Actions Sheet contents
+      expect(find.text('Quick Actions'), findsOneWidget);
+      expect(find.text('Search Food'), findsOneWidget);
+      expect(find.text('Scan Barcode'), findsOneWidget);
+      expect(find.text('Log Scale Weight'), findsOneWidget);
+      expect(find.text('Quick Add Macros'), findsOneWidget);
+    },
+  );
 
   testWidgets(
-      'Switching bottom nav tabs toggles between Dashboard and Strategy',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-        ],
-        child: const SiqueApp(),
-      ),
-    );
+    'Switching bottom nav tabs toggles between Dashboard and Strategy',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SiqueApp(),
+        ),
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    // Strategy icon is Icons.hub_outlined (authentic Sique 3 interconnected nodes)
-    final strategyIcon = find.byIcon(Icons.hub_outlined);
-    expect(strategyIcon, findsOneWidget);
+      // Strategy icon is Icons.hub_outlined (authentic Sique 3 interconnected nodes)
+      final strategyIcon = find.byIcon(Icons.hub_outlined);
+      expect(strategyIcon, findsOneWidget);
 
-    await tester.tap(strategyIcon);
-    await tester.pumpAndSettle();
+      await tester.tap(strategyIcon);
+      await tester.pumpAndSettle();
 
-    // Verify Strategy screen is displayed
-    expect(find.text('Strategy'), findsWidgets);
-    expect(find.text('Adaptive Burn'), findsOneWidget);
-    expect(find.textContaining('kcal / day'), findsWidgets);
-    expect(find.textContaining('g P ·'), findsWidgets);
-  });
+      // Verify Strategy screen is displayed
+      expect(find.text('Strategy'), findsWidgets);
+      expect(find.text('Adaptive Burn'), findsOneWidget);
+      expect(find.textContaining('kcal / day'), findsWidgets);
+      expect(find.textContaining('g P ·'), findsWidgets);
+    },
+  );
 }

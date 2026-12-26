@@ -157,78 +157,79 @@ void main() {
     });
 
     test(
-        'treats unknown/unverified as incompatible on strict diets or allergies',
-        () {
-      for (final strictDiet in ['vegan', 'pure_veg', 'eggetarian']) {
+      'treats unknown/unverified as incompatible on strict diets or allergies',
+      () {
+        for (final strictDiet in ['vegan', 'pure_veg', 'eggetarian']) {
+          expect(
+            FoodCatalogTagger.isCompatible(
+              dietTags: null,
+              allergenTags: null,
+              tagsVerified: 0,
+              dietType: strictDiet,
+              userAllergies: const {},
+            ),
+            isFalse,
+            reason: '$strictDiet must reject unverified foods',
+          );
+        }
+
+        // non_veg / standard with no allergies allows unverified
         expect(
           FoodCatalogTagger.isCompatible(
             dietTags: null,
             allergenTags: null,
             tagsVerified: 0,
-            dietType: strictDiet,
+            dietType: 'non_veg',
             userAllergies: const {},
           ),
-          isFalse,
-          reason: '$strictDiet must reject unverified foods',
+          isTrue,
         );
-      }
 
-      // non_veg / standard with no allergies allows unverified
-      expect(
-        FoodCatalogTagger.isCompatible(
-          dietTags: null,
-          allergenTags: null,
-          tagsVerified: 0,
-          dietType: 'non_veg',
-          userAllergies: const {},
-        ),
-        isTrue,
-      );
+        // non_veg / standard with allergies MUST reject unverified
+        expect(
+          FoodCatalogTagger.isCompatible(
+            dietTags: null,
+            allergenTags: null,
+            tagsVerified: 0,
+            dietType: 'non_veg',
+            userAllergies: {'nuts'},
+          ),
+          isFalse,
+        );
+        expect(
+          FoodCatalogTagger.isCompatible(
+            dietTags: '|meat|',
+            allergenTags: null,
+            tagsVerified: 1,
+            dietType: 'standard',
+            userAllergies: {'dairy'},
+          ),
+          isFalse,
+        );
 
-      // non_veg / standard with allergies MUST reject unverified
-      expect(
-        FoodCatalogTagger.isCompatible(
-          dietTags: null,
-          allergenTags: null,
-          tagsVerified: 0,
-          dietType: 'non_veg',
-          userAllergies: {'nuts'},
-        ),
-        isFalse,
-      );
-      expect(
-        FoodCatalogTagger.isCompatible(
-          dietTags: '|meat|',
-          allergenTags: null,
-          tagsVerified: 1,
-          dietType: 'standard',
-          userAllergies: {'dairy'},
-        ),
-        isFalse,
-      );
-
-      // Allergen intersection check
-      expect(
-        FoodCatalogTagger.isCompatible(
-          dietTags: '|vegan|vegetarian|',
-          allergenTags: '|nuts|',
-          tagsVerified: 1,
-          dietType: 'vegan',
-          userAllergies: {'nuts'},
-        ),
-        isFalse,
-      );
-      expect(
-        FoodCatalogTagger.isCompatible(
-          dietTags: '|vegan|vegetarian|',
-          allergenTags: '|soy|',
-          tagsVerified: 1,
-          dietType: 'vegan',
-          userAllergies: {'nuts'},
-        ),
-        isTrue,
-      );
-    });
+        // Allergen intersection check
+        expect(
+          FoodCatalogTagger.isCompatible(
+            dietTags: '|vegan|vegetarian|',
+            allergenTags: '|nuts|',
+            tagsVerified: 1,
+            dietType: 'vegan',
+            userAllergies: {'nuts'},
+          ),
+          isFalse,
+        );
+        expect(
+          FoodCatalogTagger.isCompatible(
+            dietTags: '|vegan|vegetarian|',
+            allergenTags: '|soy|',
+            tagsVerified: 1,
+            dietType: 'vegan',
+            userAllergies: {'nuts'},
+          ),
+          isTrue,
+        );
+      },
+    );
   });
 
   group('FoodCatalogTagger.classify false friends & composites', () {
@@ -313,55 +314,56 @@ void main() {
       expect(soyaChaap.isSingleIngredient, 0);
     });
 
-    test('flags composite dishes as isSingleIngredient = 0 and ambiguous NULL',
-        () {
-      final composites = [
-        ('Poha (Kanda Poha)', 'Rice & Grains', 'Recipe Estimate'),
-        ('Vegetable Kurma', 'Vegetarian Curries', 'Recipe Estimate'),
-        ('Chicken Biryani (Hyderabadi)', 'Rice & Grains', 'Recipe Estimate'),
-        ('Plain Naan (Tandoori)', 'Breads & Flatbreads', 'Recipe Estimate'),
-        ('Kalakand (Milk Cake)', 'Sweets & Desserts', 'Recipe Estimate'),
-        ('Dal Tadka (Yellow Toor Dal)', 'Dals & Lentils', 'Recipe Estimate'),
-      ];
+    test(
+      'flags composite dishes as isSingleIngredient = 0 and ambiguous NULL',
+      () {
+        final composites = [
+          ('Poha (Kanda Poha)', 'Rice & Grains', 'Recipe Estimate'),
+          ('Vegetable Kurma', 'Vegetarian Curries', 'Recipe Estimate'),
+          ('Chicken Biryani (Hyderabadi)', 'Rice & Grains', 'Recipe Estimate'),
+          ('Plain Naan (Tandoori)', 'Breads & Flatbreads', 'Recipe Estimate'),
+          ('Kalakand (Milk Cake)', 'Sweets & Desserts', 'Recipe Estimate'),
+          ('Dal Tadka (Yellow Toor Dal)', 'Dals & Lentils', 'Recipe Estimate'),
+        ];
 
-      for (final (name, category, source) in composites) {
-        final res = FoodCatalogTagger.classify(
-          name: name,
-          category: category,
-          source: source,
+        for (final (name, category, source) in composites) {
+          final res = FoodCatalogTagger.classify(
+            name: name,
+            category: category,
+            source: source,
+          );
+          expect(res.isSingleIngredient, 0, reason: '$name is composite');
+          expect(res.tagsVerified, 0, reason: '$name is ambiguous');
+          expect(res.dietTags, isNull, reason: '$name dietTags must be NULL');
+          expect(
+            res.allergenTags,
+            isNull,
+            reason: '$name allergenTags must be NULL',
+          );
+        }
+
+        final dalMakhani = FoodCatalogTagger.classify(
+          name: 'Dal Makhani (Black Urad Dal + Butter)',
+          category: 'Dals & Lentils',
+          source: 'Recipe Estimate',
         );
-        expect(res.isSingleIngredient, 0, reason: '$name is composite');
-        expect(res.tagsVerified, 0, reason: '$name is ambiguous');
-        expect(res.dietTags, isNull, reason: '$name dietTags must be NULL');
+        expect(dalMakhani.isSingleIngredient, 0);
         expect(
-          res.allergenTags,
-          isNull,
-          reason: '$name allergenTags must be NULL',
+          FoodCatalogTagger.isCompatible(
+            dietTags: dalMakhani.dietTags,
+            allergenTags: dalMakhani.allergenTags,
+            tagsVerified: dalMakhani.tagsVerified,
+            dietType: 'vegan',
+            userAllergies: const {},
+          ),
+          isFalse,
         );
-      }
-
-      final dalMakhani = FoodCatalogTagger.classify(
-        name: 'Dal Makhani (Black Urad Dal + Butter)',
-        category: 'Dals & Lentils',
-        source: 'Recipe Estimate',
-      );
-      expect(dalMakhani.isSingleIngredient, 0);
-      expect(
-        FoodCatalogTagger.isCompatible(
-          dietTags: dalMakhani.dietTags,
-          allergenTags: dalMakhani.allergenTags,
-          tagsVerified: dalMakhani.tagsVerified,
-          dietType: 'vegan',
-          userAllergies: const {},
-        ),
-        isFalse,
-      );
-    });
+      },
+    );
   });
 
   group('foods_master.db audit & ground-truth CSV', () {
-    test('foods_master.db has schema columns, verified invariants & ref foods',
-        () {
+    test('foods_master.db has schema columns, verified invariants & ref foods', () {
       final dbFile = File('assets/database/foods_master.db');
       expect(dbFile.existsSync(), isTrue);
 
@@ -382,18 +384,22 @@ void main() {
         );
 
         // Invariant: unverified => NULL tags; verified => non-null tags
-        final badUnverified = db.select('''
+        final badUnverified =
+            db.select('''
           SELECT COUNT(*) AS cnt FROM foods
           WHERE tags_verified = 0
             AND (diet_tags IS NOT NULL OR allergen_tags IS NOT NULL);
-        ''').first['cnt'] as int;
+        ''').first['cnt']
+                as int;
         expect(badUnverified, 0);
 
-        final badVerified = db.select('''
+        final badVerified =
+            db.select('''
           SELECT COUNT(*) AS cnt FROM foods
           WHERE tags_verified = 1
             AND (diet_tags IS NULL OR allergen_tags IS NULL);
-        ''').first['cnt'] as int;
+        ''').first['cnt']
+                as int;
         expect(badVerified, 0);
 
         // Boiled Egg Whole in Dairy & Eggs
@@ -437,30 +443,37 @@ void main() {
           '%Indian Mackerel%',
           '%Cane Jaggery%',
         ]) {
-          final rows = db.select('''
+          final rows = db.select(
+            '''
             SELECT id, name, category, source, diet_tags, allergen_tags, tags_verified, is_single_ingredient
             FROM foods
             WHERE name LIKE ? AND is_single_ingredient = 1 AND tags_verified = 1;
-          ''', [expectedPattern]);
+          ''',
+            [expectedPattern],
+          );
           expect(
             rows,
             isNotEmpty,
             reason: 'Expected seeded single-ingredient food $expectedPattern',
           );
           final foodId = rows.first['id'] as int;
-          final nutrientCount = db.select(
-            'SELECT COUNT(*) AS cnt FROM food_nutrients WHERE food_id = ?;',
-            [foodId],
-          ).first['cnt'] as int;
+          final nutrientCount =
+              db.select(
+                    'SELECT COUNT(*) AS cnt FROM food_nutrients WHERE food_id = ?;',
+                    [foodId],
+                  ).first['cnt']
+                  as int;
           expect(
             nutrientCount,
             greaterThanOrEqualTo(5),
             reason: '$expectedPattern must have micronutrient rows',
           );
-          final portionCount = db.select(
-            'SELECT COUNT(*) AS cnt FROM portion_units WHERE food_id = ?;',
-            [foodId],
-          ).first['cnt'] as int;
+          final portionCount =
+              db.select(
+                    'SELECT COUNT(*) AS cnt FROM portion_units WHERE food_id = ?;',
+                    [foodId],
+                  ).first['cnt']
+                  as int;
           expect(
             portionCount,
             greaterThanOrEqualTo(2),
@@ -476,8 +489,10 @@ void main() {
       final csvFile = File('test/fixtures/food_catalog_ground_truth.csv');
       expect(csvFile.existsSync(), isTrue);
 
-      final lines =
-          csvFile.readAsLinesSync().where((l) => l.trim().isNotEmpty).toList();
+      final lines = csvFile
+          .readAsLinesSync()
+          .where((l) => l.trim().isNotEmpty)
+          .toList();
       expect(lines.length, greaterThanOrEqualTo(181)); // header + >= 180 rows
 
       final header = _parseCsvLine(lines.first);

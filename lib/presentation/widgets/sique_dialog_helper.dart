@@ -15,7 +15,8 @@ Future<T?> showSiqueDialog<T>({
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    barrierLabel: barrierLabel ??
+    barrierLabel:
+        barrierLabel ??
         MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: barrierColor,
     useRootNavigator: useRootNavigator,
@@ -23,8 +24,9 @@ Future<T?> showSiqueDialog<T>({
     pageBuilder: (dialogContext, _, __) => builder(dialogContext),
     transitionBuilder: (dialogContext, animation, _, child) {
       if (disableAnimations) return child;
-      final curved =
-          animation.drive(CurveTween(curve: AppMotion.stitchEaseOut));
+      final curved = animation.drive(
+        CurveTween(curve: AppMotion.stitchEaseOut),
+      );
       return FadeTransition(
         opacity: curved,
         child: ScaleTransition(

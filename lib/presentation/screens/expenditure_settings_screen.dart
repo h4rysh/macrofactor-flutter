@@ -33,7 +33,7 @@ class _ExpenditureSettingsScreenState
   void _updateSensitivity(String mode) {
     AppHaptics.selectionClick();
     ref.read(databaseProvider).setSetting('expenditure_sensitivity', mode);
-    ref.read(expenditureSettingsRevisionProvider.notifier).state++;
+    ref.read(expenditureSettingsRevisionProvider.notifier).bump();
     ref.read(cloudSyncStateProvider.notifier).syncRootState();
     setState(() => _sensitivityMode = mode);
   }
@@ -43,7 +43,7 @@ class _ExpenditureSettingsScreenState
     ref
         .read(databaseProvider)
         .setSetting('exp_step_prior_enabled', enabled ? 'true' : 'false');
-    ref.read(expenditureSettingsRevisionProvider.notifier).state++;
+    ref.read(expenditureSettingsRevisionProvider.notifier).bump();
     ref.read(cloudSyncStateProvider.notifier).syncRootState();
     setState(() => _stepPriorEnabled = enabled);
   }
@@ -124,10 +124,7 @@ class _ExpenditureSettingsScreenState
           const SizedBox(height: 6),
           Text(
             'Starting burn estimate before your logs calibrate.',
-            style: TextStyle(
-              fontSize: 12,
-              color: sc.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: sc.textSecondary),
           ),
           const SizedBox(height: 12),
           TweenAnimationBuilder<double>(
@@ -141,9 +138,7 @@ class _ExpenditureSettingsScreenState
                   inactiveTrackColor: sc.cardBorder,
                   thumbColor: sc.expenditure,
                   trackHeight: 4,
-                  thumbShape: RoundSliderThumbShape(
-                    enabledThumbRadius: radius,
-                  ),
+                  thumbShape: RoundSliderThumbShape(enabledThumbRadius: radius),
                 ),
                 child: child!,
               );
@@ -172,7 +167,9 @@ class _ExpenditureSettingsScreenState
                   _draftBaselineKcal = null;
                   _isDraggingSlider = false;
                 });
-                ref.read(userProfileProvider.notifier).updateProfile(
+                ref
+                    .read(userProfileProvider.notifier)
+                    .updateProfile(
                       profile.copyWith(baselineExpenditureKcal: committed),
                     );
               },
@@ -181,10 +178,14 @@ class _ExpenditureSettingsScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('1,000 kcal',
-                  style: TextStyle(fontSize: 11, color: sc.textMuted)),
-              Text('5,000 kcal',
-                  style: TextStyle(fontSize: 11, color: sc.textMuted)),
+              Text(
+                '1,000 kcal',
+                style: TextStyle(fontSize: 11, color: sc.textMuted),
+              ),
+              Text(
+                '5,000 kcal',
+                style: TextStyle(fontSize: 11, color: sc.textMuted),
+              ),
             ],
           ),
         ],
@@ -229,10 +230,7 @@ class _ExpenditureSettingsScreenState
           const SizedBox(height: 6),
           Text(
             'How quickly your daily burn adjusts to new logs.',
-            style: TextStyle(
-              fontSize: 12,
-              color: sc.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: sc.textSecondary),
           ),
           const SizedBox(height: 14),
 
@@ -290,8 +288,10 @@ class _ExpenditureSettingsScreenState
                 borderRadius: AppRadii.mdBorderRadius,
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 8),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? sc.expenditure.withAlpha(25)
@@ -371,10 +371,7 @@ class _ExpenditureSettingsScreenState
                 const SizedBox(height: 4),
                 Text(
                   'Uses step count changes from Health Connect to help refine your daily burn.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: sc.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 12, color: sc.textSecondary),
                 ),
               ],
             ),

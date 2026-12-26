@@ -222,11 +222,11 @@ class NutritionalValues {
     double? totalCarbs,
     double? totalFat,
     double? totalFiber,
-  })  : calories = totalCalories ?? calories,
-        protein = totalProtein ?? protein,
-        carbs = totalCarbs ?? carbs,
-        fat = totalFat ?? fat,
-        fiber = totalFiber ?? fiber;
+  }) : calories = totalCalories ?? calories,
+       protein = totalProtein ?? protein,
+       carbs = totalCarbs ?? carbs,
+       fat = totalFat ?? fat,
+       fiber = totalFiber ?? fiber;
 
   final double calories;
   final double protein;
@@ -236,12 +236,12 @@ class NutritionalValues {
   final double totalGrams;
 
   const NutritionalValues.zero()
-      : calories = 0,
-        protein = 0,
-        carbs = 0,
-        fat = 0,
-        fiber = 0,
-        totalGrams = 0;
+    : calories = 0,
+      protein = 0,
+      carbs = 0,
+      fat = 0,
+      fiber = 0,
+      totalGrams = 0;
 
   double get totalCalories => math.max(0.0, calories);
   double get totalProtein => math.max(0.0, protein);
@@ -397,13 +397,15 @@ class FoodLogEntry {
       proteinPer100g: gramWeight > 0
           ? (protein / gramWeight) * 100
           : protein / fallbackFactor,
-      carbsPer100g:
-          gramWeight > 0 ? (carbs / gramWeight) * 100 : carbs / fallbackFactor,
+      carbsPer100g: gramWeight > 0
+          ? (carbs / gramWeight) * 100
+          : carbs / fallbackFactor,
       fatPer100g: gramWeight > 0
           ? (baseFat / gramWeight) * 100
           : baseFat / fallbackFactor,
-      fiberPer100g:
-          gramWeight > 0 ? (fiber / gramWeight) * 100 : fiber / fallbackFactor,
+      fiberPer100g: gramWeight > 0
+          ? (fiber / gramWeight) * 100
+          : fiber / fallbackFactor,
       iconSvg: iconSvg,
       source: 'Catalog',
       aliases: foodName,
@@ -412,11 +414,11 @@ class FoodLogEntry {
   }
 
   PortionUnit get portionUnit => PortionUnit(
-        id: id ?? 0,
-        foodId: foodId,
-        unitName: unitName,
-        gramWeight: servingQuantity > 0 ? gramWeight / servingQuantity : 100,
-      );
+    id: id ?? 0,
+    foodId: foodId,
+    unitName: unitName,
+    gramWeight: servingQuantity > 0 ? gramWeight / servingQuantity : 100,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -433,14 +435,14 @@ class FoodLogEntry {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        date,
-        foodId,
-        mealType,
-        servingQuantity,
-        unitName,
-        oilModifier,
-      );
+    id,
+    date,
+    foodId,
+    mealType,
+    servingQuantity,
+    unitName,
+    oilModifier,
+  );
 }
 
 typedef DailyFoodLogEntry = FoodLogEntry;

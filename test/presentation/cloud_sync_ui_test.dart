@@ -38,14 +38,13 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
           authRepositoryProvider.overrideWithValue(mockAuth),
-          userCloudRepositoryProvider
-              .overrideWithValue(const NoopUserCloudRepository()),
+          userCloudRepositoryProvider.overrideWithValue(
+            const NoopUserCloudRepository(),
+          ),
         ],
         child: const MaterialApp(
           home: Scaffold(
-            body: SingleChildScrollView(
-              child: GoogleAccountCard(),
-            ),
+            body: SingleChildScrollView(child: GoogleAccountCard()),
           ),
         ),
       );
@@ -59,8 +58,9 @@ void main() {
       expect(find.byKey(const Key('cloud_sync_now_btn')), findsNothing);
     });
 
-    testWidgets('Sign Out dialog explains local wipe and cloud preservation',
-        (tester) async {
+    testWidgets('Sign Out dialog explains local wipe and cloud preservation', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildSubject());
       await tester.pumpAndSettle();
 

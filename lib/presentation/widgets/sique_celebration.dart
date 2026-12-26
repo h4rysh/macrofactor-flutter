@@ -36,10 +36,7 @@ class _SiqueSparkleBurstState extends State<SiqueSparkleBurst>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
   }
 
   @override
@@ -126,8 +123,9 @@ class _SiqueSparkleBurstPainter extends CustomPainter {
     for (var i = 0; i < particleCount; i++) {
       final angle = (2 * math.pi * i) / particleCount - math.pi / 2;
       final layer = i % 3;
-      final color = (i.isEven ? primaryColor : secondaryColor)
-          .withValues(alpha: opacity * (layer == 0 ? 0.9 : 0.78));
+      final color = (i.isEven ? primaryColor : secondaryColor).withValues(
+        alpha: opacity * (layer == 0 ? 0.9 : 0.78),
+      );
 
       final cosA = math.cos(angle);
       final sinA = math.sin(angle);
@@ -222,10 +220,7 @@ class _SiqueAnimatedCheckmarkState extends State<SiqueAnimatedCheckmark>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
   }
 
   @override
@@ -395,14 +390,15 @@ class _SiqueLogCelebrationOverlayState
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 620),
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed) {
-          widget.onComplete();
-        }
-      });
+    _controller =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 620),
+        )..addStatusListener((status) {
+          if (status == AnimationStatus.completed) {
+            widget.onComplete();
+          }
+        });
     _controller.forward();
   }
 
@@ -428,8 +424,9 @@ class _SiqueLogCelebrationOverlayState
                 final v = _controller.value;
                 final enterT = (v / 0.30).clamp(0.0, 1.0);
                 final exitT = ((v - 0.72) / 0.28).clamp(0.0, 1.0);
-                final easedEnter =
-                    AppMotion.expressiveOvershoot.transform(enterT);
+                final easedEnter = AppMotion.expressiveOvershoot.transform(
+                  enterT,
+                );
                 final translateY = 18.0 * (1.0 - easedEnter) - (8.0 * exitT);
                 final scale = (0.85 + 0.15 * easedEnter) * (1.0 - 0.08 * exitT);
                 final opacity = (enterT * (1.0 - exitT)).clamp(0.0, 1.0);
@@ -438,10 +435,7 @@ class _SiqueLogCelebrationOverlayState
                   opacity: opacity,
                   child: Transform.translate(
                     offset: Offset(0, translateY),
-                    child: Transform.scale(
-                      scale: scale,
-                      child: child,
-                    ),
+                    child: Transform.scale(scale: scale, child: child),
                   ),
                 );
               },
@@ -607,10 +601,7 @@ class _SiqueCelebrationConfettiState extends State<SiqueCelebrationConfetti>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
   }
 
   @override

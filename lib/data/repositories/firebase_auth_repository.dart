@@ -18,8 +18,8 @@ class FirebaseAuthRepository implements AuthRepository {
     GoogleSignIn? googleSignIn,
     this.isConfigured = true,
     this._allowLegacyFallbackWithoutFirebase = false,
-  })  : _injectedFirebaseAuth = firebaseAuth,
-        _googleSignIn = googleSignIn ?? GoogleSignIn.instance {
+  }) : _injectedFirebaseAuth = firebaseAuth,
+       _googleSignIn = googleSignIn ?? GoogleSignIn.instance {
     final cached = _db.getAccountSession();
     if (cached != null && cached.isAuthenticated) {
       _currentCachedUser = cached;
@@ -131,10 +131,7 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
-  UserAccount _mapFirebaseUser(
-    fb_auth.User fbUser, {
-    String? googleUserId,
-  }) {
+  UserAccount _mapFirebaseUser(fb_auth.User fbUser, {String? googleUserId}) {
     final cached = _currentCachedUser ?? _db.getAccountSession();
     final now = DateTime.now();
     final rawName = fbUser.displayName?.trim();
@@ -142,8 +139,8 @@ class FirebaseAuthRepository implements AuthRepository {
     final effectiveDisplayName = (rawName != null && rawName.isNotEmpty)
         ? rawName
         : (email.isNotEmpty && email.contains('@')
-            ? email.split('@').first
-            : 'Google Athlete');
+              ? email.split('@').first
+              : 'Google Athlete');
     return UserAccount(
       id: fbUser.uid,
       googleUserId: googleUserId ?? cached?.googleUserId ?? fbUser.uid,
@@ -306,7 +303,8 @@ class FirebaseAuthRepository implements AuthRepository {
     if (fbUser != null) {
       await _ensureInitialized();
       final lightweight = _googleSignIn.attemptLightweightAuthentication();
-      final googleUser = (lightweight != null ? await lightweight : null) ??
+      final googleUser =
+          (lightweight != null ? await lightweight : null) ??
           await _googleSignIn.authenticate();
       final expectedEmail = fbUser.email?.trim().toLowerCase();
       final selectedEmail = googleUser.email.trim().toLowerCase();

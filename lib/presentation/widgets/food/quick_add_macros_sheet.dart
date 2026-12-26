@@ -165,7 +165,9 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
       gramsPerUnit: 100.0,
       isDefault: true,
     );
-    ref.read(dailyFoodLogsProvider.notifier).addEntry(
+    ref
+        .read(dailyFoodLogsProvider.notifier)
+        .addEntry(
           food: virtualFood,
           portionUnit: unit,
           quantity: 1.0,
@@ -256,8 +258,9 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                   Expanded(
                     child: TextField(
                       controller: _protCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       inputFormatters: [LengthLimitingTextInputFormatter(6)],
                       style: const TextStyle(
                         fontFeatures: [FontFeature.tabularFigures()],
@@ -265,8 +268,10 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                       decoration: const InputDecoration(
                         labelText: 'Protein',
                         suffixText: 'g',
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 12,
+                        ),
                       ),
                       onChanged: (_) => _recalcKcalIfAuto(),
                     ),
@@ -275,8 +280,9 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                   Expanded(
                     child: TextField(
                       controller: _carbCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       inputFormatters: [LengthLimitingTextInputFormatter(6)],
                       style: const TextStyle(
                         fontFeatures: [FontFeature.tabularFigures()],
@@ -284,8 +290,10 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                       decoration: const InputDecoration(
                         labelText: 'Carbs',
                         suffixText: 'g',
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 12,
+                        ),
                       ),
                       onChanged: (_) => _recalcKcalIfAuto(),
                     ),
@@ -294,8 +302,9 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                   Expanded(
                     child: TextField(
                       controller: _fatCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       inputFormatters: [LengthLimitingTextInputFormatter(6)],
                       style: const TextStyle(
                         fontFeatures: [FontFeature.tabularFigures()],
@@ -303,8 +312,10 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
                       decoration: const InputDecoration(
                         labelText: 'Fat',
                         suffixText: 'g',
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 12,
+                        ),
                       ),
                       onChanged: (_) => _recalcKcalIfAuto(),
                     ),
@@ -315,8 +326,9 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
               TextField(
                 key: const Key('quick_add_kcal_field'),
                 controller: _kcalCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 inputFormatters: [LengthLimitingTextInputFormatter(7)],
                 style: const TextStyle(
                   fontFeatures: [FontFeature.tabularFigures()],

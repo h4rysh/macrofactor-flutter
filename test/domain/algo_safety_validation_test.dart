@@ -17,165 +17,172 @@ import 'package:sique/utils/unit_formatter.dart';
 void main() {
   group('AUD-05: Calorie Floor Clinical Guardrail', () {
     test(
-        'CoachingEngine enforces 1500 kcal male / 1200 kcal female clinical floors',
-        () {
-      const maleProfile = UserProfile(
-        id: 'u_male_floor',
-        name: 'Male Athlete',
-        currentWeightKg: 65.0,
-        targetWeightKg: 60.0,
-        heightCm: 175.0,
-        age: 28,
-        isMale: true,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -1.5,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1500.0,
-        baselineExpenditureKcal: 1800.0,
-      );
-      final maleProgram = CoachingEngine.buildWeeklyProgram(
-        profile: maleProfile,
-        expenditureKcal: 1800.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-      );
-      for (final day in maleProgram.days) {
-        expect(day.calories, greaterThanOrEqualTo(1500.0));
-      }
-
-      const femaleProfile = UserProfile(
-        id: 'u_female_floor',
-        name: 'Female Athlete',
-        currentWeightKg: 58.0,
-        targetWeightKg: 54.0,
-        heightCm: 162.0,
-        age: 28,
-        isMale: false,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -1.5,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1200.0,
-        baselineExpenditureKcal: 1500.0,
-      );
-      final femaleProgram = CoachingEngine.buildWeeklyProgram(
-        profile: femaleProfile,
-        expenditureKcal: 1500.0,
-        style: MacroProgramStyle.balanced,
-        allocationType: DayAllocationType.even,
-        workoutDays: const {1, 3, 5},
-      );
-      for (final day in femaleProgram.days) {
-        expect(day.calories, greaterThanOrEqualTo(1200.0));
-      }
-    });
-  });
-
-  group('AUD-06: Dynamic Adaptive Pacing Calorie Deltas (Card03WeightPacing)',
+      'CoachingEngine enforces 1500 kcal male / 1200 kcal female clinical floors',
       () {
-    testWidgets('Computes dynamic kcal surplus based on weight and rate',
-        (tester) async {
-      tester.view.physicalSize = const Size(450, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+        const maleProfile = UserProfile(
+          id: 'u_male_floor',
+          name: 'Male Athlete',
+          currentWeightKg: 65.0,
+          targetWeightKg: 60.0,
+          heightCm: 175.0,
+          age: 28,
+          isMale: true,
+          goalType: GoalType.fatLoss,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: -1.5,
+          proteinPreference: ProteinPreference.high,
+          calorieFloor: 1500.0,
+          baselineExpenditureKcal: 1800.0,
+        );
+        final maleProgram = CoachingEngine.buildWeeklyProgram(
+          profile: maleProfile,
+          expenditureKcal: 1800.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+        );
+        for (final day in maleProgram.days) {
+          expect(day.calories, greaterThanOrEqualTo(1500.0));
+        }
 
-      // 80 kg user with +0.50%/wk -> 80 * 0.0050 * 1100 = 440 kcal/day surplus
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Card03WeightPacing(
-            goalType: GoalType.muscleGain,
-            currentWeightKg: 80.0,
-            heightCm: 180.0,
-            initialTargetWeightKg: 85.0,
-            initialRatePct: 0.50,
-            onPacingChanged: ({
-              required targetWeightKg,
-              required ratePct,
-            }) {},
-            onNext: () {},
-          ),
-        ),
-      ));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('440'), findsWidgets);
-    });
-
-    testWidgets('Computes dynamic kcal deficit based on weight and rate',
-        (tester) async {
-      tester.view.physicalSize = const Size(450, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      // 70 kg user with -0.75%/wk -> 70 * 0.0075 * 1100 = 578 kcal/day deficit
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Card03WeightPacing(
-            goalType: GoalType.fatLoss,
-            currentWeightKg: 70.0,
-            heightCm: 175.0,
-            initialTargetWeightKg: 65.0,
-            initialRatePct: -0.75,
-            onPacingChanged: ({
-              required targetWeightKg,
-              required ratePct,
-            }) {},
-            onNext: () {},
-          ),
-        ),
-      ));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('578'), findsWidgets);
-    });
+        const femaleProfile = UserProfile(
+          id: 'u_female_floor',
+          name: 'Female Athlete',
+          currentWeightKg: 58.0,
+          targetWeightKg: 54.0,
+          heightCm: 162.0,
+          age: 28,
+          isMale: false,
+          goalType: GoalType.fatLoss,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: -1.5,
+          proteinPreference: ProteinPreference.high,
+          calorieFloor: 1200.0,
+          baselineExpenditureKcal: 1500.0,
+        );
+        final femaleProgram = CoachingEngine.buildWeeklyProgram(
+          profile: femaleProfile,
+          expenditureKcal: 1500.0,
+          style: MacroProgramStyle.balanced,
+          allocationType: DayAllocationType.even,
+          workoutDays: const {1, 3, 5},
+        );
+        for (final day in femaleProgram.days) {
+          expect(day.calories, greaterThanOrEqualTo(1200.0));
+        }
+      },
+    );
   });
+
+  group(
+    'AUD-06: Dynamic Adaptive Pacing Calorie Deltas (Card03WeightPacing)',
+    () {
+      testWidgets('Computes dynamic kcal surplus based on weight and rate', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(450, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        // 80 kg user with +0.50%/wk -> 80 * 0.0050 * 1100 = 440 kcal/day surplus
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Card03WeightPacing(
+                goalType: GoalType.muscleGain,
+                currentWeightKg: 80.0,
+                heightCm: 180.0,
+                initialTargetWeightKg: 85.0,
+                initialRatePct: 0.50,
+                onPacingChanged:
+                    ({required targetWeightKg, required ratePct}) {},
+                onNext: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('440'), findsWidgets);
+      });
+
+      testWidgets('Computes dynamic kcal deficit based on weight and rate', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(450, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        // 70 kg user with -0.75%/wk -> 70 * 0.0075 * 1100 = 578 kcal/day deficit
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Card03WeightPacing(
+                goalType: GoalType.fatLoss,
+                currentWeightKg: 70.0,
+                heightCm: 175.0,
+                initialTargetWeightKg: 65.0,
+                initialRatePct: -0.75,
+                onPacingChanged:
+                    ({required targetWeightKg, required ratePct}) {},
+                onNext: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('578'), findsWidgets);
+      });
+    },
+  );
 
   group('AUD-32: Nutritional Clamping with OilModifier.lowOil', () {
-    test('Low calorie / low fat food never produces negative calories or fat',
-        () {
-      const lowCalFood = FoodItem(
-        id: 999,
-        uuid: 'food_test_low_cal',
-        name: 'Black Coffee / Green Tea',
-        category: 'Beverage',
-        region: 'All',
-        caloriesPer100g: 4.0,
-        proteinPer100g: 0.2,
-        carbsPer100g: 0.4,
-        fatPer100g: 0.05,
-        fiberPer100g: 0.0,
-        iconSvg: 'i1.svg',
-        source: 'test',
-        aliases: '',
-        portionUnits: [
-          PortionUnit(
-            id: 1,
-            foodId: 999,
-            unitName: 'cup',
-            gramWeight: 100.0,
-            isDefault: true,
-          ),
-        ],
-      );
+    test(
+      'Low calorie / low fat food never produces negative calories or fat',
+      () {
+        const lowCalFood = FoodItem(
+          id: 999,
+          uuid: 'food_test_low_cal',
+          name: 'Black Coffee / Green Tea',
+          category: 'Beverage',
+          region: 'All',
+          caloriesPer100g: 4.0,
+          proteinPer100g: 0.2,
+          carbsPer100g: 0.4,
+          fatPer100g: 0.05,
+          fiberPer100g: 0.0,
+          iconSvg: 'i1.svg',
+          source: 'test',
+          aliases: '',
+          portionUnits: [
+            PortionUnit(
+              id: 1,
+              foodId: 999,
+              unitName: 'cup',
+              gramWeight: 100.0,
+              isDefault: true,
+            ),
+          ],
+        );
 
-      final portionUnit = lowCalFood.portionUnits.first;
-      // lowOil is -30 kcal, -3.3g fat.
-      // 100g of black coffee is 4 kcal. 4 - 30 = -26 -> must clamp to 0.0
-      final nutrition = lowCalFood.calculateNutrition(
-        quantity: 1.0,
-        unit: portionUnit,
-        oilModifier: OilModifier.lowOil,
-      );
+        final portionUnit = lowCalFood.portionUnits.first;
+        // lowOil is -30 kcal, -3.3g fat.
+        // 100g of black coffee is 4 kcal. 4 - 30 = -26 -> must clamp to 0.0
+        final nutrition = lowCalFood.calculateNutrition(
+          quantity: 1.0,
+          unit: portionUnit,
+          oilModifier: OilModifier.lowOil,
+        );
 
-      expect(nutrition.calories, equals(0.0));
-      expect(nutrition.fat, equals(0.0));
-      expect(nutrition.totalCalories, equals(0.0));
-      expect(nutrition.totalFat, equals(0.0));
-    });
+        expect(nutrition.calories, equals(0.0));
+        expect(nutrition.fat, equals(0.0));
+        expect(nutrition.totalCalories, equals(0.0));
+        expect(nutrition.totalFat, equals(0.0));
+      },
+    );
 
     test('FoodLogEntry getters and copyWith enforce non-negative values', () {
       final entry = FoodLogEntry(
@@ -206,78 +213,94 @@ void main() {
   });
 
   group('AUD-33: Vegan Oil Modifier Copy Adaptations', () {
-    testWidgets('Card05DietPreferences adapts ghee copy to oil for Vegan users',
-        (tester) async {
-      tester.view.physicalSize = const Size(450, 1400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets(
+      'Card05DietPreferences adapts ghee copy to oil for Vegan users',
+      (tester) async {
+        tester.view.physicalSize = const Size(450, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Card05DietPreferences(
-            initialDietType: 'vegan',
-            initialStaple: 'balanced',
-            initialProteinPref: ProteinPreference.high,
-            initialOilDefault: 'standard',
-            onPreferencesChanged: ({
-              required dietType,
-              required staplePreference,
-              required proteinPreference,
-              required oilDefault,
-            }) {},
-            onNext: () {},
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Card05DietPreferences(
+                initialDietType: 'vegan',
+                initialStaple: 'balanced',
+                initialProteinPref: ProteinPreference.high,
+                initialOilDefault: 'standard',
+                onPreferencesChanged:
+                    ({
+                      required dietType,
+                      required staplePreference,
+                      required proteinPreference,
+                      required oilDefault,
+                    }) {},
+                onNext: () {},
+              ),
+            ),
           ),
-        ),
-      ));
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('Standard (1 tbsp oil, ~120 kcal)'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Standard (1 tbsp oil, ~120 kcal)'), findsOneWidget);
-      expect(find.text('Standard (1 tbsp ghee/oil, ~120 kcal)'), findsNothing);
-    });
+        await tester.scrollUntilVisible(
+          find.text('Standard (1 tbsp oil, ~120 kcal)'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Standard (1 tbsp oil, ~120 kcal)'), findsOneWidget);
+        expect(
+          find.text('Standard (1 tbsp ghee/oil, ~120 kcal)'),
+          findsNothing,
+        );
+      },
+    );
 
-    testWidgets('Card05DietPreferences preserves ghee copy for Non-Vegan users',
-        (tester) async {
-      tester.view.physicalSize = const Size(450, 1400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets(
+      'Card05DietPreferences preserves ghee copy for Non-Vegan users',
+      (tester) async {
+        tester.view.physicalSize = const Size(450, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Card05DietPreferences(
-            initialDietType: 'pure_veg',
-            initialStaple: 'balanced',
-            initialProteinPref: ProteinPreference.high,
-            initialOilDefault: 'standard',
-            onPreferencesChanged: ({
-              required dietType,
-              required staplePreference,
-              required proteinPreference,
-              required oilDefault,
-            }) {},
-            onNext: () {},
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Card05DietPreferences(
+                initialDietType: 'pure_veg',
+                initialStaple: 'balanced',
+                initialProteinPref: ProteinPreference.high,
+                initialOilDefault: 'standard',
+                onPreferencesChanged:
+                    ({
+                      required dietType,
+                      required staplePreference,
+                      required proteinPreference,
+                      required oilDefault,
+                    }) {},
+                onNext: () {},
+              ),
+            ),
           ),
-        ),
-      ));
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('Standard (1 tbsp ghee/oil, ~120 kcal)'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(
-          find.text('Standard (1 tbsp ghee/oil, ~120 kcal)'), findsOneWidget);
-    });
+        await tester.scrollUntilVisible(
+          find.text('Standard (1 tbsp ghee/oil, ~120 kcal)'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(
+          find.text('Standard (1 tbsp ghee/oil, ~120 kcal)'),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('FoodLogSettingsScreen adapts oil copy for Vegan profile',
-        (tester) async {
+    testWidgets('FoodLogSettingsScreen adapts oil copy for Vegan profile', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -305,15 +328,17 @@ void main() {
 
       db.saveUserProfile(veganProfile);
 
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          databaseProvider.overrideWithValue(db),
-          userProfileProvider.overrideWith((ref) => UserProfileNotifier(db)),
-        ],
-        child: const MaterialApp(
-          home: Scaffold(body: FoodLogSettingsScreen()),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            userProfileProvider.overrideWith(() => UserProfileNotifier(db)),
+          ],
+          child: const MaterialApp(
+            home: Scaffold(body: FoodLogSettingsScreen()),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Standard (1 tbsp oil, ~120 kcal)'), findsOneWidget);
@@ -354,41 +379,43 @@ void main() {
     });
 
     test(
-        'validateRateOfChange and clampRateOfChange enforce physiological limits',
-        () {
-      expect(
-        DomainValidator.validateRateOfChange(
-          ratePct: -2.0,
-          goalType: GoalType.fatLoss,
-        ).isValid,
-        isFalse,
-      );
-      expect(
-        DomainValidator.validateRateOfChange(
-          ratePct: -0.75,
-          goalType: GoalType.fatLoss,
-        ).isValid,
-        isTrue,
-      );
+      'validateRateOfChange and clampRateOfChange enforce physiological limits',
+      () {
+        expect(
+          DomainValidator.validateRateOfChange(
+            ratePct: -2.0,
+            goalType: GoalType.fatLoss,
+          ).isValid,
+          isFalse,
+        );
+        expect(
+          DomainValidator.validateRateOfChange(
+            ratePct: -0.75,
+            goalType: GoalType.fatLoss,
+          ).isValid,
+          isTrue,
+        );
 
-      expect(
-        DomainValidator.clampRateOfChange(-2.5, GoalType.fatLoss),
-        equals(-1.5),
-      );
-      expect(
-        DomainValidator.clampRateOfChange(1.5, GoalType.muscleGain),
-        equals(1.0),
-      );
-      expect(
-        DomainValidator.clampRateOfChange(-0.5, GoalType.maintenance),
-        equals(0.0),
-      );
-    });
+        expect(
+          DomainValidator.clampRateOfChange(-2.5, GoalType.fatLoss),
+          equals(-1.5),
+        );
+        expect(
+          DomainValidator.clampRateOfChange(1.5, GoalType.muscleGain),
+          equals(1.0),
+        );
+        expect(
+          DomainValidator.clampRateOfChange(-0.5, GoalType.maintenance),
+          equals(0.0),
+        );
+      },
+    );
   });
 
   group('AUD-36: Card02Biometrics Adult 18+ Clinical Lock', () {
-    testWidgets('Allows adults (>= 18) to proceed through Card02Biometrics',
-        (tester) async {
+    testWidgets('Allows adults (>= 18) to proceed through Card02Biometrics', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(450, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -396,27 +423,32 @@ void main() {
 
       bool continued = false;
 
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Card02Biometrics(
-            initialIsMale: true,
-            initialAge: 26,
-            initialHeightCm: 175.0,
-            initialWeightKg: 75.0,
-            onBiometricsChanged: ({
-              required isMale,
-              required age,
-              required heightCm,
-              required weightKg,
-            }) {},
-            onNext: () => continued = true,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Card02Biometrics(
+              initialIsMale: true,
+              initialAge: 26,
+              initialHeightCm: 175.0,
+              initialWeightKg: 75.0,
+              onBiometricsChanged:
+                  ({
+                    required isMale,
+                    required age,
+                    required heightCm,
+                    required weightKg,
+                  }) {},
+              onNext: () => continued = true,
+            ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       expect(
-          find.byKey(const Key('step_03_age_guardrail_banner')), findsNothing);
+        find.byKey(const Key('step_03_age_guardrail_banner')),
+        findsNothing,
+      );
       expect(find.byKey(const Key('step_03_age_display')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('onboarding_card_2_continue_btn')));
@@ -424,8 +456,9 @@ void main() {
       expect(continued, isTrue);
     });
 
-    testWidgets('Enforces adult 18+ lock when age < 18 in Card02Biometrics',
-        (tester) async {
+    testWidgets('Enforces adult 18+ lock when age < 18 in Card02Biometrics', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(450, 1000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -433,27 +466,32 @@ void main() {
 
       bool continued = false;
 
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Card02Biometrics(
-            initialIsMale: true,
-            initialAge: 16,
-            initialHeightCm: 175.0,
-            initialWeightKg: 70.0,
-            onBiometricsChanged: ({
-              required isMale,
-              required age,
-              required heightCm,
-              required weightKg,
-            }) {},
-            onNext: () => continued = true,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Card02Biometrics(
+              initialIsMale: true,
+              initialAge: 16,
+              initialHeightCm: 175.0,
+              initialWeightKg: 70.0,
+              onBiometricsChanged:
+                  ({
+                    required isMale,
+                    required age,
+                    required heightCm,
+                    required weightKg,
+                  }) {},
+              onNext: () => continued = true,
+            ),
           ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('step_03_age_guardrail_banner')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('step_03_age_guardrail_banner')),
+        findsOneWidget,
+      );
       expect(find.text('Age 18+ Required'), findsOneWidget);
 
       // Continue button must be blocked
@@ -486,19 +524,27 @@ void main() {
 
     test('Weight formatting and conversions (kg vs lbs)', () {
       expect(
-          UnitFormatter.formatWeight(70.0, useLbs: false), equals('70.0 kg'));
+        UnitFormatter.formatWeight(70.0, useLbs: false),
+        equals('70.0 kg'),
+      );
       expect(
-          UnitFormatter.formatWeight(70.0, useLbs: true), equals('154.3 lbs'));
+        UnitFormatter.formatWeight(70.0, useLbs: true),
+        equals('154.3 lbs'),
+      );
 
       expect(UnitFormatter.kgToLbs(100.0), closeTo(220.46, 0.05));
       expect(UnitFormatter.lbsToKg(220.462), closeTo(100.0, 0.05));
     });
 
     test('Height formatting and conversions (cm vs ft/in)', () {
-      expect(UnitFormatter.formatHeight(175.0, useImperial: false),
-          equals('175 cm'));
-      expect(UnitFormatter.formatHeight(175.0, useImperial: true),
-          equals('5 ft 9 in'));
+      expect(
+        UnitFormatter.formatHeight(175.0, useImperial: false),
+        equals('175 cm'),
+      );
+      expect(
+        UnitFormatter.formatHeight(175.0, useImperial: true),
+        equals('5 ft 9 in'),
+      );
 
       final imperial = UnitFormatter.cmToFeetInches(182.88);
       expect(imperial.feet, equals(6));

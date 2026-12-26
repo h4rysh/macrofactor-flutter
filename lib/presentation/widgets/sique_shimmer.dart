@@ -34,18 +34,16 @@ class _SiqueShimmerState extends State<SiqueShimmer>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: AppMotion.shimmer,
-    );
+    _controller = AnimationController(vsync: this, duration: AppMotion.shimmer);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final isTestBinding =
-        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    final isTestBinding = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('Test');
     if (disableAnimations || isTestBinding) {
       if (_controller.isAnimating) {
         _controller.stop();
@@ -67,7 +65,8 @@ class _SiqueShimmerState extends State<SiqueShimmer>
     final effectiveRadius = widget.borderRadius ?? AppRadii.pillShape;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final base = widget.baseColor ?? sc.cardElevated;
-    final highlight = widget.highlightColor ??
+    final highlight =
+        widget.highlightColor ??
         (Color.lerp(base, sc.textPrimary, isDark ? 0.08 : 0.35) ??
             sc.textPrimary);
 
@@ -75,10 +74,7 @@ class _SiqueShimmerState extends State<SiqueShimmer>
       return Container(
         width: widget.width,
         height: widget.height,
-        decoration: BoxDecoration(
-          color: base,
-          borderRadius: effectiveRadius,
-        ),
+        decoration: BoxDecoration(color: base, borderRadius: effectiveRadius),
       );
     }
 

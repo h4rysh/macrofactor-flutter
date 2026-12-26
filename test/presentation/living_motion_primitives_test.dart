@@ -13,9 +13,10 @@ void main() {
       home: MediaQuery(
         data: MediaQueryData(disableAnimations: disableAnimations),
         child: Scaffold(
-            body: Center(
-                child:
-                    Padding(padding: const EdgeInsets.all(16), child: child))),
+          body: Center(
+            child: Padding(padding: const EdgeInsets.all(16), child: child),
+          ),
+        ),
       ),
     );
   }
@@ -46,13 +47,16 @@ void main() {
       expect(selected, 'c');
 
       await tester.drag(
-          find.byType(SiqueSlidingSegment<String>), const Offset(-180, 0));
+        find.byType(SiqueSlidingSegment<String>),
+        const Offset(-180, 0),
+      );
       await tester.pumpAndSettle();
       expect(selected, isNot('c'));
     });
 
-    testWidgets('SiqueSlidingSegment snaps instantly under reduced motion',
-        (tester) async {
+    testWidgets('SiqueSlidingSegment snaps instantly under reduced motion', (
+      tester,
+    ) async {
       var selected = false;
       await tester.pumpWidget(
         wrap(
@@ -78,29 +82,33 @@ void main() {
     });
 
     testWidgets(
-        'SiqueMorphIcon swaps icon smoothly and supports reduced motion',
-        (tester) async {
-      await tester
-          .pumpWidget(wrap(const SiqueMorphIcon(icon: Icons.add_rounded)));
-      expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+      'SiqueMorphIcon swaps icon smoothly and supports reduced motion',
+      (tester) async {
+        await tester.pumpWidget(
+          wrap(const SiqueMorphIcon(icon: Icons.add_rounded)),
+        );
+        expect(find.byIcon(Icons.add_rounded), findsOneWidget);
 
-      await tester
-          .pumpWidget(wrap(const SiqueMorphIcon(icon: Icons.check_rounded)));
-      await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+        await tester.pumpWidget(
+          wrap(const SiqueMorphIcon(icon: Icons.check_rounded)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
-      await tester.pumpWidget(
-        wrap(
-          disableAnimations: true,
-          const SiqueMorphIcon(icon: Icons.close_rounded),
-        ),
-      );
-      await tester.pump();
-      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
-    });
+        await tester.pumpWidget(
+          wrap(
+            disableAnimations: true,
+            const SiqueMorphIcon(icon: Icons.close_rounded),
+          ),
+        );
+        await tester.pump();
+        expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+      },
+    );
 
-    testWidgets('SiqueAnimatedRow expands and collapses cleanly',
-        (tester) async {
+    testWidgets('SiqueAnimatedRow expands and collapses cleanly', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         wrap(const SiqueAnimatedRow(visible: true, child: Text('Visible Row'))),
       );
@@ -109,37 +117,39 @@ void main() {
 
       await tester.pumpWidget(
         wrap(
-            const SiqueAnimatedRow(visible: false, child: Text('Visible Row'))),
+          const SiqueAnimatedRow(visible: false, child: Text('Visible Row')),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Visible Row'), findsNothing);
     });
 
     testWidgets(
-        'SiqueCelebrationConfetti settles cleanly and hides under reduced motion',
-        (tester) async {
-      await tester.pumpWidget(wrap(const SiqueCelebrationConfetti()));
-      await tester.pump(const Duration(milliseconds: 250));
-      expect(
-        find.descendant(
-          of: find.byType(SiqueCelebrationConfetti),
-          matching: find.byType(CustomPaint),
-        ),
-        findsOneWidget,
-      );
-      await tester.pumpAndSettle();
+      'SiqueCelebrationConfetti settles cleanly and hides under reduced motion',
+      (tester) async {
+        await tester.pumpWidget(wrap(const SiqueCelebrationConfetti()));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(
+          find.descendant(
+            of: find.byType(SiqueCelebrationConfetti),
+            matching: find.byType(CustomPaint),
+          ),
+          findsOneWidget,
+        );
+        await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        wrap(disableAnimations: true, const SiqueCelebrationConfetti()),
-      );
-      await tester.pump();
-      expect(
-        find.descendant(
-          of: find.byType(SiqueCelebrationConfetti),
-          matching: find.byType(CustomPaint),
-        ),
-        findsNothing,
-      );
-    });
+        await tester.pumpWidget(
+          wrap(disableAnimations: true, const SiqueCelebrationConfetti()),
+        );
+        await tester.pump();
+        expect(
+          find.descendant(
+            of: find.byType(SiqueCelebrationConfetti),
+            matching: find.byType(CustomPaint),
+          ),
+          findsNothing,
+        );
+      },
+    );
   });
 }

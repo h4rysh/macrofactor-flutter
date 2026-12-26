@@ -14,8 +14,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('SiqueContainerRoute', () {
-    testWidgets('morphs from valid sourceRect and pops cleanly',
-        (tester) async {
+    testWidgets('morphs from valid sourceRect and pops cleanly', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.darkTheme,
@@ -64,8 +65,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('falls back safely when sourceRect is null or zero-sized',
-        (tester) async {
+    testWidgets('falls back safely when sourceRect is null or zero-sized', (
+      tester,
+    ) async {
       for (final rect in <Rect?>[null, Rect.zero]) {
         await tester.pumpWidget(
           MaterialApp(
@@ -106,8 +108,9 @@ void main() {
       }
     });
 
-    testWidgets('mid-flight pop reverses smoothly without snap discontinuity',
-        (tester) async {
+    testWidgets('mid-flight pop reverses smoothly without snap discontinuity', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.darkTheme,
@@ -217,153 +220,154 @@ void main() {
     });
 
     testWidgets(
-        'renders full-screen Scaffold with back button and no grabber, and pops on back tap',
-        (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-            clockProvider.overrideWithValue(() => now),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MetabolicAnalyticsSheet.route(
-                        sourceRect: const Rect.fromLTWH(16, 200, 160, 168),
-                      ),
-                    );
-                  },
-                  child: const Text('Open Analytics'),
+      'renders full-screen Scaffold with back button and no grabber, and pops on back tap',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              clockProvider.overrideWithValue(() => now),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MetabolicAnalyticsSheet.route(
+                          sourceRect: const Rect.fromLTWH(16, 200, 160, 168),
+                        ),
+                      );
+                    },
+                    child: const Text('Open Analytics'),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Open Analytics'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Analytics'));
+        await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
-      expect(find.byType(SiqueSheetGrabber), findsNothing);
-      expect(tester.takeException(), isNull);
+        expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+        expect(find.byType(SiqueSheetGrabber), findsNothing);
+        expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
-      expect(find.text('Open Analytics'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+        expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+        expect(find.text('Open Analytics'), findsOneWidget);
+        expect(tester.takeException(), isNull);
 
-      // Verify default sheet mode still renders SiqueSheetGrabber.
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-            clockProvider.overrideWithValue(() => now),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: const Scaffold(
-              body: MetabolicAnalyticsSheet(),
+        // Verify default sheet mode still renders SiqueSheetGrabber.
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              clockProvider.overrideWithValue(() => now),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: const Scaffold(body: MetabolicAnalyticsSheet()),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(SiqueSheetGrabber), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(SiqueSheetGrabber), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
-        'renders cleanly at 320px width and 2.0x text scale with zero overflow',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'renders cleanly at 320px width and 2.0x text scale with zero overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-            clockProvider.overrideWithValue(() => now),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.darkTheme,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: const TextScaler.linear(2.0),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              clockProvider.overrideWithValue(() => now),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: const TextScaler.linear(2.0)),
+                child: child!,
               ),
-              child: child!,
+              home: const MetabolicAnalyticsSheet(isFullScreen: true),
             ),
-            home: const MetabolicAnalyticsSheet(isFullScreen: true),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
-      expect(find.text('Based on weight & intake trend'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+        expect(find.text('Based on weight & intake trend'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('WeightTrendCard compact tap routing', () {
     testWidgets(
-        'calls onAnalyticsTap when weight exists and onLogWeightTap when empty',
-        (tester) async {
-      var logWeightCalls = 0;
-      var analyticsCalls = 0;
-      final point = WeightTrendPoint(
-        date: DateTime(2026, 4, 15),
-        scaleWeightKg: 74.2,
-        trendWeightKg: 74.0,
-        noiseMinKg: 73.5,
-        noiseMaxKg: 74.5,
-      );
+      'calls onAnalyticsTap when weight exists and onLogWeightTap when empty',
+      (tester) async {
+        var logWeightCalls = 0;
+        var analyticsCalls = 0;
+        final point = WeightTrendPoint(
+          date: DateTime(2026, 4, 15),
+          scaleWeightKg: 74.2,
+          trendWeightKg: 74.0,
+          noiseMinKg: 73.5,
+          noiseMaxKg: 74.5,
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.darkTheme,
-          home: Scaffold(
-            body: WeightTrendCard(
-              latestTrendPoint: point,
-              trendSeries: [point],
-              compact: true,
-              onLogWeightTap: () => logWeightCalls++,
-              onAnalyticsTap: () => analyticsCalls++,
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: Scaffold(
+              body: WeightTrendCard(
+                latestTrendPoint: point,
+                trendSeries: [point],
+                compact: true,
+                onLogWeightTap: () => logWeightCalls++,
+                onAnalyticsTap: () => analyticsCalls++,
+              ),
             ),
           ),
-        ),
-      );
-      await tester.tap(find.byType(WeightTrendCard));
-      await tester.pump();
-      expect(analyticsCalls, 1);
-      expect(logWeightCalls, 0);
+        );
+        await tester.tap(find.byType(WeightTrendCard));
+        await tester.pump();
+        expect(analyticsCalls, 1);
+        expect(logWeightCalls, 0);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.darkTheme,
-          home: Scaffold(
-            body: WeightTrendCard(
-              latestTrendPoint: null,
-              compact: true,
-              onLogWeightTap: () => logWeightCalls++,
-              onAnalyticsTap: () => analyticsCalls++,
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: Scaffold(
+              body: WeightTrendCard(
+                latestTrendPoint: null,
+                compact: true,
+                onLogWeightTap: () => logWeightCalls++,
+                onAnalyticsTap: () => analyticsCalls++,
+              ),
             ),
           ),
-        ),
-      );
-      await tester.tap(find.byType(WeightTrendCard));
-      await tester.pump();
-      expect(analyticsCalls, 1);
-      expect(logWeightCalls, 1);
-    });
+        );
+        await tester.tap(find.byType(WeightTrendCard));
+        await tester.pump();
+        expect(analyticsCalls, 1);
+        expect(logWeightCalls, 1);
+      },
+    );
   });
 }

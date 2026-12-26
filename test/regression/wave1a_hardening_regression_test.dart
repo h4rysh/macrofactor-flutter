@@ -41,15 +41,15 @@ class _FakeAuthRepo implements AuthRepository {
 
   @override
   Future<UserAccount> signInWithGoogle() async => UserAccount(
-        id: 'uid_test',
-        googleUserId: 'gid_test',
-        displayName: 'Test Athlete',
-        email: 'test@sique.app',
-        authProvider: AuthProviderType.google,
-        createdAt: DateTime(2026, 12, 1),
-        updatedAt: DateTime(2026, 12, 1),
-        isAuthenticated: true,
-      );
+    id: 'uid_test',
+    googleUserId: 'gid_test',
+    displayName: 'Test Athlete',
+    email: 'test@sique.app',
+    authProvider: AuthProviderType.google,
+    createdAt: DateTime(2026, 12, 1),
+    updatedAt: DateTime(2026, 12, 1),
+    isAuthenticated: true,
+  );
 
   @override
   Future<void> signOut() async {
@@ -63,20 +63,20 @@ class _FakeAuthRepo implements AuthRepository {
 }
 
 UserProfile _baseProfile({double calorieFloor = 1500.0}) => UserProfile(
-      id: 'active_user',
-      name: 'Test Athlete',
-      currentWeightKg: 80.0,
-      targetWeightKg: 74.0,
-      heightCm: 175.0,
-      age: 28,
-      isMale: true,
-      goalType: GoalType.fatLoss,
-      programMode: ProgramMode.coached,
-      weeklyRateOfChangePct: -0.75,
-      proteinPreference: ProteinPreference.high,
-      calorieFloor: calorieFloor,
-      baselineExpenditureKcal: 2400.0,
-    );
+  id: 'active_user',
+  name: 'Test Athlete',
+  currentWeightKg: 80.0,
+  targetWeightKg: 74.0,
+  heightCm: 175.0,
+  age: 28,
+  isMale: true,
+  goalType: GoalType.fatLoss,
+  programMode: ProgramMode.coached,
+  weeklyRateOfChangePct: -0.75,
+  proteinPreference: ProteinPreference.high,
+  calorieFloor: calorieFloor,
+  baselineExpenditureKcal: 2400.0,
+);
 
 CheckInRecommendationV2 _buildRecV2({
   required double previousAverageCalories,
@@ -281,9 +281,7 @@ void main() {
           ProviderScope(
             overrides: [databaseProvider.overrideWithValue(db)],
             child: MaterialApp(
-              home: Scaffold(
-                body: CheckinReviewSheet(recommendationV2: rec),
-              ),
+              home: Scaffold(body: CheckinReviewSheet(recommendationV2: rec)),
             ),
           ),
         );
@@ -293,7 +291,9 @@ void main() {
         expect(find.text('1920 kcal/day'), findsOneWidget);
         expect(find.text('2345 kcal/day'), findsNothing);
         expect(
-            find.textContaining('-0.40 kg/wk vs -0.60 kg/wk'), findsOneWidget);
+          find.textContaining('-0.40 kg/wk vs -0.60 kg/wk'),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       },
     );
@@ -319,9 +319,7 @@ void main() {
           ProviderScope(
             overrides: [databaseProvider.overrideWithValue(db)],
             child: MaterialApp(
-              home: Scaffold(
-                body: CheckinReviewSheet(recommendationV2: rec),
-              ),
+              home: Scaffold(body: CheckinReviewSheet(recommendationV2: rec)),
             ),
           ),
         );
@@ -355,12 +353,13 @@ void main() {
                   portionUnits: [food.defaultPortionUnit],
                   macroTargets: targets,
                   initialLoggedAt: DateTime(2026, 12, 12, 13, 0),
-                  onLogConfirmed: ({
-                    required PortionUnit unit,
-                    required double quantity,
-                    required OilModifier oilModifier,
-                    required DateTime loggedAt,
-                  }) {},
+                  onLogConfirmed:
+                      ({
+                        required PortionUnit unit,
+                        required double quantity,
+                        required OilModifier oilModifier,
+                        required DateTime loggedAt,
+                      }) {},
                 ),
               ),
             ),
@@ -369,57 +368,63 @@ void main() {
         }
 
         // Dry IFCT Basmati Rice (356 kcal/100g >= 220) -> NO Raw toggle
-        await pumpFood(const FoodItem(
-          id: 1,
-          uuid: 'dry_rice',
-          name: 'Basmati Rice',
-          category: 'Grains',
-          region: 'Pan-India',
-          caloriesPer100g: 356,
-          proteinPer100g: 7,
-          carbsPer100g: 78,
-          fatPer100g: 0.6,
-          fiberPer100g: 1.3,
-          iconSvg: 'i1.svg',
-          source: 'IFCT',
-          aliases: 'chawal',
-        ));
+        await pumpFood(
+          const FoodItem(
+            id: 1,
+            uuid: 'dry_rice',
+            name: 'Basmati Rice',
+            category: 'Grains',
+            region: 'Pan-India',
+            caloriesPer100g: 356,
+            proteinPer100g: 7,
+            carbsPer100g: 78,
+            fatPer100g: 0.6,
+            fiberPer100g: 1.3,
+            iconSvg: 'i1.svg',
+            source: 'IFCT',
+            aliases: 'chawal',
+          ),
+        );
         expect(find.textContaining('2.5x'), findsNothing);
 
         // Khichdi (140 kcal/100g, excluded dish name) -> NO Raw toggle
-        await pumpFood(const FoodItem(
-          id: 2,
-          uuid: 'khichdi',
-          name: 'Moong Dal Khichdi',
-          category: 'Grains',
-          region: 'Pan-India',
-          caloriesPer100g: 140,
-          proteinPer100g: 5,
-          carbsPer100g: 24,
-          fatPer100g: 2.5,
-          fiberPer100g: 2.0,
-          iconSvg: 'i1.svg',
-          source: 'IFCT',
-          aliases: 'khichdi',
-        ));
+        await pumpFood(
+          const FoodItem(
+            id: 2,
+            uuid: 'khichdi',
+            name: 'Moong Dal Khichdi',
+            category: 'Grains',
+            region: 'Pan-India',
+            caloriesPer100g: 140,
+            proteinPer100g: 5,
+            carbsPer100g: 24,
+            fatPer100g: 2.5,
+            fiberPer100g: 2.0,
+            iconSvg: 'i1.svg',
+            source: 'IFCT',
+            aliases: 'khichdi',
+          ),
+        );
         expect(find.textContaining('2.5x'), findsNothing);
 
         // Cooked Steamed Rice (130 kcal/100g < 220) -> Raw toggle shown
-        await pumpFood(const FoodItem(
-          id: 3,
-          uuid: 'cooked_rice',
-          name: 'Steamed White Rice',
-          category: 'Grains',
-          region: 'Pan-India',
-          caloriesPer100g: 130,
-          proteinPer100g: 2.7,
-          carbsPer100g: 28,
-          fatPer100g: 0.3,
-          fiberPer100g: 0.4,
-          iconSvg: 'i1.svg',
-          source: 'IFCT',
-          aliases: 'bhat',
-        ));
+        await pumpFood(
+          const FoodItem(
+            id: 3,
+            uuid: 'cooked_rice',
+            name: 'Steamed White Rice',
+            category: 'Grains',
+            region: 'Pan-India',
+            caloriesPer100g: 130,
+            proteinPer100g: 2.7,
+            carbsPer100g: 28,
+            fatPer100g: 0.3,
+            fiberPer100g: 0.4,
+            iconSvg: 'i1.svg',
+            source: 'IFCT',
+            aliases: 'bhat',
+          ),
+        );
         expect(find.textContaining('Raw'), findsWidgets);
       },
     );
@@ -449,7 +454,7 @@ void main() {
         );
         final today = DateTime(2026, 12, 12, 13, 0);
         final dateStr = DateFormat('yyyy-MM-dd').format(today);
-        container.read(selectedDateProvider.notifier).state = dateStr;
+        container.read(selectedDateProvider.notifier).set(dateStr);
 
         final notifier = container.read(dailyFoodLogsProvider.notifier);
         final insertedId = notifier.addEntry(
@@ -485,97 +490,102 @@ void main() {
       },
     );
 
-    test('OilModifierDisplay canonicalizes slugs and accepts legacy aliases',
-        () {
-      expect(
-        OilModifierDisplay.fromPreferenceSetting('none'),
-        OilModifier.standard,
-      );
-      expect(
-        OilModifierDisplay.fromPreferenceSetting('low'),
-        OilModifier.oneTsp,
-      );
-      expect(
-        OilModifierDisplay.fromPreferenceSetting('light'),
-        OilModifier.oneTsp,
-      );
-      expect(
-        OilModifierDisplay.fromPreferenceSetting('standard'),
-        OilModifier.oneTbsp,
-      );
-      expect(
-        OilModifierDisplay.fromPreferenceSetting('extra'),
-        OilModifier.twoTbsp,
-      );
-      expect(
-        OilModifierDisplay.fromPreferenceSetting('heavy'),
-        OilModifier.twoTbsp,
-      );
-      expect(
-        OilModifierDisplay.fromPreferenceSetting('generous'),
-        OilModifier.twoTbsp,
-      );
-      expect(
-        OilModifierDisplay.canonicalSlugFromSetting(
-          'Extra Ghee / Restaurant Style (2 tbsp, ~240 kcal)',
-        ),
-        'extra',
-      );
-      expect(
-        OilModifierDisplay.canonicalSlugFromSetting(
-            'Low Oil (1 tsp, ~40 kcal)'),
-        'low',
-      );
-      expect(
-        OilModifierDisplay.canonicalSlugFromSetting(
-          'Zero Oil (Raw / Boiled / Steamed)',
-        ),
-        'none',
-      );
-    });
+    test(
+      'OilModifierDisplay canonicalizes slugs and accepts legacy aliases',
+      () {
+        expect(
+          OilModifierDisplay.fromPreferenceSetting('none'),
+          OilModifier.standard,
+        );
+        expect(
+          OilModifierDisplay.fromPreferenceSetting('low'),
+          OilModifier.oneTsp,
+        );
+        expect(
+          OilModifierDisplay.fromPreferenceSetting('light'),
+          OilModifier.oneTsp,
+        );
+        expect(
+          OilModifierDisplay.fromPreferenceSetting('standard'),
+          OilModifier.oneTbsp,
+        );
+        expect(
+          OilModifierDisplay.fromPreferenceSetting('extra'),
+          OilModifier.twoTbsp,
+        );
+        expect(
+          OilModifierDisplay.fromPreferenceSetting('heavy'),
+          OilModifier.twoTbsp,
+        );
+        expect(
+          OilModifierDisplay.fromPreferenceSetting('generous'),
+          OilModifier.twoTbsp,
+        );
+        expect(
+          OilModifierDisplay.canonicalSlugFromSetting(
+            'Extra Ghee / Restaurant Style (2 tbsp, ~240 kcal)',
+          ),
+          'extra',
+        );
+        expect(
+          OilModifierDisplay.canonicalSlugFromSetting(
+            'Low Oil (1 tsp, ~40 kcal)',
+          ),
+          'low',
+        );
+        expect(
+          OilModifierDisplay.canonicalSlugFromSetting(
+            'Zero Oil (Raw / Boiled / Steamed)',
+          ),
+          'none',
+        );
+      },
+    );
 
-    test('Missing iconSvg defaults to i1.svg in FoodLogEntry and BackupCodec',
-        () {
-      final entry = FoodLogEntry(
-        date: '2026-12-12',
-        mealType: MealType.lunch,
-        foodId: 1,
-        foodName: 'Test',
-        servingQuantity: 1,
-        unitName: 'serving',
-        gramWeight: 100,
-        calories: 100,
-        protein: 5,
-        carbs: 15,
-        fat: 2,
-        fiber: 1,
-        oilModifier: OilModifier.standard,
-        loggedAt: DateTime(2026, 12, 12),
-      );
-      expect(entry.iconSvg, 'i1.svg');
+    test(
+      'Missing iconSvg defaults to i1.svg in FoodLogEntry and BackupCodec',
+      () {
+        final entry = FoodLogEntry(
+          date: '2026-12-12',
+          mealType: MealType.lunch,
+          foodId: 1,
+          foodName: 'Test',
+          servingQuantity: 1,
+          unitName: 'serving',
+          gramWeight: 100,
+          calories: 100,
+          protein: 5,
+          carbs: 15,
+          fat: 2,
+          fiber: 1,
+          oilModifier: OilModifier.standard,
+          loggedAt: DateTime(2026, 12, 12),
+        );
+        expect(entry.iconSvg, 'i1.svg');
 
-      final decodedLog = BackupCodec.foodLogFromMap({
-        'date': '2026-12-12',
-        'mealType': 'lunch',
-        'foodId': 1,
-        'foodName': 'Test',
-        'servingQuantity': 1,
-        'calories': 100,
-        'protein': 5,
-        'carbs': 15,
-        'fat': 2,
-        'fiber': 1,
-        'oilModifier': 'standard',
-        'loggedAt': '2026-12-12T12:00:00.000',
-      });
-      expect(decodedLog.iconSvg, 'i1.svg');
+        final decodedLog = BackupCodec.foodLogFromMap({
+          'date': '2026-12-12',
+          'mealType': 'lunch',
+          'foodId': 1,
+          'foodName': 'Test',
+          'servingQuantity': 1,
+          'calories': 100,
+          'protein': 5,
+          'carbs': 15,
+          'fat': 2,
+          'fiber': 1,
+          'oilModifier': 'standard',
+          'loggedAt': '2026-12-12T12:00:00.000',
+        });
+        expect(decodedLog.iconSvg, 'i1.svg');
 
-      final decodedFood = BackupCodec.foodFromMap({
-        'id': -1,
-        'name': 'Custom',
-      });
-      expect(decodedFood.iconSvg, 'i1.svg');
-    });
+        final decodedFood = BackupCodec.foodFromMap({
+          'id': -1,
+          'name': 'Custom',
+        });
+        expect(decodedFood.iconSvg, 'i1.svg');
+      },
+    );
 
     test(
       'ExpenditureKalmanV5 does not mutate sodium state or leave stale step prior on incomplete day',
@@ -618,39 +628,43 @@ void main() {
     test(
       'ChallengeNutrientEvaluator computes spoon units (tsp/tbsp) by gram_weight / expGrams',
       () {
-        db.insertFood(const FoodItem(
-          id: 100,
-          uuid: 'spinach',
-          name: 'Spinach',
-          category: 'Vegetables',
-          region: 'Pan-India',
-          caloriesPer100g: 23,
-          proteinPer100g: 2.9,
-          carbsPer100g: 3.6,
-          fatPer100g: 0.4,
-          fiberPer100g: 2.2,
-          iconSvg: 'i1.svg',
-          source: 'IFCT',
-          aliases: 'palak',
-        ));
+        db.insertFood(
+          const FoodItem(
+            id: 100,
+            uuid: 'spinach',
+            name: 'Spinach',
+            category: 'Vegetables',
+            region: 'Pan-India',
+            caloriesPer100g: 23,
+            proteinPer100g: 2.9,
+            carbsPer100g: 3.6,
+            fatPer100g: 0.4,
+            fiberPer100g: 2.2,
+            iconSvg: 'i1.svg',
+            source: 'IFCT',
+            aliases: 'palak',
+          ),
+        );
 
         // Log 1 tsp (5g) of spinach -> should NOT satisfy 1 full serving (100g)
-        db.insertFoodLog(FoodLogEntry(
-          date: '2026-12-10',
-          mealType: MealType.lunch,
-          foodId: 100,
-          foodName: 'Spinach',
-          servingQuantity: 1.0,
-          unitName: 'tsp',
-          gramWeight: 5.0,
-          calories: 2.0,
-          protein: 0.2,
-          carbs: 0.2,
-          fat: 0.0,
-          fiber: 0.1,
-          oilModifier: OilModifier.standard,
-          loggedAt: DateTime(2026, 12, 10, 13, 0),
-        ));
+        db.insertFoodLog(
+          FoodLogEntry(
+            date: '2026-12-10',
+            mealType: MealType.lunch,
+            foodId: 100,
+            foodName: 'Spinach',
+            servingQuantity: 1.0,
+            unitName: 'tsp',
+            gramWeight: 5.0,
+            calories: 2.0,
+            protein: 0.2,
+            carbs: 0.2,
+            fat: 0.0,
+            fiber: 0.1,
+            oilModifier: OilModifier.standard,
+            loggedAt: DateTime(2026, 12, 10, 13, 0),
+          ),
+        );
 
         final challenge = WeeklyChallengeModel(
           id: 'ch_tsp_test',
@@ -692,22 +706,24 @@ void main() {
     test(
       'ChallengeRuleEvaluator respects day_completions is_complete = 0 for spike_800_kcal_day and fast_20h_completed',
       () {
-        db.insertFoodLog(FoodLogEntry(
-          date: '2026-12-10',
-          mealType: MealType.lunch,
-          foodId: 1,
-          foodName: 'Chicken Breast',
-          servingQuantity: 2.0,
-          unitName: 'serving',
-          gramWeight: 300.0,
-          calories: 820.0,
-          protein: 80.0,
-          carbs: 10.0,
-          fat: 15.0,
-          fiber: 2.0,
-          oilModifier: OilModifier.standard,
-          loggedAt: DateTime(2026, 12, 10, 13, 0),
-        ));
+        db.insertFoodLog(
+          FoodLogEntry(
+            date: '2026-12-10',
+            mealType: MealType.lunch,
+            foodId: 1,
+            foodName: 'Chicken Breast',
+            servingQuantity: 2.0,
+            unitName: 'serving',
+            gramWeight: 300.0,
+            calories: 820.0,
+            protein: 80.0,
+            carbs: 10.0,
+            fat: 15.0,
+            fiber: 2.0,
+            oilModifier: OilModifier.standard,
+            loggedAt: DateTime(2026, 12, 10, 13, 0),
+          ),
+        );
         db.rawDb.execute('''
           INSERT INTO fasting_sessions (id, user_id, protocol, start_time, target_end_time, actual_end_time, state)
           VALUES ('fast_1', '${db.currentUserId}', '20:4', '2026-12-09T18:00:00.000', '2026-12-10T14:00:00.000', '2026-12-10T15:00:00.000', 'completed');
@@ -779,36 +795,40 @@ void main() {
     test(
       'ProfileDao.clearAllData deletes custom foods (id < 0) & barcode_cache while preserving bundled foods (id > 0) & catalog markers',
       () async {
-        db.insertFood(const FoodItem(
-          id: 10,
-          uuid: 'bundled_10',
-          name: 'Bundled Dal',
-          category: 'Dal',
-          region: 'Pan-India',
-          caloriesPer100g: 116,
-          proteinPer100g: 7,
-          carbsPer100g: 18,
-          fatPer100g: 2,
-          fiberPer100g: 4,
-          iconSvg: 'i1.svg',
-          source: 'IFCT',
-          aliases: '',
-        ));
-        db.insertFood(const FoodItem(
-          id: -1,
-          uuid: 'custom_1',
-          name: 'My Custom Shake',
-          category: 'Custom',
-          region: 'Custom',
-          caloriesPer100g: 200,
-          proteinPer100g: 30,
-          carbsPer100g: 10,
-          fatPer100g: 4,
-          fiberPer100g: 2,
-          iconSvg: 'i1.svg',
-          source: 'Custom',
-          aliases: '',
-        ));
+        db.insertFood(
+          const FoodItem(
+            id: 10,
+            uuid: 'bundled_10',
+            name: 'Bundled Dal',
+            category: 'Dal',
+            region: 'Pan-India',
+            caloriesPer100g: 116,
+            proteinPer100g: 7,
+            carbsPer100g: 18,
+            fatPer100g: 2,
+            fiberPer100g: 4,
+            iconSvg: 'i1.svg',
+            source: 'IFCT',
+            aliases: '',
+          ),
+        );
+        db.insertFood(
+          const FoodItem(
+            id: -1,
+            uuid: 'custom_1',
+            name: 'My Custom Shake',
+            category: 'Custom',
+            region: 'Custom',
+            caloriesPer100g: 200,
+            proteinPer100g: 30,
+            carbsPer100g: 10,
+            fatPer100g: 4,
+            fiberPer100g: 2,
+            iconSvg: 'i1.svg',
+            source: 'Custom',
+            aliases: '',
+          ),
+        );
         db.rawDb.execute('''
           INSERT INTO barcode_cache (barcode, food_name, serving_size_g,
             calories, protein, carbs, fat, fiber, cached_at)
@@ -831,7 +851,9 @@ void main() {
         await container.read(authNotifierProvider.notifier).signOut();
 
         expect(
-            container.read(userDataEpochProvider), greaterThan(initialEpoch));
+          container.read(userDataEpochProvider),
+          greaterThan(initialEpoch),
+        );
         expect(
           db.rawDb.select('SELECT id FROM foods;').map((r) => r['id']).toList(),
           equals([10]),

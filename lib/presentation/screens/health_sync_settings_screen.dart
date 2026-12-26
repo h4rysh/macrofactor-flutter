@@ -23,8 +23,9 @@ class _HealthSyncSettingsScreenState
   @override
   void initState() {
     super.initState();
-    final saved =
-        ref.read(databaseProvider).getSetting('hc_trailing_days', '30');
+    final saved = ref
+        .read(databaseProvider)
+        .getSetting('hc_trailing_days', '30');
     _selectedDays = int.tryParse(saved) == 90 ? 90 : 30;
   }
 
@@ -105,32 +106,44 @@ class _HealthSyncSettingsScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Google Health Connect',
-                          style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: context.sc.textPrimary)),
                       Text(
-                          st.isAvailable
-                              ? 'On-device health sync'
-                              : 'Not available on device',
-                          style: TextStyle(
-                              fontSize: 12, color: context.sc.textSecondary)),
+                        'Google Health Connect',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: context.sc.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        st.isAvailable
+                            ? 'On-device health sync'
+                            : 'Not available on device',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.sc.textSecondary,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 if (!connected)
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8)),
-                    child: Text(label,
-                        style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: color)),
+                      color: color.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -145,11 +158,13 @@ class _HealthSyncSettingsScreenState
                   foregroundColor: context.sc.buttonText,
                   minimumSize: const Size(double.infinity, 48),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-                child: const Text('Grant Read Permissions',
-                    style:
-                        TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                child: const Text(
+                  'Grant Read Permissions',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                ),
               ),
             ],
           ],
@@ -243,8 +258,8 @@ class _HealthSyncSettingsScreenState
                 onPressed: st.isSyncing
                     ? null
                     : () => ref
-                        .read(healthConnectSyncProvider.notifier)
-                        .syncNow(trailingDays: _selectedDays),
+                          .read(healthConnectSyncProvider.notifier)
+                          .syncNow(trailingDays: _selectedDays),
                 icon: st.isSyncing
                     ? const SizedBox(
                         width: 14,
@@ -315,7 +330,9 @@ class _HealthSyncSettingsScreenState
                             side: BorderSide(color: context.sc.cardBorder),
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             textStyle: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w600),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -328,8 +345,8 @@ class _HealthSyncSettingsScreenState
                           onPressed: st.isSyncing
                               ? null
                               : () => ref
-                                  .read(healthConnectSyncProvider.notifier)
-                                  .syncNow(trailingDays: _selectedDays),
+                                    .read(healthConnectSyncProvider.notifier)
+                                    .syncNow(trailingDays: _selectedDays),
                           icon: const Icon(Icons.refresh_rounded, size: 14),
                           label: const Text('Retry'),
                           style: ElevatedButton.styleFrom(
@@ -337,7 +354,9 @@ class _HealthSyncSettingsScreenState
                             foregroundColor: context.sc.buttonText,
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             textStyle: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w700),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                             ),
@@ -389,26 +408,30 @@ class _HealthSyncSettingsScreenState
 
   Widget _buildChannelsCard(HealthSyncState sync) {
     Widget row(IconData icon, String title, String sub) => Row(
-          children: [
-            Icon(icon, color: context.sc.activeBlue, size: 18),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: context.sc.textPrimary)),
-                  Text(sub,
-                      style: TextStyle(
-                          fontSize: 11, color: context.sc.textSecondary)),
-                ],
+      children: [
+        Icon(icon, color: context.sc.activeBlue, size: 18),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: context.sc.textPrimary,
+                ),
               ),
-            ),
-          ],
-        );
+              Text(
+                sub,
+                style: TextStyle(fontSize: 11, color: context.sc.textSecondary),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -420,17 +443,26 @@ class _HealthSyncSettingsScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Supported Channels',
-              style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: context.sc.textPrimary)),
+          Text(
+            'Supported Channels',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: context.sc.textPrimary,
+            ),
+          ),
           const SizedBox(height: 12),
-          row(Icons.monitor_weight_rounded, 'Scale Body Weight',
-              'Smart scale daily logs feed trend weight'),
+          row(
+            Icons.monitor_weight_rounded,
+            'Scale Body Weight',
+            'Smart scale daily logs feed trend weight',
+          ),
           Divider(height: 16, color: context.sc.cardBorder),
-          row(Icons.directions_walk_rounded, 'Daily Steps',
-              'Reads daily step counts and step sources'),
+          row(
+            Icons.directions_walk_rounded,
+            'Daily Steps',
+            'Reads daily step counts and step sources',
+          ),
           Divider(height: 16, color: context.sc.cardBorder),
           Row(
             children: [
@@ -449,7 +481,9 @@ class _HealthSyncSettingsScreenState
                     Text(
                       'Log daily macros back to Health Connect.',
                       style: TextStyle(
-                          fontSize: 11, color: context.sc.textSecondary),
+                        fontSize: 11,
+                        color: context.sc.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -487,7 +521,10 @@ class _HealthSyncSettingsScreenState
             child: Text(
               'Health data is synced privately on-device for your signed-in Sique account.',
               style: TextStyle(
-                  fontSize: 11, color: context.sc.textSecondary, height: 1.4),
+                fontSize: 11,
+                color: context.sc.textSecondary,
+                height: 1.4,
+              ),
             ),
           ),
         ],

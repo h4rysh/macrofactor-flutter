@@ -30,8 +30,9 @@ enum SiqueSound {
 class AppSounds {
   AppSounds._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.h4rysh.sique/sounds');
+  static const MethodChannel _channel = MethodChannel(
+    'com.h4rysh.sique/sounds',
+  );
 
   /// User-controlled toggle synchronized by `soundEffectsEnabledProvider`.
   static bool enabled = true;
@@ -212,8 +213,11 @@ class AppSounds {
   }
 
   /// Dispatches a semantic [SiqueSound] intent.
-  static Future<void> trigger(SiqueSound sound,
-      {double volume = 1.0, double rate = 1.0}) {
+  static Future<void> trigger(
+    SiqueSound sound, {
+    double volume = 1.0,
+    double rate = 1.0,
+  }) {
     final name = soundName(sound);
     if (name == null) return Future<void>.value();
     return _dispatch(name, volume: volume, rate: rate);
@@ -223,8 +227,7 @@ class AppSounds {
   static Future<void> detent({
     double rate = 1.0,
     Duration minInterval = AppMotion.detentThrottle,
-  }) =>
-      _dispatch('detent', rate: rate, minDetentInterval: minInterval);
+  }) => _dispatch('detent', rate: rate, minDetentInterval: minInterval);
 
   /// Crisp tactile tap for steppers, chips, and segmented controls.
   static Future<void> tick({double rate = 1.0}) =>

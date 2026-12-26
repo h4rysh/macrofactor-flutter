@@ -5,67 +5,72 @@ import 'package:sique/domain/models/workout_stats.dart';
 
 void main() {
   group('Adversarial Boundary Dates & Calendar Edge Cases', () {
-    test('handles leap day (Feb 29) reference date and weekday partitioning',
-        () {
-      // 2024 is a leap year. Feb 29, 2024 is a Thursday (weekday 4).
-      // Week range: Monday 2024-02-26 to Sunday 2024-03-03.
-      final leapDay = DateTime(2024, 2, 29, 14, 30);
+    test(
+      'handles leap day (Feb 29) reference date and weekday partitioning',
+      () {
+        // 2024 is a leap year. Feb 29, 2024 is a Thursday (weekday 4).
+        // Week range: Monday 2024-02-26 to Sunday 2024-03-03.
+        final leapDay = DateTime(2024, 2, 29, 14, 30);
 
-      final sessions = [
-        // Monday Feb 26 (weekday 1)
-        WorkoutSession(
-          id: 's_leap_1',
-          source: WorkoutSource.hevy,
-          title: 'Monday Squats',
-          startTime: DateTime(2024, 2, 26, 8, 0),
-          endTime: DateTime(2024, 2, 26, 9, 0),
-          durationMinutes: 60,
-          caloriesBurned: 400.0,
-          createdAt: DateTime(2024, 2, 26, 9, 5),
-        ),
-        // Leap Day: Thursday Feb 29 (weekday 4)
-        WorkoutSession(
-          id: 's_leap_2',
-          source: WorkoutSource.hevy,
-          title: 'Leap Day Bench',
-          startTime: DateTime(2024, 2, 29, 12, 0),
-          endTime: DateTime(2024, 2, 29, 13, 0),
-          durationMinutes: 60,
-          caloriesBurned: 450.0,
-          createdAt: DateTime(2024, 2, 29, 13, 5),
-        ),
-        // Sunday March 3 (weekday 7)
-        WorkoutSession(
-          id: 's_leap_3',
-          source: WorkoutSource.healthConnect,
-          title: 'Sunday Trail Run',
-          startTime: DateTime(2024, 3, 3, 18, 0),
-          endTime: DateTime(2024, 3, 3, 18, 45),
-          durationMinutes: 45,
-          caloriesBurned: 380.0,
-          createdAt: DateTime(2024, 3, 3, 18, 50),
-        ),
-        // Previous week: Sunday Feb 25 (outside current week)
-        WorkoutSession(
-          id: 's_leap_4',
-          source: WorkoutSource.hevy,
-          title: 'Previous Sunday',
-          startTime: DateTime(2024, 2, 25, 10, 0),
-          endTime: DateTime(2024, 2, 25, 11, 0),
-          durationMinutes: 60,
-          caloriesBurned: 410.0,
-          createdAt: DateTime(2024, 2, 25, 11, 5),
-        ),
-      ];
+        final sessions = [
+          // Monday Feb 26 (weekday 1)
+          WorkoutSession(
+            id: 's_leap_1',
+            source: WorkoutSource.hevy,
+            title: 'Monday Squats',
+            startTime: DateTime(2024, 2, 26, 8, 0),
+            endTime: DateTime(2024, 2, 26, 9, 0),
+            durationMinutes: 60,
+            caloriesBurned: 400.0,
+            createdAt: DateTime(2024, 2, 26, 9, 5),
+          ),
+          // Leap Day: Thursday Feb 29 (weekday 4)
+          WorkoutSession(
+            id: 's_leap_2',
+            source: WorkoutSource.hevy,
+            title: 'Leap Day Bench',
+            startTime: DateTime(2024, 2, 29, 12, 0),
+            endTime: DateTime(2024, 2, 29, 13, 0),
+            durationMinutes: 60,
+            caloriesBurned: 450.0,
+            createdAt: DateTime(2024, 2, 29, 13, 5),
+          ),
+          // Sunday March 3 (weekday 7)
+          WorkoutSession(
+            id: 's_leap_3',
+            source: WorkoutSource.healthConnect,
+            title: 'Sunday Trail Run',
+            startTime: DateTime(2024, 3, 3, 18, 0),
+            endTime: DateTime(2024, 3, 3, 18, 45),
+            durationMinutes: 45,
+            caloriesBurned: 380.0,
+            createdAt: DateTime(2024, 3, 3, 18, 50),
+          ),
+          // Previous week: Sunday Feb 25 (outside current week)
+          WorkoutSession(
+            id: 's_leap_4',
+            source: WorkoutSource.hevy,
+            title: 'Previous Sunday',
+            startTime: DateTime(2024, 2, 25, 10, 0),
+            endTime: DateTime(2024, 2, 25, 11, 0),
+            durationMinutes: 60,
+            caloriesBurned: 410.0,
+            createdAt: DateTime(2024, 2, 25, 11, 5),
+          ),
+        ];
 
-      final stats = WorkoutStats.fromSessions(sessions, referenceDate: leapDay);
+        final stats = WorkoutStats.fromSessions(
+          sessions,
+          referenceDate: leapDay,
+        );
 
-      expect(stats.totalWorkouts, equals(4));
-      expect(stats.workoutsThisWeek, equals(3));
-      expect(stats.activeDaysThisWeek, equals({1, 4, 7}));
-      expect(stats.totalDurationMinutes, equals(225));
-      expect(stats.totalCaloriesBurned, equals(1640.0));
-    });
+        expect(stats.totalWorkouts, equals(4));
+        expect(stats.workoutsThisWeek, equals(3));
+        expect(stats.activeDaysThisWeek, equals({1, 4, 7}));
+        expect(stats.totalDurationMinutes, equals(225));
+        expect(stats.totalCaloriesBurned, equals(1640.0));
+      },
+    );
 
     test('handles trailing 28-day window across leap year February', () {
       // Reference date: March 1, 2024 (day after leap day).
@@ -145,8 +150,10 @@ void main() {
         ),
       ];
 
-      final stats =
-          WorkoutStats.fromSessions(sessions, referenceDate: newYearsDay);
+      final stats = WorkoutStats.fromSessions(
+        sessions,
+        referenceDate: newYearsDay,
+      );
 
       expect(stats.totalWorkouts, equals(3));
       expect(stats.workoutsThisWeek, equals(3));
@@ -160,8 +167,9 @@ void main() {
       final refDate = DateTime(2026, 10, 14, 12, 0);
 
       final exactStartOfWeek = DateTime(2026, 10, 12, 0, 0, 0, 0, 0);
-      final oneMicroBeforeStart =
-          exactStartOfWeek.subtract(const Duration(microseconds: 1));
+      final oneMicroBeforeStart = exactStartOfWeek.subtract(
+        const Duration(microseconds: 1),
+      );
       final exactEndOfWeek = DateTime(2026, 10, 18, 23, 59, 59, 0, 999);
       final oneMicroAfterEnd = DateTime(2026, 10, 19, 0, 0, 0, 0, 0);
 
@@ -234,8 +242,9 @@ void main() {
       expect(zeroSession.duration, equals(Duration.zero));
       expect(zeroSession.formattedDuration, equals('0m'));
 
-      final stats = WorkoutStats.fromSessions([zeroSession],
-          referenceDate: DateTime(2026, 10, 15));
+      final stats = WorkoutStats.fromSessions([
+        zeroSession,
+      ], referenceDate: DateTime(2026, 10, 15));
       expect(stats.totalWorkouts, equals(1));
       expect(stats.totalDurationMinutes, equals(0));
       expect(stats.averageDurationMinutes, equals(0.0));
@@ -276,8 +285,9 @@ void main() {
         createdAt: DateTime(2026, 10, 15, 10, 0),
       );
 
-      final stats = WorkoutStats.fromSessions([negSession],
-          referenceDate: DateTime(2026, 10, 15));
+      final stats = WorkoutStats.fromSessions([
+        negSession,
+      ], referenceDate: DateTime(2026, 10, 15));
       expect(stats.totalDurationMinutes, equals(-30));
       expect(stats.totalCaloriesBurned, equals(-150.0));
       expect(stats.averageDurationMinutes, equals(-30.0));
@@ -288,206 +298,224 @@ void main() {
   });
 
   group('Adversarial Empty Lists and Deduplication', () {
-    test('WorkoutStats.fromSessions with empty list returns WorkoutStats.empty',
-        () {
-      final stats = WorkoutStats.fromSessions(const []);
-      expect(
+    test(
+      'WorkoutStats.fromSessions with empty list returns WorkoutStats.empty',
+      () {
+        final stats = WorkoutStats.fromSessions(const []);
+        expect(
           identical(stats, WorkoutStats.empty) || stats == WorkoutStats.empty,
-          isTrue);
-      expect(stats.totalWorkouts, equals(0));
-      expect(stats.recentWorkouts, isEmpty);
-      expect(stats.activeDaysThisWeek, isEmpty);
-    });
+          isTrue,
+        );
+        expect(stats.totalWorkouts, equals(0));
+        expect(stats.recentWorkouts, isEmpty);
+        expect(stats.activeDaysThisWeek, isEmpty);
+      },
+    );
 
     test(
-        'deduplicates activeDaysThisWeek when multiple workouts occur on the same day',
-        () {
-      final refDate = DateTime(2026, 10, 14, 20, 0); // Wednesday
+      'deduplicates activeDaysThisWeek when multiple workouts occur on the same day',
+      () {
+        final refDate = DateTime(2026, 10, 14, 20, 0); // Wednesday
 
-      final sessions = [
-        // Two sessions on Wednesday morning and evening
-        WorkoutSession(
-          id: 's_wed_1',
-          source: WorkoutSource.hevy,
-          title: 'Morning Chest',
-          startTime: DateTime(2026, 10, 14, 7, 0),
-          endTime: DateTime(2026, 10, 14, 8, 0),
-          durationMinutes: 60,
-          caloriesBurned: 400.0,
-          createdAt: DateTime(2026, 10, 14, 8, 5),
-        ),
-        WorkoutSession(
-          id: 's_wed_2',
-          source: WorkoutSource.healthConnect,
-          title: 'Evening Run',
-          startTime: DateTime(2026, 10, 14, 18, 0),
-          endTime: DateTime(2026, 10, 14, 18, 45),
-          durationMinutes: 45,
-          caloriesBurned: 350.0,
-          createdAt: DateTime(2026, 10, 14, 18, 50),
-        ),
-      ];
+        final sessions = [
+          // Two sessions on Wednesday morning and evening
+          WorkoutSession(
+            id: 's_wed_1',
+            source: WorkoutSource.hevy,
+            title: 'Morning Chest',
+            startTime: DateTime(2026, 10, 14, 7, 0),
+            endTime: DateTime(2026, 10, 14, 8, 0),
+            durationMinutes: 60,
+            caloriesBurned: 400.0,
+            createdAt: DateTime(2026, 10, 14, 8, 5),
+          ),
+          WorkoutSession(
+            id: 's_wed_2',
+            source: WorkoutSource.healthConnect,
+            title: 'Evening Run',
+            startTime: DateTime(2026, 10, 14, 18, 0),
+            endTime: DateTime(2026, 10, 14, 18, 45),
+            durationMinutes: 45,
+            caloriesBurned: 350.0,
+            createdAt: DateTime(2026, 10, 14, 18, 50),
+          ),
+        ];
 
-      final stats = WorkoutStats.fromSessions(sessions, referenceDate: refDate);
-      expect(stats.workoutsThisWeek, equals(2));
-      // Weekday 3 (Wednesday) should appear only once
-      expect(stats.activeDaysThisWeek, equals({3}));
-      expect(stats.activeDaysThisWeek.length, equals(1));
-    });
+        final stats = WorkoutStats.fromSessions(
+          sessions,
+          referenceDate: refDate,
+        );
+        expect(stats.workoutsThisWeek, equals(2));
+        // Weekday 3 (Wednesday) should appear only once
+        expect(stats.activeDaysThisWeek, equals({3}));
+        expect(stats.activeDaysThisWeek.length, equals(1));
+      },
+    );
 
-    test('handles recentLimit variations (0, greater than total, negative)',
-        () {
-      final refDate = DateTime(2026, 10, 15, 12, 0);
-      final sessions = List.generate(
-        5,
-        (i) => WorkoutSession(
-          id: 'session_$i',
-          source: WorkoutSource.hevy,
-          title: 'Workout $i',
-          startTime: DateTime(2026, 10, 10 + i, 9, 0),
-          endTime: DateTime(2026, 10, 10 + i, 10, 0),
-          durationMinutes: 60,
-          caloriesBurned: 400.0,
-          createdAt: DateTime(2026, 10, 10 + i, 10, 5),
-        ),
-      );
+    test(
+      'handles recentLimit variations (0, greater than total, negative)',
+      () {
+        final refDate = DateTime(2026, 10, 15, 12, 0);
+        final sessions = List.generate(
+          5,
+          (i) => WorkoutSession(
+            id: 'session_$i',
+            source: WorkoutSource.hevy,
+            title: 'Workout $i',
+            startTime: DateTime(2026, 10, 10 + i, 9, 0),
+            endTime: DateTime(2026, 10, 10 + i, 10, 0),
+            durationMinutes: 60,
+            caloriesBurned: 400.0,
+            createdAt: DateTime(2026, 10, 10 + i, 10, 5),
+          ),
+        );
 
-      // recentLimit = 0
-      final statsZeroLimit = WorkoutStats.fromSessions(
-        sessions,
-        referenceDate: refDate,
-        recentLimit: 0,
-      );
-      expect(statsZeroLimit.recentWorkouts, isEmpty);
+        // recentLimit = 0
+        final statsZeroLimit = WorkoutStats.fromSessions(
+          sessions,
+          referenceDate: refDate,
+          recentLimit: 0,
+        );
+        expect(statsZeroLimit.recentWorkouts, isEmpty);
 
-      // recentLimit greater than session count
-      final statsLargeLimit = WorkoutStats.fromSessions(
-        sessions,
-        referenceDate: refDate,
-        recentLimit: 100,
-      );
-      expect(statsLargeLimit.recentWorkouts.length, equals(5));
+        // recentLimit greater than session count
+        final statsLargeLimit = WorkoutStats.fromSessions(
+          sessions,
+          referenceDate: refDate,
+          recentLimit: 100,
+        );
+        expect(statsLargeLimit.recentWorkouts.length, equals(5));
 
-      // recentLimit < 0 throws ArgumentError in List.take()
-      expect(
-        () => WorkoutStats.fromSessions(sessions,
-            referenceDate: refDate, recentLimit: -1),
-        throwsA(isA<ArgumentError>()),
-      );
-    });
+        // recentLimit < 0 throws ArgumentError in List.take()
+        expect(
+          () => WorkoutStats.fromSessions(
+            sessions,
+            referenceDate: refDate,
+            recentLimit: -1,
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
+      },
+    );
   });
 
-  group('Adversarial String Ingestion, Unicode and SQL Injection Characters',
-      () {
+  group('Adversarial String Ingestion, Unicode and SQL Injection Characters', () {
     test(
-        'UserAccount and WorkoutSession preserve unicode, emojis, and special SQL characters',
-        () {
-      final complexUser = UserAccount(
-        id: "usr_'; DROP TABLE user_account_session; --",
-        googleUserId: 'gid_🚀🏋️',
-        displayName: 'Athleté José & René — "The Beast"',
-        email: 'athlete+special\'test"@fitness.io',
-        photoUrl:
-            'https://cdn.example.com/avatars/user?name=test&filter=true#anchor',
-        healthConnectEnabled: true,
-        lastHealthSyncTime: DateTime(2026, 10, 17, 12, 0),
-        createdAt: DateTime(2026, 10, 1, 8, 0),
-        updatedAt: DateTime(2026, 10, 17, 12, 0),
-        isAuthenticated: true,
-      );
+      'UserAccount and WorkoutSession preserve unicode, emojis, and special SQL characters',
+      () {
+        final complexUser = UserAccount(
+          id: "usr_'; DROP TABLE user_account_session; --",
+          googleUserId: 'gid_🚀🏋️',
+          displayName: 'Athleté José & René — "The Beast"',
+          email: 'athlete+special\'test"@fitness.io',
+          photoUrl:
+              'https://cdn.example.com/avatars/user?name=test&filter=true#anchor',
+          healthConnectEnabled: true,
+          lastHealthSyncTime: DateTime(2026, 10, 17, 12, 0),
+          createdAt: DateTime(2026, 10, 1, 8, 0),
+          updatedAt: DateTime(2026, 10, 17, 12, 0),
+          isAuthenticated: true,
+        );
 
-      final userMap = complexUser.toMap();
-      final restoredUser = UserAccount.fromMap(userMap);
-      expect(restoredUser.id, equals(complexUser.id));
-      expect(restoredUser.googleUserId, equals(complexUser.googleUserId));
-      expect(restoredUser.displayName, equals(complexUser.displayName));
-      expect(restoredUser.email, equals(complexUser.email));
-      expect(restoredUser.photoUrl, equals(complexUser.photoUrl));
+        final userMap = complexUser.toMap();
+        final restoredUser = UserAccount.fromMap(userMap);
+        expect(restoredUser.id, equals(complexUser.id));
+        expect(restoredUser.googleUserId, equals(complexUser.googleUserId));
+        expect(restoredUser.displayName, equals(complexUser.displayName));
+        expect(restoredUser.email, equals(complexUser.email));
+        expect(restoredUser.photoUrl, equals(complexUser.photoUrl));
 
-      final complexSession = WorkoutSession(
-        id: "sess_'; DELETE FROM workout_sessions; --",
-        source: 'hevy',
-        title: '🔥 PR Bench: 140kg x 5 @ RPE 9.5 🏋️‍♂️',
-        startTime: DateTime(2026, 10, 17, 9, 0),
-        endTime: DateTime(2026, 10, 17, 10, 15),
-        durationMinutes: 75,
-        caloriesBurned: 520.75,
-        notes:
-            "Line 1: Warmup\nLine 2: 5x5 'Heavy'\r\nLine 3: Cool-down & stretching\tDone!",
-        createdAt: DateTime(2026, 10, 17, 10, 20),
-      );
+        final complexSession = WorkoutSession(
+          id: "sess_'; DELETE FROM workout_sessions; --",
+          source: 'hevy',
+          title: '🔥 PR Bench: 140kg x 5 @ RPE 9.5 🏋️‍♂️',
+          startTime: DateTime(2026, 10, 17, 9, 0),
+          endTime: DateTime(2026, 10, 17, 10, 15),
+          durationMinutes: 75,
+          caloriesBurned: 520.75,
+          notes:
+              "Line 1: Warmup\nLine 2: 5x5 'Heavy'\r\nLine 3: Cool-down & stretching\tDone!",
+          createdAt: DateTime(2026, 10, 17, 10, 20),
+        );
 
-      final sessionMap = complexSession.toMap();
-      final restoredSession = WorkoutSession.fromMap(sessionMap);
-      expect(restoredSession.id, equals(complexSession.id));
-      expect(restoredSession.title, equals(complexSession.title));
-      expect(restoredSession.notes, equals(complexSession.notes));
-      expect(restoredSession, equals(complexSession));
-    });
+        final sessionMap = complexSession.toMap();
+        final restoredSession = WorkoutSession.fromMap(sessionMap);
+        expect(restoredSession.id, equals(complexSession.id));
+        expect(restoredSession.title, equals(complexSession.title));
+        expect(restoredSession.notes, equals(complexSession.notes));
+        expect(restoredSession, equals(complexSession));
+      },
+    );
   });
 
   group('Adversarial fromMap Error Handling and Type Safety', () {
     test(
-        'UserAccount.fromMap handles corrupted/unexpected types and invalid dates',
-        () {
-      final corruptedMap = {
-        'id': 'corrupted_1',
-        'google_user_id': '',
-        'display_name': 'Fallback Name',
-        'email': 'fallback@test.com',
-        'photo_url': null,
-        'health_connect_enabled': 0,
-        'last_health_sync_time': 'invalid-not-a-date-iso-string',
-        'created_at': 'corrupted-timestamp',
-        'updated_at': 'another-bad-date',
-      };
+      'UserAccount.fromMap handles corrupted/unexpected types and invalid dates',
+      () {
+        final corruptedMap = {
+          'id': 'corrupted_1',
+          'google_user_id': '',
+          'display_name': 'Fallback Name',
+          'email': 'fallback@test.com',
+          'photo_url': null,
+          'health_connect_enabled': 0,
+          'last_health_sync_time': 'invalid-not-a-date-iso-string',
+          'created_at': 'corrupted-timestamp',
+          'updated_at': 'another-bad-date',
+        };
 
-      final account = UserAccount.fromMap(corruptedMap);
-      expect(account.id, equals('corrupted_1'));
-      expect(account.lastHealthSyncTime, isNull);
-      expect(account.createdAt, isA<DateTime>());
-      expect(account.updatedAt, isA<DateTime>());
-      expect(account.isAuthenticated, isFalse);
-    });
-
-    test('WorkoutSession.fromMap handles missing optional attributes cleanly',
-        () {
-      final minimalSessionMap = {
-        'id': 'min_session_1',
-        'source': null,
-        'title': null,
-        'start_time': '2026-10-15T08:00:00.000',
-        'end_time': '2026-10-15T09:00:00.000',
-        'duration_minutes': null,
-        'calories_burned': null,
-        'notes': null,
-        'created_at': null,
-      };
-
-      final session = WorkoutSession.fromMap(minimalSessionMap);
-      expect(session.id, equals('min_session_1'));
-      expect(session.source,
-          equals(WorkoutSource.healthConnect)); // fallback default
-      expect(session.title, equals('Workout')); // fallback default
-      expect(session.durationMinutes, equals(0));
-      expect(session.caloriesBurned, equals(0.0));
-      expect(session.notes, isNull);
-      expect(session.createdAt, isA<DateTime>());
-    });
+        final account = UserAccount.fromMap(corruptedMap);
+        expect(account.id, equals('corrupted_1'));
+        expect(account.lastHealthSyncTime, isNull);
+        expect(account.createdAt, isA<DateTime>());
+        expect(account.updatedAt, isA<DateTime>());
+        expect(account.isAuthenticated, isFalse);
+      },
+    );
 
     test(
-        'WorkoutSession.fromMap falls back to epoch when start_time or end_time is invalid',
-        () {
-      final badDateMap = {
-        'id': 'bad_session_1',
-        'start_time': 'not-a-valid-iso-date',
-        'end_time': '2026-10-15T09:00:00.000',
-      };
+      'WorkoutSession.fromMap handles missing optional attributes cleanly',
+      () {
+        final minimalSessionMap = {
+          'id': 'min_session_1',
+          'source': null,
+          'title': null,
+          'start_time': '2026-10-15T08:00:00.000',
+          'end_time': '2026-10-15T09:00:00.000',
+          'duration_minutes': null,
+          'calories_burned': null,
+          'notes': null,
+          'created_at': null,
+        };
 
-      final session = WorkoutSession.fromMap(badDateMap);
-      expect(session.startTime, DateTime.fromMillisecondsSinceEpoch(0));
-      expect(session.endTime, DateTime(2026, 10, 15, 9, 0));
-    });
+        final session = WorkoutSession.fromMap(minimalSessionMap);
+        expect(session.id, equals('min_session_1'));
+        expect(
+          session.source,
+          equals(WorkoutSource.healthConnect),
+        ); // fallback default
+        expect(session.title, equals('Workout')); // fallback default
+        expect(session.durationMinutes, equals(0));
+        expect(session.caloriesBurned, equals(0.0));
+        expect(session.notes, isNull);
+        expect(session.createdAt, isA<DateTime>());
+      },
+    );
+
+    test(
+      'WorkoutSession.fromMap falls back to epoch when start_time or end_time is invalid',
+      () {
+        final badDateMap = {
+          'id': 'bad_session_1',
+          'start_time': 'not-a-valid-iso-date',
+          'end_time': '2026-10-15T09:00:00.000',
+        };
+
+        final session = WorkoutSession.fromMap(badDateMap);
+        expect(session.startTime, DateTime.fromMillisecondsSinceEpoch(0));
+        expect(session.endTime, DateTime(2026, 10, 15, 9, 0));
+      },
+    );
   });
 
   group('Adversarial Value Equality and Identity Contracts', () {

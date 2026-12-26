@@ -18,10 +18,7 @@ import 'package:sique/presentation/widgets/sique_tonal_card.dart';
 /// Interactive 7-day distribution bar chart showing Planned-vs-Logged daily
 /// calorie allocation, weekly energy conservation, and wildcard-safe `Rebalance Week`.
 class SevenDayDistributionChart extends ConsumerStatefulWidget {
-  const SevenDayDistributionChart({
-    super.key,
-    this.embedded = false,
-  });
+  const SevenDayDistributionChart({super.key, this.embedded = false});
 
   final bool embedded;
 
@@ -93,12 +90,15 @@ class _SevenDayDistributionChartState
     final scaleMax = max(allCalValues.fold<double>(0.0, max), 1.0);
 
     final hasLoggedInWeek = summary.days.any((d) => d.loggedKcal > 0);
-    final hasWildcardDay =
-        summary.days.any((d) => d.isCompletedWildcardBonusDay);
+    final hasWildcardDay = summary.days.any(
+      (d) => d.isCompletedWildcardBonusDay,
+    );
 
     final dayBreakdowns = summary.days
-        .map((d) =>
-            '${d.dayName}: planned ${d.plannedKcal.round()} kcal, logged ${d.loggedKcal.round()} kcal')
+        .map(
+          (d) =>
+              '${d.dayName}: planned ${d.plannedKcal.round()} kcal, logged ${d.loggedKcal.round()} kcal',
+        )
         .join('. ');
     final semanticsLabel =
         '7-Day Energy Allocation Chart. Total weekly calories: ${program.weeklyTotalCalories.round()} kcal. '
@@ -155,15 +155,9 @@ class _SevenDayDistributionChartState
                 borderColor: sc.accent.withValues(alpha: 0.65),
                 label: 'Planned',
               ),
-              _LegendDot(
-                color: sc.accent,
-                label: 'Logged',
-              ),
+              _LegendDot(color: sc.accent, label: 'Logged'),
               if (hasWildcardDay)
-                _LegendDot(
-                  color: sc.accentStrong,
-                  label: 'Wildcard Bonus',
-                ),
+                _LegendDot(color: sc.accentStrong, label: 'Wildcard Bonus'),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -172,8 +166,10 @@ class _SevenDayDistributionChartState
           LayoutBuilder(
             builder: (context, constraints) {
               final textExtra =
-                  (MediaQuery.textScalerOf(context).scale(12) - 12)
-                      .clamp(0.0, 36.0);
+                  (MediaQuery.textScalerOf(context).scale(12) - 12).clamp(
+                    0.0,
+                    36.0,
+                  );
               return Semantics(
                 label:
                     '7-day calorie distribution chart. Drag horizontally or tap a day bar to inspect.',
@@ -201,10 +197,11 @@ class _SevenDayDistributionChartState
                         final isSelected = idx == selectedIdx;
                         final isWorkout = day.isWorkoutDay;
 
-                        final safeDayCalories =
-                            day.calories.isFinite ? day.calories : 0.0;
-                        final plannedFactor =
-                            (safeDayCalories / scaleMax).clamp(0.15, 1.0);
+                        final safeDayCalories = day.calories.isFinite
+                            ? day.calories
+                            : 0.0;
+                        final plannedFactor = (safeDayCalories / scaleMax)
+                            .clamp(0.15, 1.0);
                         final loggedFactor = stats.loggedKcal <= 0
                             ? 0.0
                             : (stats.loggedKcal / scaleMax).clamp(0.06, 1.0);
@@ -213,8 +210,8 @@ class _SevenDayDistributionChartState
                         final loggedColor = stats.isCompletedWildcardBonusDay
                             ? sc.accentStrong
                             : isOverBudget
-                                ? sc.calmOverBudget
-                                : sc.accent;
+                            ? sc.calmOverBudget
+                            : sc.accent;
 
                         return Expanded(
                           child: Semantics(
@@ -227,18 +224,21 @@ class _SevenDayDistributionChartState
                               onTap: () =>
                                   _selectDay(context, idx, orderedDays),
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 3),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
                                 child: AnimatedScale(
-                                  scale: (isSelected &&
+                                  scale:
+                                      (isSelected &&
                                           !MediaQuery.disableAnimationsOf(
-                                              context))
+                                            context,
+                                          ))
                                       ? 1.06
                                       : 1.0,
                                   duration:
                                       MediaQuery.disableAnimationsOf(context)
-                                          ? Duration.zero
-                                          : AppMotion.fast,
+                                      ? Duration.zero
+                                      : AppMotion.fast,
                                   curve: AppMotion.expressiveOvershoot,
                                   alignment: Alignment.bottomCenter,
                                   child: Column(
@@ -257,7 +257,7 @@ class _SevenDayDistributionChartState
                                                 ? sc.accent
                                                 : sc.textSecondary,
                                             fontFeatures: const [
-                                              FontFeature.tabularFigures()
+                                              FontFeature.tabularFigures(),
                                             ],
                                           ),
                                         ),
@@ -267,37 +267,40 @@ class _SevenDayDistributionChartState
                                         child: RepaintBoundary(
                                           child: TweenAnimationBuilder<double>(
                                             tween: Tween<double>(
-                                              begin: MediaQuery
-                                                      .disableAnimationsOf(
-                                                          context)
+                                              begin:
+                                                  MediaQuery.disableAnimationsOf(
+                                                    context,
+                                                  )
                                                   ? plannedFactor
                                                   : 0.08,
                                               end: plannedFactor,
                                             ),
                                             duration:
                                                 MediaQuery.disableAnimationsOf(
-                                                        context)
-                                                    ? Duration.zero
-                                                    : const Duration(
-                                                            milliseconds: 280) +
-                                                        Duration(
-                                                          milliseconds:
-                                                              idx * 20,
-                                                        ),
+                                                  context,
+                                                )
+                                                ? Duration.zero
+                                                : const Duration(
+                                                        milliseconds: 280,
+                                                      ) +
+                                                      Duration(
+                                                        milliseconds: idx * 20,
+                                                      ),
                                             curve: AppMotion.easeOut,
                                             builder: (context, animPlanned, _) {
-                                              final animLogged = plannedFactor >
-                                                      0
+                                              final animLogged =
+                                                  plannedFactor > 0
                                                   ? (loggedFactor *
-                                                          (animPlanned /
-                                                              plannedFactor))
-                                                      .clamp(0.0, 1.0)
+                                                            (animPlanned /
+                                                                plannedFactor))
+                                                        .clamp(0.0, 1.0)
                                                   : 0.0;
-                                              final shellHeight =
-                                                  animPlanned.clamp(0.04, 1.0);
+                                              final shellHeight = animPlanned
+                                                  .clamp(0.04, 1.0);
                                               final fillHeight = animLogged
                                                   .clamp(0.04, shellHeight);
-                                              final isFullFill = animLogged >=
+                                              final isFullFill =
+                                                  animLogged >=
                                                   (animPlanned * 0.94);
                                               return Stack(
                                                 alignment:
@@ -308,31 +311,34 @@ class _SevenDayDistributionChartState
                                                     heightFactor: shellHeight,
                                                     widthFactor: 1.0,
                                                     child: AnimatedContainer(
-                                                      duration: MediaQuery
-                                                              .disableAnimationsOf(
-                                                                  context)
+                                                      duration:
+                                                          MediaQuery.disableAnimationsOf(
+                                                            context,
+                                                          )
                                                           ? Duration.zero
                                                           : AppMotion.fast,
                                                       decoration: BoxDecoration(
                                                         color: hasLoggedInWeek
                                                             ? (isWorkout
-                                                                ? sc.accent
-                                                                    .withValues(
-                                                                        alpha:
-                                                                            0.16)
-                                                                : sc
-                                                                    .cardElevated)
-                                                            : (isSelected
-                                                                ? sc.accent
-                                                                : isWorkout
-                                                                    ? sc.accent
+                                                                  ? sc.accent
                                                                         .withValues(
-                                                                            alpha:
-                                                                                0.28)
-                                                                    : sc.cardElevated),
+                                                                          alpha:
+                                                                              0.16,
+                                                                        )
+                                                                  : sc.cardElevated)
+                                                            : (isSelected
+                                                                  ? sc.accent
+                                                                  : isWorkout
+                                                                  ? sc.accent
+                                                                        .withValues(
+                                                                          alpha:
+                                                                              0.28,
+                                                                        )
+                                                                  : sc.cardElevated),
                                                         borderRadius:
-                                                            BorderRadius
-                                                                .circular(8),
+                                                            BorderRadius.circular(
+                                                              8,
+                                                            ),
                                                       ),
                                                     ),
                                                   ),
@@ -343,26 +349,24 @@ class _SevenDayDistributionChartState
                                                       widthFactor: 1.0,
                                                       child: Padding(
                                                         padding:
-                                                            const EdgeInsets
-                                                                .all(1.0),
+                                                            const EdgeInsets.all(
+                                                              1.0,
+                                                            ),
                                                         child: Container(
-                                                          decoration:
-                                                              BoxDecoration(
+                                                          decoration: BoxDecoration(
                                                             color: loggedColor,
                                                             borderRadius:
-                                                                BorderRadius
-                                                                    .vertical(
-                                                              bottom:
-                                                                  const Radius
-                                                                      .circular(
-                                                                      7),
-                                                              top: Radius
-                                                                  .circular(
-                                                                isFullFill
-                                                                    ? 7
-                                                                    : 4,
-                                                              ),
-                                                            ),
+                                                                BorderRadius.vertical(
+                                                                  bottom:
+                                                                      const Radius.circular(
+                                                                        7,
+                                                                      ),
+                                                                  top: Radius.circular(
+                                                                    isFullFill
+                                                                        ? 7
+                                                                        : 4,
+                                                                  ),
+                                                                ),
                                                           ),
                                                         ),
                                                       ),
@@ -374,26 +378,28 @@ class _SevenDayDistributionChartState
                                                           .clamp(0.04, 1.0),
                                                       widthFactor: 1.0,
                                                       child: AnimatedContainer(
-                                                        duration: MediaQuery
-                                                                .disableAnimationsOf(
-                                                                    context)
+                                                        duration:
+                                                            MediaQuery.disableAnimationsOf(
+                                                              context,
+                                                            )
                                                             ? Duration.zero
                                                             : AppMotion.fast,
-                                                        decoration:
-                                                            BoxDecoration(
+                                                        decoration: BoxDecoration(
                                                           borderRadius:
-                                                              BorderRadius
-                                                                  .circular(8),
+                                                              BorderRadius.circular(
+                                                                8,
+                                                              ),
                                                           border: Border.all(
                                                             color: isSelected
                                                                 ? sc.accent
                                                                 : hasLoggedInWeek
-                                                                    ? sc.accent
-                                                                        .withValues(
-                                                                            alpha:
-                                                                                0.32)
-                                                                    : Colors
-                                                                        .transparent,
+                                                                ? sc.accent
+                                                                      .withValues(
+                                                                        alpha:
+                                                                            0.32,
+                                                                      )
+                                                                : Colors
+                                                                      .transparent,
                                                             width: isSelected
                                                                 ? 1.5
                                                                 : 1.0,
@@ -494,7 +500,9 @@ class _SevenDayDistributionChartState
                           if (selectedDayStats.isCompletedWildcardBonusDay)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: sc.accentSoft,
                                 borderRadius: BorderRadius.circular(6),
@@ -621,8 +629,9 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(3),
-            border:
-                borderColor != null ? Border.all(color: borderColor!) : null,
+            border: borderColor != null
+                ? Border.all(color: borderColor!)
+                : null,
           ),
         ),
         const SizedBox(width: 5),

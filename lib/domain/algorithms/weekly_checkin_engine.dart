@@ -120,8 +120,11 @@ class WeeklyCheckInEngine {
       );
     }
 
-    final currentDay =
-        DateTime(currentDate.year, currentDate.month, currentDate.day);
+    final currentDay = DateTime(
+      currentDate.year,
+      currentDate.month,
+      currentDate.day,
+    );
     final lastDay = DateTime(
       currentProgram.lastCheckInDate.year,
       currentProgram.lastCheckInDate.month,
@@ -199,7 +202,8 @@ class WeeklyCheckInEngine {
     final currentDay = DateTime(evalDate.year, evalDate.month, evalDate.day);
     final programLastCheckIn = currentProgram.lastCheckInDate;
     final cooldownLastCheckIn = snapshot.cooldowns.lastCheckInDate;
-    final lastCheckInRaw = (cooldownLastCheckIn != null &&
+    final lastCheckInRaw =
+        (cooldownLastCheckIn != null &&
             cooldownLastCheckIn.isAfter(programLastCheckIn))
         ? cooldownLastCheckIn
         : programLastCheckIn;
@@ -212,7 +216,8 @@ class WeeklyCheckInEngine {
     final isDue = daysSinceCheckIn >= 7;
     final daysUntilNext = isDue ? 0 : (7 - daysSinceCheckIn).clamp(0, 7);
 
-    final partialExcludedCount = excludedPartialDaysCount ??
+    final partialExcludedCount =
+        excludedPartialDaysCount ??
         driverSummary?.partialSuspectDaysCount ??
         math.max(
           0,
@@ -221,16 +226,17 @@ class WeeklyCheckInEngine {
 
     final goalStartDate =
         snapshot.cooldowns.programCreatedAt ?? currentProgram.createdAt;
-    final inGoalStartCooldown = snapshot.cooldowns.isIn14dGoalStartCooldown ||
+    final inGoalStartCooldown =
+        snapshot.cooldowns.isIn14dGoalStartCooldown ||
         WeeklyCheckInHelpers.isWithin14Days(currentDay, goalStartDate);
     final inDietBreakOrRefeedCooldown =
         snapshot.cooldowns.isIn14dDietBreakOrRefeedCooldown ||
-            WeeklyCheckInHelpers.isWithin14Days(
-              currentDay,
-              snapshot.cooldowns.lastDietBreakOrRefeedDate,
-            ) ||
-            profile.isInDietBreak ||
-            profile.reverseDietPacing != 'none';
+        WeeklyCheckInHelpers.isWithin14Days(
+          currentDay,
+          snapshot.cooldowns.lastDietBreakOrRefeedDate,
+        ) ||
+        profile.isInDietBreak ||
+        profile.reverseDietPacing != 'none';
     final inAny14dCooldown = inGoalStartCooldown || inDietBreakOrRefeedCooldown;
 
     final challengeSeed = fnv1a32FromParts([
@@ -239,12 +245,9 @@ class WeeklyCheckInEngine {
       currentProgram.id,
       proposedChallenges.map((c) => c.id).join(','),
     ]);
-    final frozenProgramId = 'prog_${currentDay.millisecondsSinceEpoch}_'
-        '${fnv1a32FromParts([
-          profile.id,
-          snapshot.asOfDateStr,
-          currentProgram.id,
-        ])}';
+    final frozenProgramId =
+        'prog_${currentDay.millisecondsSinceEpoch}_'
+        '${fnv1a32FromParts([profile.id, snapshot.asOfDateStr, currentProgram.id])}';
 
     if (profile.programMode == ProgramMode.manual) {
       return _buildManualRecommendationV2(
@@ -266,7 +269,8 @@ class WeeklyCheckInEngine {
     final velocity14dPct = snapshot.weightTrend.weeklyTrendVelocity14dPct;
     final lossVelocity14dPct = velocity14dPct != null ? -velocity14dPct : 0.0;
     final isCoached = profile.programMode == ProgramMode.coached;
-    final isRapidFatLoss = isCoached &&
+    final isRapidFatLoss =
+        isCoached &&
         profile.goalType == GoalType.fatLoss &&
         !inAny14dCooldown &&
         lossVelocity14dPct > 1.0;
@@ -319,7 +323,8 @@ class WeeklyCheckInEngine {
     final activeWeekdays = snapshot.workouts.activeWeekdays7d
         .where((d) => d >= 1 && d <= 7)
         .toSet();
-    final shouldOfferWorkoutSync = isCoached &&
+    final shouldOfferWorkoutSync =
+        isCoached &&
         activeWeekdays.isNotEmpty &&
         activeWeekdays.length < 7 &&
         !WeeklyCheckInHelpers.sameIntSet(
@@ -330,7 +335,8 @@ class WeeklyCheckInEngine {
 
     final overshootPct = snapshot.nutrition7d.weekendOvershootPct;
     final weekendDelta = snapshot.nutrition7d.weekendCalorieDelta;
-    final shouldOfferWeekendShift = isCoached &&
+    final shouldOfferWeekendShift =
+        isCoached &&
         !profile.isInDietBreak &&
         currentProgram.allocationType != DayAllocationType.weekendShift &&
         overshootPct != null &&
@@ -346,7 +352,8 @@ class WeeklyCheckInEngine {
           title: protection.deficitSoftened
               ? 'Protein Protection & Deficit Reduction (-0.25%/wk)'
               : 'Protein Protection',
-          description: protection.proteinInsight ??
+          description:
+              protection.proteinInsight ??
               'Step protein tier up to preserve lean body mass.',
           isEnabled: true,
           calorieEffectKcal: protection.softenedCalories != null

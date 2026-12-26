@@ -17,27 +17,28 @@ void main() {
     });
 
     test(
-        'UserAccount.fromGoogle creates authenticated user with active session',
-        () {
-      final now = DateTime(2026, 10, 17, 12, 0);
-      final user = UserAccount.fromGoogle(
-        googleUserId: 'google_12345',
-        displayName: 'Jane Doe',
-        email: 'jane.doe@example.com',
-        photoUrl: 'https://example.com/jane.jpg',
-        healthConnectEnabled: true,
-        lastHealthSyncTime: now,
-      );
+      'UserAccount.fromGoogle creates authenticated user with active session',
+      () {
+        final now = DateTime(2026, 10, 17, 12, 0);
+        final user = UserAccount.fromGoogle(
+          googleUserId: 'google_12345',
+          displayName: 'Jane Doe',
+          email: 'jane.doe@example.com',
+          photoUrl: 'https://example.com/jane.jpg',
+          healthConnectEnabled: true,
+          lastHealthSyncTime: now,
+        );
 
-      expect(user.id, equals('active_session'));
-      expect(user.googleUserId, equals('google_12345'));
-      expect(user.displayName, equals('Jane Doe'));
-      expect(user.email, equals('jane.doe@example.com'));
-      expect(user.photoUrl, equals('https://example.com/jane.jpg'));
-      expect(user.healthConnectEnabled, isTrue);
-      expect(user.lastHealthSyncTime, equals(now));
-      expect(user.isAuthenticated, isTrue);
-    });
+        expect(user.id, equals('active_session'));
+        expect(user.googleUserId, equals('google_12345'));
+        expect(user.displayName, equals('Jane Doe'));
+        expect(user.email, equals('jane.doe@example.com'));
+        expect(user.photoUrl, equals('https://example.com/jane.jpg'));
+        expect(user.healthConnectEnabled, isTrue);
+        expect(user.lastHealthSyncTime, equals(now));
+        expect(user.isAuthenticated, isTrue);
+      },
+    );
 
     test('toMap and fromMap serialize and deserialize accurately', () {
       final created = DateTime(2026, 10, 10, 8, 30);
@@ -75,7 +76,9 @@ void main() {
       expect(deserialized.email, equals(user.email));
       expect(deserialized.photoUrl, equals(user.photoUrl));
       expect(
-          deserialized.healthConnectEnabled, equals(user.healthConnectEnabled));
+        deserialized.healthConnectEnabled,
+        equals(user.healthConnectEnabled),
+      );
       expect(deserialized.lastHealthSyncTime, equals(user.lastHealthSyncTime));
       expect(deserialized.createdAt, equals(user.createdAt));
       expect(deserialized.updatedAt, equals(user.updatedAt));
@@ -97,36 +100,38 @@ void main() {
       expect(user.isAuthenticated, isFalse);
     });
 
-    test('copyWith updates fields and clears nullable values when specified',
-        () {
-      final initial = UserAccount.fromGoogle(
-        googleUserId: 'gid_1',
-        displayName: 'Initial Name',
-        email: 'init@test.com',
-        photoUrl: 'https://test.com/photo.png',
-        healthConnectEnabled: false,
-        lastHealthSyncTime: DateTime(2026, 10, 1),
-      );
+    test(
+      'copyWith updates fields and clears nullable values when specified',
+      () {
+        final initial = UserAccount.fromGoogle(
+          googleUserId: 'gid_1',
+          displayName: 'Initial Name',
+          email: 'init@test.com',
+          photoUrl: 'https://test.com/photo.png',
+          healthConnectEnabled: false,
+          lastHealthSyncTime: DateTime(2026, 10, 1),
+        );
 
-      final updated = initial.copyWith(
-        displayName: 'Updated Name',
-        healthConnectEnabled: true,
-      );
+        final updated = initial.copyWith(
+          displayName: 'Updated Name',
+          healthConnectEnabled: true,
+        );
 
-      expect(updated.displayName, equals('Updated Name'));
-      expect(updated.healthConnectEnabled, isTrue);
-      expect(updated.email, equals('init@test.com'));
-      expect(updated.photoUrl, equals('https://test.com/photo.png'));
+        expect(updated.displayName, equals('Updated Name'));
+        expect(updated.healthConnectEnabled, isTrue);
+        expect(updated.email, equals('init@test.com'));
+        expect(updated.photoUrl, equals('https://test.com/photo.png'));
 
-      final cleared = updated.copyWith(
-        clearPhotoUrl: true,
-        clearLastSyncTime: true,
-      );
+        final cleared = updated.copyWith(
+          clearPhotoUrl: true,
+          clearLastSyncTime: true,
+        );
 
-      expect(cleared.photoUrl, isNull);
-      expect(cleared.lastHealthSyncTime, isNull);
-      expect(cleared.displayName, equals('Updated Name'));
-    });
+        expect(cleared.photoUrl, isNull);
+        expect(cleared.lastHealthSyncTime, isNull);
+        expect(cleared.displayName, equals('Updated Name'));
+      },
+    );
 
     test('equality and hashCode support value semantics', () {
       final t1 = DateTime(2026, 1, 1);

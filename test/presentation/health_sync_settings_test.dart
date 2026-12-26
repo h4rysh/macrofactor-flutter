@@ -9,10 +9,7 @@ import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/health_sync_settings_screen.dart';
 
 class FakeHealthSyncAdapter implements HealthSyncAdapter {
-  FakeHealthSyncAdapter({
-    this.available = true,
-    this.permissions = true,
-  });
+  FakeHealthSyncAdapter({this.available = true, this.permissions = true});
 
   bool available;
   bool permissions;
@@ -55,8 +52,7 @@ class FakeHealthSyncAdapter implements HealthSyncAdapter {
   Future<Map<String, ({int steps, String stepSource})>> fetchDailyStepsRange({
     required DateTime startTime,
     required DateTime endTime,
-  }) async =>
-      const {};
+  }) async => const {};
 }
 
 void main() {
@@ -79,9 +75,7 @@ void main() {
         databaseProvider.overrideWithValue(db),
         healthSyncAdapterProvider.overrideWithValue(effectiveAdapter),
       ],
-      child: const MaterialApp(
-        home: HealthSyncSettingsScreen(),
-      ),
+      child: const MaterialApp(home: HealthSyncSettingsScreen()),
     );
   }
 
@@ -95,8 +89,9 @@ void main() {
   }
 
   group('HealthSyncSettingsScreen Widget Tests', () {
-    testWidgets('renders all cards, titles, channels, and privacy notice',
-        (tester) async {
+    testWidgets('renders all cards, titles, channels, and privacy notice', (
+      tester,
+    ) async {
       configureViewport(tester);
 
       await tester.pumpWidget(buildTestableWidget());
@@ -139,21 +134,23 @@ void main() {
     });
 
     testWidgets(
-        'health_sync_auto_status updates timeframe text when 90d selected',
-        (tester) async {
-      configureViewport(tester);
+      'health_sync_auto_status updates timeframe text when 90d selected',
+      (tester) async {
+        configureViewport(tester);
 
-      await tester.pumpWidget(buildTestableWidget());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(buildTestableWidget());
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('90 Days'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('90 Days'));
+        await tester.pumpAndSettle();
 
-      expect(find.textContaining('last 90 days'), findsOneWidget);
-    });
+        expect(find.textContaining('last 90 days'), findsOneWidget);
+      },
+    );
 
-    testWidgets('renders permission prompt when permission is missing',
-        (tester) async {
+    testWidgets('renders permission prompt when permission is missing', (
+      tester,
+    ) async {
       configureViewport(tester);
 
       final unpermittedAdapter = FakeHealthSyncAdapter(

@@ -19,7 +19,8 @@ class Card04ActivityTraining extends StatefulWidget {
   final void Function({
     required String dailyActivity,
     required Set<int> workoutDays,
-  }) onActivityTrainingChanged;
+  })
+  onActivityTrainingChanged;
   final VoidCallback onNext;
 
   @override
@@ -125,19 +126,19 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
               const SizedBox(height: 6),
               Text(
                 'Sets your starting daily burn.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: context.sc.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
               ),
               const SizedBox(height: 18),
 
               // Section 1: Daily Activity (NEAT)
-              Text('Daily Baseline Activity (Non-Exercise)',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Daily Baseline Activity (Non-Exercise)',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               _buildActivityOption(
                 slug: 'sedentary',
@@ -169,11 +170,14 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
               const SizedBox(height: 22),
 
               // Section 2: Weekly Training
-              Text('Weekly Training Frequency',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Weekly Training Frequency',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(16),
@@ -188,11 +192,14 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Weekly Training',
-                            style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: context.sc.textPrimary)),
+                        Text(
+                          'Weekly Training',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: context.sc.textPrimary,
+                          ),
+                        ),
                         Flexible(
                           child: Text(
                             _workoutCount == 0
@@ -304,16 +311,19 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
                                 child: AnimatedContainer(
                                   duration:
                                       MediaQuery.disableAnimationsOf(context)
-                                          ? Duration.zero
-                                          : const Duration(milliseconds: 160),
-                                  constraints:
-                                      const BoxConstraints(minHeight: 48),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 8),
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 160),
+                                  constraints: const BoxConstraints(
+                                    minHeight: 48,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: isTraining
-                                        ? context.sc.activeBlue
-                                            .withValues(alpha: 0.18)
+                                        ? context.sc.activeBlue.withValues(
+                                            alpha: 0.18,
+                                          )
                                         : context.sc.cardElevated,
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
@@ -459,8 +469,11 @@ class _Card04ActivityTrainingState extends State<Card04ActivityTraining> {
               ),
             ),
             if (isSelected)
-              Icon(Icons.check_circle_rounded,
-                  color: context.sc.activeBlue, size: 20),
+              Icon(
+                Icons.check_circle_rounded,
+                color: context.sc.activeBlue,
+                size: 20,
+              ),
           ],
         ),
       ),

@@ -185,7 +185,8 @@ class StrategyPreferencesSection extends ConsumerWidget {
     ref.watch(challengeSettingsRevisionProvider);
 
     final uid = db.currentUserId;
-    final extremeEnabled = db.settingsDao
+    final extremeEnabled =
+        db.settingsDao
             .getSetting(
               'challenges_extreme_wildcards_enabled',
               'false',
@@ -193,8 +194,10 @@ class StrategyPreferencesSection extends ConsumerWidget {
             )
             .toLowerCase() ==
         'true';
-    final retiredCount =
-        ChallengeSlotReplacer.loadRetiredTemplateIds(db, uid).length;
+    final retiredCount = ChallengeSlotReplacer.loadRetiredTemplateIds(
+      db,
+      uid,
+    ).length;
 
     return SiqueTonalCard(
       borderRadius: AppRadii.cardLarge,
@@ -213,10 +216,7 @@ class StrategyPreferencesSection extends ConsumerWidget {
           const SizedBox(height: AppSpacing.md),
 
           // Dietary Pattern
-          const Text(
-            'Dietary Pattern',
-            style: AppTypography.titleSmall,
-          ),
+          const Text('Dietary Pattern', style: AppTypography.titleSmall),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.sm,
@@ -229,13 +229,13 @@ class StrategyPreferencesSection extends ConsumerWidget {
                   semanticLabel: '${opt.label} diet pattern',
                   onTap: () {
                     db.setSetting('dietary_preference', opt.slug);
-                    ref.read(userProfileProvider.notifier).updateProfile(
+                    ref
+                        .read(userProfileProvider.notifier)
+                        .updateProfile(
                           profile.copyWith(dietType: opt.slug),
                           regenerateProgram: false,
                         );
-                    ref
-                        .read(challengeSettingsRevisionProvider.notifier)
-                        .state++;
+                    ref.read(challengeSettingsRevisionProvider.notifier).bump();
                   },
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
@@ -270,19 +270,18 @@ class StrategyPreferencesSection extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
 
           // Allergies Multi-Select
-          const Text(
-            'Allergies & Exclusions',
-            style: AppTypography.titleSmall,
-          ),
+          const Text('Allergies & Exclusions', style: AppTypography.titleSmall),
           const SizedBox(height: AppSpacing.sm),
           AllergyFilterChips(
             selectedAllergies: profile.allergies,
             onChanged: (nextAllergies) {
-              ref.read(userProfileProvider.notifier).updateProfile(
+              ref
+                  .read(userProfileProvider.notifier)
+                  .updateProfile(
                     profile.copyWith(allergies: nextAllergies),
                     regenerateProgram: false,
                   );
-              ref.read(challengeSettingsRevisionProvider.notifier).state++;
+              ref.read(challengeSettingsRevisionProvider.notifier).bump();
             },
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -303,8 +302,9 @@ class StrategyPreferencesSection extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       'Allow 800 kcal Spike Day & 20h Clean Fast wildcards.',
-                      style: AppTypography.bodySmall
-                          .copyWith(color: sc.textSecondary),
+                      style: AppTypography.bodySmall.copyWith(
+                        color: sc.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -320,7 +320,7 @@ class StrategyPreferencesSection extends ConsumerWidget {
                     enabled ? 'true' : 'false',
                     userId: uid,
                   );
-                  ref.read(challengeSettingsRevisionProvider.notifier).state++;
+                  ref.read(challengeSettingsRevisionProvider.notifier).bump();
                   ref.read(cloudSyncStateProvider.notifier).syncRootState();
                 },
               ),

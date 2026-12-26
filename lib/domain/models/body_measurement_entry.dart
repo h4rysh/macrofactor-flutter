@@ -101,7 +101,8 @@ class BodyMeasurementEntry {
     return BodyMeasurementEntry(
       id: row['id'] as String,
       userId: row['user_id'] as String? ?? 'default_user',
-      date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+      date:
+          DateTime.tryParse(row['date']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       waistCm: (row['waist_cm'] as num?)?.toDouble(),
       hipsCm: (row['hips_cm'] as num?)?.toDouble(),
@@ -112,26 +113,27 @@ class BodyMeasurementEntry {
       bodyFatPct: (row['body_fat_pct'] as num?)?.toDouble(),
       source: row['source'] as String? ?? 'manual',
       notes: row['notes'] as String?,
-      loggedAt: DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
+      loggedAt:
+          DateTime.tryParse(row['logged_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'user_id': userId,
-        'date': dateString,
-        'waist_cm': waistCm,
-        'hips_cm': hipsCm,
-        'chest_cm': chestCm,
-        'neck_cm': neckCm,
-        'biceps_cm': bicepsCm,
-        'thigh_cm': thighCm,
-        'body_fat_pct': bodyFatPct,
-        'source': source,
-        'notes': notes,
-        'logged_at': loggedAt.toIso8601String(),
-      };
+    'id': id,
+    'user_id': userId,
+    'date': dateString,
+    'waist_cm': waistCm,
+    'hips_cm': hipsCm,
+    'chest_cm': chestCm,
+    'neck_cm': neckCm,
+    'biceps_cm': bicepsCm,
+    'thigh_cm': thighCm,
+    'body_fat_pct': bodyFatPct,
+    'source': source,
+    'notes': notes,
+    'logged_at': loggedAt.toIso8601String(),
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -151,15 +153,15 @@ class BodyMeasurementEntry {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        userId,
-        dateString,
-        waistCm,
-        hipsCm,
-        chestCm,
-        neckCm,
-        bicepsCm,
-        thighCm,
-        bodyFatPct,
-      );
+    id,
+    userId,
+    dateString,
+    waistCm,
+    hipsCm,
+    chestCm,
+    neckCm,
+    bicepsCm,
+    thighCm,
+    bodyFatPct,
+  );
 }

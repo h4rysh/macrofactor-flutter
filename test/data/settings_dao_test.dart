@@ -36,16 +36,17 @@ void main() {
     });
 
     test(
-        'getAllSettings returns empty map initially and all pairs after inserts',
-        () {
-      expect(settingsDao.getAllSettings(), isEmpty);
+      'getAllSettings returns empty map initially and all pairs after inserts',
+      () {
+        expect(settingsDao.getAllSettings(), isEmpty);
 
-      settingsDao.setSetting('k1', 'v1');
-      settingsDao.setSetting('k2', 'v2');
+        settingsDao.setSetting('k1', 'v1');
+        settingsDao.setSetting('k2', 'v2');
 
-      final settings = settingsDao.getAllSettings();
-      expect(settings, equals({'k1': 'v1', 'k2': 'v2'}));
-    });
+        final settings = settingsDao.getAllSettings();
+        expect(settings, equals({'k1': 'v1', 'k2': 'v2'}));
+      },
+    );
 
     test('clearSettings deletes all stored records', () {
       settingsDao.setSetting('k1', 'v1');

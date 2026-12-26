@@ -29,7 +29,8 @@ class Card02Biometrics extends StatefulWidget {
     required int age,
     required double heightCm,
     required double weightKg,
-  }) onBiometricsChanged;
+  })
+  onBiometricsChanged;
   final VoidCallback onNext;
   final ValueChanged<bool>? onUseImperialChanged;
 
@@ -63,10 +64,12 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
     final now = clock.now();
     _dob = DateTime(now.year - _age, now.month, now.day);
 
-    _heightController =
-        TextEditingController(text: _heightCm.toStringAsFixed(0));
-    _weightController =
-        TextEditingController(text: _weightKg.toStringAsFixed(1));
+    _heightController = TextEditingController(
+      text: _heightCm.toStringAsFixed(0),
+    );
+    _weightController = TextEditingController(
+      text: _weightKg.toStringAsFixed(1),
+    );
 
     final imperial = UnitFormatter.cmToRoundedFeetInches(_heightCm);
     _feetController = TextEditingController(text: imperial.feet.toString());
@@ -166,19 +169,19 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               const SizedBox(height: 6),
               Text(
                 'Used to estimate your resting burn.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: context.sc.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
               ),
               const SizedBox(height: 18),
 
               // Section A: Biological Sex
-              Text('Biological Sex',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Biological Sex',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -202,11 +205,14 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               const SizedBox(height: 18),
 
               // Section B: Date of Birth & Age (with 18+ guardrail)
-              Text('Date of Birth & Age',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                'Date of Birth & Age',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(14),
@@ -230,7 +236,7 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                               fontWeight: FontWeight.w700,
                               color: context.sc.textPrimary,
                               fontFeatures: const [
-                                FontFeature.tabularFigures()
+                                FontFeature.tabularFigures(),
                               ],
                             ),
                           ),
@@ -238,7 +244,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                           Text(
                             DateFormat('dd/MM/yyyy').format(_dob),
                             style: TextStyle(
-                                fontSize: 12, color: context.sc.textSecondary),
+                              fontSize: 12,
+                              color: context.sc.textSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -253,7 +261,8 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                         foregroundColor: context.sc.activeBlue,
                         side: BorderSide(color: context.sc.cardBorder),
                         shape: const RoundedRectangleBorder(
-                            borderRadius: AppRadii.mdBorderRadius),
+                          borderRadius: AppRadii.mdBorderRadius,
+                        ),
                       ),
                     ),
                   ],
@@ -275,8 +284,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.shield_outlined,
-                          color: context.sc.calories, size: 18),
+                      Icon(
+                        Icons.shield_outlined,
+                        color: context.sc.calories,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -298,11 +310,14 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Height',
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: context.sc.textSecondary)),
+                  Text(
+                    'Height',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: context.sc.textSecondary,
+                    ),
+                  ),
                   _buildUnitToggle(
                     isFirst: _heightInCm,
                     firstLabel: 'cm',
@@ -315,8 +330,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                         if (first) {
                           _heightController.text = _heightCm.toStringAsFixed(0);
                         } else {
-                          final imperial =
-                              UnitFormatter.cmToRoundedFeetInches(_heightCm);
+                          final imperial = UnitFormatter.cmToRoundedFeetInches(
+                            _heightCm,
+                          );
                           _feetController.text = imperial.feet.toString();
                           _inchesController.text = imperial.inches.toString();
                         }
@@ -334,11 +350,14 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Current Weight',
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: context.sc.textSecondary)),
+                  Text(
+                    'Current Weight',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: context.sc.textSecondary,
+                    ),
+                  ),
                   _buildUnitToggle(
                     isFirst: _weightInKg,
                     firstLabel: 'kg',
@@ -388,8 +407,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color:
-                        _isAdult ? context.sc.buttonText : context.sc.textMuted,
+                    color: _isAdult
+                        ? context.sc.buttonText
+                        : context.sc.textMuted,
                   ),
                 ),
               ),
@@ -496,13 +516,16 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                 color: isFirst ? context.sc.activeBlue : Colors.transparent,
                 borderRadius: BorderRadius.circular(7),
               ),
-              child: Text(firstLabel,
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: isFirst
-                          ? context.sc.buttonForeground
-                          : context.sc.textSecondary)),
+              child: Text(
+                firstLabel,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: isFirst
+                      ? context.sc.buttonForeground
+                      : context.sc.textSecondary,
+                ),
+              ),
             ),
           ),
           GestureDetector(
@@ -523,13 +546,16 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                 color: !isFirst ? context.sc.activeBlue : Colors.transparent,
                 borderRadius: BorderRadius.circular(7),
               ),
-              child: Text(secondLabel,
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: !isFirst
-                          ? context.sc.buttonForeground
-                          : context.sc.textSecondary)),
+              child: Text(
+                secondLabel,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: !isFirst
+                      ? context.sc.buttonForeground
+                      : context.sc.textSecondary,
+                ),
+              ),
             ),
           ),
         ],
@@ -564,10 +590,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                       ),
                     ],
                     style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: context.sc.textPrimary,
-                        fontFeatures: const [FontFeature.tabularFigures()]),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: context.sc.textPrimary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
                       hintText: '175',
@@ -581,11 +608,14 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     },
                   ),
                 ),
-                Text('cm',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: context.sc.textSecondary)),
+                Text(
+                  'cm',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: context.sc.textSecondary,
+                  ),
+                ),
               ],
             )
           : Row(
@@ -600,10 +630,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                       LengthLimitingTextInputFormatter(1),
                     ],
                     style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: context.sc.textPrimary,
-                        fontFeatures: const [FontFeature.tabularFigures()]),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: context.sc.textPrimary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
                       hintText: '5',
@@ -611,11 +642,14 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     onChanged: (val) => _updateHeightFromFtIn(),
                   ),
                 ),
-                Text('ft',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: context.sc.textSecondary)),
+                Text(
+                  'ft',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: context.sc.textSecondary,
+                  ),
+                ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: TextField(
@@ -627,10 +661,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                       LengthLimitingTextInputFormatter(2),
                     ],
                     style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: context.sc.textPrimary,
-                        fontFeatures: const [FontFeature.tabularFigures()]),
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: context.sc.textPrimary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
                       hintText: '9',
@@ -638,11 +673,14 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     onChanged: (val) => _updateHeightFromFtIn(),
                   ),
                 ),
-                Text('in',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: context.sc.textSecondary)),
+                Text(
+                  'in',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: context.sc.textSecondary,
+                  ),
+                ),
               ],
             ),
     );
@@ -691,10 +729,11 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                     ),
                   ],
                   style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textPrimary,
-                      fontFeatures: const [FontFeature.tabularFigures()]),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: context.sc.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                   decoration: const InputDecoration(
                     border: InputBorder.none,
                     hintText: '75.0',
@@ -716,17 +755,22 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                   },
                 ),
               ),
-              Text(_weightInKg ? 'kg' : 'lb',
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: context.sc.textSecondary)),
+              Text(
+                _weightInKg ? 'kg' : 'lb',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: context.sc.textSecondary,
+                ),
+              ),
             ],
           ),
           Slider(
             key: const Key('step_05_weight_slider'),
             value: displayWeight.clamp(
-                _weightInKg ? 35.0 : 80.0, _weightInKg ? 180.0 : 400.0),
+              _weightInKg ? 35.0 : 80.0,
+              _weightInKg ? 180.0 : 400.0,
+            ),
             min: _weightInKg ? 35.0 : 80.0,
             max: _weightInKg ? 180.0 : 400.0,
             activeColor: context.sc.activeBlue,
@@ -736,8 +780,9 @@ class _Card02BiometricsState extends State<Card02Biometrics> {
                 AppHaptics.detent();
               }
               setState(() {
-                _weightKg =
-                    _weightInKg ? newVal : UnitFormatter.lbsToKg(newVal);
+                _weightKg = _weightInKg
+                    ? newVal
+                    : UnitFormatter.lbsToKg(newVal);
                 _weightController.text = newVal.toStringAsFixed(1);
               });
               _notifyUpdate();

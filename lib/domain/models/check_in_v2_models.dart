@@ -64,12 +64,12 @@ class CheckInModificationOption {
   }
 
   Map<String, dynamic> toJson() => {
-        'kind': kind.name,
-        'title': title,
-        'description': description,
-        'isEnabled': isEnabled,
-        'calorieEffectKcal': calorieEffectKcal,
-      };
+    'kind': kind.name,
+    'title': title,
+    'description': description,
+    'isEnabled': isEnabled,
+    'calorieEffectKcal': calorieEffectKcal,
+  };
 }
 
 /// Individual multi-signal driver summary item surfaced during check-in review.
@@ -92,13 +92,13 @@ class CheckInDriverSignal {
   final bool isPositive;
 
   Map<String, dynamic> toJson() => {
-        'key': key,
-        'title': title,
-        'valueLabel': valueLabel,
-        'detail': detail,
-        'isWarning': isWarning,
-        'isPositive': isPositive,
-      };
+    'key': key,
+    'title': title,
+    'valueLabel': valueLabel,
+    'detail': detail,
+    'isWarning': isWarning,
+    'isPositive': isPositive,
+  };
 }
 
 /// Snapshot of multi-signal inputs evaluated for a weekly check-in.
@@ -142,9 +142,9 @@ class CheckInSignalSummary {
     required this.deficitSoftened,
     required this.rateFloorGuardTriggered,
     List<CheckInDriverSignal> drivers = const [],
-  })  : activeWeekdays7d = Set.unmodifiable(activeWeekdays7d),
-        noteContextTags14d = Set.unmodifiable(noteContextTags14d),
-        drivers = List.unmodifiable(drivers);
+  }) : activeWeekdays7d = Set.unmodifiable(activeWeekdays7d),
+       noteContextTags14d = Set.unmodifiable(noteContextTags14d),
+       drivers = List.unmodifiable(drivers);
 
   final String asOfDateStr;
   final double expenditureKcal;
@@ -186,42 +186,42 @@ class CheckInSignalSummary {
       isIn14dGoalStartCooldown || isIn14dDietBreakOrRefeedCooldown;
 
   Map<String, dynamic> toJson() => {
-        'asOfDateStr': asOfDateStr,
-        'expenditureKcal': expenditureKcal,
-        'expenditureConfidence': expenditureConfidence,
-        'trendWeightKg': trendWeightKg,
-        'weeklyTrendVelocity14dPct': weeklyTrendVelocity14dPct,
-        'weighInCount7d': weighInCount7d,
-        'weighInCount14d': weighInCount14d,
-        'loggingAdherencePct7d': loggingAdherencePct7d,
-        'completeDays7d': completeDays7d,
-        'completeDays14d': completeDays14d,
-        'excludedPartialDaysCount': excludedPartialDaysCount,
-        'avgCalories7d': avgCalories7d,
-        'avgCalories14d': avgCalories14d,
-        'avgProteinG7d': avgProteinG7d,
-        'proteinCompliancePct7d': proteinCompliancePct7d,
-        'avgFiberG7d': avgFiberG7d,
-        'weekendCalorieDelta': weekendCalorieDelta,
-        'weekendOvershootPct': weekendOvershootPct,
-        'silentRecompActive': silentRecompActive,
-        'waistDelta14dCm': waistDelta14dCm,
-        'bicepsDeltaCm': bicepsDeltaCm,
-        'thighDeltaCm': thighDeltaCm,
-        'workoutCount7d': workoutCount7d,
-        'activeWeekdays7d': activeWeekdays7d.toList()..sort(),
-        'workoutLoadDelta7dVs21dKcal': workoutLoadDelta7dVs21dKcal,
-        'avgSteps7d': avgSteps7d,
-        'avgSteps21d': avgSteps21d,
-        'completedFasts7d': completedFasts7d,
-        'noteContextTags14d': noteContextTags14d.toList()..sort(),
-        'isIn14dGoalStartCooldown': isIn14dGoalStartCooldown,
-        'isIn14dDietBreakOrRefeedCooldown': isIn14dDietBreakOrRefeedCooldown,
-        'proteinProtectionTriggered': proteinProtectionTriggered,
-        'deficitSoftened': deficitSoftened,
-        'rateFloorGuardTriggered': rateFloorGuardTriggered,
-        'drivers': drivers.map((d) => d.toJson()).toList(),
-      };
+    'asOfDateStr': asOfDateStr,
+    'expenditureKcal': expenditureKcal,
+    'expenditureConfidence': expenditureConfidence,
+    'trendWeightKg': trendWeightKg,
+    'weeklyTrendVelocity14dPct': weeklyTrendVelocity14dPct,
+    'weighInCount7d': weighInCount7d,
+    'weighInCount14d': weighInCount14d,
+    'loggingAdherencePct7d': loggingAdherencePct7d,
+    'completeDays7d': completeDays7d,
+    'completeDays14d': completeDays14d,
+    'excludedPartialDaysCount': excludedPartialDaysCount,
+    'avgCalories7d': avgCalories7d,
+    'avgCalories14d': avgCalories14d,
+    'avgProteinG7d': avgProteinG7d,
+    'proteinCompliancePct7d': proteinCompliancePct7d,
+    'avgFiberG7d': avgFiberG7d,
+    'weekendCalorieDelta': weekendCalorieDelta,
+    'weekendOvershootPct': weekendOvershootPct,
+    'silentRecompActive': silentRecompActive,
+    'waistDelta14dCm': waistDelta14dCm,
+    'bicepsDeltaCm': bicepsDeltaCm,
+    'thighDeltaCm': thighDeltaCm,
+    'workoutCount7d': workoutCount7d,
+    'activeWeekdays7d': activeWeekdays7d.toList()..sort(),
+    'workoutLoadDelta7dVs21dKcal': workoutLoadDelta7dVs21dKcal,
+    'avgSteps7d': avgSteps7d,
+    'avgSteps21d': avgSteps21d,
+    'completedFasts7d': completedFasts7d,
+    'noteContextTags14d': noteContextTags14d.toList()..sort(),
+    'isIn14dGoalStartCooldown': isIn14dGoalStartCooldown,
+    'isIn14dDietBreakOrRefeedCooldown': isIn14dDietBreakOrRefeedCooldown,
+    'proteinProtectionTriggered': proteinProtectionTriggered,
+    'deficitSoftened': deficitSoftened,
+    'rateFloorGuardTriggered': rateFloorGuardTriggered,
+    'drivers': drivers.map((d) => d.toJson()).toList(),
+  };
 }
 
 /// Immutable baseline captured at check-in evaluation time so chip toggles
@@ -251,10 +251,10 @@ class CheckInFrozenBaseline {
     required this.frozenProgramId,
     required this.baseMetabolicInsight,
     this.proteinProtectionInsight,
-  })  : baseWorkoutDays = Set.unmodifiable(baseWorkoutDays),
-        syncedWorkoutDays = syncedWorkoutDays == null
-            ? null
-            : Set.unmodifiable(syncedWorkoutDays);
+  }) : baseWorkoutDays = Set.unmodifiable(baseWorkoutDays),
+       syncedWorkoutDays = syncedWorkoutDays == null
+           ? null
+           : Set.unmodifiable(syncedWorkoutDays);
 
   final UserProfile profile;
   final WeeklyMacroProgram currentProgram;
@@ -310,8 +310,8 @@ class CheckInRecommendationV2 {
     List<WeeklyChallengeModel> proposedChallenges = const [],
     required this.challengeSeed,
     required this.frozenBaseline,
-  })  : availableModifications = List.unmodifiable(availableModifications),
-        proposedChallenges = List.unmodifiable(proposedChallenges);
+  }) : availableModifications = List.unmodifiable(availableModifications),
+       proposedChallenges = List.unmodifiable(proposedChallenges);
 
   final bool isDue;
   final int daysUntilNextCheckIn;
@@ -398,18 +398,21 @@ class CheckInRecommendationV2 {
 
     final useProtein =
         (proteinProtectionEnabled ?? this.proteinProtectionEnabled) &&
-            hasModification(CheckInModificationKind.proteinProtection);
-    final useWorkout = (workoutSyncEnabled ?? this.workoutSyncEnabled) &&
+        hasModification(CheckInModificationKind.proteinProtection);
+    final useWorkout =
+        (workoutSyncEnabled ?? this.workoutSyncEnabled) &&
         hasModification(CheckInModificationKind.workoutSync);
-    final useWeekend = (weekendShiftEnabled ?? this.weekendShiftEnabled) &&
+    final useWeekend =
+        (weekendShiftEnabled ?? this.weekendShiftEnabled) &&
         hasModification(CheckInModificationKind.weekendShift);
 
     final effectiveProteinPref =
         useProtein && frozenBaseline.adaptedProteinPreference != null
-            ? frozenBaseline.adaptedProteinPreference!
-            : frozenBaseline.baseProteinPreference;
+        ? frozenBaseline.adaptedProteinPreference!
+        : frozenBaseline.baseProteinPreference;
 
-    final canSoftenDeficit = !frozenBaseline.rateFloorGuardTriggered &&
+    final canSoftenDeficit =
+        !frozenBaseline.rateFloorGuardTriggered &&
         frozenBaseline.softenedWeeklyRateOfChangePct != null &&
         frozenBaseline.softenedRecommendedAverageCalories != null;
     final effectiveDeficitSoftened = useProtein && canSoftenDeficit;
@@ -424,8 +427,8 @@ class CheckInRecommendationV2 {
 
     final effectiveWorkoutDays =
         useWorkout && frozenBaseline.syncedWorkoutDays != null
-            ? frozenBaseline.syncedWorkoutDays!
-            : frozenBaseline.baseWorkoutDays;
+        ? frozenBaseline.syncedWorkoutDays!
+        : frozenBaseline.baseWorkoutDays;
 
     final DayAllocationType effectiveAllocation;
     if (useWeekend) {
@@ -454,21 +457,23 @@ class CheckInRecommendationV2 {
       customDailyAverage: effectiveCalories,
       carbShareOverride:
           effectiveProfile.programMode == ProgramMode.collaborative
-              ? frozenBaseline.currentProgram.carbShareOverride
-              : null,
+          ? frozenBaseline.currentProgram.carbShareOverride
+          : null,
     ).copyWith(id: frozenBaseline.frozenProgramId);
 
     final effectiveDelta =
         effectiveCalories - frozenBaseline.currentProgram.dailyAverageCalories;
 
-    final updatedOptions = availableModifications.map((opt) {
-      final enabled = switch (opt.kind) {
-        CheckInModificationKind.proteinProtection => useProtein,
-        CheckInModificationKind.workoutSync => useWorkout,
-        CheckInModificationKind.weekendShift => useWeekend,
-      };
-      return opt.copyWith(isEnabled: enabled);
-    }).toList(growable: false);
+    final updatedOptions = availableModifications
+        .map((opt) {
+          final enabled = switch (opt.kind) {
+            CheckInModificationKind.proteinProtection => useProtein,
+            CheckInModificationKind.workoutSync => useWorkout,
+            CheckInModificationKind.weekendShift => useWeekend,
+          };
+          return opt.copyWith(isEnabled: enabled);
+        })
+        .toList(growable: false);
 
     final String effectiveInsight;
     if (useProtein && frozenBaseline.proteinProtectionInsight != null) {
@@ -489,8 +494,9 @@ class CheckInRecommendationV2 {
           ? effectiveDelta
           : frozenBaseline.baseRawCalorieDelta,
       dampedCalorieDelta: effectiveDelta,
-      wasClamped:
-          effectiveDeficitSoftened ? false : frozenBaseline.baseWasClamped,
+      wasClamped: effectiveDeficitSoftened
+          ? false
+          : frozenBaseline.baseWasClamped,
       silentRecompDetected: silentRecompDetected,
       metabolicInsight: effectiveInsight,
       suggestedProgram: effectiveProgram,
@@ -513,12 +519,15 @@ class CheckInRecommendationV2 {
   /// Toggles a single adaptation chip purely from [frozenBaseline].
   CheckInRecommendationV2 toggleModification(CheckInModificationKind kind) {
     return switch (kind) {
-      CheckInModificationKind.proteinProtection =>
-        withModifications(proteinProtectionEnabled: !proteinProtectionEnabled),
-      CheckInModificationKind.workoutSync =>
-        withModifications(workoutSyncEnabled: !workoutSyncEnabled),
-      CheckInModificationKind.weekendShift =>
-        withModifications(weekendShiftEnabled: !weekendShiftEnabled),
+      CheckInModificationKind.proteinProtection => withModifications(
+        proteinProtectionEnabled: !proteinProtectionEnabled,
+      ),
+      CheckInModificationKind.workoutSync => withModifications(
+        workoutSyncEnabled: !workoutSyncEnabled,
+      ),
+      CheckInModificationKind.weekendShift => withModifications(
+        weekendShiftEnabled: !weekendShiftEnabled,
+      ),
     };
   }
 
@@ -527,24 +536,24 @@ class CheckInRecommendationV2 {
 
   /// Serializes active adaptations and rate/macro deltas for `CoachingCheckIn.appliedModificationsJson`.
   String toAppliedModificationsJson() => jsonEncode({
-        'programMode': programMode.name,
-        'proteinProtectionEnabled': proteinProtectionEnabled,
-        'workoutSyncEnabled': workoutSyncEnabled,
-        'weekendShiftEnabled': weekendShiftEnabled,
-        'deficitSoftened': deficitSoftened,
-        'rateFloorGuardTriggered': rateFloorGuardTriggered,
-        'appliedModificationKeys': appliedModificationKeys,
-        'previousRatePct': frozenBaseline.baseWeeklyRateOfChangePct,
-        'suggestedRatePct': suggestedProfile.weeklyRateOfChangePct,
-        'previousProteinPreference': frozenBaseline.baseProteinPreference.name,
-        'suggestedProteinPreference': suggestedProfile.proteinPreference.name,
-        'previousDistributionMode': frozenBaseline.baseAllocationType.name,
-        'suggestedDistributionMode': suggestedProfile.distributionMode,
-        'previousCalories': previousAverageCalories,
-        'suggestedCalories': recommendedAverageCalories,
-        'challengeSeed': challengeSeed,
-        'proposedChallengeIds': proposedChallenges.map((c) => c.id).toList(),
-      });
+    'programMode': programMode.name,
+    'proteinProtectionEnabled': proteinProtectionEnabled,
+    'workoutSyncEnabled': workoutSyncEnabled,
+    'weekendShiftEnabled': weekendShiftEnabled,
+    'deficitSoftened': deficitSoftened,
+    'rateFloorGuardTriggered': rateFloorGuardTriggered,
+    'appliedModificationKeys': appliedModificationKeys,
+    'previousRatePct': frozenBaseline.baseWeeklyRateOfChangePct,
+    'suggestedRatePct': suggestedProfile.weeklyRateOfChangePct,
+    'previousProteinPreference': frozenBaseline.baseProteinPreference.name,
+    'suggestedProteinPreference': suggestedProfile.proteinPreference.name,
+    'previousDistributionMode': frozenBaseline.baseAllocationType.name,
+    'suggestedDistributionMode': suggestedProfile.distributionMode,
+    'previousCalories': previousAverageCalories,
+    'suggestedCalories': recommendedAverageCalories,
+    'challengeSeed': challengeSeed,
+    'proposedChallengeIds': proposedChallenges.map((c) => c.id).toList(),
+  });
 
   /// Converts to the legacy [CheckInRecommendation] shape when needed.
   CheckInRecommendation toLegacyRecommendation() {

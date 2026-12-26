@@ -92,31 +92,31 @@ void main() {
 
         if (i == 10) {
           // Partial log day 1: 2026-05-11
-          db.insertFoodLog(_makeLog(
-            date: dStr,
-            calories: 250.0,
-            mealType: MealType.breakfast,
-            foodName: 'Morning Coffee & Toast',
-          ));
+          db.insertFoodLog(
+            _makeLog(
+              date: dStr,
+              calories: 250.0,
+              mealType: MealType.breakfast,
+              foodName: 'Morning Coffee & Toast',
+            ),
+          );
         } else if (i == 14) {
           // Partial log day 2: 2026-05-15
-          db.insertFoodLog(_makeLog(
-            date: dStr,
-            calories: 320.0,
-            mealType: MealType.lunch,
-            foodName: 'Light Snack',
-          ));
+          db.insertFoodLog(
+            _makeLog(
+              date: dStr,
+              calories: 320.0,
+              mealType: MealType.lunch,
+              foodName: 'Light Snack',
+            ),
+          );
         } else {
-          db.insertFoodLog(_makeLog(
-            date: dStr,
-            calories: 950.0,
-            mealType: MealType.breakfast,
-          ));
-          db.insertFoodLog(_makeLog(
-            date: dStr,
-            calories: 1150.0,
-            mealType: MealType.dinner,
-          ));
+          db.insertFoodLog(
+            _makeLog(date: dStr, calories: 950.0, mealType: MealType.breakfast),
+          );
+          db.insertFoodLog(
+            _makeLog(date: dStr, calories: 1150.0, mealType: MealType.dinner),
+          );
         }
       }
 
@@ -157,8 +157,9 @@ void main() {
       db.biometricsDao.upsertDailyStepsBatch([
         for (var i = 1; i <= 7; i++)
           (
-            date: DateFormat('yyyy-MM-dd')
-                .format(now.subtract(Duration(days: i))),
+            date: DateFormat(
+              'yyyy-MM-dd',
+            ).format(now.subtract(Duration(days: i))),
             steps: 8200 + i * 100,
             stepSource: 'health_connect',
           ),
@@ -186,307 +187,307 @@ void main() {
           ),
           child: MaterialApp(
             theme: AppTheme.darkTheme,
-            home: Scaffold(
-              body: SingleChildScrollView(child: child),
-            ),
+            home: Scaffold(body: SingleChildScrollView(child: child)),
           ),
         ),
       );
     }
 
     testWidgets(
-        'GoalAndMetabolicHeroCard renders goal rate, live TDEE, excluded days pill, check-in CTA, and triggers callbacks',
-        (tester) async {
-      var analyticsTapped = false;
-      var checkInTapped = false;
+      'GoalAndMetabolicHeroCard renders goal rate, live TDEE, excluded days pill, check-in CTA, and triggers callbacks',
+      (tester) async {
+        var analyticsTapped = false;
+        var checkInTapped = false;
 
-      await tester.pumpWidget(
-        wrapTestApp(
-          child: GoalAndMetabolicHeroCard(
-            onViewAnalytics: () => analyticsTapped = true,
-            onEditGoal: () {},
-            onCheckInTap: () => checkInTapped = true,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Goal rate & summary
-      expect(find.text('Your Week'), findsOneWidget);
-      expect(find.textContaining('Fat Loss'), findsNothing);
-      expect(find.textContaining('-0.5%/wk'), findsNothing);
-
-      // Live TDEE (confidence percentage removed in Task 4 declutter)
-      expect(find.textContaining('kcal'), findsWidgets);
-      expect(find.textContaining('conf'), findsNothing);
-
-      // Excluded days indicator
-      // Excluded-day pill removed in Stitch UI
-
-      // Check-in CTA (due since lastCheckInDate was 7 days ago)
-      expect(find.textContaining('Check-In'), findsWidgets);
-
-      // Zero Water / Sleep / Fatigue clutter
-      expect(find.textContaining('Water'), findsNothing);
-      expect(find.textContaining('Sleep'), findsNothing);
-      expect(find.textContaining('Fatigue'), findsNothing);
-
-      // Hit target >= 44dp and callback firing
-      final analyticsBtn = find.byKey(const Key('hero_view_analytics_btn'));
-      expect(analyticsBtn, findsOneWidget);
-      expect(tester.getSize(analyticsBtn).height, greaterThanOrEqualTo(44.0));
-      await tester.tap(analyticsBtn);
-      await tester.pumpAndSettle();
-      expect(analyticsTapped, isTrue);
-
-      final checkInBtn = find.byKey(const Key('hero_checkin_cta_btn'));
-      expect(checkInBtn, findsOneWidget);
-      expect(tester.getSize(checkInBtn).height, greaterThanOrEqualTo(44.0));
-      await tester.tap(checkInBtn);
-      await tester.pumpAndSettle();
-      expect(checkInTapped, isTrue);
-    });
-
-    testWidgets(
-        'GoalAndMetabolicHeroCard has zero overflow at 320px width and 1.5x text scale',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(
-        wrapTestApp(
-          size: const Size(320, 800),
-          textScale: 1.5,
-          child: const Padding(
-            padding: EdgeInsets.all(16),
-            child: GoalAndMetabolicHeroCard(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets(
-        'MetabolicAnalyticsSheet displays charts and AnthropometricsCard without removed simulator/telemetry cards or Water/Sleep/Fatigue, and supports 1-tap excluded-day override',
-        (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-            clockProvider.overrideWithValue(() => now),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: const Scaffold(
-              body: MetabolicAnalyticsSheet(),
+        await tester.pumpWidget(
+          wrapTestApp(
+            child: GoalAndMetabolicHeroCard(
+              onViewAnalytics: () => analyticsTapped = true,
+              onEditGoal: () {},
+              onCheckInTap: () => checkInTapped = true,
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Core sections present
-      expect(find.byType(MetabolicSeriesChart), findsWidgets);
-      expect(find.byType(AnthropometricsCard), findsOneWidget);
+        // Goal rate & summary
+        expect(find.text('Your Week'), findsOneWidget);
+        expect(find.textContaining('Fat Loss'), findsNothing);
+        expect(find.textContaining('-0.5%/wk'), findsNothing);
 
-      // Removed simulator and training/fasting/steps telemetry cards absent
-      expect(find.text('WHAT-IF ETA SIMULATOR'), findsNothing);
-      expect(find.text('TRAINING, FASTING & STEPS'), findsNothing);
+        // Live TDEE (confidence percentage removed in Task 4 declutter)
+        expect(find.textContaining('kcal'), findsWidgets);
+        expect(find.textContaining('conf'), findsNothing);
 
-      // Zero Water / Sleep / Fatigue anywhere in sheet
-      expect(find.textContaining('Water'), findsNothing);
-      expect(find.textContaining('Sleep'), findsNothing);
-      expect(find.textContaining('Fatigue'), findsNothing);
-      expect(find.byIcon(Icons.water_drop_rounded), findsNothing);
-      expect(find.byIcon(Icons.water_drop_outlined), findsNothing);
+        // Excluded days indicator
+        // Excluded-day pill removed in Stitch UI
 
-      // Excluded-day transparency card shows 2 days excluded + records
-      // Excluded-day pill removed in Stitch UI
-      expect(find.textContaining('2026-05-11'), findsOneWidget);
-      expect(find.textContaining('2026-05-15'), findsOneWidget);
+        // Check-in CTA (due since lastCheckInDate was 7 days ago)
+        expect(find.textContaining('Check-In'), findsWidgets);
 
-      // 1-tap "Count as full day" button >= 44dp
-      final overrideBtn = find.byKey(const Key('override_excluded_2026-05-11'));
-      expect(overrideBtn, findsOneWidget);
-      expect(tester.getSize(overrideBtn).height, greaterThanOrEqualTo(44.0));
+        // Zero Water / Sleep / Fatigue clutter
+        expect(find.textContaining('Water'), findsNothing);
+        expect(find.textContaining('Sleep'), findsNothing);
+        expect(find.textContaining('Fatigue'), findsNothing);
 
-      await tester.ensureVisible(overrideBtn);
-      await tester.tap(overrideBtn);
-      await tester.pumpAndSettle();
+        // Hit target >= 44dp and callback firing
+        final analyticsBtn = find.byKey(const Key('hero_view_analytics_btn'));
+        expect(analyticsBtn, findsOneWidget);
+        expect(tester.getSize(analyticsBtn).height, greaterThanOrEqualTo(44.0));
+        await tester.tap(analyticsBtn);
+        await tester.pumpAndSettle();
+        expect(analyticsTapped, isTrue);
 
-      // Persisted day_completions[t] = 1 in SQLite
-      final rows = db.rawDb.select(
-        'SELECT is_complete FROM day_completions WHERE user_id = ? AND date = ?;',
-        ['default_user', '2026-05-11'],
-      );
-      expect(rows, isNotEmpty);
-      expect(rows.first['is_complete'], equals(1));
-
-      // UI updates immediately to 1 day excluded and removes 2026-05-11
-      // Excluded-day pill removed in Stitch UI
-      expect(find.textContaining('2026-05-11'), findsNothing);
-      expect(find.textContaining('2026-05-15'), findsOneWidget);
-    });
+        final checkInBtn = find.byKey(const Key('hero_checkin_cta_btn'));
+        expect(checkInBtn, findsOneWidget);
+        expect(tester.getSize(checkInBtn).height, greaterThanOrEqualTo(44.0));
+        await tester.tap(checkInBtn);
+        await tester.pumpAndSettle();
+        expect(checkInTapped, isTrue);
+      },
+    );
 
     testWidgets(
-        'MetabolicAnalyticsSheet handles 320px width and 1.5x text scale with zero overflow',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'GoalAndMetabolicHeroCard has zero overflow at 320px width and 1.5x text scale',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-            clockProvider.overrideWithValue(() => now),
-          ],
-          child: MediaQuery(
-            data: const MediaQueryData(
-              size: Size(320, 800),
-              textScaler: TextScaler.linear(1.5),
+        await tester.pumpWidget(
+          wrapTestApp(
+            size: const Size(320, 800),
+            textScale: 1.5,
+            child: const Padding(
+              padding: EdgeInsets.all(16),
+              child: GoalAndMetabolicHeroCard(),
             ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'MetabolicAnalyticsSheet displays charts and AnthropometricsCard without removed simulator/telemetry cards or Water/Sleep/Fatigue, and supports 1-tap excluded-day override',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              clockProvider.overrideWithValue(() => now),
+            ],
             child: MaterialApp(
               theme: AppTheme.darkTheme,
-              home: const Scaffold(
-                body: MetabolicAnalyticsSheet(),
+              home: const Scaffold(body: MetabolicAnalyticsSheet()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Core sections present
+        expect(find.byType(MetabolicSeriesChart), findsWidgets);
+        expect(find.byType(AnthropometricsCard), findsOneWidget);
+
+        // Removed simulator and training/fasting/steps telemetry cards absent
+        expect(find.text('WHAT-IF ETA SIMULATOR'), findsNothing);
+        expect(find.text('TRAINING, FASTING & STEPS'), findsNothing);
+
+        // Zero Water / Sleep / Fatigue anywhere in sheet
+        expect(find.textContaining('Water'), findsNothing);
+        expect(find.textContaining('Sleep'), findsNothing);
+        expect(find.textContaining('Fatigue'), findsNothing);
+        expect(find.byIcon(Icons.water_drop_rounded), findsNothing);
+        expect(find.byIcon(Icons.water_drop_outlined), findsNothing);
+
+        // Excluded-day transparency card shows 2 days excluded + records
+        // Excluded-day pill removed in Stitch UI
+        expect(find.textContaining('2026-05-11'), findsOneWidget);
+        expect(find.textContaining('2026-05-15'), findsOneWidget);
+
+        // 1-tap "Count as full day" button >= 44dp
+        final overrideBtn = find.byKey(
+          const Key('override_excluded_2026-05-11'),
+        );
+        expect(overrideBtn, findsOneWidget);
+        expect(tester.getSize(overrideBtn).height, greaterThanOrEqualTo(44.0));
+
+        await tester.ensureVisible(overrideBtn);
+        await tester.tap(overrideBtn);
+        await tester.pumpAndSettle();
+
+        // Persisted day_completions[t] = 1 in SQLite
+        final rows = db.rawDb.select(
+          'SELECT is_complete FROM day_completions WHERE user_id = ? AND date = ?;',
+          ['default_user', '2026-05-11'],
+        );
+        expect(rows, isNotEmpty);
+        expect(rows.first['is_complete'], equals(1));
+
+        // UI updates immediately to 1 day excluded and removes 2026-05-11
+        // Excluded-day pill removed in Stitch UI
+        expect(find.textContaining('2026-05-11'), findsNothing);
+        expect(find.textContaining('2026-05-15'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'MetabolicAnalyticsSheet handles 320px width and 1.5x text scale with zero overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              clockProvider.overrideWithValue(() => now),
+            ],
+            child: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(320, 800),
+                textScaler: TextScaler.linear(1.5),
+              ),
+              child: MaterialApp(
+                theme: AppTheme.darkTheme,
+                home: const Scaffold(body: MetabolicAnalyticsSheet()),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(db.getUserProfile()!.weeklyRateOfChangePct, equals(-0.5));
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets(
-        'GoalAndMetabolicHeroCard opens MetabolicAnalyticsSheet by default and propagates excluded-day override',
-        (tester) async {
-      await tester.pumpWidget(
-        wrapTestApp(
-          child: const GoalAndMetabolicHeroCard(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Excluded-day pill removed in Stitch UI
-
-      await tester.tap(find.byKey(const Key('hero_view_analytics_btn')));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(MetabolicAnalyticsSheet), findsOneWidget);
-
-      final overrideBtn = find.byKey(const Key('override_excluded_2026-05-11'));
-      await tester.ensureVisible(overrideBtn);
-      await tester.tap(overrideBtn);
-      await tester.pumpAndSettle();
-
-      expect(find.text('1 day excluded'), findsWidgets);
-
-      // Dismiss modal and verify hero card updated
-      await tester.tap(find.byTooltip('Close'));
-      await tester.pumpAndSettle();
-      // Excluded-day pill removed in Stitch UI
-    });
-
-    testWidgets('Maintenance goal renders cleanly in GoalAndMetabolicHeroCard',
-        (tester) async {
-      const maintProfile = UserProfile(
-        id: 'default_user',
-        name: 'Athlete',
-        currentWeightKg: 70.0,
-        targetWeightKg: 70.0,
-        heightCm: 176.0,
-        age: 29,
-        isMale: true,
-        goalType: GoalType.maintenance,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: 0.0,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1400.0,
-        baselineExpenditureKcal: 2350.0,
-      );
-      db.saveUserProfile(maintProfile);
-
-      await tester.pumpWidget(
-        wrapTestApp(
-          child: const GoalAndMetabolicHeroCard(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Your Week'), findsOneWidget);
-      expect(find.textContaining('Maintenance · Maintain'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        expect(db.getUserProfile()!.weeklyRateOfChangePct, equals(-0.5));
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
-        'GoalAndMetabolicHeroCard keeps trajectory progress at minimum visible width on wrong-direction trend weight',
-        (tester) async {
-      // Seed upward trend weight (76.0 -> 78.85 kg) while fat-loss target is 70.0 kg
-      final start = DateTime(2026, 5, 1);
-      for (var i = 0; i < 20; i++) {
-        final dStr =
-            DateFormat('yyyy-MM-dd').format(start.add(Duration(days: i)));
-        db.insertWeightLog(dStr, 76.0 + (i * 0.15), null);
-      }
+      'GoalAndMetabolicHeroCard opens MetabolicAnalyticsSheet by default and propagates excluded-day override',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapTestApp(child: const GoalAndMetabolicHeroCard()),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        wrapTestApp(
-          child: const GoalAndMetabolicHeroCard(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        // Excluded-day pill removed in Stitch UI
 
-      final bar = tester.widget<SiqueAnimatedBar>(
-        find.byType(SiqueAnimatedBar),
-      );
-      expect(bar.fraction, closeTo(0.04, 1e-6));
-      expect(tester.takeException(), isNull);
-    });
+        await tester.tap(find.byKey(const Key('hero_view_analytics_btn')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(MetabolicAnalyticsSheet), findsOneWidget);
+
+        final overrideBtn = find.byKey(
+          const Key('override_excluded_2026-05-11'),
+        );
+        await tester.ensureVisible(overrideBtn);
+        await tester.tap(overrideBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.text('1 day excluded'), findsWidgets);
+
+        // Dismiss modal and verify hero card updated
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+        // Excluded-day pill removed in Stitch UI
+      },
+    );
 
     testWidgets(
-        'MetabolicAnalyticsSheet renders cleanly without throwing when expenditureKcal < calorieFloor',
-        (tester) async {
-      final lowExpState = ExpenditureState(
-        date: now,
-        expenditureKcal: 1200.0,
-        trendWeightKg: 75.0,
-        variance: 15000.0,
-        weightVariance: 0.25,
-        crossCovariance: 0.0,
-        confidence: 0.7,
-        isPaused: false,
-        unloggedDaysInWindow: 0,
-      );
+      'Maintenance goal renders cleanly in GoalAndMetabolicHeroCard',
+      (tester) async {
+        const maintProfile = UserProfile(
+          id: 'default_user',
+          name: 'Athlete',
+          currentWeightKg: 70.0,
+          targetWeightKg: 70.0,
+          heightCm: 176.0,
+          age: 29,
+          isMale: true,
+          goalType: GoalType.maintenance,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: 0.0,
+          proteinPreference: ProteinPreference.high,
+          calorieFloor: 1400.0,
+          baselineExpenditureKcal: 2350.0,
+        );
+        db.saveUserProfile(maintProfile);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            databaseProvider.overrideWithValue(db),
-            clockProvider.overrideWithValue(() => now),
-            expenditureStateProvider.overrideWithValue(lowExpState),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.darkTheme,
-            home: const Scaffold(
-              body: MetabolicAnalyticsSheet(),
+        await tester.pumpWidget(
+          wrapTestApp(child: const GoalAndMetabolicHeroCard()),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Your Week'), findsOneWidget);
+        expect(find.textContaining('Maintenance · Maintain'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'GoalAndMetabolicHeroCard keeps trajectory progress at minimum visible width on wrong-direction trend weight',
+      (tester) async {
+        // Seed upward trend weight (76.0 -> 78.85 kg) while fat-loss target is 70.0 kg
+        final start = DateTime(2026, 5, 1);
+        for (var i = 0; i < 20; i++) {
+          final dStr = DateFormat(
+            'yyyy-MM-dd',
+          ).format(start.add(Duration(days: i)));
+          db.insertWeightLog(dStr, 76.0 + (i * 0.15), null);
+        }
+
+        await tester.pumpWidget(
+          wrapTestApp(child: const GoalAndMetabolicHeroCard()),
+        );
+        await tester.pumpAndSettle();
+
+        final bar = tester.widget<SiqueAnimatedBar>(
+          find.byType(SiqueAnimatedBar),
+        );
+        expect(bar.fraction, closeTo(0.04, 1e-6));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'MetabolicAnalyticsSheet renders cleanly without throwing when expenditureKcal < calorieFloor',
+      (tester) async {
+        final lowExpState = ExpenditureState(
+          date: now,
+          expenditureKcal: 1200.0,
+          trendWeightKg: 75.0,
+          variance: 15000.0,
+          weightVariance: 0.25,
+          crossCovariance: 0.0,
+          confidence: 0.7,
+          isPaused: false,
+          unloggedDaysInWindow: 0,
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              clockProvider.overrideWithValue(() => now),
+              expenditureStateProvider.overrideWithValue(lowExpState),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              home: const Scaffold(body: MetabolicAnalyticsSheet()),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(find.text('WHAT-IF ETA SIMULATOR'), findsNothing);
-      expect(find.text('TRAINING, FASTING & STEPS'), findsNothing);
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.text('WHAT-IF ETA SIMULATOR'), findsNothing);
+        expect(find.text('TRAINING, FASTING & STEPS'), findsNothing);
+      },
+    );
   });
 }

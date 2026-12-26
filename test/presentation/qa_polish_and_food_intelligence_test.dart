@@ -47,9 +47,9 @@ void main() {
         _food(id: 1, name: 'Cold Coffee (Cafe Style)'),
         _food(id: 2, name: 'Filter Coffee (South Indian Kaapi)'),
         _food(
-            id: 3,
-            name:
-                'Filter Coffee (South Indian Decoction) - Small / Half Serving'),
+          id: 3,
+          name: 'Filter Coffee (South Indian Decoction) - Small / Half Serving',
+        ),
       ];
       final ranked = FoodSearchRanker.rank(items, 'coffee');
       expect(ranked.first.name, 'Filter Coffee (South Indian Kaapi)');
@@ -64,54 +64,63 @@ void main() {
       expect(ranked.first.name, 'Masala Chai (With Whole Milk & Sugar)');
     });
 
-    test('empty query sorts by user frequency and Indian popularity, not A-Z',
-        () {
-      final items = [
-        _food(id: 1, name: 'Aamras'),
-        _food(id: 2, name: 'Masala Chai (With Whole Milk & Sugar)'),
-        _food(id: 3, name: 'Zucchini Stir Fry'),
-        _food(id: 4, name: 'Steamed White Rice'),
-      ];
-      final ranked = FoodSearchRanker.rank(
-        items,
-        '',
-        frequencyMap: const {3: 5},
-      );
-      expect(ranked.first.name, 'Zucchini Stir Fry');
-      expect(ranked[1].name, 'Masala Chai (With Whole Milk & Sugar)');
-      expect(ranked.last.name, 'Aamras');
-    });
+    test(
+      'empty query sorts by user frequency and Indian popularity, not A-Z',
+      () {
+        final items = [
+          _food(id: 1, name: 'Aamras'),
+          _food(id: 2, name: 'Masala Chai (With Whole Milk & Sugar)'),
+          _food(id: 3, name: 'Zucchini Stir Fry'),
+          _food(id: 4, name: 'Steamed White Rice'),
+        ];
+        final ranked = FoodSearchRanker.rank(
+          items,
+          '',
+          frequencyMap: const {3: 5},
+        );
+        expect(ranked.first.name, 'Zucchini Stir Fry');
+        expect(ranked[1].name, 'Masala Chai (With Whole Milk & Sugar)');
+        expect(ranked.last.name, 'Aamras');
+      },
+    );
   });
 
   group('Context-aware 0 Oil for deep-fried dishes', () {
-    test('identifies deep-fried dishes and excludes steamed/air-fried/tandoori',
-        () {
-      expect(
-        PortionConversionService.isDeepFriedDish(
-            _food(id: 1, name: 'Chicken 65')),
-        isTrue,
-      );
-      expect(
-        PortionConversionService.isDeepFriedDish(
-            _food(id: 2, name: 'Fried Momos (Veg)')),
-        isTrue,
-      );
-      expect(
-        PortionConversionService.isDeepFriedDish(
-            _food(id: 3, name: 'Steamed Veg Momos')),
-        isFalse,
-      );
-      expect(
-        PortionConversionService.isDeepFriedDish(
-            _food(id: 4, name: 'Chicken 65 (Air-Fried)')),
-        isFalse,
-      );
-      expect(
-        PortionConversionService.isDeepFriedDish(
-            _food(id: 5, name: 'Tandoori Momos (Chicken)')),
-        isFalse,
-      );
-    });
+    test(
+      'identifies deep-fried dishes and excludes steamed/air-fried/tandoori',
+      () {
+        expect(
+          PortionConversionService.isDeepFriedDish(
+            _food(id: 1, name: 'Chicken 65'),
+          ),
+          isTrue,
+        );
+        expect(
+          PortionConversionService.isDeepFriedDish(
+            _food(id: 2, name: 'Fried Momos (Veg)'),
+          ),
+          isTrue,
+        );
+        expect(
+          PortionConversionService.isDeepFriedDish(
+            _food(id: 3, name: 'Steamed Veg Momos'),
+          ),
+          isFalse,
+        );
+        expect(
+          PortionConversionService.isDeepFriedDish(
+            _food(id: 4, name: 'Chicken 65 (Air-Fried)'),
+          ),
+          isFalse,
+        );
+        expect(
+          PortionConversionService.isDeepFriedDish(
+            _food(id: 5, name: 'Tandoori Momos (Chicken)'),
+          ),
+          isFalse,
+        );
+      },
+    );
 
     test('subtracts deep-fry oil on 0 Oil (standard) and clamps >= 0', () {
       final chicken65 = _food(
@@ -162,15 +171,14 @@ void main() {
       expect(AppMotion.replayCooldown, const Duration(milliseconds: 800));
     });
 
-    testWidgets('SiqueEntrance respects disableAnimations and replays safely',
-        (tester) async {
+    testWidgets('SiqueEntrance respects disableAnimations and replays safely', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: MediaQuery(
             data: MediaQueryData(disableAnimations: true),
-            child: Scaffold(
-              body: SiqueEntrance(child: Text('Instant')),
-            ),
+            child: Scaffold(body: SiqueEntrance(child: Text('Instant'))),
           ),
         ),
       );

@@ -28,10 +28,10 @@ class StagedPlateItem {
   final OilModifier oilModifier;
 
   NutritionalValues get nutrition => food.calculateNutrition(
-        quantity: quantity,
-        unit: portionUnit,
-        oilModifier: oilModifier,
-      );
+    quantity: quantity,
+    unit: portionUnit,
+    oilModifier: oilModifier,
+  );
 
   StagedPlateItem copyWith({
     String? id,
@@ -52,11 +52,14 @@ class StagedPlateItem {
 
 /// Manages the persistent multi-add Staging Plate across searches, recipes,
 /// and barcode scans until the user confirms batch logging.
-class PlateStagingNotifier extends StateNotifier<List<StagedPlateItem>> {
-  PlateStagingNotifier(this._ref) : super(const []);
-
-  final Ref _ref;
+class PlateStagingNotifier extends Notifier<List<StagedPlateItem>> {
   int _seq = 0;
+
+  @override
+  List<StagedPlateItem> build() {
+    ref.watch(userDataEpochProvider);
+    return const [];
+  }
 
   double get totalCalories =>
       state.fold(0.0, (sum, item) => sum + item.nutrition.calories);
@@ -93,7 +96,7 @@ class PlateStagingNotifier extends StateNotifier<List<StagedPlateItem>> {
     }
 
     _seq++;
-    final now = _ref.read(clockProvider)();
+    final now = ref.read(clockProvider)();
     final newItem = StagedPlateItem(
       id: 'stage_${now.microsecondsSinceEpoch}_$_seq',
       food: food,
@@ -178,35 +181,34 @@ class PlateStagingNotifier extends StateNotifier<List<StagedPlateItem>> {
 
   /// Batch-commits all staged items into `dailyFoodLogsProvider` in one step
   /// and clears the staging plate. Returns number of entries logged.
-  int commitToLog({
-    required MealType mealType,
-    required DateTime loggedAt,
-  }) {
+  int commitToLog({required MealType mealType, required DateTime loggedAt}) {
     if (state.isEmpty) return 0;
-    final logsNotifier = _ref.read(dailyFoodLogsProvider.notifier);
+    final logsNotifier = ref.read(dailyFoodLogsProvider.notifier);
     final toCommit = List<StagedPlateItem>.from(state);
     final dateStr = DateFormat('yyyy-MM-dd').format(loggedAt);
-    final entries = toCommit.map((item) {
-      final n = item.nutrition;
-      return FoodLogEntry(
-        id: 0,
-        date: dateStr,
-        mealType: mealType,
-        foodId: item.food.id,
-        foodName: item.food.name,
-        servingQuantity: item.quantity,
-        unitName: item.portionUnit.unitName,
-        gramWeight: n.totalGrams,
-        calories: n.calories,
-        protein: n.protein,
-        carbs: n.carbs,
-        fat: n.fat,
-        fiber: n.fiber,
-        oilModifier: item.oilModifier,
-        loggedAt: loggedAt,
-        iconSvg: item.food.iconSvg,
-      );
-    }).toList(growable: false);
+    final entries = toCommit
+        .map((item) {
+          final n = item.nutrition;
+          return FoodLogEntry(
+            id: 0,
+            date: dateStr,
+            mealType: mealType,
+            foodId: item.food.id,
+            foodName: item.food.name,
+            servingQuantity: item.quantity,
+            unitName: item.portionUnit.unitName,
+            gramWeight: n.totalGrams,
+            calories: n.calories,
+            protein: n.protein,
+            carbs: n.carbs,
+            fat: n.fat,
+            fiber: n.fiber,
+            oilModifier: item.oilModifier,
+            loggedAt: loggedAt,
+            iconSvg: item.food.iconSvg,
+          );
+        })
+        .toList(growable: false);
     logsNotifier.addEntries(entries);
     clear();
     return entries.length;
@@ -220,8 +222,8 @@ class PlateStagingNotifier extends StateNotifier<List<StagedPlateItem>> {
   }) {
     final trimmed = name.trim();
     if (state.isEmpty || trimmed.isEmpty) return null;
-    final db = _ref.read(databaseProvider);
-    final now = _ref.read(clockProvider)();
+    final db = ref.read(databaseProvider);
+    final now = ref.read(clockProvider)();
     final recipeId = 'rec_${now.millisecondsSinceEpoch}';
     final safeServings = math.max(1, servings);
 
@@ -261,13 +263,12 @@ class PlateStagingNotifier extends StateNotifier<List<StagedPlateItem>> {
       ingredients: ingredients,
     );
 
-    _ref.read(customRecipesProvider.notifier).saveRecipe(recipe);
+    ref.read(customRecipesProvider.notifier).saveRecipe(recipe);
     return recipe;
   }
 }
 
 final plateStagingProvider =
-    StateNotifierProvider<PlateStagingNotifier, List<StagedPlateItem>>((ref) {
-  ref.watch(userDataEpochProvider);
-  return PlateStagingNotifier(ref);
-});
+    NotifierProvider<PlateStagingNotifier, List<StagedPlateItem>>(
+      PlateStagingNotifier.new,
+    );

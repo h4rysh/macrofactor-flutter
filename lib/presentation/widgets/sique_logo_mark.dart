@@ -78,8 +78,9 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
       _orbitController?.stop();
       return;
     }
-    final inWidgetTest =
-        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    final inWidgetTest = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('Test');
     final disable = MediaQuery.disableAnimationsOf(context) || inWidgetTest;
     if (disable) {
       _orbitController?.stop();
@@ -157,11 +158,7 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
     }
 
     if (!widget.showContainer) {
-      return Semantics(
-        label: 'Sique logo',
-        image: true,
-        child: mark,
-      );
+      return Semantics(label: 'Sique logo', image: true, child: mark);
     }
 
     return Semantics(
@@ -173,10 +170,7 @@ class _SiqueLogoMarkState extends State<SiqueLogoMark>
         decoration: BoxDecoration(
           color: containerBg,
           borderRadius: BorderRadius.circular(widget.size * 0.28),
-          border: Border.all(
-            color: sc.cardBorder,
-            width: 1.0,
-          ),
+          border: Border.all(color: sc.cardBorder, width: 1.0),
           boxShadow: [
             BoxShadow(
               color: sc.cardShadow,
@@ -294,10 +288,7 @@ class SiqueWordmark extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ExcludeSemantics(
-          child: SiqueLogoMark(
-            size: logoSize,
-            animated: animated,
-          ),
+          child: SiqueLogoMark(size: logoSize, animated: animated),
         ),
         SizedBox(width: logoSize * 0.28),
         Text(

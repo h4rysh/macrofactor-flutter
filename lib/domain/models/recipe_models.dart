@@ -156,8 +156,9 @@ class CustomRecipe {
   double get gramsPerServing => computedWeightG / safeServings;
 
   VolumetricDensity get density {
-    final per100g =
-        computedWeightG > 0 ? (totalCalories / computedWeightG) * 100.0 : 0.0;
+    final per100g = computedWeightG > 0
+        ? (totalCalories / computedWeightG) * 100.0
+        : 0.0;
     return VolumetricDensity.fromCaloriesPer100g(per100g);
   }
 

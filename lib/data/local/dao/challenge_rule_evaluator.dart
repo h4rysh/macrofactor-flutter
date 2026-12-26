@@ -131,7 +131,8 @@ class ChallengeRuleEvaluator {
         );
 
       case 'produce_servings':
-        final minServings = (payload['minServings'] as num?)?.toDouble() ??
+        final minServings =
+            (payload['minServings'] as num?)?.toDouble() ??
             (payload['threshold'] as num?)?.toDouble() ??
             (challenge.rulePayload == null ? 1.0 : 2.0);
         final hits = ChallengeProduceEvaluator.evalProduceDays(
@@ -162,7 +163,8 @@ class ChallengeRuleEvaluator {
         );
 
       case 'workout_session_20m':
-        final minDur = (payload['minDurationMin'] as num?)?.toInt() ??
+        final minDur =
+            (payload['minDurationMin'] as num?)?.toInt() ??
             (payload['threshold'] as num?)?.toInt() ??
             20;
         final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
@@ -201,7 +203,8 @@ class ChallengeRuleEvaluator {
         );
 
       case 'no_late_snack_21h':
-        final cutoffHour = (payload['cutoffHour'] as num?)?.toInt() ??
+        final cutoffHour =
+            (payload['cutoffHour'] as num?)?.toInt() ??
             (payload['threshold'] as num?)?.toInt() ??
             21;
         final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
@@ -272,7 +275,8 @@ class ChallengeRuleEvaluator {
             payload: payload,
             fallbackKcalTarget: dailyCalorieTargetKcal,
           ),
-          tolerancePct: (payload['tolerancePct'] as num?)?.toDouble() ??
+          tolerancePct:
+              (payload['tolerancePct'] as num?)?.toDouble() ??
               (payload['threshold'] as num?)?.toDouble() ??
               7.0,
         );
@@ -303,7 +307,8 @@ class ChallengeRuleEvaluator {
           startStr: startStr,
           endStr: endStr,
           macroColumn: isProtein ? 'protein' : 'fiber',
-          gramsPerMeal: (payload['gramsPerMeal'] as num?)?.toDouble() ??
+          gramsPerMeal:
+              (payload['gramsPerMeal'] as num?)?.toDouble() ??
               (payload['threshold'] as num?)?.toDouble() ??
               (isProtein ? 20.0 : 6.0),
           mealsPerDay: (payload['mealsPerDay'] as num?)?.toInt() ?? 3,
@@ -316,8 +321,8 @@ class ChallengeRuleEvaluator {
       case 'protein_before_11h':
         final gramsThreshold =
             (payload['gramsThreshold'] as num?)?.toDouble() ??
-                (payload['threshold'] as num?)?.toDouble() ??
-                25.0;
+            (payload['threshold'] as num?)?.toDouble() ??
+            25.0;
         final cutoffHour = (payload['cutoffHour'] as num?)?.toInt() ?? 11;
         final hits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
           db,
@@ -375,7 +380,8 @@ class ChallengeRuleEvaluator {
           userId: userId,
           startStr: startStr,
           endStr: endStr,
-          tolerancePct: (payload['tolerancePct'] as num?)?.toDouble() ??
+          tolerancePct:
+              (payload['tolerancePct'] as num?)?.toDouble() ??
               (payload['threshold'] as num?)?.toDouble() ??
               10.0,
         );
@@ -422,7 +428,8 @@ class ChallengeRuleEvaluator {
           userId: userId,
           startStr: startStr,
           endStr: endStr,
-          minValue: (payload['proteinTargetG'] as num?)?.toDouble() ??
+          minValue:
+              (payload['proteinTargetG'] as num?)?.toDouble() ??
               (proteinTargetG * mult),
         );
         return ChallengeEvalResult(
@@ -438,7 +445,8 @@ class ChallengeRuleEvaluator {
           userId: userId,
           startStr: startStr,
           endStr: endStr,
-          minValue: (payload['fiberG'] as num?)?.toDouble() ??
+          minValue:
+              (payload['fiberG'] as num?)?.toDouble() ??
               (payload['threshold'] as num?)?.toDouble() ??
               30.0,
         );
@@ -533,24 +541,34 @@ class ChallengeRuleEvaluator {
         );
 
       case 'spike_800_kcal_day':
-        final rawMinKcal = (payload['minKcal'] as num?)?.toDouble() ??
+        final rawMinKcal =
+            (payload['minKcal'] as num?)?.toDouble() ??
             (payload['min_kcal'] as num?)?.toDouble() ??
             DayIntakeClassifier.wildcardMinKcal;
-        final minKcal =
-            math.max(DayIntakeClassifier.wildcardMinKcal, rawMinKcal);
-        final rawMaxKcal = (payload['maxKcal'] as num?)?.toDouble() ??
+        final minKcal = math.max(
+          DayIntakeClassifier.wildcardMinKcal,
+          rawMinKcal,
+        );
+        final rawMaxKcal =
+            (payload['maxKcal'] as num?)?.toDouble() ??
             (payload['kcal_cap'] as num?)?.toDouble() ??
             (payload['kcalCap'] as num?)?.toDouble() ??
             DayIntakeClassifier.defaultWildcardCapKcal;
-        final maxKcal = rawMaxKcal +
+        final maxKcal =
+            rawMaxKcal +
             ((payload['upperToleranceKcal'] as num?)?.toDouble() ??
                 DayIntakeClassifier.wildcardUpperToleranceKcal);
-        final minProteinG = (payload['minProteinG'] as num?)?.toDouble() ??
+        final minProteinG =
+            (payload['minProteinG'] as num?)?.toDouble() ??
             (payload['min_protein_g'] as num?)?.toDouble() ??
             50.0;
         final explicitMap =
             ChallengeHabitWildcardEvaluator.loadExplicitCompletions(
-                db, userId, startStr, endStr);
+              db,
+              userId,
+              startStr,
+              endStr,
+            );
         final rawHits = ChallengeHabitWildcardEvaluator.querySimpleDateMetric(
           db,
           sql: '''
@@ -587,14 +605,16 @@ class ChallengeRuleEvaluator {
           userId: userId,
           startStr: startStr,
           endStr: endStr,
-          minHours: (payload['minHours'] as num?)?.toDouble() ??
+          minHours:
+              (payload['minHours'] as num?)?.toDouble() ??
               (payload['min_fast_hours'] as num?)?.toDouble() ??
               20.0,
         );
 
       case 'workout_carb_refuel_day':
         final mult = (payload['kcalMultiplier'] as num?)?.toDouble() ?? 1.15;
-        final kcalTarget = (payload['kcalTarget'] as num?)?.toDouble() ??
+        final kcalTarget =
+            (payload['kcalTarget'] as num?)?.toDouble() ??
             (_resolveKcalTarget(
                   db,
                   userId: userId,
@@ -604,9 +624,9 @@ class ChallengeRuleEvaluator {
                 mult);
         final payloadWeekdays = (payload['scheduledWorkoutWeekdays'] is List)
             ? (payload['scheduledWorkoutWeekdays'] as List)
-                .whereType<num>()
-                .map((e) => e.toInt())
-                .toSet()
+                  .whereType<num>()
+                  .map((e) => e.toInt())
+                  .toSet()
             : scheduledWorkoutWeekdays;
         final hits = ChallengeHabitWildcardEvaluator.evalWorkoutCarbRefuelDay(
           db,
@@ -631,7 +651,8 @@ class ChallengeRuleEvaluator {
           endStr: endStr,
           firstMealMinP:
               (payload['firstMealProteinG'] as num?)?.toDouble() ?? 30.0,
-          dailyTargetP: (payload['proteinTargetG'] as num?)?.toDouble() ??
+          dailyTargetP:
+              (payload['proteinTargetG'] as num?)?.toDouble() ??
               (proteinTargetG * mult),
         );
         return ChallengeEvalResult(
@@ -707,7 +728,7 @@ class ChallengeRuleEvaluator {
             startStr,
             endStr,
             minProteinG - 1e-6,
-            minFiberG - 1e-6
+            minFiberG - 1e-6,
           ],
         );
         return ChallengeEvalResult(

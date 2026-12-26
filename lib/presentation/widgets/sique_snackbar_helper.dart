@@ -158,20 +158,21 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showSiqueSnackBar(
 }) {
   if (!context.mounted) return null;
   final accessibleNav = MediaQuery.accessibleNavigationOf(context);
-  final baseDuration = duration ??
+  final baseDuration =
+      duration ??
       (action != null || accessibleNav
           ? const Duration(seconds: 6)
           : const Duration(seconds: 3));
   final effectiveDuration =
       accessibleNav && baseDuration < const Duration(seconds: 6)
-          ? const Duration(seconds: 6)
-          : baseDuration;
+      ? const Duration(seconds: 6)
+      : baseDuration;
 
   final effectiveOverlay = (overlay != null && overlay.mounted)
       ? overlay
       : (Overlay.maybeOf(context, rootOverlay: true) ??
-          Navigator.maybeOf(context, rootNavigator: true)?.overlay ??
-          Navigator.maybeOf(context)?.overlay);
+            Navigator.maybeOf(context, rootNavigator: true)?.overlay ??
+            Navigator.maybeOf(context)?.overlay);
   if (effectiveOverlay != null) {
     _SiqueToastStackManager.instance.show(
       context,
@@ -246,7 +247,8 @@ class _SiqueToastStackOverlayState extends State<_SiqueToastStackOverlay> {
         if (entries.isEmpty) return const SizedBox.shrink();
 
         final frontEntry = entries.last;
-        final baseBottom = (frontEntry.aboveDock
+        final baseBottom =
+            (frontEntry.aboveDock
                 ? kSiqueDockSnackBarBottomMargin
                 : kSiqueStandardSnackBarBottomMargin) +
             bottomInset;
@@ -330,8 +332,9 @@ class _SiqueToastItemState extends State<_SiqueToastItem> {
     final translateY = -(depth * 10.0);
     final scale = (1.0 - depth * 0.04).clamp(0.88, 1.0);
     final opacity = (1.0 - depth * 0.14).clamp(0.65, 1.0);
-    final animDuration =
-        widget.disableAnimations ? Duration.zero : AppMotion.fast;
+    final animDuration = widget.disableAnimations
+        ? Duration.zero
+        : AppMotion.fast;
 
     final card = SiqueToastCard(
       key: ValueKey('sique_toast_${entry.id}'),
@@ -358,9 +361,7 @@ class _SiqueToastItemState extends State<_SiqueToastItem> {
 
     final interactive = depth == 0
         ? dismissible
-        : ExcludeSemantics(
-            child: IgnorePointer(child: dismissible),
-          );
+        : ExcludeSemantics(child: IgnorePointer(child: dismissible));
 
     return AnimatedContainer(
       duration: animDuration,
@@ -408,9 +409,9 @@ class SiqueToastCard extends StatelessWidget {
     final surfaceColor = backgroundColor ?? sc.cardElevated;
     final textColor = backgroundColor != null
         ? (ThemeData.estimateBrightnessForColor(backgroundColor!) ==
-                Brightness.dark
-            ? SiqueColors.dark.textPrimary
-            : SiqueColors.light.textPrimary)
+                  Brightness.dark
+              ? SiqueColors.dark.textPrimary
+              : SiqueColors.light.textPrimary)
         : sc.textPrimary;
     final actionColor = action?.textColor ?? sc.activeBlueText;
 
@@ -421,12 +422,7 @@ class SiqueToastCard extends StatelessWidget {
         color: Colors.transparent,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
-          padding: EdgeInsets.fromLTRB(
-            16,
-            12,
-            action != null ? 8 : 16,
-            12,
-          ),
+          padding: EdgeInsets.fromLTRB(16, 12, action != null ? 8 : 16, 12),
           decoration: BoxDecoration(
             color: surfaceColor,
             borderRadius: AppRadii.mdBorderRadius,

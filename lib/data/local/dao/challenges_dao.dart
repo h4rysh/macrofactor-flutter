@@ -36,11 +36,7 @@ class ChallengesDao {
     return DateFormat('yyyy-MM-dd').format(local);
   }
 
-  ChallengesDao(
-    this._db, {
-    this.userId = 'default_user',
-    this._userIdProvider,
-  });
+  ChallengesDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -125,8 +121,9 @@ class ChallengesDao {
       final nextIds = nextChallenges.map((c) => c.id).toSet();
       for (final ch in currentActive) {
         if (nextIds.contains(ch.id)) continue;
-        final archivedStatus =
-            ch.isFulfilled ? ChallengeStatus.completed : ChallengeStatus.failed;
+        final archivedStatus = ch.isFulfilled
+            ? ChallengeStatus.completed
+            : ChallengeStatus.failed;
         updateChallengeStatus(
           ch.id,
           archivedStatus,
@@ -178,10 +175,7 @@ class ChallengesDao {
     final previousIds = previousChallenges.map((c) => c.id).toSet();
     final currentActiveIds = getActiveChallenges(userId: uid).map((c) => c.id);
     final discardSet = discardChallengeIds.toSet();
-    final idsToDiscard = <String>{
-      ...currentActiveIds,
-      ...discardSet,
-    };
+    final idsToDiscard = <String>{...currentActiveIds, ...discardSet};
 
     var cutoffIso = discardCreatedAtOrAfter?.toIso8601String();
     if (cutoffIso == null && discardSet.isNotEmpty) {
@@ -297,8 +291,9 @@ class ChallengesDao {
     final stmt = _db.prepare(sql);
 
     try {
-      final rows =
-          limit != null ? stmt.select([uid, limit]) : stmt.select([uid]);
+      final rows = limit != null
+          ? stmt.select([uid, limit])
+          : stmt.select([uid]);
       return rows.map(WeeklyChallengeModel.fromRow).toList();
     } finally {
       stmt.close();
@@ -451,8 +446,8 @@ class ChallengesDao {
       final nextStatus = isDone
           ? ChallengeStatus.completed
           : (ch.status == ChallengeStatus.completed
-              ? ChallengeStatus.active
-              : ch.status);
+                ? ChallengeStatus.active
+                : ch.status);
       updated.add(
         ch.copyWith(
           currentValue: res.syncedValue,
@@ -494,7 +489,7 @@ class ChallengesDao {
   /// Evaluates [challenge] and returns both the synced value and whether any
   /// `day_completions` row was written (e.g. `800 kcal Spike Day`).
   ({double syncedValue, bool dayCompletionsUpdated})
-      syncChallengeWithLogsDetailed(
+  syncChallengeWithLogsDetailed(
     WeeklyChallengeModel challenge, {
     required double proteinTargetG,
     double? dailyCalorieTargetKcal,
@@ -524,8 +519,8 @@ class ChallengesDao {
       final nextStatus = isDone
           ? ChallengeStatus.completed
           : (challenge.status == ChallengeStatus.completed
-              ? ChallengeStatus.active
-              : challenge.status);
+                ? ChallengeStatus.active
+                : challenge.status);
       final preservedCompletedAt = isDone
           ? (challenge.completedAt ?? referenceDate ?? DateTime.now())
           : null;
@@ -603,8 +598,8 @@ class ChallengesDao {
       final nextStatus = isDone
           ? ChallengeStatus.completed
           : (challenge.status == ChallengeStatus.completed
-              ? ChallengeStatus.active
-              : challenge.status);
+                ? ChallengeStatus.active
+                : challenge.status);
       final preservedCompletedAt = isDone
           ? (challenge.completedAt ?? referenceDate ?? DateTime.now())
           : null;
@@ -682,8 +677,12 @@ class ChallengesDao {
     int totalLoggedDays = 0;
 
     try {
-      final rows =
-          foodStmt.select([proteinTargetG, uid, startDateStr, endDateStr]);
+      final rows = foodStmt.select([
+        proteinTargetG,
+        uid,
+        startDateStr,
+        endDateStr,
+      ]);
       if (rows.isNotEmpty) {
         final r = rows.first;
         proteinHitDays = (r['protein_hit_days'] as int?) ?? 0;
@@ -758,8 +757,10 @@ class ChallengesDao {
 
     if (challenge.type == ChallengeType.proteinVolume) {
       final dailyFloor =
-          ((proteinTargetG ?? (challenge.targetValue / 7.0)) * 0.85)
-              .clamp(40.0, 300.0);
+          ((proteinTargetG ?? (challenge.targetValue / 7.0)) * 0.85).clamp(
+            40.0,
+            300.0,
+          );
       final endStr = _formatLocalDate(challenge.weekEndDate);
       final startStr = _formatLocalDate(start);
       final stmt = _db.prepare('''

@@ -101,8 +101,11 @@ class WorkoutStats {
     final avgCals = total > 0 ? totalCals / total : 0.0;
 
     // Current calendar week (Monday = 1, Sunday = 7)
-    final startOfCurrentWeek = DateTime(now.year, now.month, now.day)
-        .subtract(Duration(days: now.weekday - 1));
+    final startOfCurrentWeek = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(Duration(days: now.weekday - 1));
     final endOfCurrentWeek = startOfCurrentWeek
         .add(const Duration(days: 7))
         .subtract(const Duration(microseconds: 1));
@@ -120,8 +123,9 @@ class WorkoutStats {
 
     // Weekly frequency over trailing 28 days (4 weeks)
     final fourWeeksAgo = now.subtract(const Duration(days: 28));
-    final past4WeeksSessions =
-        sorted.where((s) => s.startTime.isAfter(fourWeeksAgo)).length;
+    final past4WeeksSessions = sorted
+        .where((s) => s.startTime.isAfter(fourWeeksAgo))
+        .length;
     final weeklyFreq = past4WeeksSessions / 4.0;
 
     final recent = sorted.take(recentLimit).toList();
@@ -186,17 +190,17 @@ class WorkoutStats {
 
   @override
   int get hashCode => Object.hash(
-        totalWorkouts,
-        hevyWorkoutsCount,
-        totalDurationMinutes,
-        averageDurationMinutes,
-        totalCaloriesBurned,
-        averageCaloriesBurned,
-        weeklyFrequency,
-        workoutsThisWeek,
-        Object.hashAll(activeDaysThisWeek),
-        Object.hashAll(recentWorkouts),
-      );
+    totalWorkouts,
+    hevyWorkoutsCount,
+    totalDurationMinutes,
+    averageDurationMinutes,
+    totalCaloriesBurned,
+    averageCaloriesBurned,
+    weeklyFrequency,
+    workoutsThisWeek,
+    Object.hashAll(activeDaysThisWeek),
+    Object.hashAll(recentWorkouts),
+  );
 
   @override
   String toString() =>

@@ -5,29 +5,36 @@ import 'package:sique/domain/services/notification_schedule_planner.dart';
 
 void main() {
   group('NotificationPreferences', () {
-    test('defaults to disabled with smart defaults and round-trips settings',
-        () {
-      const defaults = NotificationPreferences();
-      expect(defaults.enabled, isFalse);
-      expect(defaults.activeCount, 0);
+    test(
+      'defaults to disabled with smart defaults and round-trips settings',
+      () {
+        const defaults = NotificationPreferences();
+        expect(defaults.enabled, isFalse);
+        expect(defaults.activeCount, 0);
 
-      final enabled = defaults.copyWith(enabled: true);
-      expect(enabled.activeCount, 6);
+        final enabled = defaults.copyWith(enabled: true);
+        expect(enabled.activeCount, 6);
 
-      final map = enabled.toSettingsMap();
-      final restored = NotificationPreferences.fromSettings(
-        (key, fallback) => map[key] ?? fallback,
-      );
-      expect(restored, enabled);
-    });
+        final map = enabled.toSettingsMap();
+        final restored = NotificationPreferences.fromSettings(
+          (key, fallback) => map[key] ?? fallback,
+        );
+        expect(restored, enabled);
+      },
+    );
 
     test('BackupExportRepository allows restoring notif_* preference keys', () {
       for (final key in NotificationPreferences.allSettingKeys) {
-        expect(BackupExportRepository.isRestorableSettingKey(key), isTrue,
-            reason: 'Expected $key to be restorable');
+        expect(
+          BackupExportRepository.isRestorableSettingKey(key),
+          isTrue,
+          reason: 'Expected $key to be restorable',
+        );
       }
-      expect(BackupExportRepository.isRestorableSettingKey('notif_secret_key'),
-          isFalse);
+      expect(
+        BackupExportRepository.isRestorableSettingKey('notif_secret_key'),
+        isFalse,
+      );
     });
   });
 
@@ -53,8 +60,9 @@ void main() {
       final unlogged = NotificationSchedulePlanner.plan(
         prefs: prefs,
         now: now,
-        snapshot:
-            const NotificationContextSnapshot(hasWeightLoggedToday: false),
+        snapshot: const NotificationContextSnapshot(
+          hasWeightLoggedToday: false,
+        ),
       );
       expect(unlogged, hasLength(1));
       expect(unlogged.single.id, kNotifWeighIn);
@@ -91,37 +99,39 @@ void main() {
       expect(byId[kNotifDinner]!.scheduledAt, DateTime(2026, 12, 28, 20, 0));
     });
 
-    test('weekly check-in advances 7 days when already checked in this week',
-        () {
-      const prefs = NotificationPreferences(
-        enabled: true,
-        weighInEnabled: false,
-        mealsEnabled: false,
-        eodWrapEnabled: false,
-      );
-      // Monday 2026-12-28 08:00
-      final now = DateTime(2026, 12, 28, 8, 0);
+    test(
+      'weekly check-in advances 7 days when already checked in this week',
+      () {
+        const prefs = NotificationPreferences(
+          enabled: true,
+          weighInEnabled: false,
+          mealsEnabled: false,
+          eodWrapEnabled: false,
+        );
+        // Monday 2026-12-28 08:00
+        final now = DateTime(2026, 12, 28, 8, 0);
 
-      final due = NotificationSchedulePlanner.plan(
-        prefs: prefs,
-        now: now,
-        snapshot: const NotificationContextSnapshot(
-          checkInWeekday: DateTime.monday,
-          hasCheckedInThisWeek: false,
-        ),
-      );
-      expect(due.single.scheduledAt, DateTime(2026, 12, 28, 9, 0));
+        final due = NotificationSchedulePlanner.plan(
+          prefs: prefs,
+          now: now,
+          snapshot: const NotificationContextSnapshot(
+            checkInWeekday: DateTime.monday,
+            hasCheckedInThisWeek: false,
+          ),
+        );
+        expect(due.single.scheduledAt, DateTime(2026, 12, 28, 9, 0));
 
-      final done = NotificationSchedulePlanner.plan(
-        prefs: prefs,
-        now: now,
-        snapshot: const NotificationContextSnapshot(
-          checkInWeekday: DateTime.monday,
-          hasCheckedInThisWeek: true,
-        ),
-      );
-      expect(done.single.scheduledAt, DateTime(2027, 1, 4, 9, 0));
-    });
+        final done = NotificationSchedulePlanner.plan(
+          prefs: prefs,
+          now: now,
+          snapshot: const NotificationContextSnapshot(
+            checkInWeekday: DateTime.monday,
+            hasCheckedInThisWeek: true,
+          ),
+        );
+        expect(done.single.scheduledAt, DateTime(2027, 1, 4, 9, 0));
+      },
+    );
 
     test('EOD wrap only fires today when partially logged and incomplete', () {
       const prefs = NotificationPreferences(

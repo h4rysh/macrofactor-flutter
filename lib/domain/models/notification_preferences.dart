@@ -192,24 +192,24 @@ class NotificationPreferences {
   }
 
   Map<String, String> toSettingsMap() => {
-        keyEnabled: enabled.toString(),
-        keyWeighInEnabled: weighInEnabled.toString(),
-        keyWeighInMinutes: weighInMinutes.toString(),
-        keyMealsEnabled: mealsEnabled.toString(),
-        keyBreakfastEnabled: breakfastEnabled.toString(),
-        keyBreakfastMinutes: breakfastMinutes.toString(),
-        keyLunchEnabled: lunchEnabled.toString(),
-        keyLunchMinutes: lunchMinutes.toString(),
-        keyDinnerEnabled: dinnerEnabled.toString(),
-        keyDinnerMinutes: dinnerMinutes.toString(),
-        keyWeeklyCheckInEnabled: weeklyCheckInEnabled.toString(),
-        keyWeeklyCheckInMinutes: weeklyCheckInMinutes.toString(),
-        keyEodWrapEnabled: eodWrapEnabled.toString(),
-        keyEodWrapMinutes: eodWrapMinutes.toString(),
-        keyQuietHoursEnabled: quietHoursEnabled.toString(),
-        keyQuietStartMinutes: quietStartMinutes.toString(),
-        keyQuietEndMinutes: quietEndMinutes.toString(),
-      };
+    keyEnabled: enabled.toString(),
+    keyWeighInEnabled: weighInEnabled.toString(),
+    keyWeighInMinutes: weighInMinutes.toString(),
+    keyMealsEnabled: mealsEnabled.toString(),
+    keyBreakfastEnabled: breakfastEnabled.toString(),
+    keyBreakfastMinutes: breakfastMinutes.toString(),
+    keyLunchEnabled: lunchEnabled.toString(),
+    keyLunchMinutes: lunchMinutes.toString(),
+    keyDinnerEnabled: dinnerEnabled.toString(),
+    keyDinnerMinutes: dinnerMinutes.toString(),
+    keyWeeklyCheckInEnabled: weeklyCheckInEnabled.toString(),
+    keyWeeklyCheckInMinutes: weeklyCheckInMinutes.toString(),
+    keyEodWrapEnabled: eodWrapEnabled.toString(),
+    keyEodWrapMinutes: eodWrapMinutes.toString(),
+    keyQuietHoursEnabled: quietHoursEnabled.toString(),
+    keyQuietStartMinutes: quietStartMinutes.toString(),
+    keyQuietEndMinutes: quietEndMinutes.toString(),
+  };
 
   /// Returns true when [minutesOfDay] falls inside `[quietStart, quietEnd)`.
   bool isInQuietHours(int minutesOfDay) {
@@ -314,22 +314,22 @@ class NotificationPreferences {
 
   @override
   int get hashCode => Object.hash(
-        enabled,
-        weighInEnabled,
-        weighInMinutes,
-        mealsEnabled,
-        breakfastEnabled,
-        breakfastMinutes,
-        lunchEnabled,
-        lunchMinutes,
-        dinnerEnabled,
-        dinnerMinutes,
-        weeklyCheckInEnabled,
-        weeklyCheckInMinutes,
-        eodWrapEnabled,
-        eodWrapMinutes,
-        quietHoursEnabled,
-        quietStartMinutes,
-        quietEndMinutes,
-      );
+    enabled,
+    weighInEnabled,
+    weighInMinutes,
+    mealsEnabled,
+    breakfastEnabled,
+    breakfastMinutes,
+    lunchEnabled,
+    lunchMinutes,
+    dinnerEnabled,
+    dinnerMinutes,
+    weeklyCheckInEnabled,
+    weeklyCheckInMinutes,
+    eodWrapEnabled,
+    eodWrapMinutes,
+    quietHoursEnabled,
+    quietStartMinutes,
+    quietEndMinutes,
+  );
 }

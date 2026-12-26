@@ -15,8 +15,9 @@ import 'package:sique/presentation/theme/tokens/app_sounds.dart';
 class AppFeedback {
   AppFeedback._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.h4rysh.sique/feedback');
+  static const MethodChannel _channel = MethodChannel(
+    'com.h4rysh.sique/feedback',
+  );
 
   static bool get _inWidgetTest =>
       WidgetsBinding.instance.runtimeType.toString().contains('Test');
@@ -39,8 +40,8 @@ class AppFeedback {
     } else if (haptic == SiqueHaptic.detent) {
       hapticPattern =
           AppHaptics.shouldAllowDetent(minInterval: minDetentInterval)
-              ? AppHaptics.patternName(haptic)
-              : null;
+          ? AppHaptics.patternName(haptic)
+          : null;
     } else {
       hapticPattern = AppHaptics.patternName(haptic);
     }
@@ -50,10 +51,11 @@ class AppFeedback {
     if (rawSoundName == null || !AppSounds.enabled) {
       soundKey = null;
     } else {
-      soundKey = AppSounds.checkAndRecordArbiter(
-        rawSoundName,
-        minDetentInterval: minDetentInterval,
-      )
+      soundKey =
+          AppSounds.checkAndRecordArbiter(
+            rawSoundName,
+            minDetentInterval: minDetentInterval,
+          )
           ? rawSoundName
           : null;
     }
@@ -80,15 +82,13 @@ class AppFeedback {
     }
 
     try {
-      final result = await _channel.invokeMapMethod<String, Object?>(
-        'playPair',
-        {
-          if (hapticPattern != null) 'haptic': hapticPattern,
-          if (soundKey != null) 'sound': soundKey,
-          'volume': volume.clamp(0.0, 1.0),
-          'rate': rate.clamp(0.85, 1.25),
-        },
-      );
+      final result = await _channel
+          .invokeMapMethod<String, Object?>('playPair', {
+            if (hapticPattern != null) 'haptic': hapticPattern,
+            if (soundKey != null) 'sound': soundKey,
+            'volume': volume.clamp(0.0, 1.0),
+            'rate': rate.clamp(0.85, 1.25),
+          });
       if (hapticPattern != null && result?['haptic'] != true) {
         await AppHaptics.runFallback(haptic);
       }

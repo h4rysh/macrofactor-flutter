@@ -65,12 +65,15 @@ class NutritionLabelOcrParser {
     if (text.isEmpty) return null;
     final lower = text.toLowerCase();
 
-    final isPerServing = !lower.contains('per 100') &&
+    final isPerServing =
+        !lower.contains('per 100') &&
         (lower.contains('per serving') || lower.contains('serving size'));
-    final servingG = _extractNumber(
+    final servingG =
+        _extractNumber(
           lower,
           RegExp(
-              r'serving[ \t]{1,8}size[^\n0-9]{0,30}?(\d+(?:[.,]\d+)?)[ \t]{0,4}(?:g|ml)\b'),
+            r'serving[ \t]{1,8}size[^\n0-9]{0,30}?(\d+(?:[.,]\d+)?)[ \t]{0,4}(?:g|ml)\b',
+          ),
         ) ??
         100.0;
 
@@ -89,28 +92,35 @@ class NutritionLabelOcrParser {
     final protein = _extractNumber(
       lower,
       RegExp(
-          'protein$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?'),
+        'protein$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?',
+      ),
     );
     final carbs = _extractNumber(
       lower,
       RegExp(
-          '(?:total[ \\t]{1,8})?carb(?:ohydrate)?s?$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?'),
+        '(?:total[ \\t]{1,8})?carb(?:ohydrate)?s?$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?',
+      ),
     );
     // Match explicit "Total Fat" first so Saturated/Trans/Mono/Poly fat never overwrite it.
-    final fat = _extractNumber(
+    final fat =
+        _extractNumber(
           lower,
           RegExp(
-              'total[ \\t]{1,8}fat$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?'),
+            'total[ \\t]{1,8}fat$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?',
+          ),
         ) ??
         _extractNumber(
           lower,
           RegExp(
-              '(?<!saturated[ \\t])(?<!trans[ \\t])(?<!monounsaturated[ \\t])(?<!polyunsaturated[ \\t])(?<!mono[ \\t])(?<!poly[ \\t])\\bfat$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?'),
+            '(?<!saturated[ \\t])(?<!trans[ \\t])(?<!monounsaturated[ \\t])(?<!polyunsaturated[ \\t])(?<!mono[ \\t])(?<!poly[ \\t])\\bfat$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?',
+          ),
         );
-    final fiber = _extractNumber(
+    final fiber =
+        _extractNumber(
           lower,
           RegExp(
-              '(?:dietary[ \\t]{1,8})?fib(?:er|re)$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?'),
+            '(?:dietary[ \\t]{1,8})?fib(?:er|re)$optUnit[ \\t]{0,16}(?:[:\\-][ \\t]{0,16})?(\\d+(?:[.,]\\d+)?)[ \\t]{0,4}g?',
+          ),
         ) ??
         0.0;
     final sodiumMatch = RegExp(

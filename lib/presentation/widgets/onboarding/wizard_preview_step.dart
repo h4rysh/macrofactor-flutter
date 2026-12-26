@@ -46,10 +46,7 @@ class WizardPreviewStep extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Personalised targets calibrated to your physiology and preferences.',
-          style: TextStyle(
-            fontSize: 14,
-            color: context.sc.textSecondary,
-          ),
+          style: TextStyle(fontSize: 14, color: context.sc.textSecondary),
         ),
         const SizedBox(height: 24),
 
@@ -174,8 +171,8 @@ class WizardPreviewStep extends StatelessWidget {
             WizardMacroBadge(text: 'Style: ${programStyle.displayName}'),
             WizardMacroBadge(text: 'Mode: ${programMode.displayName}'),
             WizardMacroBadge(
-                text:
-                    'Diet: ${dietaryPref.replaceAll('_', ' ').toUpperCase()}'),
+              text: 'Diet: ${dietaryPref.replaceAll('_', ' ').toUpperCase()}',
+            ),
           ],
         ),
       ],
@@ -210,8 +207,9 @@ class WizardPreviewStep extends StatelessWidget {
                     ? Icons.fitness_center_rounded
                     : Icons.bedtime_outlined,
                 size: 16,
-                color:
-                    isWorkout ? context.sc.calories : context.sc.textSecondary,
+                color: isWorkout
+                    ? context.sc.calories
+                    : context.sc.textSecondary,
               ),
               const SizedBox(width: 6),
               Expanded(

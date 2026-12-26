@@ -42,18 +42,16 @@ class _SiqueRollingDigitsState extends State<SiqueRollingDigits>
     super.initState();
     _previousText = widget.text;
     _previousValue = widget.numericValue;
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-      value: 1.0,
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed && mounted) {
-          setState(() {
-            _previousText = widget.text;
-            _previousValue = widget.numericValue;
+    _controller =
+        AnimationController(vsync: this, duration: widget.duration, value: 1.0)
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed && mounted) {
+              setState(() {
+                _previousText = widget.text;
+                _previousValue = widget.numericValue;
+              });
+            }
           });
-        }
-      });
   }
 
   @override
@@ -182,8 +180,10 @@ class _SiqueRollingDigitsState extends State<SiqueRollingDigits>
       }
     }
 
-    final totalMs =
-        widget.duration.inMilliseconds.toDouble().clamp(1.0, 2000.0);
+    final totalMs = widget.duration.inMilliseconds.toDouble().clamp(
+      1.0,
+      2000.0,
+    );
 
     return Semantics(
       label: curr,

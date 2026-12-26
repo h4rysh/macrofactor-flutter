@@ -40,7 +40,8 @@ class IndianServingChips extends StatelessWidget {
         child: Row(
           children: displayUnits.map((unit) {
             final isSelected = selectedUnit.unitName == unit.unitName;
-            final isGramUnit = unit.unitName.toLowerCase() == 'grams' ||
+            final isGramUnit =
+                unit.unitName.toLowerCase() == 'grams' ||
                 unit.gramsPerUnit <= 1.0;
             final hasInlineWeight = RegExp(
               r'\(\s*\d+(?:\.\d+)?\s*(?:g|gm|gms|ml)\s*\)',
@@ -87,8 +88,9 @@ class IndianServingChips extends StatelessWidget {
                       label,
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: isSelected
                             ? context.sc.activeBlueText
                             : context.sc.textSecondary,
@@ -175,16 +177,19 @@ class PreparationStateSelector extends StatelessWidget {
                   curve: AppMotion.stitchEaseOut,
                   constraints: const BoxConstraints(minHeight: 48),
                   alignment: Alignment.center,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: isRaw
                         ? context.sc.calories.withValues(alpha: 0.2)
                         : context.sc.activeBlue.withValues(alpha: 0.16),
                     borderRadius: AppRadii.smBorderRadius,
                     border: Border.all(
-                      color:
-                          isRaw ? context.sc.calories : context.sc.activeBlue,
+                      color: isRaw
+                          ? context.sc.calories
+                          : context.sc.activeBlue,
                       width: 0.8,
                     ),
                   ),
@@ -249,7 +254,9 @@ class PlateHeaderSummary extends StatelessWidget {
                     Container(
                       margin: const EdgeInsets.only(top: 4),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: context.sc.activeBlue.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(6),

@@ -37,11 +37,11 @@ void main() {
     hapticCalls.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'HapticFeedback.vibrate') {
-        hapticCalls.add(call.arguments?.toString() ?? 'vibrate');
-      }
-      return null;
-    });
+          if (call.method == 'HapticFeedback.vibrate') {
+            hapticCalls.add(call.arguments?.toString() ?? 'vibrate');
+          }
+          return null;
+        });
   });
 
   tearDown(() {
@@ -49,8 +49,9 @@ void main() {
         .setMockMethodCallHandler(SystemChannels.platform, null);
   });
 
-  testWidgets('SiqueBouncy fires single haptic and settles cleanly',
-      (tester) async {
+  testWidgets('SiqueBouncy fires single haptic and settles cleanly', (
+    tester,
+  ) async {
     var tapped = 0;
     await tester.pumpWidget(
       _wrap(
@@ -70,8 +71,9 @@ void main() {
     expect(hapticCalls, hasLength(1));
   });
 
-  testWidgets('SiqueBouncy stays pressed when long-press wins gesture arena',
-      (tester) async {
+  testWidgets('SiqueBouncy stays pressed when long-press wins gesture arena', (
+    tester,
+  ) async {
     var longPressStarted = false;
     var longPressEnded = false;
 
@@ -87,8 +89,9 @@ void main() {
       ),
     );
 
-    final gesture =
-        await tester.startGesture(tester.getCenter(find.text('Hold')));
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('Hold')),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 550));
@@ -108,54 +111,52 @@ void main() {
   });
 
   testWidgets(
-      'SiqueButton supports parent-controlled async states without timers',
-      (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        SiqueButton(
-          label: 'Save',
-          asyncState: SiqueAsyncState.success,
-          successLabel: 'Saved',
-          onPressed: () {},
+    'SiqueButton supports parent-controlled async states without timers',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          SiqueButton(
+            label: 'Save',
+            asyncState: SiqueAsyncState.success,
+            successLabel: 'Saved',
+            onPressed: () {},
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Saved'), findsOneWidget);
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Saved'), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
-    await tester.pumpWidget(
-      _wrap(
-        SiqueButton(
-          label: 'Delete',
-          variant: SiqueButtonVariant.destructive,
-          onPressed: () {},
+      await tester.pumpWidget(
+        _wrap(
+          SiqueButton(
+            label: 'Delete',
+            variant: SiqueButtonVariant.destructive,
+            onPressed: () {},
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final container = tester.widget<AnimatedContainer>(
-      find.descendant(
-        of: find.byType(SiqueButton),
-        matching: find.byType(AnimatedContainer),
-      ),
-    );
-    final decoration = container.decoration! as BoxDecoration;
-    expect(
-      decoration.color,
-      AppTheme.darkTheme.extension<SiqueColors>()!.errorText,
-    );
-  });
+      );
+      await tester.pumpAndSettle();
+      final container = tester.widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(SiqueButton),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      final decoration = container.decoration! as BoxDecoration;
+      expect(
+        decoration.color,
+        AppTheme.darkTheme.extension<SiqueColors>()!.errorText,
+      );
+    },
+  );
 
   testWidgets('SiqueEntrance gates playback on TickerMode', (tester) async {
     await tester.pumpWidget(
       _wrap(
         const TickerMode(
           enabled: false,
-          child: SiqueEntrance(
-            index: 1,
-            child: Text('Hidden'),
-          ),
+          child: SiqueEntrance(index: 1, child: Text('Hidden')),
         ),
       ),
     );
@@ -172,10 +173,7 @@ void main() {
       _wrap(
         const TickerMode(
           enabled: true,
-          child: SiqueEntrance(
-            index: 1,
-            child: Text('Hidden'),
-          ),
+          child: SiqueEntrance(index: 1, child: Text('Hidden')),
         ),
       ),
     );
@@ -189,8 +187,9 @@ void main() {
     expect(visibleFade.opacity.value, 1.0);
   });
 
-  testWidgets('SiquePopBadge replays on triggerKey change without remount',
-      (tester) async {
+  testWidgets('SiquePopBadge replays on triggerKey change without remount', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(const SiquePopBadge(triggerKey: 1, child: Text('1x'))),
     );
@@ -211,8 +210,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('SiqueShimmer stops ticker under disableAnimations',
-      (tester) async {
+  testWidgets('SiqueShimmer stops ticker under disableAnimations', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(
         const SiqueShimmer(width: 120, height: 16),
@@ -229,39 +229,44 @@ void main() {
     );
   });
 
-  testWidgets('SiqueFrostedChrome allows borderRadius with non-uniform borders',
-      (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        const SiqueFrostedChrome(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          showTopBorder: true,
-          showBottomBorder: false,
-          child: Text('Dock'),
+  testWidgets(
+    'SiqueFrostedChrome allows borderRadius with non-uniform borders',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const SiqueFrostedChrome(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            showTopBorder: true,
+            showBottomBorder: false,
+            child: Text('Dock'),
+          ),
         ),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-    expect(find.text('Dock'), findsOneWidget);
-  });
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Dock'), findsOneWidget);
+    },
+  );
 
-  testWidgets('SiqueSparkleBurst returns SizedBox.shrink under reduced motion',
-      (tester) async {
-    await tester.pumpWidget(
-      _wrap(const SiqueSparkleBurst(), disableAnimations: true),
-    );
-    expect(
-      find.descendant(
-        of: find.byType(SiqueSparkleBurst),
-        matching: find.byType(CustomPaint),
-      ),
-      findsNothing,
-    );
-    expect(find.byType(SizedBox), findsWidgets);
-  });
+  testWidgets(
+    'SiqueSparkleBurst returns SizedBox.shrink under reduced motion',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(const SiqueSparkleBurst(), disableAnimations: true),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(SiqueSparkleBurst),
+          matching: find.byType(CustomPaint),
+        ),
+        findsNothing,
+      );
+      expect(find.byType(SizedBox), findsWidgets);
+    },
+  );
 
-  testWidgets('AnimatedCountText interpolates oldValue to newValue',
-      (tester) async {
+  testWidgets('AnimatedCountText interpolates oldValue to newValue', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(const AnimatedCountText(value: 100, initialValue: 100)),
     );
@@ -280,8 +285,9 @@ void main() {
     expect(find.text('200'), findsOneWidget);
   });
 
-  testWidgets('showSiqueSnackBar clears dock margin and deduplicates toasts',
-      (tester) async {
+  testWidgets('showSiqueSnackBar clears dock margin and deduplicates toasts', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(
         Builder(
@@ -309,8 +315,9 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('SiqueFrostedChrome handles both top and bottom borders safely',
-      (tester) async {
+  testWidgets('SiqueFrostedChrome handles both top and bottom borders safely', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(
         const SiqueFrostedChrome(

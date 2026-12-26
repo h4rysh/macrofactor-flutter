@@ -44,8 +44,9 @@ File? _findMaterialIconsFont() {
   for (var i = 0; i < 8; i++) {
     final candidate = File('${dir.path}/$relative');
     if (candidate.existsSync()) return candidate;
-    final direct =
-        File('${dir.path}/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    final direct = File(
+      '${dir.path}/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    );
     if (direct.existsSync()) return direct;
     final parent = dir.parent;
     if (parent.path == dir.path) break;
@@ -76,8 +77,9 @@ class TolerantGoldenFileComparator extends LocalFileComparator {
 
     // Reference goldens are rasterized on macOS CoreText; Linux FreeType font
     // anti-aliasing differs by ~3-9% across text-heavy screens.
-    final double effectiveTolerance =
-        Platform.isMacOS ? tolerance : (tolerance < 0.12 ? 0.12 : tolerance);
+    final double effectiveTolerance = Platform.isMacOS
+        ? tolerance
+        : (tolerance < 0.12 ? 0.12 : tolerance);
 
     if (!result.passed && result.diffPercent > effectiveTolerance) {
       final String error = await generateFailureOutput(result, golden, basedir);
@@ -93,8 +95,10 @@ class TolerantGoldenFileComparator extends LocalFileComparator {
 /// Sets up the golden test comparator with tolerance.
 void setUpGoldenComparator(String testFilePath, {double tolerance = 0.02}) {
   final uri = Uri.base.resolve(testFilePath);
-  goldenFileComparator =
-      TolerantGoldenFileComparator(uri, tolerance: tolerance);
+  goldenFileComparator = TolerantGoldenFileComparator(
+    uri,
+    tolerance: tolerance,
+  );
 }
 
 /// Wraps the target widget under test with ProviderScope, Dark AppTheme, and clamped text scaler.
@@ -110,7 +114,7 @@ Widget buildGoldenTestApp({
     overrides: [
       databaseProvider.overrideWithValue(db),
       clockProvider.overrideWithValue(() => clock),
-      selectedDateProvider.overrideWith((ref) => fixedDate),
+      selectedDateProvider.overrideWith(() => SelectedDateNotifier(fixedDate)),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,

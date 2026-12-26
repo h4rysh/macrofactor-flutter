@@ -174,10 +174,12 @@ class NutrientExplorerDao {
     try {
       return stmt
           .select([userId, startStr, endStr, nutrientId])
-          .map((r) => NutrientFoodContributor(
-                foodName: r['name'] as String,
-                totalAmount: (r['amt'] as num?)?.toDouble() ?? 0.0,
-              ))
+          .map(
+            (r) => NutrientFoodContributor(
+              foodName: r['name'] as String,
+              totalAmount: (r['amt'] as num?)?.toDouble() ?? 0.0,
+            ),
+          )
           .toList();
     } finally {
       stmt.close();

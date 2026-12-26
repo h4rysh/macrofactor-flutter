@@ -58,15 +58,17 @@ class LegacyExpenditureAlgorithmV3 {
   LegacyExpenditureAlgorithmV3({
     required double initialExpenditureKcal,
     double initialVariance = 40000.0,
-  })  : assert(
-            initialExpenditureKcal > 0, 'Initial expenditure must be positive'),
-        _state = LegacyExpenditureState(
-          expenditureKcal: initialExpenditureKcal,
-          variance: initialVariance,
-          confidence: 0.5,
-          isPaused: false,
-          consecutiveMissingDays: 0,
-        );
+  }) : assert(
+         initialExpenditureKcal > 0,
+         'Initial expenditure must be positive',
+       ),
+       _state = LegacyExpenditureState(
+         expenditureKcal: initialExpenditureKcal,
+         variance: initialVariance,
+         confidence: 0.5,
+         isPaused: false,
+         consecutiveMissingDays: 0,
+       );
 
   LegacyExpenditureState _state;
   LegacyExpenditureState get currentState => _state;
@@ -97,8 +99,10 @@ class LegacyExpenditureAlgorithmV3 {
     final error = observedExpenditure - _state.expenditureKcal;
     final rawAdjustment = kalmanGain * error;
 
-    final clampedAdjustment =
-        rawAdjustment.clamp(-maxDailyFluxKcal, maxDailyFluxKcal);
+    final clampedAdjustment = rawAdjustment.clamp(
+      -maxDailyFluxKcal,
+      maxDailyFluxKcal,
+    );
     final updatedExpenditure = _state.expenditureKcal + clampedAdjustment;
 
     final effectiveGain = (error == 0.0)
@@ -108,8 +112,10 @@ class LegacyExpenditureAlgorithmV3 {
     final posteriorVariance = (1.0 - effectiveGain) * priorVariance;
 
     final confidence =
-        (1.0 - (posteriorVariance / (posteriorVariance + 20000.0)))
-            .clamp(0.1, 0.99);
+        (1.0 - (posteriorVariance / (posteriorVariance + 20000.0))).clamp(
+          0.1,
+          0.99,
+        );
 
     _state = _state.copyWith(
       expenditureKcal: updatedExpenditure,
@@ -158,12 +164,14 @@ void main() {
       ];
 
       for (int i = 0; i < 7; i++) {
-        algo.updateDaily(LegacyDailyEnergyObservation(
-          date: DateTime(2026, 1, i + 1),
-          loggedIntakeKcal: 2000.0,
-          trendWeightDeltaKg: 0.0,
-          isFullyLogged: true,
-        ));
+        algo.updateDaily(
+          LegacyDailyEnergyObservation(
+            date: DateTime(2026, 1, i + 1),
+            loggedIntakeKcal: 2000.0,
+            trendWeightDeltaKg: 0.0,
+            isFullyLogged: true,
+          ),
+        );
 
         final expected = goldenStates[i];
         expect(algo.currentState.expenditureKcal, equals(expected['exp']));
@@ -176,23 +184,27 @@ void main() {
       final algo = LegacyExpenditureAlgorithmV3(initialExpenditureKcal: 2000.0);
 
       // Day 1: +2000 kcal intake surge clamped to +150 kcal
-      algo.updateDaily(LegacyDailyEnergyObservation(
-        date: DateTime(2026, 1, 1),
-        loggedIntakeKcal: 4000.0,
-        trendWeightDeltaKg: 0.0,
-        isFullyLogged: true,
-      ));
+      algo.updateDaily(
+        LegacyDailyEnergyObservation(
+          date: DateTime(2026, 1, 1),
+          loggedIntakeKcal: 4000.0,
+          trendWeightDeltaKg: 0.0,
+          isFullyLogged: true,
+        ),
+      );
       expect(algo.currentState.expenditureKcal, equals(2150.0));
       expect(algo.currentState.variance, closeTo(39312.5, 1e-4));
       expect(algo.currentState.confidence, closeTo(0.3371970495, 1e-6));
 
       // Day 2: 500 kcal intake plunge clamped to -150 kcal
-      algo.updateDaily(LegacyDailyEnergyObservation(
-        date: DateTime(2026, 1, 2),
-        loggedIntakeKcal: 500.0,
-        trendWeightDeltaKg: 0.0,
-        isFullyLogged: true,
-      ));
+      algo.updateDaily(
+        LegacyDailyEnergyObservation(
+          date: DateTime(2026, 1, 2),
+          loggedIntakeKcal: 500.0,
+          trendWeightDeltaKg: 0.0,
+          isFullyLogged: true,
+        ),
+      );
       expect(algo.currentState.expenditureKcal, equals(2000.0));
       expect(algo.currentState.variance, closeTo(38011.363636, 1e-4));
       expect(algo.currentState.confidence, closeTo(0.344760039, 1e-6));
@@ -211,12 +223,14 @@ void main() {
       ];
 
       for (int i = 0; i < 7; i++) {
-        algo.updateDaily(LegacyDailyEnergyObservation(
-          date: DateTime(2026, 1, i + 1),
-          loggedIntakeKcal: 1900.0,
-          trendWeightDeltaKg: -0.1, // -770 kcal delta -> observed = 2670 kcal
-          isFullyLogged: true,
-        ));
+        algo.updateDaily(
+          LegacyDailyEnergyObservation(
+            date: DateTime(2026, 1, i + 1),
+            loggedIntakeKcal: 1900.0,
+            trendWeightDeltaKg: -0.1, // -770 kcal delta -> observed = 2670 kcal
+            isFullyLogged: true,
+          ),
+        );
         expect(algo.currentState.expenditureKcal, closeTo(goldenExps[i], 1e-6));
       }
     });
@@ -234,12 +248,14 @@ void main() {
       ];
 
       for (int i = 0; i < 7; i++) {
-        algo.updateDaily(LegacyDailyEnergyObservation(
-          date: DateTime(2026, 1, i + 1),
-          loggedIntakeKcal: 2800.0,
-          trendWeightDeltaKg: 0.05, // +385 kcal delta -> observed = 2415 kcal
-          isFullyLogged: true,
-        ));
+        algo.updateDaily(
+          LegacyDailyEnergyObservation(
+            date: DateTime(2026, 1, i + 1),
+            loggedIntakeKcal: 2800.0,
+            trendWeightDeltaKg: 0.05, // +385 kcal delta -> observed = 2415 kcal
+            isFullyLogged: true,
+          ),
+        );
         expect(algo.currentState.expenditureKcal, closeTo(goldenExps[i], 1e-6));
       }
     });
@@ -280,12 +296,14 @@ void main() {
       expect(algo.currentState.isPaused, isTrue);
 
       // Day 5: logging resumes
-      algo.updateDaily(LegacyDailyEnergyObservation(
-        date: DateTime(2026, 1, 5),
-        loggedIntakeKcal: 2400.0,
-        trendWeightDeltaKg: 0.0,
-        isFullyLogged: true,
-      ));
+      algo.updateDaily(
+        LegacyDailyEnergyObservation(
+          date: DateTime(2026, 1, 5),
+          loggedIntakeKcal: 2400.0,
+          trendWeightDeltaKg: 0.0,
+          isFullyLogged: true,
+        ),
+      );
       expect(algo.currentState.isPaused, isFalse);
       expect(algo.currentState.consecutiveMissingDays, equals(0));
       expect(algo.currentState.expenditureKcal, equals(2400.0));
@@ -293,12 +311,14 @@ void main() {
       expect(algo.currentState.confidence, closeTo(0.333333333, 1e-6));
 
       // Day 6: subsequent update
-      algo.updateDaily(LegacyDailyEnergyObservation(
-        date: DateTime(2026, 1, 6),
-        loggedIntakeKcal: 2500.0,
-        trendWeightDeltaKg: 0.0,
-        isFullyLogged: true,
-      ));
+      algo.updateDaily(
+        LegacyDailyEnergyObservation(
+          date: DateTime(2026, 1, 6),
+          loggedIntakeKcal: 2500.0,
+          trendWeightDeltaKg: 0.0,
+          isFullyLogged: true,
+        ),
+      );
       expect(algo.currentState.expenditureKcal, closeTo(2441.4634146, 1e-6));
       expect(algo.currentState.variance, closeTo(24878.04878, 1e-4));
       expect(algo.currentState.confidence, closeTo(0.44565217, 1e-6));

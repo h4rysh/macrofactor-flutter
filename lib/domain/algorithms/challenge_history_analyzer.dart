@@ -41,8 +41,10 @@ class ChallengeHistoryAnalyzer {
   ) {
     final sorted = List<WeeklyChallengeModel>.from(history)
       ..sort((a, b) => b.weekStartDate.compareTo(a.weekStartDate));
-    final actualDistinctWeeks =
-        sorted.map((c) => fmtDate(c.weekStartDate)).toSet().length;
+    final actualDistinctWeeks = sorted
+        .map((c) => fmtDate(c.weekStartDate))
+        .toSet()
+        .length;
     final distinctWeeks = actualDistinctWeeks.clamp(4, 52);
 
     final byTemplate = <String, List<WeeklyChallengeModel>>{};
@@ -76,8 +78,10 @@ class ChallengeHistoryAnalyzer {
       final daysAgo = weekStart.difference(latest.weekStartDate).inDays;
       final weeksAgo = daysAgo < 0 ? 0 : (daysAgo ~/ 7);
       final dismissed = list.any((c) => c.status == ChallengeStatus.dismissed);
-      final appearanceWeeks =
-          list.map((c) => fmtDate(c.weekStartDate)).toSet().length;
+      final appearanceWeeks = list
+          .map((c) => fmtDate(c.weekStartDate))
+          .toSet()
+          .length;
       final prospectiveShare = actualDistinctWeeks >= 4
           ? (appearanceWeeks + 1) / (actualDistinctWeeks + 1)
           : appearanceWeeks / 4.0;
@@ -107,7 +111,8 @@ class ChallengeHistoryAnalyzer {
     for (final ch in history) {
       if (!ch.isWildcard) continue;
       if (ch.weekStartDate.isBefore(cutoff)) continue;
-      final spec = (catalogById != null ? catalogById[ch.templateId] : null) ??
+      final spec =
+          (catalogById != null ? catalogById[ch.templateId] : null) ??
           ChallengeCatalogDefinitions.byId(ch.templateId);
       if (spec?.wildcardSubtype != null) {
         subtypes.add(spec!.wildcardSubtype!);
@@ -127,7 +132,8 @@ class ChallengeHistoryAnalyzer {
     final ids = <int>{};
     for (final ch in history) {
       if (ch.weekStartDate.isBefore(cutoff)) continue;
-      final spec = (catalogById != null ? catalogById[ch.templateId] : null) ??
+      final spec =
+          (catalogById != null ? catalogById[ch.templateId] : null) ??
           ChallengeCatalogDefinitions.byId(ch.templateId);
       if (spec?.nutrientId != null) {
         ids.add(spec!.nutrientId!);
@@ -167,7 +173,8 @@ class ChallengeHistoryAnalyzer {
         m.worstNutrientRda != null &&
         (m.worstNutrientDeficitRatio ?? 0.0) > 0.25) {
       final rda = m.worstNutrientRda!;
-      final avg = m.worstNutrientDailyAvg ??
+      final avg =
+          m.worstNutrientDailyAvg ??
           (rda * (1.0 - m.worstNutrientDeficitRatio!));
       microSummaries.add(
         NutrientRdaSummary(
@@ -246,8 +253,9 @@ class ChallengeHistoryAnalyzer {
           avgCarbsG: 160.0,
           avgFatG: 55.0,
           avgFiberG: avgF,
-          proteinCompliancePct:
-              proteinTargetG > 0 ? (avgP / proteinTargetG) * 100.0 : null,
+          proteinCompliancePct: proteinTargetG > 0
+              ? (avgP / proteinTargetG) * 100.0
+              : null,
           weekdayLoggedDays: math.min(4, loggedDays),
           weekendLoggedDays: math.max(0, loggedDays - 4),
           lateNightSnackDays: lateSnacks,

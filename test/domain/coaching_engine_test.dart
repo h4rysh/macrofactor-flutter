@@ -79,9 +79,7 @@ void main() {
     });
 
     test('Custom Calories override ignores goal calculation', () {
-      final customProfile = baseProfile.copyWith(
-        customCalories: 2150.0,
-      );
+      final customProfile = baseProfile.copyWith(customCalories: 2150.0);
       final calories = CoachingEngine.calculateDailyAverageCalories(
         profile: customProfile,
         expenditureKcal: 2800.0,
@@ -110,7 +108,8 @@ void main() {
       // Remaining for carbs: 2000 - 560 - 558 = 882 kcal / 4 = 220.5g -> 221g
       expect(target.carbsGrams, closeTo(221.0, 2.0));
 
-      final totalMacroCals = (target.proteinGrams * 4) +
+      final totalMacroCals =
+          (target.proteinGrams * 4) +
           (target.fatGrams * 9) +
           (target.carbsGrams * 4);
       expect(totalMacroCals, closeTo(calories, 15.0));
@@ -131,21 +130,23 @@ void main() {
       expect(target.carbsGrams, closeTo(298.0, 2.0));
     });
 
-    test('Low Carb style restricts carbs to ~20% and allocates rest to fat',
-        () {
-      final target = CoachingEngine.computeDayMacros(
-        calories: calories,
-        weightKg: weightKg,
-        style: MacroProgramStyle.lowCarb,
-        proteinPref: ProteinPreference.high, // 140g
-      );
+    test(
+      'Low Carb style restricts carbs to ~20% and allocates rest to fat',
+      () {
+        final target = CoachingEngine.computeDayMacros(
+          calories: calories,
+          weightKg: weightKg,
+          style: MacroProgramStyle.lowCarb,
+          proteinPref: ProteinPreference.high, // 140g
+        );
 
-      expect(target.proteinGrams, 140.0);
-      // Carbs ~20%: 2000 * 0.20 = 400 kcal / 4 = 100g
-      expect(target.carbsGrams, closeTo(100.0, 1.0));
-      // Fat takes remaining: (2000 - 560 - 400) / 9 = 115.5g -> 116g
-      expect(target.fatGrams, closeTo(116.0, 1.0));
-    });
+        expect(target.proteinGrams, 140.0);
+        // Carbs ~20%: 2000 * 0.20 = 400 kcal / 4 = 100g
+        expect(target.carbsGrams, closeTo(100.0, 1.0));
+        // Fat takes remaining: (2000 - 560 - 400) / 9 = 115.5g -> 116g
+        expect(target.fatGrams, closeTo(116.0, 1.0));
+      },
+    );
 
     test('Keto style enforces strict carb ceiling (<= 45g) and high fat', () {
       final target = CoachingEngine.computeDayMacros(
@@ -205,8 +206,9 @@ void main() {
         workoutDays: {1, 3, 5, 6},
       );
 
-      final totalWeeklyCalories =
-          program.days.map((d) => d.calories).reduce((a, b) => a + b);
+      final totalWeeklyCalories = program.days
+          .map((d) => d.calories)
+          .reduce((a, b) => a + b);
       final expectedWeeklyCalories = program.dailyAverageCalories * 7.0;
 
       expect(totalWeeklyCalories, expectedWeeklyCalories);
@@ -218,29 +220,32 @@ void main() {
       expect(tueRest.isWorkoutDay, isFalse);
     });
 
-    test('WeekendShift allocates surplus to Fri/Sat/Sun with weekly balance',
-        () {
-      const expenditure = 2200.0;
-      final program = CoachingEngine.buildWeeklyProgram(
-        profile: profile,
-        expenditureKcal: expenditure,
-        style: MacroProgramStyle.lowCarb,
-        allocationType: DayAllocationType.weekendShift,
-        workoutDays: {1, 3, 5},
-      );
+    test(
+      'WeekendShift allocates surplus to Fri/Sat/Sun with weekly balance',
+      () {
+        const expenditure = 2200.0;
+        final program = CoachingEngine.buildWeeklyProgram(
+          profile: profile,
+          expenditureKcal: expenditure,
+          style: MacroProgramStyle.lowCarb,
+          allocationType: DayAllocationType.weekendShift,
+          workoutDays: {1, 3, 5},
+        );
 
-      final totalWeeklyCalories =
-          program.days.map((d) => d.calories).reduce((a, b) => a + b);
-      final expectedWeeklyCalories = program.dailyAverageCalories * 7.0;
+        final totalWeeklyCalories = program.days
+            .map((d) => d.calories)
+            .reduce((a, b) => a + b);
+        final expectedWeeklyCalories = program.dailyAverageCalories * 7.0;
 
-      expect(totalWeeklyCalories, closeTo(expectedWeeklyCalories, 1.0));
+        expect(totalWeeklyCalories, closeTo(expectedWeeklyCalories, 1.0));
 
-      final wedWeekday = program.days.firstWhere((d) => d.dayOfWeek == 3);
-      final satWeekend = program.days.firstWhere((d) => d.dayOfWeek == 6);
-      expect(satWeekend.calories, greaterThan(wedWeekday.calories));
-      // Difference should be ~385 kcal (220 boost + 165 reduction)
-      expect(satWeekend.calories - wedWeekday.calories, closeTo(385.0, 5.0));
-    });
+        final wedWeekday = program.days.firstWhere((d) => d.dayOfWeek == 3);
+        final satWeekend = program.days.firstWhere((d) => d.dayOfWeek == 6);
+        expect(satWeekend.calories, greaterThan(wedWeekday.calories));
+        // Difference should be ~385 kcal (220 boost + 165 reduction)
+        expect(satWeekend.calories - wedWeekday.calories, closeTo(385.0, 5.0));
+      },
+    );
 
     test('Even allocation assigns identical calories to all 7 days', () {
       final program = CoachingEngine.buildWeeklyProgram(
@@ -296,8 +301,10 @@ void main() {
       expect(recommendation.daysUntilNextCheckIn, 0);
       expect(recommendation.calorieDelta, greaterThan(0));
       expect(recommendation.metabolicInsight, contains('has risen'));
-      expect(recommendation.suggestedProgram.dailyAverageCalories,
-          greaterThan(initialProgram.dailyAverageCalories));
+      expect(
+        recommendation.suggestedProgram.dailyAverageCalories,
+        greaterThan(initialProgram.dailyAverageCalories),
+      );
     });
 
     test('Check-in is not due when < 7 days elapsed', () {
@@ -339,102 +346,114 @@ void main() {
       expect(recommendation.isDue, isTrue);
       expect(recommendation.calorieDelta, lessThan(0));
       expect(recommendation.metabolicInsight, contains('metabolic adaptation'));
-      expect(recommendation.suggestedProgram.dailyAverageCalories,
-          lessThan(initialProgram.dailyAverageCalories));
+      expect(
+        recommendation.suggestedProgram.dailyAverageCalories,
+        lessThan(initialProgram.dailyAverageCalories),
+      );
     });
   });
 
-  group('CoachingEngine - Integer Macro Rounding and Calorie Floor Invariants',
+  group('CoachingEngine - Integer Macro Rounding and Calorie Floor Invariants', () {
+    test(
+      'Macro rounding preserves |4P + 9F + 4C - calories| <= 2.0 kcal across styles and caloric ranges',
       () {
-    test(
-        'Macro rounding preserves |4P + 9F + 4C - calories| <= 2.0 kcal across styles and caloric ranges',
-        () {
-      final styles = [
-        MacroProgramStyle.balanced,
-        MacroProgramStyle.lowFat,
-        MacroProgramStyle.lowCarb,
-        MacroProgramStyle.keto,
-        MacroProgramStyle.highProtein,
-      ];
-      final calorieLevels = [
-        1200.0,
-        1450.0,
-        1800.0,
-        2033.0,
-        2450.0,
-        2875.0,
-        3200.0,
-        3500.0
-      ];
-      const weightKg = 72.5;
+        final styles = [
+          MacroProgramStyle.balanced,
+          MacroProgramStyle.lowFat,
+          MacroProgramStyle.lowCarb,
+          MacroProgramStyle.keto,
+          MacroProgramStyle.highProtein,
+        ];
+        final calorieLevels = [
+          1200.0,
+          1450.0,
+          1800.0,
+          2033.0,
+          2450.0,
+          2875.0,
+          3200.0,
+          3500.0,
+        ];
+        const weightKg = 72.5;
 
-      for (final style in styles) {
-        for (final cal in calorieLevels) {
-          final target = CoachingEngine.computeDayMacros(
-            calories: cal,
-            weightKg: weightKg,
-            proteinPref: ProteinPreference.high,
-            style: style,
-          );
+        for (final style in styles) {
+          for (final cal in calorieLevels) {
+            final target = CoachingEngine.computeDayMacros(
+              calories: cal,
+              weightKg: weightKg,
+              proteinPref: ProteinPreference.high,
+              style: style,
+            );
 
-          final actualKcal = (target.proteinGrams * 4.0) +
-              (target.fatGrams * 9.0) +
-              (target.carbsGrams * 4.0);
-          final diff = (actualKcal - cal).abs();
+            final actualKcal =
+                (target.proteinGrams * 4.0) +
+                (target.fatGrams * 9.0) +
+                (target.carbsGrams * 4.0);
+            final diff = (actualKcal - cal).abs();
 
-          expect(diff, lessThanOrEqualTo(2.0),
+            expect(
+              diff,
+              lessThanOrEqualTo(2.0),
               reason:
-                  'Style $style at $cal kcal: diff $diff exceeds 2.0 kcal (P:${target.proteinGrams}, F:${target.fatGrams}, C:${target.carbsGrams})');
-          expect(target.proteinGrams, greaterThanOrEqualTo(30.0));
-          expect(target.fatGrams, greaterThanOrEqualTo(20.0));
-          expect(target.carbsGrams, greaterThanOrEqualTo(0.0));
+                  'Style $style at $cal kcal: diff $diff exceeds 2.0 kcal (P:${target.proteinGrams}, F:${target.fatGrams}, C:${target.carbsGrams})',
+            );
+            expect(target.proteinGrams, greaterThanOrEqualTo(30.0));
+            expect(target.fatGrams, greaterThanOrEqualTo(20.0));
+            expect(target.carbsGrams, greaterThanOrEqualTo(0.0));
+          }
         }
-      }
-    });
+      },
+    );
 
     test(
-        'All 7 days enforce calorieFloor in shiftedWorkout and weekendShift programs',
-        () {
-      const lowCalProfile = UserProfile(
-        id: 'floor_test_user',
-        name: 'Floor Tester',
-        age: 32,
-        isMale: false,
-        heightCm: 155.0,
-        currentWeightKg: 52.0,
-        targetWeightKg: 48.0,
-        goalType: GoalType.fatLoss,
-        weeklyRateOfChangePct: -1.2,
-        proteinPreference: ProteinPreference.moderate,
-        programMode: ProgramMode.coached,
-        calorieFloor: 1250.0,
-        baselineExpenditureKcal: 1450.0,
-      );
-
-      for (final allocation in [
-        DayAllocationType.shiftedWorkout,
-        DayAllocationType.weekendShift,
-      ]) {
-        final program = CoachingEngine.buildWeeklyProgram(
-          profile: lowCalProfile,
-          expenditureKcal: 1450.0,
-          style: MacroProgramStyle.balanced,
-          allocationType: allocation,
-          workoutDays: const {2, 4, 6}, // Tue, Thu, Sat
+      'All 7 days enforce calorieFloor in shiftedWorkout and weekendShift programs',
+      () {
+        const lowCalProfile = UserProfile(
+          id: 'floor_test_user',
+          name: 'Floor Tester',
+          age: 32,
+          isMale: false,
+          heightCm: 155.0,
+          currentWeightKg: 52.0,
+          targetWeightKg: 48.0,
+          goalType: GoalType.fatLoss,
+          weeklyRateOfChangePct: -1.2,
+          proteinPreference: ProteinPreference.moderate,
+          programMode: ProgramMode.coached,
+          calorieFloor: 1250.0,
+          baselineExpenditureKcal: 1450.0,
         );
 
-        expect(program.days.length, equals(7));
-        for (final day in program.days) {
-          expect(day.calories, greaterThanOrEqualTo(lowCalProfile.calorieFloor),
-              reason:
-                  'Day ${day.dayOfWeek} (${day.dayName}) calories (${day.calories}) fell below floor (${lowCalProfile.calorieFloor}) for $allocation');
-        }
+        for (final allocation in [
+          DayAllocationType.shiftedWorkout,
+          DayAllocationType.weekendShift,
+        ]) {
+          final program = CoachingEngine.buildWeeklyProgram(
+            profile: lowCalProfile,
+            expenditureKcal: 1450.0,
+            style: MacroProgramStyle.balanced,
+            allocationType: allocation,
+            workoutDays: const {2, 4, 6}, // Tue, Thu, Sat
+          );
 
-        // Sunday specifically
-        final sunday = program.days.firstWhere((d) => d.dayOfWeek == 7);
-        expect(
-            sunday.calories, greaterThanOrEqualTo(lowCalProfile.calorieFloor));
-      }
-    });
+          expect(program.days.length, equals(7));
+          for (final day in program.days) {
+            expect(
+              day.calories,
+              greaterThanOrEqualTo(lowCalProfile.calorieFloor),
+              reason:
+                  'Day ${day.dayOfWeek} (${day.dayName}) calories (${day.calories}) fell below floor (${lowCalProfile.calorieFloor}) for $allocation',
+            );
+          }
+
+          // Sunday specifically
+          final sunday = program.days.firstWhere((d) => d.dayOfWeek == 7);
+          expect(
+            sunday.calories,
+            greaterThanOrEqualTo(lowCalProfile.calorieFloor),
+          );
+        }
+      },
+    );
   });
 }

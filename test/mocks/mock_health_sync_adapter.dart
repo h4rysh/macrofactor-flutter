@@ -17,12 +17,15 @@ class MockHealthSyncAdapter implements HealthSyncAdapter {
     this.shouldFailFetchWeights = false,
     this.shouldFailFetchSteps = false,
     this.delay = Duration.zero,
-  })  : _workouts =
-            mockWorkouts != null ? List.from(mockWorkouts) : _defaultWorkouts(),
-        _weights =
-            mockWeights != null ? List.from(mockWeights) : _defaultWeights(),
-        _dailySteps =
-            mockDailySteps != null ? Map.from(mockDailySteps) : const {};
+  }) : _workouts = mockWorkouts != null
+           ? List.from(mockWorkouts)
+           : _defaultWorkouts(),
+       _weights = mockWeights != null
+           ? List.from(mockWeights)
+           : _defaultWeights(),
+       _dailySteps = mockDailySteps != null
+           ? Map.from(mockDailySteps)
+           : const {};
 
   bool isAvailableResult;
   bool hasPermissionsResult;

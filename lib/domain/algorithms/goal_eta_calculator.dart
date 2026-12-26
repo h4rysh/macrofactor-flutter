@@ -161,8 +161,8 @@ class GoalEtaCalculator {
     }
 
     final remainingKg = diffKg.abs();
-    final targetRateKgWk =
-        (trendWeightKg * targetRatePctPerWeek.abs() / 100.0).clamp(0.10, 1.50);
+    final targetRateKgWk = (trendWeightKg * targetRatePctPerWeek.abs() / 100.0)
+        .clamp(0.10, 1.50);
 
     final directedVelocity = goalType == 'lose'
         ? -observedVelocityKgPerWeek
@@ -188,16 +188,21 @@ class GoalEtaCalculator {
       recompLabel ??= 'Recomp Mode — Hold & Track Waist';
 
       final rawOptWks = (remainingKg / targetRateKgWk).ceil().clamp(1, 260);
-      final safeWks =
-          (remainingKg / math.max(directedVelocity, 0.10)).ceil().clamp(1, 260);
+      final safeWks = (remainingKg / math.max(directedVelocity, 0.10))
+          .ceil()
+          .clamp(1, 260);
       final expWks = (waistWeeks ?? safeWks).clamp(1, 260);
       final optWks = math.min(rawOptWks, expWks);
       final sigmaE = math.sqrt(math.max(expenditureVariance, 1.0));
       final uncFactor =
-          (1.0 + (sigmaE / math.max(expenditureKcal, 1200.0)) * 2.0)
-              .clamp(1.1, 1.6);
-      final consWks =
-          (math.max(safeWks, expWks) * uncFactor).ceil().clamp(expWks, 260);
+          (1.0 + (sigmaE / math.max(expenditureKcal, 1200.0)) * 2.0).clamp(
+            1.1,
+            1.6,
+          );
+      final consWks = (math.max(safeWks, expWks) * uncFactor).ceil().clamp(
+        expWks,
+        260,
+      );
 
       return GoalEtaProjection(
         optimisticWeeks: optWks,
@@ -214,18 +219,24 @@ class GoalEtaCalculator {
 
     final adaptationPenaltyFactor =
         (1.0 - math.min(0.18, (remainingKg * 12.0) / 1400.0)).clamp(0.82, 1.0);
-    final effectiveExpectedRate =
-        math.max(directedVelocity * adaptationPenaltyFactor, 0.10);
+    final effectiveExpectedRate = math.max(
+      directedVelocity * adaptationPenaltyFactor,
+      0.10,
+    );
 
     final optRate = math.max(targetRateKgWk, effectiveExpectedRate);
     final optWks = (remainingKg / optRate).ceil().clamp(1, 260);
-    final expWks =
-        (remainingKg / effectiveExpectedRate).ceil().clamp(optWks, 260);
+    final expWks = (remainingKg / effectiveExpectedRate).ceil().clamp(
+      optWks,
+      260,
+    );
 
     final sigmaE = math.sqrt(math.max(expenditureVariance, 1.0));
     final sigmaFactor =
-        (1.0 + (sigmaE / math.max(expenditureKcal, 1200.0)) * 2.2)
-            .clamp(1.10, 1.65);
+        (1.0 + (sigmaE / math.max(expenditureKcal, 1200.0)) * 2.2).clamp(
+          1.10,
+          1.65,
+        );
     final consWks = (expWks * sigmaFactor).ceil().clamp(expWks, 260);
 
     return GoalEtaProjection(

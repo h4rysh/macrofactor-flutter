@@ -37,9 +37,9 @@ void main() {
   }
 
   Finder chartPaintFinder() => find.descendant(
-        of: find.byType(MetabolicSeriesChart),
-        matching: find.byType(CustomPaint),
-      );
+    of: find.byType(MetabolicSeriesChart),
+    matching: find.byType(CustomPaint),
+  );
 
   Positioned calloutPositioned(WidgetTester tester) {
     return tester.widget<Positioned>(
@@ -59,7 +59,9 @@ void main() {
 
         expect(find.byKey(const Key('chart_scrub_callout')), findsNothing);
         expect(
-            find.byKey(const Key('metabolic_chart_scrub_clear')), findsNothing);
+          find.byKey(const Key('metabolic_chart_scrub_clear')),
+          findsNothing,
+        );
 
         final rect = tester.getRect(chartPaintFinder());
         // Tap near the right end (index 3: Thu, 71.3 kg) without settling.
@@ -69,8 +71,10 @@ void main() {
         expect(find.byKey(const Key('chart_scrub_callout')), findsOneWidget);
         expect(find.text('71.3 kg'), findsOneWidget);
         expect(find.text('Thu: 71.3 kg'), findsOneWidget);
-        expect(find.byKey(const Key('metabolic_chart_scrub_clear')),
-            findsOneWidget);
+        expect(
+          find.byKey(const Key('metabolic_chart_scrub_clear')),
+          findsOneWidget,
+        );
 
         // Immediately positioned at clamped right target (300 - 108 = 192.0).
         expect(calloutPositioned(tester).left, closeTo(192.0, 0.01));
@@ -116,8 +120,9 @@ void main() {
         await tester.pumpAndSettle();
 
         final rect = tester.getRect(chartPaintFinder());
-        final gesture =
-            await tester.startGesture(Offset(rect.left + 5, rect.center.dy));
+        final gesture = await tester.startGesture(
+          Offset(rect.left + 5, rect.center.dy),
+        );
         // Move past touch slop (18px) then deliver an update within index 0.
         await gesture.moveBy(const Offset(20, 0));
         await gesture.moveBy(const Offset(5, 0));

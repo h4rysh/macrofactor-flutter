@@ -57,8 +57,9 @@ class CheckinHistorySheet extends ConsumerWidget {
 
     if (confirmed != true || !context.mounted) return;
     final sc = context.sc;
-    final reverted =
-        ref.read(weeklyMacroProgramProvider.notifier).revertLastCheckIn();
+    final reverted = ref
+        .read(weeklyMacroProgramProvider.notifier)
+        .revertLastCheckIn();
     if (!context.mounted) return;
     if (reverted) {
       AppHaptics.warningFeedback();
@@ -90,8 +91,11 @@ class CheckinHistorySheet extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
 
     final daysLeft = status.daysUntilNextCheckIn;
-    final nextDate =
-        DateTime(now.year, now.month, now.day + (daysLeft > 0 ? daysLeft : 0));
+    final nextDate = DateTime(
+      now.year,
+      now.month,
+      now.day + (daysLeft > 0 ? daysLeft : 0),
+    );
     final formattedDate = DateFormat('MMM d, yyyy').format(nextDate);
 
     return ConstrainedBox(
@@ -102,10 +106,7 @@ class CheckinHistorySheet extends ConsumerWidget {
         decoration: BoxDecoration(
           color: sc.cardSurface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border.all(
-            color: sc.cardBorder,
-            width: 0.8,
-          ),
+          border: Border.all(color: sc.cardBorder, width: 0.8),
         ),
         child: SafeArea(
           top: false,
@@ -140,14 +141,13 @@ class CheckinHistorySheet extends ConsumerWidget {
                 if (history.isEmpty) ...[
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 14),
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                     decoration: BoxDecoration(
                       color: sc.cardElevated,
                       borderRadius: AppRadii.lgBorderRadius,
-                      border: Border.all(
-                        color: sc.cardBorder,
-                        width: 1,
-                      ),
+                      border: Border.all(color: sc.cardBorder, width: 1),
                     ),
                     child: Row(
                       children: [
@@ -186,7 +186,7 @@ class CheckinHistorySheet extends ConsumerWidget {
                                   fontWeight: FontWeight.w700,
                                   color: sc.textPrimary,
                                   fontFeatures: const [
-                                    FontFeature.tabularFigures()
+                                    FontFeature.tabularFigures(),
                                   ],
                                 ),
                               ),
@@ -211,8 +211,9 @@ class CheckinHistorySheet extends ConsumerWidget {
                       separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final item = history[index];
-                        final dateStr =
-                            DateFormat('MMM d, yyyy').format(item.checkInDate);
+                        final dateStr = DateFormat(
+                          'MMM d, yyyy',
+                        ).format(item.checkInDate);
                         final delta =
                             item.recommendedCalories - item.previousCalories;
                         final isSurplus = delta > 0;
@@ -241,7 +242,9 @@ class CheckinHistorySheet extends ConsumerWidget {
                                   ),
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 4),
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: item.isAccepted
                                           ? sc.success.withValues(alpha: 0.14)
@@ -276,7 +279,7 @@ class CheckinHistorySheet extends ConsumerWidget {
                                       fontWeight: FontWeight.w700,
                                       color: sc.textPrimary,
                                       fontFeatures: const [
-                                        FontFeature.tabularFigures()
+                                        FontFeature.tabularFigures(),
                                       ],
                                     ),
                                   ),
@@ -291,7 +294,7 @@ class CheckinHistorySheet extends ConsumerWidget {
                                           ? sc.carbs
                                           : sc.activeBlueText,
                                       fontFeatures: const [
-                                        FontFeature.tabularFigures()
+                                        FontFeature.tabularFigures(),
                                       ],
                                     ),
                                   ),
@@ -304,7 +307,7 @@ class CheckinHistorySheet extends ConsumerWidget {
                                   fontSize: 12,
                                   color: sc.textSecondary,
                                   fontFeatures: const [
-                                    FontFeature.tabularFigures()
+                                    FontFeature.tabularFigures(),
                                   ],
                                 ),
                               ),
@@ -335,8 +338,9 @@ class CheckinHistorySheet extends ConsumerWidget {
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: sc.errorText,
                                       side: BorderSide(
-                                        color: sc.errorText
-                                            .withValues(alpha: 0.45),
+                                        color: sc.errorText.withValues(
+                                          alpha: 0.45,
+                                        ),
                                       ),
                                       minimumSize: const Size(0, 44),
                                       shape: const RoundedRectangleBorder(

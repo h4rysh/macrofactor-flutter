@@ -39,7 +39,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
 
   void _updateSetting(String key, String value, VoidCallback onUpdate) {
     ref.read(databaseProvider).setSetting(key, value);
-    ref.read(foodLogSettingsRevisionProvider.notifier).state++;
+    ref.read(foodLogSettingsRevisionProvider.notifier).bump();
     ref.read(cloudSyncStateProvider.notifier).syncRootState();
     setState(onUpdate);
   }
@@ -119,10 +119,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
           const SizedBox(height: 6),
           Text(
             'Default serving unit when logging any food.',
-            style: TextStyle(
-              fontSize: 12,
-              color: context.sc.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
           ),
           const SizedBox(height: 14),
           ...units.map((unit) {
@@ -138,8 +135,10 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
                 margin: const EdgeInsets.only(bottom: 6),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? context.sc.activeBlue.withAlpha(30)
@@ -168,8 +167,9 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                         unit,
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? context.sc.textPrimary
                               : context.sc.textSecondary,
@@ -231,10 +231,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
           const SizedBox(height: 6),
           Text(
             'Default $fatMedium amount assumed for home-cooked dishes.',
-            style: TextStyle(
-              fontSize: 12,
-              color: context.sc.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
           ),
           const SizedBox(height: 14),
           ...modifiers.map((mod) {
@@ -251,8 +248,10 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
                 margin: const EdgeInsets.only(bottom: 6),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? context.sc.fat.withAlpha(25)
@@ -277,8 +276,9 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
                         mod,
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: isSelected
                               ? context.sc.textPrimary
                               : context.sc.textSecondary,
@@ -308,8 +308,11 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.view_timeline_rounded,
-                  size: 20, color: context.sc.expenditure),
+              Icon(
+                Icons.view_timeline_rounded,
+                size: 20,
+                color: context.sc.expenditure,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -336,10 +339,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
             ),
             subtitle: Text(
               'Show unused hours on the food timeline.',
-              style: TextStyle(
-                fontSize: 12,
-                color: context.sc.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
             ),
             value: _showEmptyHours,
             onChanged: (val) {
@@ -363,10 +363,7 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
             ),
             subtitle: Text(
               'Keep meal sections open by default.',
-              style: TextStyle(
-                fontSize: 12,
-                color: context.sc.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
             ),
             value: _autoExpandMeals,
             onChanged: (val) {
@@ -393,8 +390,11 @@ class _FoodLogSettingsScreenState extends ConsumerState<FoodLogSettingsScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.lightbulb_outline_rounded,
-              size: 22, color: context.sc.fat),
+          Icon(
+            Icons.lightbulb_outline_rounded,
+            size: 22,
+            color: context.sc.fat,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(

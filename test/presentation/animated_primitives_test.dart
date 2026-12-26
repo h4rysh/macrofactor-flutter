@@ -7,8 +7,9 @@ import 'package:sique/presentation/widgets/sique_entrance.dart';
 
 void main() {
   group('AnimatedCountText Tests', () {
-    testWidgets('counts up from initialValue to target value smoothly',
-        (tester) async {
+    testWidgets('counts up from initialValue to target value smoothly', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -42,66 +43,70 @@ void main() {
     });
 
     testWidgets(
-        'applies tabular figures and custom formatter with prefix/suffix',
-        (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: AnimatedCountText(
-                value: 2450.0,
-                initialValue: 2450.0,
-                prefix: 'Budget: ',
-                suffix: ' kcal',
-                formatter: (v) => '${v.round()}',
-                style: const TextStyle(fontSize: 18),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.pump();
-      expect(find.text('Budget: 2450 kcal'), findsOneWidget);
-
-      final textWidget = tester.widget<Text>(find.byType(Text));
-      final fontFeatures = textWidget.style?.fontFeatures;
-      expect(fontFeatures, isNotNull);
-      expect(
-        fontFeatures!.any((f) => f.feature == 'tnum'),
-        isTrue,
-        reason: 'Font features must include tabular figures (tnum)',
-      );
-    });
-
-    testWidgets('bypasses animation immediately when disableAnimations is true',
-        (tester) async {
-      await tester.pumpWidget(
-        const MediaQuery(
-          data: MediaQueryData(disableAnimations: true),
-          child: MaterialApp(
+      'applies tabular figures and custom formatter with prefix/suffix',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
             home: Scaffold(
               body: Center(
                 child: AnimatedCountText(
-                  value: 3200.0,
-                  initialValue: 0.0,
-                  duration: Duration(milliseconds: 750),
+                  value: 2450.0,
+                  initialValue: 2450.0,
+                  prefix: 'Budget: ',
+                  suffix: ' kcal',
+                  formatter: (v) => '${v.round()}',
+                  style: const TextStyle(fontSize: 18),
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      // On first pump, target value is rendered immediately with no tween lag
-      expect(find.text('3200'), findsOneWidget);
-      expect(find.text('0'), findsNothing);
-    });
+        await tester.pump();
+        expect(find.text('Budget: 2450 kcal'), findsOneWidget);
+
+        final textWidget = tester.widget<Text>(find.byType(Text));
+        final fontFeatures = textWidget.style?.fontFeatures;
+        expect(fontFeatures, isNotNull);
+        expect(
+          fontFeatures!.any((f) => f.feature == 'tnum'),
+          isTrue,
+          reason: 'Font features must include tabular figures (tnum)',
+        );
+      },
+    );
+
+    testWidgets(
+      'bypasses animation immediately when disableAnimations is true',
+      (tester) async {
+        await tester.pumpWidget(
+          const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: MaterialApp(
+              home: Scaffold(
+                body: Center(
+                  child: AnimatedCountText(
+                    value: 3200.0,
+                    initialValue: 0.0,
+                    duration: Duration(milliseconds: 750),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        // On first pump, target value is rendered immediately with no tween lag
+        expect(find.text('3200'), findsOneWidget);
+        expect(find.text('0'), findsNothing);
+      },
+    );
   });
 
   group('SiqueEntrance Tests', () {
-    testWidgets('animates fade and slide translation from offsetY to zero',
-        (tester) async {
+    testWidgets('animates fade and slide translation from offsetY to zero', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -136,10 +141,7 @@ void main() {
       FadeTransition opacityWidget = tester.widget(opacityFinder);
       Transform transformWidget = tester.widget(transformFinder);
       expect(opacityWidget.opacity.value, closeTo(0.0, 0.01));
-      expect(
-        transformWidget.transform.getTranslation().y,
-        closeTo(20.0, 0.01),
-      );
+      expect(transformWidget.transform.getTranslation().y, closeTo(20.0, 0.01));
 
       // At t=200ms (halfway), intermediate values
       await tester.pump(const Duration(milliseconds: 200));
@@ -155,10 +157,7 @@ void main() {
       opacityWidget = tester.widget(opacityFinder);
       transformWidget = tester.widget(transformFinder);
       expect(opacityWidget.opacity.value, 1.0);
-      expect(
-        transformWidget.transform.getTranslation().y,
-        closeTo(0.0, 0.01),
-      );
+      expect(transformWidget.transform.getTranslation().y, closeTo(0.0, 0.01));
     });
 
     testWidgets('staggers delay based on index * interval', (tester) async {
@@ -198,8 +197,9 @@ void main() {
       expect(opacityWidget.opacity.value, 1.0);
     });
 
-    testWidgets('single-play guard prevents replay on widget rebuild',
-        (tester) async {
+    testWidgets('single-play guard prevents replay on widget rebuild', (
+      tester,
+    ) async {
       Widget buildTree(int rebuildCount) {
         return MaterialApp(
           home: Scaffold(
@@ -239,8 +239,9 @@ void main() {
       expect(find.text('Count: 1'), findsOneWidget);
     });
 
-    testWidgets('bypasses animation immediately when disableAnimations is true',
-        (tester) async {
+    testWidgets('bypasses animation immediately when disableAnimations is true', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MediaQuery(
           data: MediaQueryData(disableAnimations: true),
@@ -267,8 +268,9 @@ void main() {
   });
 
   group('SiqueAnimatedBar Tests', () {
-    testWidgets('interpolates bar width smoothly to target fraction',
-        (tester) async {
+    testWidgets('interpolates bar width smoothly to target fraction', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -305,40 +307,41 @@ void main() {
     });
 
     testWidgets(
-        'renders target width immediately when disableAnimations is true',
-        (tester) async {
-      await tester.pumpWidget(
-        const MediaQuery(
-          data: MediaQueryData(disableAnimations: true),
-          child: MaterialApp(
-            home: Scaffold(
-              body: Center(
-                child: SizedBox(
-                  width: 200,
-                  child: SiqueAnimatedBar(
-                    fraction: 0.75,
-                    color: Colors.blue,
-                    trackColor: Colors.grey,
+      'renders target width immediately when disableAnimations is true',
+      (tester) async {
+        await tester.pumpWidget(
+          const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: MaterialApp(
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 200,
+                    child: SiqueAnimatedBar(
+                      fraction: 0.75,
+                      color: Colors.blue,
+                      trackColor: Colors.grey,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      // On first pump, width is rendered immediately at 200 * 0.75 = 150.0
-      await tester.pump();
+        // On first pump, width is rendered immediately at 200 * 0.75 = 150.0
+        await tester.pump();
 
-      final boxFinders = find.descendant(
-        of: find.byType(SiqueAnimatedBar),
-        matching: find.byType(DecoratedBox),
-      );
-      expect(boxFinders, findsNWidgets(2));
+        final boxFinders = find.descendant(
+          of: find.byType(SiqueAnimatedBar),
+          matching: find.byType(DecoratedBox),
+        );
+        expect(boxFinders, findsNWidgets(2));
 
-      final renderBox = tester.renderObject(boxFinders.last) as RenderBox;
-      expect(renderBox.size.width, closeTo(150.0, 0.5));
-    });
+        final renderBox = tester.renderObject(boxFinders.last) as RenderBox;
+        expect(renderBox.size.width, closeTo(150.0, 0.5));
+      },
+    );
 
     testWidgets('clamps ratio to 0.0 and 1.0 bounds', (tester) async {
       await tester.pumpWidget(

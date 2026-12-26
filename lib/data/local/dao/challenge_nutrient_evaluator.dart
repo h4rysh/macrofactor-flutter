@@ -20,18 +20,24 @@ class ChallengeNutrientEvaluator {
     required String endStr,
   }) {
     final parts = ch.targetMetric.split(':');
-    final nid = (payload['nutrientId'] as num?)?.toInt() ??
+    final nid =
+        (payload['nutrientId'] as num?)?.toInt() ??
         (parts.length >= 2 ? (int.tryParse(parts[1]) ?? 1) : 1);
     final secNid = (payload['secondaryNutrientId'] as num?)?.toInt();
-    final threshold = (payload['rdaThreshold'] as num?)?.toDouble() ??
+    final threshold =
+        (payload['rdaThreshold'] as num?)?.toDouble() ??
         (parts.length >= 3 ? (double.tryParse(parts[2]) ?? 10.0) : 10.0);
 
-    final isAdditivePair = secNid != null &&
-        ChallengeCatalogDefinitions.fishOnlyNutrientIds
-            .containsAll({nid, secNid});
+    final isAdditivePair =
+        secNid != null &&
+        ChallengeCatalogDefinitions.fishOnlyNutrientIds.containsAll({
+          nid,
+          secNid,
+        });
 
     final dailyNutrient = <String, double>{};
-    final stmt = isAdditivePair ? db.prepare('''
+    final stmt = isAdditivePair
+        ? db.prepare('''
             SELECT fl.date AS date,
                    SUM((fl.gram_weight / 100.0) * fn.amount_per_100g) AS amt
             FROM food_logs fl
@@ -39,7 +45,8 @@ class ChallengeNutrientEvaluator {
             WHERE fl.user_id = ? AND fl.deleted_at IS NULL AND fl.date >= ? AND fl.date <= ?
               AND fn.nutrient_id IN (?, ?)
             GROUP BY fl.date;
-          ''') : db.prepare('''
+          ''')
+        : db.prepare('''
             SELECT fl.date AS date,
                    SUM((fl.gram_weight / 100.0) * fn.amount_per_100g) AS amt
             FROM food_logs fl
@@ -96,7 +103,8 @@ class ChallengeNutrientEvaluator {
     required String endStr,
     required double proteinTargetG,
   }) {
-    final floorG = (payload['proteinFloorG'] as num?)?.toDouble() ??
+    final floorG =
+        (payload['proteinFloorG'] as num?)?.toDouble() ??
         (proteinTargetG * 0.85);
     final dailyProtein = <String, double>{};
     final stmt = db.prepare('''
@@ -191,15 +199,16 @@ class ChallengeNutrientEvaluator {
         final unit = ((r['unit_name'] as String?) ?? '').trim().toLowerCase();
         final grams = (r['gram_weight'] as num?)?.toDouble() ?? 0.0;
         final isGramUnit = unit == 'g' || unit.startsWith('gram');
-        final isSpoonUnit = unit == 'tsp' ||
+        final isSpoonUnit =
+            unit == 'tsp' ||
             unit.contains('teaspoon') ||
             unit == 'tbsp' ||
             unit.contains('tablespoon');
         final expGrams = servingGramsByFood[fid] ?? 100.0;
         final effServings =
             (isGramUnit || (isSpoonUnit && grams > 0 && expGrams > 0))
-                ? (grams / math.max(1.0, expGrams))
-                : math.max(0.0, qty);
+            ? (grams / math.max(1.0, expGrams))
+            : math.max(0.0, qty);
         final byFood = servingsByDateFood.putIfAbsent(d, () => {});
         byFood[fid] = (byFood[fid] ?? 0.0) + effServings;
       }
@@ -228,11 +237,13 @@ class ChallengeNutrientEvaluator {
     if (foodIds.isEmpty) return result;
     final hasFoods = db
         .select(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;")
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;",
+        )
         .isNotEmpty;
     final hasUnits = db
         .select(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'portion_units' LIMIT 1;")
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'portion_units' LIMIT 1;",
+        )
         .isNotEmpty;
     if (!hasUnits) return result;
 
@@ -308,7 +319,8 @@ class ChallengeNutrientEvaluator {
     try {
       for (final d in dates) {
         final existing = checkStmt.select([uid, d]);
-        final alreadyComplete = existing.isNotEmpty &&
+        final alreadyComplete =
+            existing.isNotEmpty &&
             (existing.first['is_complete'] as num).toInt() == 1;
         if (!alreadyComplete) {
           upsertStmt.execute([uid, d, nowIso]);

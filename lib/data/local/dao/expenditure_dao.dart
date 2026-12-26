@@ -7,8 +7,11 @@ import 'package:sqlite3/common.dart';
 
 /// Data Access Object managing daily energy expenditure estimates and day completions.
 class ExpenditureDao {
-  ExpenditureDao(this._db,
-      {this.userId = 'default_user', this._userIdProvider});
+  ExpenditureDao(
+    this._db, {
+    this.userId = 'default_user',
+    this._userIdProvider,
+  });
 
   final CommonDatabase _db;
   String userId;
@@ -231,8 +234,11 @@ class ExpenditureDao {
   }
 
   /// Batch retrieves day completion flags, optionally bounded by [startDate, endDate].
-  Map<String, bool> getDayCompletions(
-      {String? startDate, String? endDate, String? userId}) {
+  Map<String, bool> getDayCompletions({
+    String? startDate,
+    String? endDate,
+    String? userId,
+  }) {
     final uid = userId ?? effectiveUserId;
     final where = [
       'user_id = ?',

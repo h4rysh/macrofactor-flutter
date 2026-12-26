@@ -21,21 +21,17 @@ import 'package:sique/presentation/providers/workout_providers.dart';
 // Intermittent Fasting Providers
 // ============================================================================
 
-class FastingSessionNotifier extends StateNotifier<FastingSession?> {
-  FastingSessionNotifier(this._ref) : super(null) {
-    _loadActive();
-  }
-
-  final Ref _ref;
-
-  void _loadActive() {
-    final db = _ref.read(databaseProvider);
-    state = db.fastingDao.getActiveFast();
+class FastingSessionNotifier extends Notifier<FastingSession?> {
+  @override
+  FastingSession? build() {
+    ref.watch(userDataEpochProvider);
+    final db = ref.watch(databaseProvider);
+    return db.fastingDao.getActiveFast();
   }
 
   void startFast(FastingProtocol protocol, {DateTime? startTime}) {
-    final db = _ref.read(databaseProvider);
-    final now = _ref.read(clockProvider)();
+    final db = ref.read(databaseProvider);
+    final now = ref.read(clockProvider)();
     final start = startTime ?? now;
     final targetEnd = start.add(Duration(hours: protocol.fastHours));
 
@@ -49,7 +45,7 @@ class FastingSessionNotifier extends StateNotifier<FastingSession?> {
 
     db.fastingDao.startFast(session);
     state = session;
-    _ref
+    ref
         .read(cloudSyncStateProvider.notifier)
         .syncDailyBucket(BackupCodec.formatLocalDate(start));
   }
@@ -58,59 +54,56 @@ class FastingSessionNotifier extends StateNotifier<FastingSession?> {
     final current = state;
     if (current == null) return;
 
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     db.fastingDao.endFast(current.id, completed: completed);
     state = null;
-    _ref
+    ref
         .read(cloudSyncStateProvider.notifier)
         .syncDailyBucket(BackupCodec.formatLocalDate(current.startTime));
   }
 }
 
 final fastingSessionProvider =
-    StateNotifierProvider<FastingSessionNotifier, FastingSession?>((ref) {
-  ref.watch(userDataEpochProvider);
-  return FastingSessionNotifier(ref);
-});
+    NotifierProvider<FastingSessionNotifier, FastingSession?>(
+      FastingSessionNotifier.new,
+    );
 
 // ============================================================================
 // Anthropometric Body Measurements Providers
 // ============================================================================
 
-class BodyMeasurementsNotifier
-    extends StateNotifier<List<BodyMeasurementEntry>> {
-  BodyMeasurementsNotifier(this._ref) : super([]) {
-    loadRecent();
+class BodyMeasurementsNotifier extends Notifier<List<BodyMeasurementEntry>> {
+  @override
+  List<BodyMeasurementEntry> build() {
+    ref.watch(userDataEpochProvider);
+    final db = ref.watch(databaseProvider);
+    return db.bodyMeasurementsDao.getRecentMeasurements(limit: 90);
   }
 
-  final Ref _ref;
-
   void loadRecent() {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     state = db.bodyMeasurementsDao.getRecentMeasurements(limit: 90);
   }
 
   void saveMeasurement(BodyMeasurementEntry entry) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     db.bodyMeasurementsDao.upsertMeasurement(entry);
     loadRecent();
-    _ref.read(cloudSyncStateProvider.notifier).syncBodyMeasurement(entry);
+    ref.read(cloudSyncStateProvider.notifier).syncBodyMeasurement(entry);
   }
 
   void deleteMeasurement(String id) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     db.bodyMeasurementsDao.deleteMeasurement(id);
     loadRecent();
-    _ref.read(cloudSyncStateProvider.notifier).deleteBodyMeasurement(id);
+    ref.read(cloudSyncStateProvider.notifier).deleteBodyMeasurement(id);
   }
 }
 
 final bodyMeasurementsProvider =
-    StateNotifierProvider<BodyMeasurementsNotifier, List<BodyMeasurementEntry>>(
-        (ref) {
-  ref.watch(userDataEpochProvider);
-  return BodyMeasurementsNotifier(ref);
-});
+    NotifierProvider<BodyMeasurementsNotifier, List<BodyMeasurementEntry>>(
+      BodyMeasurementsNotifier.new,
+    );
 
 /// Evaluates whether the user is in a state of Silent Recomposition.
 /// Uses bidirectional WeightTrendV2Series smoothed weight (immune to 1-day water/sodium spikes)
@@ -128,8 +121,9 @@ final recompositionStatusProvider = Provider<bool>((ref) {
 // Dynamic Weekly Behavioral Challenges Providers
 // ============================================================================
 
-final Expando<Set<String>> _suppressedChallengeInitUsers =
-    Expando<Set<String>>('suppressedChallengeInitUsers');
+final Expando<Set<String>> _suppressedChallengeInitUsers = Expando<Set<String>>(
+  'suppressedChallengeInitUsers',
+);
 
 /// Marks [userId] on [db] so the next [WeeklyChallengesNotifier] initialization
 /// loads the restored snapshot as-is without auto-expiring or zeroing progress.
@@ -150,17 +144,33 @@ bool _consumeSuppressChallengeInitSync(AppDatabase db, String userId) {
   return set.remove(userId);
 }
 
-class WeeklyChallengesNotifier
-    extends StateNotifier<List<WeeklyChallengeModel>> {
-  WeeklyChallengesNotifier(this._ref) : super([]) {
-    _initChallenges();
-  }
-
-  final Ref _ref;
+class WeeklyChallengesNotifier extends Notifier<List<WeeklyChallengeModel>> {
   bool _isSyncing = false;
 
+  @override
+  List<WeeklyChallengeModel> build() {
+    ref.watch(userDataEpochProvider);
+    ref.watch(databaseProvider);
+    ref.listen<int>(foodLogsRevisionProvider, (_, __) => syncFromLogs());
+    ref.listen(weightLogsProvider, (_, __) => syncFromLogs());
+    ref.listen(workoutSessionsProvider, (_, __) => syncFromLogs());
+    ref.listen(bodyMeasurementsProvider, (_, __) => syncFromLogs());
+    ref.listen(fastingSessionProvider, (_, __) => syncFromLogs());
+    ref.listen<int>(biometricsRevisionProvider, (_, __) => syncFromLogs());
+    ref.listen(dayCompletionsProvider, (_, __) => syncFromLogs());
+    ref.listen<int>(
+      challengeSettingsRevisionProvider,
+      (_, __) => syncFromLogs(),
+    );
+    ref.listen(userProfileProvider, (_, __) => syncFromLogs());
+    ref.listen(weeklyMacroProgramProvider, (_, __) => syncFromLogs());
+    state = const [];
+    _initChallenges();
+    return state;
+  }
+
   void _initChallenges() {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     var active = db.challengesDao.getActiveChallenges();
 
     if (_consumeSuppressChallengeInitSync(db, db.currentUserId)) {
@@ -169,7 +179,7 @@ class WeeklyChallengesNotifier
     }
 
     // Check if existing challenges expired (> 7 days since start)
-    final now = _ref.read(clockProvider)();
+    final now = ref.read(clockProvider)();
     final isExpired =
         active.isNotEmpty && now.isAfter(active.first.weekEndDate);
 
@@ -186,7 +196,7 @@ class WeeklyChallengesNotifier
 
       final newChallenges = ChallengeSlotReplacer.generateDeckForWindow(
         db,
-        profile: _ref.read(userProfileProvider),
+        profile: ref.read(userProfileProvider),
         now: now,
         weekStart: now,
       );
@@ -200,14 +210,16 @@ class WeeklyChallengesNotifier
       // while preserving existing rows, progress, and 2 non-wildcard + 1 wildcard slots.
       final toppedUp = List<WeeklyChallengeModel>.from(active);
       final existingIds = toppedUp.map((c) => c.id).toSet();
-      final existingTemplateIds =
-          toppedUp.map((c) => c.templateId).whereType<String>().toSet();
+      final existingTemplateIds = toppedUp
+          .map((c) => c.templateId)
+          .whereType<String>()
+          .toSet();
       var hasWildcard = toppedUp.any((c) => c.isWildcard);
       var nonWildcardCount = toppedUp.where((c) => !c.isWildcard).length;
 
       final candidates = ChallengeSlotReplacer.generateDeckForWindow(
         db,
-        profile: _ref.read(userProfileProvider),
+        profile: ref.read(userProfileProvider),
         now: now,
         weekStart: active.first.weekStartDate,
       );
@@ -241,7 +253,7 @@ class WeeklyChallengesNotifier
 
   /// Reloads active challenges from SQLite (e.g., after check-in rollover).
   void reloadFromDb({bool syncLogs = true}) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     clearSuppressedChallengeInitSync(db, db.currentUserId);
     state = db.challengesDao.getActiveChallenges();
     if (syncLogs) {
@@ -262,21 +274,21 @@ class WeeklyChallengesNotifier
     DateTime? weekStart,
     DateTime? archivedAt,
   }) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     final uid = db.currentUserId;
     clearSuppressedChallengeInitSync(db, uid);
-    final now = _ref.read(clockProvider)();
+    final now = ref.read(clockProvider)();
     final effectiveStart = weekStart ?? DateTime(now.year, now.month, now.day);
 
     final nextChallenges =
         (proposedChallenges != null && proposedChallenges.isNotEmpty)
-            ? proposedChallenges
-            : ChallengeSlotReplacer.generateDeckForWindow(
-                db,
-                profile: _ref.read(userProfileProvider),
-                now: now,
-                weekStart: effectiveStart,
-              );
+        ? proposedChallenges
+        : ChallengeSlotReplacer.generateDeckForWindow(
+            db,
+            profile: ref.read(userProfileProvider),
+            now: now,
+            weekStart: effectiveStart,
+          );
 
     db.challengesDao.replaceActiveChallenges(
       nextChallenges,
@@ -293,11 +305,12 @@ class WeeklyChallengesNotifier
     if (_isSyncing || state.isEmpty) return;
     _isSyncing = true;
     try {
-      final db = _ref.read(databaseProvider);
-      final profile = _ref.read(userProfileProvider);
+      final db = ref.read(databaseProvider);
+      final profile = ref.read(userProfileProvider);
       final program = db.getCoachingProgram(userId: db.currentUserId);
-      final now = _ref.read(clockProvider)();
-      final pTarget = (profile.programMode == ProgramMode.manual &&
+      final now = ref.read(clockProvider)();
+      final pTarget =
+          (profile.programMode == ProgramMode.manual &&
               profile.customProteinGrams != null)
           ? profile.customProteinGrams!
           : profile.proteinPreference.gramsPerKg * profile.currentWeightKg;
@@ -322,16 +335,18 @@ class WeeklyChallengesNotifier
         final nextStatus = isFulfilled
             ? ChallengeStatus.completed
             : (ch.status == ChallengeStatus.completed
-                ? ChallengeStatus.active
-                : ch.status);
+                  ? ChallengeStatus.active
+                  : ch.status);
         if (newVal != ch.currentValue || nextStatus != ch.status) {
           changed = true;
-          syncedList.add(ch.copyWith(
-            currentValue: newVal,
-            status: nextStatus,
-            completedAt: isFulfilled ? (ch.completedAt ?? now) : null,
-            clearCompletedAt: !isFulfilled,
-          ));
+          syncedList.add(
+            ch.copyWith(
+              currentValue: newVal,
+              status: nextStatus,
+              completedAt: isFulfilled ? (ch.completedAt ?? now) : null,
+              clearCompletedAt: !isFulfilled,
+            ),
+          );
         } else {
           syncedList.add(ch);
         }
@@ -341,9 +356,9 @@ class WeeklyChallengesNotifier
       }
       if (dayCompletionsUpdated) {
         Future<void>.microtask(() {
-          if (!mounted) return;
-          if (_ref.exists(dayCompletionsProvider)) {
-            _ref.read(dayCompletionsProvider.notifier).refresh();
+          if (!ref.mounted) return;
+          if (ref.read(dayCompletionsProvider.exists)) {
+            ref.read(dayCompletionsProvider.notifier).refresh();
           }
         });
       }
@@ -353,8 +368,8 @@ class WeeklyChallengesNotifier
   }
 
   void incrementProgress(String challengeId, double delta) {
-    final db = _ref.read(databaseProvider);
-    final now = _ref.read(clockProvider)();
+    final db = ref.read(databaseProvider);
+    final now = ref.read(clockProvider)();
     final updatedList = <WeeklyChallengeModel>[];
 
     for (final ch in state) {
@@ -376,7 +391,7 @@ class WeeklyChallengesNotifier
           completedAt: isFulfilled ? now : null,
         );
         updatedList.add(updated);
-        _ref.read(cloudSyncStateProvider.notifier).syncWeeklyChallenge(updated);
+        ref.read(cloudSyncStateProvider.notifier).syncWeeklyChallenge(updated);
       } else {
         updatedList.add(ch);
       }
@@ -386,7 +401,7 @@ class WeeklyChallengesNotifier
   }
 
   void dismissChallenge(String challengeId) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     final target = state.where((ch) => ch.id == challengeId).firstOrNull;
     db.challengesDao.updateChallengeStatus(
       challengeId,
@@ -394,7 +409,9 @@ class WeeklyChallengesNotifier
     );
     state = state.where((ch) => ch.id != challengeId).toList();
     if (target != null) {
-      _ref.read(cloudSyncStateProvider.notifier).syncWeeklyChallenge(
+      ref
+          .read(cloudSyncStateProvider.notifier)
+          .syncWeeklyChallenge(
             target.copyWith(status: ChallengeStatus.dismissed),
           );
     }
@@ -407,9 +424,10 @@ class WeeklyChallengesNotifier
   ({WeeklyChallengeModel previous, String? replacementId})? notForMeChallenge(
     String challengeId,
   ) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     final uid = db.currentUserId;
-    final target = state.where((c) => c.id == challengeId).firstOrNull ??
+    final target =
+        state.where((c) => c.id == challengeId).firstOrNull ??
         db.challengesDao
             .getActiveChallenges(userId: uid)
             .where((c) => c.id == challengeId)
@@ -421,32 +439,31 @@ class WeeklyChallengesNotifier
       final retired = {
         ...ChallengeSlotReplacer.loadRetiredTemplateIds(db, uid),
         tid,
-      }.toList()
-        ..sort();
+      }.toList()..sort();
       db.settingsDao.setSetting(
         'retired_challenge_templates',
         jsonEncode(retired),
         userId: uid,
       );
-      _ref.read(challengeSettingsRevisionProvider.notifier).state++;
+      ref.read(challengeSettingsRevisionProvider.notifier).bump();
     }
 
     final replacementId = _replaceSlotWithFreshCandidate(db, target: target);
-    _ref.read(cloudSyncStateProvider.notifier).syncRootState();
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
     return (previous: target, replacementId: replacementId);
   }
 
   /// Clears all user-retired challenge templates (`'retired_challenge_templates'`)
   /// so previously hidden templates become eligible again.
   void resetRetiredTemplates() {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     db.settingsDao.setSetting(
       'retired_challenge_templates',
       '',
       userId: db.currentUserId,
     );
-    _ref.read(challengeSettingsRevisionProvider.notifier).state++;
-    _ref.read(cloudSyncStateProvider.notifier).syncRootState();
+    ref.read(challengeSettingsRevisionProvider.notifier).bump();
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 
   /// Swaps out a challenge while strictly preserving its slot (`gap <-> gap`,
@@ -455,9 +472,10 @@ class WeeklyChallengesNotifier
   ({WeeklyChallengeModel previous, String? replacementId})? swapChallenge(
     String challengeId,
   ) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     final uid = db.currentUserId;
-    final target = state.where((c) => c.id == challengeId).firstOrNull ??
+    final target =
+        state.where((c) => c.id == challengeId).firstOrNull ??
         db.challengesDao
             .getActiveChallenges(userId: uid)
             .where((c) => c.id == challengeId)
@@ -474,7 +492,7 @@ class WeeklyChallengesNotifier
     String? replacementId,
     bool unretireTemplate = false,
   }) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     final uid = db.currentUserId;
 
     if (unretireTemplate) {
@@ -488,7 +506,7 @@ class WeeklyChallengesNotifier
           sorted.isEmpty ? '' : jsonEncode(sorted),
           userId: uid,
         );
-        _ref.read(challengeSettingsRevisionProvider.notifier).state++;
+        ref.read(challengeSettingsRevisionProvider.notifier).bump();
       }
     }
 
@@ -498,16 +516,16 @@ class WeeklyChallengesNotifier
         ChallengeStatus.dismissed,
         userId: uid,
       );
-      _ref
+      ref
           .read(cloudSyncStateProvider.notifier)
           .deleteWeeklyChallenge(replacementId);
     }
 
     final restored = previous.copyWith(status: ChallengeStatus.active);
     db.challengesDao.upsertChallenge(restored, userId: uid);
-    _ref.read(cloudSyncStateProvider.notifier).syncWeeklyChallenge(restored);
+    ref.read(cloudSyncStateProvider.notifier).syncWeeklyChallenge(restored);
     if (unretireTemplate) {
-      _ref.read(cloudSyncStateProvider.notifier).syncRootState();
+      ref.read(cloudSyncStateProvider.notifier).syncRootState();
     }
 
     final nextList = <WeeklyChallengeModel>[];
@@ -539,12 +557,12 @@ class WeeklyChallengesNotifier
       db,
       currentList: state,
       target: target,
-      profile: _ref.read(userProfileProvider),
-      now: _ref.read(clockProvider)(),
+      profile: ref.read(userProfileProvider),
+      now: ref.read(clockProvider)(),
     );
     state = nextList;
     syncFromLogs();
-    final cloud = _ref.read(cloudSyncStateProvider.notifier);
+    final cloud = ref.read(cloudSyncStateProvider.notifier);
     cloud.syncWeeklyChallenge(
       target.copyWith(status: ChallengeStatus.dismissed),
     );
@@ -561,21 +579,6 @@ class WeeklyChallengesNotifier
 }
 
 final weeklyChallengesProvider =
-    StateNotifierProvider<WeeklyChallengesNotifier, List<WeeklyChallengeModel>>(
-        (ref) {
-  ref.watch(userDataEpochProvider);
-  final notifier = WeeklyChallengesNotifier(ref);
-  ref.listen<int>(foodLogsRevisionProvider, (_, __) => notifier.syncFromLogs());
-  ref.listen(weightLogsProvider, (_, __) => notifier.syncFromLogs());
-  ref.listen(workoutSessionsProvider, (_, __) => notifier.syncFromLogs());
-  ref.listen(bodyMeasurementsProvider, (_, __) => notifier.syncFromLogs());
-  ref.listen(fastingSessionProvider, (_, __) => notifier.syncFromLogs());
-  ref.listen<int>(
-      biometricsRevisionProvider, (_, __) => notifier.syncFromLogs());
-  ref.listen(dayCompletionsProvider, (_, __) => notifier.syncFromLogs());
-  ref.listen<int>(
-      challengeSettingsRevisionProvider, (_, __) => notifier.syncFromLogs());
-  ref.listen(userProfileProvider, (_, __) => notifier.syncFromLogs());
-  ref.listen(weeklyMacroProgramProvider, (_, __) => notifier.syncFromLogs());
-  return notifier;
-});
+    NotifierProvider<WeeklyChallengesNotifier, List<WeeklyChallengeModel>>(
+      WeeklyChallengesNotifier.new,
+    );

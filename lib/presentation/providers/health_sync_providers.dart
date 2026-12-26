@@ -22,12 +22,7 @@ import 'package:sique/presentation/providers/weight_providers.dart';
 import 'package:sique/presentation/providers/workout_providers.dart';
 
 /// Discrete operational status of Health Connect synchronization.
-enum HealthSyncStatus {
-  idle,
-  syncing,
-  success,
-  error,
-}
+enum HealthSyncStatus { idle, syncing, success, error }
 
 /// Immutable state modeling Health Connect synchronization status, telemetry, and error reporting.
 @immutable
@@ -123,15 +118,15 @@ class HealthSyncState {
 
   @override
   int get hashCode => Object.hash(
-        status,
-        lastSyncedAt,
-        errorMessage,
-        syncedWorkoutsCount,
-        syncedWeightsCount,
-        isAvailable,
-        hasPermissions,
-        writeNutritionEnabled,
-      );
+    status,
+    lastSyncedAt,
+    errorMessage,
+    syncedWorkoutsCount,
+    syncedWeightsCount,
+    isAvailable,
+    hasPermissions,
+    writeNutritionEnabled,
+  );
 
   @override
   String toString() =>
@@ -139,27 +134,27 @@ class HealthSyncState {
 }
 
 /// Notifier executing background and manual synchronization with Health Connect.
-class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
-  HealthSyncNotifier({
-    required AppDatabase db,
-    required this._adapter,
-    this._ref,
-  })  : _db = db,
-        super(_loadInitialState(db)) {
-    checkAvailabilityAndPermissions();
-  }
+class HealthSyncNotifier extends Notifier<HealthSyncState> {
+  late AppDatabase _db;
+  late HealthSyncAdapter _adapter;
 
-  final AppDatabase _db;
-  final HealthSyncAdapter _adapter;
-  final Ref? _ref;
+  @override
+  HealthSyncState build() {
+    ref.watch(userDataEpochProvider);
+    _db = ref.watch(databaseProvider);
+    _adapter = ref.watch(healthSyncAdapterProvider);
+    Future<void>.microtask(checkAvailabilityAndPermissions);
+    return _loadInitialState(_db);
+  }
 
   static HealthSyncState _loadInitialState(AppDatabase db) {
     try {
       final writeNutrition =
           db.getSetting('hc_write_nutrition', 'false') == 'true';
       final session = db.getAccountSession();
-      final guestSyncAt =
-          DateTime.tryParse(db.getSetting('hc_last_sync_at', ''));
+      final guestSyncAt = DateTime.tryParse(
+        db.getSetting('hc_last_sync_at', ''),
+      );
       final guestPerms = db.getSetting('hc_sync_enabled', 'false') == 'true';
       if (session != null) {
         return HealthSyncState(
@@ -189,11 +184,8 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
     try {
       final available = await _adapter.isAvailable();
       final perms = available && await _adapter.hasPermissions();
-      if (!mounted) return;
-      state = state.copyWith(
-        isAvailable: available,
-        hasPermissions: perms,
-      );
+      if (!ref.mounted) return;
+      state = state.copyWith(isAvailable: available, hasPermissions: perms);
     } on PlatformException catch (e, st) {
       developer.log(
         'PlatformException while checking Health Connect availability',
@@ -215,14 +207,14 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   Future<bool> requestPermissions() async {
     try {
       final granted = await _adapter.requestPermissions();
-      if (!mounted) return false;
+      if (!ref.mounted) return false;
       state = state.copyWith(hasPermissions: granted);
       if (granted) {
-        _ref?.read(authNotifierProvider.notifier).setHealthConnectEnabled(true);
+        ref.read(authNotifierProvider.notifier).setHealthConnectEnabled(true);
       }
       return granted;
     } catch (e) {
-      if (!mounted) return false;
+      if (!ref.mounted) return false;
       state = state.copyWith(
         status: HealthSyncStatus.error,
         errorMessage: 'Failed to request permissions: ${e.toString()}',
@@ -237,7 +229,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   DateTime? _lastSyncAttemptAt;
 
   Future<bool> syncNow({int trailingDays = 30}) async {
-    final nowAttempt = _ref != null ? _ref.read(clockProvider)() : clock.now();
+    final nowAttempt = ref.read(clockProvider)();
     if (state.isSyncing || _syncInFlight) return false;
     if (_lastSyncAttemptAt != null &&
         nowAttempt.difference(_lastSyncAttemptAt!) <
@@ -247,14 +239,11 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
     _syncInFlight = true;
     _lastSyncAttemptAt = nowAttempt;
 
-    state = state.copyWith(
-      status: HealthSyncStatus.syncing,
-      clearError: true,
-    );
+    state = state.copyWith(status: HealthSyncStatus.syncing, clearError: true);
 
     try {
       final isAvailable = await _adapter.isAvailable();
-      if (!mounted) return false;
+      if (!ref.mounted) return false;
       if (!isAvailable) {
         state = state.copyWith(
           status: HealthSyncStatus.error,
@@ -265,10 +254,10 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       }
 
       var hasPerms = await _adapter.hasPermissions();
-      if (!mounted) return false;
+      if (!ref.mounted) return false;
       if (!hasPerms) {
         hasPerms = await _adapter.requestPermissions();
-        if (!mounted) return false;
+        if (!ref.mounted) return false;
         if (!hasPerms) {
           state = state.copyWith(
             status: HealthSyncStatus.error,
@@ -281,12 +270,13 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
 
       state = state.copyWith(hasPermissions: true);
 
-      if (trailingDays > 30 && _adapter is HealthConnectSyncAdapter) {
-        await _adapter.requestHistoryPermission();
-        if (!mounted) return false;
+      final adapter = _adapter;
+      if (trailingDays > 30 && adapter is HealthConnectSyncAdapter) {
+        await adapter.requestHistoryPermission();
+        if (!ref.mounted) return false;
       }
 
-      final now = _ref != null ? _ref.read(clockProvider)() : clock.now();
+      final now = ref.read(clockProvider)();
       final startTime = DateTime(now.year, now.month, now.day - trailingDays);
 
       // Fetch workouts, weights & daily steps concurrently
@@ -303,10 +293,12 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
         endTime: now,
       );
 
-      final results =
-          await Future.wait([workoutsFuture, weightsFuture, stepsFuture])
-              .timeout(const Duration(seconds: 12));
-      if (!mounted) return false;
+      final results = await Future.wait([
+        workoutsFuture,
+        weightsFuture,
+        stepsFuture,
+      ]).timeout(const Duration(seconds: 12));
+      if (!ref.mounted) return false;
       final workouts = results[0] as List<WorkoutSession>;
       final weights = results[1] as List<ScaleWeightEntry>;
       final stepsByDate =
@@ -315,7 +307,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       // 1. Persist workouts to SQLite & refresh workoutSessionsProvider
       if (workouts.isNotEmpty) {
         _db.insertWorkoutSessions(workouts);
-        _ref?.read(workoutSessionsProvider.notifier).refresh();
+        ref.read(workoutSessionsProvider.notifier).refresh();
       }
 
       // 2. Persist smart scale weights to SQLite & refresh weightLogsProvider
@@ -332,7 +324,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
           final dateWeights = mapEntry.value;
           final avgWeight =
               dateWeights.map((e) => e.weightKg).reduce((a, b) => a + b) /
-                  dateWeights.length;
+              dateWeights.length;
           final notes = dateWeights
               .map((e) => e.note)
               .where((n) => n != null && n.trim().isNotEmpty)
@@ -347,15 +339,12 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
             source: 'health_connect',
           );
         }
-        final ref = _ref;
-        if (ref != null) {
-          ref.read(weightLogsProvider.notifier).refresh();
-          ref.invalidate(userProfileProvider);
-          final updatedProfile = ref.read(userProfileProvider);
-          ref
-              .read(weeklyMacroProgramProvider.notifier)
-              .regenerateFromProfile(updatedProfile);
-        }
+        ref.read(weightLogsProvider.notifier).refresh();
+        ref.invalidate(userProfileProvider);
+        final updatedProfile = ref.read(userProfileProvider);
+        ref
+            .read(weeklyMacroProgramProvider.notifier)
+            .regenerateFromProfile(updatedProfile);
       }
 
       // 2b. Persist daily steps + source into BiometricsDao (daily_biometrics)
@@ -370,7 +359,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
             )
             .toList();
         _db.biometricsDao.upsertDailyStepsBatch(entries);
-        _ref?.read(biometricsRevisionProvider.notifier).state++;
+        ref.read(biometricsRevisionProvider.notifier).bump();
         final todayStr = DateFormat('yyyy-MM-dd').format(now);
         final todaySteps = stepsByDate[todayStr]?.steps;
         if (todaySteps != null) {
@@ -379,7 +368,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       }
 
       // 2c. Optional Two-Way Health Connect: Nutrition write-back
-      if (_adapter is HealthConnectSyncAdapter) {
+      if (adapter is HealthConnectSyncAdapter) {
         if (_db.getSetting('hc_write_nutrition', 'false') == 'true') {
           final todayStr = DateFormat('yyyy-MM-dd').format(now);
           final todayLogs = _db.getFoodLogsForDate(todayStr);
@@ -392,7 +381,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
             final sig =
                 '$todayStr:${kcal.toStringAsFixed(1)}:${p.toStringAsFixed(1)}:${c.toStringAsFixed(1)}:${f.toStringAsFixed(1)}:${fib.toStringAsFixed(1)}';
             if (_db.getSetting('hc_last_written_nutrition', '') != sig) {
-              final wrote = await _adapter.writeNutritionSummary(
+              final wrote = await adapter.writeNutritionSummary(
                 startTime: DateTime(now.year, now.month, now.day, 8, 0),
                 endTime: now,
                 mealName: 'Sique Daily Intake',
@@ -402,7 +391,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
                 fat: f,
                 fiber: fib,
               );
-              if (!mounted) return false;
+              if (!ref.mounted) return false;
               if (wrote) {
                 _db.setSetting('hc_last_written_nutrition', sig);
               }
@@ -412,37 +401,34 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       }
 
       if (workouts.isNotEmpty || weights.isNotEmpty || stepsByDate.isNotEmpty) {
-        _ref?.read(expenditureSyncServiceProvider).syncCurrent();
+        ref.read(expenditureSyncServiceProvider).syncCurrent();
       }
 
       // 3. Persist sync time for both authenticated & guest users
       _db.setSetting('hc_last_sync_at', now.toIso8601String());
       _db.setSetting('hc_sync_enabled', 'true');
-      _ref?.read(authNotifierProvider.notifier).updateLastHealthSync(now);
+      ref.read(authNotifierProvider.notifier).updateLastHealthSync(now);
 
-      final cloud = _ref?.read(cloudSyncStateProvider.notifier);
-      if (cloud != null) {
-        final affectedDates = <String>{
-          for (final w in workouts) BackupCodec.formatLocalDate(w.startTime),
-          ...stepsByDate.keys,
-        };
-        for (final dateStr in affectedDates) {
-          cloud.syncDailyBucket(dateStr);
-        }
-        final syncedWeightDates = <String>{
-          for (final w in weights)
-            BackupCodec.formatLocalDate(w.date.toLocal()),
-        };
-        for (final dateStr in syncedWeightDates) {
-          final resolved = _db.weightDao.getWeightLogForDate(dateStr);
-          if (resolved != null) {
-            cloud.syncWeightLog(resolved);
-          }
-        }
-        cloud.syncRootState();
+      final cloud = ref.read(cloudSyncStateProvider.notifier);
+      final affectedDates = <String>{
+        for (final w in workouts) BackupCodec.formatLocalDate(w.startTime),
+        ...stepsByDate.keys,
+      };
+      for (final dateStr in affectedDates) {
+        cloud.syncDailyBucket(dateStr);
       }
+      final syncedWeightDates = <String>{
+        for (final w in weights) BackupCodec.formatLocalDate(w.date.toLocal()),
+      };
+      for (final dateStr in syncedWeightDates) {
+        final resolved = _db.weightDao.getWeightLogForDate(dateStr);
+        if (resolved != null) {
+          cloud.syncWeightLog(resolved);
+        }
+      }
+      cloud.syncRootState();
 
-      if (!mounted) return false;
+      if (!ref.mounted) return false;
       state = state.copyWith(
         status: HealthSyncStatus.success,
         lastSyncedAt: now,
@@ -452,14 +438,14 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
       );
       return true;
     } on TimeoutException {
-      if (!mounted) return false;
+      if (!ref.mounted) return false;
       state = state.copyWith(
         status: HealthSyncStatus.error,
         errorMessage: 'Health Connect sync timed out',
       );
       return false;
     } catch (e) {
-      if (!mounted) return false;
+      if (!ref.mounted) return false;
       final msg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
       state = state.copyWith(
         status: HealthSyncStatus.error,
@@ -480,7 +466,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   void setNutritionWriteBack(bool enabled) {
     _db.setSetting('hc_write_nutrition', enabled ? 'true' : 'false');
     state = state.copyWith(writeNutritionEnabled: enabled);
-    _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 }
 
@@ -491,13 +477,6 @@ final healthSyncAdapterProvider = Provider<HealthSyncAdapter>((ref) {
 
 /// Riverpod StateNotifierProvider for Health Connect synchronization.
 final healthConnectSyncProvider =
-    StateNotifierProvider<HealthSyncNotifier, HealthSyncState>((ref) {
-  ref.watch(userDataEpochProvider);
-  final db = ref.watch(databaseProvider);
-  final adapter = ref.watch(healthSyncAdapterProvider);
-  return HealthSyncNotifier(
-    db: db,
-    adapter: adapter,
-    ref: ref,
-  );
-});
+    NotifierProvider<HealthSyncNotifier, HealthSyncState>(
+      HealthSyncNotifier.new,
+    );

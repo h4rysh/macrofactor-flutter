@@ -9,20 +9,34 @@ import 'package:sqlite3/common.dart';
 enum ChallengeType {
   proteinAnchor('Protein Anchor', 'Hit your personalized daily protein goal.'),
   proteinVolume(
-      'Cumulative Protein', 'Hit your total weekly protein gram goal.'),
+    'Cumulative Protein',
+    'Hit your total weekly protein gram goal.',
+  ),
   fiberBuilder('Fiber & Satiety Builder', 'Reach at least 25g of fiber daily.'),
   produceBooster(
-      'Produce Booster', 'Log 1+ serving of fresh fruits or vegetables.'),
+    'Produce Booster',
+    'Log 1+ serving of fresh fruits or vegetables.',
+  ),
   micronutrientFix(
-      'Micronutrient Gap Fix', 'Close your most under-consumed nutrient gap.'),
+    'Micronutrient Gap Fix',
+    'Close your most under-consumed nutrient gap.',
+  ),
   scaleCadence(
-      'Consistent Weigh-In', 'Log your weight in the morning 5+ days.'),
+    'Consistent Weigh-In',
+    'Log your weight in the morning 5+ days.',
+  ),
   trainingConsistency(
-      'Training Consistency', 'Complete your planned workouts this week.'),
+    'Training Consistency',
+    'Complete your planned workouts this week.',
+  ),
   nightCapTamer(
-      'Mindful Evening', 'Keep the kitchen closed after 9 PM on most nights.'),
+    'Mindful Evening',
+    'Keep the kitchen closed after 9 PM on most nights.',
+  ),
   recompMeasure(
-      'Waist Check-In', 'Log a 30-second waist measurement this week.');
+    'Waist Check-In',
+    'Log a 30-second waist measurement this week.',
+  );
 
   const ChallengeType(this.defaultTitle, this.defaultDescription);
   final String defaultTitle;
@@ -215,13 +229,15 @@ class WeeklyChallengeModel {
       status: ChallengeStatus.fromString(row['status']?.toString() ?? ''),
       weekStartDate:
           DateTime.tryParse(row['week_start_date']?.toString() ?? '') ??
-              DateTime.fromMillisecondsSinceEpoch(0),
-      weekEndDate: DateTime.tryParse(row['week_end_date']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      weekEndDate:
+          DateTime.tryParse(row['week_end_date']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       completedAt: row['completed_at'] != null
           ? DateTime.tryParse(row['completed_at'].toString())
           : null,
-      createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(row['created_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       templateId: row['template_id'] as String?,
       ruleKind: row['rule_kind'] as String? ?? 'habit',
@@ -247,13 +263,15 @@ class WeeklyChallengeModel {
       status: ChallengeStatus.fromString(map['status'] as String),
       weekStartDate:
           DateTime.tryParse(map['week_start_date']?.toString() ?? '') ??
-              DateTime.fromMillisecondsSinceEpoch(0),
-      weekEndDate: DateTime.tryParse(map['week_end_date']?.toString() ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0),
+      weekEndDate:
+          DateTime.tryParse(map['week_end_date']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       completedAt: map['completed_at'] != null
           ? DateTime.tryParse(map['completed_at'].toString())
           : null,
-      createdAt: DateTime.tryParse(map['created_at']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(map['created_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       templateId: map['template_id'] as String?,
       ruleKind: map['rule_kind'] as String? ?? 'habit',
@@ -271,26 +289,26 @@ class WeeklyChallengeModel {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'user_id': userId,
-        'type': type.name,
-        'title': title,
-        'description': description,
-        'target_metric': targetMetric,
-        'target_value': targetValue,
-        'current_value': currentValue,
-        'unit': unit,
-        'status': status.name,
-        'week_start_date': _formatLocalDate(weekStartDate),
-        'week_end_date': _formatLocalDate(weekEndDate),
-        'completed_at': completedAt?.toIso8601String(),
-        'created_at': createdAt.toIso8601String(),
-        'template_id': templateId,
-        'rule_kind': ruleKind ?? 'habit',
-        'rule_payload': rulePayload,
-        'hint_food_ids': hintFoodIds,
-        'is_wildcard': isWildcard,
-      };
+    'id': id,
+    'user_id': userId,
+    'type': type.name,
+    'title': title,
+    'description': description,
+    'target_metric': targetMetric,
+    'target_value': targetValue,
+    'current_value': currentValue,
+    'unit': unit,
+    'status': status.name,
+    'week_start_date': _formatLocalDate(weekStartDate),
+    'week_end_date': _formatLocalDate(weekEndDate),
+    'completed_at': completedAt?.toIso8601String(),
+    'created_at': createdAt.toIso8601String(),
+    'template_id': templateId,
+    'rule_kind': ruleKind ?? 'habit',
+    'rule_payload': rulePayload,
+    'hint_food_ids': hintFoodIds,
+    'is_wildcard': isWildcard,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -310,17 +328,17 @@ class WeeklyChallengeModel {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        userId,
-        type,
-        currentValue,
-        status,
-        templateId,
-        ruleKind,
-        rulePayload,
-        hintFoodIds == null ? null : Object.hashAll(hintFoodIds!),
-        isWildcard,
-      );
+    id,
+    userId,
+    type,
+    currentValue,
+    status,
+    templateId,
+    ruleKind,
+    rulePayload,
+    hintFoodIds == null ? null : Object.hashAll(hintFoodIds!),
+    isWildcard,
+  );
 }
 
 /// Daily breakdown tracking whether a specific challenge criteria was hit on a given date.

@@ -60,18 +60,23 @@ class FoodDao {
   /// and enclosing each tokenized search term in double quotes, escaping internal quotes as `""`
   /// to prevent FTS5 syntax crashes on boolean keywords (e.g. AND, OR, NOT) or malformed quotes.
   static String sanitizeFts5Query(String query) {
-    final cleaned =
-        query.replaceAll(RegExp(r'''[*^~:(){}\[\]+\-?]'''), ' ').trim();
+    final cleaned = query
+        .replaceAll(RegExp(r'''[*^~:(){}\[\]+\-?]'''), ' ')
+        .trim();
     if (cleaned.isEmpty) return '';
 
-    final words =
-        cleaned.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final words = cleaned
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
     if (words.isEmpty) return '';
 
-    return words.map((w) {
-      final safe = w.replaceAll('"', '""');
-      return '"$safe"*';
-    }).join(' ');
+    return words
+        .map((w) {
+          final safe = w.replaceAll('"', '""');
+          return '"$safe"*';
+        })
+        .join(' ');
   }
 
   /// Asynchronously searches foods off the main UI thread via worker isolate.
@@ -239,7 +244,8 @@ class FoodDao {
     String? filterPredicate,
   }) {
     final byId = <int, FoodItem>{};
-    final hasFilter = filterKey != 'all' &&
+    final hasFilter =
+        filterKey != 'all' &&
         filterPredicate != null &&
         filterPredicate.isNotEmpty;
     final predSuffix = hasFilter ? ' AND ($filterPredicate)' : '';
@@ -359,8 +365,9 @@ class FoodDao {
       }
     }
 
-    final rawTokens =
-        query.replaceAll(RegExp(r'''['"*\(\)\-\+\:]'''), ' ').trim();
+    final rawTokens = query
+        .replaceAll(RegExp(r'''['"*\(\)\-\+\:]'''), ' ')
+        .trim();
     if (rawTokens.isEmpty) return const [];
     final escaped = rawTokens
         .replaceAll(r'\', r'\\')
@@ -376,8 +383,13 @@ class FoodDao {
       LIMIT ?;
     ''');
     try {
-      final fallbackResult = fallbackStmt
-          .select([uid, likePattern, likePattern, likePattern, safeLimit]);
+      final fallbackResult = fallbackStmt.select([
+        uid,
+        likePattern,
+        likePattern,
+        likePattern,
+        safeLimit,
+      ]);
       return _attachPortionUnitsBatch(
         fallbackResult.map(_mapFoodRowShallow).toList(),
       );
@@ -566,8 +578,9 @@ class FoodDao {
     final syncUuid = (entry.syncUuid != null && entry.syncUuid!.isNotEmpty)
         ? entry.syncUuid!
         : _generateSyncUuidV4();
-    final updatedAt =
-        (entry.updatedAt ?? DateTime.now().toUtc()).toUtc().toIso8601String();
+    final updatedAt = (entry.updatedAt ?? DateTime.now().toUtc())
+        .toUtc()
+        .toIso8601String();
     final stmt = _db.prepare('''
       INSERT INTO food_logs (
         user_id, date, meal_type, food_id, food_name, serving_quantity,
@@ -696,8 +709,9 @@ class FoodDao {
       final syncUuid = (entry.syncUuid != null && entry.syncUuid!.isNotEmpty)
           ? entry.syncUuid!
           : _generateSyncUuidV4();
-      final updatedAt =
-          (entry.updatedAt ?? DateTime.now().toUtc()).toUtc().toIso8601String();
+      final updatedAt = (entry.updatedAt ?? DateTime.now().toUtc())
+          .toUtc()
+          .toIso8601String();
       stmt.execute([
         entry.id,
         uid,
@@ -747,8 +761,9 @@ class FoodDao {
   void deleteFoodLog(int id, {String? userId, bool hardDelete = false}) {
     final uid = userId ?? effectiveUserId;
     if (hardDelete) {
-      final stmt =
-          _db.prepare('DELETE FROM food_logs WHERE id = ? AND user_id = ?;');
+      final stmt = _db.prepare(
+        'DELETE FROM food_logs WHERE id = ? AND user_id = ?;',
+      );
       try {
         stmt.execute([id, uid]);
         _freqCacheByUser.remove(uid);
@@ -888,13 +903,10 @@ class FoodDao {
   /// mapped by date string 'YYYY-MM-DD' strictly within `[startDate .. endDate]`
   /// scoped to user_id.
   Map<
-      String,
-      ({
-        double calories,
-        double protein,
-        int mealSlotCount,
-        int foodEntryCount,
-      })> getDailyFoodLogSummariesInRange(
+    String,
+    ({double calories, double protein, int mealSlotCount, int foodEntryCount})
+  >
+  getDailyFoodLogSummariesInRange(
     String startDate,
     String endDate, {
     String? userId,
@@ -912,13 +924,16 @@ class FoodDao {
     ''');
     try {
       final result = stmt.select([uid, startDate, endDate]);
-      final map = <String,
-          ({
-        double calories,
-        double protein,
-        int mealSlotCount,
-        int foodEntryCount,
-      })>{};
+      final map =
+          <
+            String,
+            ({
+              double calories,
+              double protein,
+              int mealSlotCount,
+              int foodEntryCount,
+            })
+          >{};
       for (final row in result) {
         final date = row['date'] as String;
         map[date] = (
@@ -937,13 +952,10 @@ class FoodDao {
   /// Returns daily logged calories, protein, distinct meal slot count, and entry count
   /// mapped by date string 'YYYY-MM-DD' scoped to user_id.
   Map<
-      String,
-      ({
-        double calories,
-        double protein,
-        int mealSlotCount,
-        int foodEntryCount,
-      })> getDailyFoodLogSummaries({String? userId}) {
+    String,
+    ({double calories, double protein, int mealSlotCount, int foodEntryCount})
+  >
+  getDailyFoodLogSummaries({String? userId}) {
     final uid = userId ?? effectiveUserId;
     final stmt = _db.prepare('''
       SELECT date,
@@ -957,13 +969,16 @@ class FoodDao {
     ''');
     try {
       final result = stmt.select([uid]);
-      final map = <String,
-          ({
-        double calories,
-        double protein,
-        int mealSlotCount,
-        int foodEntryCount,
-      })>{};
+      final map =
+          <
+            String,
+            ({
+              double calories,
+              double protein,
+              int mealSlotCount,
+              int foodEntryCount,
+            })
+          >{};
       for (final row in result) {
         map[row['date'] as String] = (
           calories: (row['total_cals'] as num?)?.toDouble() ?? 0.0,
@@ -978,15 +993,11 @@ class FoodDao {
     }
   }
 
-  FoodItem _mapFoodRow(Row row) => FoodDaoMappers.mapFoodRow(
-        row,
-        loadPortionUnits: getPortionUnitsForFood,
-      );
+  FoodItem _mapFoodRow(Row row) =>
+      FoodDaoMappers.mapFoodRow(row, loadPortionUnits: getPortionUnitsForFood);
 
-  FoodItem _mapFoodRowShallow(Row row) => FoodDaoMappers.mapFoodRow(
-        row,
-        loadPortionUnits: (_) => const [],
-      );
+  FoodItem _mapFoodRowShallow(Row row) =>
+      FoodDaoMappers.mapFoodRow(row, loadPortionUnits: (_) => const []);
 
   /// Batch-loads `portion_units` for all [foods] in chunked `IN (...)` queries
   /// (eliminating per-row N+1 SQLite queries during search and browse).
@@ -1006,7 +1017,9 @@ class FoodDao {
       try {
         for (final row in stmt.select(chunk)) {
           final fid = row['food_id'] as int;
-          unitsByFoodId.putIfAbsent(fid, () => []).add(
+          unitsByFoodId
+              .putIfAbsent(fid, () => [])
+              .add(
                 PortionUnit(
                   id: row['id'] as int,
                   foodId: fid,
@@ -1143,8 +1156,10 @@ class FoodDao {
 
     final sanitized = sanitizeFts5Query(trimmed);
     if (sanitized.isNotEmpty) {
-      final ftsPredicate =
-          FoodSearchFilterSql.buildFilterPredicate(filterKey, 'f');
+      final ftsPredicate = FoodSearchFilterSql.buildFilterPredicate(
+        filterKey,
+        'f',
+      );
       try {
         final candidateLimit = safeLimit < 150 ? 150 : safeLimit;
         final ftsStmt = _db.prepare('''

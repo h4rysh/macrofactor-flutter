@@ -83,8 +83,9 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
     });
 
     try {
-      final product =
-          await ref.read(openFoodFactsServiceProvider).lookupBarcode(code);
+      final product = await ref
+          .read(openFoodFactsServiceProvider)
+          .lookupBarcode(code);
       if (!mounted) return;
 
       setState(() {
@@ -126,7 +127,9 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
     final defaultUnit = foodItem.defaultPortionUnit;
     final safeQty = quantity.clamp(0.25, 20.0);
     if (stageOnly) {
-      ref.read(plateStagingProvider.notifier).addItem(
+      ref
+          .read(plateStagingProvider.notifier)
+          .addItem(
             foodItem,
             unit: defaultUnit,
             quantity: safeQty,
@@ -137,7 +140,9 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
       return;
     }
 
-    ref.read(dailyFoodLogsProvider.notifier).addEntry(
+    ref
+        .read(dailyFoodLogsProvider.notifier)
+        .addEntry(
           food: foodItem,
           portionUnit: defaultUnit,
           quantity: safeQty,
@@ -276,8 +281,10 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                                     TextButton.icon(
                                       onPressed: () =>
                                           _scannerController.start(),
-                                      icon: const Icon(Icons.refresh_rounded,
-                                          size: 16),
+                                      icon: const Icon(
+                                        Icons.refresh_rounded,
+                                        size: 16,
+                                      ),
                                       label: const Text('Retry Camera'),
                                     ),
                                   ],
@@ -324,29 +331,29 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
                             fillColor: context.sc.cardElevated,
                             suffixIcon:
                                 ValueListenableBuilder<TextEditingValue>(
-                              valueListenable: _manualCodeCtrl,
-                              builder: (context, value, _) {
-                                if (value.text.isEmpty) {
-                                  return const SizedBox.shrink();
-                                }
-                                return IconButton(
-                                  tooltip: 'Clear barcode',
-                                  icon: Icon(
-                                    Icons.clear_rounded,
-                                    size: 18,
-                                    color: context.sc.textSecondary,
-                                  ),
-                                  onPressed: () {
-                                    setState(() {
-                                      _manualCodeCtrl.clear();
-                                      _lastScannedCode = null;
-                                      _statusMessage = null;
-                                      _statusIsError = false;
-                                    });
+                                  valueListenable: _manualCodeCtrl,
+                                  builder: (context, value, _) {
+                                    if (value.text.isEmpty) {
+                                      return const SizedBox.shrink();
+                                    }
+                                    return IconButton(
+                                      tooltip: 'Clear barcode',
+                                      icon: Icon(
+                                        Icons.clear_rounded,
+                                        size: 18,
+                                        color: context.sc.textSecondary,
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          _manualCodeCtrl.clear();
+                                          _lastScannedCode = null;
+                                          _statusMessage = null;
+                                          _statusIsError = false;
+                                        });
+                                      },
+                                    );
                                   },
-                                );
-                              },
-                            ),
+                                ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 10,
@@ -516,8 +523,9 @@ class _ResolvedProductCardState extends State<_ResolvedProductCard> {
       decoration: BoxDecoration(
         color: context.sc.surface,
         borderRadius: AppRadii.lgBorderRadius,
-        border:
-            Border.all(color: context.sc.activeBlue.withValues(alpha: 0.45)),
+        border: Border.all(
+          color: context.sc.activeBlue.withValues(alpha: 0.45),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -44,8 +44,9 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
     final trendSeries = ref.watch(weightTrendSeriesProvider);
     final useImperial = ref.watch(useImperialUnitsProvider);
 
-    final trendKg =
-        exp.trendWeightKg > 0 ? exp.trendWeightKg : profile.currentWeightKg;
+    final trendKg = exp.trendWeightKg > 0
+        ? exp.trendWeightKg
+        : profile.currentWeightKg;
     final startKg = trendSeries.isNotEmpty
         ? trendSeries.first.trendWeightKg
         : profile.currentWeightKg;
@@ -68,25 +69,26 @@ class GoalAndMetabolicHeroCard extends ConsumerWidget {
         : exp.expenditureKcal.round();
     final avgP = days.isNotEmpty
         ? (days.fold<double>(0, (s, d) => s + d.proteinGrams) / days.length)
-            .round()
+              .round()
         : 0;
     final avgF = days.isNotEmpty
         ? (days.fold<double>(0, (s, d) => s + d.fatGrams) / days.length).round()
         : 0;
     final avgC = days.isNotEmpty
         ? (days.fold<double>(0, (s, d) => s + d.carbsGrams) / days.length)
-            .round()
+              .round()
         : 0;
 
     final openAnalytics =
         onViewAnalytics ?? () => MetabolicAnalyticsSheet.show(context);
-    final triggerCheckIn = onCheckInTap ??
+    final triggerCheckIn =
+        onCheckInTap ??
         () => showSiqueSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (_) => const CheckinReviewSheet(),
-            );
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) => const CheckinReviewSheet(),
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

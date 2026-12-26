@@ -105,19 +105,22 @@ void main() {
     ];
 
     for (final hostile in hostileQueries) {
-      test('Hostile query "$hostile" does not crash FTS5 and executes safely',
-          () {
-        expect(() => db.searchFoods(hostile), returnsNormally);
-        final results = db.searchFoods(hostile);
-        expect(results, isA<List<FoodItem>>());
-      });
+      test(
+        'Hostile query "$hostile" does not crash FTS5 and executes safely',
+        () {
+          expect(() => db.searchFoods(hostile), returnsNormally);
+          final results = db.searchFoods(hostile);
+          expect(results, isA<List<FoodItem>>());
+        },
+      );
 
       test(
-          'searchFoodsAsync with hostile query "$hostile" executes safely off-thread',
-          () async {
-        final results = await db.searchFoodsAsync(hostile);
-        expect(results, isA<List<FoodItem>>());
-      });
+        'searchFoodsAsync with hostile query "$hostile" executes safely off-thread',
+        () async {
+          final results = await db.searchFoodsAsync(hostile);
+          expect(results, isA<List<FoodItem>>());
+        },
+      );
     }
 
     test('Rank ordering surfaces highest relevance item first', () {
@@ -139,13 +142,14 @@ void main() {
     });
 
     test(
-        'Worker isolate execution (Isolate.run) on file-backed database returns matching foods off UI thread',
-        () async {
-      final tempDir =
-          Directory.systemTemp.createTempSync('isolate_search_test');
-      final dbFile = File('${tempDir.path}/test_search.db');
-      final diskDb = sqlite3.open(dbFile.path);
-      diskDb.execute('''
+      'Worker isolate execution (Isolate.run) on file-backed database returns matching foods off UI thread',
+      () async {
+        final tempDir = Directory.systemTemp.createTempSync(
+          'isolate_search_test',
+        );
+        final dbFile = File('${tempDir.path}/test_search.db');
+        final diskDb = sqlite3.open(dbFile.path);
+        diskDb.execute('''
         CREATE TABLE IF NOT EXISTS foods (
           id INTEGER PRIMARY KEY, uuid TEXT NOT NULL, name TEXT NOT NULL, category TEXT NOT NULL,
           region TEXT NOT NULL, calories REAL NOT NULL, protein REAL NOT NULL, carbs REAL NOT NULL,
@@ -160,34 +164,35 @@ void main() {
           name, aliases, category, content='foods', content_rowid='id', tokenize='porter unicode61'
         );
       ''');
-      final fileAppDb = AppDatabase(diskDb, dbPath: dbFile.path);
-      fileAppDb.insertFood(
-        const FoodItem(
-          id: 101,
-          uuid: 'uuid_isolate_1',
-          name: 'Chicken Biryani',
-          category: 'Rice & Biryani',
-          region: 'South',
-          caloriesPer100g: 180.0,
-          proteinPer100g: 12.0,
-          carbsPer100g: 22.0,
-          fatPer100g: 5.0,
-          fiberPer100g: 1.5,
-          iconSvg: 'meat',
-          source: 'ICMR-NIN IFCT 2017',
-          aliases: 'hyderabadi biriyani',
-          isVerified: true,
-        ),
-      );
+        final fileAppDb = AppDatabase(diskDb, dbPath: dbFile.path);
+        fileAppDb.insertFood(
+          const FoodItem(
+            id: 101,
+            uuid: 'uuid_isolate_1',
+            name: 'Chicken Biryani',
+            category: 'Rice & Biryani',
+            region: 'South',
+            caloriesPer100g: 180.0,
+            proteinPer100g: 12.0,
+            carbsPer100g: 22.0,
+            fatPer100g: 5.0,
+            fiberPer100g: 1.5,
+            iconSvg: 'meat',
+            source: 'ICMR-NIN IFCT 2017',
+            aliases: 'hyderabadi biriyani',
+            isVerified: true,
+          ),
+        );
 
-      // Invoke searchFoodsAsync which uses Isolate.run when dbPath is present
-      final results = await fileAppDb.searchFoodsAsync('biryani');
-      expect(results, isNotEmpty);
-      expect(results.first.name, equals('Chicken Biryani'));
-      expect(results.first.id, equals(101));
+        // Invoke searchFoodsAsync which uses Isolate.run when dbPath is present
+        final results = await fileAppDb.searchFoodsAsync('biryani');
+        expect(results, isNotEmpty);
+        expect(results.first.name, equals('Chicken Biryani'));
+        expect(results.first.id, equals(101));
 
-      fileAppDb.close();
-      tempDir.deleteSync(recursive: true);
-    });
+        fileAppDb.close();
+        tempDir.deleteSync(recursive: true);
+      },
+    );
   });
 }

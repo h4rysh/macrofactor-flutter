@@ -7,8 +7,9 @@ import 'package:flutter/services.dart';
 class HomeWidgetSyncService {
   const HomeWidgetSyncService._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.h4rysh.sique/home_widget');
+  static const MethodChannel _channel = MethodChannel(
+    'com.h4rysh.sique/home_widget',
+  );
 
   static Future<void> updateRemainingMacros({
     required double caloriesRemaining,

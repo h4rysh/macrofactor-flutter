@@ -55,11 +55,12 @@ Future<void> siqueNotificationBackgroundHandler(
       await plugin.initialize(
         settings: const InitializationSettings(android: androidInit),
       );
-      final route = SiqueNotificationRoute.fromPayload(response.payload) ??
+      final route =
+          SiqueNotificationRoute.fromPayload(response.payload) ??
           SiqueNotificationRoute.foodLog;
-      final snoozeTime = tz.TZDateTime.now(tz.local).add(
-        const Duration(minutes: 30),
-      );
+      final snoozeTime = tz.TZDateTime.now(
+        tz.local,
+      ).add(const Duration(minutes: 30));
       await plugin.zonedSchedule(
         id: kNotifSnooze,
         scheduledDate: snoozeTime,
@@ -165,7 +166,7 @@ NotificationDetails _buildDetails({
 /// Real Android implementation backed by `flutter_local_notifications`.
 class FlutterLocalNotificationsClient implements NotificationPlatformClient {
   FlutterLocalNotificationsClient([FlutterLocalNotificationsPlugin? plugin])
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
@@ -193,8 +194,10 @@ class FlutterLocalNotificationsClient implements NotificationPlatformClient {
   @override
   Future<bool> requestPermission() async {
     if (!_isSupportedPlatform) return false;
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (android != null) {
       final granted = await android.requestNotificationsPermission();
       return granted ?? false;
@@ -205,8 +208,10 @@ class FlutterLocalNotificationsClient implements NotificationPlatformClient {
   @override
   Future<bool> areNotificationsEnabled() async {
     if (!_isSupportedPlatform) return false;
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (android != null) {
       return await android.areNotificationsEnabled() ?? false;
     }
@@ -278,7 +283,7 @@ class LocalNotificationService {
   LocalNotificationService({
     NotificationPlatformClient? client,
     this._onMarkDayCompleteForeground,
-  })  : _client = client ?? FlutterLocalNotificationsClient();
+  }) : _client = client ?? FlutterLocalNotificationsClient();
 
   final NotificationPlatformClient _client;
   final void Function(String dateStr)? _onMarkDayCompleteForeground;

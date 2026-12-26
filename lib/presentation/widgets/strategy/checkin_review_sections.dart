@@ -55,10 +55,7 @@ class CheckInNoticeBanner extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: sc.textSecondary,
-                    ),
+                    style: TextStyle(fontSize: 11, color: sc.textSecondary),
                   ),
                 ],
               ],
@@ -151,7 +148,8 @@ class CheckInMathBreakdownCard extends StatelessWidget {
     final rec = recommendation;
     final signal = rec.signalSummary;
     final frozenProfile = rec.frozenBaseline.profile;
-    final has14dIntake = signal.completeDays14d != null &&
+    final has14dIntake =
+        signal.completeDays14d != null &&
         signal.completeDays14d! >= 3 &&
         signal.avgCalories14d != null &&
         signal.avgCalories14d! > 0;
@@ -162,8 +160,8 @@ class CheckInMathBreakdownCard extends StatelessWidget {
     final intakeValue = has14dIntake
         ? '${signal.avgCalories14d!.round()} kcal/day'
         : (has7dIntake
-            ? '${signal.avgCalories7d.round()} kcal/day'
-            : 'Insufficient intake logs');
+              ? '${signal.avgCalories7d.round()} kcal/day'
+              : 'Insufficient intake logs');
 
     final velocity14dPct = signal.weeklyTrendVelocity14dPct;
     final hasWeighIns = signal.weighInCount14d >= 3 && velocity14dPct != null;
@@ -173,10 +171,10 @@ class CheckInMathBreakdownCard extends StatelessWidget {
     } else {
       final baseWeightKg =
           (signal.trendWeightKg != null && signal.trendWeightKg! > 0)
-              ? signal.trendWeightKg!
-              : (frozenProfile.currentWeightKg > 0
-                  ? frozenProfile.currentWeightKg
-                  : 70.0);
+          ? signal.trendWeightKg!
+          : (frozenProfile.currentWeightKg > 0
+                ? frozenProfile.currentWeightKg
+                : 70.0);
       final observedWeeklyKg = baseWeightKg * (velocity14dPct / 100.0);
       final observedLabel = UnitFormatter.formatWeeklyRate(
         observedWeeklyKg,
@@ -191,10 +189,7 @@ class CheckInMathBreakdownCard extends StatelessWidget {
       };
       final targetLabel = frozenProfile.goalType == GoalType.maintenance
           ? 'Maintain'
-          : UnitFormatter.formatWeeklyRate(
-              targetWeeklyKg,
-              useLbs: useImperial,
-            );
+          : UnitFormatter.formatWeeklyRate(targetWeeklyKg, useLbs: useImperial);
       trendShiftValue = '$observedLabel vs $targetLabel';
     }
 
@@ -225,9 +220,7 @@ class CheckInMathBreakdownCard extends StatelessWidget {
               if (rec.excludedPartialDaysCount > 0)
                 Text(
                   '${rec.excludedPartialDaysCount} partial ${rec.excludedPartialDaysCount == 1 ? 'day' : 'days'} excluded',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: sc.textMuted,
-                  ),
+                  style: AppTypography.labelSmall.copyWith(color: sc.textMuted),
                 ),
             ],
           ),
@@ -313,10 +306,7 @@ class _MathRow extends StatelessWidget {
 
 /// Preview list of weekly challenges proposed by the check-in engine.
 class CheckInProposedChallengesCard extends StatelessWidget {
-  const CheckInProposedChallengesCard({
-    super.key,
-    required this.challenges,
-  });
+  const CheckInProposedChallengesCard({super.key, required this.challenges});
 
   final List<WeeklyChallengeModel> challenges;
 

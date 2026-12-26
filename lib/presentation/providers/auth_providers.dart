@@ -48,7 +48,7 @@ sealed class AuthState {
 /// Unauthenticated guest state.
 final class AuthUnauthenticated extends AuthState {
   AuthUnauthenticated({UserAccount? guestUser})
-      : super(user: guestUser ?? UserAccount.guest);
+    : super(user: guestUser ?? UserAccount.guest);
 
   @override
   bool operator ==(Object other) =>
@@ -96,10 +96,7 @@ final class AuthAuthenticated extends AuthState {
 
 /// Error state when authentication or session operation fails.
 final class AuthError extends AuthState {
-  const AuthError({
-    required super.user,
-    required this.message,
-  });
+  const AuthError({required super.user, required this.message});
 
   final String message;
 
@@ -116,12 +113,19 @@ final class AuthError extends AuthState {
 }
 
 /// Notifier managing authentication lifecycle, offline session persistence, and credential providers.
-class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier(this._db, this._authRepo, [this._ref])
-      : super(_loadInitialState(_db)) {
+class AuthNotifier extends Notifier<AuthState> {
+  late AppDatabase _db;
+  late AuthRepository _authRepo;
+  StreamSubscription<UserAccount?>? _authSub;
+  bool _explicitTransitionInProgress = false;
+
+  @override
+  AuthState build() {
+    _db = ref.watch(databaseProvider);
+    _authRepo = ref.watch(authRepositoryProvider);
     var sawAuthenticatedEvent = false;
     _authSub = _authRepo.authStateChanges.listen((session) {
-      if (!mounted) return;
+      if (!ref.mounted) return;
       if (session != null && session.isAuthenticated) {
         sawAuthenticatedEvent = true;
         return;
@@ -131,26 +135,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
           !_explicitTransitionInProgress &&
           state is AuthAuthenticated &&
           _authRepo.isConfigured) {
-        _ref?.read(cloudSyncStateProvider.notifier).resetState();
+        ref.read(cloudSyncStateProvider.notifier).resetState();
         unawaited(_resetLocalUserSession());
         state = AuthUnauthenticated();
       }
     });
+    ref.onDispose(() {
+      _authSub?.cancel();
+      _authSub = null;
+    });
+    Future<void>.microtask(checkCurrentUser);
+    return _loadInitialState(_db);
   }
 
-  final AppDatabase _db;
-  final AuthRepository _authRepo;
-  final Ref? _ref;
-  StreamSubscription<UserAccount?>? _authSub;
-  bool _explicitTransitionInProgress = false;
-
-  @override
-  void dispose() {
-    _authSub?.cancel();
-    super.dispose();
-  }
-
-  DateTime _now() => _ref?.read(clockProvider)() ?? DateTime.now();
+  DateTime _now() => ref.read(clockProvider)();
 
   /// Loads cached session from SQLite on app startup.
   static AuthState _loadInitialState(AppDatabase db) {
@@ -178,23 +176,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> checkCurrentUser() async {
     try {
       final currentUser = await _authRepo.getCurrentUser();
-      if (!mounted) return;
+      if (!ref.mounted) return;
       if (currentUser != null) {
         _db.saveAccountSession(currentUser);
         _db.migrateDefaultUserDataTo(currentUser.id);
         _db.setUserId(currentUser.id);
-        await _ref
-            ?.read(cloudSyncStateProvider.notifier)
+        await ref
+            .read(cloudSyncStateProvider.notifier)
             .hydrateForSignIn(currentUser.id);
         unawaited(CrashlyticsTelemetry.bindUser(currentUser.id));
         CrashlyticsTelemetry.logBreadcrumb('auth:session_restored');
-        if (!mounted) return;
+        if (!ref.mounted) return;
         state = AuthAuthenticated(currentUser);
       } else if (state.isAuthenticated && _authRepo.isConfigured) {
-        _ref?.read(cloudSyncStateProvider.notifier).resetState();
+        ref.read(cloudSyncStateProvider.notifier).resetState();
         unawaited(CrashlyticsTelemetry.bindUser(null));
         await _resetLocalUserSession();
-        if (!mounted) return;
+        if (!ref.mounted) return;
         state = AuthUnauthenticated();
       }
     } on PlatformException catch (e, st) {
@@ -223,18 +221,18 @@ class AuthNotifier extends StateNotifier<AuthState> {
       _db.saveAccountSession(user);
       _db.migrateDefaultUserDataTo(user.id);
       _db.setUserId(user.id);
-      await _ref
-          ?.read(cloudSyncStateProvider.notifier)
-          .hydrateForSignIn(user.id);
+      await ref.read(cloudSyncStateProvider.notifier).hydrateForSignIn(user.id);
       unawaited(CrashlyticsTelemetry.bindUser(user.id));
       CrashlyticsTelemetry.logBreadcrumb('auth:sign_in_ok');
-      if (!mounted) return true;
+      if (!ref.mounted) return true;
       state = AuthAuthenticated(user);
       return true;
     } catch (e) {
-      if (!mounted) return false;
-      final cleanMessage =
-          e.toString().replaceFirst(RegExp(r'^(Exception|StateError):\s*'), '');
+      if (!ref.mounted) return false;
+      final cleanMessage = e.toString().replaceFirst(
+        RegExp(r'^(Exception|StateError):\s*'),
+        '',
+      );
       state = AuthError(
         user: previousUser,
         message: cleanMessage.isEmpty ? 'Google Sign-In failed' : cleanMessage,
@@ -249,14 +247,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final currentUser = state.user;
     _explicitTransitionInProgress = true;
     state = AuthLoading(user: currentUser);
-    _ref?.read(cloudSyncStateProvider.notifier).resetState();
+    ref.read(cloudSyncStateProvider.notifier).resetState();
     try {
       Future<void> wipeCloudData() async {
         if (currentUser.isAuthenticated &&
             currentUser.id.isNotEmpty &&
             currentUser.id != 'guest') {
-          await _ref
-              ?.read(userCloudRepositoryProvider)
+          await ref
+              .read(userCloudRepositoryProvider)
               .deleteAllUserData(uid: currentUser.id);
         }
       }
@@ -269,21 +267,24 @@ class AuthNotifier extends StateNotifier<AuthState> {
         await wipeCloudData();
       }
       await _resetLocalUserSession();
-      await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
-      _ref?.read(cloudSyncStateProvider.notifier).resetState();
+      await ref.read(userCloudRepositoryProvider).clearLocalPersistence();
+      ref.read(cloudSyncStateProvider.notifier).resetState();
       unawaited(CrashlyticsTelemetry.bindUser(null));
       CrashlyticsTelemetry.logBreadcrumb('auth:account_deleted');
-      if (!mounted) return true;
+      if (!ref.mounted) return true;
       state = AuthUnauthenticated();
       return true;
     } catch (e) {
-      if (!mounted) return false;
+      if (!ref.mounted) return false;
       final cleanMessage = e.toString().replaceFirst(
-          RegExp(r'^(Exception|ArgumentError|StateError):\s*'), '');
+        RegExp(r'^(Exception|ArgumentError|StateError):\s*'),
+        '',
+      );
       state = AuthError(
         user: currentUser,
-        message:
-            cleanMessage.isEmpty ? 'Account deletion failed' : cleanMessage,
+        message: cleanMessage.isEmpty
+            ? 'Account deletion failed'
+            : cleanMessage,
       );
       return false;
     } finally {
@@ -321,10 +322,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   void _invalidateUserDataProviders() {
-    final ref = _ref;
-    if (ref == null) return;
     try {
-      ref.read(userDataEpochProvider.notifier).state++;
+      ref.read(userDataEpochProvider.notifier).bump();
       ref.invalidate(userProfileProvider);
       ref.invalidate(dayCompletionsProvider);
       ref.invalidate(foodLogsRevisionProvider);
@@ -359,9 +358,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       final dirs = <Directory>[
         Directory(
-            p.join((await getApplicationDocumentsDirectory()).path, 'exports')),
+          p.join((await getApplicationDocumentsDirectory()).path, 'exports'),
+        ),
         Directory(
-            p.join((await getTemporaryDirectory()).path, 'sique_exports')),
+          p.join((await getTemporaryDirectory()).path, 'sique_exports'),
+        ),
       ];
       for (final dir in dirs) {
         if (await dir.exists()) {
@@ -419,7 +420,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final currentUser = state.user;
     _explicitTransitionInProgress = true;
     state = AuthLoading(user: currentUser);
-    _ref?.read(cloudSyncStateProvider.notifier).resetState();
+    ref.read(cloudSyncStateProvider.notifier).resetState();
     try {
       await _authRepo.signOut();
     } on PlatformException catch (e, st) {
@@ -438,12 +439,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
     } finally {
       await _resetLocalUserSession();
-      await _ref?.read(userCloudRepositoryProvider).clearLocalPersistence();
-      _ref?.read(cloudSyncStateProvider.notifier).resetState();
+      await ref.read(userCloudRepositoryProvider).clearLocalPersistence();
+      ref.read(cloudSyncStateProvider.notifier).resetState();
       unawaited(CrashlyticsTelemetry.bindUser(null));
       CrashlyticsTelemetry.logBreadcrumb('auth:sign_out_ok');
       _explicitTransitionInProgress = false;
-      if (mounted) {
+      if (ref.mounted) {
         state = AuthUnauthenticated();
       }
     }
@@ -526,14 +527,9 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 });
 
 /// Riverpod StateNotifierProvider for authentication state.
-final authNotifierProvider =
-    StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  final db = ref.watch(databaseProvider);
-  final authRepo = ref.watch(authRepositoryProvider);
-  final notifier = AuthNotifier(db, authRepo, ref);
-  Future<void>.microtask(() => notifier.checkCurrentUser());
-  return notifier;
-});
+final authNotifierProvider = NotifierProvider<AuthNotifier, AuthState>(
+  AuthNotifier.new,
+);
 
 /// Convenience provider returning the active [UserAccount].
 final currentUserProvider = Provider<UserAccount>((ref) {

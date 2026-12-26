@@ -22,12 +22,7 @@ class SiqueMorphIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = Icon(
-      icon,
-      key: ValueKey(icon),
-      size: size,
-      color: color,
-    );
+    final child = Icon(icon, key: ValueKey(icon), size: size, color: color);
 
     if (MediaQuery.disableAnimationsOf(context)) {
       return child;
@@ -42,18 +37,12 @@ class SiqueMorphIcon extends StatelessWidget {
           begin: rotationTurns,
           end: 0.0,
         ).animate(animation);
-        final scale = Tween<double>(
-          begin: 0.78,
-          end: 1.0,
-        ).animate(animation);
+        final scale = Tween<double>(begin: 0.78, end: 1.0).animate(animation);
         return FadeTransition(
           opacity: animation,
           child: RotationTransition(
             turns: turns,
-            child: ScaleTransition(
-              scale: scale,
-              child: child,
-            ),
+            child: ScaleTransition(scale: scale, child: child),
           ),
         );
       },

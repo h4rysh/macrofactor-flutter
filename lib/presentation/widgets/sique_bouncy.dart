@@ -112,8 +112,10 @@ class _SiqueBouncyState extends State<SiqueBouncy>
 
   void _animateTo(double target) {
     if (!mounted) return;
-    final clamped =
-        target.clamp(_controller.lowerBound, _controller.upperBound);
+    final clamped = target.clamp(
+      _controller.lowerBound,
+      _controller.upperBound,
+    );
     if (_disableAnimations) {
       _controller.value = 1.0;
       return;

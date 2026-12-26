@@ -9,10 +9,8 @@ import 'package:sique/domain/models/recipe_models.dart';
 /// Offline-first barcode product lookup service backed by local SQLite
 /// `barcode_cache` and lazy OpenFoodFacts API v2 network fallback.
 class OpenFoodFactsService {
-  OpenFoodFactsService({
-    required this._barcodeDao,
-    http.Client? client,
-  })  : _client = client ?? http.Client();
+  OpenFoodFactsService({required this._barcodeDao, http.Client? client})
+    : _client = client ?? http.Client();
 
   final BarcodeDao _barcodeDao;
   final http.Client _client;
@@ -87,8 +85,9 @@ class OpenFoodFactsService {
 
       final rawName = (productMap['product_name'] as String?)?.trim() ?? '';
       if (rawName.isEmpty) return null;
-      final safeName =
-          rawName.length > 160 ? rawName.substring(0, 160) : rawName;
+      final safeName = rawName.length > 160
+          ? rawName.substring(0, 160)
+          : rawName;
 
       final rawBrand = (productMap['brands'] as String?)?.trim();
       final safeBrand = rawBrand != null && rawBrand.isNotEmpty
@@ -102,7 +101,8 @@ class OpenFoodFactsService {
       final fat = _readNum(nutriments, 'fat_100g') ?? 0.0;
       final fiber = _readNum(nutriments, 'fiber_100g') ?? 0.0;
       final energyKj = _readNum(nutriments, 'energy-kj_100g');
-      final kcal = _readNum(nutriments, 'energy-kcal_100g') ??
+      final kcal =
+          _readNum(nutriments, 'energy-kcal_100g') ??
           (energyKj != null && energyKj > 0 ? energyKj / 4.184 : null) ??
           ((protein * 4.0) + (carbs * 4.0) + (fat * 9.0));
       if (kcal <= 0 && protein <= 0 && carbs <= 0 && fat <= 0) {

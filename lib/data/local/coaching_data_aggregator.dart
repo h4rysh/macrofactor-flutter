@@ -25,10 +25,7 @@ class CoachingDataAggregator {
   final AppDatabase _db;
 
   /// Assembles an immutable [AllDataWeeklySnapshot] scoped to [userId] ending on [asOfDate].
-  AllDataWeeklySnapshot aggregate({
-    String? userId,
-    DateTime? asOfDate,
-  }) {
+  AllDataWeeklySnapshot aggregate({String? userId, DateTime? asOfDate}) {
     final uid = (userId != null && userId.trim().isNotEmpty)
         ? userId.trim()
         : _db.currentUserId;
@@ -36,18 +33,24 @@ class CoachingDataAggregator {
     final end = DateTime(rawDate.year, rawDate.month, rawDate.day);
     final endStr = CoachingSnapshotBuilders.formatDate(end);
     final start7Str = CoachingSnapshotBuilders.formatDate(
-        end.subtract(const Duration(days: 6)));
+      end.subtract(const Duration(days: 6)),
+    );
     final start14Str = CoachingSnapshotBuilders.formatDate(
-        end.subtract(const Duration(days: 13)));
+      end.subtract(const Duration(days: 13)),
+    );
     final start21Str = CoachingSnapshotBuilders.formatDate(
-        end.subtract(const Duration(days: 20)));
+      end.subtract(const Duration(days: 20)),
+    );
     final start30Str = CoachingSnapshotBuilders.formatDate(
-        end.subtract(const Duration(days: 29)));
+      end.subtract(const Duration(days: 29)),
+    );
 
     final profile = _db.profileDao.getUserProfile(userId: uid);
     final activeProgram = _loadActiveProgram(uid);
-    final (dailyAvgTargetKcal, proteinTargetG) =
-        _resolveProgramTargets(profile, activeProgram);
+    final (dailyAvgTargetKcal, proteinTargetG) = _resolveProgramTargets(
+      profile,
+      activeProgram,
+    );
 
     final foodAgg = _loadFoodWindow21d(uid, start21Str, endStr);
     final affinities30d = _load30dFoodAffinities(uid, start30Str, endStr);
@@ -107,37 +110,38 @@ class CoachingDataAggregator {
     );
 
     final isMale = profile?.isMale ?? true;
-    final nutrientDefs =
-        CoachingMicronutrientLoader.loadNutrientDefinitions(_db);
+    final nutrientDefs = CoachingMicronutrientLoader.loadNutrientDefinitions(
+      _db,
+    );
     final customGoals = _db.diaryToolsDao.getCustomMicroGoals(userId: uid);
     final sodiumCeiling = customGoals[4] ?? 2300.0;
 
     final micronutrients7d =
         CoachingMicronutrientLoader.loadMicronutrientWindow(
-      db: _db,
-      uid: uid,
-      startStr: start7Str,
-      endStr: endStr,
-      windowDays: 7,
-      days: signals7d,
-      isMale: isMale,
-      definitions: nutrientDefs,
-      customGoals: customGoals,
-      sodiumCeiling: sodiumCeiling,
-    );
+          db: _db,
+          uid: uid,
+          startStr: start7Str,
+          endStr: endStr,
+          windowDays: 7,
+          days: signals7d,
+          isMale: isMale,
+          definitions: nutrientDefs,
+          customGoals: customGoals,
+          sodiumCeiling: sodiumCeiling,
+        );
     final micronutrients14d =
         CoachingMicronutrientLoader.loadMicronutrientWindow(
-      db: _db,
-      uid: uid,
-      startStr: start14Str,
-      endStr: endStr,
-      windowDays: 14,
-      days: signals14d,
-      isMale: isMale,
-      definitions: nutrientDefs,
-      customGoals: customGoals,
-      sodiumCeiling: sodiumCeiling,
-    );
+          db: _db,
+          uid: uid,
+          startStr: start14Str,
+          endStr: endStr,
+          windowDays: 14,
+          days: signals14d,
+          isMale: isMale,
+          definitions: nutrientDefs,
+          customGoals: customGoals,
+          sodiumCeiling: sodiumCeiling,
+        );
 
     final weightTrend = CoachingSnapshotBuilders.computeWeightTrendSnapshot(
       start7Str: start7Str,
@@ -148,18 +152,20 @@ class CoachingDataAggregator {
     final heightCm = profile?.heightCm ?? 170.0;
     final anthropometrics =
         CoachingSnapshotBuilders.computeAnthropometricsSnapshot(
-      end: end,
-      entries: _loadMeasurementsUpTo(uid, endStr),
-      isMale: isMale,
-      heightCm: heightCm,
-      weightTrend: weightTrend,
-    );
+          end: end,
+          entries: _loadMeasurementsUpTo(uid, endStr),
+          isMale: isMale,
+          heightCm: heightCm,
+          weightTrend: weightTrend,
+        );
 
     final workouts = CoachingSnapshotBuilders.summarizeWorkouts(
       days21d: dailySignals21d,
       sessions20MinPlus7d: workoutByDate.entries
-          .where((e) =>
-              e.key.compareTo(start7Str) >= 0 && e.key.compareTo(endStr) <= 0)
+          .where(
+            (e) =>
+                e.key.compareTo(start7Str) >= 0 && e.key.compareTo(endStr) <= 0,
+          )
           .fold<int>(0, (sum, e) => sum + e.value.sessions20MinPlus),
     );
     final steps = CoachingSnapshotBuilders.summarizeSteps(
@@ -167,9 +173,13 @@ class CoachingDataAggregator {
       biometricsByDate: biometricsByDate,
     );
 
-    final dietType = profile?.dietType ??
-        _db.settingsDao
-            .getSetting('dietary_preference', 'standard', userId: uid);
+    final dietType =
+        profile?.dietType ??
+        _db.settingsDao.getSetting(
+          'dietary_preference',
+          'standard',
+          userId: uid,
+        );
 
     return AllDataWeeklySnapshot(
       userId: uid,
@@ -223,17 +233,19 @@ class CoachingDataAggregator {
     if (activeProgram != null) {
       final proteinG = activeProgram.days.isNotEmpty
           ? activeProgram.days.fold<double>(0.0, (s, d) => s + d.proteinGrams) /
-              activeProgram.days.length
+                activeProgram.days.length
           : null;
       return (activeProgram.dailyAverageCalories, proteinG);
     }
     if (profile != null) {
-      final avgCals = profile.customCalories ??
+      final avgCals =
+          profile.customCalories ??
           CoachingEngine.calculateDailyAverageCalories(
             profile: profile,
             expenditureKcal: profile.baselineExpenditureKcal,
           );
-      final protG = profile.customProteinGrams ??
+      final protG =
+          profile.customProteinGrams ??
           (profile.proteinPreference.gramsPerKg * profile.currentWeightKg);
       return (avgCals, protG);
     }
@@ -375,8 +387,10 @@ class CoachingDataAggregator {
         final category = row['food_category'] as String?;
         final oilMod = (row['oil_modifier'] as String? ?? 'standard').trim();
         final loggedAtStr = row['logged_at'] as String? ?? '';
-        final cals =
-            math.max(0.0, (row['calories'] as num?)?.toDouble() ?? 0.0);
+        final cals = math.max(
+          0.0,
+          (row['calories'] as num?)?.toDouble() ?? 0.0,
+        );
         final prot = math.max(0.0, (row['protein'] as num?)?.toDouble() ?? 0.0);
         final carbs = math.max(0.0, (row['carbs'] as num?)?.toDouble() ?? 0.0);
         final fat = math.max(0.0, (row['fat'] as num?)?.toDouble() ?? 0.0);
@@ -435,7 +449,7 @@ class CoachingDataAggregator {
   }
 
   ({Set<int> foodIds, Set<String> categories, Map<int, int> counts})
-      _load30dFoodAffinities(String uid, String start30Str, String endStr) {
+  _load30dFoodAffinities(String uid, String start30Str, String endStr) {
     final sql = _hasFoodsTable()
         ? '''
       SELECT fl.food_id AS fid, COUNT(*) AS cnt, MAX(f.category) AS cat
@@ -478,7 +492,8 @@ class CoachingDataAggregator {
     try {
       return stmt.select([uid, endStr]).map((row) {
         return ScaleWeightEntry(
-          date: DateTime.tryParse(row['date']?.toString() ?? '') ??
+          date:
+              DateTime.tryParse(row['date']?.toString() ?? '') ??
               DateTime.fromMillisecondsSinceEpoch(0),
           weightKg: (row['scale_weight'] as num).toDouble(),
           note: row['note'] as String?,
@@ -547,8 +562,11 @@ class CoachingDataAggregator {
     String start21Str,
     String endStr,
   ) {
-    final list =
-        _db.biometricsDao.getStepsRange(start21Str, endStr, userId: uid);
+    final list = _db.biometricsDao.getStepsRange(
+      start21Str,
+      endStr,
+      userId: uid,
+    );
     return {for (final entry in list) entry.date: entry};
   }
 
@@ -571,7 +589,8 @@ class CoachingDataAggregator {
 
     for (final f in fasts) {
       if (f.startTime.isAfter(endCutoff)) continue;
-      final fastEnd = f.actualEndTime ??
+      final fastEnd =
+          f.actualEndTime ??
           (f.state == 'active'
               ? endCutoff
               : (f.state == 'completed' ? f.targetEndTime : null));
@@ -592,7 +611,8 @@ class CoachingDataAggregator {
         final d0 = CoachingSnapshotBuilders.dateOnly(fastEnd);
         final s0 = CoachingSnapshotBuilders.formatDate(d0);
         final s1 = CoachingSnapshotBuilders.formatDate(
-            d0.add(const Duration(days: 1)));
+          d0.add(const Duration(days: 1)),
+        );
         if (s0.compareTo(start21Str) >= 0 && s0.compareTo(endStr) <= 0) {
           extendedFastDates.add(s0);
         }
@@ -627,8 +647,9 @@ class CoachingDataAggregator {
       completed20hFasts7d: completed20h7d,
       extendedFastDates21d: extendedFastDates,
       dayNotes14d: dayNotes14d,
-      noteContextTags14d:
-          CoachingSnapshotBuilders.extractNoteContextTags(dayNotes14d.values),
+      noteContextTags14d: CoachingSnapshotBuilders.extractNoteContextTags(
+        dayNotes14d.values,
+      ),
     );
   }
 
@@ -641,8 +662,9 @@ class CoachingDataAggregator {
   }) {
     final allCheckIns = _db
         .getCoachingCheckIns(userId: uid)
-        .where((c) =>
-            !CoachingSnapshotBuilders.dateOnly(c.checkInDate).isAfter(end))
+        .where(
+          (c) => !CoachingSnapshotBuilders.dateOnly(c.checkInDate).isAfter(end),
+        )
         .toList();
     final start28Str = CoachingSnapshotBuilders.formatDate(
       end.subtract(const Duration(days: 28)),
@@ -655,16 +677,26 @@ class CoachingDataAggregator {
       activeChallenges: _db.challengesDao.getActiveChallenges(userId: uid),
       recentHistory28d: _loadChallengeHistory28d(uid, start28Str, endStr),
       goalStartSetting: DateTime.tryParse(
-          _db.settingsDao.getSetting('goal_started_at', '', userId: uid)),
+        _db.settingsDao.getSetting('goal_started_at', '', userId: uid),
+      ),
       lastDietBreakSetting: DateTime.tryParse(
-          _db.settingsDao.getSetting('last_diet_break_at', '', userId: uid)),
+        _db.settingsDao.getSetting('last_diet_break_at', '', userId: uid),
+      ),
       lastRefeedSetting: DateTime.tryParse(
-          _db.settingsDao.getSetting('last_refeed_at', '', userId: uid)),
-      retiredTemplatesRaw: _db.settingsDao
-          .getSetting('retired_challenge_templates', '', userId: uid),
-      extremeWildcardsEnabled: _db.settingsDao
-              .getSetting('challenges_extreme_wildcards_enabled', 'false',
-                  userId: uid)
+        _db.settingsDao.getSetting('last_refeed_at', '', userId: uid),
+      ),
+      retiredTemplatesRaw: _db.settingsDao.getSetting(
+        'retired_challenge_templates',
+        '',
+        userId: uid,
+      ),
+      extremeWildcardsEnabled:
+          _db.settingsDao
+              .getSetting(
+                'challenges_extreme_wildcards_enabled',
+                'false',
+                userId: uid,
+              )
               .toLowerCase() ==
           'true',
     );

@@ -37,8 +37,11 @@ class BatchDiaryToolbar extends ConsumerWidget {
 
   Future<void> _batchCopyToDate(BuildContext context, WidgetRef ref) async {
     final now = ref.read(clockProvider)();
-    final maxDate =
-        DateTime(now.year, now.month, now.day).add(const Duration(days: 7));
+    final maxDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(const Duration(days: 7));
     final picked = await showDatePicker(
       context: context,
       initialDate: _resolveInitialPickerDate(ref, now, maxDate),
@@ -92,8 +95,11 @@ class BatchDiaryToolbar extends ConsumerWidget {
 
   Future<void> _batchMoveToDate(BuildContext context, WidgetRef ref) async {
     final now = ref.read(clockProvider)();
-    final maxDate =
-        DateTime(now.year, now.month, now.day).add(const Duration(days: 7));
+    final maxDate = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(const Duration(days: 7));
     final currentSelectedStr = ref.read(selectedDateProvider);
     final picked = await showDatePicker(
       context: context,
@@ -174,9 +180,7 @@ class BatchDiaryToolbar extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: context.sc.errorText,
-            ),
+            style: TextButton.styleFrom(foregroundColor: context.sc.errorText),
             child: const Text('Delete'),
           ),
         ],
@@ -261,14 +265,18 @@ class BatchDiaryToolbar extends ConsumerWidget {
                   ? context.sc.textMuted
                   : context.sc.errorText,
             ),
-            onPressed:
-                selectedIds.isEmpty ? null : () => _batchDelete(context, ref),
+            onPressed: selectedIds.isEmpty
+                ? null
+                : () => _batchDelete(context, ref),
           ),
           IconButton(
             tooltip: 'Clear selection',
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: Icon(Icons.close_rounded,
-                size: 18, color: context.sc.textSecondary),
+            icon: Icon(
+              Icons.close_rounded,
+              size: 18,
+              color: context.sc.textSecondary,
+            ),
             onPressed: onClear,
           ),
         ],

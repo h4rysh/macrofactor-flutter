@@ -68,10 +68,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
         decoration: BoxDecoration(
           color: sc.cardSurface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border.all(
-            color: sc.cardBorder,
-            width: 0.8,
-          ),
+          border: Border.all(color: sc.cardBorder, width: 0.8),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -132,8 +129,10 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                         IconButton(
                           tooltip: 'Close',
                           padding: EdgeInsets.zero,
-                          constraints:
-                              const BoxConstraints(minWidth: 48, minHeight: 48),
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
                           onPressed: () => Navigator.of(context).pop(),
                           icon: Container(
                             width: 36,
@@ -212,7 +211,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                                       color: sc.textPrimary,
                                       letterSpacing: -0.8,
                                       fontFeatures: const [
-                                        FontFeature.tabularFigures()
+                                        FontFeature.tabularFigures(),
                                       ],
                                     ),
                                   ),
@@ -256,8 +255,9 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                                     style: TextStyle(
                                       fontSize: 34,
                                       fontWeight: FontWeight.w700,
-                                      color:
-                                          isZero ? sc.textPrimary : sc.accent,
+                                      color: isZero
+                                          ? sc.textPrimary
+                                          : sc.accent,
                                       letterSpacing: -0.9,
                                       fontFeatures: const [
                                         FontFeature.tabularFigures(),
@@ -272,13 +272,14 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                                     rec.isManualMode
                                         ? 'Manual lock'
                                         : isZero
-                                            ? 'No change'
-                                            : '${isIncrease ? '+' : ''}${delta.round()} kcal/day',
+                                        ? 'No change'
+                                        : '${isIncrease ? '+' : ''}${delta.round()} kcal/day',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
-                                      color:
-                                          isZero ? sc.textSecondary : sc.accent,
+                                      color: isZero
+                                          ? sc.textSecondary
+                                          : sc.accent,
                                       fontFeatures: const [
                                         FontFeature.tabularFigures(),
                                       ],
@@ -298,8 +299,9 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                         icon: rec.silentRecompDetected
                             ? Icons.fitness_center_rounded
                             : Icons.security_rounded,
-                        color:
-                            rec.silentRecompDetected ? sc.carbs : sc.calories,
+                        color: rec.silentRecompDetected
+                            ? sc.carbs
+                            : sc.calories,
                         title: rec.silentRecompDetected
                             ? 'Silent Recomp: Calories held to preserve muscle gain.'
                             : 'Protected Adjustment: Weekly changes stay within safe bounds.',
@@ -357,7 +359,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                                     fontWeight: FontWeight.w700,
                                     color: sc.expenditure,
                                     fontFeatures: const [
-                                      FontFeature.tabularFigures()
+                                      FontFeature.tabularFigures(),
                                     ],
                                   ),
                                 ),
@@ -504,17 +506,22 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                           if (_isAccepting) return;
                           _isAccepting = true;
                           AppSounds.milestone();
-                          final origin =
-                              SiqueContainerRoute.rectOf(btnCtx)?.center;
-                          final rootContext =
-                              Navigator.of(context, rootNavigator: true)
-                                  .context;
-                          final rootOverlay =
-                              Overlay.maybeOf(context, rootOverlay: true);
+                          final origin = SiqueContainerRoute.rectOf(
+                            btnCtx,
+                          )?.center;
+                          final rootContext = Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          ).context;
+                          final rootOverlay = Overlay.maybeOf(
+                            context,
+                            rootOverlay: true,
+                          );
                           final modalRoute = ModalRoute.of(context);
                           final navigator = Navigator.of(context);
-                          final depthController =
-                              SiqueSheetDepthScope.readOf(context);
+                          final depthController = SiqueSheetDepthScope.readOf(
+                            context,
+                          );
                           final disableAnimations =
                               MediaQuery.disableAnimationsOf(context);
                           final successColor = sc.success;

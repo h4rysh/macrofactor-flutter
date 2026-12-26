@@ -41,8 +41,9 @@ class TimelineFoodCard extends StatefulWidget {
 
 class _TimelineFoodCardState extends State<TimelineFoodCard>
     with SingleTickerProviderStateMixin {
-  final ValueNotifier<_SwipeFeedbackState> _swipeState =
-      ValueNotifier(const _SwipeFeedbackState(progress: 0.0, reached: false));
+  final ValueNotifier<_SwipeFeedbackState> _swipeState = ValueNotifier(
+    const _SwipeFeedbackState(progress: 0.0, reached: false),
+  );
   late final AnimationController _arrivalController;
   late final CurvedAnimation _arrivalProgress;
   bool _arrivalStarted = false;
@@ -119,8 +120,9 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
         final p = state.progress.clamp(0.0, 1.0);
         final alpha = disableAnimations ? 0.16 : (0.10 + 0.14 * p);
         final dragScale = disableAnimations ? 1.0 : (0.78 + 0.34 * p);
-        final reachedPop =
-            disableAnimations ? 1.0 : (state.reached ? 1.14 : 1.0);
+        final reachedPop = disableAnimations
+            ? 1.0
+            : (state.reached ? 1.14 : 1.0);
         final iconWidget = Transform.scale(
           scale: dragScale,
           child: AnimatedScale(
@@ -131,8 +133,9 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
           ),
         );
         return Container(
-          margin:
-              isGrouped ? EdgeInsets.zero : const EdgeInsets.only(bottom: 8),
+          margin: isGrouped
+              ? EdgeInsets.zero
+              : const EdgeInsets.only(bottom: 8),
           alignment: isDuplicate ? Alignment.centerLeft : Alignment.centerRight,
           padding: EdgeInsets.only(
             left: isDuplicate ? 20 : 0,
@@ -140,8 +143,9 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
           ),
           decoration: BoxDecoration(
             color: baseColor.withValues(alpha: alpha),
-            borderRadius:
-                isGrouped ? BorderRadius.zero : AppRadii.lgBorderRadius,
+            borderRadius: isGrouped
+                ? BorderRadius.zero
+                : AppRadii.lgBorderRadius,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -344,8 +348,9 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
               final t = _arrivalProgress.value;
               final scale = 0.985 + 0.015 * t;
               final sheenAlpha = (1.0 - t) * 0.28;
-              final borderRadius =
-                  isGrouped ? BorderRadius.zero : AppRadii.lgBorderRadius;
+              final borderRadius = isGrouped
+                  ? BorderRadius.zero
+                  : AppRadii.lgBorderRadius;
               return Transform.scale(
                 scale: scale,
                 child: Stack(
@@ -367,8 +372,9 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
                                     end: Alignment(-1.0 + 3.0 * t, 0.0),
                                     colors: [
                                       context.sc.accent.withValues(alpha: 0.0),
-                                      context.sc.accent
-                                          .withValues(alpha: sheenAlpha),
+                                      context.sc.accent.withValues(
+                                        alpha: sheenAlpha,
+                                      ),
                                       context.sc.accent.withValues(alpha: 0.0),
                                     ],
                                   ),
@@ -451,10 +457,7 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
 
 @immutable
 class _SwipeFeedbackState {
-  const _SwipeFeedbackState({
-    required this.progress,
-    required this.reached,
-  });
+  const _SwipeFeedbackState({required this.progress, required this.reached});
 
   final double progress;
   final bool reached;

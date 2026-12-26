@@ -62,12 +62,13 @@ class SiqueTonalCard extends StatelessWidget {
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final effectiveBg =
         backgroundColor ?? (isElevated ? sc.cardElevated : sc.cardSurface);
-    final effectiveBorder = border ??
+    final effectiveBorder =
+        border ??
         (borderColor != null
             ? Border.all(color: borderColor!, width: 1.0)
             : (isLight
-                ? Border.all(color: sc.cardBorder, width: 1.0)
-                : Border.all(color: sc.cardBorder, width: 0.9)));
+                  ? Border.all(color: sc.cardBorder, width: 1.0)
+                  : Border.all(color: sc.cardBorder, width: 0.9)));
     final effectiveRadius = borderRadius ?? BorderRadius.circular(22);
 
     // Subtle top-lit dimensional gradient so cards carry tactile 3D weight
@@ -88,14 +89,18 @@ class SiqueTonalCard extends StatelessWidget {
             stops: const [0.0, 0.35, 1.0],
             colors: [
               Color.lerp(
-                      effectiveBg, Colors.white, isElevated ? 0.075 : 0.055) ??
+                    effectiveBg,
+                    Colors.white,
+                    isElevated ? 0.075 : 0.055,
+                  ) ??
                   effectiveBg,
               effectiveBg,
               Color.lerp(effectiveBg, Colors.black, 0.14) ?? effectiveBg,
             ],
           );
 
-    final effectiveShadows = boxShadow ??
+    final effectiveShadows =
+        boxShadow ??
         (isLight
             ? [
                 // Crisp tight porcelain contact shadow
@@ -142,10 +147,7 @@ class SiqueTonalCard extends StatelessWidget {
             : sc.specularHighlightTop,
         bottomColor: sc.specularHighlightBottom,
       ),
-      child: Padding(
-        padding: padding,
-        child: child,
-      ),
+      child: Padding(padding: padding, child: child),
     );
     final cardContent = animateChanges && !disableAnimations
         ? AnimatedContainer(

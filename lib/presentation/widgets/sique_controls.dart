@@ -50,7 +50,8 @@ class SiqueButton extends StatelessWidget {
     final sc = context.sc;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final effectiveRadius = borderRadius ?? AppRadii.button;
-    final effectiveState = asyncState ??
+    final effectiveState =
+        asyncState ??
         (isLoading ? SiqueAsyncState.loading : SiqueAsyncState.idle);
     final isInteractive =
         onPressed != null && effectiveState != SiqueAsyncState.loading;
@@ -93,10 +94,7 @@ class SiqueButton extends StatelessWidget {
         key: const ValueKey('sique_btn_loading'),
         width: 18,
         height: 18,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.2,
-          color: fg,
-        ),
+        child: CircularProgressIndicator(strokeWidth: 2.2, color: fg),
       );
     } else if (effectiveState == SiqueAsyncState.success) {
       innerContent = Row(
@@ -141,8 +139,8 @@ class SiqueButton extends StatelessWidget {
     final semanticText = effectiveState == SiqueAsyncState.loading
         ? '$label, loading'
         : effectiveState == SiqueAsyncState.success
-            ? (successLabel ?? label)
-            : label;
+        ? (successLabel ?? label)
+        : label;
 
     return SiqueBouncy(
       enabled: isInteractive,
@@ -152,8 +150,9 @@ class SiqueButton extends StatelessWidget {
       hapticOnPressDown: hapticOnPressDown,
       semanticLabel: semanticText,
       focusBorderRadius: effectiveRadius,
-      focusBorderColor:
-          variant == SiqueButtonVariant.primary ? sc.textPrimary : null,
+      focusBorderColor: variant == SiqueButtonVariant.primary
+          ? sc.textPrimary
+          : null,
       onTap: onPressed,
       child: ExcludeSemantics(
         child: AnimatedContainer(

@@ -16,10 +16,7 @@ import 'package:sique/presentation/widgets/sique_sheet_helper.dart';
 ///   day allocation pattern, and training days.
 /// - Manual Mode: Direct full-control customization of calories, protein, carbs, and fat.
 class CollaborativeMacroEditorSheet extends ConsumerStatefulWidget {
-  const CollaborativeMacroEditorSheet({
-    super.key,
-    required this.mode,
-  });
+  const CollaborativeMacroEditorSheet({super.key, required this.mode});
 
   final ProgramMode mode;
 
@@ -142,12 +139,7 @@ class _CollaborativeMacroEditorSheetState
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              12,
-              20,
-              bottomInset + 18,
-            ),
+            padding: EdgeInsets.fromLTRB(20, 12, 20, bottomInset + 18),
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               physics: const ClampingScrollPhysics(),
@@ -179,8 +171,10 @@ class _CollaborativeMacroEditorSheetState
                       IconButton(
                         tooltip: 'Close',
                         onPressed: () => Navigator.of(context).pop(),
-                        icon:
-                            Icon(Icons.close_rounded, color: sc.textSecondary),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: sc.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -348,17 +342,20 @@ class _CollaborativeMacroEditorSheetState
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _MacroMini(
-                  label: 'Protein',
-                  value: '${preview.proteinGrams.round()}g',
-                  color: sc.protein),
+                label: 'Protein',
+                value: '${preview.proteinGrams.round()}g',
+                color: sc.protein,
+              ),
               _MacroMini(
-                  label: 'Carbs',
-                  value: '${preview.carbsGrams.round()}g',
-                  color: sc.carbs),
+                label: 'Carbs',
+                value: '${preview.carbsGrams.round()}g',
+                color: sc.carbs,
+              ),
               _MacroMini(
-                  label: 'Fat',
-                  value: '${preview.fatGrams.round()}g',
-                  color: sc.fat),
+                label: 'Fat',
+                value: '${preview.fatGrams.round()}g',
+                color: sc.fat,
+              ),
             ],
           ),
         ),
@@ -525,9 +522,12 @@ class _CollaborativeMacroEditorSheetState
           color: sc.calories,
         ),
         ListenableBuilder(
-          listenable: Listenable.merge(
-            [_calCtrl, _proteinCtrl, _carbsCtrl, _fatCtrl],
-          ),
+          listenable: Listenable.merge([
+            _calCtrl,
+            _proteinCtrl,
+            _carbsCtrl,
+            _fatCtrl,
+          ]),
           builder: (context, _) {
             final cal = _parseNum(_calCtrl.text) ?? 0;
             final p = _parseNum(_proteinCtrl.text) ?? 0;
@@ -535,7 +535,8 @@ class _CollaborativeMacroEditorSheetState
             final f = _parseNum(_fatCtrl.text) ?? 0;
             final macroKcal = (p * 4.0) + (c * 4.0) + (f * 9.0);
             final diff = (cal - macroKcal).abs();
-            final hasMismatch = cal > 0 &&
+            final hasMismatch =
+                cal > 0 &&
                 macroKcal > 0 &&
                 diff > 25 &&
                 (diff / macroKcal) > 0.20;
@@ -617,10 +618,7 @@ class _MacroMini extends StatelessWidget {
     final sc = context.sc;
     return Column(
       children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: 11, color: sc.textSecondary),
-        ),
+        Text(label, style: TextStyle(fontSize: 11, color: sc.textSecondary)),
         const SizedBox(height: 4),
         Text(
           value,
@@ -670,8 +668,10 @@ class _ManualField extends StatelessWidget {
         labelStyle: TextStyle(fontSize: 11, color: color),
         filled: true,
         fillColor: sc.background,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 10,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: color.withValues(alpha: 0.4)),

@@ -164,8 +164,7 @@ CheckInRecommendationV2 _buildCustomV2({
 }
 
 void main() {
-  group('Task 6.3 Strategy Hub, Frozen CheckInReviewSheet & History Revert',
-      () {
+  group('Task 6.3 Strategy Hub, Frozen CheckInReviewSheet & History Revert', () {
     late AppDatabase db;
     late DateTime fixedNow;
     late UserProfile baseProfile;
@@ -220,9 +219,9 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.darkTheme,
           builder: (context, widget) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(textScale),
-            ),
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
             child: widget!,
           ),
           home: Scaffold(body: child),
@@ -231,260 +230,268 @@ void main() {
     }
 
     testWidgets(
-        'Frozen CheckinReviewSheet ignores concurrent background food log added after open',
-        (tester) async {
-      await tester.pumpWidget(wrap(const CheckinReviewSheet()));
-      await tester.pumpAndSettle();
+      'Frozen CheckinReviewSheet ignores concurrent background food log added after open',
+      (tester) async {
+        await tester.pumpWidget(wrap(const CheckinReviewSheet()));
+        await tester.pumpAndSettle();
 
-      final element = tester.element(find.byType(CheckinReviewSheet));
-      final container = ProviderScope.containerOf(element);
-      final initialV2 = container.read(checkInRecommendationV2Provider);
-      final frozenCalories = initialV2.recommendedAverageCalories.round();
-      final frozenChallengeIds =
-          initialV2.proposedChallenges.map((c) => c.id).toList();
+        final element = tester.element(find.byType(CheckinReviewSheet));
+        final container = ProviderScope.containerOf(element);
+        final initialV2 = container.read(checkInRecommendationV2Provider);
+        final frozenCalories = initialV2.recommendedAverageCalories.round();
+        final frozenChallengeIds = initialV2.proposedChallenges
+            .map((c) => c.id)
+            .toList();
 
-      expect(find.text('$frozenCalories'), findsWidgets);
+        expect(find.text('$frozenCalories'), findsWidgets);
 
-      // Simulate concurrent background food log arriving AFTER sheet opened.
-      db.insertFoodLog(
-        FoodLogEntry(
-          id: 0,
-          date: '2026-05-20',
-          mealType: MealType.dinner,
-          foodId: 902,
-          foodName: 'Moong Dal Whole',
-          servingQuantity: 5,
-          unitName: 'Katori Dry (30g)',
-          gramWeight: 150,
-          calories: 1800,
-          protein: 90,
-          carbs: 200,
-          fat: 40,
-          fiber: 30,
-          oilModifier: OilModifier.standard,
-          loggedAt: fixedNow,
-        ),
-      );
-      container.read(foodLogsRevisionProvider.notifier).state++;
-      await tester.pumpAndSettle();
-
-      // Displayed calories remain frozen at initial snapshot.
-      expect(find.text('$frozenCalories'), findsWidgets);
-
-      // Accept & Update Program commits the frozen challenges & calories.
-      final acceptBtn = find.text('Accept & Update Program');
-      await tester.ensureVisible(acceptBtn);
-      await tester.pumpAndSettle();
-      await tester.tap(acceptBtn);
-      await tester.pumpAndSettle();
-
-      final committedChallenges =
-          db.challengesDao.getActiveChallenges(userId: 'default_user');
-      expect(
-        committedChallenges.map((c) => c.id).toList(),
-        equals(frozenChallengeIds),
-      );
-      expect(
-        container.read(weeklyMacroProgramProvider).dailyAverageCalories.round(),
-        equals(frozenCalories),
-      );
-    });
-
-    testWidgets(
-        'CheckinReviewSheet renders read-only preview when !isDue (no commit CTAs)',
-        (tester) async {
-      final previewV2 = _buildCustomV2(
-        baseProgram: baseProgram,
-        baseProfile: baseProfile,
-        isDue: false,
-        daysUntilNextCheckIn: 4,
-        proposedChallenges: [
-          _sampleChallenge(id: 'c1', title: 'Hit 30g Fiber'),
-        ],
-      );
-
-      await tester.pumpWidget(
-        wrap(CheckinReviewSheet(recommendationV2: previewV2)),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Preview'), findsWidgets);
-      expect(find.textContaining('4 days'), findsWidgets);
-      expect(find.text('Accept & Update Program'), findsNothing);
-      expect(find.text('Keep Current Program'), findsNothing);
-      expect(find.text('Roll Over Weekly Challenges'), findsNothing);
-      expect(find.text('Skip This Week'), findsNothing);
-    });
-
-    testWidgets(
-        'CheckinReviewSheet in Manual mode renders Roll Over Weekly Challenges & Skip This Week CTAs',
-        (tester) async {
-      final manualV2 = _buildCustomV2(
-        baseProgram: baseProgram,
-        baseProfile: baseProfile,
-        isDue: true,
-        programMode: ProgramMode.manual,
-        recommendedCalories: baseProgram.dailyAverageCalories,
-        proposedChallenges: [
-          _sampleChallenge(id: 'c_man_1', title: 'Manual Focus Challenge'),
-        ],
-      );
-
-      await tester.pumpWidget(
-        wrap(CheckinReviewSheet(recommendationV2: manualV2)),
-      );
-      await tester.pumpAndSettle();
-
-      final rolloverBtn = find.text('Roll Over Weekly Challenges');
-      expect(rolloverBtn, findsOneWidget);
-      expect(find.text('Skip This Week'), findsOneWidget);
-      expect(find.text('Accept & Update Program'), findsNothing);
-
-      await tester.ensureVisible(rolloverBtn);
-      await tester.pumpAndSettle();
-      await tester.tap(rolloverBtn);
-      await tester.pumpAndSettle();
-
-      final active =
-          db.challengesDao.getActiveChallenges(userId: 'default_user');
-      expect(active.map((c) => c.id), contains('c_man_1'));
-    });
-
-    testWidgets(
-        'CheckinReviewSheet shows Intake and weight trend disagree notice & toggles Coached chips via frozen branch',
-        (tester) async {
-      final v2WithNotice = _buildCustomV2(
-        baseProgram: baseProgram,
-        baseProfile: baseProfile,
-        isDue: true,
-        intakeWeightDisagreementNotice:
-            'Intake and weight trend disagree — holding calories steady.',
-        availableModifications: const [
-          CheckInModificationOption(
-            kind: CheckInModificationKind.proteinProtection,
-            title: 'Protein Protection',
-            description: 'Bump protein tier to protect lean mass',
-            isEnabled: false,
-            calorieEffectKcal: 0,
+        // Simulate concurrent background food log arriving AFTER sheet opened.
+        db.insertFoodLog(
+          FoodLogEntry(
+            id: 0,
+            date: '2026-05-20',
+            mealType: MealType.dinner,
+            foodId: 902,
+            foodName: 'Moong Dal Whole',
+            servingQuantity: 5,
+            unitName: 'Katori Dry (30g)',
+            gramWeight: 150,
+            calories: 1800,
+            protein: 90,
+            carbs: 200,
+            fat: 40,
+            fiber: 30,
+            oilModifier: OilModifier.standard,
+            loggedAt: fixedNow,
           ),
-        ],
-        proposedChallenges: [
-          _sampleChallenge(
-              id: 'c_w1', title: 'Protein Anchor', isWildcard: true),
-        ],
-      );
+        );
+        container.read(foodLogsRevisionProvider.notifier).bump();
+        await tester.pumpAndSettle();
 
-      await tester.pumpWidget(
-        wrap(CheckinReviewSheet(recommendationV2: v2WithNotice)),
-      );
-      await tester.pumpAndSettle();
+        // Displayed calories remain frozen at initial snapshot.
+        expect(find.text('$frozenCalories'), findsWidgets);
 
-      expect(
-        find.text('Intake and weight trend disagree'),
-        findsOneWidget,
-      );
-      expect(find.text('Protein Protection'), findsOneWidget);
+        // Accept & Update Program commits the frozen challenges & calories.
+        final acceptBtn = find.text('Accept & Update Program');
+        await tester.ensureVisible(acceptBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(acceptBtn);
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Protein Protection'));
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Protein Protection'), findsOneWidget);
-    });
-
-    testWidgets(
-        'CheckinHistorySheet Revert Last Check-In warns that new-week challenge progress will be discarded and restores state',
-        (tester) async {
-      final priorChallenge =
-          _sampleChallenge(id: 'old_c1', title: 'Prior Week Challenge');
-      db.challengesDao.replaceActiveChallenges(
-        [priorChallenge],
-        userId: 'default_user',
-      );
-
-      final v2 = _buildCustomV2(
-        baseProgram: baseProgram,
-        baseProfile: baseProfile,
-        isDue: true,
-        recommendedCalories: 1850.0,
-        proposedChallenges: [
-          _sampleChallenge(id: 'new_c1', title: 'New Week Challenge'),
-        ],
-      );
-
-      await tester.pumpWidget(wrap(const CheckinHistorySheet()));
-      await tester.pumpAndSettle();
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(CheckinHistorySheet)),
-      );
-      container.read(weeklyMacroProgramProvider.notifier).applyCheckInV2(v2);
-      await tester.pumpAndSettle();
-
-      expect(
-        container.read(weeklyMacroProgramProvider).dailyAverageCalories,
-        equals(1850.0),
-      );
-      expect(
-        db.challengesDao.getActiveChallenges(userId: 'default_user').first.id,
-        equals('new_c1'),
-      );
-
-      final revertBtn = find.byKey(const Key('revert_last_checkin_btn'));
-      expect(revertBtn, findsOneWidget);
-      expect(tester.getSize(revertBtn).height, greaterThanOrEqualTo(44.0));
-
-      await tester.tap(revertBtn);
-      await tester.pumpAndSettle();
-
-      expect(
-        find.textContaining('new-week challenge progress will be discarded'),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.byKey(const Key('confirm_revert_checkin_btn')));
-      await tester.pumpAndSettle();
-
-      expect(
-        container.read(weeklyMacroProgramProvider).dailyAverageCalories,
-        equals(baseProgram.dailyAverageCalories),
-      );
-      expect(
-        db.challengesDao.getActiveChallenges(userId: 'default_user').first.id,
-        equals('old_c1'),
-      );
-    });
+        final committedChallenges = db.challengesDao.getActiveChallenges(
+          userId: 'default_user',
+        );
+        expect(
+          committedChallenges.map((c) => c.id).toList(),
+          equals(frozenChallengeIds),
+        );
+        expect(
+          container
+              .read(weeklyMacroProgramProvider)
+              .dailyAverageCalories
+              .round(),
+          equals(frozenCalories),
+        );
+      },
+    );
 
     testWidgets(
-        'Minimal 3-card StrategyScreen renders at 320px width and 1.5x text scale with zero overflows',
-        (tester) async {
-      tester.view.physicalSize = const Size(320, 760);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'CheckinReviewSheet renders read-only preview when !isDue (no commit CTAs)',
+      (tester) async {
+        final previewV2 = _buildCustomV2(
+          baseProgram: baseProgram,
+          baseProfile: baseProfile,
+          isDue: false,
+          daysUntilNextCheckIn: 4,
+          proposedChallenges: [
+            _sampleChallenge(id: 'c1', title: 'Hit 30g Fiber'),
+          ],
+        );
 
-      db.challengesDao.replaceActiveChallenges(
-        [
+        await tester.pumpWidget(
+          wrap(CheckinReviewSheet(recommendationV2: previewV2)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('Preview'), findsWidgets);
+        expect(find.textContaining('4 days'), findsWidgets);
+        expect(find.text('Accept & Update Program'), findsNothing);
+        expect(find.text('Keep Current Program'), findsNothing);
+        expect(find.text('Roll Over Weekly Challenges'), findsNothing);
+        expect(find.text('Skip This Week'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'CheckinReviewSheet in Manual mode renders Roll Over Weekly Challenges & Skip This Week CTAs',
+      (tester) async {
+        final manualV2 = _buildCustomV2(
+          baseProgram: baseProgram,
+          baseProfile: baseProfile,
+          isDue: true,
+          programMode: ProgramMode.manual,
+          recommendedCalories: baseProgram.dailyAverageCalories,
+          proposedChallenges: [
+            _sampleChallenge(id: 'c_man_1', title: 'Manual Focus Challenge'),
+          ],
+        );
+
+        await tester.pumpWidget(
+          wrap(CheckinReviewSheet(recommendationV2: manualV2)),
+        );
+        await tester.pumpAndSettle();
+
+        final rolloverBtn = find.text('Roll Over Weekly Challenges');
+        expect(rolloverBtn, findsOneWidget);
+        expect(find.text('Skip This Week'), findsOneWidget);
+        expect(find.text('Accept & Update Program'), findsNothing);
+
+        await tester.ensureVisible(rolloverBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(rolloverBtn);
+        await tester.pumpAndSettle();
+
+        final active = db.challengesDao.getActiveChallenges(
+          userId: 'default_user',
+        );
+        expect(active.map((c) => c.id), contains('c_man_1'));
+      },
+    );
+
+    testWidgets(
+      'CheckinReviewSheet shows Intake and weight trend disagree notice & toggles Coached chips via frozen branch',
+      (tester) async {
+        final v2WithNotice = _buildCustomV2(
+          baseProgram: baseProgram,
+          baseProfile: baseProfile,
+          isDue: true,
+          intakeWeightDisagreementNotice:
+              'Intake and weight trend disagree — holding calories steady.',
+          availableModifications: const [
+            CheckInModificationOption(
+              kind: CheckInModificationKind.proteinProtection,
+              title: 'Protein Protection',
+              description: 'Bump protein tier to protect lean mass',
+              isEnabled: false,
+              calorieEffectKcal: 0,
+            ),
+          ],
+          proposedChallenges: [
+            _sampleChallenge(
+              id: 'c_w1',
+              title: 'Protein Anchor',
+              isWildcard: true,
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          wrap(CheckinReviewSheet(recommendationV2: v2WithNotice)),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Intake and weight trend disagree'), findsOneWidget);
+        expect(find.text('Protein Protection'), findsOneWidget);
+
+        await tester.tap(find.text('Protein Protection'));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Protein Protection'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'CheckinHistorySheet Revert Last Check-In warns that new-week challenge progress will be discarded and restores state',
+      (tester) async {
+        final priorChallenge = _sampleChallenge(
+          id: 'old_c1',
+          title: 'Prior Week Challenge',
+        );
+        db.challengesDao.replaceActiveChallenges([
+          priorChallenge,
+        ], userId: 'default_user');
+
+        final v2 = _buildCustomV2(
+          baseProgram: baseProgram,
+          baseProfile: baseProfile,
+          isDue: true,
+          recommendedCalories: 1850.0,
+          proposedChallenges: [
+            _sampleChallenge(id: 'new_c1', title: 'New Week Challenge'),
+          ],
+        );
+
+        await tester.pumpWidget(wrap(const CheckinHistorySheet()));
+        await tester.pumpAndSettle();
+
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(CheckinHistorySheet)),
+        );
+        container.read(weeklyMacroProgramProvider.notifier).applyCheckInV2(v2);
+        await tester.pumpAndSettle();
+
+        expect(
+          container.read(weeklyMacroProgramProvider).dailyAverageCalories,
+          equals(1850.0),
+        );
+        expect(
+          db.challengesDao.getActiveChallenges(userId: 'default_user').first.id,
+          equals('new_c1'),
+        );
+
+        final revertBtn = find.byKey(const Key('revert_last_checkin_btn'));
+        expect(revertBtn, findsOneWidget);
+        expect(tester.getSize(revertBtn).height, greaterThanOrEqualTo(44.0));
+
+        await tester.tap(revertBtn);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('new-week challenge progress will be discarded'),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(const Key('confirm_revert_checkin_btn')));
+        await tester.pumpAndSettle();
+
+        expect(
+          container.read(weeklyMacroProgramProvider).dailyAverageCalories,
+          equals(baseProgram.dailyAverageCalories),
+        );
+        expect(
+          db.challengesDao.getActiveChallenges(userId: 'default_user').first.id,
+          equals('old_c1'),
+        );
+      },
+    );
+
+    testWidgets(
+      'Minimal 3-card StrategyScreen renders at 320px width and 1.5x text scale with zero overflows',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 760);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        db.challengesDao.replaceActiveChallenges([
           _sampleChallenge(id: 's_c1', title: 'Fiber Builder'),
           _sampleChallenge(
             id: 's_c2',
             title: 'Wildcard Boost',
             isWildcard: true,
           ),
-        ],
-        userId: 'default_user',
-      );
+        ], userId: 'default_user');
 
-      await tester.pumpWidget(
-        wrap(const StrategyScreen(), textScale: 1.5),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(wrap(const StrategyScreen(), textScale: 1.5));
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(find.byType(GoalAndMetabolicHeroCard), findsOneWidget);
-      expect(find.byType(SevenDayDistributionChart), findsOneWidget);
-      expect(find.byType(WeeklyChallengesSection), findsOneWidget);
-      expect(find.byIcon(Icons.water_drop_rounded), findsNothing);
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.byType(GoalAndMetabolicHeroCard), findsOneWidget);
+        expect(find.byType(SevenDayDistributionChart), findsOneWidget);
+        expect(find.byType(WeeklyChallengesSection), findsOneWidget);
+        expect(find.byIcon(Icons.water_drop_rounded), findsNothing);
+      },
+    );
   });
 }

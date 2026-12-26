@@ -8,13 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 // ignore: depend_on_referenced_packages
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
-import 'package:sqlite3/sqlite3.dart';
 import 'package:sique/data/local/app_database.dart';
 import 'package:sique/data/repositories/firebase_auth_repository.dart';
-import 'package:sique/domain/algorithms/weight_trend_v2.dart';
 import 'package:sique/domain/models/user_account.dart';
-import 'package:sique/domain/models/workout_session.dart';
-import 'package:sique/domain/services/health_sync_adapter.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/widgets/app_lifecycle_sync_observer.dart';
 
@@ -90,8 +86,7 @@ class _AdversarialGoogleSignInPlatform extends GoogleSignInPlatform {
   @override
   Future<ServerAuthorizationTokenData?> serverAuthorizationTokensForScopes(
     ServerAuthorizationTokensForScopesParameters params,
-  ) async =>
-      null;
+  ) async => null;
 
   @override
   Future<void> signOut(SignOutParams params) async {
@@ -107,53 +102,10 @@ class _AdversarialGoogleSignInPlatform extends GoogleSignInPlatform {
   Future<void> disconnect(DisconnectParams params) async {}
 }
 
-/// Fake HealthSyncAdapter for adversarial sync testing.
-class _AdversarialHealthSyncAdapter implements HealthSyncAdapter {
-  @override
-  Future<bool> isAvailable() async => true;
-
-  @override
-  Future<bool> hasPermissions() async => true;
-
-  @override
-  Future<bool> requestPermissions() async => true;
-
-  @override
-  Future<List<WorkoutSession>> fetchWorkouts({
-    required DateTime startTime,
-    required DateTime endTime,
-  }) async =>
-      [];
-
-  @override
-  Future<List<ScaleWeightEntry>> fetchWeights({
-    required DateTime startTime,
-    required DateTime endTime,
-  }) async =>
-      [];
-
-  @override
-  Future<Map<String, ({int steps, String stepSource})>> fetchDailyStepsRange({
-    required DateTime startTime,
-    required DateTime endTime,
-  }) async =>
-      const {};
-}
-
 /// Adversarial HealthSyncNotifier to simulate race conditions, in-flight delays, and faults.
 class _AdversarialHealthSyncNotifier extends HealthSyncNotifier {
-  _AdversarialHealthSyncNotifier({
-    AppDatabase? db,
-    HealthSyncAdapter? adapter,
-    HealthSyncState? initialState,
-  }) : super(
-          db: db ?? AppDatabase(sqlite3.openInMemory()),
-          adapter: adapter ?? _AdversarialHealthSyncAdapter(),
-        ) {
-    if (initialState != null) {
-      state = initialState;
-    }
-  }
+  @override
+  HealthSyncState build() => const HealthSyncState();
 
   int syncCallCount = 0;
   Completer<bool>? pendingSyncCompleter;
@@ -226,7 +178,7 @@ void main() {
           ProviderScope(
             overrides: [
               currentUserProvider.overrideWithValue(authedUser),
-              healthConnectSyncProvider.overrideWith((ref) => syncNotifier),
+              healthConnectSyncProvider.overrideWith(() => syncNotifier),
             ],
             child: MaterialApp(
               home: AppLifecycleSyncObserver(
@@ -247,8 +199,8 @@ void main() {
           final state = i % 3 == 0
               ? AppLifecycleState.resumed
               : (i % 3 == 1
-                  ? AppLifecycleState.inactive
-                  : AppLifecycleState.paused);
+                    ? AppLifecycleState.inactive
+                    : AppLifecycleState.paused);
           tester.binding.handleAppLifecycleStateChanged(state);
         }
 
@@ -281,7 +233,7 @@ void main() {
           ProviderScope(
             overrides: [
               currentUserProvider.overrideWithValue(authedUser),
-              healthConnectSyncProvider.overrideWith((ref) => syncNotifier),
+              healthConnectSyncProvider.overrideWith(() => syncNotifier),
             ],
             child: MaterialApp(
               home: AppLifecycleSyncObserver(
@@ -302,8 +254,9 @@ void main() {
         simulatedNow = simulatedNow.add(const Duration(seconds: 10));
 
         // Fire another resumed event while first sync is still suspended
-        tester.binding
-            .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
         await tester.pump();
 
         // Concurrency guard must prevent second sync execution
@@ -337,7 +290,7 @@ void main() {
           ProviderScope(
             overrides: [
               currentUserProvider.overrideWithValue(authedUser),
-              healthConnectSyncProvider.overrideWith((ref) => syncNotifier),
+              healthConnectSyncProvider.overrideWith(() => syncNotifier),
             ],
             child: const MaterialApp(
               home: AppLifecycleSyncObserver(
@@ -352,9 +305,7 @@ void main() {
 
         // Unmount the observer while syncNow is still in-flight
         await tester.pumpWidget(
-          const MaterialApp(
-            home: Scaffold(body: Text('Unmounted View')),
-          ),
+          const MaterialApp(home: Scaffold(body: Text('Unmounted View'))),
         );
 
         expect(find.text('Unmounted View'), findsOneWidget);
@@ -384,8 +335,9 @@ void main() {
             ProviderScope(
               overrides: [
                 currentUserProvider.overrideWithValue(authedUser),
-                healthConnectSyncProvider
-                    .overrideWith((ref) => _AdversarialHealthSyncNotifier()),
+                healthConnectSyncProvider.overrideWith(
+                  () => _AdversarialHealthSyncNotifier(),
+                ),
               ],
               child: MaterialApp(
                 home: AppLifecycleSyncObserver(
@@ -397,9 +349,7 @@ void main() {
           await tester.pump();
 
           // Unmount
-          await tester.pumpWidget(
-            const MaterialApp(home: SizedBox()),
-          );
+          await tester.pumpWidget(const MaterialApp(home: SizedBox()));
           await tester.pump();
         }
 
@@ -411,8 +361,9 @@ void main() {
       'Catastrophic sync errors (Error, FormatException, PlatformException) are quietly absorbed',
       (tester) async {
         final syncNotifier = _AdversarialHealthSyncNotifier();
-        syncNotifier.faultToThrow =
-            StateError('Corrupted native Health database');
+        syncNotifier.faultToThrow = StateError(
+          'Corrupted native Health database',
+        );
 
         final authedUser = UserAccount.fromGoogle(
           id: 'user_stress_5',
@@ -426,7 +377,7 @@ void main() {
           ProviderScope(
             overrides: [
               currentUserProvider.overrideWithValue(authedUser),
-              healthConnectSyncProvider.overrideWith((ref) => syncNotifier),
+              healthConnectSyncProvider.overrideWith(() => syncNotifier),
             ],
             child: const MaterialApp(
               home: AppLifecycleSyncObserver(
@@ -462,7 +413,7 @@ void main() {
           ProviderScope(
             overrides: [
               currentUserProvider.overrideWithValue(authedUser),
-              healthConnectSyncProvider.overrideWith((ref) => syncNotifier),
+              healthConnectSyncProvider.overrideWith(() => syncNotifier),
             ],
             child: MaterialApp(
               home: AppLifecycleSyncObserver(
@@ -480,8 +431,9 @@ void main() {
         // Jump clock back 2 hours (e.g. timezone change or manual clock rollback)
         simulatedNow = simulatedNow.subtract(const Duration(hours: 2));
 
-        tester.binding
-            .handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
         await tester.pumpAndSettle();
 
         // Throttle difference is negative (< 5 min), so it safely rejects
@@ -508,61 +460,65 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
-    test('User dialog dismissal produces clean user-canceled domain exception',
-        () async {
-      fakeGooglePlatform.userData = null;
+    test(
+      'User dialog dismissal produces clean user-canceled domain exception',
+      () async {
+        fakeGooglePlatform.userData = null;
 
-      expect(
-        () => authService.signInWithGoogle(),
-        throwsA(
-          isA<Exception>().having(
-            (e) => e.toString(),
-            'message',
-            contains('Google Sign-In canceled by user'),
+        expect(
+          () => authService.signInWithGoogle(),
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('Google Sign-In canceled by user'),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test(
-        'PlatformException kSignInCanceledError produces clean domain exception',
-        () async {
-      fakeGooglePlatform.exceptionToThrow = PlatformException(
-        code: 'sign_in_canceled',
-        message: 'Native dialog dismissed by user',
-      );
+      'PlatformException kSignInCanceledError produces clean domain exception',
+      () async {
+        fakeGooglePlatform.exceptionToThrow = PlatformException(
+          code: 'sign_in_canceled',
+          message: 'Native dialog dismissed by user',
+        );
 
-      expect(
-        () => authService.signInWithGoogle(),
-        throwsA(
-          isA<Exception>().having(
-            (e) => e.toString(),
-            'message',
-            contains('Google Sign-In canceled by user'),
+        expect(
+          () => authService.signInWithGoogle(),
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('Google Sign-In canceled by user'),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test(
-        'PlatformException kNetworkError produces descriptive network error exception',
-        () async {
-      fakeGooglePlatform.exceptionToThrow = PlatformException(
-        code: 'network_error',
-        message: 'Connection reset by peer',
-      );
+      'PlatformException kNetworkError produces descriptive network error exception',
+      () async {
+        fakeGooglePlatform.exceptionToThrow = PlatformException(
+          code: 'network_error',
+          message: 'Connection reset by peer',
+        );
 
-      expect(
-        () => authService.signInWithGoogle(),
-        throwsA(
-          isA<Exception>().having(
-            (e) => e.toString(),
-            'message',
-            contains('Network error during Google Sign-In'),
+        expect(
+          () => authService.signInWithGoogle(),
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('Network error during Google Sign-In'),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test('Async timeout during interactive sign-in rethrows cleanly', () async {
       fakeGooglePlatform.generalErrorToThrow = TimeoutException(
@@ -576,150 +532,161 @@ void main() {
     });
 
     test(
-        'Corrupted auth payload with empty and null displayName maps safely to fallback',
-        () async {
-      final malformedCases = <String>[
-        '',
-        'no_at_sign_here',
-        '@@multiple_ats',
-        'valid.prefix@custom.domain.co.uk',
-      ];
+      'Corrupted auth payload with empty and null displayName maps safely to fallback',
+      () async {
+        final malformedCases = <String>[
+          '',
+          'no_at_sign_here',
+          '@@multiple_ats',
+          'valid.prefix@custom.domain.co.uk',
+        ];
 
-      for (final email in malformedCases) {
-        fakeGooglePlatform.userData = GoogleSignInUserData(
-          id: 'id_${email.hashCode}',
-          email: email,
-          displayName: null,
-        );
+        for (final email in malformedCases) {
+          fakeGooglePlatform.userData = GoogleSignInUserData(
+            id: 'id_${email.hashCode}',
+            email: email,
+            displayName: null,
+          );
 
-        final localGoogleSignIn = GoogleSignIn.instance;
-        final localDb = AppDatabase.inMemory();
-        final localAuthRepo = FirebaseAuthRepository(
-          db: localDb,
-          googleSignIn: localGoogleSignIn,
-          allowLegacyFallbackWithoutFirebase: true,
-        );
-        try {
-          final user = await localAuthRepo.signInWithGoogle();
-          expect(user.displayName, equals('Google Athlete'));
-        } finally {
-          await localAuthRepo.dispose();
-          localDb.close();
+          final localGoogleSignIn = GoogleSignIn.instance;
+          final localDb = AppDatabase.inMemory();
+          final localAuthRepo = FirebaseAuthRepository(
+            db: localDb,
+            googleSignIn: localGoogleSignIn,
+            allowLegacyFallbackWithoutFirebase: true,
+          );
+          try {
+            final user = await localAuthRepo.signInWithGoogle();
+            expect(user.displayName, equals('Google Athlete'));
+          } finally {
+            await localAuthRepo.dispose();
+            localDb.close();
+          }
         }
-      }
-    });
+      },
+    );
 
     test(
-        'Adversarial payloads with extreme strings, emoji, and control characters parse without crash',
-        () async {
-      final hugeString = 'X' * 5000;
-      fakeGooglePlatform.userData = GoogleSignInUserData(
-        id: 'unicode_uid_⚡_9999',
-        email: 'hyper.athlete@sique.test',
-        displayName: '🏋️‍♂️ Coach Ultra $hugeString 🚀',
-        photoUrl:
-            'https://images.unsplash.com/photo-test?param=1&data=<script>',
-      );
+      'Adversarial payloads with extreme strings, emoji, and control characters parse without crash',
+      () async {
+        final hugeString = 'X' * 5000;
+        fakeGooglePlatform.userData = GoogleSignInUserData(
+          id: 'unicode_uid_⚡_9999',
+          email: 'hyper.athlete@sique.test',
+          displayName: '🏋️‍♂️ Coach Ultra $hugeString 🚀',
+          photoUrl:
+              'https://images.unsplash.com/photo-test?param=1&data=<script>',
+        );
 
-      final user = await authService.signInWithGoogle();
-      expect(user.googleUserId, equals('unicode_uid_⚡_9999'));
-      expect(user.displayName.startsWith('🏋️‍♂️ Coach Ultra'), isTrue);
-      expect(user.displayName.length, greaterThan(5000));
-      expect(user.photoUrl, contains('<script>'));
-    });
-
-    test(
-        'Concurrent getCurrentUser storm (30 calls) resolves deterministically',
-        () async {
-      fakeGooglePlatform.userData = const GoogleSignInUserData(
-        id: 'concurrent_user_1',
-        email: 'concurrent@sique.test',
-        displayName: 'Concurrent Athlete',
-      );
-      await authService.signInWithGoogle();
-
-      final futures = List.generate(
-        30,
-        (_) => authService.getCurrentUser(),
-      );
-
-      final results = await Future.wait(futures);
-
-      expect(results.length, equals(30));
-      for (final user in results) {
-        expect(user, isNotNull);
-        expect(user!.email, equals('concurrent@sique.test'));
-        expect(user.googleUserId, equals('concurrent_user_1'));
-      }
-    });
+        final user = await authService.signInWithGoogle();
+        expect(user.googleUserId, equals('unicode_uid_⚡_9999'));
+        expect(user.displayName.startsWith('🏋️‍♂️ Coach Ultra'), isTrue);
+        expect(user.displayName.length, greaterThan(5000));
+        expect(user.photoUrl, contains('<script>'));
+      },
+    );
 
     test(
-        'Concurrent Sign-In and Sign-Out operations complete safely without uncaught errors',
-        () async {
-      fakeGooglePlatform.userData = const GoogleSignInUserData(
-        id: 'race_user_1',
-        email: 'race@sique.test',
-        displayName: 'Race User',
-      );
-      fakeGooglePlatform.simulatedDelay = const Duration(milliseconds: 5);
+      'Concurrent getCurrentUser storm (30 calls) resolves deterministically',
+      () async {
+        fakeGooglePlatform.userData = const GoogleSignInUserData(
+          id: 'concurrent_user_1',
+          email: 'concurrent@sique.test',
+          displayName: 'Concurrent Athlete',
+        );
+        await authService.signInWithGoogle();
 
-      final signInFuture = authService.signInWithGoogle();
-      final signOutFuture = authService.signOut();
+        final futures = List.generate(30, (_) => authService.getCurrentUser());
 
-      // Both should complete without throwing unhandled exceptions
-      await Future.wait([
-        signInFuture.catchError((_) => UserAccount.guest),
-        signOutFuture,
-      ]);
+        final results = await Future.wait(futures);
 
-      expect(fakeGooglePlatform.signInCount, equals(1));
-      expect(fakeGooglePlatform.signOutCount, equals(1));
-    });
+        expect(results.length, equals(30));
+        for (final user in results) {
+          expect(user, isNotNull);
+          expect(user!.email, equals('concurrent@sique.test'));
+          expect(user.googleUserId, equals('concurrent_user_1'));
+        }
+      },
+    );
 
     test(
-        'Repeated login-logout cycles with SQLite persistence maintain state integrity',
-        () async {
-      final db = AppDatabase.inMemory();
-      addTearDown(db.close);
-      final authNotifier = AuthNotifier(db, authService);
+      'Concurrent Sign-In and Sign-Out operations complete safely without uncaught errors',
+      () async {
+        fakeGooglePlatform.userData = const GoogleSignInUserData(
+          id: 'race_user_1',
+          email: 'race@sique.test',
+          displayName: 'Race User',
+        );
+        fakeGooglePlatform.simulatedDelay = const Duration(milliseconds: 5);
 
-      fakeGooglePlatform.userData = const GoogleSignInUserData(
-        id: 'persist_user_1',
-        email: 'persist@sique.test',
-        displayName: 'Persist User',
-      );
+        final signInFuture = authService.signInWithGoogle();
+        final signOutFuture = authService.signOut();
 
-      for (var i = 0; i < 15; i++) {
-        // Sign In
-        final success = await authNotifier.signInWithGoogle();
-        expect(success, isTrue);
-        expect(authNotifier.state, isA<AuthAuthenticated>());
-        final saved = db.getAccountSession();
-        expect(saved, isNotNull);
-        expect(saved!.googleUserId, equals('persist_user_1'));
+        // Both should complete without throwing unhandled exceptions
+        await Future.wait([
+          signInFuture.catchError((_) => UserAccount.guest),
+          signOutFuture,
+        ]);
 
-        // Sign Out
-        await authNotifier.signOut();
-        expect(authNotifier.state, isA<AuthUnauthenticated>());
-        final cleared = db.getAccountSession();
-        expect(cleared, isNull);
-      }
-    });
+        expect(fakeGooglePlatform.signInCount, equals(1));
+        expect(fakeGooglePlatform.signOutCount, equals(1));
+      },
+    );
 
-    test('Unconfigured repository rejects sign-in cleanly with StateError',
-        () async {
-      final unconfiguredRepo = FirebaseAuthRepository(
-        db: authDb,
-        googleSignIn: googleSignIn,
-        isConfigured: false,
-      );
-      addTearDown(unconfiguredRepo.dispose);
+    test(
+      'Repeated login-logout cycles with SQLite persistence maintain state integrity',
+      () async {
+        final db = AppDatabase.inMemory();
+        addTearDown(db.close);
+        final container = ProviderContainer(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            authRepositoryProvider.overrideWithValue(authService),
+          ],
+        );
+        addTearDown(container.dispose);
+        final authNotifier = container.read(authNotifierProvider.notifier);
 
-      expect(unconfiguredRepo.isConfigured, isFalse);
-      await expectLater(
-        () => unconfiguredRepo.signInWithGoogle(),
-        throwsA(isA<StateError>()),
-      );
-    });
+        fakeGooglePlatform.userData = const GoogleSignInUserData(
+          id: 'persist_user_1',
+          email: 'persist@sique.test',
+          displayName: 'Persist User',
+        );
+
+        for (var i = 0; i < 15; i++) {
+          // Sign In
+          final success = await authNotifier.signInWithGoogle();
+          expect(success, isTrue);
+          expect(authNotifier.state, isA<AuthAuthenticated>());
+          final saved = db.getAccountSession();
+          expect(saved, isNotNull);
+          expect(saved!.googleUserId, equals('persist_user_1'));
+
+          // Sign Out
+          await authNotifier.signOut();
+          expect(authNotifier.state, isA<AuthUnauthenticated>());
+          final cleared = db.getAccountSession();
+          expect(cleared, isNull);
+        }
+      },
+    );
+
+    test(
+      'Unconfigured repository rejects sign-in cleanly with StateError',
+      () async {
+        final unconfiguredRepo = FirebaseAuthRepository(
+          db: authDb,
+          googleSignIn: googleSignIn,
+          isConfigured: false,
+        );
+        addTearDown(unconfiguredRepo.dispose);
+
+        expect(unconfiguredRepo.isConfigured, isFalse);
+        await expectLater(
+          () => unconfiguredRepo.signInWithGoogle(),
+          throwsA(isA<StateError>()),
+        );
+      },
+    );
   });
 }

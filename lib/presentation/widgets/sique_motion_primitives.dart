@@ -31,31 +31,36 @@ class _SiquePulseDotState extends State<SiquePulseDot>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
     _scale = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: 1.0, end: 1.18)
-            .chain(CurveTween(curve: Curves.easeInOut)),
+        tween: Tween(
+          begin: 1.0,
+          end: 1.18,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
         weight: 50,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 1.18, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeInOut)),
+        tween: Tween(
+          begin: 1.18,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
         weight: 50,
       ),
     ]).animate(_controller);
     _opacity = TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: 1.0, end: 0.72)
-            .chain(CurveTween(curve: Curves.easeInOut)),
+        tween: Tween(
+          begin: 1.0,
+          end: 0.72,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
         weight: 50,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: 0.72, end: 1.0)
-            .chain(CurveTween(curve: Curves.easeInOut)),
+        tween: Tween(
+          begin: 0.72,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
         weight: 50,
       ),
     ]).animate(_controller);
@@ -64,8 +69,9 @@ class _SiquePulseDotState extends State<SiquePulseDot>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final inWidgetTest =
-        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    final inWidgetTest = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('Test');
     if (MediaQuery.disableAnimationsOf(context) || inWidgetTest) {
       _controller.stop();
       _controller.value = 0.0;
@@ -94,10 +100,7 @@ class _SiquePulseDotState extends State<SiquePulseDot>
       return Container(
         width: widget.size,
         height: widget.size,
-        decoration: BoxDecoration(
-          color: widget.color,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle),
       );
     }
     return RepaintBoundary(
@@ -152,23 +155,24 @@ class _SiqueNumberTickState extends State<SiqueNumberTick>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
     _scale = _buildScaleAnimation(widget.peakScale);
   }
 
   Animation<double> _buildScaleAnimation(double peak) {
     return TweenSequence<double>([
       TweenSequenceItem(
-        tween: Tween(begin: 1.0, end: peak)
-            .chain(CurveTween(curve: AppMotion.stitchEaseOut)),
+        tween: Tween(
+          begin: 1.0,
+          end: peak,
+        ).chain(CurveTween(curve: AppMotion.stitchEaseOut)),
         weight: 42,
       ),
       TweenSequenceItem(
-        tween: Tween(begin: peak, end: 1.0)
-            .chain(CurveTween(curve: AppMotion.stitchEaseOut)),
+        tween: Tween(
+          begin: peak,
+          end: 1.0,
+        ).chain(CurveTween(curve: AppMotion.stitchEaseOut)),
         weight: 58,
       ),
     ]).animate(_controller);
@@ -274,8 +278,9 @@ class _SiqueAnimatedBarState extends State<SiqueAnimatedBar> {
   Widget build(BuildContext context) {
     final clamped = widget.fraction.clamp(0.0, 1.0);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final effectiveDuration =
-        disableAnimations ? Duration.zero : (widget.duration ?? AppMotion.data);
+    final effectiveDuration = disableAnimations
+        ? Duration.zero
+        : (widget.duration ?? AppMotion.data);
     final effectiveCurve = widget.curve ?? AppMotion.stitchEaseOut;
     final radius =
         widget.borderRadius ?? BorderRadius.circular(widget.thickness);
@@ -310,11 +315,7 @@ class _SiqueAnimatedBarState extends State<SiqueAnimatedBar> {
                               colors: [
                                 widget.color,
                                 widget.color,
-                                Color.lerp(
-                                      widget.color,
-                                      Colors.white,
-                                      0.42,
-                                    ) ??
+                                Color.lerp(widget.color, Colors.white, 0.42) ??
                                     widget.color,
                               ],
                               stops: const [0.0, 0.84, 1.0],
@@ -445,10 +446,7 @@ class _SiquePopBadgeState extends State<SiquePopBadge>
         animation: _controller,
         child: widget.child,
         builder: (context, child) {
-          return Transform.scale(
-            scale: _controller.value,
-            child: child,
-          );
+          return Transform.scale(scale: _controller.value, child: child);
         },
       ),
     );

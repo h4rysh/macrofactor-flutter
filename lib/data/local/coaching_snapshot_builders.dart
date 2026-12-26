@@ -109,17 +109,18 @@ class CoachingSnapshotBuilders {
 
     final double? protCompliance =
         (proteinTargetG != null && proteinTargetG > 0 && loggedDays > 0)
-            ? (avgP / proteinTargetG) * 100.0
-            : null;
+        ? (avgP / proteinTargetG) * 100.0
+        : null;
 
     final double? wkdyAvg = weekdayDays > 0 ? weekdayCals / weekdayDays : null;
     final double? wkndAvg = weekendDays > 0 ? weekendCals / weekendDays : null;
-    final double? wkndDelta =
-        (wkdyAvg != null && wkndAvg != null) ? (wkndAvg - wkdyAvg) : null;
+    final double? wkndDelta = (wkdyAvg != null && wkndAvg != null)
+        ? (wkndAvg - wkdyAvg)
+        : null;
     final double? wkndOvershootPct =
         (wkdyAvg != null && wkdyAvg > 0 && wkndDelta != null)
-            ? (wkndDelta / wkdyAvg) * 100.0
-            : null;
+        ? (wkndDelta / wkdyAvg) * 100.0
+        : null;
 
     return MacroAdherenceWindow(
       windowDays: windowDays,
@@ -270,7 +271,9 @@ class CoachingSnapshotBuilders {
     final latest = entries.last;
     BodyMeasurementEntry? previous;
     if (entries.length >= 2) {
-      previous = entries.reversed.skip(1).firstWhere(
+      previous = entries.reversed
+          .skip(1)
+          .firstWhere(
             (e) => latest.date.difference(e.date).inDays >= 7,
             orElse: () => entries[entries.length - 2],
           );
@@ -289,7 +292,8 @@ class CoachingSnapshotBuilders {
       }
     }
 
-    final double? bfPct = latest.bodyFatPct ??
+    final double? bfPct =
+        latest.bodyFatPct ??
         ((latest.waistCm != null && latest.neckCm != null && heightCm > 0)
             ? AnthropometricService.calculateNavyBodyFatPct(
                 isMale: isMale,
@@ -470,7 +474,8 @@ class CoachingSnapshotBuilders {
       median21 = sorted.length.isOdd
           ? sorted[mid].toDouble()
           : (sorted[mid - 1] + sorted[mid]) / 2.0;
-      avg21 = baselineSteps.fold<int>(0, (acc, v) => acc + v) /
+      avg21 =
+          baselineSteps.fold<int>(0, (acc, v) => acc + v) /
           baselineSteps.length;
     }
 
@@ -495,8 +500,9 @@ class CoachingSnapshotBuilders {
       if (RegExp(r'\b(travel|trip|flight|vacation|holiday)\b').hasMatch(n)) {
         tags.add('travel');
       }
-      if (RegExp(r'\b(restaurant|dinner\s+out|dining|party|wedding|social)\b')
-          .hasMatch(n)) {
+      if (RegExp(
+        r'\b(restaurant|dinner\s+out|dining|party|wedding|social)\b',
+      ).hasMatch(n)) {
         tags.add('dining_out');
       }
       if (RegExp(r'\b(sick|ill|fever|cold|flu|injury|unwell)\b').hasMatch(n)) {
@@ -505,8 +511,9 @@ class CoachingSnapshotBuilders {
       if (RegExp(r'\b(refeed|diet\s+break|cheat)\b').hasMatch(n)) {
         tags.add('refeed');
       }
-      if (RegExp(r'\b(salty|sodium|bloated|bloat|takeout|fast\s+food)\b')
-          .hasMatch(n)) {
+      if (RegExp(
+        r'\b(salty|sodium|bloated|bloat|takeout|fast\s+food)\b',
+      ).hasMatch(n)) {
         tags.add('high_sodium_meal');
       }
     }
@@ -545,15 +552,17 @@ class CoachingSnapshotBuilders {
       final custom = customGoals[def.id];
       final target = custom ?? (isMale ? def.rdaMale : def.rdaFemale);
       final stats = intakeById[def.id];
-      final avgDaily =
-          loggedDays > 0 ? ((stats?.totalAmt ?? 0.0) / loggedDays) : 0.0;
+      final avgDaily = loggedDays > 0
+          ? ((stats?.totalAmt ?? 0.0) / loggedDays)
+          : 0.0;
       final cov = (totalKcal > 0 && stats != null)
           ? (stats.covKcal / totalKcal).clamp(0.0, 1.0)
           : 0.0;
       sumCov += cov;
 
       final covAdjustedDaily = cov > 0 ? (avgDaily / cov) : avgDaily;
-      final isEligible = loggedDays >= 3 &&
+      final isEligible =
+          loggedDays >= 3 &&
           !excludedDeficitIds.contains(def.id) &&
           target > 0 &&
           cov >= 0.60 &&
@@ -576,8 +585,9 @@ class CoachingSnapshotBuilders {
           isCustomGoal: custom != null,
           coverageRatio: cov,
           pctRda: target > 0 ? (avgDaily / target) * 100.0 : 0.0,
-          coverageAdjustedPctRda:
-              target > 0 ? (covAdjustedDaily / target) * 100.0 : 0.0,
+          coverageAdjustedPctRda: target > 0
+              ? (covAdjustedDaily / target) * 100.0
+              : 0.0,
           deficitRatio: deficit,
           isEligibleDeficit: isEligible,
         ),
@@ -593,8 +603,9 @@ class CoachingSnapshotBuilders {
     return MicronutrientWindowSummary(
       windowDays: windowDays,
       loggedDays: loggedDays,
-      meanCoveragePct:
-          summaries.isNotEmpty ? (sumCov / summaries.length) * 100.0 : 0.0,
+      meanCoveragePct: summaries.isNotEmpty
+          ? (sumCov / summaries.length) * 100.0
+          : 0.0,
       nutrients: summaries,
       topDeficits: deficits,
       highSodiumDays: highSodiumDays,
@@ -675,7 +686,8 @@ class CoachingSnapshotBuilders {
       lastDietBreakOrRefeedDate: lastDietBreakOrRefeedDate,
       isIn14dGoalStartCooldown:
           programCreatedAt != null && _isWithin14Days(end, programCreatedAt),
-      isIn14dDietBreakOrRefeedCooldown: lastDietBreakOrRefeedDate != null &&
+      isIn14dDietBreakOrRefeedCooldown:
+          lastDietBreakOrRefeedDate != null &&
           _isWithin14Days(end, lastDietBreakOrRefeedDate!),
       recentCheckIns: allCheckInsUpToEnd.take(8).toList(),
       activeChallenges: activeChallenges,

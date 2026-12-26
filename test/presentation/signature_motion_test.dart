@@ -20,8 +20,9 @@ Widget _wrap(Widget child, {bool disableAnimations = false}) {
 
 void main() {
   group('SiqueRollingDigits', () {
-    testWidgets('renders exact text at rest and settles after increase',
-        (tester) async {
+    testWidgets('renders exact text at rest and settles after increase', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(const SiqueRollingDigits(text: '1,250 left', numericValue: 1250)),
       );
@@ -65,25 +66,24 @@ void main() {
   });
 
   group('SiqueAnimatedCheckmark', () {
-    testWidgets('renders and settles with animations enabled and disabled',
-        (tester) async {
+    testWidgets('renders and settles with animations enabled and disabled', (
+      tester,
+    ) async {
       await tester.pumpWidget(_wrap(const SiqueAnimatedCheckmark(size: 28)));
       await tester.pumpAndSettle();
       expect(find.byType(SiqueAnimatedCheckmark), findsOneWidget);
 
       await tester.pumpWidget(
-        _wrap(
-          const SiqueAnimatedCheckmark(size: 28),
-          disableAnimations: true,
-        ),
+        _wrap(const SiqueAnimatedCheckmark(size: 28), disableAnimations: true),
       );
       expect(find.byType(SiqueAnimatedCheckmark), findsOneWidget);
     });
   });
 
   group('MacroGaugeRing signature motion', () {
-    testWidgets('renders rolling digits and precision tick gauge cleanly',
-        (tester) async {
+    testWidgets('renders rolling digits and precision tick gauge cleanly', (
+      tester,
+    ) async {
       const consumed = NutritionalValues(
         calories: 1450,
         protein: 110,
@@ -106,8 +106,9 @@ void main() {
   });
 
   group('TimelineFoodCard magnetic swipe', () {
-    testWidgets('supports duplicate and delete callbacks cleanly',
-        (tester) async {
+    testWidgets('supports duplicate and delete callbacks cleanly', (
+      tester,
+    ) async {
       var duplicated = false;
       var deleted = false;
       final entry = DailyFoodLogEntry(

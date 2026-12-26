@@ -105,8 +105,12 @@ class DeficitMiningV2 {
     var totalLoggedDays = 0;
     var totalKcal7d = 0.0;
     try {
-      final rows =
-          foodStmt.select([proteinTargetG, userId, startDateStr, endDateStr]);
+      final rows = foodStmt.select([
+        proteinTargetG,
+        userId,
+        startDateStr,
+        endDateStr,
+      ]);
       if (rows.isNotEmpty) {
         final r = rows.first;
         proteinHitDays = (r['protein_hit_days'] as int?) ?? 0;

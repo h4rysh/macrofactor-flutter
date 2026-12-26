@@ -26,18 +26,22 @@ import 'package:sique/presentation/providers/workout_providers.dart';
 export 'lifestyle_providers.dart';
 
 /// Notifier managing active 7-day WeeklyMacroProgram and persistence.
-class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
-  WeeklyMacroProgramNotifier(this._ref) : super(_loadInitial(_ref));
+class WeeklyMacroProgramNotifier extends Notifier<WeeklyMacroProgram> {
+  @override
+  WeeklyMacroProgram build() {
+    ref.watch(userDataEpochProvider);
+    return _loadInitial(ref);
+  }
 
-  final Ref _ref;
   bool _isRegenerating = false;
 
   static bool _isProgramWithinSafeBounds(WeeklyMacroProgram program) {
     if (program.days.length != 7) return false;
     final isManual = program.mode == ProgramMode.manual;
     final minBound = isManual ? 400.0 : 800.0;
-    final maxBound =
-        isManual ? 10000.0 : WeeklyProgramBuilder.maxRebalanceDailyKcal;
+    final maxBound = isManual
+        ? 10000.0
+        : WeeklyProgramBuilder.maxRebalanceDailyKcal;
     if (!program.dailyAverageCalories.isFinite ||
         program.dailyAverageCalories < minBound ||
         program.dailyAverageCalories > maxBound) {
@@ -90,7 +94,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     WeeklyMacroProgram newProgram, {
     bool clearRebalanceSignature = true,
   }) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     if (clearRebalanceSignature) {
       db.setSetting('last_rebalance_week_signature', '');
       db.setSetting(
@@ -100,7 +104,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     }
     db.saveCoachingProgram(newProgram);
     state = newProgram;
-    _ref.read(cloudSyncStateProvider.notifier).syncRootState();
+    ref.read(cloudSyncStateProvider.notifier).syncRootState();
   }
 
   /// Immediately regenerates and persists weekly program when driving profile attributes change.
@@ -111,7 +115,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     if (_isRegenerating) return;
     _isRegenerating = true;
     try {
-      final expenditure = _ref.read(expenditureStateProvider);
+      final expenditure = ref.read(expenditureStateProvider);
       final currentProgram = state;
       final updatedProgram = CoachingEngine.buildWeeklyProgram(
         profile: profile,
@@ -140,17 +144,16 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     required DayAllocationType allocationType,
     required Set<int> workoutDays,
   }) {
-    final profile = _ref.read(userProfileProvider);
+    final profile = ref.read(userProfileProvider);
     final updatedProfile = profile.programMode == ProgramMode.collaborative
         ? profile
         : profile.copyWith(programMode: ProgramMode.collaborative);
     if (profile.programMode != ProgramMode.collaborative) {
-      _ref.read(userProfileProvider.notifier).updateProfile(
-            updatedProfile,
-            regenerateProgram: false,
-          );
+      ref
+          .read(userProfileProvider.notifier)
+          .updateProfile(updatedProfile, regenerateProgram: false);
     }
-    final expenditure = _ref.read(expenditureStateProvider);
+    final expenditure = ref.read(expenditureStateProvider);
     final updated = CoachingEngine.buildWeeklyProgram(
       profile: updatedProfile,
       expenditureKcal: expenditure.expenditureKcal,
@@ -174,31 +177,33 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     required double carbsGrams,
     required double fatGrams,
   }) {
-    final profile = _ref.read(userProfileProvider).copyWith(
+    final profile = ref
+        .read(userProfileProvider)
+        .copyWith(
           programMode: ProgramMode.manual,
           customCalories: calories,
           customProteinGrams: proteinGrams,
           customCarbsGrams: carbsGrams,
           customFatGrams: fatGrams,
         );
-    _ref.read(userProfileProvider.notifier).updateProfile(
-          profile,
-          regenerateProgram: false,
-        );
+    ref
+        .read(userProfileProvider.notifier)
+        .updateProfile(profile, regenerateProgram: false);
     regenerateFromProfile(profile);
   }
 
   void applyCheckIn(CheckInRecommendation recommendation) {
-    final db = _ref.read(databaseProvider);
-    final now = _ref.read(clockProvider)();
+    final db = ref.read(databaseProvider);
+    final now = ref.read(clockProvider)();
     final checkIn = CoachingCheckIn(
       id: 'chk_${now.millisecondsSinceEpoch}',
       checkInDate: now,
       previousCalories: recommendation.previousAverageCalories,
       recommendedCalories: recommendation.recommendedAverageCalories,
       expenditureKcal: recommendation.currentExpenditureKcal,
-      weightTrendKg: _ref.read(latestTrendWeightProvider)?.trendWeightKg ??
-          _ref.read(userProfileProvider).currentWeightKg,
+      weightTrendKg:
+          ref.read(latestTrendWeightProvider)?.trendWeightKg ??
+          ref.read(userProfileProvider).currentWeightKg,
       isAccepted: true,
       statusNote: recommendation.metabolicInsight,
       createdAt: now,
@@ -210,21 +215,22 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
 
     db.insertCoachingCheckIn(checkIn);
     updateProgram(recommendation.suggestedProgram);
-    _ref.invalidate(coachingCheckInHistoryProvider);
-    _ref.read(cloudSyncStateProvider.notifier).syncCheckIn(checkIn);
+    ref.invalidate(coachingCheckInHistoryProvider);
+    ref.read(cloudSyncStateProvider.notifier).syncCheckIn(checkIn);
   }
 
   void declineCheckIn(CheckInRecommendation recommendation) {
-    final db = _ref.read(databaseProvider);
-    final now = _ref.read(clockProvider)();
+    final db = ref.read(databaseProvider);
+    final now = ref.read(clockProvider)();
     final checkIn = CoachingCheckIn(
       id: 'chk_${now.millisecondsSinceEpoch}',
       checkInDate: now,
       previousCalories: recommendation.previousAverageCalories,
       recommendedCalories: recommendation.recommendedAverageCalories,
       expenditureKcal: recommendation.currentExpenditureKcal,
-      weightTrendKg: _ref.read(latestTrendWeightProvider)?.trendWeightKg ??
-          _ref.read(userProfileProvider).currentWeightKg,
+      weightTrendKg:
+          ref.read(latestTrendWeightProvider)?.trendWeightKg ??
+          ref.read(userProfileProvider).currentWeightKg,
       isAccepted: false,
       statusNote: 'Program retained without changes.',
       createdAt: now,
@@ -238,8 +244,8 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     // Defer check-in by updating lastCheckInDate to today
     final updated = state.copyWith(lastCheckInDate: now);
     updateProgram(updated);
-    _ref.invalidate(coachingCheckInHistoryProvider);
-    _ref.read(cloudSyncStateProvider.notifier).syncCheckIn(checkIn);
+    ref.invalidate(coachingCheckInHistoryProvider);
+    ref.read(cloudSyncStateProvider.notifier).syncCheckIn(checkIn);
   }
 
   /// Applies an accepted V2 check-in recommendation: persists [suggestedProgram],
@@ -247,12 +253,13 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
   /// `distributionMode`, `weeklyRateOfChangePct`), saves full rollback JSON
   /// snapshots, and rolls active challenges over to `proposedChallenges`.
   void applyCheckInV2(CheckInRecommendationV2 recommendation) {
-    final now = _ref.read(clockProvider)();
-    final previousProfile = _ref.read(userProfileProvider);
+    final now = ref.read(clockProvider)();
+    final previousProfile = ref.read(userProfileProvider);
     final nextProfile = recommendation.isManualMode
         ? null
-        : recommendation.suggestedProfile
-            .copyWith(allergies: previousProfile.allergies);
+        : recommendation.suggestedProfile.copyWith(
+            allergies: previousProfile.allergies,
+          );
     final nextProgram = recommendation.isManualMode
         ? state.copyWith(lastCheckInDate: now)
         : recommendation.suggestedProgram.copyWith(lastCheckInDate: now);
@@ -279,7 +286,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
   /// unchanged while rolling over weekly challenges and advancing `lastCheckInDate`
   /// with full rollback snapshots so Revert works symmetrically.
   void declineCheckInV2(CheckInRecommendationV2 recommendation) {
-    final now = _ref.read(clockProvider)();
+    final now = ref.read(clockProvider)();
     _commitV2CheckIn(
       recommendation: recommendation,
       now: now,
@@ -294,8 +301,9 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
         'programMode': recommendation.programMode.name,
         'keptCurrentProgram': true,
         'challengeSeed': recommendation.challengeSeed,
-        'proposedChallengeIds':
-            recommendation.proposedChallenges.map((c) => c.id).toList(),
+        'proposedChallengeIds': recommendation.proposedChallenges
+            .map((c) => c.id)
+            .toList(),
       }),
       nextProgram: state.copyWith(lastCheckInDate: now),
       nextProfile: null,
@@ -308,7 +316,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
   /// and profile locked, records a check-in with rollback snapshots, and rolls
   /// active challenges over to `recommendation.proposedChallenges`.
   void rolloverManualChallengesCheckIn(CheckInRecommendationV2 recommendation) {
-    final now = _ref.read(clockProvider)();
+    final now = ref.read(clockProvider)();
     _commitV2CheckIn(
       recommendation: recommendation,
       now: now,
@@ -323,8 +331,9 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
         'programMode': ProgramMode.manual.name,
         'manualChallengeRollover': true,
         'challengeSeed': recommendation.challengeSeed,
-        'proposedChallengeIds':
-            recommendation.proposedChallenges.map((c) => c.id).toList(),
+        'proposedChallengeIds': recommendation.proposedChallenges
+            .map((c) => c.id)
+            .toList(),
       }),
       nextProgram: state.copyWith(lastCheckInDate: now),
       nextProfile: null,
@@ -336,7 +345,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
   /// Manual-mode check-in CTA ("Skip This Week"): keeps calories/macros, profile,
   /// and existing active challenges untouched while advancing `lastCheckInDate`.
   void skipManualChallengesCheckIn(CheckInRecommendationV2 recommendation) {
-    final now = _ref.read(clockProvider)();
+    final now = ref.read(clockProvider)();
     _commitV2CheckIn(
       recommendation: recommendation,
       now: now,
@@ -376,12 +385,13 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     required List<WeeklyChallengeModel>? nextChallenges,
     required bool replaceChallenges,
   }) {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     final uid = db.currentUserId;
     final previousProgram = state;
-    final previousProfile = _ref.read(userProfileProvider);
-    final previousChallenges =
-        db.challengesDao.getActiveChallenges(userId: uid);
+    final previousProfile = ref.read(userProfileProvider);
+    final previousChallenges = db.challengesDao.getActiveChallenges(
+      userId: uid,
+    );
 
     final checkIn = CoachingCheckIn(
       id: _buildCheckInId(
@@ -427,17 +437,17 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     );
     state = nextProgram;
     if (nextProfile != null) {
-      _ref.read(userProfileProvider.notifier).setProfileState(nextProfile);
+      ref.read(userProfileProvider.notifier).setProfileState(nextProfile);
     }
     if (replaceChallenges) {
-      _refreshChallengesAfterRollover();
+      refreshChallengesAfterRollover();
     }
-    _ref.invalidate(coachingCheckInHistoryProvider);
-    final cloud = _ref.read(cloudSyncStateProvider.notifier);
+    ref.invalidate(coachingCheckInHistoryProvider);
+    final cloud = ref.read(cloudSyncStateProvider.notifier);
     cloud.syncCheckIn(checkIn);
     cloud.syncRootState();
-    if (replaceChallenges && _ref.exists(weeklyChallengesProvider)) {
-      for (final ch in _ref.read(weeklyChallengesProvider)) {
+    if (replaceChallenges && ref.read(weeklyChallengesProvider.exists)) {
+      for (final ch in ref.read(weeklyChallengesProvider)) {
         cloud.syncWeeklyChallenge(ch);
       }
     }
@@ -447,7 +457,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
   /// snapshots exist, atomically restoring `WeeklyMacroProgram`, `UserProfile`,
   /// and prior `WeeklyChallengeModel`s + progress while discarding new-week challenges.
   bool revertLastCheckIn() {
-    final db = _ref.read(databaseProvider);
+    final db = ref.read(databaseProvider);
     final uid = db.currentUserId;
     final history = db.getCoachingCheckIns(userId: uid);
     if (history.isEmpty) return false;
@@ -521,17 +531,17 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
       'rebalance_week_baseline_kcal',
       previousProgram.dailyAverageCalories.round().toString(),
     );
+    ref.read(userProfileProvider.notifier).setProfileState(previousProfile);
+    suppressNextChallengeInitSync(db, uid);
     state = previousProgram;
-    _ref.read(userProfileProvider.notifier).setProfileState(previousProfile);
-    if (_ref.exists(weeklyChallengesProvider)) {
-      _ref
-          .read(weeklyChallengesProvider.notifier)
-          .restoreSnapshotState(previousChallenges);
-    } else {
-      suppressNextChallengeInitSync(db, uid);
-    }
-    _ref.invalidate(coachingCheckInHistoryProvider);
-    final cloud = _ref.read(cloudSyncStateProvider.notifier);
+    // Notify any mounted WeeklyChallengesNotifier asynchronously so Riverpod 3
+    // never raises a CircularDependencyError while reverting inside this notifier.
+    final container = ref.container;
+    Future.microtask(() {
+      container.invalidate(weeklyChallengesProvider);
+    });
+    ref.invalidate(coachingCheckInHistoryProvider);
+    final cloud = ref.read(cloudSyncStateProvider.notifier);
     cloud.syncRootState();
     cloud.deleteCheckIn(latest.id);
     for (final cid in discardChallengeIds) {
@@ -548,7 +558,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     UserProfile profile,
   ) {
     return recommendation.signalSummary.trendWeightKg ??
-        _ref.read(latestTrendWeightProvider)?.trendWeightKg ??
+        ref.read(latestTrendWeightProvider)?.trendWeightKg ??
         profile.currentWeightKg;
   }
 
@@ -586,11 +596,11 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     return const [];
   }
 
-  void _refreshChallengesAfterRollover() {
-    final db = _ref.read(databaseProvider);
+  void refreshChallengesAfterRollover() {
+    final db = ref.read(databaseProvider);
     clearSuppressedChallengeInitSync(db, db.currentUserId);
-    if (_ref.exists(weeklyChallengesProvider)) {
-      _ref.read(weeklyChallengesProvider.notifier).reloadFromDb();
+    if (ref.read(weeklyChallengesProvider.exists)) {
+      ref.read(weeklyChallengesProvider.notifier).reloadFromDb();
     }
   }
 
@@ -603,9 +613,9 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
     double excludedWildcardSavingsKcal = 0.0,
     DateTime? weekMonday,
   }) {
-    final db = _ref.read(databaseProvider);
-    final profile = _ref.read(userProfileProvider);
-    final expenditure = _ref.read(expenditureStateProvider);
+    final db = ref.read(databaseProvider);
+    final profile = ref.read(userProfileProvider);
+    final expenditure = ref.read(expenditureStateProvider);
     final storedBaseline = double.tryParse(
       db.getSetting('rebalance_week_baseline_kcal', ''),
     );
@@ -641,7 +651,7 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
       excludedWildcardSavingsKcal: excludedWildcardSavingsKcal,
       baselineDailyCalories: baselineDaily,
     );
-    final now = _ref.read(clockProvider)();
+    final now = ref.read(clockProvider)();
     final sig = WeekRebalanceHelper.buildRebalanceSignature(
       weekMonday: weekMonday ?? WeekRebalanceHelper.mondayOfWeek(now),
       completedDaysCount: completedDaysCount,
@@ -655,11 +665,9 @@ class WeeklyMacroProgramNotifier extends StateNotifier<WeeklyMacroProgram> {
 
 /// Provider for active 7-day WeeklyMacroProgram.
 final weeklyMacroProgramProvider =
-    StateNotifierProvider<WeeklyMacroProgramNotifier, WeeklyMacroProgram>(
-        (ref) {
-  ref.watch(userDataEpochProvider);
-  return WeeklyMacroProgramNotifier(ref);
-});
+    NotifierProvider<WeeklyMacroProgramNotifier, WeeklyMacroProgram>(
+      WeeklyMacroProgramNotifier.new,
+    );
 
 /// Evaluates whether a weekly metabolic check-in is due and recommends adjustments.
 final coachingCheckInStatusProvider = Provider<CheckInRecommendation>((ref) {
@@ -681,8 +689,9 @@ final coachingCheckInStatusProvider = Provider<CheckInRecommendation>((ref) {
 
 /// Evaluates the multi-signal V2 weekly check-in recommendation including
 /// frozen modification branches and proposed weekly challenges.
-final checkInRecommendationV2Provider =
-    Provider<CheckInRecommendationV2>((ref) {
+final checkInRecommendationV2Provider = Provider<CheckInRecommendationV2>((
+  ref,
+) {
   ref.watch(userDataEpochProvider);
   final db = ref.watch(databaseProvider);
   final program = ref.watch(weeklyMacroProgramProvider);
@@ -700,11 +709,11 @@ final checkInRecommendationV2Provider =
   ref.watch(coachingCheckInHistoryProvider);
   final now = ref.watch(clockProvider)();
 
-  final snapshot = CoachingDataAggregator(db).aggregate(
-    userId: db.currentUserId,
-    asOfDate: now,
-  );
-  final proteinTargetG = snapshot.proteinTargetG ??
+  final snapshot = CoachingDataAggregator(
+    db,
+  ).aggregate(userId: db.currentUserId, asOfDate: now);
+  final proteinTargetG =
+      snapshot.proteinTargetG ??
       (profile.proteinPreference.gramsPerKg * profile.currentWeightKg);
   final mined = db.challengesDao.mineDeficitMetricsV2(
     userId: db.currentUserId,

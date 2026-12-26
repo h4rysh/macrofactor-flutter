@@ -99,7 +99,8 @@ class ChallengeProduceEvaluator {
 
   static bool _hasFoodsTable(CommonDatabase db) => db
       .select(
-          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;")
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods' LIMIT 1;",
+      )
       .isNotEmpty;
 
   static List<(String, double)> evalProduceDays(
@@ -177,8 +178,9 @@ class ChallengeProduceEvaluator {
       for (final r in stmt.select([userId, startStr, endStr])) {
         final name = (r['food_name'] as String?) ?? '';
         final cat = r['food_category'] as String?;
-        final matches =
-            wantVegetables ? isVegetable(name, cat) : isFruit(name, cat);
+        final matches = wantVegetables
+            ? isVegetable(name, cat)
+            : isFruit(name, cat);
         if (!matches) continue;
         final d = r['date'] as String;
         final key = normalizedBaseName(name);
@@ -249,7 +251,8 @@ class ChallengeProduceEvaluator {
     final startDate = DateTime.tryParse(startStr);
     if (startDate == null) return const [];
     final lookbackStart = ChallengeRuleEvaluator.fmtDate(
-        startDate.subtract(const Duration(days: 30)));
+      startDate.subtract(const Duration(days: 30)),
+    );
     final sql = _hasFoodsTable(db)
         ? '''
             SELECT fl.date, fl.food_id, fl.food_name, f.category AS food_category

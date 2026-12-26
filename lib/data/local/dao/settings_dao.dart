@@ -3,8 +3,7 @@ import 'package:sqlite3/common.dart';
 
 /// Data Access Object managing key-value application settings in `app_settings` scoped by user_id.
 class SettingsDao {
-  SettingsDao(this._db,
-      {this.userId = 'default_user', this._userIdProvider});
+  SettingsDao(this._db, {this.userId = 'default_user', this._userIdProvider});
 
   final CommonDatabase _db;
   String userId;
@@ -27,8 +26,9 @@ class SettingsDao {
   String getSetting(String key, String defaultValue, {String? userId}) {
     try {
       final scopedKey = _scopedKey(key, userId);
-      final stmt =
-          _db.prepare('SELECT value FROM app_settings WHERE key = ? LIMIT 1;');
+      final stmt = _db.prepare(
+        'SELECT value FROM app_settings WHERE key = ? LIMIT 1;',
+      );
       try {
         final effectiveUid = userId ?? effectiveUserId;
         var result = stmt.select([scopedKey]);

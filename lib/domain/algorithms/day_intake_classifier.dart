@@ -110,17 +110,17 @@ class ExpenditureDriverSummary {
 
   @override
   int get hashCode => Object.hash(
-        Object.hashAll(excludedPartialDays),
-        totalLoggedDays,
-        completeLoggedDays,
-        intentionalFastDays,
-        wildcardChallengeDays,
-        unloggedDays,
-        meanLoggedIntakeKcal,
-        intakeDeltaTrendKcal,
-        expenditureDeltaTrendKcal,
-        weightDeltaTrendKg,
-      );
+    Object.hashAll(excludedPartialDays),
+    totalLoggedDays,
+    completeLoggedDays,
+    intentionalFastDays,
+    wildcardChallengeDays,
+    unloggedDays,
+    meanLoggedIntakeKcal,
+    intakeDeltaTrendKcal,
+    expenditureDeltaTrendKcal,
+    weightDeltaTrendKg,
+  );
 }
 
 /// Pure deterministic classifier separating genuine full-log, intentional fast,
@@ -164,7 +164,8 @@ class DayIntakeClassifier {
     final safeCalories = (loggedCalories.isFinite && loggedCalories > 0.0)
         ? loggedCalories
         : 0.0;
-    final hasQualifyingFast = isFastCompleted &&
+    final hasQualifyingFast =
+        isFastCompleted &&
         (hasExtendedFastOverlap ||
             (overlappingFastHours != null &&
                 overlappingFastHours >= minExtendedFastHours));
@@ -209,9 +210,11 @@ class DayIntakeClassifier {
     }
 
     // 3b & 4. Past logged day heuristic against trailing intake baseline.
-    final effectiveMeals =
-        mealSlotCount > 0 ? mealSlotCount : (foodEntryCount > 0 ? 1 : 0);
-    final baseline = (trailingBaselineKcal != null &&
+    final effectiveMeals = mealSlotCount > 0
+        ? mealSlotCount
+        : (foodEntryCount > 0 ? 1 : 0);
+    final baseline =
+        (trailingBaselineKcal != null &&
             trailingBaselineKcal.isFinite &&
             trailingBaselineKcal > 0.0)
         ? trailingBaselineKcal

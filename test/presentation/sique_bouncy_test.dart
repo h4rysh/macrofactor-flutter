@@ -6,8 +6,9 @@ import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
 void main() {
   group('SiqueBouncy Widget Tests', () {
-    testWidgets('scales down on press and returns to 1.0 on release',
-        (tester) async {
+    testWidgets('scales down on press and returns to 1.0 on release', (
+      tester,
+    ) async {
       var tapped = false;
       await tester.pumpWidget(
         MaterialApp(
@@ -37,8 +38,9 @@ void main() {
       expect(transformWidget.transform.storage[0], closeTo(1.0, 0.01));
 
       // Press down
-      final gesture =
-          await tester.startGesture(tester.getCenter(find.text('Bouncy')));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Bouncy')),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
@@ -55,8 +57,9 @@ void main() {
       expect(transformWidget.transform.storage[0], closeTo(1.0, 0.01));
     });
 
-    testWidgets('enforces tactile minimum dwell time (80-100ms) with clock',
-        (tester) async {
+    testWidgets('enforces tactile minimum dwell time (80-100ms) with clock', (
+      tester,
+    ) async {
       final baseTime = DateTime(2026, 1, 1, 12, 0, 0);
 
       await withClock(Clock.fixed(baseTime), () async {
@@ -80,8 +83,9 @@ void main() {
         );
 
         // Tap down at t=0
-        final gesture =
-            await tester.startGesture(tester.getCenter(find.text('DwellTest')));
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.text('DwellTest')),
+        );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 40));
 
@@ -100,8 +104,9 @@ void main() {
       });
     });
 
-    testWidgets('semantics has button role, label, and responds to a11y tap',
-        (tester) async {
+    testWidgets('semantics has button role, label, and responds to a11y tap', (
+      tester,
+    ) async {
       var tapped = false;
       await tester.pumpWidget(
         MaterialApp(
@@ -134,8 +139,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('disableAnimations bypasses animation duration and dwell',
-        (tester) async {
+    testWidgets('disableAnimations bypasses animation duration and dwell', (
+      tester,
+    ) async {
       var tapped = false;
       await tester.pumpWidget(
         MediaQuery(
@@ -158,8 +164,9 @@ void main() {
         of: find.byType(SiqueBouncy),
         matching: find.byType(Transform),
       );
-      final gesture =
-          await tester.startGesture(tester.getCenter(find.text('NoAnim')));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('NoAnim')),
+      );
       await tester.pump();
       expect(
         tester.widget<Transform>(transformFinder).transform.storage[0],
@@ -171,8 +178,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('renders AppColors.activeBlue 2px focus ring on focus',
-        (tester) async {
+    testWidgets('renders AppColors.activeBlue 2px focus ring on focus', (
+      tester,
+    ) async {
       final focusNode = FocusNode();
       addTearDown(focusNode.dispose);
 
@@ -213,8 +221,9 @@ void main() {
       expect(border.top.width, 2.0);
     });
 
-    testWidgets('responds to ActivateIntent and ButtonActivateIntent',
-        (tester) async {
+    testWidgets('responds to ActivateIntent and ButtonActivateIntent', (
+      tester,
+    ) async {
       var activateCount = 0;
       final focusNode = FocusNode();
       addTearDown(focusNode.dispose);

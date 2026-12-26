@@ -13,8 +13,10 @@ class DatabaseMigrations {
 
   /// Applies necessary schema migrations and performance pragmas to the database.
   /// Returns `true` if any schema migration step executed.
-  static bool initializeAndMigrate(CommonDatabase db,
-      {bool isInMemory = false}) {
+  static bool initializeAndMigrate(
+    CommonDatabase db, {
+    bool isInMemory = false,
+  }) {
     // 1. Enforce SQLite runtime integrity and performance pragmas
     db.execute('PRAGMA foreign_keys = ON;');
     db.execute('PRAGMA busy_timeout = $busyTimeoutMs;');
@@ -127,13 +129,19 @@ class DatabaseMigrations {
   }
 
   /// Public test-friendly hook for transactional execution and rollback testing.
-  static void runStepForTest(CommonDatabase db, int targetVersion,
-      void Function(CommonDatabase) step) {
+  static void runStepForTest(
+    CommonDatabase db,
+    int targetVersion,
+    void Function(CommonDatabase) step,
+  ) {
     _runStep(db, targetVersion, step);
   }
 
-  static void _runStep(CommonDatabase db, int targetVersion,
-      void Function(CommonDatabase) step) {
+  static void _runStep(
+    CommonDatabase db,
+    int targetVersion,
+    void Function(CommonDatabase) step,
+  ) {
     db.execute('BEGIN TRANSACTION;');
     try {
       step(db);
@@ -193,48 +201,58 @@ class DatabaseMigrations {
 
     if (!columns.contains('diet_type')) {
       db.execute(
-          "ALTER TABLE user_profile ADD COLUMN diet_type TEXT NOT NULL DEFAULT 'standard';");
+        "ALTER TABLE user_profile ADD COLUMN diet_type TEXT NOT NULL DEFAULT 'standard';",
+      );
     }
     if (!columns.contains('calorie_floor_type')) {
       db.execute(
-          "ALTER TABLE user_profile ADD COLUMN calorie_floor_type TEXT NOT NULL DEFAULT 'standard';");
+        "ALTER TABLE user_profile ADD COLUMN calorie_floor_type TEXT NOT NULL DEFAULT 'standard';",
+      );
     }
     if (!columns.contains('lifting_experience')) {
       db.execute(
-          "ALTER TABLE user_profile ADD COLUMN lifting_experience TEXT NOT NULL DEFAULT 'beginner';");
+        "ALTER TABLE user_profile ADD COLUMN lifting_experience TEXT NOT NULL DEFAULT 'beginner';",
+      );
     }
     if (!columns.contains('cardio_experience')) {
       db.execute(
-          "ALTER TABLE user_profile ADD COLUMN cardio_experience TEXT NOT NULL DEFAULT 'beginner';");
+        "ALTER TABLE user_profile ADD COLUMN cardio_experience TEXT NOT NULL DEFAULT 'beginner';",
+      );
     }
     if (!columns.contains('body_fat_range')) {
       db.execute("ALTER TABLE user_profile ADD COLUMN body_fat_range TEXT;");
     }
     if (!columns.contains('weight_history_max')) {
       db.execute(
-          "ALTER TABLE user_profile ADD COLUMN weight_history_max REAL;");
+        "ALTER TABLE user_profile ADD COLUMN weight_history_max REAL;",
+      );
     }
     if (!columns.contains('distribution_mode')) {
       db.execute(
-          "ALTER TABLE user_profile ADD COLUMN distribution_mode TEXT NOT NULL DEFAULT 'even';");
+        "ALTER TABLE user_profile ADD COLUMN distribution_mode TEXT NOT NULL DEFAULT 'even';",
+      );
     }
     if (!columns.contains('recent_weight_trend')) {
       db.execute(
-          "ALTER TABLE user_profile ADD COLUMN recent_weight_trend TEXT NOT NULL DEFAULT 'stable';");
+        "ALTER TABLE user_profile ADD COLUMN recent_weight_trend TEXT NOT NULL DEFAULT 'stable';",
+      );
     }
     if (!columns.contains('exercise_frequency')) {
       db.execute(
-          "ALTER TABLE user_profile ADD COLUMN exercise_frequency TEXT NOT NULL DEFAULT '1-3';");
+        "ALTER TABLE user_profile ADD COLUMN exercise_frequency TEXT NOT NULL DEFAULT '1-3';",
+      );
     }
     if (!columns.contains('daily_activity')) {
       db.execute(
-          "ALTER TABLE user_profile ADD COLUMN daily_activity TEXT NOT NULL DEFAULT 'moderate';");
+        "ALTER TABLE user_profile ADD COLUMN daily_activity TEXT NOT NULL DEFAULT 'moderate';",
+      );
     }
 
     final sessionColumns = _getTableColumns(db, 'user_account_session');
     if (!sessionColumns.contains('auth_provider')) {
       db.execute(
-          "ALTER TABLE user_account_session ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'google.com';");
+        "ALTER TABLE user_account_session ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'google.com';",
+      );
     }
   }
 
@@ -251,7 +269,8 @@ class DatabaseMigrations {
       }
       if (!profileCols.contains('user_id')) {
         db.execute(
-            "ALTER TABLE user_profile ADD COLUMN user_id TEXT NOT NULL DEFAULT 'default_user';");
+          "ALTER TABLE user_profile ADD COLUMN user_id TEXT NOT NULL DEFAULT 'default_user';",
+        );
       }
     }
 
@@ -260,7 +279,8 @@ class DatabaseMigrations {
     if (foodLogCols.isNotEmpty) {
       if (!foodLogCols.contains('user_id')) {
         db.execute(
-            "ALTER TABLE food_logs ADD COLUMN user_id TEXT NOT NULL DEFAULT 'default_user';");
+          "ALTER TABLE food_logs ADD COLUMN user_id TEXT NOT NULL DEFAULT 'default_user';",
+        );
       }
       db.execute(
         'CREATE INDEX IF NOT EXISTS idx_food_logs_user_date ON food_logs(user_id, date, logged_at);',
@@ -298,9 +318,11 @@ class DatabaseMigrations {
       db.execute('DROP TABLE weight_logs;');
       db.execute('ALTER TABLE weight_logs_v3_temp RENAME TO weight_logs;');
       db.execute(
-          'CREATE INDEX IF NOT EXISTS idx_weight_logs_date ON weight_logs(date);');
+        'CREATE INDEX IF NOT EXISTS idx_weight_logs_date ON weight_logs(date);',
+      );
       db.execute(
-          'CREATE INDEX IF NOT EXISTS idx_weight_logs_user_date ON weight_logs(user_id, date);');
+        'CREATE INDEX IF NOT EXISTS idx_weight_logs_user_date ON weight_logs(user_id, date);',
+      );
     }
 
     // 4. Table-rebuild day_completions with composite PRIMARY KEY(user_id, date)
@@ -330,9 +352,11 @@ class DatabaseMigrations {
 
       db.execute('DROP TABLE day_completions;');
       db.execute(
-          'ALTER TABLE day_completions_v3_temp RENAME TO day_completions;');
+        'ALTER TABLE day_completions_v3_temp RENAME TO day_completions;',
+      );
       db.execute(
-          'CREATE INDEX IF NOT EXISTS idx_day_completions_date ON day_completions(date);');
+        'CREATE INDEX IF NOT EXISTS idx_day_completions_date ON day_completions(date);',
+      );
     }
 
     // 5. Table-rebuild expenditure_history with composite PRIMARY KEY(user_id, date)
@@ -364,7 +388,8 @@ class DatabaseMigrations {
 
       db.execute('DROP TABLE expenditure_history;');
       db.execute(
-          'ALTER TABLE expenditure_history_v3_temp RENAME TO expenditure_history;');
+        'ALTER TABLE expenditure_history_v3_temp RENAME TO expenditure_history;',
+      );
     }
   }
 
@@ -374,7 +399,8 @@ class DatabaseMigrations {
     if (coachingCols.isNotEmpty) {
       if (!coachingCols.contains('user_id')) {
         db.execute(
-            "ALTER TABLE coaching_check_ins ADD COLUMN user_id TEXT NOT NULL DEFAULT 'default_user';");
+          "ALTER TABLE coaching_check_ins ADD COLUMN user_id TEXT NOT NULL DEFAULT 'default_user';",
+        );
       }
       db.execute(
         'CREATE INDEX IF NOT EXISTS idx_coaching_check_ins_user_date ON coaching_check_ins(user_id, check_in_date);',
@@ -406,27 +432,33 @@ class DatabaseMigrations {
     if (profileCols.isNotEmpty) {
       if (!profileCols.contains('reverse_diet_pacing')) {
         db.execute(
-            "ALTER TABLE user_profile ADD COLUMN reverse_diet_pacing TEXT NOT NULL DEFAULT 'none';");
+          "ALTER TABLE user_profile ADD COLUMN reverse_diet_pacing TEXT NOT NULL DEFAULT 'none';",
+        );
       }
       if (!profileCols.contains('is_in_diet_break')) {
         db.execute(
-            'ALTER TABLE user_profile ADD COLUMN is_in_diet_break INTEGER NOT NULL DEFAULT 0;');
+          'ALTER TABLE user_profile ADD COLUMN is_in_diet_break INTEGER NOT NULL DEFAULT 0;',
+        );
       }
       if (!profileCols.contains('daily_water_target_ml')) {
         db.execute(
-            'ALTER TABLE user_profile ADD COLUMN daily_water_target_ml INTEGER NOT NULL DEFAULT 2500;');
+          'ALTER TABLE user_profile ADD COLUMN daily_water_target_ml INTEGER NOT NULL DEFAULT 2500;',
+        );
       }
       if (!profileCols.contains('default_fasting_protocol')) {
         db.execute(
-            "ALTER TABLE user_profile ADD COLUMN default_fasting_protocol TEXT NOT NULL DEFAULT 'none';");
+          "ALTER TABLE user_profile ADD COLUMN default_fasting_protocol TEXT NOT NULL DEFAULT 'none';",
+        );
       }
       if (!profileCols.contains('peri_workout_timing_enabled')) {
         db.execute(
-            'ALTER TABLE user_profile ADD COLUMN peri_workout_timing_enabled INTEGER NOT NULL DEFAULT 0;');
+          'ALTER TABLE user_profile ADD COLUMN peri_workout_timing_enabled INTEGER NOT NULL DEFAULT 0;',
+        );
       }
       if (!profileCols.contains('neck_circumference_cm')) {
         db.execute(
-            'ALTER TABLE user_profile ADD COLUMN neck_circumference_cm REAL;');
+          'ALTER TABLE user_profile ADD COLUMN neck_circumference_cm REAL;',
+        );
       }
     }
 
@@ -435,19 +467,23 @@ class DatabaseMigrations {
     if (coachingCols.isNotEmpty) {
       if (!coachingCols.contains('raw_calorie_delta')) {
         db.execute(
-            'ALTER TABLE coaching_check_ins ADD COLUMN raw_calorie_delta REAL;');
+          'ALTER TABLE coaching_check_ins ADD COLUMN raw_calorie_delta REAL;',
+        );
       }
       if (!coachingCols.contains('damped_calorie_delta')) {
         db.execute(
-            'ALTER TABLE coaching_check_ins ADD COLUMN damped_calorie_delta REAL;');
+          'ALTER TABLE coaching_check_ins ADD COLUMN damped_calorie_delta REAL;',
+        );
       }
       if (!coachingCols.contains('was_clamped')) {
         db.execute(
-            'ALTER TABLE coaching_check_ins ADD COLUMN was_clamped INTEGER NOT NULL DEFAULT 0;');
+          'ALTER TABLE coaching_check_ins ADD COLUMN was_clamped INTEGER NOT NULL DEFAULT 0;',
+        );
       }
       if (!coachingCols.contains('silent_recomp_detected')) {
         db.execute(
-            'ALTER TABLE coaching_check_ins ADD COLUMN silent_recomp_detected INTEGER NOT NULL DEFAULT 0;');
+          'ALTER TABLE coaching_check_ins ADD COLUMN silent_recomp_detected INTEGER NOT NULL DEFAULT 0;',
+        );
       }
     }
   }
@@ -466,17 +502,17 @@ class DatabaseMigrations {
     // fresh in-memory databases and upgraded v5->v6 users have RDAs ready immediately.
     const nutrientSeeds =
         <(int, String, String, String, String, double, double, double?)>[
-      (1, 'iron', 'Iron', 'mineral', 'mg', 19.0, 29.0, 45.0),
-      (2, 'calcium', 'Calcium', 'mineral', 'mg', 1000.0, 1000.0, 2500.0),
-      (3, 'potassium', 'Potassium', 'mineral', 'mg', 3500.0, 3500.0, null),
-      (4, 'sodium', 'Sodium', 'mineral', 'mg', 2000.0, 2000.0, 2300.0),
-      (5, 'vitamin_c', 'Vitamin C', 'vitamin', 'mg', 80.0, 65.0, 2000.0),
-      (6, 'vitamin_d', 'Vitamin D', 'vitamin', 'IU', 600.0, 600.0, 4000.0),
-      (7, 'vitamin_b12', 'Vitamin B12', 'vitamin', 'mcg', 2.2, 2.2, null),
-      (8, 'magnesium', 'Magnesium', 'mineral', 'mg', 440.0, 370.0, null),
-      (9, 'zinc', 'Zinc', 'mineral', 'mg', 17.0, 13.2, 40.0),
-      (10, 'folate', 'Folate (B9)', 'vitamin', 'mcg', 300.0, 220.0, 1000.0),
-    ];
+          (1, 'iron', 'Iron', 'mineral', 'mg', 19.0, 29.0, 45.0),
+          (2, 'calcium', 'Calcium', 'mineral', 'mg', 1000.0, 1000.0, 2500.0),
+          (3, 'potassium', 'Potassium', 'mineral', 'mg', 3500.0, 3500.0, null),
+          (4, 'sodium', 'Sodium', 'mineral', 'mg', 2000.0, 2000.0, 2300.0),
+          (5, 'vitamin_c', 'Vitamin C', 'vitamin', 'mg', 80.0, 65.0, 2000.0),
+          (6, 'vitamin_d', 'Vitamin D', 'vitamin', 'IU', 600.0, 600.0, 4000.0),
+          (7, 'vitamin_b12', 'Vitamin B12', 'vitamin', 'mcg', 2.2, 2.2, null),
+          (8, 'magnesium', 'Magnesium', 'mineral', 'mg', 440.0, 370.0, null),
+          (9, 'zinc', 'Zinc', 'mineral', 'mg', 17.0, 13.2, 40.0),
+          (10, 'folate', 'Folate (B9)', 'vitamin', 'mcg', 300.0, 220.0, 1000.0),
+        ];
 
     final stmt = db.prepare('''
       INSERT OR IGNORE INTO nutrient_definitions (
@@ -516,42 +552,105 @@ class DatabaseMigrations {
     // Expand nutrient_definitions from 10 to 36 biomarkers (Vitamins, Minerals, Lipids, Amino Acids)
     const v7Nutrients =
         <(int, String, String, String, String, double, double, double?)>[
-      (11, 'vitamin_a', 'Vitamin A', 'vitamin', 'mcg', 1000.0, 840.0, 3000.0),
-      (12, 'vitamin_e', 'Vitamin E', 'vitamin', 'mg', 10.0, 10.0, 1000.0),
-      (13, 'vitamin_k', 'Vitamin K', 'vitamin', 'mcg', 55.0, 55.0, null),
-      (14, 'vitamin_b1', 'Thiamine (B1)', 'vitamin', 'mg', 1.4, 1.4, null),
-      (15, 'vitamin_b2', 'Riboflavin (B2)', 'vitamin', 'mg', 2.0, 1.9, null),
-      (16, 'vitamin_b3', 'Niacin (B3)', 'vitamin', 'mg', 14.0, 11.0, 35.0),
-      (
-        17,
-        'vitamin_b5',
-        'Pantothenic Acid (B5)',
-        'vitamin',
-        'mg',
-        5.0,
-        5.0,
-        null
-      ),
-      (18, 'vitamin_b6', 'Vitamin B6', 'vitamin', 'mg', 1.9, 1.9, 100.0),
-      (19, 'biotin', 'Biotin (B7)', 'vitamin', 'mcg', 30.0, 30.0, null),
-      (20, 'choline', 'Choline', 'vitamin', 'mg', 550.0, 425.0, 3500.0),
-      (21, 'phosphorus', 'Phosphorus', 'mineral', 'mg', 1000.0, 1000.0, 4000.0),
-      (22, 'copper', 'Copper', 'mineral', 'mg', 1.7, 1.7, 10.0),
-      (23, 'manganese', 'Manganese', 'mineral', 'mg', 4.0, 4.0, 11.0),
-      (24, 'selenium', 'Selenium', 'mineral', 'mcg', 40.0, 40.0, 400.0),
-      (25, 'iodine', 'Iodine', 'mineral', 'mcg', 140.0, 140.0, 1100.0),
-      (26, 'chromium', 'Chromium', 'mineral', 'mcg', 50.0, 50.0, null),
-      (27, 'omega3_ala', 'Omega-3 (ALA)', 'lipid', 'g', 1.6, 1.1, null),
-      (28, 'omega3_epa', 'Omega-3 (EPA)', 'lipid', 'mg', 250.0, 250.0, null),
-      (29, 'omega3_dha', 'Omega-3 (DHA)', 'lipid', 'mg', 250.0, 250.0, null),
-      (30, 'omega6_la', 'Omega-6 (LA)', 'lipid', 'g', 17.0, 12.0, null),
-      (31, 'saturated_fat', 'Saturated Fat', 'lipid', 'g', 22.0, 20.0, 25.0),
-      (32, 'cholesterol', 'Cholesterol', 'lipid', 'mg', 300.0, 300.0, 300.0),
-      (33, 'leucine', 'Leucine', 'amino', 'g', 2.7, 2.3, null),
-      (34, 'isoleucine', 'Isoleucine', 'amino', 'g', 1.4, 1.2, null),
-      (35, 'valine', 'Valine', 'amino', 'g', 1.8, 1.5, null),
-      (36, 'lysine', 'Lysine', 'amino', 'g', 2.1, 1.8, null),
-    ];
+          (
+            11,
+            'vitamin_a',
+            'Vitamin A',
+            'vitamin',
+            'mcg',
+            1000.0,
+            840.0,
+            3000.0,
+          ),
+          (12, 'vitamin_e', 'Vitamin E', 'vitamin', 'mg', 10.0, 10.0, 1000.0),
+          (13, 'vitamin_k', 'Vitamin K', 'vitamin', 'mcg', 55.0, 55.0, null),
+          (14, 'vitamin_b1', 'Thiamine (B1)', 'vitamin', 'mg', 1.4, 1.4, null),
+          (
+            15,
+            'vitamin_b2',
+            'Riboflavin (B2)',
+            'vitamin',
+            'mg',
+            2.0,
+            1.9,
+            null,
+          ),
+          (16, 'vitamin_b3', 'Niacin (B3)', 'vitamin', 'mg', 14.0, 11.0, 35.0),
+          (
+            17,
+            'vitamin_b5',
+            'Pantothenic Acid (B5)',
+            'vitamin',
+            'mg',
+            5.0,
+            5.0,
+            null,
+          ),
+          (18, 'vitamin_b6', 'Vitamin B6', 'vitamin', 'mg', 1.9, 1.9, 100.0),
+          (19, 'biotin', 'Biotin (B7)', 'vitamin', 'mcg', 30.0, 30.0, null),
+          (20, 'choline', 'Choline', 'vitamin', 'mg', 550.0, 425.0, 3500.0),
+          (
+            21,
+            'phosphorus',
+            'Phosphorus',
+            'mineral',
+            'mg',
+            1000.0,
+            1000.0,
+            4000.0,
+          ),
+          (22, 'copper', 'Copper', 'mineral', 'mg', 1.7, 1.7, 10.0),
+          (23, 'manganese', 'Manganese', 'mineral', 'mg', 4.0, 4.0, 11.0),
+          (24, 'selenium', 'Selenium', 'mineral', 'mcg', 40.0, 40.0, 400.0),
+          (25, 'iodine', 'Iodine', 'mineral', 'mcg', 140.0, 140.0, 1100.0),
+          (26, 'chromium', 'Chromium', 'mineral', 'mcg', 50.0, 50.0, null),
+          (27, 'omega3_ala', 'Omega-3 (ALA)', 'lipid', 'g', 1.6, 1.1, null),
+          (
+            28,
+            'omega3_epa',
+            'Omega-3 (EPA)',
+            'lipid',
+            'mg',
+            250.0,
+            250.0,
+            null,
+          ),
+          (
+            29,
+            'omega3_dha',
+            'Omega-3 (DHA)',
+            'lipid',
+            'mg',
+            250.0,
+            250.0,
+            null,
+          ),
+          (30, 'omega6_la', 'Omega-6 (LA)', 'lipid', 'g', 17.0, 12.0, null),
+          (
+            31,
+            'saturated_fat',
+            'Saturated Fat',
+            'lipid',
+            'g',
+            22.0,
+            20.0,
+            25.0,
+          ),
+          (
+            32,
+            'cholesterol',
+            'Cholesterol',
+            'lipid',
+            'mg',
+            300.0,
+            300.0,
+            300.0,
+          ),
+          (33, 'leucine', 'Leucine', 'amino', 'g', 2.7, 2.3, null),
+          (34, 'isoleucine', 'Isoleucine', 'amino', 'g', 1.4, 1.2, null),
+          (35, 'valine', 'Valine', 'amino', 'g', 1.8, 1.5, null),
+          (36, 'lysine', 'Lysine', 'amino', 'g', 2.1, 1.8, null),
+        ];
 
     final stmt = db.prepare('''
       INSERT OR IGNORE INTO nutrient_definitions (

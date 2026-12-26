@@ -149,7 +149,8 @@ class BackupCodec {
 
     if (decoded['app'] != appSignature) {
       throw const FormatException(
-          'Invalid backup file: missing Sique app signature');
+        'Invalid backup file: missing Sique app signature',
+      );
     }
 
     final rawSchema = decoded['schemaVersion'];
@@ -158,7 +159,8 @@ class BackupCodec {
         schemaVersion < 1 ||
         schemaVersion > currentSchemaVersion) {
       throw FormatException(
-          'Incompatible backup schema version: ${schemaVersion ?? "unknown"} (Supported: <= $currentSchemaVersion)');
+        'Incompatible backup schema version: ${schemaVersion ?? "unknown"} (Supported: <= $currentSchemaVersion)',
+      );
     }
 
     UserProfile? profile;
@@ -197,7 +199,8 @@ class BackupCodec {
       final list = decoded['workoutSessions'] as List;
       if (list.length > maxWorkoutSessions) {
         throw const FormatException(
-            'Backup exceeds maximum workout sessions cap.');
+          'Backup exceeds maximum workout sessions cap.',
+        );
       }
       for (final item in list) {
         if (item is Map<String, dynamic>) {
@@ -211,37 +214,40 @@ class BackupCodec {
       final list = decoded['expenditureHistory'] as List;
       if (list.length > maxExpenditureHistory) {
         throw const FormatException(
-            'Backup exceeds maximum expenditure history cap.');
+          'Backup exceeds maximum expenditure history cap.',
+        );
       }
       for (final item in list) {
         if (item is Map<String, dynamic>) {
-          expenditureHistory.add(ExpenditureRecord(
-            date: item['date'] as String,
-            expenditureKcal: _clampFinite(
-              item['expenditure_kcal'] as num?,
-              500.0,
-              15000.0,
-              fallback: 2000.0,
+          expenditureHistory.add(
+            ExpenditureRecord(
+              date: item['date'] as String,
+              expenditureKcal: _clampFinite(
+                item['expenditure_kcal'] as num?,
+                500.0,
+                15000.0,
+                fallback: 2000.0,
+              ),
+              trendWeightKg: _clampFinite(
+                item['trend_weight_kg'] as num?,
+                20.0,
+                350.0,
+                fallback: 70.0,
+              ),
+              variance: _clampFinite(
+                item['variance'] as num?,
+                0.0,
+                1000000.0,
+                fallback: 100.0,
+              ),
+              confidence: _clampFinite(
+                item['confidence'] as num?,
+                0.0,
+                1.0,
+                fallback: 0.0,
+              ),
             ),
-            trendWeightKg: _clampFinite(
-              item['trend_weight_kg'] as num?,
-              20.0,
-              350.0,
-              fallback: 70.0,
-            ),
-            variance: _clampFinite(
-              item['variance'] as num?,
-              0.0,
-              1000000.0,
-              fallback: 100.0,
-            ),
-            confidence: _clampFinite(
-              item['confidence'] as num?,
-              0.0,
-              1.0,
-              fallback: 0.0,
-            ),
-          ));
+          );
         }
       }
     }
@@ -251,7 +257,8 @@ class BackupCodec {
       final list = decoded['coachingCheckIns'] as List;
       if (list.length > maxCoachingCheckIns) {
         throw const FormatException(
-            'Backup exceeds maximum coaching check-ins cap.');
+          'Backup exceeds maximum coaching check-ins cap.',
+        );
       }
       for (final item in list) {
         if (item is Map<String, dynamic>) {
@@ -265,7 +272,8 @@ class BackupCodec {
       final rawMap = decoded['dayCompletions'] as Map;
       if (rawMap.length > maxDayCompletions) {
         throw const FormatException(
-            'Backup exceeds maximum day completions cap.');
+          'Backup exceeds maximum day completions cap.',
+        );
       }
       rawMap.forEach((k, v) {
         if (k is String && v is bool) {
@@ -292,7 +300,8 @@ class BackupCodec {
       final list = decoded['bodyMeasurements'] as List;
       if (list.length > maxBodyMeasurements) {
         throw const FormatException(
-            'Backup exceeds maximum body measurements cap.');
+          'Backup exceeds maximum body measurements cap.',
+        );
       }
       for (final item in list) {
         if (item is Map<String, dynamic>) {
@@ -306,7 +315,8 @@ class BackupCodec {
       final list = decoded['weeklyChallenges'] as List;
       if (list.length > maxWeeklyChallenges) {
         throw const FormatException(
-            'Backup exceeds maximum weekly challenges cap.');
+          'Backup exceeds maximum weekly challenges cap.',
+        );
       }
       for (final item in list) {
         if (item is Map<String, dynamic>) {
@@ -333,7 +343,8 @@ class BackupCodec {
       final list = decoded['fastingSessions'] as List;
       if (list.length > maxFastingSessions) {
         throw const FormatException(
-            'Backup exceeds maximum fasting sessions cap.');
+          'Backup exceeds maximum fasting sessions cap.',
+        );
       }
       for (final item in list) {
         if (item is Map<String, dynamic>) {
@@ -347,7 +358,8 @@ class BackupCodec {
       final list = decoded['customRecipes'] as List;
       if (list.length > maxCustomRecipes) {
         throw const FormatException(
-            'Backup exceeds maximum custom recipes cap.');
+          'Backup exceeds maximum custom recipes cap.',
+        );
       }
       for (final item in list) {
         if (item is Map<String, dynamic>) {
@@ -378,8 +390,9 @@ class BackupCodec {
             v is String &&
             v.trim().isNotEmpty &&
             dayNotes.length < 10000) {
-          final safeNote =
-              v.trim().length > 1000 ? v.trim().substring(0, 1000) : v.trim();
+          final safeNote = v.trim().length > 1000
+              ? v.trim().substring(0, 1000)
+              : v.trim();
           dayNotes[k] = safeNote;
         }
       });
@@ -406,7 +419,8 @@ class BackupCodec {
       final list = decoded['dailyBiometrics'] as List;
       if (list.length > maxDailyBiometrics) {
         throw const FormatException(
-            'Backup exceeds maximum daily biometrics cap.');
+          'Backup exceeds maximum daily biometrics cap.',
+        );
       }
       for (final item in list) {
         if (item is Map<String, dynamic> && item['date'] is String) {
@@ -459,44 +473,73 @@ class BackupCodec {
   static UserProfile profileFromMap(Map<String, dynamic> map) {
     final p = UserProfile.fromMap(map);
     return p.copyWith(
-      currentWeightKg:
-          _clampFinite(p.currentWeightKg, 20.0, 350.0, fallback: 70.0),
-      targetWeightKg:
-          _clampFinite(p.targetWeightKg, 20.0, 350.0, fallback: 70.0),
+      currentWeightKg: _clampFinite(
+        p.currentWeightKg,
+        20.0,
+        350.0,
+        fallback: 70.0,
+      ),
+      targetWeightKg: _clampFinite(
+        p.targetWeightKg,
+        20.0,
+        350.0,
+        fallback: 70.0,
+      ),
       heightCm: _clampFinite(p.heightCm, 80.0, 260.0, fallback: 170.0),
       age: _clampFinite(p.age, 13.0, 120.0, fallback: 28.0).round(),
-      weeklyRateOfChangePct:
-          _clampFinite(p.weeklyRateOfChangePct, -2.5, 2.5, fallback: 0.0),
-      calorieFloor:
-          _clampFinite(p.calorieFloor, 800.0, 6000.0, fallback: 1200.0),
+      weeklyRateOfChangePct: _clampFinite(
+        p.weeklyRateOfChangePct,
+        -2.5,
+        2.5,
+        fallback: 0.0,
+      ),
+      calorieFloor: _clampFinite(
+        p.calorieFloor,
+        800.0,
+        6000.0,
+        fallback: 1200.0,
+      ),
       baselineExpenditureKcal: _clampFinite(
-          p.baselineExpenditureKcal, 800.0, 8000.0,
-          fallback: 2200.0),
+        p.baselineExpenditureKcal,
+        800.0,
+        8000.0,
+        fallback: 2200.0,
+      ),
       customCalories: _clampOptionalFinite(p.customCalories, 800.0, 8000.0),
-      customProteinGrams:
-          _clampOptionalFinite(p.customProteinGrams, 20.0, 600.0),
+      customProteinGrams: _clampOptionalFinite(
+        p.customProteinGrams,
+        20.0,
+        600.0,
+      ),
       customCarbsGrams: _clampOptionalFinite(p.customCarbsGrams, 0.0, 1500.0),
       customFatGrams: _clampOptionalFinite(p.customFatGrams, 10.0, 400.0),
-      dailyWaterTargetMl:
-          _clampFinite(p.dailyWaterTargetMl, 500.0, 10000.0, fallback: 2500.0)
-              .round(),
-      neckCircumferenceCm:
-          _clampOptionalFinite(p.neckCircumferenceCm, 20.0, 80.0),
+      dailyWaterTargetMl: _clampFinite(
+        p.dailyWaterTargetMl,
+        500.0,
+        10000.0,
+        fallback: 2500.0,
+      ).round(),
+      neckCircumferenceCm: _clampOptionalFinite(
+        p.neckCircumferenceCm,
+        20.0,
+        80.0,
+      ),
     );
   }
 
   // --- Weight Mapping ---
 
   static Map<String, dynamic> weightToMap(ScaleWeightEntry w) => {
-        'date': formatLocalDate(w.date),
-        'weightKg': w.weightKg,
-        'note': w.note,
-        'source': w.source,
-      };
+    'date': formatLocalDate(w.date),
+    'weightKg': w.weightKg,
+    'note': w.note,
+    'source': w.source,
+  };
 
   static ScaleWeightEntry weightFromMap(Map<String, dynamic> map) =>
       ScaleWeightEntry(
-        date: DateTime.tryParse(map['date']?.toString() ?? '') ??
+        date:
+            DateTime.tryParse(map['date']?.toString() ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
         weightKg: _clampFinite(
           map['weightKg'] as num?,
@@ -511,25 +554,25 @@ class BackupCodec {
   // --- Food Log Mapping ---
 
   static Map<String, dynamic> foodLogToMap(FoodLogEntry e) => {
-        'id': e.id,
-        'date': e.date,
-        'mealType': e.mealType.name,
-        'foodId': e.foodId,
-        'foodName': e.foodName,
-        'servingQuantity': e.servingQuantity,
-        'unitName': e.unitName,
-        'gramWeight': e.gramWeight,
-        'calories': e.calories,
-        'protein': e.protein,
-        'carbs': e.carbs,
-        'fat': e.fat,
-        'fiber': e.fiber,
-        'oilModifier': e.oilModifier.displayName,
-        'loggedAt': e.loggedAt.toIso8601String(),
-        'iconSvg': e.iconSvg,
-        if (e.syncUuid != null) 'syncUuid': e.syncUuid,
-        if (e.updatedAt != null) 'updatedAt': e.updatedAt!.toIso8601String(),
-      };
+    'id': e.id,
+    'date': e.date,
+    'mealType': e.mealType.name,
+    'foodId': e.foodId,
+    'foodName': e.foodName,
+    'servingQuantity': e.servingQuantity,
+    'unitName': e.unitName,
+    'gramWeight': e.gramWeight,
+    'calories': e.calories,
+    'protein': e.protein,
+    'carbs': e.carbs,
+    'fat': e.fat,
+    'fiber': e.fiber,
+    'oilModifier': e.oilModifier.displayName,
+    'loggedAt': e.loggedAt.toIso8601String(),
+    'iconSvg': e.iconSvg,
+    if (e.syncUuid != null) 'syncUuid': e.syncUuid,
+    if (e.updatedAt != null) 'updatedAt': e.updatedAt!.toIso8601String(),
+  };
 
   static FoodLogEntry foodLogFromMap(Map<String, dynamic> map) {
     final oilMod = OilModifier.values.firstWhere(
@@ -553,24 +596,29 @@ class BackupCodec {
       mealType: meal,
       foodId: (map['foodId'] as num?)?.toInt() ?? 0,
       foodName: rawName.length > 200 ? rawName.substring(0, 200) : rawName,
-      servingQuantity:
-          ((map['servingQuantity'] as num).toDouble()).clamp(0.01, 500.0),
+      servingQuantity: ((map['servingQuantity'] as num).toDouble()).clamp(
+        0.01,
+        500.0,
+      ),
       unitName: map['unitName'] as String? ?? 'serving',
-      gramWeight: (((map['gramWeight'] as num?)?.toDouble()) ?? 100.0)
-          .clamp(0.1, 20000.0),
+      gramWeight: (((map['gramWeight'] as num?)?.toDouble()) ?? 100.0).clamp(
+        0.1,
+        20000.0,
+      ),
       calories: clampedCalories,
       protein: clampedProtein,
       carbs: clampedCarbs,
       fat: clampedFat,
       fiber: clampedFiber,
       oilModifier: oilMod,
-      loggedAt: DateTime.tryParse(map['loggedAt']?.toString() ?? '') ??
+      loggedAt:
+          DateTime.tryParse(map['loggedAt']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       iconSvg: map['iconSvg'] as String? ?? 'i1.svg',
       syncUuid:
           map['syncUuid'] is String && (map['syncUuid'] as String).isNotEmpty
-              ? map['syncUuid'] as String
-              : null,
+          ? map['syncUuid'] as String
+          : null,
       updatedAt: map['updatedAt'] != null
           ? DateTime.tryParse(map['updatedAt'].toString())
           : null,

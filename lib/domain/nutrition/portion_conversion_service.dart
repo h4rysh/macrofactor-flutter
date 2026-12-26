@@ -332,29 +332,30 @@ class PortionConversionService {
       list.add(food.defaultPortionUnit);
     }
     if (!list.any((u) => u.unitName.toLowerCase().contains('gram'))) {
-      list.add(PortionUnit(
-        id: 0,
-        foodId: food.id,
-        unitName: 'Grams',
-        gramWeight: 1.0,
-      ));
+      list.add(
+        PortionUnit(id: 0, foodId: food.id, unitName: 'Grams', gramWeight: 1.0),
+      );
     }
     if (_isScoopableOrLiquid(food)) {
       if (!list.any((u) => u.unitName.toLowerCase().contains('katori'))) {
-        list.add(PortionUnit(
-          id: 0,
-          foodId: food.id,
-          unitName: 'Katori',
-          gramWeight: 150.0,
-        ));
+        list.add(
+          PortionUnit(
+            id: 0,
+            foodId: food.id,
+            unitName: 'Katori',
+            gramWeight: 150.0,
+          ),
+        );
       }
       if (!list.any((u) => u.unitName.toLowerCase().contains('ladle'))) {
-        list.add(PortionUnit(
-          id: 0,
-          foodId: food.id,
-          unitName: 'Ladle',
-          gramWeight: 60.0,
-        ));
+        list.add(
+          PortionUnit(
+            id: 0,
+            foodId: food.id,
+            unitName: 'Ladle',
+            gramWeight: 60.0,
+          ),
+        );
       }
     }
     final nameLower = food.name.toLowerCase();
@@ -362,15 +363,19 @@ class PortionConversionService {
         nameLower.contains('chapati') ||
         nameLower.contains('phulka') ||
         nameLower.contains('paratha')) {
-      if (!list.any((u) =>
-          u.unitName.toLowerCase().contains('roti') ||
-          u.unitName.toLowerCase().contains('piece'))) {
-        list.add(PortionUnit(
-          id: 0,
-          foodId: food.id,
-          unitName: 'Roti (Piece)',
-          gramWeight: 35.0,
-        ));
+      if (!list.any(
+        (u) =>
+            u.unitName.toLowerCase().contains('roti') ||
+            u.unitName.toLowerCase().contains('piece'),
+      )) {
+        list.add(
+          PortionUnit(
+            id: 0,
+            foodId: food.id,
+            unitName: 'Roti (Piece)',
+            gramWeight: 35.0,
+          ),
+        );
       }
     }
     return list;
@@ -414,16 +419,13 @@ class PortionConversionService {
       );
     }
     if (pref.contains('roti') || pref.contains('piece')) {
-      return effectiveUnits.firstWhere(
-        (u) {
-          final n = u.unitName.toLowerCase();
-          return n.contains('roti') ||
-              n.contains('piece') ||
-              n.contains('idli') ||
-              n.contains('dosa');
-        },
-        orElse: () => naturalDefault,
-      );
+      return effectiveUnits.firstWhere((u) {
+        final n = u.unitName.toLowerCase();
+        return n.contains('roti') ||
+            n.contains('piece') ||
+            n.contains('idli') ||
+            n.contains('dosa');
+      }, orElse: () => naturalDefault);
     }
     return naturalDefault;
   }

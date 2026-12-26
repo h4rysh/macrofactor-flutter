@@ -17,7 +17,8 @@ Set<String> _extractHasOnlyKeys(String rules, String functionName) {
   final fnStart = rules.indexOf('function $functionName(');
   if (fnStart == -1) {
     throw StateError(
-        'Validator function $functionName not found in firestore.rules');
+      'Validator function $functionName not found in firestore.rules',
+    );
   }
   final hasOnlyStart = rules.indexOf('hasOnly([', fnStart);
   if (hasOnlyStart == -1) {
@@ -37,14 +38,8 @@ void main() {
 
   group('Firestore rules <-> client schema contract', () {
     test('retains default deny catch-all rule', () {
-      expect(
-        rules,
-        contains('match /{document=**}'),
-      );
-      expect(
-        rules,
-        contains('allow read, write: if false;'),
-      );
+      expect(rules, contains('match /{document=**}'));
+      expect(rules, contains('allow read, write: if false;'));
     });
 
     test('isValidUserRoot allows every key from buildRootDocumentMap', () {
@@ -90,35 +85,38 @@ void main() {
       expect(payload.keys.toSet().difference(allowed), isEmpty);
     });
 
-    test('isValidMicroGoal allows every key from micro_goals write payload',
-        () {
-      final allowed = _extractHasOnlyKeys(rules, 'isValidMicroGoal');
-      final payload = {
-        'nutrientId': 1,
-        'target': 25.0,
-        'updatedAt': '2026-12-26T00:00:00Z',
-      };
-      expect(payload.keys.toSet().difference(allowed), isEmpty);
-    });
+    test(
+      'isValidMicroGoal allows every key from micro_goals write payload',
+      () {
+        final allowed = _extractHasOnlyKeys(rules, 'isValidMicroGoal');
+        final payload = {
+          'nutrientId': 1,
+          'target': 25.0,
+          'updatedAt': '2026-12-26T00:00:00Z',
+        };
+        expect(payload.keys.toSet().difference(allowed), isEmpty);
+      },
+    );
 
     test(
-        'isValidBodyMeasurement allows every key from BodyMeasurementEntry.toMap',
-        () {
-      final allowed = _extractHasOnlyKeys(rules, 'isValidBodyMeasurement');
-      final entry = BodyMeasurementEntry(
-        id: 'bm_1',
-        userId: 'uid_1',
-        date: DateTime(2026, 12, 26),
-        waistCm: 80.0,
-        loggedAt: DateTime(2026, 12, 26),
-      );
-      final payload = {
-        ...entry.toMap(),
-        'user_id': 'uid_1',
-        'updatedAt': '2026-12-26T00:00:00Z',
-      };
-      expect(payload.keys.toSet().difference(allowed), isEmpty);
-    });
+      'isValidBodyMeasurement allows every key from BodyMeasurementEntry.toMap',
+      () {
+        final allowed = _extractHasOnlyKeys(rules, 'isValidBodyMeasurement');
+        final entry = BodyMeasurementEntry(
+          id: 'bm_1',
+          userId: 'uid_1',
+          date: DateTime(2026, 12, 26),
+          waistCm: 80.0,
+          loggedAt: DateTime(2026, 12, 26),
+        );
+        final payload = {
+          ...entry.toMap(),
+          'user_id': 'uid_1',
+          'updatedAt': '2026-12-26T00:00:00Z',
+        };
+        expect(payload.keys.toSet().difference(allowed), isEmpty);
+      },
+    );
 
     test('isValidCheckIn allows every key from CoachingCheckIn.toJson', () {
       final allowed = _extractHasOnlyKeys(rules, 'isValidCheckIn');
@@ -141,52 +139,55 @@ void main() {
     });
 
     test(
-        'isValidWeeklyChallenge allows every key from WeeklyChallengeModel.toMap',
-        () {
-      final allowed = _extractHasOnlyKeys(rules, 'isValidWeeklyChallenge');
-      final ch = WeeklyChallengeModel(
-        id: 'ch_1',
-        userId: 'uid_1',
-        type: ChallengeType.proteinAnchor,
-        title: 'Protein Streak',
-        description: 'Hit protein target 4 days.',
-        targetMetric: 'protein_g',
-        targetValue: 4,
-        currentValue: 1,
-        unit: 'days',
-        status: ChallengeStatus.active,
-        weekStartDate: DateTime(2026, 12, 21),
-        weekEndDate: DateTime(2026, 12, 27),
-        createdAt: DateTime(2026, 12, 21),
-      );
-      final payload = {
-        ...ch.toMap(),
-        'user_id': 'uid_1',
-        'updatedAt': '2026-12-26T00:00:00Z',
-      };
-      expect(payload.keys.toSet().difference(allowed), isEmpty);
-    });
+      'isValidWeeklyChallenge allows every key from WeeklyChallengeModel.toMap',
+      () {
+        final allowed = _extractHasOnlyKeys(rules, 'isValidWeeklyChallenge');
+        final ch = WeeklyChallengeModel(
+          id: 'ch_1',
+          userId: 'uid_1',
+          type: ChallengeType.proteinAnchor,
+          title: 'Protein Streak',
+          description: 'Hit protein target 4 days.',
+          targetMetric: 'protein_g',
+          targetValue: 4,
+          currentValue: 1,
+          unit: 'days',
+          status: ChallengeStatus.active,
+          weekStartDate: DateTime(2026, 12, 21),
+          weekEndDate: DateTime(2026, 12, 27),
+          createdAt: DateTime(2026, 12, 21),
+        );
+        final payload = {
+          ...ch.toMap(),
+          'user_id': 'uid_1',
+          'updatedAt': '2026-12-26T00:00:00Z',
+        };
+        expect(payload.keys.toSet().difference(allowed), isEmpty);
+      },
+    );
 
-    test('isValidCustomRecipe allows every key from BackupCodec.recipeToMap',
-        () {
-      final allowed = _extractHasOnlyKeys(rules, 'isValidCustomRecipe');
-      final recipe = CustomRecipe(
-        id: 'rec_1',
-        userId: 'uid_1',
-        name: 'Dal Tadka',
-        servings: 2,
-        totalWeightG: 400,
-        createdAt: DateTime(2026, 12, 26),
-        updatedAt: DateTime(2026, 12, 26),
-        ingredients: const [],
-      );
-      final payload = {
-        ...BackupCodec.recipeToMap(recipe),
-        'user_id': 'uid_1',
-        'updatedAt': '2026-12-26T00:00:00Z',
-      };
-      expect(payload.keys.toSet().difference(allowed), isEmpty);
-    });
+    test(
+      'isValidCustomRecipe allows every key from BackupCodec.recipeToMap',
+      () {
+        final allowed = _extractHasOnlyKeys(rules, 'isValidCustomRecipe');
+        final recipe = CustomRecipe(
+          id: 'rec_1',
+          userId: 'uid_1',
+          name: 'Dal Tadka',
+          servings: 2,
+          totalWeightG: 400,
+          createdAt: DateTime(2026, 12, 26),
+          updatedAt: DateTime(2026, 12, 26),
+          ingredients: const [],
+        );
+        final payload = {
+          ...BackupCodec.recipeToMap(recipe),
+          'user_id': 'uid_1',
+          'updatedAt': '2026-12-26T00:00:00Z',
+        };
+        expect(payload.keys.toSet().difference(allowed), isEmpty);
+      },
+    );
 
     test('isValidCustomFood allows every key from BackupCodec.foodToMap', () {
       final allowed = _extractHasOnlyKeys(rules, 'isValidCustomFood');
@@ -212,33 +213,35 @@ void main() {
       expect(payload.keys.toSet().difference(allowed), isEmpty);
     });
 
-    test('isValidRepeatItem allows every key from BackupCodec.repeatItemToMap',
-        () {
-      final allowed = _extractHasOnlyKeys(rules, 'isValidRepeatItem');
-      const item = RepeatItemRecord(
-        id: 'rep_1',
-        foodId: 1,
-        foodName: 'Filter Coffee',
-        mealType: 'breakfast',
-        hour: 8,
-        servingQuantity: 1,
-        unitName: '1 Cup',
-        gramWeight: 150,
-        calories: 90,
-        protein: 3,
-        carbs: 10,
-        fat: 4,
-        fiber: 0,
-        activeDaysMask: 127,
-        isActive: true,
-        createdAt: '2026-12-26T00:00:00Z',
-      );
-      final payload = {
-        ...BackupCodec.repeatItemToMap(item),
-        'user_id': 'uid_1',
-        'updatedAt': '2026-12-26T00:00:00Z',
-      };
-      expect(payload.keys.toSet().difference(allowed), isEmpty);
-    });
+    test(
+      'isValidRepeatItem allows every key from BackupCodec.repeatItemToMap',
+      () {
+        final allowed = _extractHasOnlyKeys(rules, 'isValidRepeatItem');
+        const item = RepeatItemRecord(
+          id: 'rep_1',
+          foodId: 1,
+          foodName: 'Filter Coffee',
+          mealType: 'breakfast',
+          hour: 8,
+          servingQuantity: 1,
+          unitName: '1 Cup',
+          gramWeight: 150,
+          calories: 90,
+          protein: 3,
+          carbs: 10,
+          fat: 4,
+          fiber: 0,
+          activeDaysMask: 127,
+          isActive: true,
+          createdAt: '2026-12-26T00:00:00Z',
+        );
+        final payload = {
+          ...BackupCodec.repeatItemToMap(item),
+          'user_id': 'uid_1',
+          'updatedAt': '2026-12-26T00:00:00Z',
+        };
+        expect(payload.keys.toSet().difference(allowed), isEmpty);
+      },
+    );
   });
 }

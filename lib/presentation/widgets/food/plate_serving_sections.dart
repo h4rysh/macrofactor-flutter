@@ -33,7 +33,8 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isGrams = selectedUnit.unitName.toLowerCase().contains('gram') ||
+    final isGrams =
+        selectedUnit.unitName.toLowerCase().contains('gram') ||
         selectedUnit.gramsPerUnit == 1.0;
     final step = isGrams ? 10.0 : 0.5;
     final minQty = isGrams ? 5.0 : 0.25;
@@ -59,7 +60,7 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                   onTap: () {
                     final current =
                         QuantityParser.parse(quantityController.text) ??
-                            quantity;
+                        quantity;
                     final next = current - step;
                     if (next >= minQty) {
                       onSetQuantity(next);
@@ -90,8 +91,9 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                     key: const Key('plate_serving_numeric_field'),
                     focusNode: quantityFocusNode,
                     controller: quantityController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     textInputAction: TextInputAction.done,
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -102,19 +104,23 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                     ),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(
-                          RegExp(r'[\d.,+\-*/ ]')),
+                        RegExp(r'[\d.,+\-*/ ]'),
+                      ),
                       LengthLimitingTextInputFormatter(12),
                     ],
                     decoration: const InputDecoration(
                       isDense: true,
                       hintText: 'Qty',
                       constraints: BoxConstraints(minHeight: 48),
-                      contentPadding:
-                          EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+                      contentPadding: EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 6,
+                      ),
                       border: InputBorder.none,
                     ),
                     onChanged: (val) {
-                      final parsed = QuantityParser.parse(val) ??
+                      final parsed =
+                          QuantityParser.parse(val) ??
                           SiqueMathEvaluator.evaluate(val);
                       if (parsed != null && parsed > 0) {
                         onParsedQuantity(parsed);
@@ -132,7 +138,7 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                   onTap: () {
                     final current =
                         QuantityParser.parse(quantityController.text) ??
-                            quantity;
+                        quantity;
                     onSetQuantity(current + step);
                   },
                   child: Container(
@@ -174,7 +180,8 @@ class PlateQuantityAndUnitRow extends StatelessWidget {
                 ),
                 items: effectiveUnits.map((u) {
                   final unitName = u.unitName;
-                  final isGramUnit = unitName.toLowerCase() == 'grams' ||
+                  final isGramUnit =
+                      unitName.toLowerCase() == 'grams' ||
                       u.gramsPerUnit <= 1.0;
                   final hasInlineWeight = RegExp(
                     r'\(\s*\d+(?:\.\d+)?\s*(?:g|gm|gms|ml)\s*\)',

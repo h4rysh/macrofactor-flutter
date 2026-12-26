@@ -83,8 +83,9 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
     _adjustWeight(delta);
     _stepperTimer = Timer.periodic(const Duration(milliseconds: 140), (timer) {
       ticks++;
-      final step =
-          (ticks > 12) ? (delta * 5) : (ticks > 5 ? (delta * 2) : delta);
+      final step = (ticks > 12)
+          ? (delta * 5)
+          : (ticks > 5 ? (delta * 2) : delta);
       _adjustWeight(step);
     });
   }
@@ -100,7 +101,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
     final defaultDisplay = useLbs ? UnitFormatter.kgToLbs(70.0) : 70.0;
     final current =
         double.tryParse(_weightController.text.replaceAll(',', '.')) ??
-            defaultDisplay;
+        defaultDisplay;
     final maxVal = useLbs ? 771.6 : 350.0;
     final minVal = useLbs ? 44.1 : 20.0;
     final updated = (current + delta).clamp(minVal, maxVal);
@@ -139,11 +140,9 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
       final note = _noteController.text.trim();
       final navigator = Navigator.of(context);
       final snackBg = context.sc.cardSurface;
-      ref.read(weightLogsProvider.notifier).logWeight(
-            _selectedDate,
-            weightKg,
-            note.isNotEmpty ? note : null,
-          );
+      ref
+          .read(weightLogsProvider.notifier)
+          .logWeight(_selectedDate, weightKg, note.isNotEmpty ? note : null);
       navigator.pop();
 
       final unitLabel = useLbs ? 'lbs' : 'kg';
@@ -212,17 +211,16 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
   Widget build(BuildContext context) {
     final sc = context.sc;
     final useLbs = ref.watch(useImperialUnitsProvider);
-    final double? parsedWeight =
-        double.tryParse(_weightController.text.replaceAll(',', '.'));
+    final double? parsedWeight = double.tryParse(
+      _weightController.text.replaceAll(',', '.'),
+    );
     final double? parsedWeightKg = parsedWeight == null
         ? null
         : (useLbs ? UnitFormatter.lbsToKg(parsedWeight) : parsedWeight);
     final existingWeights = ref.watch(weightLogsProvider);
     final viewInsets = MediaQuery.viewInsetsOf(context);
     final existingEntryForDate = existingWeights
-        .where(
-          (e) => DateFormat('yyyy-MM-dd').format(e.date) == _selectedDate,
-        )
+        .where((e) => DateFormat('yyyy-MM-dd').format(e.date) == _selectedDate)
         .firstOrNull;
 
     // Compute preview trend weight if weight is entered
@@ -232,14 +230,19 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
         parsedWeightKg <= 350.0) {
       final simulatedList = List<ScaleWeightEntry>.from(existingWeights)
         ..removeWhere(
-            (e) => DateFormat('yyyy-MM-dd').format(e.date) == _selectedDate)
-        ..add(ScaleWeightEntry(
-          date: DateTime.tryParse(_selectedDate) ?? ref.read(clockProvider)(),
-          weightKg: parsedWeightKg,
-        ));
+          (e) => DateFormat('yyyy-MM-dd').format(e.date) == _selectedDate,
+        )
+        ..add(
+          ScaleWeightEntry(
+            date: DateTime.tryParse(_selectedDate) ?? ref.read(clockProvider)(),
+            weightKg: parsedWeightKg,
+          ),
+        );
 
       final series = WeightTrendV2Series.compute(
-          entries: simulatedList, bidirectional: true);
+        entries: simulatedList,
+        bidirectional: true,
+      );
       if (series.points.isNotEmpty) {
         final trendKg = series.points.last.trendWeightKg;
         previewTrendWeight = useLbs ? UnitFormatter.kgToLbs(trendKg) : trendKg;
@@ -250,10 +253,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
       decoration: BoxDecoration(
         color: sc.cardSurface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border.all(
-          color: sc.cardBorder,
-          width: 0.8,
-        ),
+        border: Border.all(color: sc.cardBorder, width: 0.8),
       ),
       child: SafeArea(
         top: false,
@@ -300,23 +300,27 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                           context: context,
                           initialDate:
                               (DateTime.tryParse(_selectedDate) ?? now).isAfter(
-                            DateTime(now.year, now.month, now.day),
-                          )
-                                  ? DateTime(now.year, now.month, now.day)
-                                  : (DateTime.tryParse(_selectedDate) ?? now),
+                                DateTime(now.year, now.month, now.day),
+                              )
+                              ? DateTime(now.year, now.month, now.day)
+                              : (DateTime.tryParse(_selectedDate) ?? now),
                           firstDate: DateTime(2020),
                           lastDate: DateTime(now.year, now.month, now.day),
                         );
                         if (picked != null && mounted) {
                           setState(() {
-                            _selectedDate =
-                                DateFormat('yyyy-MM-dd').format(picked);
+                            _selectedDate = DateFormat(
+                              'yyyy-MM-dd',
+                            ).format(picked);
                             _loadEntryForDate(_selectedDate);
                           });
                         }
                       },
-                      icon: Icon(Icons.calendar_today,
-                          size: 14, color: sc.textPrimary),
+                      icon: Icon(
+                        Icons.calendar_today,
+                        size: 14,
+                        color: sc.textPrimary,
+                      ),
                       label: Text(
                         _selectedDate,
                         style: TextStyle(
@@ -351,8 +355,10 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                           decoration: BoxDecoration(
                             color: sc.cardElevated,
                             borderRadius: AppRadii.lgBorderRadius,
-                            border:
-                                Border.all(color: sc.cardBorder, width: 0.8),
+                            border: Border.all(
+                              color: sc.cardBorder,
+                              width: 0.8,
+                            ),
                           ),
                           child: Center(
                             child: Text(
@@ -362,7 +368,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                                 fontWeight: FontWeight.w700,
                                 color: sc.textSecondary,
                                 fontFeatures: const [
-                                  FontFeature.tabularFigures()
+                                  FontFeature.tabularFigures(),
                                 ],
                               ),
                             ),
@@ -374,7 +380,9 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     Expanded(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: sc.cardElevated,
                           borderRadius: AppRadii.lgBorderRadius,
@@ -391,9 +399,9 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                                   controller: _weightController,
                                   keyboardType:
                                       const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                    signed: false,
-                                  ),
+                                        decimal: true,
+                                        signed: false,
+                                      ),
                                   textInputAction: TextInputAction.next,
                                   inputFormatters: [
                                     FilteringTextInputFormatter.allow(
@@ -408,7 +416,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                                     fontWeight: FontWeight.w700,
                                     color: sc.textPrimary,
                                     fontFeatures: const [
-                                      FontFeature.tabularFigures()
+                                      FontFeature.tabularFigures(),
                                     ],
                                   ),
                                   decoration: InputDecoration(
@@ -454,8 +462,10 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                           decoration: BoxDecoration(
                             color: sc.cardElevated,
                             borderRadius: AppRadii.lgBorderRadius,
-                            border:
-                                Border.all(color: sc.cardBorder, width: 0.8),
+                            border: Border.all(
+                              color: sc.cardBorder,
+                              width: 0.8,
+                            ),
                           ),
                           child: Center(
                             child: Text(
@@ -465,7 +475,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                                 fontWeight: FontWeight.w700,
                                 color: sc.textSecondary,
                                 fontFeatures: const [
-                                  FontFeature.tabularFigures()
+                                  FontFeature.tabularFigures(),
                                 ],
                               ),
                             ),
@@ -479,12 +489,10 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
 
                 // Precision Vernier Weight Dial
                 SiqueWeightRuler(
-                  value: (parsedWeight ??
-                          (useLbs ? UnitFormatter.kgToLbs(70.0) : 70.0))
-                      .clamp(
-                    useLbs ? 44.1 : 20.0,
-                    useLbs ? 771.6 : 350.0,
-                  ),
+                  value:
+                      (parsedWeight ??
+                              (useLbs ? UnitFormatter.kgToLbs(70.0) : 70.0))
+                          .clamp(useLbs ? 44.1 : 20.0, useLbs ? 771.6 : 350.0),
                   minValue: useLbs ? 44.1 : 20.0,
                   maxValue: useLbs ? 771.6 : 350.0,
                   unitLabel: useLbs ? 'lb' : 'kg',
@@ -500,14 +508,13 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                 if (previewTrendWeight != null)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: sc.cardElevated,
                       borderRadius: AppRadii.mdBorderRadius,
-                      border: Border.all(
-                        color: sc.cardBorder,
-                        width: 0.8,
-                      ),
+                      border: Border.all(color: sc.cardBorder, width: 0.8),
                     ),
                     child: Row(
                       children: [
@@ -531,7 +538,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                               fontWeight: FontWeight.w600,
                               color: sc.textPrimary,
                               fontFeatures: const [
-                                FontFeature.tabularFigures()
+                                FontFeature.tabularFigures(),
                               ],
                             ),
                           ),
@@ -547,50 +554,54 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                   runSpacing: 6,
                   children: const ['Fasted', 'Post-meal', 'High salt', 'Travel']
                       .map((chip) {
-                    final isSelected = _noteController.text.contains(chip);
-                    return Semantics(
-                      button: true,
-                      selected: isSelected,
-                      label: chip,
-                      child: SiqueBouncy(
-                        scaleDown: 0.94,
-                        haptic: SiqueHaptic.selection,
-                        onTap: () => _toggleContextChip(chip),
-                        child: AnimatedContainer(
-                          duration: MediaQuery.disableAnimationsOf(context)
-                              ? Duration.zero
-                              : AppMotion.micro,
-                          curve: AppMotion.easeOut,
-                          constraints: const BoxConstraints(minHeight: 48),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? sc.buttonBackground
-                                : sc.cardElevated,
-                            borderRadius: AppRadii.xlBorderRadius,
-                            border: Border.all(
-                              color: isSelected
-                                  ? sc.buttonBackground
-                                  : sc.cardBorder,
-                              width: 0.8,
+                        final isSelected = _noteController.text.contains(chip);
+                        return Semantics(
+                          button: true,
+                          selected: isSelected,
+                          label: chip,
+                          child: SiqueBouncy(
+                            scaleDown: 0.94,
+                            haptic: SiqueHaptic.selection,
+                            onTap: () => _toggleContextChip(chip),
+                            child: AnimatedContainer(
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : AppMotion.micro,
+                              curve: AppMotion.easeOut,
+                              constraints: const BoxConstraints(minHeight: 48),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? sc.buttonBackground
+                                    : sc.cardElevated,
+                                borderRadius: AppRadii.xlBorderRadius,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? sc.buttonBackground
+                                      : sc.cardBorder,
+                                  width: 0.8,
+                                ),
+                              ),
+                              child: Text(
+                                chip,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? sc.buttonText
+                                      : sc.textSecondary,
+                                ),
+                              ),
                             ),
                           ),
-                          child: Text(
-                            chip,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color:
-                                  isSelected ? sc.buttonText : sc.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                        );
+                      })
+                      .toList(),
                 ),
                 const SizedBox(height: 10),
 
@@ -607,7 +618,9 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     filled: true,
                     fillColor: sc.cardElevated,
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 12),
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: AppRadii.mdBorderRadius,
                       borderSide: BorderSide(color: sc.cardBorder),
@@ -644,7 +657,8 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: (parsedWeight != null &&
+                    onPressed:
+                        (parsedWeight != null &&
                             parsedWeightKg != null &&
                             parsedWeightKg >= 20.0 &&
                             parsedWeightKg <= 350.0 &&
@@ -668,7 +682,8 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                          _isSubmitting ? 'Saving...' : 'Save scale weight'),
+                        _isSubmitting ? 'Saving...' : 'Save scale weight',
+                      ),
                     ),
                   ),
                 ),
@@ -678,8 +693,11 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
                     child: TextButton.icon(
                       key: const Key('weight_log_delete_text_btn'),
                       onPressed: () => _handleDelete(existingEntryForDate),
-                      icon: Icon(Icons.delete_outline_rounded,
-                          size: 16, color: sc.errorText),
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        size: 16,
+                        color: sc.errorText,
+                      ),
                       label: Text(
                         'Delete Weight Log for This Date',
                         style: TextStyle(

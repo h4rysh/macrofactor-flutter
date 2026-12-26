@@ -49,9 +49,7 @@ class ProfileAvatarButton extends StatelessWidget {
                     width: 1.5,
                   ),
                 ),
-                child: ClipOval(
-                  child: _buildAvatarContent(context),
-                ),
+                child: ClipOval(child: _buildAvatarContent(context)),
               ),
             ),
           ),
@@ -62,8 +60,9 @@ class ProfileAvatarButton extends StatelessWidget {
 
   Widget _buildAvatarContent(BuildContext context) {
     final photoUrl = user?.photoUrl?.trim();
-    final uri =
-        photoUrl != null && photoUrl.isNotEmpty ? Uri.tryParse(photoUrl) : null;
+    final uri = photoUrl != null && photoUrl.isNotEmpty
+        ? Uri.tryParse(photoUrl)
+        : null;
     if (uri != null && uri.scheme == 'https' && uri.host.isNotEmpty) {
       return Image.network(
         photoUrl!,

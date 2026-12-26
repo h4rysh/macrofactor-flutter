@@ -48,17 +48,15 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
   @override
   void initState() {
     super.initState();
-    _tabController = AnimationController(
-      vsync: this,
-      duration: AppMotion.normal,
-      value: 1.0,
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed &&
-            _exitingIndex != null &&
-            mounted) {
-          setState(() => _exitingIndex = null);
-        }
-      });
+    _tabController =
+        AnimationController(vsync: this, duration: AppMotion.normal, value: 1.0)
+          ..addStatusListener((status) {
+            if (status == AnimationStatus.completed &&
+                _exitingIndex != null &&
+                mounted) {
+              setState(() => _exitingIndex = null);
+            }
+          });
     _tabCurve = CurvedAnimation(
       parent: _tabController,
       curve: AppMotion.stitchEaseOut,
@@ -66,8 +64,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         try {
-          ProviderScope.containerOf(context, listen: false)
-              .read(defaultFoodBrowseProvider);
+          ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(defaultFoodBrowseProvider);
         } catch (_) {
           // Best-effort speculative warmup; FoodSearchScreen handles errors explicitly.
         }
@@ -291,7 +291,8 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                                             key: _fabKey,
                                             child: Container(
                                               key: const Key(
-                                                  'center_action_fab'),
+                                                'center_action_fab',
+                                              ),
                                               width: 48,
                                               height: 48,
                                               decoration: BoxDecoration(
@@ -311,9 +312,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                                                 scale: _quickActionsOpen
                                                     ? 0.92
                                                     : 1.0,
-                                                duration: MediaQuery
-                                                        .disableAnimationsOf(
-                                                            context)
+                                                duration:
+                                                    MediaQuery.disableAnimationsOf(
+                                                      context,
+                                                    )
                                                     ? Duration.zero
                                                     : AppMotion.fast,
                                                 curve: AppMotion.stitchSpring,
@@ -321,9 +323,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                                                   turns: _quickActionsOpen
                                                       ? 0.125
                                                       : 0.0,
-                                                  duration: MediaQuery
-                                                          .disableAnimationsOf(
-                                                              context)
+                                                  duration:
+                                                      MediaQuery.disableAnimationsOf(
+                                                        context,
+                                                      )
                                                       ? Duration.zero
                                                       : AppMotion.fast,
                                                   curve: AppMotion.stitchSpring,
@@ -386,10 +389,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
 
     final Animation<double> opacity =
         disableAnimations || (!isActive && !isExiting)
-            ? AlwaysStoppedAnimation<double>(isActive ? 1.0 : 0.0)
-            : isActive
-                ? _tabCurve
-                : Tween<double>(begin: 1.0, end: 0.0).animate(_tabCurve);
+        ? AlwaysStoppedAnimation<double>(isActive ? 1.0 : 0.0)
+        : isActive
+        ? _tabCurve
+        : Tween<double>(begin: 1.0, end: 0.0).animate(_tabCurve);
 
     final Widget animatedChild = disableAnimations || (!isActive && !isExiting)
         ? child
@@ -404,10 +407,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
               final scale = isActive ? 0.985 + (0.015 * t) : 1.0 - (0.015 * t);
               return Transform.translate(
                 offset: Offset(dx, 0),
-                child: Transform.scale(
-                  scale: scale,
-                  child: child,
-                ),
+                child: Transform.scale(scale: scale, child: child),
               );
             },
           );
@@ -422,10 +422,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
             ignoring: !isActive,
             child: FadeTransition(
               opacity: opacity,
-              child: TickerMode(
-                enabled: isActive,
-                child: animatedChild,
-              ),
+              child: TickerMode(enabled: isActive, child: animatedChild),
             ),
           ),
         ),
@@ -435,13 +432,12 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
 
   static ({double selectedScale, double rotationTurns}) _tabChoreography(
     int index,
-  ) =>
-      switch (index) {
-        0 => (selectedScale: 1.08, rotationTurns: 0.0),
-        1 => (selectedScale: 1.06, rotationTurns: 0.011),
-        2 => (selectedScale: 1.06, rotationTurns: 0.033),
-        _ => (selectedScale: 1.06, rotationTurns: 0.0),
-      };
+  ) => switch (index) {
+    0 => (selectedScale: 1.08, rotationTurns: 0.0),
+    1 => (selectedScale: 1.06, rotationTurns: 0.011),
+    2 => (selectedScale: 1.06, rotationTurns: 0.033),
+    _ => (selectedScale: 1.06, rotationTurns: 0.0),
+  };
 
   Widget _buildNavItem({
     required int index,
@@ -452,8 +448,9 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
     final sc = context.sc;
     final isSelected = _currentIndex == index;
     final color = isSelected ? sc.accent : sc.textSecondary;
-    final effectiveIcon =
-        (isSelected && selectedIcon != null) ? selectedIcon : icon;
+    final effectiveIcon = (isSelected && selectedIcon != null)
+        ? selectedIcon
+        : icon;
 
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final animDuration = disableAnimations ? Duration.zero : AppMotion.micro;
@@ -479,8 +476,8 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
               decoration: BoxDecoration(
                 color: isSelected
                     ? (Theme.of(context).brightness == Brightness.dark
-                        ? sc.cardElevated
-                        : sc.accentSoft)
+                          ? sc.cardElevated
+                          : sc.accentSoft)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppRadii.pill),
                 border: isSelected
@@ -516,8 +513,9 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                     duration: animDuration,
                     style: AppTypography.labelSmall.copyWith(
                       fontSize: 11,
-                      fontWeight:
-                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: color,
                       letterSpacing: -0.1,
                     ),

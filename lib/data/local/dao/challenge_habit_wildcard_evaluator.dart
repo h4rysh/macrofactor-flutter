@@ -33,7 +33,8 @@ class ChallengeHabitWildcardEvaluator {
   }) {
     return querySimpleDateMetric(
       db,
-      sql: '''
+      sql:
+          '''
         SELECT date, SUM($column) AS val FROM food_logs
         WHERE user_id = ? AND deleted_at IS NULL AND date >= ? AND date <= ?
         GROUP BY date HAVING SUM($column) >= ? ORDER BY date ASC;
@@ -86,7 +87,8 @@ class ChallengeHabitWildcardEvaluator {
         final slots = (r['slots'] as num?)?.toInt() ?? 0;
         final explicit = explicitMap[d];
         if (explicit == false) continue;
-        final isComplete = explicit == true ||
+        final isComplete =
+            explicit == true ||
             slots >= 2 ||
             (d.compareTo(todayStr) < 0 && kcal >= 800.0);
         if (isComplete && kcal >= lo - 1e-6 && kcal <= hi + 1e-6) {
@@ -134,7 +136,8 @@ class ChallengeHabitWildcardEvaluator {
       final info = kcalByDate[d];
       final kcal = info?.kcal ?? 0.0;
       final slots = info?.slots ?? 0;
-      final isComplete = explicit == true ||
+      final isComplete =
+          explicit == true ||
           (slots >= 2 && kcal >= 500.0) ||
           (d.compareTo(todayStr) < 0 && kcal >= 800.0);
       if (isComplete) hits.add((d, kcal > 0 ? kcal : 1.0));
@@ -190,7 +193,8 @@ class ChallengeHabitWildcardEvaluator {
   }) {
     return querySimpleDateMetric(
       db,
-      sql: '''
+      sql:
+          '''
         SELECT date, COUNT(*) AS val FROM (
           SELECT date,
                  CASE WHEN LOWER(meal_type) IN ('snack', 'snacks') THEN 'snacks'
@@ -401,8 +405,9 @@ class ChallengeHabitWildcardEvaluator {
       for (final r in stmt.select([userId, startStr, endStr])) {
         final d = r['date'] as String;
         final mealRaw = (r['meal_type'] as String?) ?? 'breakfast';
-        final meal =
-            (mealRaw == 'snack' || mealRaw == 'snacks') ? 'snacks' : mealRaw;
+        final meal = (mealRaw == 'snack' || mealRaw == 'snacks')
+            ? 'snacks'
+            : mealRaw;
         final p = (r['protein'] as num?)?.toDouble() ?? 0.0;
         final prev = byDate[d];
         byDate[d] = prev == null

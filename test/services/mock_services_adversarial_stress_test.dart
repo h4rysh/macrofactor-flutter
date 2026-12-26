@@ -61,23 +61,29 @@ void main() {
       expect(result.first.id, equals('exact_session'));
     });
 
-    test('Inverted date range (startTime > endTime) returns empty gracefully',
-        () async {
-      final start = DateTime(2026, 10, 18, 12, 0);
-      final end = DateTime(2026, 10, 17, 12, 0);
+    test(
+      'Inverted date range (startTime > endTime) returns empty gracefully',
+      () async {
+        final start = DateTime(2026, 10, 18, 12, 0);
+        final end = DateTime(2026, 10, 17, 12, 0);
 
-      final result =
-          await adapter.fetchWorkouts(startTime: start, endTime: end);
-      expect(result, isEmpty);
-      expect(adapter.lastFetchWorkoutsStartTime, equals(start));
-      expect(adapter.lastFetchWorkoutsEndTime, equals(end));
+        final result = await adapter.fetchWorkouts(
+          startTime: start,
+          endTime: end,
+        );
+        expect(result, isEmpty);
+        expect(adapter.lastFetchWorkoutsStartTime, equals(start));
+        expect(adapter.lastFetchWorkoutsEndTime, equals(end));
 
-      final weightResult =
-          await adapter.fetchWeights(startTime: start, endTime: end);
-      expect(weightResult, isEmpty);
-      expect(adapter.lastFetchWeightsStartTime, equals(start));
-      expect(adapter.lastFetchWeightsEndTime, equals(end));
-    });
+        final weightResult = await adapter.fetchWeights(
+          startTime: start,
+          endTime: end,
+        );
+        expect(weightResult, isEmpty);
+        expect(adapter.lastFetchWeightsStartTime, equals(start));
+        expect(adapter.lastFetchWeightsEndTime, equals(end));
+      },
+    );
 
     test('Timezone mixing: UTC query vs Local session timestamps', () async {
       // Local time 12:00
@@ -108,8 +114,7 @@ void main() {
       expect(res.first.id, equals('tz_session'));
     });
 
-    test('High volume stress: 5,000 workouts filtered in narrow window',
-        () async {
+    test('High volume stress: 5,000 workouts filtered in narrow window', () async {
       final baseDate = DateTime(2026, 1, 1);
       final manySessions = List.generate(5000, (i) {
         final sessionTime = baseDate.add(Duration(hours: i));
@@ -149,133 +154,141 @@ void main() {
 
   group('Adversarial Stress Test: Concurrency & Async Interleaving', () {
     test(
-        'MockAuthService: 100 concurrent signInWithGoogle calls preserve telemetry',
-        () async {
-      final auth = MockAuthService(delay: const Duration(milliseconds: 5));
+      'MockAuthService: 100 concurrent signInWithGoogle calls preserve telemetry',
+      () async {
+        final auth = MockAuthService(delay: const Duration(milliseconds: 5));
 
-      final futures = List.generate(100, (_) => auth.signInWithGoogle());
-      final users = await Future.wait(futures);
+        final futures = List.generate(100, (_) => auth.signInWithGoogle());
+        final users = await Future.wait(futures);
 
-      expect(users.length, equals(100));
-      for (final u in users) {
-        expect(u.isAuthenticated, isTrue);
-        expect(u.displayName, equals('Alex Mercer'));
-      }
-      expect(auth.signInWithGoogleCallCount, equals(100));
-      expect(await auth.getCurrentUser(), isNotNull);
-    });
+        expect(users.length, equals(100));
+        for (final u in users) {
+          expect(u.isAuthenticated, isTrue);
+          expect(u.displayName, equals('Alex Mercer'));
+        }
+        expect(auth.signInWithGoogleCallCount, equals(100));
+        expect(await auth.getCurrentUser(), isNotNull);
+      },
+    );
 
     test(
-        'MockAuthService: Interleaved concurrent sign-in, sign-out, and silent queries',
-        () async {
-      final auth = MockAuthService(delay: const Duration(milliseconds: 2));
+      'MockAuthService: Interleaved concurrent sign-in, sign-out, and silent queries',
+      () async {
+        final auth = MockAuthService(delay: const Duration(milliseconds: 2));
 
-      final signIns = List.generate(20, (_) => auth.signInWithGoogle());
-      final signSilently = List.generate(20, (_) => auth.signInSilently());
-      final signOuts = List.generate(20, (_) => auth.signOut());
+        final signIns = List.generate(20, (_) => auth.signInWithGoogle());
+        final signSilently = List.generate(20, (_) => auth.signInSilently());
+        final signOuts = List.generate(20, (_) => auth.signOut());
 
-      // Execute all 60 calls concurrently
-      await Future.wait([...signIns, ...signSilently, ...signOuts]);
+        // Execute all 60 calls concurrently
+        await Future.wait([...signIns, ...signSilently, ...signOuts]);
 
-      expect(auth.signInWithGoogleCallCount, equals(20));
-      expect(auth.signInSilentlyCallCount, equals(20));
-      expect(auth.signOutCallCount, equals(20));
-    });
+        expect(auth.signInWithGoogleCallCount, equals(20));
+        expect(auth.signInSilentlyCallCount, equals(20));
+        expect(auth.signOutCallCount, equals(20));
+      },
+    );
 
-    test('MockHealthSyncAdapter: 100 concurrent requests across methods',
-        () async {
-      final adapter =
-          MockHealthSyncAdapter(delay: const Duration(milliseconds: 2));
-      final now = DateTime.now();
+    test(
+      'MockHealthSyncAdapter: 100 concurrent requests across methods',
+      () async {
+        final adapter = MockHealthSyncAdapter(
+          delay: const Duration(milliseconds: 2),
+        );
+        final now = DateTime.now();
 
-      final wFutures = List.generate(
-        50,
-        (_) => adapter.fetchWorkouts(
-          startTime: now.subtract(const Duration(days: 30)),
-          endTime: now,
-        ),
-      );
-      final weightFutures = List.generate(
-        50,
-        (_) => adapter.fetchWeights(
-          startTime: now.subtract(const Duration(days: 30)),
-          endTime: now,
-        ),
-      );
+        final wFutures = List.generate(
+          50,
+          (_) => adapter.fetchWorkouts(
+            startTime: now.subtract(const Duration(days: 30)),
+            endTime: now,
+          ),
+        );
+        final weightFutures = List.generate(
+          50,
+          (_) => adapter.fetchWeights(
+            startTime: now.subtract(const Duration(days: 30)),
+            endTime: now,
+          ),
+        );
 
-      final wResults = await Future.wait(wFutures);
-      final weightResults = await Future.wait(weightFutures);
+        final wResults = await Future.wait(wFutures);
+        final weightResults = await Future.wait(weightFutures);
 
-      expect(adapter.fetchWorkoutsCallCount, equals(50));
-      expect(adapter.fetchWeightsCallCount, equals(50));
-      expect(wResults.length, equals(50));
-      expect(weightResults.length, equals(50));
-      // Every concurrent call receives identical uncorrupted data
-      for (final res in wResults) {
-        expect(res, isNotEmpty);
-      }
-    });
+        expect(adapter.fetchWorkoutsCallCount, equals(50));
+        expect(adapter.fetchWeightsCallCount, equals(50));
+        expect(wResults.length, equals(50));
+        expect(weightResults.length, equals(50));
+        // Every concurrent call receives identical uncorrupted data
+        for (final res in wResults) {
+          expect(res, isNotEmpty);
+        }
+      },
+    );
   });
 
   group('Adversarial Stress Test: Fault Injection & Telemetry Resilience', () {
     test(
-        'MockAuthService: Custom error injection and telemetry retention during failure',
-        () async {
-      final auth = MockAuthService(
-        shouldFailSignIn: true,
-        signInErrorMessage: 'Custom Auth Network Timeout 504',
-      );
+      'MockAuthService: Custom error injection and telemetry retention during failure',
+      () async {
+        final auth = MockAuthService(
+          shouldFailSignIn: true,
+          signInErrorMessage: 'Custom Auth Network Timeout 504',
+        );
 
-      expect(auth.signInWithGoogleCallCount, equals(0));
+        expect(auth.signInWithGoogleCallCount, equals(0));
 
-      expect(
-        () => auth.signInWithGoogle(),
-        throwsA(
-          isA<Exception>().having(
-            (e) => e.toString(),
-            'message',
-            contains('Custom Auth Network Timeout 504'),
+        expect(
+          () => auth.signInWithGoogle(),
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('Custom Auth Network Timeout 504'),
+            ),
           ),
-        ),
-      );
+        );
 
-      // Crucial: Call count must record failed attempts
-      expect(auth.signInWithGoogleCallCount, equals(1));
-      expect(await auth.getCurrentUser(), isNull);
+        // Crucial: Call count must record failed attempts
+        expect(auth.signInWithGoogleCallCount, equals(1));
+        expect(await auth.getCurrentUser(), isNull);
 
-      // Fault recovery test
-      auth.shouldFailSignIn = false;
-      final recoveredUser = await auth.signInWithGoogle();
-      expect(recoveredUser.isAuthenticated, isTrue);
-      expect(auth.signInWithGoogleCallCount, equals(2));
-    });
+        // Fault recovery test
+        auth.shouldFailSignIn = false;
+        final recoveredUser = await auth.signInWithGoogle();
+        expect(recoveredUser.isAuthenticated, isTrue);
+        expect(auth.signInWithGoogleCallCount, equals(2));
+      },
+    );
 
-    test('MockHealthSyncAdapter: Telemetry recorded despite exceptions',
-        () async {
-      final adapter = MockHealthSyncAdapter(
-        shouldFailFetchWorkouts: true,
-        shouldFailFetchWeights: true,
-      );
+    test(
+      'MockHealthSyncAdapter: Telemetry recorded despite exceptions',
+      () async {
+        final adapter = MockHealthSyncAdapter(
+          shouldFailFetchWorkouts: true,
+          shouldFailFetchWeights: true,
+        );
 
-      final start = DateTime(2026, 10, 1);
-      final end = DateTime(2026, 10, 2);
+        final start = DateTime(2026, 10, 1);
+        final end = DateTime(2026, 10, 2);
 
-      await expectLater(
-        () => adapter.fetchWorkouts(startTime: start, endTime: end),
-        throwsA(isA<Exception>()),
-      );
-      expect(adapter.fetchWorkoutsCallCount, equals(1));
-      expect(adapter.lastFetchWorkoutsStartTime, equals(start));
-      expect(adapter.lastFetchWorkoutsEndTime, equals(end));
+        await expectLater(
+          () => adapter.fetchWorkouts(startTime: start, endTime: end),
+          throwsA(isA<Exception>()),
+        );
+        expect(adapter.fetchWorkoutsCallCount, equals(1));
+        expect(adapter.lastFetchWorkoutsStartTime, equals(start));
+        expect(adapter.lastFetchWorkoutsEndTime, equals(end));
 
-      await expectLater(
-        () => adapter.fetchWeights(startTime: start, endTime: end),
-        throwsA(isA<Exception>()),
-      );
-      expect(adapter.fetchWeightsCallCount, equals(1));
-      expect(adapter.lastFetchWeightsStartTime, equals(start));
-      expect(adapter.lastFetchWeightsEndTime, equals(end));
-    });
+        await expectLater(
+          () => adapter.fetchWeights(startTime: start, endTime: end),
+          throwsA(isA<Exception>()),
+        );
+        expect(adapter.fetchWeightsCallCount, equals(1));
+        expect(adapter.lastFetchWeightsStartTime, equals(start));
+        expect(adapter.lastFetchWeightsEndTime, equals(end));
+      },
+    );
 
     test('MockHealthSyncAdapter: Permissions rejection flow', () async {
       final adapter = MockHealthSyncAdapter(
@@ -290,114 +303,123 @@ void main() {
     });
   });
 
-  group('Adversarial Stress Test: Immutability & Collection Mutation Isolation',
-      () {
-    test(
+  group(
+    'Adversarial Stress Test: Immutability & Collection Mutation Isolation',
+    () {
+      test(
         'MockHealthSyncAdapter: External list mutations do not mutate adapter storage',
         () async {
-      final adapter = MockHealthSyncAdapter();
-      final externalList = [
-        WorkoutSession(
-          id: 'orig_1',
-          source: WorkoutSource.hevy,
-          title: 'Squat Day',
-          startTime: DateTime(2026, 10, 10),
-          endTime: DateTime(2026, 10, 10, 1),
-          durationMinutes: 60,
-          caloriesBurned: 400,
-          createdAt: DateTime(2026, 10, 10),
-        ),
-      ];
+          final adapter = MockHealthSyncAdapter();
+          final externalList = [
+            WorkoutSession(
+              id: 'orig_1',
+              source: WorkoutSource.hevy,
+              title: 'Squat Day',
+              startTime: DateTime(2026, 10, 10),
+              endTime: DateTime(2026, 10, 10, 1),
+              durationMinutes: 60,
+              caloriesBurned: 400,
+              createdAt: DateTime(2026, 10, 10),
+            ),
+          ];
 
-      adapter.setWorkouts(externalList);
+          adapter.setWorkouts(externalList);
 
-      // Mutate the external caller's list
-      externalList.clear();
+          // Mutate the external caller's list
+          externalList.clear();
 
-      final fetched = await adapter.fetchWorkouts(
-        startTime: DateTime(2026, 10, 9),
-        endTime: DateTime(2026, 10, 11),
+          final fetched = await adapter.fetchWorkouts(
+            startTime: DateTime(2026, 10, 9),
+            endTime: DateTime(2026, 10, 11),
+          );
+
+          // Adapter must retain defensive copy
+          expect(fetched.length, equals(1));
+          expect(fetched.first.id, equals('orig_1'));
+
+          // Mutating returned list must not affect subsequent fetches
+          fetched.clear();
+
+          final fetchedAgain = await adapter.fetchWorkouts(
+            startTime: DateTime(2026, 10, 9),
+            endTime: DateTime(2026, 10, 11),
+          );
+          expect(fetchedAgain.length, equals(1));
+        },
       );
 
-      // Adapter must retain defensive copy
-      expect(fetched.length, equals(1));
-      expect(fetched.first.id, equals('orig_1'));
-
-      // Mutating returned list must not affect subsequent fetches
-      fetched.clear();
-
-      final fetchedAgain = await adapter.fetchWorkouts(
-        startTime: DateTime(2026, 10, 9),
-        endTime: DateTime(2026, 10, 11),
-      );
-      expect(fetchedAgain.length, equals(1));
-    });
-
-    test('UserAccount and WorkoutSession: copyWith null clearing safeguards',
+      test(
+        'UserAccount and WorkoutSession: copyWith null clearing safeguards',
         () {
-      final user = UserAccount.fromGoogle(
-        googleUserId: 'g_123',
-        displayName: 'Test User',
-        email: 'test@gmail.com',
-        photoUrl: 'https://photo.url',
-        lastHealthSyncTime: DateTime(2026, 10, 17),
+          final user = UserAccount.fromGoogle(
+            googleUserId: 'g_123',
+            displayName: 'Test User',
+            email: 'test@gmail.com',
+            photoUrl: 'https://photo.url',
+            lastHealthSyncTime: DateTime(2026, 10, 17),
+          );
+
+          final cleared = user.copyWith(
+            clearPhotoUrl: true,
+            clearLastSyncTime: true,
+          );
+
+          expect(cleared.photoUrl, isNull);
+          expect(cleared.lastHealthSyncTime, isNull);
+          expect(cleared.googleUserId, equals('g_123'));
+
+          final workout = WorkoutSession(
+            id: 'w_notes',
+            source: WorkoutSource.hevy,
+            title: 'Notes Test',
+            startTime: DateTime(2026, 10, 17),
+            endTime: DateTime(2026, 10, 17, 1),
+            durationMinutes: 60,
+            caloriesBurned: 350,
+            notes: 'Initial notes',
+            createdAt: DateTime(2026, 10, 17),
+          );
+
+          final clearedWorkout = workout.copyWith(clearNotes: true);
+          expect(clearedWorkout.notes, isNull);
+          expect(clearedWorkout.title, equals('Notes Test'));
+        },
       );
-
-      final cleared = user.copyWith(
-        clearPhotoUrl: true,
-        clearLastSyncTime: true,
-      );
-
-      expect(cleared.photoUrl, isNull);
-      expect(cleared.lastHealthSyncTime, isNull);
-      expect(cleared.googleUserId, equals('g_123'));
-
-      final workout = WorkoutSession(
-        id: 'w_notes',
-        source: WorkoutSource.hevy,
-        title: 'Notes Test',
-        startTime: DateTime(2026, 10, 17),
-        endTime: DateTime(2026, 10, 17, 1),
-        durationMinutes: 60,
-        caloriesBurned: 350,
-        notes: 'Initial notes',
-        createdAt: DateTime(2026, 10, 17),
-      );
-
-      final clearedWorkout = workout.copyWith(clearNotes: true);
-      expect(clearedWorkout.notes, isNull);
-      expect(clearedWorkout.title, equals('Notes Test'));
-    });
-  });
+    },
+  );
 
   group('Adversarial Stress Test: WorkoutStats Edge Cases & Extremes', () {
     test(
-        'Zero minutes and zero calories sessions calculate without division by zero',
-        () {
-      final zeroSession = WorkoutSession(
-        id: 'zero',
-        source: WorkoutSource.hevy,
-        title: 'Zero Activity',
-        startTime: DateTime(2026, 10, 17, 8, 0),
-        endTime: DateTime(2026, 10, 17, 8, 0),
-        durationMinutes: 0,
-        caloriesBurned: 0.0,
-        createdAt: DateTime(2026, 10, 17, 8, 0),
-      );
+      'Zero minutes and zero calories sessions calculate without division by zero',
+      () {
+        final zeroSession = WorkoutSession(
+          id: 'zero',
+          source: WorkoutSource.hevy,
+          title: 'Zero Activity',
+          startTime: DateTime(2026, 10, 17, 8, 0),
+          endTime: DateTime(2026, 10, 17, 8, 0),
+          durationMinutes: 0,
+          caloriesBurned: 0.0,
+          createdAt: DateTime(2026, 10, 17, 8, 0),
+        );
 
-      final stats = WorkoutStats.fromSessions([zeroSession],
-          referenceDate: DateTime(2026, 10, 17));
+        final stats = WorkoutStats.fromSessions([
+          zeroSession,
+        ], referenceDate: DateTime(2026, 10, 17));
 
-      expect(stats.totalWorkouts, equals(1));
-      expect(stats.totalDurationMinutes, equals(0));
-      expect(stats.averageDurationMinutes, equals(0.0));
-      expect(stats.totalCaloriesBurned, equals(0.0));
-      expect(stats.averageCaloriesBurned, equals(0.0));
-      expect(stats.roundedAverageDurationMinutes, equals(0));
-      expect(stats.roundedAverageCaloriesBurned, equals(0));
-      expect(stats.formattedWeeklyFrequency,
-          equals('0.3')); // 1 session / 4 weeks = 0.25 -> 0.3
-    });
+        expect(stats.totalWorkouts, equals(1));
+        expect(stats.totalDurationMinutes, equals(0));
+        expect(stats.averageDurationMinutes, equals(0.0));
+        expect(stats.totalCaloriesBurned, equals(0.0));
+        expect(stats.averageCaloriesBurned, equals(0.0));
+        expect(stats.roundedAverageDurationMinutes, equals(0));
+        expect(stats.roundedAverageCaloriesBurned, equals(0));
+        expect(
+          stats.formattedWeeklyFrequency,
+          equals('0.3'),
+        ); // 1 session / 4 weeks = 0.25 -> 0.3
+      },
+    );
 
     test('Calendar week boundary: Monday 00:00:00 to Sunday 23:59:59.999', () {
       // 2026-10-19 is a Monday

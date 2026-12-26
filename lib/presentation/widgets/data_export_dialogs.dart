@@ -280,10 +280,7 @@ void showExportPreviewDialog(
         child: SingleChildScrollView(
           child: Text(
             displayContent,
-            style: TextStyle(
-              fontSize: 12,
-              color: context.sc.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: context.sc.textSecondary),
           ),
         ),
       ),

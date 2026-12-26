@@ -94,10 +94,7 @@ class _RecordingCloudRepository implements UserCloudRepository {
   }) async {}
 
   @override
-  Future<void> deleteCheckIn({
-    required String uid,
-    required String id,
-  }) async {}
+  Future<void> deleteCheckIn({required String uid, required String id}) async {}
 
   @override
   Future<void> pushWeeklyChallenge({
@@ -280,111 +277,114 @@ void main() {
     });
 
     test(
-        'applyCloudSnapshotToDatabase hydrates data, enforces negative custom_foods IDs, and filters settings',
-        () {
-      const profile = UserProfile(
-        id: 'usr_cloud',
-        name: 'Cloud Athlete',
-        currentWeightKg: 80,
-        targetWeightKg: 74,
-        heightCm: 180,
-        age: 30,
-        isMale: true,
-        goalType: GoalType.fatLoss,
-        programMode: ProgramMode.coached,
-        weeklyRateOfChangePct: -0.5,
-        proteinPreference: ProteinPreference.high,
-        calorieFloor: 1500,
-        baselineExpenditureKcal: 2500,
-      );
+      'applyCloudSnapshotToDatabase hydrates data, enforces negative custom_foods IDs, and filters settings',
+      () {
+        const profile = UserProfile(
+          id: 'usr_cloud',
+          name: 'Cloud Athlete',
+          currentWeightKg: 80,
+          targetWeightKg: 74,
+          heightCm: 180,
+          age: 30,
+          isMale: true,
+          goalType: GoalType.fatLoss,
+          programMode: ProgramMode.coached,
+          weeklyRateOfChangePct: -0.5,
+          proteinPreference: ProteinPreference.high,
+          calorieFloor: 1500,
+          baselineExpenditureKcal: 2500,
+        );
 
-      final snapshot = CloudUserSnapshot(
-        rootData: {
-          'profile': BackupCodec.profileToMap(profile),
-          'settings': {
-            'unit_system': 'imperial',
-            'gemini_api_key': 'malicious_secret',
-            'bundled_catalog_version': '9999',
+        final snapshot = CloudUserSnapshot(
+          rootData: {
+            'profile': BackupCodec.profileToMap(profile),
+            'settings': {
+              'unit_system': 'imperial',
+              'gemini_api_key': 'malicious_secret',
+              'bundled_catalog_version': '9999',
+            },
+            'onboardingCompleted': true,
           },
-          'onboardingCompleted': true,
-        },
-        customFoods: [
-          {
-            'id': 42, // Positive ID must be remapped to < 0!
-            'uuid': '42',
-            'name': 'Homemade Granola',
-            'category': 'Custom',
-            'region': 'Home',
-            'caloriesPer100g': 450.0,
-            'proteinPer100g': 12.0,
-            'carbsPer100g': 60.0,
-            'fatPer100g': 18.0,
-            'fiberPer100g': 7.0,
-          },
-        ],
-        dailyLogs: [
-          {
-            'date': '2026-12-12',
-            'foodLogs': [
-              {
-                'id': 1,
-                'date': '2026-12-12',
-                'mealType': 'breakfast',
-                'foodId': 42,
-                'foodName': 'Homemade Granola',
-                'servingQuantity': 1.0,
-                'unitName': 'serving',
-                'gramWeight': 100.0,
-                'calories': 450.0,
-                'protein': 12.0,
-                'carbs': 60.0,
-                'fat': 18.0,
-                'fiber': 7.0,
-                'oilModifier': 'Standard',
-                'loggedAt': '2026-12-12T08:00:00.000',
-              },
-            ],
-            'dayComplete': true,
-            'dayNote': 'Hydrated note',
-            'steps': 10200,
-            'stepSource': 'health_connect',
-          },
-        ],
-        weightLogs: [
-          {
-            'date': '2026-12-12',
-            'weightKg': 79.4,
-            'note': 'Morning',
-            'source': 'manual',
-          },
-        ],
-        microGoals: [
-          {'nutrientId': 1003, 'target': 150.0},
-        ],
-      );
+          customFoods: [
+            {
+              'id': 42, // Positive ID must be remapped to < 0!
+              'uuid': '42',
+              'name': 'Homemade Granola',
+              'category': 'Custom',
+              'region': 'Home',
+              'caloriesPer100g': 450.0,
+              'proteinPer100g': 12.0,
+              'carbsPer100g': 60.0,
+              'fatPer100g': 18.0,
+              'fiberPer100g': 7.0,
+            },
+          ],
+          dailyLogs: [
+            {
+              'date': '2026-12-12',
+              'foodLogs': [
+                {
+                  'id': 1,
+                  'date': '2026-12-12',
+                  'mealType': 'breakfast',
+                  'foodId': 42,
+                  'foodName': 'Homemade Granola',
+                  'servingQuantity': 1.0,
+                  'unitName': 'serving',
+                  'gramWeight': 100.0,
+                  'calories': 450.0,
+                  'protein': 12.0,
+                  'carbs': 60.0,
+                  'fat': 18.0,
+                  'fiber': 7.0,
+                  'oilModifier': 'Standard',
+                  'loggedAt': '2026-12-12T08:00:00.000',
+                },
+              ],
+              'dayComplete': true,
+              'dayNote': 'Hydrated note',
+              'steps': 10200,
+              'stepSource': 'health_connect',
+            },
+          ],
+          weightLogs: [
+            {
+              'date': '2026-12-12',
+              'weightKg': 79.4,
+              'note': 'Morning',
+              'source': 'manual',
+            },
+          ],
+          microGoals: [
+            {'nutrientId': 1003, 'target': 150.0},
+          ],
+        );
 
-      FirestoreUserRepository.applyCloudSnapshotToDatabase(db, snapshot);
+        FirestoreUserRepository.applyCloudSnapshotToDatabase(db, snapshot);
 
-      expect(db.getUserProfile()?.name, equals('Cloud Athlete'));
-      expect(db.getSetting('unit_system', ''), equals('imperial'));
-      expect(db.getSetting('onboarding_completed', ''), equals('true'));
-      expect(db.getSetting('gemini_api_key', ''), isEmpty);
-      expect(db.getSetting('bundled_catalog_version', ''), isEmpty);
+        expect(db.getUserProfile()?.name, equals('Cloud Athlete'));
+        expect(db.getSetting('unit_system', ''), equals('imperial'));
+        expect(db.getSetting('onboarding_completed', ''), equals('true'));
+        expect(db.getSetting('gemini_api_key', ''), isEmpty);
+        expect(db.getSetting('bundled_catalog_version', ''), isEmpty);
 
-      final customFoods = db.foodDao.getCustomFoods();
-      expect(customFoods.length, equals(1));
-      expect(customFoods.first.id, lessThan(0));
-      expect(customFoods.first.uuid.startsWith('custom_'), isTrue);
+        final customFoods = db.foodDao.getCustomFoods();
+        expect(customFoods.length, equals(1));
+        expect(customFoods.first.id, lessThan(0));
+        expect(customFoods.first.uuid.startsWith('custom_'), isTrue);
 
-      final foodLogs = db.getFoodLogsForDate('2026-12-12');
-      expect(foodLogs.length, equals(1));
-      expect(foodLogs.first.foodId, equals(customFoods.first.id));
-      expect(db.isDayComplete('2026-12-12'), isTrue);
-      expect(db.diaryToolsDao.getAllDayNotes()['2026-12-12'],
-          equals('Hydrated note'));
-      expect(db.getAllWeightLogs().first.weightKg, closeTo(79.4, 0.01));
-      expect(db.diaryToolsDao.getCustomMicroGoals()[1003], equals(150.0));
-    });
+        final foodLogs = db.getFoodLogsForDate('2026-12-12');
+        expect(foodLogs.length, equals(1));
+        expect(foodLogs.first.foodId, equals(customFoods.first.id));
+        expect(db.isDayComplete('2026-12-12'), isTrue);
+        expect(
+          db.diaryToolsDao.getAllDayNotes()['2026-12-12'],
+          equals('Hydrated note'),
+        );
+        expect(db.getAllWeightLogs().first.weightKg, closeTo(79.4, 0.01));
+        expect(db.diaryToolsDao.getCustomMicroGoals()[1003], equals(150.0));
+      },
+    );
 
     test('NoopUserCloudRepository executes safely without Firebase', () async {
       const noop = NoopUserCloudRepository();
@@ -427,59 +427,64 @@ void main() {
     });
 
     test(
-        'write-through hooks push profile, food, weight, and challenge mutations',
-        () async {
-      final profile = container.read(userProfileProvider);
-      container.read(userProfileProvider.notifier).updateProfile(
-            profile.copyWith(name: 'Updated Name'),
-            regenerateProgram: false,
-          );
-
-      container.read(selectedDateProvider.notifier).state = '2026-12-12';
-      container.read(dailyFoodLogsProvider.notifier).addFood(
-            FoodLogEntry(
-              id: 0,
-              date: '2026-12-12',
-              mealType: MealType.lunch,
-              foodId: 1,
-              foodName: 'Chicken',
-              servingQuantity: 1,
-              unitName: 'g',
-              gramWeight: 100,
-              calories: 165,
-              protein: 31,
-              carbs: 0,
-              fat: 3.6,
-              fiber: 0,
-              oilModifier: OilModifier.standard,
-              loggedAt: DateTime(2026, 12, 12, 12, 0),
-            ),
-          );
-
-      container
-          .read(weightLogsProvider.notifier)
-          .logWeight('2026-12-12', 74.2, 'AM');
-      container.read(weightLogsProvider.notifier).deleteWeight('2026-12-12');
-
-      final challenges = container.read(weeklyChallengesProvider);
-      if (challenges.isNotEmpty) {
+      'write-through hooks push profile, food, weight, and challenge mutations',
+      () async {
+        final profile = container.read(userProfileProvider);
         container
-            .read(weeklyChallengesProvider.notifier)
-            .incrementProgress(challenges.first.id, 1.0);
-      }
+            .read(userProfileProvider.notifier)
+            .updateProfile(
+              profile.copyWith(name: 'Updated Name'),
+              regenerateProgram: false,
+            );
 
-      // Allow 350ms debounced root/daily writes to fire.
-      await Future<void>.delayed(const Duration(milliseconds: 450));
+        container.read(selectedDateProvider.notifier).set('2026-12-12');
+        container
+            .read(dailyFoodLogsProvider.notifier)
+            .addFood(
+              FoodLogEntry(
+                id: 0,
+                date: '2026-12-12',
+                mealType: MealType.lunch,
+                foodId: 1,
+                foodName: 'Chicken',
+                servingQuantity: 1,
+                unitName: 'g',
+                gramWeight: 100,
+                calories: 165,
+                protein: 31,
+                carbs: 0,
+                fat: 3.6,
+                fiber: 0,
+                oilModifier: OilModifier.standard,
+                loggedAt: DateTime(2026, 12, 12, 12, 0),
+              ),
+            );
 
-      expect(cloudRepo.pushRootCount, greaterThanOrEqualTo(1));
-      expect(cloudRepo.pushDailyBucketCount, greaterThanOrEqualTo(1));
-      expect(cloudRepo.lastDailyDate, equals('2026-12-12'));
-      expect(cloudRepo.pushWeightCount, equals(1));
-      expect(cloudRepo.deleteWeightCount, equals(1));
-      if (challenges.isNotEmpty) {
-        expect(cloudRepo.pushChallengeCount, greaterThanOrEqualTo(1));
-      }
-    });
+        container
+            .read(weightLogsProvider.notifier)
+            .logWeight('2026-12-12', 74.2, 'AM');
+        container.read(weightLogsProvider.notifier).deleteWeight('2026-12-12');
+
+        final challenges = container.read(weeklyChallengesProvider);
+        if (challenges.isNotEmpty) {
+          container
+              .read(weeklyChallengesProvider.notifier)
+              .incrementProgress(challenges.first.id, 1.0);
+        }
+
+        // Allow 350ms debounced root/daily writes to fire.
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+
+        expect(cloudRepo.pushRootCount, greaterThanOrEqualTo(1));
+        expect(cloudRepo.pushDailyBucketCount, greaterThanOrEqualTo(1));
+        expect(cloudRepo.lastDailyDate, equals('2026-12-12'));
+        expect(cloudRepo.pushWeightCount, equals(1));
+        expect(cloudRepo.deleteWeightCount, equals(1));
+        if (challenges.isNotEmpty) {
+          expect(cloudRepo.pushChallengeCount, greaterThanOrEqualTo(1));
+        }
+      },
+    );
 
     test('signInWithGoogle hydrates local cache from cloud', () async {
       final notifier = container.read(authNotifierProvider.notifier);
@@ -490,154 +495,163 @@ void main() {
       expect(cloudRepo.lastHydratedUid, isNotNull);
     });
 
-    test('signOut wipes local cache and preserves Firestore cloud data',
-        () async {
-      await container.read(authNotifierProvider.notifier).signOut();
+    test(
+      'signOut wipes local cache and preserves Firestore cloud data',
+      () async {
+        await container.read(authNotifierProvider.notifier).signOut();
 
-      expect(cloudRepo.clearPersistenceCount, equals(1));
-      expect(cloudRepo.deleteAllCount, equals(0));
-      expect(db.getAccountSession(), isNull);
-      expect(container.read(authNotifierProvider), isA<AuthUnauthenticated>());
-    });
-
-    test('deleteAccount deletes all Firestore user data and clears persistence',
-        () async {
-      final authState = container.read(authNotifierProvider);
-      final expectedUid = authState.user.id;
-
-      final ok =
-          await container.read(authNotifierProvider.notifier).deleteAccount();
-      expect(ok, isTrue);
-      expect(cloudRepo.deleteAllCount, equals(1));
-      expect(cloudRepo.lastDeletedUid, equals(expectedUid));
-      expect(cloudRepo.clearPersistenceCount, equals(1));
-      expect(db.getAccountSession(), isNull);
-    });
+        expect(cloudRepo.clearPersistenceCount, equals(1));
+        expect(cloudRepo.deleteAllCount, equals(0));
+        expect(db.getAccountSession(), isNull);
+        expect(
+          container.read(authNotifierProvider),
+          isA<AuthUnauthenticated>(),
+        );
+      },
+    );
 
     test(
-        'applyCloudSnapshotToDatabase re-hydrates existing dates without nested transaction or ID collisions',
-        () {
-      // Seed local food logs on two dates with overlapping local IDs.
-      db.insertFoodLog(
-        FoodLogEntry(
+      'deleteAccount deletes all Firestore user data and clears persistence',
+      () async {
+        final authState = container.read(authNotifierProvider);
+        final expectedUid = authState.user.id;
+
+        final ok = await container
+            .read(authNotifierProvider.notifier)
+            .deleteAccount();
+        expect(ok, isTrue);
+        expect(cloudRepo.deleteAllCount, equals(1));
+        expect(cloudRepo.lastDeletedUid, equals(expectedUid));
+        expect(cloudRepo.clearPersistenceCount, equals(1));
+        expect(db.getAccountSession(), isNull);
+      },
+    );
+
+    test(
+      'applyCloudSnapshotToDatabase re-hydrates existing dates without nested transaction or ID collisions',
+      () {
+        // Seed local food logs on two dates with overlapping local IDs.
+        db.insertFoodLog(
+          FoodLogEntry(
+            id: 1,
+            date: '2026-12-10',
+            mealType: MealType.lunch,
+            foodId: 10,
+            foodName: 'Local Lunch',
+            servingQuantity: 1,
+            unitName: 'bowl',
+            gramWeight: 200,
+            calories: 400,
+            protein: 20,
+            carbs: 50,
+            fat: 10,
+            fiber: 5,
+            oilModifier: OilModifier.none,
+            loggedAt: DateTime(2026, 12, 10, 13),
+          ),
+        );
+        db.insertFoodLog(
+          FoodLogEntry(
+            id: 2,
+            date: '2026-12-11',
+            mealType: MealType.dinner,
+            foodId: 11,
+            foodName: 'Local Dinner',
+            servingQuantity: 1,
+            unitName: 'plate',
+            gramWeight: 250,
+            calories: 500,
+            protein: 25,
+            carbs: 55,
+            fat: 15,
+            fiber: 6,
+            oilModifier: OilModifier.none,
+            loggedAt: DateTime(2026, 12, 11, 20),
+          ),
+        );
+
+        final cloudFoodA = FoodLogEntry(
           id: 1,
           date: '2026-12-10',
-          mealType: MealType.lunch,
+          mealType: MealType.breakfast,
           foodId: 10,
-          foodName: 'Local Lunch',
+          foodName: 'Cloud Oats',
           servingQuantity: 1,
           unitName: 'bowl',
-          gramWeight: 200,
-          calories: 400,
-          protein: 20,
-          carbs: 50,
-          fat: 10,
-          fiber: 5,
+          gramWeight: 80,
+          calories: 300,
+          protein: 10,
+          carbs: 54,
+          fat: 5,
+          fiber: 8,
           oilModifier: OilModifier.none,
-          loggedAt: DateTime(2026, 12, 10, 13),
-        ),
-      );
-      db.insertFoodLog(
-        FoodLogEntry(
-          id: 2,
+          loggedAt: DateTime(2026, 12, 10, 8),
+        );
+        final cloudFoodB = FoodLogEntry(
+          id: 1,
           date: '2026-12-11',
-          mealType: MealType.dinner,
+          mealType: MealType.lunch,
           foodId: 11,
-          foodName: 'Local Dinner',
+          foodName: 'Cloud Paneer',
           servingQuantity: 1,
-          unitName: 'plate',
-          gramWeight: 250,
-          calories: 500,
-          protein: 25,
-          carbs: 55,
-          fat: 15,
-          fiber: 6,
+          unitName: 'bowl',
+          gramWeight: 150,
+          calories: 380,
+          protein: 24,
+          carbs: 12,
+          fat: 26,
+          fiber: 2,
           oilModifier: OilModifier.none,
-          loggedAt: DateTime(2026, 12, 11, 20),
-        ),
-      );
+          loggedAt: DateTime(2026, 12, 11, 13),
+        );
 
-      final cloudFoodA = FoodLogEntry(
-        id: 1,
-        date: '2026-12-10',
-        mealType: MealType.breakfast,
-        foodId: 10,
-        foodName: 'Cloud Oats',
-        servingQuantity: 1,
-        unitName: 'bowl',
-        gramWeight: 80,
-        calories: 300,
-        protein: 10,
-        carbs: 54,
-        fat: 5,
-        fiber: 8,
-        oilModifier: OilModifier.none,
-        loggedAt: DateTime(2026, 12, 10, 8),
-      );
-      final cloudFoodB = FoodLogEntry(
-        id: 1,
-        date: '2026-12-11',
-        mealType: MealType.lunch,
-        foodId: 11,
-        foodName: 'Cloud Paneer',
-        servingQuantity: 1,
-        unitName: 'bowl',
-        gramWeight: 150,
-        calories: 380,
-        protein: 24,
-        carbs: 12,
-        fat: 26,
-        fiber: 2,
-        oilModifier: OilModifier.none,
-        loggedAt: DateTime(2026, 12, 11, 13),
-      );
+        final snapshot = CloudUserSnapshot(
+          dailyLogs: [
+            FirestoreUserRepository.buildDailyBucketMap(
+              dateStr: '2026-12-10',
+              foodLogs: [cloudFoodA],
+              dayComplete: true,
+              dayNote: 'Cloud note 10',
+              steps: 8000,
+              stepSource: 'health_connect',
+              fastingSessions: const [],
+              workouts: const [],
+            ),
+            FirestoreUserRepository.buildDailyBucketMap(
+              dateStr: '2026-12-11',
+              foodLogs: [cloudFoodB],
+              dayComplete: false,
+              dayNote: '',
+              steps: 7000,
+              stepSource: 'health_connect',
+              fastingSessions: const [],
+              workouts: const [],
+            ),
+          ],
+        );
 
-      final snapshot = CloudUserSnapshot(
-        dailyLogs: [
-          FirestoreUserRepository.buildDailyBucketMap(
-            dateStr: '2026-12-10',
-            foodLogs: [cloudFoodA],
-            dayComplete: true,
-            dayNote: 'Cloud note 10',
-            steps: 8000,
-            stepSource: 'health_connect',
-            fastingSessions: const [],
-            workouts: const [],
-          ),
-          FirestoreUserRepository.buildDailyBucketMap(
-            dateStr: '2026-12-11',
-            foodLogs: [cloudFoodB],
-            dayComplete: false,
-            dayNote: '',
-            steps: 7000,
-            stepSource: 'health_connect',
-            fastingSessions: const [],
-            workouts: const [],
-          ),
-        ],
-      );
+        FirestoreUserHydrator.applyCloudSnapshotToDatabase(db, snapshot);
 
-      FirestoreUserHydrator.applyCloudSnapshotToDatabase(db, snapshot);
+        final logs10 = db.getFoodLogsForDate('2026-12-10');
+        final logs11 = db.getFoodLogsForDate('2026-12-11');
+        // Merge semantics (DEEP-01): both local offline entries and remote cloud
+        // entries survive hydration without duplicating on repeated sync.
+        expect(logs10.length, equals(2));
+        expect(
+          logs10.map((e) => e.foodName).toSet(),
+          equals({'Local Lunch', 'Cloud Oats'}),
+        );
+        expect(logs11.length, equals(2));
+        expect(
+          logs11.map((e) => e.foodName).toSet(),
+          equals({'Local Dinner', 'Cloud Paneer'}),
+        );
 
-      final logs10 = db.getFoodLogsForDate('2026-12-10');
-      final logs11 = db.getFoodLogsForDate('2026-12-11');
-      // Merge semantics (DEEP-01): both local offline entries and remote cloud
-      // entries survive hydration without duplicating on repeated sync.
-      expect(logs10.length, equals(2));
-      expect(
-        logs10.map((e) => e.foodName).toSet(),
-        equals({'Local Lunch', 'Cloud Oats'}),
-      );
-      expect(logs11.length, equals(2));
-      expect(
-        logs11.map((e) => e.foodName).toSet(),
-        equals({'Local Dinner', 'Cloud Paneer'}),
-      );
-
-      // Re-hydrating the same snapshot must be strictly idempotent.
-      FirestoreUserHydrator.applyCloudSnapshotToDatabase(db, snapshot);
-      expect(db.getFoodLogsForDate('2026-12-10').length, equals(2));
-      expect(db.getFoodLogsForDate('2026-12-11').length, equals(2));
-    });
+        // Re-hydrating the same snapshot must be strictly idempotent.
+        FirestoreUserHydrator.applyCloudSnapshotToDatabase(db, snapshot);
+        expect(db.getFoodLogsForDate('2026-12-10').length, equals(2));
+        expect(db.getFoodLogsForDate('2026-12-11').length, equals(2));
+      },
+    );
   });
 }

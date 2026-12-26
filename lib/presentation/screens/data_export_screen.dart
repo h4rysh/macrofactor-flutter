@@ -40,12 +40,11 @@ class DataExportScreen extends ConsumerStatefulWidget {
     AppDatabase db,
     DecodedBackup decoded, {
     String? userId,
-  }) =>
-      BackupExportRepository.restoreBackupIntoDatabase(
-        db,
-        decoded,
-        userId: userId,
-      );
+  }) => BackupExportRepository.restoreBackupIntoDatabase(
+    db,
+    decoded,
+    userId: userId,
+  );
 
   @override
   ConsumerState<DataExportScreen> createState() => _DataExportScreenState();
@@ -65,8 +64,9 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   }
 
   void _loadStats() {
-    final stats =
-        BackupExportRepository.loadStorageStats(ref.read(databaseProvider));
+    final stats = BackupExportRepository.loadStorageStats(
+      ref.read(databaseProvider),
+    );
     setState(() {
       _foodCatalogCount = stats.foodCatalogCount;
       _totalFoodLogs = stats.totalFoodLogs;
@@ -93,10 +93,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
             const SizedBox(width: 8),
           ],
           Expanded(
-            child: Text(
-              message,
-              style: TextStyle(color: sc.textPrimary),
-            ),
+            child: Text(message, style: TextStyle(color: sc.textPrimary)),
           ),
         ],
       ),
@@ -128,10 +125,7 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
       ShareResult? shareResult;
       try {
         shareResult = await SharePlus.instance.share(
-          ShareParams(
-            files: [xFile],
-            text: 'Sique Data Export: $filename',
-          ),
+          ShareParams(files: [xFile], text: 'Sique Data Export: $filename'),
         );
       } finally {
         try {
@@ -184,8 +178,9 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   }
 
   void _exportWeightLogs() {
-    final csvStr =
-        BackupExportRepository.exportWeightLogsCsv(ref.read(databaseProvider));
+    final csvStr = BackupExportRepository.exportWeightLogsCsv(
+      ref.read(databaseProvider),
+    );
     _shareExportFile(
       filename: 'weight_logs_export.csv',
       content: csvStr,
@@ -274,8 +269,9 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
         );
       }
       var jsonContent = rawContent;
-      final isEncrypted =
-          await BackupCrypto.isEncryptedEnvelopeAsync(rawContent);
+      final isEncrypted = await BackupCrypto.isEncryptedEnvelopeAsync(
+        rawContent,
+      );
       if (!mounted) return;
       if (isEncrypted) {
         final password = await showBackupPassphraseDialog(
@@ -330,8 +326,8 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   }
 
   void _invalidateUserProviders() {
-    ref.read(userDataEpochProvider.notifier).state++;
-    ref.read(foodLogSettingsRevisionProvider.notifier).state++;
+    ref.read(userDataEpochProvider.notifier).bump();
+    ref.read(foodLogSettingsRevisionProvider.notifier).bump();
     ref.invalidate(useImperialUnitsProvider);
     ref.invalidate(userProfileProvider);
     ref.invalidate(weightLogsProvider);

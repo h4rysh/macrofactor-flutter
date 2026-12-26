@@ -185,19 +185,22 @@ class ChallengeTemplateInstantiator {
 
     final isNovelTemplate =
         stats == null || (stats.weeksAgoLastSeen ?? 99) >= 3;
-    final novelty = (spec.nutrientId != null
+    final novelty =
+        (spec.nutrientId != null
             ? (isNovelTemplate &&
-                !recentNutrientIds3w.contains(spec.nutrientId))
+                  !recentNutrientIds3w.contains(spec.nutrientId))
             : isNovelTemplate)
         ? 1.0
         : 0.0;
-    final recentRepeat = (stats != null &&
+    final recentRepeat =
+        (stats != null &&
             (stats.weeksAgoLastSeen ?? 99) < 2 &&
             !stats.lastFailed)
         ? 1.0
         : 0.0;
-    final recentlyDismissed =
-        (stats != null && stats.wasRecentlyDismissed) ? 1.0 : 0.0;
+    final recentlyDismissed = (stats != null && stats.wasRecentlyDismissed)
+        ? 1.0
+        : 0.0;
     final week1Boost = (isFirstWeek && spec.week1Anchor) ? 50.0 : 0.0;
     final tinyTiebreak = (fnv1a32FromParts([seed, spec.id]) % 1000) / 100000.0;
 
@@ -243,7 +246,8 @@ class ChallengeTemplateInstantiator {
         if (habit == null) return null;
 
         final severity = habit.severity.clamp(0.0, 1.0);
-        final score = 100.0 * severity +
+        final score =
+            100.0 * severity +
             20.0 * novelty +
             15.0 * habit.familiarity -
             40.0 * recentRepeat -
@@ -299,7 +303,8 @@ class ChallengeTemplateInstantiator {
         );
         const wildcardSeverity = 0.30;
         final familiarity = snapshot.nutrition7d.loggedDays >= 3 ? 1.0 : 0.0;
-        final score = 100.0 * wildcardSeverity +
+        final score =
+            100.0 * wildcardSeverity +
             20.0 * novelty +
             15.0 * familiarity -
             40.0 * recentRepeat -
@@ -365,9 +370,12 @@ class ChallengeTemplateInstantiator {
     required int seed,
     required List<DailyNutritionRecord> recentSignals,
     required int signalWindowLen,
-    required int Function(
-            {required double baselineShare, int minDays, int maxDays})
-        calibrateDays,
+    required int Function({
+      required double baselineShare,
+      int minDays,
+      int maxDays,
+    })
+    calibrateDays,
     required double novelty,
     required double recentRepeat,
     required double recentlyDismissed,
@@ -413,16 +421,19 @@ class ChallengeTemplateInstantiator {
           .map((h) => WholeFoodHintService.shortFoodName(h.name))
           .join(', ');
       final hintServings = hints
-          .map((h) =>
-              '${h.servingsPerDay} x ${WholeFoodHintService.shortFoodName(h.name)}')
+          .map(
+            (h) =>
+                '${h.servingsPerDay} x ${WholeFoodHintService.shortFoodName(h.name)}',
+          )
           .join(', ');
 
       final severity = (1.0 - ratio).clamp(0.15, 1.0);
       final familiarity =
           hints.any((h) => snapshot.recent30dFoodIds.contains(h.foodId))
-              ? 1.0
-              : 0.0;
-      final score = 100.0 * severity +
+          ? 1.0
+          : 0.0;
+      final score =
+          100.0 * severity +
           20.0 * novelty +
           15.0 * familiarity -
           40.0 * recentRepeat -
@@ -475,7 +486,8 @@ class ChallengeTemplateInstantiator {
     }
 
     final nid = spec.nutrientId!;
-    final summary = snapshot.micronutrients7d.byId(nid) ??
+    final summary =
+        snapshot.micronutrients7d.byId(nid) ??
         snapshot.micronutrients14d.byId(nid);
     if (summary == null ||
         summary.coverageRatio < spec.dataNeeds.minMicroCoverageRatio ||
@@ -519,11 +531,14 @@ class ChallengeTemplateInstantiator {
     final hintServingsByFoodId = {
       for (final h in hints) '${h.foodId}': h.servingsPerDay,
     };
-    final hintNames =
-        hints.map((h) => WholeFoodHintService.shortFoodName(h.name)).join(', ');
+    final hintNames = hints
+        .map((h) => WholeFoodHintService.shortFoodName(h.name))
+        .join(', ');
     final hintServings = hints
-        .map((h) =>
-            '${h.servingsPerDay} x ${WholeFoodHintService.shortFoodName(h.name)}')
+        .map(
+          (h) =>
+              '${h.servingsPerDay} x ${WholeFoodHintService.shortFoodName(h.name)}',
+        )
         .join(', ');
     final nutrientLabel =
         (spec.params['nutrientLabel'] as String?) ?? summary.displayName;
@@ -533,9 +548,10 @@ class ChallengeTemplateInstantiator {
     final severity = summary.deficitRatio.clamp(0.1, 1.0);
     final familiarity =
         hints.any((h) => snapshot.recent30dFoodIds.contains(h.foodId))
-            ? 1.0
-            : 0.0;
-    final score = 100.0 * severity +
+        ? 1.0
+        : 0.0;
+    final score =
+        100.0 * severity +
         20.0 * novelty +
         15.0 * familiarity -
         40.0 * recentRepeat -
@@ -594,8 +610,9 @@ class ChallengeTemplateInstantiator {
       final v = entry.value;
       if (v == null) continue;
       if (v is double) {
-        result[entry.key] =
-            v == v.roundToDouble() ? v.round().toString() : v.toString();
+        result[entry.key] = v == v.roundToDouble()
+            ? v.round().toString()
+            : v.toString();
       } else {
         result[entry.key] = v.toString();
       }

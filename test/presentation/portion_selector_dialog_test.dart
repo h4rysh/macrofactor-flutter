@@ -48,58 +48,61 @@ void main() {
     );
 
     testWidgets(
-        'Renders initial quantity and updates via stepper increment/decrement',
-        (tester) async {
-      tester.view.physicalSize = const Size(1080, 2200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      'Renders initial quantity and updates via stepper increment/decrement',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      double? confirmedQuantity;
-      PortionUnit? confirmedUnit;
+        double? confirmedQuantity;
+        PortionUnit? confirmedUnit;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: PlateServingSheet(
-              food: testFood,
-              portionUnits: units,
-              macroTargets: targets,
-              initialLoggedAt: DateTime(2026, 6, 15, 13, 0),
-              initialQuantity: 1.0,
-              initialUnit: units.first,
-              onLogConfirmed: ({
-                required unit,
-                required quantity,
-                required oilModifier,
-                required loggedAt,
-              }) {
-                confirmedQuantity = quantity;
-                confirmedUnit = unit;
-              },
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: PlateServingSheet(
+                food: testFood,
+                portionUnits: units,
+                macroTargets: targets,
+                initialLoggedAt: DateTime(2026, 6, 15, 13, 0),
+                initialQuantity: 1.0,
+                initialUnit: units.first,
+                onLogConfirmed:
+                    ({
+                      required unit,
+                      required quantity,
+                      required oilModifier,
+                      required loggedAt,
+                    }) {
+                      confirmedQuantity = quantity;
+                      confirmedUnit = unit;
+                    },
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Grilled Chicken Breast'), findsOneWidget);
-      expect(find.byType(TextFormField), findsOneWidget);
+        expect(find.text('Grilled Chicken Breast'), findsOneWidget);
+        expect(find.byType(TextFormField), findsOneWidget);
 
-      // Tap Increment (+)
-      await tester.tap(find.byIcon(Icons.add).first);
-      await tester.pumpAndSettle();
+        // Tap Increment (+)
+        await tester.tap(find.byIcon(Icons.add).first);
+        await tester.pumpAndSettle();
 
-      // Confirm log
-      await tester.tap(find.text('Add to Plate'));
-      await tester.pumpAndSettle();
+        // Confirm log
+        await tester.tap(find.text('Add to Plate'));
+        await tester.pumpAndSettle();
 
-      expect(confirmedQuantity, greaterThan(1.0));
-      expect(confirmedUnit?.unitName, equals('Serving'));
-    });
+        expect(confirmedQuantity, greaterThan(1.0));
+        expect(confirmedUnit?.unitName, equals('Serving'));
+      },
+    );
 
-    testWidgets('Directly accepts numeric input (e.g. typing 180)',
-        (tester) async {
+    testWidgets('Directly accepts numeric input (e.g. typing 180)', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1080, 2200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -117,14 +120,15 @@ void main() {
               initialLoggedAt: DateTime(2026, 6, 15, 13, 0),
               initialQuantity: 100.0,
               initialUnit: units.last,
-              onLogConfirmed: ({
-                required unit,
-                required quantity,
-                required oilModifier,
-                required loggedAt,
-              }) {
-                confirmedQuantity = quantity;
-              },
+              onLogConfirmed:
+                  ({
+                    required unit,
+                    required quantity,
+                    required oilModifier,
+                    required loggedAt,
+                  }) {
+                    confirmedQuantity = quantity;
+                  },
             ),
           ),
         ),

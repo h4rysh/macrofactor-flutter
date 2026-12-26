@@ -67,11 +67,7 @@ class AccountProfileScreen extends ConsumerWidget {
                       subtitle: 'Weights, steps & nutrition',
                       destination: const HealthSyncSettingsScreen(),
                     ),
-                    Divider(
-                      height: 1,
-                      indent: 52,
-                      color: sc.cardBorder,
-                    ),
+                    Divider(height: 1, indent: 52, color: sc.cardBorder),
                     _buildNavRow(
                       context: context,
                       key: const Key('profile_data_export_row'),
@@ -123,10 +119,7 @@ class AccountProfileScreen extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: Material(
         type: MaterialType.transparency,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: children,
-        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: children),
       ),
     );
   }
@@ -146,11 +139,9 @@ class AccountProfileScreen extends ConsumerWidget {
       child: InkWell(
         key: key,
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => destination,
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => destination));
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
@@ -175,19 +166,12 @@ class AccountProfileScreen extends ConsumerWidget {
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: sc.textSecondary,
-                      ),
+                      style: TextStyle(fontSize: 12, color: sc.textSecondary),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 16,
-                color: sc.textMuted,
-              ),
+              Icon(Icons.chevron_right_rounded, size: 16, color: sc.textMuted),
             ],
           ),
         ),
@@ -236,19 +220,12 @@ class AccountProfileScreen extends ConsumerWidget {
                         : 'Wipe local data and reset account',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: sc.textSecondary,
-                    ),
+                    style: TextStyle(fontSize: 12, color: sc.textSecondary),
                   ),
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 16,
-              color: sc.errorText,
-            ),
+            Icon(Icons.chevron_right_rounded, size: 16, color: sc.errorText),
           ],
         ),
       ),
