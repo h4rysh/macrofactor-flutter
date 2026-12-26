@@ -406,9 +406,10 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
       onUpdate: (details) {
         if (details.reached && !details.previousReached) {
           AppHaptics.thresholdSnap();
+          AppSounds.detent(rate: 1.15);
         } else if (!details.reached && details.previousReached) {
           AppHaptics.detent();
-          AppSounds.detent();
+          AppSounds.detent(rate: 0.90);
         }
         _swipeState.value = _SwipeFeedbackState(
           progress: details.progress,

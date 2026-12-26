@@ -348,6 +348,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
         );
         ref.read(customRecipesProvider.notifier).saveRecipe(recipe);
         AppHaptics.successFeedback();
+        AppSounds.logFood();
       }
     } finally {
       nameCtrl.dispose();
@@ -439,6 +440,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     child: ElevatedButton(
                       onPressed: () {
                         AppHaptics.successFeedback();
+                        AppSounds.logFood();
                         ref.read(customRecipesProvider.notifier).logRecipe(
                               recipe: recipe,
                               servings: servings,
@@ -466,6 +468,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                       child: OutlinedButton.icon(
                         onPressed: () {
                           AppHaptics.successFeedback();
+                          AppSounds.logFood();
                           final count = ref
                               .read(customRecipesProvider.notifier)
                               .logRecipe(

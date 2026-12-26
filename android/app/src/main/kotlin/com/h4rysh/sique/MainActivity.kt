@@ -58,7 +58,7 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
 
-        SiqueSoundEngine.preload(this)
+        SiqueSoundEngine.acquire(this)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "com.h4rysh.sique/sounds"
@@ -81,8 +81,18 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    override fun onDestroy() {
-        SiqueSoundEngine.release()
-        super.onDestroy()
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        SiqueSoundEngine.releaseRef()
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    override fun onPause() {
+        SiqueSoundEngine.pause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        SiqueSoundEngine.resume()
+        super.onResume()
     }
 }

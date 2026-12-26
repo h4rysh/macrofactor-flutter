@@ -347,7 +347,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
             : 'First meal logged';
         final sc = context.sc;
         unawaited(AppHaptics.milestoneBloom());
-        unawaited(AppSounds.milestone());
+        unawaited(AppSounds.weightSettle());
         showSiqueSnackBar(
           context,
           message,
@@ -753,6 +753,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                     ),
                                     onEntryDuplicate: (entry) {
                                       AppHaptics.lightImpact();
+                                      AppSounds.logFood();
                                       final newLoggedAt =
                                           _isSameDay(selectedDate, now)
                                               ? _selectedDateWithCurrentTime
@@ -782,6 +783,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                           label: 'Undo',
                                           textColor: context.sc.activeBlueText,
                                           onPressed: () {
+                                            AppSounds.deleteUndo();
                                             ref
                                                 .read(dailyFoodLogsProvider
                                                     .notifier)
@@ -792,6 +794,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                     },
                                     onEntryDelete: (entry) {
                                       AppHaptics.heavyImpact();
+                                      AppSounds.deleteUndo();
                                       ref
                                           .read(dailyFoodLogsProvider.notifier)
                                           .removeEntry(entry.id);
@@ -804,6 +807,7 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                           label: 'Undo',
                                           textColor: context.sc.activeBlueText,
                                           onPressed: () {
+                                            AppSounds.deleteUndo();
                                             ref
                                                 .read(dailyFoodLogsProvider
                                                     .notifier)

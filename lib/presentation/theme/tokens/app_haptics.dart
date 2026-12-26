@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:sique/presentation/theme/tokens/app_motion.dart';
 
 /// Semantic haptic intent owned by leaf interactive wrappers (e.g. `SiqueBouncy`,
 /// `SiqueButton`, `SiqueTonalCard`) so taps never fire duplicate vibrations.
@@ -106,7 +107,7 @@ class AppHaptics {
   /// Ultra-crisp mechanical detent throttled monotonically so rapid slider,
   /// chart, or hold-to-repeat scrubbing never blurs into a buzz.
   static Future<void> detent({
-    Duration minInterval = const Duration(milliseconds: 28),
+    Duration minInterval = AppMotion.detentThrottle,
   }) async {
     if (!_detentClock.isRunning) {
       _detentClock.start();

@@ -62,6 +62,7 @@ class CheckinHistorySheet extends ConsumerWidget {
     if (!context.mounted) return;
     if (reverted) {
       AppHaptics.warningFeedback();
+      AppSounds.errorKnock();
       final navigator = Navigator.of(context);
       final bg = sc.cardElevated;
       if (navigator.canPop()) {

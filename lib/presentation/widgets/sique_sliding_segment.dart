@@ -29,6 +29,7 @@ class SiqueSlidingSegment<T> extends StatefulWidget {
     required this.onChanged,
     this.height = 38.0,
     this.compact = false,
+    this.enableSound = true,
   }) : assert(options.length >= 2, 'SiqueSlidingSegment needs >= 2 options');
 
   final List<SiqueSegmentOption<T>> options;
@@ -36,6 +37,7 @@ class SiqueSlidingSegment<T> extends StatefulWidget {
   final ValueChanged<T> onChanged;
   final double height;
   final bool compact;
+  final bool enableSound;
 
   @override
   State<SiqueSlidingSegment<T>> createState() => _SiqueSlidingSegmentState<T>();
@@ -94,12 +96,14 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
     _controller.animateWith(sim);
   }
 
-  void _selectIndex(int index) {
+  void _selectIndex(int index, {bool playSound = true}) {
     final safeIdx = index.clamp(0, widget.options.length - 1);
     final nextValue = widget.options[safeIdx].value;
     if (nextValue != widget.selected) {
       AppHaptics.detent();
-      AppSounds.tick();
+      if (widget.enableSound && playSound) {
+        AppSounds.tick();
+      }
       widget.onChanged(nextValue);
     }
     _animateTo(safeIdx.toDouble());
@@ -117,19 +121,22 @@ class _SiqueSlidingSegmentState<T> extends State<SiqueSlidingSegment<T>>
     if (_dragPreviewIndex != nearest) {
       setState(() => _dragPreviewIndex = nearest);
       AppHaptics.detent();
-      AppSounds.detent(
-          rate: 0.96 + (nearest / _maxIndex.clamp(1.0, 99.0)) * 0.10);
+      if (widget.enableSound) {
+        AppSounds.detent(
+            rate: 0.96 + (nearest / _maxIndex.clamp(1.0, 99.0)) * 0.10);
+      }
     }
   }
 
   void _handleDragEnd(DragEndDetails details) {
+    final hadDragPreview = _dragPreviewIndex != null;
     final targetIdx = (_dragPreviewIndex ?? _controller.value.round())
         .clamp(0, widget.options.length - 1);
     setState(() {
       _isDragging = false;
       _dragPreviewIndex = null;
     });
-    _selectIndex(targetIdx);
+    _selectIndex(targetIdx, playSound: !hadDragPreview);
   }
 
   @override

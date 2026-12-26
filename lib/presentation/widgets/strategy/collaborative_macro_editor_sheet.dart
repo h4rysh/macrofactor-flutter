@@ -237,6 +237,7 @@ class _CollaborativeMacroEditorSheetState
                               fRaw < 15 ||
                               cRaw < 0) {
                             AppHaptics.warningFeedback();
+                            AppSounds.errorKnock();
                             setState(() {
                               _errorText =
                                   'Enter valid targets: 800–6500 kcal, >=30g P, >=15g F, >=0g C.';
@@ -275,6 +276,7 @@ class _CollaborativeMacroEditorSheetState
                             setState(() => _errorText = null);
                           }
                           AppHaptics.successFeedback();
+                          AppSounds.weightSettle();
                           ref
                               .read(weeklyMacroProgramProvider.notifier)
                               .applyManualTargets(
@@ -285,6 +287,7 @@ class _CollaborativeMacroEditorSheetState
                               );
                         } else {
                           AppHaptics.successFeedback();
+                          AppSounds.weightSettle();
                           ref
                               .read(weeklyMacroProgramProvider.notifier)
                               .applyCollaborativeCustomization(

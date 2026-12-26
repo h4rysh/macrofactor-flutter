@@ -93,6 +93,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
         if (product == null) {
           _lastScannedCode = null;
           _statusIsError = true;
+          AppSounds.errorKnock();
           _statusMessage =
               'Barcode "$code" not found offline or in OpenFoodFacts.';
         } else {
@@ -103,6 +104,7 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
       });
     } catch (_) {
       if (!mounted) return;
+      AppSounds.errorKnock();
       setState(() {
         _isLookingUp = false;
         _lastScannedCode = null;

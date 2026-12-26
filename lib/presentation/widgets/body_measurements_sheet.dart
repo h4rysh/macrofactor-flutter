@@ -396,6 +396,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
 
     if (outOfRange.isNotEmpty) {
       AppHaptics.warningFeedback();
+      AppSounds.errorKnock();
       setState(() {
         _errorText = 'Check valid range for: ${outOfRange.join(', ')}.';
       });
@@ -410,6 +411,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
         thigh == null &&
         biceps == null) {
       AppHaptics.warningFeedback();
+      AppSounds.errorKnock();
       setState(() {
         _errorText =
             'Enter at least one valid measurement in ${_useImperial ? 'inches' : 'cm'}.';
@@ -462,6 +464,7 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
     }
 
     AppHaptics.successFeedback();
+    AppSounds.weightSettle();
     Navigator.of(context).pop();
   }
 

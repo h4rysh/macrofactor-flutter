@@ -89,6 +89,9 @@ class AppMotion {
   /// 180ms. Tactile number tick scale bounce.
   static const Duration numberTick = Duration(milliseconds: 180);
 
+  /// 32ms. Shared monotonic throttle for haptic & audio slider/ruler detents.
+  static const Duration detentThrottle = Duration(milliseconds: 32);
+
   /// 340ms. Rolling digit odometer transition duration.
   static const Duration digitRoll = Duration(milliseconds: 340);
 

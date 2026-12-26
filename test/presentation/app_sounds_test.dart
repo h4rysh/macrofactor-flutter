@@ -16,11 +16,23 @@ void main() {
   });
 
   group('AppSounds', () {
-    test('trigger dispatches all 13 sound names and skips none', () async {
+    test('trigger dispatches all 12 active sound names and skips none',
+        () async {
       final played = <String>[];
       AppSounds.testHook = played.add;
 
+      // Space out tier-3 cues so the collision arbiter doesn't suppress them.
       for (final sound in SiqueSound.values) {
+        if (sound == SiqueSound.barcodeLock ||
+            sound == SiqueSound.weightSettle ||
+            sound == SiqueSound.deleteUndo ||
+            sound == SiqueSound.errorKnock) {
+          await Future<void>.delayed(const Duration(milliseconds: 170));
+        }
+        if (sound == SiqueSound.sheetClose) {
+          await AppSounds.trigger(sound);
+          continue;
+        }
         await AppSounds.trigger(sound);
       }
 
@@ -33,7 +45,6 @@ void main() {
           'sheet_open',
           'sheet_close',
           'log_food',
-          'water_drop',
           'barcode_lock',
           'weight_settle',
           'theme_wipe',
@@ -57,16 +68,29 @@ void main() {
       expect(played, isEmpty);
     });
 
-    test('detent throttles rapid consecutive calls within minInterval',
+    test('detent throttles rapid consecutive calls within shared 32ms window',
         () async {
       final played = <String>[];
       AppSounds.testHook = played.add;
 
-      await AppSounds.detent(minInterval: const Duration(milliseconds: 200));
-      await AppSounds.detent(minInterval: const Duration(milliseconds: 200));
-      await AppSounds.detent(minInterval: const Duration(milliseconds: 200));
+      await AppSounds.detent(minInterval: AppMotion.detentThrottle);
+      await AppSounds.detent(minInterval: AppMotion.detentThrottle);
+      await AppSounds.detent(minInterval: AppMotion.detentThrottle);
 
       expect(played, equals(['detent']));
+    });
+
+    test('arbiter suppresses trailing sheet_close and duplicate tier-3 cues',
+        () async {
+      final played = <String>[];
+      AppSounds.testHook = played.add;
+
+      await AppSounds.logFood();
+      await AppSounds.weightSettle(); // suppressed (< 160ms after tier 3)
+      await AppSounds.sheetClose(); // suppressed (< 350ms after tier 3)
+      await AppSounds.milestone(); // tier 4 always plays
+
+      expect(played, equals(['log_food', 'milestone']));
     });
   });
 
@@ -95,12 +119,14 @@ void main() {
       expect(db.getSetting('sound_effects_enabled', 'false'), equals('true'));
     });
 
-    testWidgets('MoreScreen Sound Effects toggle updates state and plays tick',
+    testWidgets(
+        'MoreScreen shows Sound Effects toggle when supported and hides otherwise',
         (tester) async {
       final db = AppDatabase.inMemory();
       addTearDown(db.close);
       final played = <String>[];
       AppSounds.testHook = played.add;
+      AppSounds.debugIsSupportedOverride = true;
 
       await tester.pumpWidget(
         ProviderScope(
@@ -136,6 +162,20 @@ void main() {
       expect(tester.widget<Switch>(switchFinder).value, isTrue);
       expect(AppSounds.enabled, isTrue);
       expect(played, contains('tick'));
+
+      // Unsupported platform hides the row
+      AppSounds.debugIsSupportedOverride = false;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const MoreScreen(key: ValueKey('unsupported')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('more_sound_effects_switch')), findsNothing);
     });
   });
 }

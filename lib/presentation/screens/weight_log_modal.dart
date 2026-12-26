@@ -96,7 +96,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
 
   void _adjustWeight(double delta) {
     AppHaptics.detent();
-    AppSounds.tick();
+    AppSounds.detent();
     final useLbs = ref.read(useImperialUnitsProvider);
     final defaultDisplay = useLbs ? UnitFormatter.kgToLbs(70.0) : 70.0;
     final current =
@@ -187,6 +187,7 @@ class _WeightLogModalState extends ConsumerState<WeightLogModal> {
             label: 'Undo',
             textColor: activeBlueText,
             onPressed: () {
+              AppSounds.deleteUndo();
               weightNotifier.logWeight(
                 dateStr,
                 entry.weightKg,

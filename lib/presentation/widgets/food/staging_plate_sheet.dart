@@ -224,6 +224,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
             .saveAsCustomRecipe(name: nameController.text, servings: servings);
         if (recipe != null && mounted) {
           AppHaptics.successFeedback();
+          AppSounds.logFood();
           showSiqueSnackBar(
             context,
             'Saved recipe "${recipe.name}" (${recipe.safeServings} servings)',
@@ -388,6 +389,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                         },
                         onDismissed: (_) {
                           AppHaptics.warningFeedback();
+                          AppSounds.errorKnock();
                           notifier.removeItem(item.id);
                           _recordRemovedForUndo(item, index);
                         },
@@ -410,6 +412,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                               label: 'Remove item from plate',
                             ): () {
                               AppHaptics.warningFeedback();
+                              AppSounds.errorKnock();
                               notifier.removeItem(item.id);
                               _recordRemovedForUndo(item, index);
                             },
@@ -614,6 +617,7 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                       ? null
                       : () {
                           AppHaptics.successFeedback();
+                          AppSounds.logFood();
                           final count = notifier.commitToLog(
                             mealType: widget.mealType,
                             loggedAt: widget.loggedAt,

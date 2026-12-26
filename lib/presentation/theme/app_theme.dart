@@ -268,6 +268,7 @@ class AppTheme {
       // Elevated Button Component Theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          enableFeedback: false,
           backgroundColor: colors.buttonBackground,
           foregroundColor: colors.buttonText,
           disabledBackgroundColor: colors.cardElevated,
@@ -376,6 +377,7 @@ class AppTheme {
       // Outlined Button Component Theme
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          enableFeedback: false,
           foregroundColor: colors.textPrimary,
           disabledForegroundColor: colors.textMuted,
           minimumSize: const Size(0, 48),
@@ -391,6 +393,18 @@ class AppTheme {
             fontWeight: FontWeight.w600,
             color: colors.textPrimary,
           ),
+        ),
+      ),
+
+      // Text & Icon Button Component Themes (suppress OS click double-fire)
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          enableFeedback: false,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          enableFeedback: false,
         ),
       ),
 

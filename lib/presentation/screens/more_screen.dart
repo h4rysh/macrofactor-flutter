@@ -113,12 +113,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     color: sc.cardBorder,
                   ),
                   _buildAppearanceRow(context, ref, themeMode),
-                  Divider(
-                    height: 1,
-                    indent: 52,
-                    color: sc.cardBorder,
-                  ),
-                  _buildSoundEffectsRow(context, ref, soundEffectsEnabled),
+                  if (AppSounds.isSupported) ...[
+                    Divider(
+                      height: 1,
+                      indent: 52,
+                      color: sc.cardBorder,
+                    ),
+                    _buildSoundEffectsRow(context, ref, soundEffectsEnabled),
+                  ],
                 ],
               ),
 
@@ -291,6 +293,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 ),
               ],
               selected: themeMode,
+              enableSound: false,
               onChanged: (next) {
                 final origin = _themeToggleOrigin;
                 _themeToggleOrigin = null;

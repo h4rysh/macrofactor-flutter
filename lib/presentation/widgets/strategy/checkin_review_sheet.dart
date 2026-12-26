@@ -426,6 +426,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       scaleDown: 0.97,
                       haptic: SiqueHaptic.milestoneBloom,
                       onTap: () {
+                        AppSounds.milestone();
                         final navigator = Navigator.of(context);
                         ref
                             .read(weeklyMacroProgramProvider.notifier)
@@ -466,6 +467,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       scaleDown: 0.97,
                       haptic: SiqueHaptic.light,
                       onTap: () {
+                        AppSounds.milestone();
                         final navigator = Navigator.of(context);
                         ref
                             .read(weeklyMacroProgramProvider.notifier)
@@ -510,6 +512,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                         onTap: () {
                           if (_isAccepting) return;
                           _isAccepting = true;
+                          AppSounds.milestone();
                           final origin =
                               SiqueContainerRoute.rectOf(btnCtx)?.center;
                           final rootContext =
@@ -615,6 +618,7 @@ class _CheckinReviewSheetState extends ConsumerState<CheckinReviewSheet> {
                       scaleDown: 0.97,
                       haptic: SiqueHaptic.light,
                       onTap: () {
+                        AppSounds.milestone();
                         final navigator = Navigator.of(context);
                         ref
                             .read(weeklyMacroProgramProvider.notifier)

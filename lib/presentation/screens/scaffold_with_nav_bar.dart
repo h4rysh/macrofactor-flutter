@@ -155,6 +155,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
             if (didPop) return;
             if (_currentIndex != 1) {
               AppHaptics.lightImpact();
+              AppSounds.nav();
               _switchToTab(1);
             }
           },

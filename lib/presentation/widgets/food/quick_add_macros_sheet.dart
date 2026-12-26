@@ -119,6 +119,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
       return;
     }
     if (kcal <= 0 && p <= 0 && c <= 0 && f <= 0) {
+      AppSounds.errorKnock();
       setState(() {
         _validationError =
             'Enter at least one positive value for calories or macros.';
@@ -126,6 +127,7 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
       return;
     }
     if (kcal > 10000 || p > 1000 || c > 1000 || f > 1000) {
+      AppSounds.errorKnock();
       setState(() {
         _validationError =
             'Enter realistic values (max 10,000 kcal and 1,000g per macro).';

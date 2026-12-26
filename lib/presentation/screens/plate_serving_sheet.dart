@@ -151,6 +151,7 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
     }
     _isSubmitting = true;
     AppHaptics.mediumImpact();
+    AppSounds.logFood();
     final navContext = Navigator.of(context).context;
     Navigator.of(context).pop();
     if (navContext.mounted) {

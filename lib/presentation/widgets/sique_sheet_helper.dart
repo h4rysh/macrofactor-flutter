@@ -49,7 +49,7 @@ Future<T?> showSiqueSheet<T>({
 
   final result = navigator.push(route);
   AppSounds.sheetOpen();
-  route.completed.whenComplete(AppSounds.sheetClose);
+  route.popped.whenComplete(AppSounds.sheetClose);
   if (!disableAnimations) {
     final animation = route.animation;
     final depthController = SiqueSheetDepthScope.readOf(context);

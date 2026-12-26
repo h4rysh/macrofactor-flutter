@@ -134,6 +134,7 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
           _crossedWholeUnit(_lastHapticTenth, currentTenth);
       if (isMajor) {
         AppHaptics.thresholdSnap();
+        AppSounds.tick();
       } else {
         AppHaptics.detent();
         AppSounds.detent();
@@ -203,6 +204,7 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
         nextTenth % 10 == 0 || _crossedWholeUnit(_lastReportedTenth, nextTenth);
     if (isMajor) {
       AppHaptics.thresholdSnap();
+      AppSounds.tick();
     } else {
       AppHaptics.detent();
       AppSounds.detent();

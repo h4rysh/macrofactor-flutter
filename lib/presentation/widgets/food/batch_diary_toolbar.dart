@@ -187,7 +187,7 @@ class BatchDiaryToolbar extends ConsumerWidget {
     notifier.removeEntries(selected.map((e) => e.id).whereType<int>().toList());
     onClear();
     AppHaptics.warningFeedback();
-    AppSounds.errorKnock();
+    AppSounds.deleteUndo();
     showSiqueSnackBar(
       context,
       'Deleted $count ${count == 1 ? 'item' : 'items'}',
