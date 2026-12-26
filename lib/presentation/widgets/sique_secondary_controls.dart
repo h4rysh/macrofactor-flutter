@@ -32,7 +32,6 @@ class SiquePillChip extends StatelessWidget {
           scaleDown: 0.94,
           haptic: SiqueHaptic.selection,
           onTap: () {
-            AppSounds.tick();
             onSelected(!selected);
           },
           child: AnimatedContainer(

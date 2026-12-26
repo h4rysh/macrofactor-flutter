@@ -347,8 +347,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
           ],
         );
         ref.read(customRecipesProvider.notifier).saveRecipe(recipe);
-        AppHaptics.successFeedback();
-        AppSounds.logFood();
+        AppFeedback.playPair(
+          haptic: SiqueHaptic.success,
+          sound: SiqueSound.logFood,
+        );
       }
     } finally {
       nameCtrl.dispose();
@@ -439,8 +441,10 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () {
-                        AppHaptics.successFeedback();
-                        AppSounds.logFood();
+                        AppFeedback.playPair(
+                          haptic: SiqueHaptic.success,
+                          sound: SiqueSound.logFood,
+                        );
                         ref.read(customRecipesProvider.notifier).logRecipe(
                               recipe: recipe,
                               servings: servings,
@@ -455,6 +459,7 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                         );
                       },
                       style: ElevatedButton.styleFrom(
+                        splashFactory: NoSplash.splashFactory,
                         backgroundColor: context.sc.buttonBackground,
                         foregroundColor: context.sc.buttonText,
                       ),
@@ -466,9 +471,14 @@ class _RecipeBuilderSheetState extends ConsumerState<RecipeBuilderSheet> {
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          splashFactory: NoSplash.splashFactory,
+                        ),
                         onPressed: () {
-                          AppHaptics.successFeedback();
-                          AppSounds.logFood();
+                          AppFeedback.playPair(
+                            haptic: SiqueHaptic.success,
+                            sound: SiqueSound.logFood,
+                          );
                           final count = ref
                               .read(customRecipesProvider.notifier)
                               .logRecipe(

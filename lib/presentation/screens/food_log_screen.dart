@@ -224,8 +224,10 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
     if (calCrossed) _calHapticFired = true;
     if (proteinCrossed) _proteinHapticFired = true;
 
-    unawaited(AppHaptics.successFeedback());
-    unawaited(AppSounds.weightSettle());
+    unawaited(AppFeedback.playPair(
+      haptic: SiqueHaptic.success,
+      sound: SiqueSound.weightSettle,
+    ));
   }
 
   /// Copies entries from yesterday's same hour slot to the current selected date.
@@ -346,8 +348,10 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
             ? 'First meal logged today'
             : 'First meal logged';
         final sc = context.sc;
-        unawaited(AppHaptics.milestoneBloom());
-        unawaited(AppSounds.weightSettle());
+        unawaited(AppFeedback.playPair(
+          haptic: SiqueHaptic.success,
+          sound: SiqueSound.weightSettle,
+        ));
         showSiqueSnackBar(
           context,
           message,
@@ -752,8 +756,10 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                       hour,
                                     ),
                                     onEntryDuplicate: (entry) {
-                                      AppHaptics.lightImpact();
-                                      AppSounds.logFood();
+                                      AppFeedback.playPair(
+                                        haptic: SiqueHaptic.light,
+                                        sound: SiqueSound.logFood,
+                                      );
                                       final newLoggedAt =
                                           _isSameDay(selectedDate, now)
                                               ? _selectedDateWithCurrentTime
@@ -793,8 +799,10 @@ class _FoodLogScreenState extends ConsumerState<FoodLogScreen> {
                                       );
                                     },
                                     onEntryDelete: (entry) {
-                                      AppHaptics.heavyImpact();
-                                      AppSounds.deleteUndo();
+                                      AppFeedback.playPair(
+                                        haptic: SiqueHaptic.heavy,
+                                        sound: SiqueSound.deleteUndo,
+                                      );
                                       ref
                                           .read(dailyFoodLogsProvider.notifier)
                                           .removeEntry(entry.id);

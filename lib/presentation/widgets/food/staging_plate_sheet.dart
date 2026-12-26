@@ -223,8 +223,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
             .read(plateStagingProvider.notifier)
             .saveAsCustomRecipe(name: nameController.text, servings: servings);
         if (recipe != null && mounted) {
-          AppHaptics.successFeedback();
-          AppSounds.logFood();
+          AppFeedback.playPair(
+            haptic: SiqueHaptic.success,
+            sound: SiqueSound.logFood,
+          );
           showSiqueSnackBar(
             context,
             'Saved recipe "${recipe.name}" (${recipe.safeServings} servings)',
@@ -388,8 +390,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                           }
                         },
                         onDismissed: (_) {
-                          AppHaptics.warningFeedback();
-                          AppSounds.errorKnock();
+                          AppFeedback.playPair(
+                            haptic: SiqueHaptic.warning,
+                            sound: SiqueSound.errorKnock,
+                          );
                           notifier.removeItem(item.id);
                           _recordRemovedForUndo(item, index);
                         },
@@ -411,8 +415,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                             const CustomSemanticsAction(
                               label: 'Remove item from plate',
                             ): () {
-                              AppHaptics.warningFeedback();
-                              AppSounds.errorKnock();
+                              AppFeedback.playPair(
+                                haptic: SiqueHaptic.warning,
+                                sound: SiqueSound.errorKnock,
+                              );
                               notifier.removeItem(item.id);
                               _recordRemovedForUndo(item, index);
                             },
@@ -616,8 +622,10 @@ class _StagingPlateSheetState extends ConsumerState<StagingPlateSheet> {
                   onPressed: items.isEmpty
                       ? null
                       : () {
-                          AppHaptics.successFeedback();
-                          AppSounds.logFood();
+                          AppFeedback.playPair(
+                            haptic: SiqueHaptic.success,
+                            sound: SiqueSound.logFood,
+                          );
                           final count = notifier.commitToLog(
                             mealType: widget.mealType,
                             loggedAt: widget.loggedAt,

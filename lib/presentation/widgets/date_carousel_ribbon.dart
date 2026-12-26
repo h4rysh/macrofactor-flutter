@@ -109,7 +109,6 @@ class _DateCarouselRibbonState extends State<DateCarouselRibbon> {
                     child: GestureDetector(
                       onTap: () async {
                         AppHaptics.detent();
-                        AppSounds.tick();
                         final picked = await showDatePicker(
                           context: context,
                           initialDate: selectedDate.isAfter(

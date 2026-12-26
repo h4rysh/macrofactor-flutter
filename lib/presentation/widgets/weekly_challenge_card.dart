@@ -12,6 +12,7 @@ import '../../domain/models/weekly_challenge_model.dart';
 import '../providers/app_providers.dart';
 import '../providers/ui_query_providers.dart';
 import '../theme/extensions/sique_colors.dart';
+import '../theme/tokens/app_feedback.dart';
 import '../theme/tokens/app_haptics.dart';
 import '../theme/tokens/app_motion.dart';
 import '../theme/tokens/app_radii.dart';
@@ -185,8 +186,10 @@ class _WeeklyChallengesSectionState
         allCompleted) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          AppHaptics.milestoneBloom();
-          AppSounds.milestone();
+          AppFeedback.playPair(
+            haptic: SiqueHaptic.milestoneBloom,
+            sound: SiqueSound.milestone,
+          );
           setState(() => _confettiSeed++);
         }
       });

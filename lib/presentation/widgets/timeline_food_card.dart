@@ -400,16 +400,13 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
         return true;
       },
       onDismissed: (_) {
-        AppSounds.deleteUndo();
         onDelete();
       },
       onUpdate: (details) {
         if (details.reached && !details.previousReached) {
           AppHaptics.thresholdSnap();
-          AppSounds.detent(rate: 1.15);
         } else if (!details.reached && details.previousReached) {
           AppHaptics.detent();
-          AppSounds.detent(rate: 0.90);
         }
         _swipeState.value = _SwipeFeedbackState(
           progress: details.progress,
@@ -443,7 +440,7 @@ class _TimelineFoodCardState extends State<TimelineFoodCard>
         },
         child: SiqueBouncy(
           scaleDown: isGrouped ? 0.992 : 0.985,
-          enableHaptics: false,
+          haptic: SiqueHaptic.selection,
           onTap: onTap,
           child: interactiveCard,
         ),

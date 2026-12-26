@@ -2,9 +2,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
+import 'package:sique/presentation/theme/tokens/app_feedback.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
+import 'package:sique/presentation/theme/tokens/app_sounds.dart';
 
 /// Tactile spring-physics press wrapper for interactive Sique components.
 ///
@@ -32,6 +34,8 @@ class SiqueBouncy extends StatefulWidget {
     this.behavior = HitTestBehavior.opaque,
     this.enableHaptics = true,
     this.haptic,
+    this.sound = SiqueSound.none,
+    this.hapticOnPressDown = false,
     this.enabled = true,
     this.semanticLabel,
     this.focusNode,
@@ -50,6 +54,8 @@ class SiqueBouncy extends StatefulWidget {
   final HitTestBehavior behavior;
   final bool enableHaptics;
   final SiqueHaptic? haptic;
+  final SiqueSound sound;
+  final bool hapticOnPressDown;
   final bool enabled;
   final String? semanticLabel;
   final FocusNode? focusNode;
@@ -69,6 +75,7 @@ class _SiqueBouncyState extends State<SiqueBouncy>
   bool _isLongPressActive = false;
   Offset? _downPosition;
   bool _cancelledByDrag = false;
+  bool _firedPressDownHaptic = false;
 
   bool get _isInteractive =>
       widget.enabled &&
@@ -125,6 +132,11 @@ class _SiqueBouncyState extends State<SiqueBouncy>
     if (!_isInteractive) return;
     _downPosition = event.position;
     _cancelledByDrag = false;
+    _firedPressDownHaptic = false;
+    if (widget.hapticOnPressDown && _resolvedHaptic != SiqueHaptic.none) {
+      AppHaptics.trigger(_resolvedHaptic);
+      _firedPressDownHaptic = true;
+    }
     _animateTo(widget.scaleDown);
   }
 
@@ -139,17 +151,34 @@ class _SiqueBouncyState extends State<SiqueBouncy>
   void _handlePointerUpOrCancel(PointerEvent event) {
     if (!_isInteractive) return;
     _downPosition = null;
-    if (event is PointerCancelEvent && _isLongPressActive) {
-      _isLongPressActive = false;
-      widget.onLongPressCancel?.call();
+    if (event is PointerCancelEvent) {
+      _firedPressDownHaptic = false;
+      if (_isLongPressActive) {
+        _isLongPressActive = false;
+        widget.onLongPressCancel?.call();
+      }
     }
     _animateTo(1.0);
   }
 
   void _invokeTap() {
-    if (_cancelledByDrag) return;
-    if (_resolvedHaptic != SiqueHaptic.none) {
+    if (_cancelledByDrag) {
+      _firedPressDownHaptic = false;
+      return;
+    }
+    final alreadyFiredHaptic = _firedPressDownHaptic;
+    _firedPressDownHaptic = false;
+    if (alreadyFiredHaptic) {
+      if (widget.sound != SiqueSound.none) {
+        AppSounds.trigger(widget.sound);
+      }
+    } else if (_resolvedHaptic != SiqueHaptic.none &&
+        widget.sound != SiqueSound.none) {
+      AppFeedback.playPair(haptic: _resolvedHaptic, sound: widget.sound);
+    } else if (_resolvedHaptic != SiqueHaptic.none) {
       AppHaptics.trigger(_resolvedHaptic);
+    } else if (widget.sound != SiqueSound.none) {
+      AppSounds.trigger(widget.sound);
     }
     widget.onTap?.call();
   }

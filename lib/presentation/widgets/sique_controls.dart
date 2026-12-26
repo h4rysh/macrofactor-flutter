@@ -3,6 +3,7 @@ import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
+import 'package:sique/presentation/theme/tokens/app_sounds.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
 import 'package:sique/presentation/widgets/sique_bouncy.dart';
 
@@ -23,6 +24,8 @@ class SiqueButton extends StatelessWidget {
     this.asyncState,
     this.successLabel,
     this.haptic = SiqueHaptic.light,
+    this.sound = SiqueSound.none,
+    this.hapticOnPressDown = true,
     this.height = 52.0,
     this.width,
     this.borderRadius,
@@ -36,6 +39,8 @@ class SiqueButton extends StatelessWidget {
   final SiqueAsyncState? asyncState;
   final String? successLabel;
   final SiqueHaptic haptic;
+  final SiqueSound sound;
+  final bool hapticOnPressDown;
   final double height;
   final double? width;
   final BorderRadius? borderRadius;
@@ -143,6 +148,8 @@ class SiqueButton extends StatelessWidget {
       enabled: isInteractive,
       scaleDown: 0.97,
       haptic: haptic,
+      sound: sound,
+      hapticOnPressDown: hapticOnPressDown,
       semanticLabel: semanticText,
       focusBorderRadius: effectiveRadius,
       focusBorderColor:

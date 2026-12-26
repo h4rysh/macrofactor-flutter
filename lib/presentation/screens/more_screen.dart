@@ -37,6 +37,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     final user = ref.watch(currentUserProvider);
     final useLbs = ref.watch(useImperialUnitsProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final hapticsEnabled = ref.watch(hapticsEnabledProvider);
     final soundEffectsEnabled = ref.watch(soundEffectsEnabledProvider);
     final notifPrefs = ref.watch(notificationPreferencesProvider);
     final sc = context.sc;
@@ -113,6 +114,12 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     color: sc.cardBorder,
                   ),
                   _buildAppearanceRow(context, ref, themeMode),
+                  Divider(
+                    height: 1,
+                    indent: 52,
+                    color: sc.cardBorder,
+                  ),
+                  _buildHapticsRow(context, ref, hapticsEnabled),
                   if (AppSounds.isSupported) ...[
                     Divider(
                       height: 1,
@@ -316,6 +323,59 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     );
   }
 
+  Widget _buildHapticsRow(
+    BuildContext context,
+    WidgetRef ref,
+    bool hapticsEnabled,
+  ) {
+    final sc = context.sc;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          Icon(
+            Icons.vibration_rounded,
+            color: sc.accent,
+            size: 22,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Haptic Feedback',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: sc.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  hapticsEnabled ? 'Tactile feedback on interactions' : 'Off',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: sc.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            key: const Key('more_haptics_switch'),
+            value: hapticsEnabled,
+            onChanged: (next) {
+              ref.read(hapticsEnabledProvider.notifier).setEnabled(next);
+              if (next) {
+                AppHaptics.selectionClick();
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSoundEffectsRow(
     BuildContext context,
     WidgetRef ref,
@@ -358,10 +418,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             key: const Key('more_sound_effects_switch'),
             value: soundEnabled,
             onChanged: (next) {
-              AppHaptics.selectionClick();
               ref.read(soundEffectsEnabledProvider.notifier).setEnabled(next);
               if (next) {
-                AppSounds.tick();
+                AppFeedback.playPair(
+                  haptic: SiqueHaptic.selection,
+                  sound: SiqueSound.tick,
+                );
+              } else {
+                AppHaptics.selectionClick();
               }
             },
           ),

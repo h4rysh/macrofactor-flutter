@@ -404,8 +404,9 @@ class _SiqueAppState extends ConsumerState<SiqueApp> {
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
-    // Keep AppSounds.enabled synced from SQLite across startup and account switches.
+    // Keep AppSounds.enabled & AppHaptics.enabled synced from SQLite.
     ref.watch(soundEffectsEnabledProvider);
+    ref.watch(hapticsEnabledProvider);
     return SiqueThemeWipeHost(
       child: SiqueSheetDepthScope(
         controller: _depthController,

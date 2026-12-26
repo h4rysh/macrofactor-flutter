@@ -98,8 +98,10 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
               'Barcode "$code" not found offline or in OpenFoodFacts.';
         } else {
           _statusIsError = false;
-          AppHaptics.successFeedback();
-          AppSounds.barcodeLock();
+          AppFeedback.playPair(
+            haptic: SiqueHaptic.success,
+            sound: SiqueSound.barcodeLock,
+          );
         }
       });
     } catch (_) {
@@ -143,8 +145,10 @@ class _BarcodeScannerSheetState extends ConsumerState<BarcodeScannerSheet> {
           oilModifier: OilModifier.none,
           loggedAt: widget.loggedAt,
         );
-    AppHaptics.successFeedback();
-    AppSounds.logFood();
+    AppFeedback.playPair(
+      haptic: SiqueHaptic.success,
+      sound: SiqueSound.logFood,
+    );
     Navigator.of(context).pop();
   }
 

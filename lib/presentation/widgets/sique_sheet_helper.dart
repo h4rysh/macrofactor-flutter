@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_motion.dart';
-import 'package:sique/presentation/theme/tokens/app_sounds.dart';
 import 'package:sique/presentation/widgets/sique_sheet_depth_host.dart';
 
 /// Shared modal bottom sheet helper enforcing Sique's unified
@@ -48,8 +48,7 @@ Future<T?> showSiqueSheet<T>({
   );
 
   final result = navigator.push(route);
-  AppSounds.sheetOpen();
-  route.popped.whenComplete(AppSounds.sheetClose);
+  AppHaptics.lightImpact();
   if (!disableAnimations) {
     final animation = route.animation;
     final depthController = SiqueSheetDepthScope.readOf(context);

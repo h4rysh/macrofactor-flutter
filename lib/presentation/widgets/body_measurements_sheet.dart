@@ -395,8 +395,10 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
     final biceps = parseToCm('Bicep', _bicepsCtrl.text, 15.0, 100.0);
 
     if (outOfRange.isNotEmpty) {
-      AppHaptics.warningFeedback();
-      AppSounds.errorKnock();
+      AppFeedback.playPair(
+        haptic: SiqueHaptic.warning,
+        sound: SiqueSound.errorKnock,
+      );
       setState(() {
         _errorText = 'Check valid range for: ${outOfRange.join(', ')}.';
       });
@@ -410,8 +412,10 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
         chest == null &&
         thigh == null &&
         biceps == null) {
-      AppHaptics.warningFeedback();
-      AppSounds.errorKnock();
+      AppFeedback.playPair(
+        haptic: SiqueHaptic.warning,
+        sound: SiqueSound.errorKnock,
+      );
       setState(() {
         _errorText =
             'Enter at least one valid measurement in ${_useImperial ? 'inches' : 'cm'}.';
@@ -463,8 +467,10 @@ class _BodyMeasurementsSheetState extends ConsumerState<BodyMeasurementsSheet> {
           );
     }
 
-    AppHaptics.successFeedback();
-    AppSounds.weightSettle();
+    AppFeedback.playPair(
+      haptic: SiqueHaptic.success,
+      sound: SiqueSound.weightSettle,
+    );
     Navigator.of(context).pop();
   }
 

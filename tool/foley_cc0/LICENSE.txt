@@ -1,0 +1,13 @@
+Kenney Interface Sounds (CC0 1.0 Universal)
+Source: https://github.com/Calinou/kenney-interface-sounds
+Original author: Kenney (https://kenney.nl/assets/interface-sounds)
+License: CC0 1.0 Universal (Public Domain Dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Included dry percussive foley source takes used by tool/generate_sounds.py:
+- click_001.wav
+- click_002.wav
+- click_003.wav
+- click_004.wav
+- tick_001.wav
+- error_004.wav

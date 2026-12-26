@@ -4,6 +4,7 @@ import 'package:sique/presentation/widgets/sique_page_route.dart';
 import 'package:sique/presentation/theme/extensions/macro_colors.dart';
 import 'package:sique/presentation/theme/extensions/sique_colors.dart';
 import 'package:sique/presentation/theme/tokens/app_colors.dart';
+import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_radii.dart';
 import 'package:sique/presentation/theme/tokens/app_spacing.dart';
 import 'package:sique/presentation/theme/tokens/app_typography.dart';
@@ -11,12 +12,70 @@ import 'package:sique/presentation/theme/tokens/app_typography.dart';
 export 'extensions/macro_colors.dart';
 export 'extensions/sique_colors.dart';
 export 'tokens/app_colors.dart';
+export 'tokens/app_feedback.dart';
 export 'tokens/app_haptics.dart';
 export 'tokens/app_motion.dart';
 export 'tokens/app_radii.dart';
 export 'tokens/app_sounds.dart';
 export 'tokens/app_spacing.dart';
 export 'tokens/app_typography.dart';
+
+/// Zero-paint [InteractiveInkFeatureFactory] that triggers a crisp
+/// [AppHaptics.lightImpact] on confirmed Material button taps while preserving
+/// Sique's splash-free Matte Obsidian aesthetic.
+class SiqueHapticSplashFactory extends InteractiveInkFeatureFactory {
+  const SiqueHapticSplashFactory._();
+
+  static const InteractiveInkFeatureFactory instance =
+      SiqueHapticSplashFactory._();
+
+  @override
+  InteractiveInkFeature create({
+    required MaterialInkController controller,
+    required RenderBox referenceBox,
+    required Offset position,
+    required Color color,
+    required TextDirection textDirection,
+    bool containedInkWell = false,
+    RectCallback? rectCallback,
+    BorderRadius? borderRadius,
+    ShapeBorder? customBorder,
+    double? radius,
+    VoidCallback? onRemoved,
+  }) {
+    return _SiqueHapticNoSplash(
+      controller: controller,
+      referenceBox: referenceBox,
+      color: color,
+      onRemoved: onRemoved,
+    );
+  }
+}
+
+class _SiqueHapticNoSplash extends InteractiveInkFeature {
+  _SiqueHapticNoSplash({
+    required super.controller,
+    required super.referenceBox,
+    required super.color,
+    super.onRemoved,
+  });
+
+  @override
+  void paintFeature(Canvas canvas, Matrix4 transform) {}
+
+  @override
+  void confirm() {
+    AppHaptics.lightImpact();
+    super.confirm();
+    dispose();
+  }
+
+  @override
+  void cancel() {
+    super.cancel();
+    dispose();
+  }
+}
 
 /// Sique Clean-Room Design System: Deep Obsidian Dark Mode with Adherence-Neutral Accents.
 ///
@@ -269,6 +328,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           enableFeedback: false,
+          splashFactory: SiqueHapticSplashFactory.instance,
           backgroundColor: colors.buttonBackground,
           foregroundColor: colors.buttonText,
           disabledBackgroundColor: colors.cardElevated,
@@ -378,6 +438,7 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           enableFeedback: false,
+          splashFactory: SiqueHapticSplashFactory.instance,
           foregroundColor: colors.textPrimary,
           disabledForegroundColor: colors.textMuted,
           minimumSize: const Size(0, 48),
@@ -400,11 +461,13 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           enableFeedback: false,
+          splashFactory: SiqueHapticSplashFactory.instance,
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           enableFeedback: false,
+          splashFactory: SiqueHapticSplashFactory.instance,
         ),
       ),
 

@@ -71,7 +71,6 @@ class _SiquePullToSyncState extends State<SiquePullToSync>
 
     if (nextArmed && !_thresholdArmed) {
       AppHaptics.thresholdSnap();
-      AppSounds.detent(rate: 1.15);
     }
 
     if ((clamped - _pullDistance).abs() < 0.01 &&

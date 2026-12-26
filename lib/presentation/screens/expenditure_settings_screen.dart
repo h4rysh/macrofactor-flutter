@@ -162,7 +162,6 @@ class _ExpenditureSettingsScreenState
                 final rounded = val.roundToDouble();
                 if (_draftBaselineKcal != rounded) {
                   AppHaptics.detent();
-                  AppSounds.detent();
                 }
                 setState(() => _draftBaselineKcal = rounded);
               },

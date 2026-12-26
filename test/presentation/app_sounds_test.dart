@@ -5,13 +5,16 @@ import 'package:sique/data/local/app_database.dart';
 import 'package:sique/presentation/providers/app_providers.dart';
 import 'package:sique/presentation/screens/more_screen.dart';
 import 'package:sique/presentation/theme/app_theme.dart';
+import 'package:sique/presentation/widgets/sique_controls.dart';
 
 void main() {
   setUp(() {
+    AppHaptics.resetForTest();
     AppSounds.resetForTest();
   });
 
   tearDown(() {
+    AppHaptics.resetForTest();
     AppSounds.resetForTest();
   });
 
@@ -91,6 +94,45 @@ void main() {
       await AppSounds.milestone(); // tier 4 always plays
 
       expect(played, equals(['log_food', 'milestone']));
+    });
+
+    test('AppFeedback.playPair respects independent enabled flags & arbiter',
+        () async {
+      final haptics = <String>[];
+      final sounds = <String>[];
+      AppHaptics.testHook = haptics.add;
+      AppSounds.testHook = sounds.add;
+
+      await AppFeedback.playPair(
+        haptic: SiqueHaptic.success,
+        sound: SiqueSound.weightSettle,
+      );
+      expect(haptics, ['success']);
+      expect(sounds, ['weight_settle']);
+
+      // Sound disabled -> haptic still fires
+      AppSounds.enabled = false;
+      await AppFeedback.playPair(
+        haptic: SiqueHaptic.selection,
+        sound: SiqueSound.tick,
+      );
+      expect(haptics, ['success', 'selection']);
+      expect(sounds, ['weight_settle']);
+
+      // Haptics disabled, sound enabled -> sound still fires (respecting arbiter)
+      AppHaptics.enabled = false;
+      AppSounds.enabled = true;
+      await AppFeedback.playPair(
+        haptic: SiqueHaptic.milestoneBloom,
+        sound: SiqueSound.milestone,
+      );
+      expect(haptics, ['success', 'selection']);
+      expect(sounds, ['weight_settle', 'milestone']);
+    });
+
+    test('SiqueButton defaults to silence-first SiqueSound.none', () {
+      const btn = SiqueButton(label: 'Continue', onPressed: null);
+      expect(btn.sound, equals(SiqueSound.none));
     });
   });
 

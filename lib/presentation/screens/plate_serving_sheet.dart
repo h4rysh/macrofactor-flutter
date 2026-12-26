@@ -150,8 +150,10 @@ class _PlateServingSheetState extends State<PlateServingSheet> {
       _quantity = _clampQuantity(latestParsed, _selectedUnit);
     }
     _isSubmitting = true;
-    AppHaptics.mediumImpact();
-    AppSounds.logFood();
+    AppFeedback.playPair(
+      haptic: SiqueHaptic.medium,
+      sound: SiqueSound.logFood,
+    );
     final navContext = Navigator.of(context).context;
     Navigator.of(context).pop();
     if (navContext.mounted) {

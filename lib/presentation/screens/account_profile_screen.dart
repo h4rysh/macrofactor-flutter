@@ -22,8 +22,10 @@ class AccountProfileScreen extends ConsumerWidget {
     ref.listen<AuthState>(authNotifierProvider, (previous, next) {
       if (next is AuthError &&
           (previous is! AuthError || previous.message != next.message)) {
-        AppHaptics.warningFeedback();
-        AppSounds.errorKnock();
+        AppFeedback.playPair(
+          haptic: SiqueHaptic.warning,
+          sound: SiqueSound.errorKnock,
+        );
         showSiqueSnackBar(
           context,
           next.message,

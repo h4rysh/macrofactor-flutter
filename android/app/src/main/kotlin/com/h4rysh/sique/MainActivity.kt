@@ -79,6 +79,39 @@ class MainActivity : FlutterFragmentActivity() {
                 result.notImplemented()
             }
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.h4rysh.sique/feedback"
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "playPair") {
+                val args = call.arguments as? Map<*, *>
+                val haptic = args?.get("haptic") as? String
+                val sound = args?.get("sound") as? String
+                val rawVol = (args?.get("volume") as? Number)?.toFloat() ?: 1.0f
+                val rawRate = (args?.get("rate") as? Number)?.toFloat() ?: 1.0f
+                val safeVol = if (rawVol.isFinite()) rawVol.coerceIn(0f, 1f) else 1.0f
+                val safeRate = if (rawRate.isFinite()) rawRate.coerceIn(0.85f, 1.25f) else 1.0f
+                val hapticPlayed = if (!haptic.isNullOrBlank()) {
+                    SiqueHapticEngine.play(this, haptic)
+                } else {
+                    false
+                }
+                val soundPlayed = if (!sound.isNullOrBlank()) {
+                    SiqueSoundEngine.play(this, sound, safeVol, safeRate)
+                } else {
+                    false
+                }
+                result.success(
+                    mapOf(
+                        "haptic" to hapticPlayed,
+                        "sound" to soundPlayed,
+                    )
+                )
+            } else {
+                result.notImplemented()
+            }
+        }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

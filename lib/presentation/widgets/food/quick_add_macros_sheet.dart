@@ -173,8 +173,10 @@ class _QuickAddMacrosSheetState extends ConsumerState<QuickAddMacrosSheet> {
           oilModifier: OilModifier.none,
           loggedAt: widget.loggedAt,
         );
-    AppHaptics.successFeedback();
-    AppSounds.logFood();
+    AppFeedback.playPair(
+      haptic: SiqueHaptic.success,
+      sound: SiqueSound.logFood,
+    );
     Navigator.of(context).pop();
   }
 

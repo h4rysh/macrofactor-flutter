@@ -5,6 +5,7 @@ import 'package:sique/domain/models/user_profile.dart';
 import 'package:sique/presentation/providers/cloud_sync_providers.dart';
 import 'package:sique/presentation/providers/core_providers.dart';
 import 'package:sique/presentation/providers/strategy_providers.dart';
+import 'package:sique/presentation/theme/tokens/app_haptics.dart';
 import 'package:sique/presentation/theme/tokens/app_sounds.dart';
 
 /// Default user profile when app is first installed.
@@ -180,4 +181,31 @@ final soundEffectsEnabledProvider =
   ref.watch(userDataEpochProvider);
   final db = ref.watch(databaseProvider);
   return SoundEffectsNotifier(db, ref);
+});
+
+class HapticsEnabledNotifier extends StateNotifier<bool> {
+  HapticsEnabledNotifier(this._db, [this._ref]) : super(_load(_db)) {
+    AppHaptics.enabled = state;
+  }
+
+  final AppDatabase _db;
+  final Ref? _ref;
+
+  static bool _load(AppDatabase db) {
+    return db.getSetting('haptics_enabled', 'true').toLowerCase() != 'false';
+  }
+
+  void setEnabled(bool enabled) {
+    AppHaptics.enabled = enabled;
+    _db.setSetting('haptics_enabled', enabled.toString());
+    state = enabled;
+    _ref?.read(cloudSyncStateProvider.notifier).syncRootState();
+  }
+}
+
+final hapticsEnabledProvider =
+    StateNotifierProvider<HapticsEnabledNotifier, bool>((ref) {
+  ref.watch(userDataEpochProvider);
+  final db = ref.watch(databaseProvider);
+  return HapticsEnabledNotifier(db, ref);
 });

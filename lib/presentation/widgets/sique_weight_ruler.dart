@@ -132,12 +132,20 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
     if (currentTenth != _lastHapticTenth) {
       final isMajor = currentTenth % 10 == 0 ||
           _crossedWholeUnit(_lastHapticTenth, currentTenth);
+      final isIncreasing = currentTenth > _lastHapticTenth;
+      final dirRate = isIncreasing ? 1.03 : 0.96;
       if (isMajor) {
-        AppHaptics.thresholdSnap();
-        AppSounds.tick();
+        AppFeedback.playPair(
+          haptic: SiqueHaptic.thresholdSnap,
+          sound: SiqueSound.tick,
+          rate: dirRate,
+        );
       } else {
-        AppHaptics.detent();
-        AppSounds.detent();
+        AppFeedback.playPair(
+          haptic: SiqueHaptic.detent,
+          sound: SiqueSound.detent,
+          rate: dirRate,
+        );
       }
       _lastHapticTenth = currentTenth;
     }
@@ -202,12 +210,19 @@ class _SiqueWeightRulerState extends State<SiqueWeightRuler> {
 
     final isMajor =
         nextTenth % 10 == 0 || _crossedWholeUnit(_lastReportedTenth, nextTenth);
+    final dirRate = deltaTenths > 0 ? 1.03 : 0.96;
     if (isMajor) {
-      AppHaptics.thresholdSnap();
-      AppSounds.tick();
+      AppFeedback.playPair(
+        haptic: SiqueHaptic.thresholdSnap,
+        sound: SiqueSound.tick,
+        rate: dirRate,
+      );
     } else {
-      AppHaptics.detent();
-      AppSounds.detent();
+      AppFeedback.playPair(
+        haptic: SiqueHaptic.detent,
+        sound: SiqueSound.detent,
+        rate: dirRate,
+      );
     }
 
     _lastReportedTenth = nextTenth;

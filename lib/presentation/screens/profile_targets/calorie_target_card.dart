@@ -84,7 +84,6 @@ class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
                 const SizedBox(width: 8),
                 TextButton(
                   onPressed: () {
-                    AppHaptics.selectionClick();
                     ref.read(userProfileProvider.notifier).updateProfile(
                           profile.copyWith(
                             programMode: ProgramMode.coached,
@@ -188,7 +187,6 @@ class _CalorieTargetCardState extends ConsumerState<CalorieTargetCard> {
                         final rounded = val.roundToDouble();
                         if (_draftCalories != rounded) {
                           AppHaptics.detent();
-                          AppSounds.detent();
                         }
                         setState(() => _draftCalories = rounded);
                       },
