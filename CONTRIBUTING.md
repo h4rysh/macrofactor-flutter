@@ -20,7 +20,7 @@ Thank you for your interest in contributing to **Sique**! We are building an adh
 1. **Clean Architecture**:
    - **Domain Layer (`lib/domain/`)**: Pure Dart only. Zero dependencies on Flutter UI or database engines. Immutable data structures and algorithmic purity.
    - **Data Layer (`lib/data/`)**: Modular DAOs, SQLite database migrations, and hardware sync adapters.
-   - **Presentation Layer (`lib/presentation/`)**: Riverpod 2 state notifiers and Cupertino/Apple HIG tactile widgets.
+   - **Presentation Layer (`lib/presentation/`)**: Riverpod 2 state notifiers, Spatial OS motion primitives, and Material 3 Sique Design System widgets.
 2. **Code Maintainability Standards**:
    - **800-Line Ceiling**: Every source file in `lib/` must remain strictly under 800 lines.
    - **Function Length**: Keep functions small ($<50$ lines) and focused on a single responsibility.
@@ -45,7 +45,7 @@ Before submitting a Pull Request, all automated checks must pass cleanly:
    All tests (unit, widget, algorithmic simulations, and adversarial stress tests) must pass 100% green.
 3. **Format Check**:
    ```bash
-   dart format --output=none --set-exit-if-changed .
+   dart format --output=none --set-exit-if-changed lib test
    ```
    Zero files should need formatting.
 

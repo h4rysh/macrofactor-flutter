@@ -11,13 +11,13 @@ Provide a concise explanation of the changes introduced in this PR and the probl
 ## Architectural Verification Checklist
 - [ ] All modified or new source files in `lib/` are strictly **under 800 lines**.
 - [ ] `FoodItem.calculateNutrition` is preserved as the single source of truth for food calculations.
-- [ ] No personal health data is sent off-device (SQLite storage remains 100% sovereign).
+- [ ] Owner-scoped Firestore sync and strict `firestore.rules` isolation are preserved.
 - [ ] Cleanroom compliance: zero prohibited competitor terms in code, comments, or assets.
 
 ## Testing Evidence
 - [ ] `flutter analyze` passes with **0 issues**.
 - [ ] `flutter test` passes with **100% green status** (including Monte Carlo simulations).
-- [ ] `dart format --output=none --set-exit-if-changed .` passes cleanly.
+- [ ] `dart format --output=none --set-exit-if-changed lib test` passes cleanly.
 
 ## Screenshots / Video (UI Changes)
 If applicable, attach before/after screenshots or screen captures.

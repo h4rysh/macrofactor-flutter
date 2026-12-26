@@ -79,4 +79,6 @@ personal_data/
 
 # Local agent tooling
 .agents/
+.impeccable/
+.superpowers/
 skills-lock.json

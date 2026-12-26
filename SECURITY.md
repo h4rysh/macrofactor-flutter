@@ -6,8 +6,8 @@ We actively maintain and provide security updates for the current major release 
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 5.0.x   | :white_check_mark: |
-| < 5.0.0 | :x:                |
+| 5.1.x   | :white_check_mark: |
+| < 5.1.0 | :x:                |
 
 ---
 

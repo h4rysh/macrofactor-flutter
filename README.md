@@ -1,351 +1,204 @@
-# Sique • Adaptive Metabolic Intelligence & Sovereign Nutrition Engine
+# Sique
 
 <div align="center">
 
-![Flutter](https://img.shields.io/badge/Flutter-3.47+-02569B?style=for-the-badge&logo=flutter&logoColor=white)
-![Dart](https://img.shields.io/badge/Dart-3.7+-0175C2?style=for-the-badge&logo=dart&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-1%2C102%2B%20Passing-2ea44f?style=for-the-badge&logo=githubactions&logoColor=white)
-![Analysis](https://img.shields.io/badge/Analysis-0%20Issues-brightgreen?style=for-the-badge&logo=dart&logoColor=white)
-![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20Riverpod%202-purple?style=for-the-badge)
-![Storage](https://img.shields.io/badge/Storage-SQLite%20v8%20WAL%20(Local--First)-orange?style=for-the-badge&logo=sqlite&logoColor=white)
-![Release](https://img.shields.io/badge/Release-v5.0.2-blue?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
+**Adaptive Metabolic Intelligence & Local-First Nutrition Engine**
+
+[![CI](https://github.com/h4rysh/macrofactor-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/h4rysh/macrofactor-flutter/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/h4rysh/macrofactor-flutter?style=flat-square&color=C4163C&label=Release)](https://github.com/h4rysh/macrofactor-flutter/releases/latest)
+![Flutter](https://img.shields.io/badge/Flutter-3.47+-02569B?style=flat-square&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-3.7+-0175C2?style=flat-square&logo=dart&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-1%2C245%20Passing-2EA44F?style=flat-square)
+![Analysis](https://img.shields.io/badge/Analysis-0%20Issues-2EA44F?style=flat-square)
+![SQLite](https://img.shields.io/badge/SQLite-v10%20WAL%20%2B%20FTS5-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-555555?style=flat-square)
 
 <br/>
 
-**Sique is an original, adherence-neutral nutritional coaching platform and metabolic expenditure tracker for Android and iOS. Built with clean architecture, Pure Paper & Obsidian dual-theme design (Vitality Coral-Red + Monochrome Ink), a multi-modal 2D joint-state Kalman expenditure filter (`ExpenditureKalmanV5`), zero-phase bidirectional weight smoothing, 3-band probabilistic Goal ETA projections, adaptive closed-loop weekly challenges, pure-Dart Lottie micro-celebrations, Google Health Connect two-way sync, an Android home-screen macro widget, and a curated 4,345+ Indian & global food catalog with 36-biomarker tracking.**
+Sique is an adherence-neutral nutritional coaching and metabolic expenditure app built with Flutter, Riverpod 2, SQLite WAL/FTS5, and native Android `SoundPool` & `VibrationEffect` engines. It models your true daily energy expenditure without guilt, red warning banners, or punitive adjustments.
 
 <br/>
 
-[📥 **Download Latest Release (v5.0.2 APK)**](https://github.com/h4rysh/macrofactor-flutter/releases/latest) • [📖 **Algorithmic Specs**](docs/ALGORITHMS.md) • [🏛️ **Architecture Specs**](docs/ARCHITECTURE.md) • [🔒 **Privacy Statement**](docs/PRIVACY.md)
+[**Download v5.1.1 APK (37.9 MB)**](https://github.com/h4rysh/macrofactor-flutter/releases/latest) · [**Documentation**](docs/README.md) · [**Algorithms**](docs/ALGORITHMS.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Design System**](DESIGN.md) · [**Privacy**](docs/PRIVACY.md) · [**Changelog**](CHANGELOG.md)
 
 </div>
 
 ---
 
-## 📑 Table of Contents
-- [✨ Core Innovations](#-core-innovations)
-- [🧠 The Sique Philosophy: Adherence-Neutral Nutrition](#-the-sique-philosophy-adherence-neutral-nutrition)
-- [🏛️ System Architecture & Data Flow](#️-system-architecture--data-flow)
-- [📈 Joint-State Kalman Expenditure Filter V4](#-joint-state-kalman-expenditure-filter-v4)
-- [⚖️ Dual-Pass Weight Trend Smoothing V2](#️-dual-pass-weight-trend-smoothing-v2)
-- [🎯 Dynamic Coaching Engine & 7-Day Shifting](#-dynamic-coaching-engine--7-day-shifting)
-- [📱 24-Step Ethical & Clinical Onboarding](#-24-step-ethical--clinical-onboarding)
-- [🍛 Curated 500+ Indian Food Catalog & Oil Modifiers](#-curated-500-indian-food-catalog--oil-modifiers)
-- [🔒 100% On-Device Data Sovereignty](#-100-on-device-data-sovereignty)
-- [🚀 Quickstart & Local Setup](#-quickstart--local-setup)
-- [🧪 Comprehensive Test Suite](#-comprehensive-test-suite)
-- [📦 Production Build & Release Artifacts](#-production-build--release-artifacts)
-- [📂 Codebase Layout](#-codebase-layout)
-- [📜 License & Contributing](#-license--contributing)
+## Highlights
 
----
-
-## ✨ Core Innovations
-
-| Dimension | Architectural Implementation |
+| Capability | Implementation |
 |---|---|
-| **🧠 Metabolic Intelligence** | **Joint-State Kalman Filter V4** estimating true trend weight ($W_t$) and energy expenditure ($E_t$) with Huber $3\sigma$ innovation clipping and 14-day rolling mean intake imputation. |
-| **⚖️ Dynamic Weight Smoothing** | **Dual-Pass EWMA (Causal + Zero-Phase Backward)** with dynamic $\Delta t$ scaling and median absolute deviation biological noise envelopes. |
-| **🎯 Dynamic Coaching** | **Adherence-Neutral 7-Day Shifting**: 5 nutritional styles (Balanced, Low Fat, Low Carb, Keto, High Protein), Even vs Shifted workout day allocation, and instant target propagation without restart. |
-| **📱 Clinical Onboarding** | **24-Step Modular Wizard** with clinical safety guardrails: Age $\ge 18$ validation lock, BMI $\ge 18.5$ aggressive deficit floor, and SQLite step progress persistence. |
-| **🍛 Indian Nutrition Catalog** | **514 Curated Indian Foods** (43 ICMR-NIN IFCT verified staples + 471 recipe estimates) with 887 authentic regional portion units (*katori*, *roti*, *ladle*, *cups*), offline SQLite FTS5 search with BM25 ranking, and 1-tap cooking oil modifiers (+½ tsp, +1 tsp, +1 tbsp). |
-| **🔒 Data Sovereignty** | **100% On-Device SQLite**: All dietary records, body weights, and metabolic states stay strictly local. Zero personal health data transmitted off-device. Instant one-tap total local data wipe. |
-| **🔄 Hardware Synchronization** | **Google Health Connect Bidirectional Sync**: Multi-reading same-day arithmetic averaging, local timezone date grouping (`.toLocal()`), and manual entry conflict protection. |
-| **🎨 Apple HIG UI Design** | **Obsidian OLED Dark Theme** (`#0B0B0E`), frosted liquid glass docks (`BackdropFilter` gaussian blur), tactile `AppleBouncy` feedback, and numerical odometer animations. |
+| **Metabolic Intelligence** | **`ExpenditureKalmanV5`** — 2D joint-state Kalman filter estimating true weight and daily TDEE with Huber `3σ` outlier clipping, autonomous day classification, Bayesian step prior, and 14-day rolling mean imputation. |
+| **Weight Trend Smoothing** | **`WeightTrendV2`** — Dual-pass causal + zero-phase EWMA smoothing with dynamic `Δt` scaling and median absolute deviation (MAD) biological noise envelope. |
+| **Spatial OS Motion & Dual Theme** | **Matte Obsidian Dark** & **Crisp Ceramic Light** themes with 3D sheet depth host (`SiqueSheetDepthHost`), container-morph transitions, circular theme/onboarding/check-in reveals, WCAG AA contrast, and 48dp touch targets. |
+| **Native Sound & Haptics** | **Zero-dependency Android engines** — `SiqueSoundEngine.kt` (`SoundPool`, 12 × 48 kHz C-pentatonic WAVs, zero audio-focus hijack, Silent/Vibrate/DND/Call/TalkBack auto-mute) + cached `SiqueHapticEngine.kt` with ERM motor fallbacks. |
+| **Indian & Global Food Catalog** | **4,413 curated foods** (`foods_master.db`) with offline SQLite FTS5 BM25 search, vernacular alias translation, regional portion units (*katori*, *roti*, *ladle*, grams), context-aware oil/ghee & air-fry modifiers, 36 micronutrients, and offline barcode caching. |
+| **Adaptive Coaching & Challenges** | **7-card clinical onboarding** (Age ≥ 18 & BMI ≥ 18.5 guardrails), energy-conserving 7-day Even vs. Shifted macro targets, frozen weekly check-ins with full revert, and **41 diet-adaptive weekly challenge templates**. |
+| **Local-First Sovereignty** | **SQLite v10 WAL** as single source of truth, optional owner-scoped Cloud Firestore sync protected by strict `firestore.rules`, AES-GCM encrypted backups, and one-tap complete cloud + local erasure. |
+| **Ecosystem Integrations** | **Google Health Connect** two-way sync (with manual-entry conflict protection) and a native Android **home-screen macro widget**. |
 
 ---
 
-## 🧠 The Sique Philosophy: Adherence-Neutral Nutrition
+## System Architecture
 
-Traditional diet applications punish users when they deviate from their daily target calories through red warning banners, negative reinforcement, or arbitrary calorie penalties. 
-
-**Sique fundamentally rejects punitive nutrition.**
-
-Human metabolism behaves as an open thermodynamic system governed by the first law of thermodynamics:
-
-$$\Delta \text{Energy Stored} = \text{Energy Intake} - \text{Energy Expenditure}$$
-
-Whether you consume 1,200 or 4,500 kcal on a given day, Sique does not judge. It mathematically analyzes the relationship between logged intake and weight trend observations over time to calculate your true underlying metabolic rate. Sique empowers you with uncompromised, objective clarity.
-
----
-
-## 🏛️ System Architecture & Data Flow
-
-Sique strictly adheres to **Clean Architecture** with unidirectional data flow orchestrated via **Flutter Riverpod**:
+Sique follows **Clean Architecture** with unidirectional data flow orchestrated by **Flutter Riverpod 2**:
 
 ```mermaid
 graph TD
-    subgraph UI ["Presentation Layer (Flutter)"]
-        Screens[Screens & Views]
-        Widgets[Apple HIG Tactile Components]
-        Notifiers[StateNotifiers & Providers]
+    subgraph Presentation ["Presentation Layer (Flutter + Riverpod 2)"]
+        Screens["Screens & Modals"]
+        Motion["Spatial OS Motion & Dual-Theme Design System"]
+        Feedback["AppSounds & AppHaptics Coordinators"]
+        Providers["Scoped StateNotifiers & Query Providers"]
     end
 
     subgraph Domain ["Domain Layer (Pure Dart)"]
-        Kalman[ExpenditureKalmanV4]
-        TrendWeight[WeightTrendV2Series]
-        Coach[CoachingEngine]
-        Entities[Immutable Domain Models]
-        AuthInterface[AuthRepository Interface]
+        Kalman["ExpenditureKalmanV5"]
+        Trend["WeightTrendV2"]
+        Coach["CoachingEngine & MacroAllocationService"]
+        Challenges["Diet-Adaptive Weekly Challenges (41 Templates)"]
+        Ranker["FoodSearchRanker & Nutrition Math"]
     end
 
-    subgraph Data ["Data Layer (Local SQLite & Adapters)"]
-        DB[(Local SQLite DB - WAL Mode)]
-        DAOs[Modular DAOs: Food, Weight, Profile, Expenditure, Settings]
-        FTS5[(FTS5 Indian Food Catalog)]
-        HealthAdapter[HealthConnectSyncAdapter]
-        FirebaseAuth[FirebaseAuthRepository]
+    subgraph Data ["Data Layer (Local-First + Cloud)"]
+        SQLite[("SQLite v10 (WAL + FTS5)")]
+        DAOs["Modular DAOs (Food, Weight, Profile, Challenges, Water, Fasting...)"]
+        Firestore["FirestoreUserRepository (Owner-Scoped, Cache Disabled)"]
+        Backup["BackupExportRepository (AES-GCM)"]
+        HC["HealthConnectSyncAdapter"]
     end
 
-    Screens --> Notifiers
-    Widgets --> Notifiers
-    Notifiers --> Domain
-    Notifiers --> Data
-    Domain --> Entities
-    DAOs --> DB
-    DAOs --> FTS5
-    HealthAdapter --> DAOs
-    FirebaseAuth -.-> AuthInterface
+    subgraph Android ["Native Android Host (Kotlin)"]
+        SoundPool["SiqueSoundEngine.kt (SoundPool, 48 kHz)"]
+        Haptics["SiqueHapticEngine.kt (VibrationEffect.Composition)"]
+        Widget["SiqueMacroWidgetProvider.kt"]
+    end
+
+    Screens --> Providers
+    Screens --> Motion
+    Screens --> Feedback
+    Providers --> Domain
+    Providers --> Data
+    DAOs --> SQLite
+    Firestore --> DAOs
+    Backup --> DAOs
+    HC --> DAOs
+    Feedback --> SoundPool
+    Feedback --> Haptics
+    Providers --> Widget
 ```
 
 ---
 
-## 📈 Joint-State Kalman Expenditure Filter V4
+## Core Science: Adherence-Neutral Nutrition
 
-Sique models human metabolic adaptation using a discrete-time 2D joint-state Kalman filter (`lib/domain/algorithms/expenditure_kalman_v4.dart`):
+Traditional diet apps punish users with red warning banners or arbitrary calorie penalties when daily intake fluctuates. **Sique rejects punitive tracking.** Human metabolism follows energy conservation:
 
-### 1. State Vector
-$$\mathbf{x}_t = \begin{bmatrix} W_t \\ E_t \end{bmatrix}$$
-Where:
-- $W_t$ is the true underlying body weight in kilograms.
-- $E_t$ is daily Total Daily Energy Expenditure (TDEE) in kcal/day.
+$$\Delta \text{Energy Stored} = \text{Energy Intake} - \text{Energy Expenditure}$$
 
-### 2. State Transition Matrix
-$$\begin{bmatrix} W_{t+1} \\ E_{t+1} \end{bmatrix} = \begin{bmatrix} 1 & -\frac{\Delta t}{7700} \\ 0 & 1 \end{bmatrix} \begin{bmatrix} W_t \\ E_t \end{bmatrix} + \begin{bmatrix} \frac{\Delta t \cdot I_t}{7700} \\ 0 \end{bmatrix} + \mathbf{w}_t$$
-Where:
-- $I_t$ is caloric energy intake (kcal/day).
-- $7700\text{ kcal/kg}$ represents the human tissue energy density constant.
-- Process noise covariance:
-  $$Q = \begin{bmatrix} Q_W & 0 \\ 0 & Q_E \end{bmatrix} = \begin{bmatrix} 0.04^2 & 0 \\ 0 & 10.0^2 \end{bmatrix}$$
+- **`ExpenditureKalmanV5`** (`lib/domain/algorithms/expenditure_kalman_v5.dart`) tracks true body weight and TDEE jointly, clipping acute sodium/glycogen water spikes at `3σ`, shielding expenditure from suspect partial logs, and pausing updates during extended logging gaps.
+- **`WeightTrendV2`** (`lib/domain/algorithms/weight_trend_v2.dart`) separates real tissue change from ±2.5 kg daily fluid noise using dynamic-interval dual-pass EWMA smoothing and MAD envelopes.
+- **Strict 7-Day Energy Conservation** — whether you pick Even or Training-Shifted targets across Balanced, Low Fat, Low Carb, Keto, or High Protein styles, the weekly calorie sum always equals `7 × dailyAverageCalories` inside physiological safety floors.
 
-### 3. Huber-Clipped Innovation Variance
-When a scale weight observation $z_t$ is recorded:
-$$y_t = z_t - H \hat{\mathbf{x}}_{t|t-1}, \quad H = \begin{bmatrix} 1 & 0 \end{bmatrix}$$
-$$S_t = H P_{t|t-1} H^T + R, \quad R = 0.6^2\text{ kg}^2$$
-
-To prevent acute water shocks (e.g. sodium retention, carb glycogen refeeding) from skewing expenditure estimates, innovation $y_t$ is Huber-clipped at $3\sigma = 3\sqrt{S_t}$:
-$$\tilde{y}_t = \text{clamp}\left(y_t, -3\sqrt{S_t}, 3\sqrt{S_t}\right)$$
-
-### 4. Unlogged Day Imputation & Regularity Guard
-- **Missing Intake Imputation**: If intake $I_t$ is unlogged, Sique imputes from the trailing 14-day rolling mean intake $\bar{I}_{14}$ with augmented process noise $((0.15 \times \bar{I}_{14})/7700)^2$.
-- **Regularity Guard**: If $>3$ of the trailing 7 days lack logs, metabolic updates automatically pause to prevent variance drift until logging resumes.
+Full mathematical derivations and simulation proofs live in [**docs/ALGORITHMS.md**](docs/ALGORITHMS.md).
 
 ---
 
-## ⚖️ Dual-Pass Weight Trend Smoothing V2
+## Precision Tactile Sound & Haptics
 
-Scale weight exhibits up to $\pm 2.5\text{ kg}$ of biological noise caused by acute fluid retention. Sique applies a dual-pass EWMA smoothing pipeline (`lib/domain/algorithms/weight_trend_v2.dart`):
+Sique pairs every tactile gesture with restrained, Swiss-watch audio and haptic cues — with **zero new pub dependencies**:
 
-1. **Dynamic Interval Scaling**:
-   $$\alpha(\Delta t) = 1 - (1 - \alpha_0)^{\Delta t}, \quad \alpha_0 = 0.10 \text{ (nominal half-life } \approx 6.5 \text{ days)}$$
-2. **Causal Forward Pass**:
-   $$EMA_t^{\text{fwd}} = \alpha \cdot w_t + (1 - \alpha) \cdot EMA_{t-1}^{\text{fwd}}$$
-3. **Zero-Phase Backward Pass**:
-   $$EMA_t^{\text{bwd}} = \alpha \cdot w_t + (1 - \alpha) \cdot EMA_{t+1}^{\text{bwd}}$$
-   $$\text{Trend}_t = \frac{1}{2} \left( EMA_t^{\text{fwd}} + EMA_t^{\text{bwd}} \right)$$
-4. **Biological Noise Envelope (Median Absolute Deviation)**:
-   $$\text{Residual}_t = |w_t - \text{Trend}_t|, \quad \text{MAD}_t = \text{median}(\text{Residual}_{t-k \dots t})$$
-   $$\text{Envelope}_t = \text{Trend}_t \pm 2.5 \cdot \text{MAD}_t$$
+- **12 bespoke 48 kHz WAV cues (`105.8 KB` total)** generated reproducibly by [`tool/generate_sounds.py`](tool/generate_sounds.py) using unified C-pentatonic tuning, IEC 61672 A-weighted loudness calibration (`7.34 dB` phone-speaker spread), missing-fundamental harmonics for micro-speaker audibility, and post-window DC blocking.
+- **`SiqueSoundEngine.kt`** uses Android `SoundPool` (`USAGE_MEDIA` + `CONTENT_TYPE_SONIFICATION`) with 6-voice polyphony, priority tiers, monophonic voice-stealing, **zero audio-focus hijack** (music & podcasts keep playing), and automatic muting for **Silent, Vibrate, DND (`INTERRUPTION_FILTER_PRIORITY` / `NONE` / `ALARMS`), active calls, and TalkBack**.
+- **`SiqueHapticEngine.kt`** caches `Vibrator` and hardware primitive capabilities once on first use, caches `HAPTIC_FEEDBACK_ENABLED` for 250ms, and falls back to `DEFAULT_AMPLITUDE` durations on budget ERM motors.
 
 ---
 
-## 🎯 Dynamic Coaching Engine & 7-Day Shifting
-
-Sique generates a 7-day macronutrient prescription (`lib/domain/algorithms/coaching_engine.dart`) based on your energy expenditure and target rate of change:
-
-```mermaid
-flowchart LR
-    Profile[User Profile & Goal] --> Engine[Coaching Engine]
-    Exp[Kalman V4 Expenditure] --> Engine
-    Engine --> Distribution{Weekly Allocation Mode}
-    Distribution -->|Even| EvenAllocation[Uniform Daily Macros]
-    Distribution -->|Shifted| ShiftedAllocation[+9% Training Day Surplus / Rest Day Deficit]
-    EvenAllocation --> FloorCheck[Physiological Calorie Floor Guard]
-    ShiftedAllocation --> FloorCheck
-    FloorCheck --> Targets[Dashboard Daily Macro Targets]
-```
-
-- **5 Nutritional Styles**: Balanced, Low Fat, Low Carb, Ketogenic, High Protein.
-- **Strict Energy Conservation**:
-  $$\sum_{d=1}^{7} \text{Calories}_d = 7 \times \text{DailyAverageCalories}$$
-- **Physiological Calorie Floor**: Enforces minimum daily caloric safety bounds across all shifted days.
-- **Instant Reactivity**: Changing target rate, goal type, or protein preferences immediately re-renders the dashboard rings without application restart.
-
----
-
-## 📱 24-Step Ethical & Clinical Onboarding
-
-Sique's onboarding flow (`lib/presentation/screens/onboarding/`) guides users through 24 modular, clinical-grade assessment steps (<350 lines per step file, with progress saved to SQLite):
-
-```
-Step 1–13: Basics & Biometrics
-  ├── Health Connect sync authorization
-  ├── Biological sex, DOB (Age ≥ 18 mandatory lock)
-  ├── Height (cm / ft-in), Current Weight (kg / lb slider + numeric), Weight History
-  ├── Recent Weight Trend (seeds Kalman prior), Body fat range
-  ├── Exercise frequency, Daily activity, Lifting & Cardio experience
-  └── Baseline TDEE Reveal (Mifflin-St Jeor formula breakdown & custom override)
-
-Step 14–17: Goal Direction
-  ├── Goal Type (Fat Loss, Maintenance, Muscle Gain)
-  ├── Target Weight (BMI ≥ 18.5 clinical deficit guardrail lock)
-  ├── Pacing Rate (% BW/week, kg/week, monthly equivalent)
-  └── Goal Summary
-
-Step 18–24: Program Architecture
-  ├── Diet Style (Standard, Keto, Low Fat) & Calorie Floor selection
-  ├── Training days & Calorie Distribution (Even vs Shifted Workout Days)
-  ├── Protein Preference (Moderate, High, Extra High)
-  ├── Medical Disclaimer mandatory acknowledgment checkbox
-  └── Active Program Calibration -> Enter Dashboard
-```
-
----
-
-## 🍛 Curated 500+ Indian Food Catalog & Oil Modifiers
-
-Sique features an authentic, offline Indian staple nutrition database (`assets/data/indian_food_catalog.json`):
-
-- **514 Curated Indian Foods**: Sourced with 43 ICMR-NIN IFCT 2017 verified staple foods and 471 standardized recipe estimates (see [docs/CATALOG.md](docs/CATALOG.md)).
-- **887 Regional Portion Units**: Native serving metrics including *katori*, *roti*, *ladle*, *cups*, *pieces*, and grams.
-- **SQLite FTS5 Full-Text Search**: Offline query execution with BM25 relevance ranking (`ORDER BY fts.rank`), operator escaping, and background worker dispatch.
-- **1-Tap Cooking Oil Modifiers**: Adjust nutrition for preparation methods with linear scaling and non-negative clamping:
-  - Low Oil: $-50\text{ kcal}$
-  - Standard Preparation: Baseline
-  - $+½\text{ tsp Oil/Ghee}$: $+22\text{ kcal}, +2.5\text{g fat}$
-  - $+1\text{ tsp Oil/Ghee}$: $+45\text{ kcal}, +5.0\text{g fat}$
-  - $+1\text{ tbsp Oil/Ghee}$: $+135\text{ kcal}, +15.0\text{g fat}$
-
----
-
-## 🔒 Local-First Privacy & Owner-Scoped Sync
-
-Sique treats privacy as a core architectural constraint:
-
-1. **Local-First SQLite Database**: All meal logs, scale weights, and profile configurations are persisted in local SQLite with Write-Ahead Logging (WAL) and foreign key constraints.
-2. **Owner-Scoped Cloud Sync**: When signed in with Google, records sync to your private `users/{uid}` Cloud Firestore subtree enforced by owner-only `firestore.rules`. Firestore on-disk persistence is disabled so SQLite remains the sole local cache.
-3. **Provider-Aware Identity**: Authentication operations utilize Google Sign-In and Firebase Authentication isolated behind an abstract `AuthRepository`.
-4. **Complete Erasure**: Triggering "Delete Account / Wipe All Data" deletes your `users/{uid}` Firestore data, Firebase Auth user, all local SQLite user tables, export temp files, and home-widget macros.
-
----
-
-## 🚀 Quickstart & Local Setup
+## Getting Started
 
 ### Prerequisites
-- **Flutter SDK**: `^3.29.0`
-- **Dart SDK**: `^3.7.0`
-- **Java**: JDK 17
-- **Android SDK**: API Level 34 (Minimum supported: API 26)
+- **Flutter SDK** `^3.47.0`
+- **Dart SDK** `^3.7.0`
+- **Java** JDK 17 or 21
+- **Android SDK** API Level 34+ (`minSdk 26`)
 
-### Installation
+### Local Setup
 ```bash
-# Clone the repository
 git clone https://github.com/h4rysh/macrofactor-flutter.git
 cd macrofactor-flutter
 
-# Install Flutter dependencies
+# Copy the placeholder Google Services config for local debug builds
+cp android/app/google-services.json.example android/app/src/debug/google-services.json
+
 flutter pub get
-
-# Run static code analysis
-flutter analyze
-
-# Execute test suite
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --fatal-infos
 flutter test
-
-# Run application on a connected device or emulator
 flutter run
 ```
 
+### Slim Release Builds
+```bash
+# Recommended per-ABI APKs (~37.9 MB arm64-v8a)
+flutter build apk --release --split-per-abi
+
+# Signed Play Store App Bundle
+flutter build appbundle --release
+```
+
+Prebuilt signed APKs and SHA-256 checksums are published on the [**Releases page**](https://github.com/h4rysh/macrofactor-flutter/releases/latest):
+
+| File | ABI | Size | Notes |
+|---|---|---|---|
+| `app-arm64-v8a-release.apk` | `arm64-v8a` | **37.9 MB** | Recommended for modern Android phones |
+| `app-armeabi-v7a-release.apk` | `armeabi-v7a` | **34.5 MB** | Older 32-bit Android devices |
+| `app-x86_64-release.apk` | `x86_64` | **40.6 MB** | Emulators & x86_64 devices |
+
 ---
 
-## 🧪 Comprehensive Test Suite
+## Testing & Verification
 
-Sique is hardened with **649 automated tests** across unit, widget, simulation, and adversarial stress suites:
+Sique ships with **1,245 passing automated tests** covering:
+- **Algorithmic benchmarks:** 8 Monte Carlo scenarios for Kalman expenditure convergence, water shocks, sparse weigh-ins, missing intake imputation, and strict temporal causality.
+- **Database & sync resilience:** SQLite v10 migrations, FTS5 search & alias ranking, catalog upgrades, multi-tenant scoping, tombstone conflict resolution, and AES-GCM backup encryption.
+- **UI, motion & accessibility:** Spatial OS motion primitives, reduced-motion guards, `AppSounds` priority/cooldown arbiter, WCAG AA contrast verification, golden baselines, and end-to-end user journeys.
 
 ```bash
-# Run all tests
-flutter test
-
-# Run Kalman V4 Monte Carlo simulation benchmarks (100 runs per scenario)
+flutter test --reporter=compact
 flutter test test/algorithms/expenditure_kalman_simulation_test.dart
-
-# Run database migration & typed exception resilience tests
-flutter test test/data/database_resilience_test.dart
-
-# Run end-to-end user journeys
-flutter test test/presentation/e2e_user_journey_test.dart
-```
-
-### 8 Canonical Monte Carlo Simulation Benchmarks
-1. **Steady State Jitter**: 70 days steady 2,500 kcal intake ($\text{jitter} < 12.0\text{ kcal/day}$).
-2. **Deficit Weight Loss**: $-0.45\text{ kg/wk}$ & $-0.9\text{ kg/wk}$ (error within $\pm 60\text{ kcal}$).
-3. **Surplus Weight Gain**: $+0.45\text{ kg/wk}$ (error within $\pm 60\text{ kcal}$).
-4. **Sparse Weigh-Ins**: Weigh-ins every 3 and 7 days ($\text{error} < 80.0\text{ kcal}$).
-5. **30% Missing Intake Logs**: 30% unlogged days with mean imputation ($\text{error} < 60.0\text{ kcal}$).
-6. **Biological Fluid Shock**: $+1.5\text{ kg}$ decaying over 6 days ($\text{peak deviation} < 250.0\text{ kcal}$).
-7. **Step Response**: $+200\text{ kcal}$ metabolic step converges within 30 days without overshoot.
-8. **Temporal Causality**: Adding future observations preserves historical estimates ($0.0000\text{ kcal}$ divergence).
-
----
-
-## 📦 Production Build & Release Artifacts
-
-To generate an optimized release APK:
-```bash
-flutter build apk --release
-```
-
-Release artifact location:
-`build/app/outputs/flutter-apk/app-release.apk` (75.0 MB)
-
-Verify SHA-256 Checksum:
-```bash
-shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
-# 82d1eac2a9d5311233e05e4086a4a3fb08f4cccea87fa78824317975ad59cea3
+flutter test test/presentation/app_sounds_test.dart
 ```
 
 ---
 
-## 📂 Codebase Layout
+## Repository Layout
 
 ```
-lib/
- ├── data/
- │    ├── local/               # AppDatabase, DatabaseSchema, Migrations
- │    │    └── dao/            # Modular DAOs (FoodDao, WeightDao, ProfileDao, etc.)
- │    ├── repositories/        # FirebaseAuthRepository, FakeAuthRepository
- │    └── sync/                # HealthConnectSyncAdapter
- ├── domain/
- │    ├── algorithms/          # Pure Dart: ExpenditureKalmanV4, WeightTrendV2, CoachingEngine
- │    ├── models/              # Immutable domain entities
- │    └── repositories/        # Repository abstract contracts
- └── presentation/
-      ├── dialogs/             # PortionSelectorDialog, DeleteAccountDialog, etc.
-      ├── observers/           # AppLifecycleSyncObserver (foreground rollover)
-      ├── providers/           # Riverpod StateNotifiers & reactive providers
-      ├── screens/
-      │    ├── onboarding/     # 24 Modular Onboarding Step Screens (<350 lines each)
-      │    └── auth/           # EmailAuthDialog, ChangePasswordDialog
-      ├── theme/               # Obsidian dark theme tokens & color semantics
-      └── widgets/             # Apple HIG widgets (AppleTactileCard, AppleBouncy, AuthLegalFooter)
+├── android/app/src/main/
+│   ├── kotlin/com/h4rysh/sique/   # MainActivity, SiqueSoundEngine, SiqueHapticEngine, MacroWidget
+│   └── res/raw/                   # 12 × 48 kHz studio WAV sound assets (105.8 KB)
+├── assets/
+│   ├── database/foods_master.db   # 4,413 Indian & global foods (SQLite + FTS5)
+│   ├── foods/                     # 30 mapped SVG food category icons
+│   ├── fonts/                     # Bundled Inter font family
+│   └── lottie/                    # Pure-Dart Lottie micro-celebrations
+├── docs/                          # Core specs, guides, README index & archive/
+├── lib/
+│   ├── data/                      # AppDatabase, migrations, DAOs, Firestore, backups, Health Connect
+│   ├── domain/                    # Pure Dart algorithms, nutrition math, models, repository contracts
+│   └── presentation/              # Dual-theme system, Spatial OS motion, Riverpod providers, screens
+├── tool/generate_sounds.py        # Reproducible Python stdlib DSP sound generator
+├── firestore.rules                # Strict owner-only Cloud Firestore security rules
+└── test/                          # 1,245 unit, widget, golden, simulation & stress tests
 ```
 
 ---
 
-## 📜 License & Contributing
+## Documentation & Community
 
-- **License**: MIT License — see [LICENSE](LICENSE) for details.
-- **Contributing**: Please review [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening pull requests.
-- **Security**: For vulnerability disclosure and security policies, see [SECURITY.md](SECURITY.md).
-- **Changelog**: Detailed release notes available in [CHANGELOG.md](CHANGELOG.md).
+- **Documentation Hub:** [docs/README.md](docs/README.md)
+- **Design System:** [DESIGN.md](DESIGN.md) · **Product Principles:** [PRODUCT.md](PRODUCT.md)
+- **Release History:** [CHANGELOG.md](CHANGELOG.md)
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) · **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · **Security:** [SECURITY.md](SECURITY.md)
+- **License:** [MIT License](LICENSE)
